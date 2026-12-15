@@ -73,7 +73,7 @@ TRAITS.long = `const SPEED = [3.6, 5.2], DASH = [18, 0], GAIN = gainAp, CUTBACK 
 const FROM_FILE = location.protocol === 'file:'; // mở trực tiếp: đọc từ bundle.js (tạo bằng build.py)
 async function readSource(path) {
   if (FROM_FILE) { if (!window.BUNDLE) throw new Error('Thiếu bundle.js, chạy: python build.py'); return window.BUNDLE[path]; }
-  const r = await fetch(path, { cache: 'no-cache' }); if (!r.ok) throw new Error('Không đọc được ' + path); return r.text();
+  const r = await fetch(path, { cache: /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'no-cache' : 'default' }); if (!r.ok) throw new Error('Không đọc được ' + path); return r.text();
 }
 async function loadChar(id, slot) {
   const c = CHARS[id];
@@ -326,7 +326,7 @@ function simulate(n) {
 }
 let ready = false, last = 0, acc = 0;
 function loop(ts) {
-  if (ready && !window.DBG_HOLD) { acc += Math.min(60, ts - last) * (slowMo ? .25 : 1); while (acc >= 16.66) { acc -= 16.66; tick(); } render(); }
+  if (ready && !window.DBG_HOLD) { acc += Math.min(34, ts - last) * (slowMo ? .25 : 1); while (acc >= 16.66) { acc -= 16.66; tick(); } render(); }
   last = ts; requestAnimationFrame(loop);
 }
 start().then(() => { ready = true; }).catch(e => { el('err').textContent = 'Không mở được sân đấu: ' + e.message; console.error(e); });
