@@ -1,4 +1,4 @@
-// Khung pixel của Hắc Long, nét theo Duy Khương. Mọi hình được tô theo hàng điểm ảnh nên mép cứng, không khử răng cưa.
+// Khung pixel của Nhật Minh, nét theo Duy Khương. Mọi hình được tô theo hàng điểm ảnh nên mép cứng, không khử răng cưa.
 const $ = id => document.getElementById(id);
 const W = 800, H = 450, GY = 412;
 const main = $('c').getContext('2d');

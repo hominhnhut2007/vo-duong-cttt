@@ -1,4 +1,4 @@
-// Nhân vật, hiệu ứng và chuyển dạng của Hắc Long. Sân đấu (dau/arena.js) gọi các hàm ở đây.
+// Nhân vật, hiệu ứng và chuyển dạng của Nhật Minh. Sân đấu (dau/arena.js) gọi các hàm ở đây.
 const FREE = ['idle', 'run', 'guard'];
 const HOLE_NAME = { high: 'vai', mid: 'ngực', low: 'bụng', arm: 'bắp tay' };
 const mix = (a, b, t) => { const o = { ...b }; for (const k in b) if (typeof a[k] === 'number' && k !== 'sw') o[k] = lerp(a[k], b[k], t); return o; };
@@ -179,7 +179,7 @@ function cutDraw() {
     serpent(body, 70); dragonHead(body[39][0], body[39][1], 1, 2.6 * q);
     figure(1.65, 444, {}, { mid: 1, high: 1, low: 1 }, t, 2);
     if (t > 178) { const x = lerp(-300, 26, ease(clamp((t - 178) / 10, 0, 1))); g.textAlign = 'left';
-      g.fillStyle = '#c8342b'; g.fillRect(x - 26, 326, 390, 92); g.fillStyle = '#f4e6d8'; g.font = '900 38px "Segoe UI",sans-serif'; g.fillText('HẮC LONG HƯ KHÔNG', x, 372, 350); g.font = '700 18px "Segoe UI",sans-serif'; g.fillText('NHẬP THỂ · FORM HƯ KHÔNG', x, 402); }
+      g.fillStyle = '#c8342b'; g.fillRect(x - 26, 326, 390, 92); g.fillStyle = '#f4e6d8'; g.font = '900 38px "Segoe UI",sans-serif'; g.fillText('NHẬT MINH', x, 372, 350); g.font = '700 18px "Segoe UI",sans-serif'; g.fillText('NHẬP THỂ · FORM HƯ KHÔNG', x, 402); }
   }
   g.restore();
 }

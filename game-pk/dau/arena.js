@@ -4,7 +4,7 @@ const CHARS = {
   khuong: { name: 'Duy Khương', dir: '../duy-khuong/', files: ['atlas', 'rig', 'moves', 'power', 'viewer'] },
   thac: { name: 'Diệp Thác', dir: '../diep-thac/', files: ['atlas', 'rig', 'moves', 'power', 'ult', 'voice', 'audio', 'viewer'] },
   nhut: { name: 'Minh Nhựt', dir: '../minh-nhut/', files: ['rig', 'moves', 'power', 'ult', 'viewer'] },
-  long: { name: 'Hắc Long', dir: '../minh-con/', files: ['rig', 'moves', 'power', 'viewer'] }
+  long: { name: 'Nhật Minh', dir: '../minh-con/', files: ['rig', 'moves', 'power', 'viewer'] }
 };
 const IDS = Object.keys(CHARS), COLORS = { khuong: '#d97757', thac: '#3fbf8c', nhut: '#8f74e8', long: '#c8342b' };
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
@@ -121,7 +121,7 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   if (v.an === 'down' && !otg && !(A.id === 'thac' && kind)) return;
   if (v.an === 'dash' || D.cut() || (v.pose.al ?? 1) < .05) return;
   if (v.alt > 120 && !all && !kind && !otg) return; // nhảy cao thì né được đòn nhẹ
-  // độ cao của đòn, dùng cho Hắc Long
+  // độ cao của đòn, dùng cho Nhật Minh
   const height = me.alt > 30 || ['kj', 'j4', 'j5', 'wu'].includes(me.an) ? 'high' : me.an === 'sj' ? 'low' : 'mid';
   if (D.id === 'long' && v.phase > 0 && !A.ult()) { v.warpHit(height); D.say('Xuyên qua!', 30); return; } // Hư Hóa: xuyên mọi đòn, trừ cảnh ultimate
   me.landed = 1;

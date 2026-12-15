@@ -21,7 +21,7 @@ Các nút bên dưới màn hình game:
 | Nạp đầy cả hai (3) | Đầy năng lượng để thử tuyệt kỹ |
 | Xem chậm (T) | Chạy chậm để xem chiêu |
 
-Nhân vật: **Duy Khương**, **Diệp Thác**, **Minh Nhựt**, **Hắc Long**.
+Nhân vật: **Duy Khương**, **Diệp Thác**, **Minh Nhựt**, **Nhật Minh**.
 
 ## Phím điều khiển
 
@@ -55,4 +55,4 @@ Mở các trang này để thử từng chiêu bằng nút bấm, có bot đánh
 - `game-pk/duy-khuong/index.html`
 - `game-pk/diep-thac/index.html`
 - `game-pk/minh-nhut/index.html`
-- `game-pk/minh-con/index.html` (Hắc Long)
+- `game-pk/minh-con/index.html` (Nhật Minh)
