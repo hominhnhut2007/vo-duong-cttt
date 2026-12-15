@@ -55,4 +55,4 @@ Mở các trang này để thử từng chiêu bằng nút bấm, có bot đánh
 - `game-pk/duy-khuong/index.html`
 - `game-pk/diep-thac/index.html`
 - `game-pk/minh-nhut/index.html`
-- `game-pk/minh-con/index.html` (Nhật Minh)
+- `game-pk/nhat-minh/index.html` (Nhật Minh)

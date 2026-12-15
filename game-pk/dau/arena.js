@@ -4,7 +4,7 @@ const CHARS = {
   khuong: { name: 'Duy Khương', dir: '../duy-khuong/', files: ['atlas', 'rig', 'moves', 'power', 'viewer'] },
   thac: { name: 'Diệp Thác', dir: '../diep-thac/', files: ['atlas', 'rig', 'moves', 'power', 'ult', 'voice', 'audio', 'viewer'] },
   nhut: { name: 'Minh Nhựt', dir: '../minh-nhut/', files: ['rig', 'moves', 'power', 'ult', 'viewer'] },
-  long: { name: 'Nhật Minh', dir: '../minh-con/', files: ['rig', 'moves', 'power', 'viewer'] }
+  long: { name: 'Nhật Minh', dir: '../nhat-minh/', files: ['rig', 'moves', 'power', 'viewer'] }
 };
 const IDS = Object.keys(CHARS), COLORS = { khuong: '#d97757', thac: '#3fbf8c', nhut: '#8f74e8', long: '#c8342b' };
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
