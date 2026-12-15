@@ -1,0 +1,17 @@
+# Chỉ đưa phần game lên GitHub, mọi thứ còn lại giữ trên máy
+/*
+!/.gitignore
+!/README.md
+!/index.html
+!/game-pk/
+/game-pk/*
+!/game-pk/dau/
+!/game-pk/duy-khuong/
+!/game-pk/diep-thac/
+!/game-pk/minh-nhut/
+!/game-pk/minh-con/
+*.py
+*.md
+!/README.md
+test.js
+__pycache__/

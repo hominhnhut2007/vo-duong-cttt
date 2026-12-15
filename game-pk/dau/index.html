@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sân đấu: Khương, Thác, Nhựt, Hắc Long</title>
+<style>
+:root{--bg:#191b22;--fg:#eee8dc;--dim:#a3a3ad;--line:#3a3d49;--key:#2a2d37;--ac:#e9b872}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:1200px;margin:auto;padding:14px 16px 40px}
+#stage{position:relative;aspect-ratio:16/9;max-height:74vh;max-width:100%;margin:auto;overflow:hidden;background:#000}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+.say,.name{position:absolute;width:50%;text-align:center;font-weight:700;text-shadow:0 2px 0 #000,0 0 7px #000;pointer-events:none}
+.say{top:20%;font-size:clamp(12px,1.6vw,20px)}
+.name{bottom:1%;font-size:clamp(11px,1.4vw,17px)}
+#say0,#name0{left:0}#say1,#name1{right:0}
+.dlg{position:absolute;left:50%;top:24%;transform:translateX(-50%);width:min(440px,84%);background:#fbf7ef;color:#2a211c;border:3px solid #2a211c;padding:12px 18px;display:none}
+.dlg b{display:block;font-size:17px}.dlg i{font-style:normal}
+.dlg span{display:inline-block;margin-top:8px;background:var(--ac);font-weight:700;padding:5px 16px}
+#btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+button{background:var(--key);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--ac)}
+button[aria-pressed=true]{background:var(--ac);color:#241a08}
+p{margin:0 0 6px;color:var(--dim)}b{color:var(--fg)}
+#err{color:#ff8a6a}
+</style></head><body><main>
+<div id="stage"><canvas id="c" width="800" height="450"></canvas>
+<div class="say" id="say0"></div><div class="say" id="say1"></div>
+<div class="name" id="name0"></div><div class="name" id="name1"></div>
+<div class="dlg" id="dlg0"></div><div class="dlg" id="dlg1"></div></div>
+<div id="btns"></div>
+<p id="err"></p>
+<p><b>Người 1 (vạch xanh dưới chân):</b> A/D chạy, S thủ, J đánh, K nhảy, L lướt, U / W+U / S+U chiêu, I / W+I tuyệt kỹ, S+I biến hình hoặc ultimate.</p>
+<p><b>Người 2 (vạch đỏ):</b> phím mũi tên, rồi <b>, . / ; '</b> (hoặc numpad 1–5) tương ứng J K L U I.</p>
+<script src="bundle.js"></script>
+<script src="arena.js"></script>
+</main></body></html>

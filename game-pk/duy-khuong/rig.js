@@ -1,0 +1,139 @@
+// Khung xương + xúc tu của Duy Khương. Mọi thứ vẽ ở 800x450 rồi phóng to để giữ nét pixel.
+const IMG = new Image(); IMG.src = 'atlas.png';
+const $ = id => document.getElementById(id);
+const W = 800, H = 450, GY = 412;
+const main = $('c').getContext('2d');
+const off = document.createElement('canvas'); off.width = W; off.height = H;
+const octx = off.getContext('2d');
+let g = main;
+const R = Math.PI / 180;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => 1 - (1 - t) ** 3;
+
+/* ---------- hình cơ bản, không khử răng cưa ---------- */
+const DISCS = new Map();
+function disc(x, y, r, c) { // mỗi cỡ/màu chỉ vẽ một lần rồi dùng lại cho nhanh
+  r = Math.max(0, Math.round(r)); const k = r + c; let s = DISCS.get(k);
+  if (!s) {
+    s = document.createElement('canvas'); s.width = s.height = 2 * r + 3; const q = s.getContext('2d'); q.fillStyle = c;
+    for (let j = -r; j <= r; j++) { const w = Math.floor(Math.sqrt(Math.max(0, r * r - j * j + r * .6))); q.fillRect(r + 1 - w, r + 1 + j, 2 * w + 1, 1); }
+    DISCS.set(k, s);
+  }
+  g.drawImage(s, Math.round(x) - r - 1, Math.round(y) - r - 1);
+}
+function line(x0, y0, x1, y1, w, c) {
+  g.fillStyle = c; const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
+  for (let i = 0; i <= n; i++) g.fillRect(Math.round(x0 + (x1 - x0) * i / n - w / 2), Math.round(y0 + (y1 - y0) * i / n - w / 2), w, w);
+}
+function box(x, y, w, h, c, o = '#1a1024') {
+  x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
+  g.fillStyle = o; g.fillRect(x - 2, y - 2, w + 4, h + 4); g.fillStyle = c; g.fillRect(x, y, w, h);
+}
+function arc(x, y, r0, r1, a0, a1, c, k = 1) {
+  g.fillStyle = c;
+  for (let j = -r1; j <= r1; j += 2) for (let i = -r1; i <= r1; i += 2) {
+    const d = Math.hypot(i, j); if (d > r1) continue;
+    let a = Math.atan2(j, i) / R; while (a < a0) a += 360; while (a >= a0 + 360) a -= 360; if (a > a1) continue;
+    const u = (a - a0) / (a1 - a0);
+    if (d > r1 - (r1 - r0) * Math.sin(Math.PI * u) * k) g.fillRect(Math.round(x + i), Math.round(y + j), 2, 2);
+  }
+}
+function burst(x, y, r, rot, c = '#d97757', n = 12, w = 3) {
+  for (let i = 0; i < n; i++) { const a = rot + i * 2 * Math.PI / n, q = r * (i % 2 ? .78 : 1); line(x, y, x + Math.cos(a) * q, y + Math.sin(a) * q, w, c); }
+}
+function star4(x, y, r, c) {
+  g.fillStyle = c;
+  for (let j = -r; j <= r; j++) { const w = Math.round(r * Math.pow(1 - Math.abs(j) / r, 2.2)); g.fillRect(Math.round(x) - w, Math.round(y) + j, 2 * w + 1, 1); }
+}
+
+/* ---------- khung xương: 0 độ = chỉ thẳng xuống, dương = về phía trước mặt ---------- */
+function part(n, rot = 0, fx = 1) {
+  const p = ATLAS[n]; g.save(); g.rotate(rot * R); g.scale(fx, 1);
+  g.drawImage(IMG, p[0], p[1], p[2], p[3], -p[4], -p[5], p[2], p[3]); g.restore();
+}
+function at(x, y, rot, f) { g.save(); g.translate(x, y); g.rotate(rot * R); f(); g.restore(); }
+const dir = (a, l) => [Math.sin(a * R) * l, Math.cos(a * R) * l];
+
+const IDLE = { x: 0, y: 0, rot: 0, torso: 0, head: 0, aB: -28, fB: -34, aF: 27, fF: 112, tL: -42, kL: 8, tR: 43, kR: 31, fL: 0, fR: 0, flip: 1 };
+function footDepth(p) {
+  const a = dir(p.tL, 30), b = dir(p.kL, 35), c = dir(p.tR, 38), d = dir(p.kR, 37);
+  return Math.max(a[1] + b[1], c[1] + d[1] + 1);
+}
+function draw1(p) { // gốc toạ độ: điểm chạm đất
+  const hip = p.air ? -88 : -(footDepth(p) + 20);
+  g.save(); g.translate(Math.round(p.x), Math.round(p.y + hip)); g.rotate(p.rot * R);
+  const leg = (hx, t, k, f, th, sh, lt, lk, bt, bk, flip) => {
+    const K = dir(t, lt), A = dir(k, lk);
+    at(hx + K[0] + A[0], 2 + K[1] + A[1], f, () => part('foot', 0, flip ? -1 : 1));
+    at(hx + K[0], 2 + K[1], 0, () => part(sh, bk - k));
+    at(hx, 2, 0, () => part(th, bt - t));
+  };
+  leg(13, p.tR, p.kR, p.fR, 'thighR', 'shinR', 38, 37, 43, 31, 0);
+  leg(-13, p.tL, p.kL, p.fL, 'thighL', 'shinL', 30, 35, -42, 8, p.flip);
+  g.rotate(p.torso * R);
+  const arm = (sx, sy, a, f, sl, fo, l, ba, bf) => {
+    const E = dir(a, l);
+    at(sx + E[0], sy + E[1], 0, () => part(fo, bf - f)); at(sx, sy, 0, () => part(sl, ba - a));
+    if (sl === 'sleeveB') { const H2 = dir(f, 24), q = g.getTransform().transformPoint(new DOMPoint(sx + E[0] + H2[0], sy + E[1] + H2[1])); HAND = { x: q.x, y: q.y }; }
+  };
+  part('torso'); at(1, -62, p.head, () => part('head'));
+  arm(23, -47, p.aF, p.fF, 'sleeveF', 'foreF', 28, 27, 112);
+  arm(-23, -47, p.aB, p.fB, 'sleeveB', 'foreB', 26, -28, -34);
+  g.restore();
+}
+
+/* ---------- dạng 2: t = [x, y, cong lên?, hướng đâm], y tính từ mặt đất ---------- */
+const T_BACK = [-92, -178, 1], T_FRONT = [88, -172, 1], T_LB = [-82, -4, 0], T_LF = [78, -4, 0];
+const HOV = { x: 0, y: -8, rot: 0, torso: 0, head: 0, aL: -14, aR: 3, kL: -37, kR: -33, f: 62, t: [T_BACK, T_FRONT, T_LB, T_LF], open: [1, 1, .8, .8], grow: 1, glow: 0 };
+function claw(x, y, a, open) {
+  const n = 11, sp = lerp(.5, Math.PI, open), r = lerp(38, 31, open);
+  for (const [w, c] of [[7, '#2a1210'], [4, '#d97757']]) for (let i = 0; i < n; i++) {
+    const b = a + (i / (n - 1) * 2 - 1) * sp * (open > .9 ? (n - 1) / n : 1), q = r * (i % 2 ? .76 : 1);
+    line(x, y, x + Math.cos(b) * q, y + Math.sin(b) * q, w, c);
+  }
+  disc(x, y, 8, '#2a1210'); disc(x, y, 7, '#d97757'); disc(x, y, 3, '#fff0cf');
+}
+function tentacle(x0, y0, x3, y3, up, side, open, grow, ang) {
+  const L = Math.hypot(x3 - x0, y3 - y0); let x1, y1, x2, y2;
+  if (up) { x1 = x0 + side * -18; y1 = y0 - Math.max(46, L * .42); x2 = x3 - side * 30; y2 = y3 - Math.max(30, L * .22); }
+  else { x1 = x0 + side * 52; y1 = y0 - 8; x2 = x3 + side * 4; y2 = y3 - 70; }
+  if (ang !== undefined) { x2 = x3 - Math.cos(ang) * 60; y2 = y3 - Math.sin(ang) * 60; }
+  const n = Math.max(10, Math.ceil(L / 3)), pts = [];
+  for (let i = 0; i <= n * grow; i++) {
+    const t = i / n, u = 1 - t;
+    pts.push([u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3, u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3, t]);
+  }
+  if (pts.length < 2) return;
+  const rad = t => Math.round(10 - 3 * t);
+  for (const [a, b, t] of pts) disc(a, b, rad(t) + 1, '#2a1210');
+  let acc = 0, pv = pts[0];
+  pts.forEach((q, i) => {
+    acc += Math.hypot(q[0] - pv[0], q[1] - pv[1]); pv = q;
+    const joint = acc % 30 < 8, r = rad(q[2]);
+    disc(q[0], q[1], r, joint ? '#c99a55' : '#a8431f');
+    disc(q[0] - 1, q[1] - 1, r - 2, joint ? '#f6dfb0' : '#d97757');
+    if (!joint && i % 2) disc(q[0] - 2, q[1] - 2, 1, '#f0a37f');
+  });
+  const e = pts[pts.length - 1], f = pts[Math.max(0, pts.length - 4)];
+  claw(e[0], e[1], Math.atan2(e[1] - f[1], e[0] - f[0]), open);
+}
+function draw2(p) {
+  g.save(); g.translate(Math.round(p.x), Math.round(p.y - 118));
+  const a = (p.rot + p.torso) * R, rt = (x, y) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+  const root = [rt(-20, -34), rt(-14, -40), rt(-18, -18), rt(-10, -14)];
+  p.t.forEach((q, i) => tentacle(root[i][0], root[i][1], q[0], q[1] + 118 - p.y, q[2], i % 2 ? 1 : -1, p.open[i], p.grow, q[3]));
+  g.rotate((p.rot + p.torso) * R);
+  const leg = (hx, hy, k, sh, bk) => {
+    const A = dir(k, 33); at(hx + A[0], hy + A[1], p.f, () => part('foot2')); at(hx, hy, 0, () => part(sh, bk - k));
+  };
+  leg(10, 40, p.kR, 'shinR2', -33); leg(-5, 32, p.kL, 'shinL2', -37);
+  // MacBook gập, khoá sau lưng
+  at(-25, -27, -13, () => { box(-5, -26, 9, 52, '#b9bdc3'); g.fillStyle = '#e8eaed'; g.fillRect(-5, -26, 3, 52); burst(-3, -2, 7 + p.glow * 4, performance.now() / (p.glow ? 120 : 900), '#d97757', 8, 2); });
+  part('body2');
+  at(20, -37, 0, () => part('armR2', 3 - p.aR));
+  at(10, -52, p.head, () => part('head'));
+  at(-10, -41, 0, () => part('armL2', -14 - p.aL));
+  g.restore();
+}
