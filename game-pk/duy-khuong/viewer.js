@@ -11,12 +11,13 @@ const mix = (a, b, t) => {
 const FREE = ['idle', 'run', 'guard'];
 
 class Actor {
-  constructor(x, face, form) { this.x = x; this.face = face; this.form = form; this.vy = 0; this.alt = 0; this.hp = 1000; this.en = 100; this.ctx = 0; this.ai = ''; this.trio = { gpt: 0, gem: 0, cla: 0 }; this.full = 0; this.rescue = 1; this.chain = []; this.landed = 0; this.auto = 40; this.parry = 0; this.boost = 1; this.ult = 1; this.pose = { ...this.base() }; this.play('idle'); }
+  constructor(x, face, form) { this.x = x; this.face = face; this.form = form; this.vy = 0; this.alt = 0; this.hp = 1000; this.en = 100; this.ctx = 0; this.ai = ''; this.trio = { gpt: 0, gem: 0, cla: 0 }; this.full = 0; this.rescue = 1; this.chain = []; this.landed = 0; this.auto = 40; this.parry = 0; this.boost = 1; this.ult = 1; this.busy = { u: 0, wu: 0, su: 0 }; this.esc = 0; this.pose = { ...this.base() }; this.play('idle'); }
   base() { return this.form === 1 ? IDLE : HOV; }
   set() { return this.form === 1 ? A1 : A2; }
   play(n) { this.an = n; this.landed = 0; if (FREE.includes(n)) this.chain = []; this.t = 0; this.i = -1; this.ft = 0; this.from = this.pose; }
   step() {
     const a = this.set()[this.an]; this.t++;
+    if (this === me) passive(this);
     if (a.f) { const q = { ...this.base(), ...a.f(this.t) }; this.pose = this.t < 8 ? mix(this.pose, q, .35) : q; return; }
     if (this.i < 0 || this.ft >= a.k[this.i][0]) {
       this.i++; this.ft = 0;
@@ -94,6 +95,8 @@ function route(a = me) { // đường đang mở, ưu tiên đường rẻ nhấ
   if (a.ctx >= 100 && a.en >= 100) return { id: 'ctx', cost: 100 };
   return null;
 }
+// Số cân bằng dạng 1. AGENT_CD: hồi ChatGPT, Gemini, Claude (frame). AUTO_REPLY: [hồi chiêu, số frame bị khựng trước khi né].
+const AGENT_CD = [150, 140, 190], AUTO_REPLY = [390, 8];
 const FONT = [[7, 5, 5, 5, 7], [2, 6, 2, 2, 7], [7, 1, 7, 4, 7], [7, 1, 7, 1, 7], [5, 5, 7, 1, 1], [7, 4, 7, 1, 7], [7, 4, 7, 5, 7], [7, 1, 1, 2, 2], [7, 5, 7, 5, 7], [7, 5, 7, 1, 7]];
 function num(n, x, y, s) {
   const st = String(n); x -= st.length * 2 * s;
@@ -114,6 +117,59 @@ function miniTentacle(x0, y0, x1, y1, s) {
   for (const [r, c] of [[5, '#2a1210'], [4, '#d97757']]) for (let i = 0; i <= 18; i++) { const u = i / 18; disc(lerp(x0, x1, u) + Math.sin(u * Math.PI) * s * 12, lerp(y0, y1, u), r, r === 4 && i % 5 === 0 ? '#f6dfb0' : c); }
 }
 
+/* ---------- dạng 1: giao việc cho AI. Mỗi chiêu gọi một agent tự đánh, Khương rảnh tay ngay ---------- */
+const AGENT = { gpt: { mv: 'u', name: 'ChatGPT', cd: AGENT_CD[0], life: 58, c: '#10a37f', bg: '#eafff8' }, gem: { mv: 'wu', name: 'Gemini', cd: AGENT_CD[1], life: 46, c: '#4285f4', bg: '#eef2ff' }, cla: { mv: 'su', name: 'Claude', cd: AGENT_CD[2], life: 46, c: '#d97757', bg: '#fdf0e6' } };
+function agentHit(a, spec, tag) { // agent tự quay mặt về phía địch, và không tính là Khương vừa đánh trúng
+  const face = a.face, landed = a.landed; a.face = dm.x >= a.x ? 1 : -1; hurt(a, spec, tag); a.face = face; a.landed = landed;
+}
+function agentBox(x, y, t, id, life) {
+  const A = AGENT[id], k = ease(clamp(Math.min(t / 7, (life - t) / 7), 0, 1)); if (k <= .05) return;
+  const w = 58 * k, h = 42 * k, yy = y + Math.sin(t / 7) * 3; win(x - w / 2, yy - h / 2, w, h, A.bg, A.c); if (k < .95) return;
+  if (id === 'gpt') { g.fillStyle = A.c; [36, 42, 26].forEach((n, i) => g.fillRect(Math.round(x - 21), Math.round(yy - 6 + i * 8), n, 3)); }
+  else if (id === 'gem') { star4(x - 8, yy + 4, 14, '#4285f4'); star4(x + 12, yy - 2, 10, '#9b72cb'); }
+  else burst(x, yy + 3, 14, t / 16, A.c, 10, 3);
+}
+function summon(a, id) {
+  const A = AGENT[id], f = dm.x >= a.x ? 1 : -1, x = clamp(a.x + a.pose.x * a.face - 46 * f, 46, W - 46), y = GY - 236 + (id === 'gem' ? 26 : id === 'cla' ? 52 : 0);
+  a.busy[A.mv] = A.cd; sparks(x, y, A.c, 9);
+  add(A.life, t => agentBox(x, y, t, id, A.life), t => {
+    if (over) return;
+    const d = dm.x >= x ? 1 : -1;
+    if (id === 'gpt' && (t === 10 || t === 21 || t === 32)) {
+      const big = t === 32; let px = x + 30 * d, py = y, done = 0; sparks(px, py, '#7fe0c4', big ? 12 : 6);
+      add(80, () => {
+        if (done) return;
+        if (big) { box(px - 41, py - 27, 82, 54, '#7fe0c4'); g.fillStyle = '#10201c'; [60, 66, 50, 64, 56, 34].forEach((w, i) => g.fillRect(Math.round(px - 33), Math.round(py - 20 + i * 7), w, 3)); } else chat(px, py, false);
+      }, () => { px += 13 * d; py += clamp(GY - 110 - dm.alt - py, big ? -7 : -6, big ? 7 : 6); if (!done && Math.abs(dm.x - px) < 34 && Math.abs(GY - 110 - dm.alt - py) < 90 && dm.an !== 'down') { done = 1; agentHit(a, [big ? 40 : 22, 900, big ? 8 : 3], 'gpt'); if (big) shake = 6; } });
+    }
+    if (id === 'gem' && t === 9) {
+      const C = [['#4285f4', '#78a8f8', '#a9c7fb', '#d6e4fd'], ['#9b72cb', '#b795dd', '#cdb5ea', '#e4d8f5']]; let hit = 0;
+      const pos = (q, s) => [x + q * 12 * d, lerp(y, GY - 112, ease(Math.min(1, q / 16))) + Math.sin(q / 3 + s * Math.PI) * 44];
+      add(74, q0 => { for (const s of [0, 1]) for (let k = 6; k >= 0; k--) { const q = q0 - k * 1.3; if (q >= 0) star4(...pos(q, s), [30, 22, 17, 13, 10, 8, 6][k], C[s][Math.min(3, k)]); } },
+        q => { const px = pos(q, 0)[0]; if (!hit && (px - dm.x) * d > -30 && (px - dm.x) * d < 60) { hit = q; agentHit(a, [38, 900, 2], 'gem'); } if (hit && q === hit + 7) agentHit(a, [38, 900, 8, 'launch'], 'gem'); });
+    }
+    if (id === 'cla' && t === 14) {
+      add(26, q => {
+        const px = Math.round(x + 30 * d), py = Math.round(y), tx = dm.x, ty = GY - 110 - dm.alt, L = 900, n = Math.atan2(ty - py, Math.abs(tx - px) < 40 ? 40 * d : tx - px);
+        const w = (q < 4 ? q / 4 : q > 20 ? (26 - q) / 6 : 1) * (17 + Math.sin(q * 1.7) * 3), ex = px + Math.cos(n) * L, ey = py + Math.sin(n) * L;
+        g.save(); g.lineCap = 'butt';
+        for (const [k, c] of [[2.6, '#2a1210'], [2.2, '#a8431f'], [1.8, '#d97757'], [1.15, '#f6c79a'], [.55, '#fffaf0']]) { g.strokeStyle = c; g.lineWidth = Math.max(1, w * k); g.beginPath(); g.moveTo(px, py); g.lineTo(ex, ey); g.stroke(); }
+        g.restore(); burst(px, py, w * 1.9, q / 5, '#d97757', 14, 5); disc(px, py, Math.max(1, Math.round(w * .7)), '#fffaf0');
+      }, q => { shake = Math.max(shake, 3); if (q % 4 === 2 && q < 22) agentHit(a, [18, 900, 2, q === 18 ? 'launch' : 0], 'cla'); });
+    }
+  });
+}
+function passive(a) { // Auto-Reply: dính combo thì Claude kéo Khương lướt ra, có hồi chiêu
+  for (const k in a.busy) if (a.busy[k]) a.busy[k]--;
+  if (a.esc) a.esc--;
+  if (a.form !== 1 || a.esc || a.an !== 'hit' || a.t < AUTO_REPLY[1] || a.hp <= 0 || over || cut || ult || a.alt > 40) return;
+  a.esc = AUTO_REPLY[0];
+  const away = dm.x > a.x ? -1 : 1, room = away < 0 ? a.x - 70 : W - 70 - a.x;
+  a.play('dash'); a.face = room > 150 ? away : -away; // kẹt góc thì lướt xuyên qua địch
+  a.pose = { ...a.pose, x: 0 }; buf = null; say('Auto-Reply: để mình né hộ.', 50);
+  const x = a.x; add(24, t => { agentBox(x, GY - 250, t, 'cla', 24); });
+}
+
 /* ---------- sự kiện của chiêu ---------- */
 function fire(a, e) {
   const f = a.face, X = o => a.x + (a.pose.x + o) * f, Y = o => GY + o - a.alt;
@@ -128,28 +184,7 @@ function fire(a, e) {
   if (e.spark) sparks(X(e.spark[0]), Y(e.spark[1]), '#ffcfa8', 7);
   if (e.spin) spinCable(a);
   if (e.lash) lashCable(a);
-  if (e.chat) { // khung thứ 3 là "ảo giác": to hơn và tự bám theo địch
-    const big = e.chat === 2; let px = X(84), py = Y(-128), done = 0; sparks(px, py, '#7fe0c4', big ? 12 : 6);
-    add(80, t => {
-      if (done) return; for (let i = 1; i < 4; i++) line(px - f * (34 + i * 12), py - 10 + i * 5, px - f * (44 + i * 22), py - 10 + i * 5, 3, '#7fe0c4');
-      if (big) { box(px - 41, py - 27, 82, 54, '#7fe0c4'); g.fillStyle = '#10201c'; [60, 66, 50, 64, 56, 34].forEach((w, i) => g.fillRect(Math.round(px - 33), Math.round(py - 20 + i * 7), w, 3)); } else chat(px, py, false);
-    }, () => { px += 13 * f; if (big) py += clamp(GY - 110 * SPRK - dm.alt - py, -5, 5) + Math.sin(T / 3) * 3; if (!done && Math.abs(dm.x - px) < 34 && dm.an !== 'down') { done = 1; hurt(a, [big ? 40 : 22, 900, big ? 8 : 3], 'gpt'); if (big) shake = 6; } });
-  }
-  if (e.stars) { // bay xoắn ngang cả sân, xuyên qua địch
-    const x0 = X(70), C = [['#4285f4', '#78a8f8', '#a9c7fb', '#d6e4fd'], ['#9b72cb', '#b795dd', '#cdb5ea', '#e4d8f5']]; let hit = 0;
-    const pos = (q, s) => [x0 + q * 11 * f, GY - 112 * SPRK + Math.sin(q / 3 + s * Math.PI) * 44];
-    add(74, t => { for (const s of [0, 1]) for (let k = 6; k >= 0; k--) { const q = t - k * 1.3; if (q >= 0) star4(...pos(q, s), [30, 22, 17, 13, 10, 8, 6][k], C[s][Math.min(3, k)]); } },
-      t => { const px = pos(t, 0)[0]; if (!hit && (px - dm.x) * f > -30 && (px - dm.x) * f < 60) { hit = t; hurt(a, [38, 900, 2], 'gem'); } if (hit && t === hit + 7) hurt(a, [38, 900, 8, 'launch'], 'gem'); });
-  }
-  if (e.gather) add(12, t => { const px = X(84), py = Y(-132); for (let i = 0; i < 10; i++) { const n = i * .63 + t / 5, q = 70 * (1 - t / 13); disc(px + Math.cos(n) * q, py + Math.sin(n) * q, 3, i % 2 ? '#f6dfb0' : '#d97757'); } burst(px, py, 4 + t * 1.6, t / 6, '#f0a37f', 12, 3); });
-  if (e.beam) { // tia xuyên cả sân
-    add(26, t => {
-      const px = Math.round(X(88)), py = Math.round(Y(-136)), w = (t < 4 ? t / 4 : t > 20 ? (26 - t) / 6 : 1) * (20 + Math.sin(t * 1.7) * 3), L = f > 0 ? W + 20 - px : px + 20, x = f > 0 ? px : px - L;
-      for (const [k, c] of [[1.35, '#2a1210'], [1.15, '#a8431f'], [.95, '#d97757'], [.6, '#f6c79a'], [.28, '#fffaf0']]) { g.fillStyle = c; const h = Math.max(1, Math.round(w * k)); g.fillRect(x, py - h, L, h * 2); }
-      for (let i = 0; i < 7; i++) { const u = (i * 118 + t * 26) % L; burst(px + u * f, py + Math.sin(i * 2 + t / 2) * w * 1.1, 13, t / 4 + i, i % 2 ? '#f6dfb0' : '#d97757', 8, 3); }
-      burst(px, py, w * 1.9, t / 5, '#d97757', 14, 5); disc(px, py, Math.max(1, Math.round(w * .8)), '#fffaf0');
-    }, function (t) { if (a.an !== 'su') { this.life = t; return; } shake = Math.max(shake, 3); if (t % 4 === 2 && t < 22) hurt(a, [18, 900, 2, t === 18 ? 'launch' : 0], 'cla'); });
-  }
+  if (e.agent) summon(a, e.agent);
   if (e.agents) {
     const C = [['#eafff8', '#10a37f'], ['#eef2ff', '#4285f4'], ['#fdf0e6', '#d97757']], cx = dm.x, P = [[-112, -256], [-30, -294], [52, -256]];
     add(96, t => P.forEach((p, i) => {
@@ -330,7 +365,7 @@ const AI = ['u', 'wu', 'su'], COST = { 1: { i: 100, wi: 100 }, 2: { i: 100, si: 
 function go(n) { buf = null; me.play(n); $('name').textContent = me.set()[n].n || ''; }
 function canCancel(n) { // nối đòn đang đánh sang chiêu khác
   if (me.chain.includes(n)) return false;
-  const now = me.an, jab = /^j\d$|^sj$/.test(now) && me.landed, ai = AI.includes(now) && me.i >= (now === 'su' ? 2 : 1) && (me.form === 1 || me.landed) && n !== now;
+  const now = me.an, jab = /^j\d$|^sj$/.test(now) && me.landed, ai = AI.includes(now) && me.i >= (now === 'su' && me.form === 2 ? 2 : 1) && (me.form === 1 || me.landed) && n !== now;
   return (jab || ai) && (n === 'dash' || AI.includes(n) || ['i', 'wi', 'si'].includes(n));
 }
 function act(n) {
@@ -344,6 +379,7 @@ function act(n) {
     if (free) { aim(); go('j1'); } return;
   }
   if (!free && !canCancel(n)) return;
+  if (me.form === 1 && me.busy[n]) { if (me.busy[n] < 40) say(AGENT[{ u: 'gpt', wu: 'gem', su: 'cla' }[n]].name + ' đang bận', 24); return; }
   const c = (COST[me.form] || {})[n] || 0; if (me.en < c) return say('Chưa đủ năng lượng', 50);
   if (!me.set()[n]) return; me.en -= c;
   me.ult = free || me.form === 2 ? 1 : .8;
