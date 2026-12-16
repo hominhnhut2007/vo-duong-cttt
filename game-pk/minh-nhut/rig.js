@@ -9,7 +9,7 @@ const $ = id => document.getElementById(id);
 const W = 800, H = 450, GY = 412;
 const main = $('c').getContext('2d');
 const off = document.createElement('canvas'); off.width = W; off.height = H;
-const octx = off.getContext('2d', { willReadFrequently: true });
+const octx = off.getContext('2d');
 let g = main;
 const R = Math.PI / 180;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -175,7 +175,7 @@ const SPRK = .66, HS = 1; // chuẩn chung: người cao khoảng 120 px, đầu
 function pixelBody(pose, form, tint, full) { // trả về khung pixel của một tư thế, gốc chân ở (SX, SY), mặt quay phải
   const keep = g; g = sctx; sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.imageSmoothingEnabled = false; sctx.clearRect(0, 0, 560, 380);
   sctx.save(); sctx.translate(SX, SY); drawBody(pose, form); sctx.restore();
-  snap(spr, sctx, 0, 0, 560, 380);
+  if (!(window.STYLE && STYLE.fast)) snap(spr, sctx, 0, 0, 560, 380);
   if (tint) { sctx.globalCompositeOperation = 'source-atop'; sctx.fillStyle = tint; sctx.fillRect(0, 0, 560, 380); sctx.globalCompositeOperation = 'source-over'; }
   g = keep; if (full) return spr; // full: bản đầy đủ cho cảnh cận mặt
   sctx2.setTransform(1, 0, 0, 1, 0, 0); sctx2.clearRect(0, 0, 560, 380); sctx2.imageSmoothingEnabled = true; sctx2.imageSmoothingQuality = 'high';

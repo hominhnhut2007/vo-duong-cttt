@@ -143,9 +143,8 @@ function fire(a, e) {
   }
   juice(a, e, tg, f, X, Y);
   if (e.hit) hurt(a, e.hit);
-  if (e.blink) for (let i = 0; i < 4; i++) { // tàn ảnh khi lướt
-    const c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d');
-    add(8 + i * 4, t => { if (t === 1 + i * 2 && !c.done) { const keep = g; a.draw(); g = keep; q.drawImage(off, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = a.form === 2 ? '#7fe3f0' : '#8ceb96'; q.fillRect(0, 0, W, H); c.done = 1; } if (c.done && t % 2) { g.globalAlpha = .45; g.drawImage(c, 0, 0); g.globalAlpha = 1; } });
+  if (e.blink) { // lướt: chỉ vài vệt gió, không dựng lại tàn ảnh nhân vật (rất nặng)
+    const col = a.form === 2 ? '#7fe3f0' : '#8ceb96'; add(9, t => { for (let i = 0; i < 3; i++) { const x = a.x - a.face * (24 + i * 8 + t * 5); line(x, GY - a.alt - 34 - i * 30, x - a.face * (58 - t * 5), GY - a.alt - 34 - i * 30, 2, col); } });
   }
   if (e.nova) { const px = a.x, y = GY - 120 * SPRK; add(20, t => { const q = ease(t / 20) * e.nova; ring(px, y, q, Math.max(2, 14 - t), '#7fe3f0'); ring(px, y, q * .7, Math.max(1, 9 - t / 2), '#eafff8'); }); }
   if (e.arc) { const [x, y, r, a0, a1] = e.arc, px = X(x), py = Y(y), q = a.face; add(9, t => { g.save(); g.translate(Math.round(px), Math.round(py)); g.scale(q, 1); arc(0, 0, r * (.55 + t * .03), r, a0, a1, a.form === 2 ? '#bfe6ee' : '#d8ffb0', 1 - t / 9); g.restore(); }); }

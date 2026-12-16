@@ -11,46 +11,79 @@
   const RIM_UP = 1.16, RIM_DN = .8; // sáng mép trên, tối mép dưới (ánh sáng từ trên xuống, không lật theo hướng mặt)
   const LUT = new Uint8Array(256); for (let i = 0; i < 256; i++) LUT[i] = Math.min(255, Math.round(i / STEP) * STEP);
 
-  let sc = null, sx = null;
+  let sc = null, sx = null, pc = null, px_ = null, A = new Uint8Array(W * H);
+  const PK = 4, PW = W / PK, PH = Math.ceil(H / PK);
   function scratch() {
-    if (!sc) { sc = document.createElement('canvas'); sc.width = W; sc.height = H; sx = sc.getContext('2d', { willReadFrequently: true }); }
-    sx.setTransform(1, 0, 0, 1, 0, 0); sx.clearRect(0, 0, W, H); sx.globalAlpha = 1; sx.globalCompositeOperation = 'source-over';
+    if (!sc) {
+      sc = document.createElement('canvas'); sc.width = W; sc.height = H; sx = sc.getContext('2d', { willReadFrequently: true });
+      pc = document.createElement('canvas'); pc.width = PW; pc.height = PH; px_ = pc.getContext('2d', { willReadFrequently: true });
+    }
+    sx.setTransform(1, 0, 0, 1, 0, 0); sx.globalAlpha = 1; sx.globalCompositeOperation = 'source-over';
     return sx;
   }
 
-  /* chốt pixel: cạnh sắc (không còn viền mờ), bảng màu rời, viền tối bao quanh, mép trên sáng, mép dưới tối */
-  function finish(ctx) {
-    const im = ctx.getImageData(0, 0, W, H), d = im.data, u = new Uint32Array(d.buffer), n = W * H, A = new Uint8Array(n);
-    let x0 = W, x1 = -1, y0 = H, y1 = -1; // khung chữ nhật chứa sprite: chỉ xử lý trong đó, phần sân trống bỏ qua
-    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) if ((u[i] >>> 24) >= 110) { A[i] = 1; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-    if (x1 < 0) { ctx.clearRect(0, 0, W, H); return; }
-    x0 = Math.max(0, x0 - 1); x1 = Math.min(W - 1, x1 + 1); y0 = Math.max(0, y0 - 1); y1 = Math.min(H - 1, y1 + 1);
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-      const i = y * W + x, j = i * 4;
+  /* tìm khung chữ nhật chứa sprite bằng một bản thu nhỏ 1/4, để khỏi đọc và quét cả 360.000 điểm ảnh cho một nhân vật */
+  function bounds(src) {
+    px_.clearRect(0, 0, PW, PH); px_.imageSmoothingEnabled = true; px_.imageSmoothingQuality = 'medium'; px_.drawImage(src, 0, 0, W / PK, H / PK);
+    const u = new Uint32Array(px_.getImageData(0, 0, PW, PH).data.buffer);
+    let x0 = PW, x1 = -1, y0 = PH, y1 = -1;
+    for (let y = 0, i = 0; y < PH; y++) for (let x = 0; x < PW; x++, i++) if (u[i] >>> 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    return x1 < 0 ? null : [(x0 - 2) * PK, (y0 - 2) * PK, (x1 + 3) * PK, (y1 + 3) * PK];
+  }
+
+  /* chốt pixel trong vùng (X, Y, w, h): cạnh sắc, bảng màu rời, viền tối bao quanh, mép trên sáng, mép dưới tối */
+  function finish(ctx, X, Y, w, h) {
+    const im = ctx.getImageData(X, Y, w, h), d = im.data, u = new Uint32Array(d.buffer), n = w * h;
+    for (let i = 0; i < n; i++) A[i] = (u[i] >>> 24) >= 110 ? 1 : 0;
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
+      const j = i * 4;
       if (A[i]) {
-        const up = y > 0 && !A[i - W], dn = y < H - 1 && !A[i + W];
+        const up = y > 0 ? !A[i - w] : Y > 0, dn = y < h - 1 ? !A[i + w] : Y + h < H;
         const f = up ? RIM_UP : dn ? RIM_DN : 1;
         d[j] = LUT[Math.min(255, d[j] * f | 0)]; d[j + 1] = LUT[Math.min(255, d[j + 1] * f | 0)]; d[j + 2] = LUT[Math.min(255, d[j + 2] * f | 0)]; d[j + 3] = 255;
-      } else if ((x > 0 && A[i - 1]) || (x < W - 1 && A[i + 1]) || (y > 0 && A[i - W]) || (y < H - 1 && A[i + W])) {
+      } else if ((x > 0 && A[i - 1]) || (x < w - 1 && A[i + 1]) || (y > 0 && A[i - w]) || (y < h - 1 && A[i + w])) {
         d[j] = OUT[0]; d[j + 1] = OUT[1]; d[j + 2] = OUT[2]; d[j + 3] = 255;
       } else d[j + 3] = 0;
     }
-    ctx.clearRect(0, 0, W, H); ctx.putImageData(im, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+    ctx.putImageData(im, X, Y);
   }
 
-  /* nếu trình duyệt chặn đọc điểm ảnh (ảnh tainted) thì vẽ nguyên bản, tuyệt đối không để mất nhân vật */
-  function safe(q) { try { finish(q); } catch (e) { if (!safe.warned) { safe.warned = 1; console.warn('STYLE: bỏ qua bước chốt pixel,', e.message); } } }
+  /* paint(q): vẽ sprite cỡ trong sân lên q. box: khung [x0, y0, x1, y1] trên sân.
+     Nếu trình duyệt chặn đọc điểm ảnh (ảnh tainted) thì vẽ nguyên bản, tuyệt đối không để mất nhân vật. */
+  function run(g, box, paint) {
+    const X = Math.max(0, Math.floor(box[0])), Y = Math.max(0, Math.floor(box[1])), w = Math.min(W, Math.ceil(box[2])) - X, h = Math.min(H, Math.ceil(box[3])) - Y;
+    if (w <= 0 || h <= 0) return;
+    const q = scratch();
+    q.save(); q.beginPath(); q.rect(X, Y, w, h); q.clip(); q.clearRect(X, Y, w, h); paint(q); q.restore();
+    try { finish(q, X, Y, w, h); } catch (e) { if (!run.warned) { run.warned = 1; console.warn('STYLE: bỏ qua bước chốt pixel,', e.message); } }
+    g.drawImage(sc, X, Y, w, h, X, Y, w, h);
+  }
+
+  /* đường vẽ nhanh cho máy yếu (STYLE.fast): cạnh sắc + viền tối làm hẳn trên card đồ hoạ, không đọc điểm ảnh về */
+  let fc = null, fx_ = null, ec = null, ex = null;
+  function quick(g, paint) {
+    if (!fc) { fc = document.createElement('canvas'); ec = document.createElement('canvas'); fc.width = ec.width = W; fc.height = ec.height = H; fx_ = fc.getContext('2d'); ex = ec.getContext('2d'); }
+    fx_.clearRect(0, 0, W, H); fx_.save(); paint(fx_); fx_.restore();
+    ex.clearRect(0, 0, W, H); ex.drawImage(fc, 0, 0); ex.globalCompositeOperation = 'source-in'; ex.fillStyle = 'rgb(' + OUT + ')'; ex.fillRect(0, 0, W, H); ex.globalCompositeOperation = 'source-over';
+    g.drawImage(ec, -1, 0); g.drawImage(ec, 1, 0); g.drawImage(ec, 0, -1); g.drawImage(ec, 0, 1); g.drawImage(fc, 0, 0);
+  }
 
   /* off: lớp vẽ nhân vật cỡ đầy đủ. Thu về cỡ trong sân (k) rồi chốt pixel, vẽ lên g tại (px, py) là chân nhân vật */
   function blit(g, off, px, py, k) {
-    const q = scratch(); q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high';
-    q.translate(px, py); q.scale(k, k); q.translate(-px, -py); q.drawImage(off, 0, 0); q.setTransform(1, 0, 0, 1, 0, 0);
-    safe(q); g.drawImage(sc, 0, 0);
+    const paint = q => { q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.translate(px, py); q.scale(k, k); q.translate(-px, -py); q.drawImage(off, 0, 0); };
+    if (g.globalAlpha < .7) { g.save(); paint(g); g.restore(); return; } // bóng mờ khi ra đòn: không cần chốt pixel
+    if (window.STYLE.fast) return quick(g, q => { q.imageSmoothingEnabled = false; q.translate(px, py); q.scale(k, k); q.translate(-px, -py); q.drawImage(off, 0, 0); });
+    scratch(); let b;
+    try { b = bounds(off); } catch (e) { b = [0, 0, W, H]; }
+    if (b) run(g, [px + (b[0] - px) * k - 3, py + (b[1] - py) * k - 3, px + (b[2] - px) * k + 3, py + (b[3] - py) * k + 3], paint);
   }
   /* off đã ở cỡ trong sân (Minh Nhựt dựng sẵn bản thu nhỏ): chỉ chốt pixel */
   function draw(g, off) {
-    const q = scratch(); q.imageSmoothingEnabled = false; q.drawImage(off, 0, 0);
-    safe(q); g.drawImage(sc, 0, 0);
+    if (g.globalAlpha < .7) { g.drawImage(off, 0, 0); return; }
+    if (window.STYLE.fast) return quick(g, q => { q.imageSmoothingEnabled = false; q.drawImage(off, 0, 0); });
+    scratch(); let b;
+    try { b = bounds(off); } catch (e) { b = [0, 0, W, H]; }
+    if (b) run(g, b, q => { q.imageSmoothingEnabled = false; q.drawImage(off, 0, 0); });
   }
 
   /* ---------- sân chung ---------- */

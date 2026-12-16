@@ -204,9 +204,8 @@ function fire(a, e) {
   if (e.behind) { const d = tg.x + e.behind * f > W - 70 || tg.x + e.behind * f < 70 ? -1 : 1, from = a.x; a.x = clamp(tg.x + e.behind * f * d, 70, W - 70); a.face = tg.x > a.x ? 1 : -1; const x = a.x; add(16, t => { gate(x, GY - 100, 20, 80, t * 3, '#8f7ad0', pop(t + 4, 20)); if (t < 8) line(from, GY - 100, x, GY - 100, 8 - t, 'rgba(235,235,250,.7)'); }); }
   if (e.hit) grab(a, e.hit);
   if (e.streak) streaks(a);
-  if (e.blink) for (let i = 0; i < 4; i++) { // tàn ảnh khi lướt
-    const c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d');
-    add(8 + i * 4, t => { if (t === 1 + i * 2 && !c.done) { const keep = g; a.draw(); g = keep; q.drawImage(off, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = '#96beff'; q.fillRect(0, 0, W, H); c.done = 1; } if (c.done && t % 2) { g.globalAlpha = .45; g.drawImage(c, 0, 0, W, H); g.globalAlpha = 1; } });
+  if (e.blink) { // lướt: chỉ vài vệt gió, không dựng lại tàn ảnh nhân vật (rất nặng)
+    const col = '#96beff'; add(9, t => { for (let i = 0; i < 3; i++) { const x = a.x - a.face * (24 + i * 8 + t * 5); line(x, GY - a.alt - 34 - i * 30, x - a.face * (58 - t * 5), GY - a.alt - 34 - i * 30, 2, col); } });
   }
   if (e.nova) { const px = a.x, y = GY - 110; add(20, t => { const q = ease(t / 20) * e.nova; ring(px, y, q, Math.max(2, 12 - t), '#c9cbe0'); ring(px, y, q * .7, Math.max(1, 8 - t / 2), '#ffffff'); }); }
   if (e.arc) { const [x, y, r, a0, a1] = e.arc, px = X(x), py = Y(y), c = a.form === 2 ? '111,216,255' : '255,176,31'; add(9, t => { g.save(); g.translate(px, py); g.scale(f, 1); const k = .75 + t * .05, al = 1 - t / 9; arc(0, 0, r * k * 1.05, r * k * 1.35, a0 - 18, a1 + 14, `rgba(${c},${al * .8})`, 1); arc(0, 0, r * k * 1.1, r * k * 1.28, a0 - 8, a1 + 6, `rgba(255,255,255,${al})`, 1); g.restore(); }); thud(.08); }

@@ -177,9 +177,8 @@ function fire(a, e) {
   if (e.say) say(e.say); if (e.dark) dark = e.dark; if (e.flash) flash = e.flash; if (e.shake) shake = e.shake; if (e.hit) hurt(a, e.hit, 0, e.hit[1] >= 700);
   if (e.arc) { const [x, y, r, a0, a1] = e.arc, px = X(x), py = Y(y); add(9, t => { g.save(); g.translate(Math.round(px), Math.round(py)); g.scale(f, 1); const k = 1 - t / 9, R1 = r * (1.12 + t * .02); const th = m => R1 - Math.min(R1 * m, 34 * m * 2); arc(0, 0, th(.55), R1 + 3, a0 - 6, a1 + 6, '#1a1024', k); arc(0, 0, th(.48), R1, a0, a1, a.form === 2 ? '#ff8a4c' : '#7fd4ff', k); arc(0, 0, th(.26), R1 - 3, a0, a1, '#fffaf0', k); g.restore(); }); }
   if (e.line) { const [x, y, l] = e.line, px = X(x), py = Y(y); add(7, t => { for (let i = -2; i < 3; i++) line(px + f * i * i * 3, py + i * 7, px + f * (l + 20 - i * i * 8), py + i * 7, t < 4 ? 2 : 1, '#fffaf0'); }); }
-  if (e.blink) for (let i = 0; i < 4; i++) {
-    const c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d'), col = a.form === 2 ? '217,119,87' : '80,200,255';
-    add(8 + i * 4, t => { if (t === 1 + i * 2 && !c.done) { const keep = g; a.draw.call(a); g = keep; q.drawImage(off, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = `rgb(${col})`; q.fillRect(0, 0, W, H); c.done = 1; } if (c.done && t % 2) { g.globalAlpha = .45; g.drawImage(c, 0, 0); g.globalAlpha = 1; } });
+  if (e.blink) { // lướt: chỉ vài vệt gió, không dựng lại tàn ảnh nhân vật (rất nặng)
+    const col = a.form === 2 ? '#d97757' : '#50c8ff'; add(9, t => { for (let i = 0; i < 3; i++) { const x = a.x - a.face * (24 + i * 8 + t * 5); line(x, GY - a.alt - 34 - i * 30, x - a.face * (58 - t * 5), GY - a.alt - 34 - i * 30, 2, col); } });
   }
   if (e.boom) sparks(X(e.boom[1]), Y(e.boom[2]), e.boom[0], 12);
   if (e.spark) sparks(X(e.spark[0]), Y(e.spark[1]), '#ffcfa8', 7);

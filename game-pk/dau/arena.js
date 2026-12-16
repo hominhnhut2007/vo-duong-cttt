@@ -328,8 +328,15 @@ function simulate(n) {
   stats = null; mode = keep; wins = [0, 0]; spawn(); return out;
 }
 let ready = false, last = 0, acc = 0;
+/* máy yếu: nếu cứ vẽ chậm hoặc rớt khung thì tự chuyển nhân vật sang đường vẽ nhanh (xem STYLE.fast) */
+let slowFrames = 0;
+function perf(ms, gap) {
+  if (STYLE.fast || document.hidden) return;
+  slowFrames = Math.max(0, slowFrames + (ms > 12 || (gap > 28 && gap < 500) ? 1 : -1));
+  if (slowFrames > 45) STYLE.fast = true;
+}
 function loop(ts) {
-  if (ready && !window.DBG_HOLD) { acc += Math.min(34, ts - last) * (slowMo ? .25 : 1); while (acc >= 16.66) { acc -= 16.66; tick(); } render(); }
+  if (ready && !window.DBG_HOLD) { acc += Math.min(34, ts - last) * (slowMo ? .25 : 1); let n = 0; while (acc >= 16.66) { acc -= 16.66; tick(); n++; } if (n) { const t0 = performance.now(); render(); perf(performance.now() - t0, ts - last); } /* màn 120/144 Hz: chưa sang khung mới thì khỏi vẽ lại */ }
   last = ts; requestAnimationFrame(loop);
 }
 start().then(() => { ready = true; }).catch(e => { el('err').textContent = 'Không mở được sân đấu: ' + e.message; console.error(e); });

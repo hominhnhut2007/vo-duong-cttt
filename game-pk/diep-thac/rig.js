@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const W = 800, H = 450, GY = 412;
 const main = $('c').getContext('2d');
 const off = document.createElement('canvas'); off.width = W; off.height = H;
-const octx = off.getContext('2d', { willReadFrequently: true });
+const octx = off.getContext('2d');
 let g = main;
 /* cỡ người trong sân: vẽ đầy đủ rồi thu mềm về còn khoảng 2/3, cùng kiểu với Minh Nhựt */
 const SPRK = .62; // chuẩn chung: người cao khoảng 120 px, đầu cao khoảng 33 px (Thác là mốc)
