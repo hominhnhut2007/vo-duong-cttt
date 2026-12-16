@@ -9,6 +9,8 @@ const mix = (a, b, t) => {
   o.flip = b.flip; return o;
 };
 const FREE = ['idle', 'run', 'guard'];
+const easeIO = t => t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t); // vào chậm ra chậm, cho các động tác ngã/dậy
+const HOLDSTILL = ['hit', 'launch', 'down', 'lose', 'win', 'guard', 'kj', 'kjl'];
 
 class Actor {
   constructor(x, face, form) { this.x = x; this.face = face; this.form = form; this.vy = 0; this.alt = 0; this.hp = 1000; this.en = 100; this.ctx = 0; this.ai = ''; this.trio = { gpt: 0, gem: 0, cla: 0 }; this.full = 0; this.rescue = 1; this.chain = []; this.landed = 0; this.auto = 40; this.parry = 0; this.boost = 1; this.ult = 1; this.busy = { u: 0, wu: 0, su: 0 }; this.esc = 0; this.pose = { ...this.base() }; this.play('idle'); }
@@ -36,7 +38,8 @@ class Actor {
       q.t = q.flurry ? [[D + 10 + Math.sin(s) * 70, -118 + Math.cos(s * 1.3) * 52, 1, .1], [D + 10 - Math.sin(s) * 70, -118 - Math.cos(s * 1.7) * 52, 1, -.1], bL, bR] : [[D - 4, yy - 34, 1, q.reach ? .1 : undefined], [D + 4, yy + 22, 1, q.reach ? -.1 : undefined], bL, bR];
       q.open = q.flurry ? [0, 0, .8, .8] : q.reach ? [.9, .9, .8, .8] : [.15, .15, .8, .8];
     }
-    this.pose = mix(this.from, q, q.flurry ? .6 : ease(clamp(this.ft / Math.min(k[0], k[0] > 30 ? 14 : this.form === 2 && k[0] < 9 ? 4 : 7), 0, 1)));
+    this.pose = mix(this.from, q, q.flurry ? .6 : a.smooth && this.i > 0 ? easeIO(clamp(this.ft / k[0], 0, 1)) : ease(clamp(this.ft / Math.min(k[0], k[0] > 30 ? 14 : this.form === 2 && k[0] < 9 ? 4 : 7), 0, 1)));
+    if (this.form === 1 && k[0] > 14 && this.ft > 6 && !HOLDSTILL.includes(this.an)) { const w = Math.min(1, (this.ft - 6) / 8), s1 = Math.sin(this.t / 7), s2 = Math.sin(this.t / 5 + 1); this.pose = { ...this.pose, torso: this.pose.torso + s1 * 1.6 * w, head: (this.pose.head || 0) + s2 * 2 * w, aB: this.pose.aB + s2 * 4 * w, fB: this.pose.fB + s1 * 5 * w, y: (this.pose.y || 0) + Math.abs(s1) * -1.5 * w }; } // giữ dáng lâu thì vẫn thở, không đứng đơ
     this.pose.air = this.form === 1 && !!a.air;
   }
   draw(tint, alpha) {
@@ -187,6 +190,7 @@ function fire(a, e) {
   if (e.spark) sparks(X(e.spark[0]), Y(e.spark[1]), '#ffcfa8', 7);
   if (e.spin) spinCable(a);
   if (e.lash) lashCable(a);
+  if (e.kit) KIT[e.kit](a, e);
   if (e.agent) summon(a, e.agent);
   if (e.agents) {
     const C = [['#eafff8', '#10a37f'], ['#eef2ff', '#4285f4'], ['#fdf0e6', '#d97757']], cx = dm.x, P = [[-112, -256], [-30, -294], [52, -256]];
@@ -363,8 +367,8 @@ function cutDraw() {
 
 /* ---------- phím bấm ---------- */
 const key = {};
-const M1 = [['J', 'j', 'Gõ Phím (bấm liên tục)'], ['S+J', 'sj', 'Prompt Injection'], ['K J', 'kj', 'Rơi Máy'], ['U', 'u', 'ChatGPT'], ['W+U', 'wu', 'Gemini'], ['S+U', 'su', 'Claude'], ['I', 'i', 'Multi-Agent'], ['W+I', 'wi', 'Kernel Panic'], ['S+I', 'tf', 'Biến hình'], ['L', 'dash', 'Alt-Tab (lướt)'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'win', 'Thắng']];
-const M2 = [['J', 'j', 'Đa Luồng (bấm liên tục)'], ['S+J', 'sj', 'Quét Bug'], ['K J', 'kj', 'Deploy'], ['U', 'u', 'Tool Use'], ['W+U', 'wu', 'Extended Thinking'], ['S+U', 'su', 'Bạn Nói Hoàn Toàn Đúng!'], ['I', 'i', 'Claude Code'], ['S+I', 'si', 'Context Compacted'], ['L', 'dash', 'Phóng xúc tu (lướt)'], ['', 'hit', 'Trúng đòn'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
+const M1 = [['J', 'j', 'Spam Code (bấm 3 lần)'], ['S+J', 'sj', 'Prompt Injection'], ['K J', 'kj', 'Kernel Panic'], ['U', 'u', 'ChatGPT: Sóng Thần Code'], ['W+U', 'wu', 'Gemini: Nano Banana'], ['S+U', 'su', 'Claude'], ['I', 'i', 'sudo rm -rf /'], ['W+I', 'wi', 'Overclock'], ['S+I', 'tf', 'Biến hình'], ['L', 'dash', 'Alt-Tab (lướt)'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'win', 'Thắng']];
+const M2 = [['J', 'j', 'Đa Luồng (bấm liên tục)'], ['S+J', 'sj', 'Garbage Collector: tóm đập'], ['K J', 'kj', 'Deploy'], ['U', 'u', 'Kraken'], ['W+U', 'wu', 'Extended Thinking'], ['S+U', 'su', 'Bạn Nói Hoàn Toàn Đúng!'], ['I', 'i', 'Sub-agents'], ['S+I', 'si', 'Context Compacted'], ['L', 'dash', 'Phóng xúc tu (lướt)'], ['', 'hit', 'Trúng đòn'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
 const AI = ['u', 'wu', 'su'], COST = { 1: { i: 100, wi: 100 }, 2: { i: 100, si: 300 } };
 function go(n) { buf = null; me.play(n); $('name').textContent = me.set()[n].n || ''; }
 function canCancel(n) { // nối đòn đang đánh sang chiêu khác
@@ -378,7 +382,7 @@ function act(n) {
   if (n === 'j') {
     const m = /^j(\d)$/.exec(me.an);
     if (me.an === 'jump') return go('kj');
-    if (m) { if (+m[1] < (me.form === 1 ? 4 : 5)) buf = 'j' + (+m[1] + 1); return; }
+    if (m) { if (+m[1] < (me.form === 1 ? 3 : 5)) buf = 'j' + (+m[1] + 1); return; }
     if (AI.includes(me.an) && me.form === 1 && me.landed && !me.chain.includes('j1')) { settle(); me.chain.push('j1'); return go('j1'); }
     if (free) { aim(); go('j1'); } return;
   }
@@ -458,7 +462,7 @@ function tick() {
     world();
   }
   if (me.vy || me.alt > 0) { me.alt += me.vy; me.vy -= .42; if (me.alt <= 0) me.alt = me.vy = 0; }
-  if (dm.alt > 0 && !(me.form === 2 && me.an === 'u' && me.i === 2)) dm.alt = Math.max(0, dm.alt - 11);
+  if (dm.alt > 0 && !(me.form === 2 && (me.an === 'sj' || me.an === 'u' && me.i === 2))) dm.alt = Math.max(0, dm.alt - 11);
   me.step(); dm.step();
   if (!bot && !over && dm.an === 'idle' && me.an === 'idle' && me.t > 25 && !cut && !fx.length) { const gap = me.form === 1 ? 165 : 190, to = me.x < 400 ? me.x + gap : me.x - gap; if (Math.abs(to - dm.x) > 4) dm.x += Math.sign(to - dm.x) * 4; dm.face = dm.x > me.x ? -1 : 1; me.face = -dm.face; }
   for (const f of [...fx]) { f.t++; if (f.tick) f.tick(f.t); } fx = fx.filter(f => f.t < f.life);
@@ -494,9 +498,9 @@ function render() {
   }
   if (dark) { g.fillStyle = `rgba(10,8,18,${Math.min(.72, dark / 14)})`; g.fillRect(-20, -20, W + 40, H + 40); }
   for (const a of [dm, me]) { const w = a.form === 2 ? 60 : 52; g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect((a.x - w) | 0, GY - 1, w * 2, 4); g.fillRect((a.x - w + 10) | 0, GY + 3, w * 2 - 20, 2); }
+  for (const f of fx) if (f.under) f.draw(f.t); // lớp dưới vẽ trước cả hai người, giống sân đấu
   dm.draw('rgba(52,70,110,.5)');
   if (two && me.an !== 'lose') for (let i = 0; i < 12; i++) { const u = (T * 2 + i * 23) % 130, x = me.x + me.pose.x * me.face + Math.sin(i * 2.3 + T / 16) * (58 - u * .25); disc(x, GY + me.pose.y - 12 - u * 1.7, u < 60 ? 4 : u < 100 ? 3 : 1, i % 3 ? '#d97757' : '#f6dfb0'); }
-  for (const f of fx) if (f.under) f.draw(f.t);
   if (!cut) ghosts(me);
   me.draw();
   const gl = me.pose.glow; if (me.form === 1 && gl) for (let i = 0; i < 7; i++) { const E = dir(me.pose.aF, 28), a = i * .9 + T / 9, r = 22 + ((T * 2 + i * 7) % 24); disc(me.x + (me.pose.x + 23 + E[0] + 30) * me.face + Math.cos(a) * r, GY - me.alt - 155 + E[1] + Math.sin(a) * r, 2, gl); }
@@ -508,7 +512,8 @@ let last = 0;
 function loop(ts) { // xin khung kế tiếp trước, để một lỗi vẽ không bao giờ làm game đứng hình
   requestAnimationFrame(loop);
   const dt = Math.min(60, ts - last); last = ts; if (window.DBG_HOLD) return;
-  try { acc += dt * (slow ? .25 : 1); while (acc >= 16.66) { acc -= 16.66; tick(); } render(); }
+  try { acc += dt * (slow ? .25 : 1); if (!slow && dt > 14.5 && acc > 13.5 && acc < 16.66) acc = 16.66; // màn hình 60Hz: mỗi khung đúng một nhịp, không lúc 0 lúc 2
+    while (acc >= 16.66) { acc -= 16.66; tick(); } render(); }
   catch (e) { console.error(e); ult = null; cut = null; fx = []; stop = 0; }
 }
 IMG.decode().then(() => { stage(); reset(1); requestAnimationFrame(t => { last = t; loop(t); }); });

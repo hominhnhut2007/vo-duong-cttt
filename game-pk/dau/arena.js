@@ -200,8 +200,8 @@ function think(s) {
   ai.dx = 0; let guard = false;
   if (inCombo(s) && F.combo >= 3 && Math.random() < .03 && breakCombo(s)) return { dx: 0, guard };
   if (s.route() && Math.random() < .08) s.act('tf');
-  const free = s.FREE.includes(m.an), zoner = (s.id === 'thac' && m.form === 1) || (s.id === 'nhut' && m.form === 2);
-  const jr = s.id === 'thac' ? (m.form === 1 ? 420 : 135) : s.id === 'nhut' ? (m.form === 1 ? 115 : 430) : s.id === 'long' ? 135 : (m.form === 1 ? 125 : 230);
+  const free = s.FREE.includes(m.an), zoner = (s.id === 'thac' && m.form === 1) || (s.id === 'nhut' && m.form === 2) || (s.id === 'khuong' && m.form === 1);
+  const jr = s.id === 'thac' ? (m.form === 1 ? 420 : 135) : s.id === 'nhut' ? (m.form === 1 ? 115 : 430) : s.id === 'long' ? 135 : (m.form === 1 ? 420 : 230);
   if (!free) { // đang ra đòn: bấm tiếp combo, trúng thì thử nối chiêu
     if (/^j\d$/.test(m.an) && Math.random() < .3 && (d < jr + 40 || m.landed)) s.act('j');
     if (m.landed && Math.random() < .07) s.act(pickW([['u', 3], ['wu', 3], ['su', 2], ['i', 2], ['dash', 1]]));
@@ -282,7 +282,7 @@ function tick() {
     const m = s.me(), o = SIDES[1 - s.slot].me(); m.en = Math.min(300, m.en + (m.form === 2 && s.id === 'khuong' ? .2 : .1));
     if (m.brk > 0) m.brk--; if (m.brkCd > 0) m.brkCd--;
     if (m.full) m.full--; for (const k in m.trio) if (m.trio[k]) m.trio[k]--;
-    if (m.alt > 0 && !m.vy && !(o.an === 'u' && o.form === 2)) m.alt = Math.max(0, m.alt - 11);
+    if (m.alt > 0 && !m.vy && !(o.form === 2 && (o.an === 'u' || o.an === 'sj'))) m.alt = Math.max(0, m.alt - 11);
     s.helper();
   }
   const [a, b] = SIDES.map(s => s.me()), solid = o => !['dash', 'launch', 'down'].includes(o.an) && !o.alt && (o.pose.al ?? 1) > .5;
@@ -364,7 +364,7 @@ function perf(ms, gap) {
   if (slowFrames > 45) STYLE.fast = true;
 }
 function loop(ts) {
-  if (ready && !window.DBG_HOLD) { acc += Math.min(34, ts - last) * (slowMo ? .25 : 1); let n = 0; while (acc >= 16.66) { acc -= 16.66; tick(); n++; } if (n) { const t0 = performance.now(); render(); perf(performance.now() - t0, ts - last); } /* màn 120/144 Hz: chưa sang khung mới thì khỏi vẽ lại */ }
+  if (ready && !window.DBG_HOLD) { const dt = Math.min(34, ts - last); acc += dt * (slowMo ? .25 : 1); if (!slowMo && dt > 14.5 && acc > 13.5 && acc < 16.66) acc = 16.66; /* màn hình 60Hz: mỗi khung đúng một nhịp */ let n = 0; while (acc >= 16.66) { acc -= 16.66; tick(); n++; } if (n) { const t0 = performance.now(); render(); perf(performance.now() - t0, ts - last); } /* màn 120/144 Hz: chưa sang khung mới thì khỏi vẽ lại */ }
   last = ts; requestAnimationFrame(loop);
 }
 start().then(() => { ready = true; }).catch(e => { el('err').textContent = 'Không mở được sân đấu: ' + e.message; console.error(e); });

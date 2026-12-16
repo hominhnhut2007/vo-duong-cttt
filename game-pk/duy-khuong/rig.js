@@ -84,7 +84,7 @@ function draw1(p) { // gốc toạ độ: điểm chạm đất
   const arm = (sx, sy, a, f, sl, fo, l, ba, bf) => {
     const E = dir(a, l), W = dir(f, 22);
     bridge(sx, sy, sx + E[0], sy + E[1], 6, '#d8cfb9'); bridge(sx + E[0], sy + E[1], sx + E[0] + W[0], sy + E[1] + W[1], 4, '#f0b48a');
-    at(sx + E[0], sy + E[1], 0, () => part(fo, bf - f)); at(sx, sy, 0, () => part(sl, ba - a));
+    if (p.noLap && fo === 'foreF') { const H2 = dir(f, 22); disc(sx + E[0] + H2[0], sy + E[1] + H2[1], 7, '#1a1024'); disc(sx + E[0] + H2[0], sy + E[1] + H2[1], 6, '#f0b48a'); } else at(sx + E[0], sy + E[1], 0, () => part(fo, bf - f)); at(sx, sy, 0, () => part(sl, ba - a)); // noLap: laptop đang bay đi (Overclock)
     if (sl === 'sleeveB') { const H2 = dir(f, 24), q = g.getTransform().transformPoint(new DOMPoint(sx + E[0] + H2[0], sy + E[1] + H2[1])); HAND = { x: q.x, y: q.y }; }
   };
   part('torso'); at(1, -62, p.head, () => { g.scale(HS, HS); part('head'); });
