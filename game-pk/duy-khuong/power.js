@@ -265,8 +265,9 @@ function codeTex() { // một tấm code tô màu, vẽ một lần rồi cắt 
 }
 const GUN = [['for', 'kw'], ['0x1F', 'num'], ['null', 'kw'], ['&&', 'op'], ['i++', 'op'], ['()', 'op'], ['await', 'kw'], ['[]', 'op'], ['NaN', 'num'], ['"404"', 'str']];
 const KIT = {
-  key1(a) { // Ctrl: một nút phím bay nhanh
-    const L = lap(a), f = a.face; sparks(L.x, L.y, '#bfe6ff', 6);
+  key1(a) { // Ctrl: một nút phím bay nhanh; địch sát người thì đập laptop đẩy văng ra
+    const L = lap(a), f = a.face, v = foe(a);
+    if (Math.abs(v.x - a.x) < 95 && v.alt < 80 && v.an !== 'down') { hitFrom(a, [18, 900, 16], 0, a.x); sparks(L.x + 14 * f, L.y, '#9fd0ff', 10); shake = Math.max(shake, 8); term(a.x + f * 40, GY - a.alt - 140, 'Ctrl+Z', '#9fd0ff', 12); return; } sparks(L.x, L.y, '#bfe6ff', 6);
     shot(a, L.x, L.y, 15 * f, 0, [16, 900, 3], { draw: (x, y) => codeTok(x, y, '{ }', SYN.op, 1.15), rx: 24 });
   },
   key3(a) { // Shift: ba phím xoè
@@ -328,9 +329,9 @@ KIT.tsunami = a => { // Sóng Thần Chữ: cửa sổ ChatGPT khổng lồ, ch�
     g.fillStyle = '#39ff9a'; g.fillRect(X + 4, Y + h - 12, 60, 8); g.fillStyle = '#0d1117'; g.save(); g.font = 'bold 8px Consolas,monospace'; g.textBaseline = 'middle'; g.fillText('$ npm run tsunami', X + 5, Y + h - 8); g.restore();
   }, null, 1);
   add(140, t => {
-    if (t < 18) { if (a.an !== 'u') return; const L = lap(a); for (let i = 0; i < 8; i++) { const n2 = i * .785 + t / 4, r = 34 - t * 1.4; disc(L.x + Math.cos(n2) * r, L.y + Math.sin(n2) * r, 3, i % 2 ? '#39ff9a' : '#9fd0ff'); } return; }
+    if (t < 12) { if (a.an !== 'u') return; const L = lap(a); for (let i = 0; i < 8; i++) { const n2 = i * .785 + t / 4, r = 34 - t * 1.4; disc(L.x + Math.cos(n2) * r, L.y + Math.sin(n2) * r, 3, i % 2 ? '#39ff9a' : '#9fd0ff'); } return; }
     if (done || px === null) return;
-    const H0 = 210 * ease(Math.min(1, (t - 18) / 9)) * (crash ? Math.max(0, 1 - crash / 22) : 1), L = 240, PK = .16;
+    const H0 = 210 * ease(Math.min(1, (t - 12) / 9)) * (crash ? Math.max(0, 1 - crash / 22) : 1), L = 240, PK = .16;
     const prof = u => (u < PK ? .36 + .64 * Math.pow(u / PK, .7) : 1 - (u - PK) / (1 - PK) * .88) * (1 + .05 * Math.sin(u * 22 - t / 3));
     for (let d = 0; d <= L; d += 4) { // thân sóng
       const u = d / L, h = H0 * prof(u), x = Math.round(px - d * f); if (x < -10 || x > W + 10 || h < 2) continue;
@@ -345,7 +346,7 @@ KIT.tsunami = a => { // Sóng Thần Chữ: cửa sổ ChatGPT khổng lồ, ch�
     if (crash) for (let i = 0; i < 16; i++) { const n2 = rnd(-2.6, -.5), r = crash * rnd(5, 12); disc(px - f * 10 + Math.cos(n2) * r * f * .6, GY - 60 + Math.sin(n2) * r, 5, i % 2 ? '#39ff9a' : '#9fd0ff'); }
   }, t => {
     if (done) return;
-    if (t < 18) { if (a.an !== 'u') { done = 1; cut0 = t; } return; }
+    if (t < 12) { if (a.an !== 'u') { done = 1; cut0 = t; } return; }
     if (px === null) { px = a.x + 22 * f; shake = 10; flash = 4; say('ChatGPT: Sóng Thần Code!', 60); dust(a.x + 30 * f, GY, 14, f, 10); }
     if (crash) { if (++crash > 22) done = 1; return; }
     px += 9 * f; if (cd) cd--;
@@ -507,7 +508,7 @@ KIT.banana = a => {
   let hx = hx0, hy = hy0, ang = f > 0 ? 0 : Math.PI;
   add(190, t => {
     if (gone) return;
-    const sk = clamp((t - 4) / 12, 0, 1), col = clamp((t - 16) / 6, 0, 1), P = trailPts(Hs, DR.N, DR.SP);
+    const sk = clamp((t - 2) / 8, 0, 1), col = clamp((t - 10) / 4, 0, 1), P = trailPts(Hs, DR.N, DR.SP);
     if (sk < 1) { const tip = P[Math.min(DR.N - 1, Math.floor(sk * DR.N))]; star4(tip[0], tip[1], 9, '#ffffff'); star4(tip[0], tip[1], 4, DR.gold); }
     for (const p of sparkles) { const k = t - p.t; if (k < 26) star4(p.x + p.vx * k, p.y + p.vy * k, Math.max(1, 7 - k / 4), p.c); }
     dragonBody(P, sk, col, fade, t);
@@ -515,8 +516,8 @@ KIT.banana = a => {
     if (birth && t - birth < 14) { ring(hx, hy, 24 + (t - birth) * 10, 3, '#a46fc8'); ring(hx, hy, 14 + (t - birth) * 7, 2, '#ffffff'); }
   }, t => {
     if (gone) return;
-    if (t < 22 && a.an !== 'wu') { gone = 1; sparks(hx, hy, '#9b72cb', 12); return; } // bị ngắt khi đang vẽ thì bức vẽ tan
-    if (t === 22) { phase = 1; birth = t; shake = 12; flash = 3; vx = f * 9; vy = -13; }
+    if (t < 14 && a.an !== 'wu') { gone = 1; sparks(hx, hy, '#9b72cb', 12); return; } // bị ngắt khi đang vẽ thì bức vẽ tan
+    if (t === 14) { phase = 1; birth = t; shake = 12; flash = 3; vx = f * 9; vy = -13; }
     if (!phase) return;
     const ty = GY - v.alt - 80;
     const steer = (tx, tyy, sp, turn) => { const want = Math.atan2(tyy - hy, tx - hx), cur = Math.atan2(vy, vx); let d = want - cur; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; const nA = cur + clamp(d, -turn, turn); vx = Math.cos(nA) * sp; vy = Math.sin(nA) * sp; };

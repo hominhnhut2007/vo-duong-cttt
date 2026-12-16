@@ -16,7 +16,8 @@ class Actor {
   constructor(x, face, form) { this.x = x; this.face = face; this.form = form; this.vy = 0; this.alt = 0; this.hp = 1000; this.en = 100; this.ctx = 0; this.ai = ''; this.trio = { gpt: 0, gem: 0, cla: 0 }; this.full = 0; this.rescue = 1; this.chain = []; this.landed = 0; this.auto = 40; this.parry = 0; this.boost = 1; this.ult = 1; this.busy = { u: 0, wu: 0, su: 0 }; this.esc = 0; this.pose = { ...this.base() }; this.play('idle'); }
   base() { return this.form === 1 ? IDLE : HOV; }
   set() { return this.form === 1 ? A1 : A2; }
-  play(n) { this.an = n; this.landed = 0; if (FREE.includes(n)) this.chain = []; this.t = 0; this.i = -1; this.ft = 0; this.from = this.pose; }
+  play(n) { if (this.armor && this.hp > 0 && ['hit', 'launch', 'down'].includes(n)) { this.armorHit = 10; return; } // giáp: đang gồng chiêu thì vẫn mất máu nhưng không bị ngắt
+    this.an = n; this.landed = 0; if (FREE.includes(n)) this.chain = []; this.t = 0; this.i = -1; this.ft = 0; this.from = this.pose; }
   step() {
     const a = this.set()[this.an]; this.t++;
     if (this === me) passive(this);
@@ -38,11 +39,13 @@ class Actor {
       q.t = q.flurry ? [[D + 10 + Math.sin(s) * 70, -118 + Math.cos(s * 1.3) * 52, 1, .1], [D + 10 - Math.sin(s) * 70, -118 - Math.cos(s * 1.7) * 52, 1, -.1], bL, bR] : [[D - 4, yy - 34, 1, q.reach ? .1 : undefined], [D + 4, yy + 22, 1, q.reach ? -.1 : undefined], bL, bR];
       q.open = q.flurry ? [0, 0, .8, .8] : q.reach ? [.9, .9, .8, .8] : [.15, .15, .8, .8];
     }
+    this.armor = !!(a.armor && this.i < a.armor); if (this.armorHit) this.armorHit--;
     this.pose = mix(this.from, q, q.flurry ? .6 : a.smooth && this.i > 0 ? easeIO(clamp(this.ft / k[0], 0, 1)) : ease(clamp(this.ft / Math.min(k[0], k[0] > 30 ? 14 : this.form === 2 && k[0] < 9 ? 4 : 7), 0, 1)));
     if (this.form === 1 && k[0] > 14 && this.ft > 6 && !HOLDSTILL.includes(this.an)) { const w = Math.min(1, (this.ft - 6) / 8), s1 = Math.sin(this.t / 7), s2 = Math.sin(this.t / 5 + 1); this.pose = { ...this.pose, torso: this.pose.torso + s1 * 1.6 * w, head: (this.pose.head || 0) + s2 * 2 * w, aB: this.pose.aB + s2 * 4 * w, fB: this.pose.fB + s1 * 5 * w, y: (this.pose.y || 0) + Math.abs(s1) * -1.5 * w }; } // giữ dáng lâu thì vẫn thở, không đứng đơ
     this.pose.air = this.form === 1 && !!a.air;
   }
   draw(tint, alpha) {
+    if (this.armorHit && alpha === undefined && !tint) tint = this.armorHit % 4 < 2 ? 'rgba(255,214,102,.55)' : undefined; // nháy vàng: đòn trúng vào giáp
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = (stop % 2 ? 5 : -5); }
     const dst = g; g = octx; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = false;
     g.translate(Math.round(this.x + jx), GY); g.scale(this.face, 1);

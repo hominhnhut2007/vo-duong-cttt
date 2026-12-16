@@ -212,7 +212,7 @@ function think(s) {
   }
   if (ai.guard > 0) { ai.guard--; return { dx: 0, guard: true }; }
   if (BUSY_FOE(o) && d < 300 && Math.random() < .035) { const r = Math.random(); if (r < .55) { ai.guard = 14 + Math.random() * 16 | 0; return { dx: 0, guard: true }; } if (r < .75) s.act('dash'); else s.jump(); }
-  if (zoner && d < 190) ai.dx = -dir; else if (!zoner && d > jr - 30) ai.dx = dir; else if (zoner && d > 420) ai.dx = dir;
+  if (zoner && d < (s.id === 'khuong' ? 260 : 190)) ai.dx = -dir; else if (!zoner && d > jr - 30) ai.dx = dir; else if (zoner && d > 420) ai.dx = dir;
   if ((m.x <= 80 && ai.dx < 0) || (m.x >= 720 && ai.dx > 0)) ai.dx = 0;
   if (--ai.cool <= 0) {
     ai.cool = 12 + Math.random() * 26 | 0;
