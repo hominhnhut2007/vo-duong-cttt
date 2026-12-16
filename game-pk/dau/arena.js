@@ -25,7 +25,16 @@ return {
   off, octx, key, FREE, audioOn: typeof audioOn === 'function' ? audioOn : null, jump() { const air = me.alt > 0; if (cut || over || ult || !(FREE.includes(me.an) || air && me.an === 'jump') || air && me.dj) return; me.dj = air; me.vy = 8.4; if (!air) return go('jump'); me.play('jump'); const px = me.x, py = GY - me.alt;
     add(30, t => { const k = 1 - (1 - t / 30) ** 2, r = 9 * (1 - t / 30) + 1;
       for (let i = -3; i <= 3; i++) { const x = px + i * (10 + 26 * k), y = py + (58 - Math.abs(i) * 14) * k; disc(x, y, Math.round(r + 2), '#7fb8e8'); disc(x, y - 2, Math.round(r), '#f2fbff'); }
-      ring(px, py, 16 + 84 * k, Math.max(1, 7 - t / 4), '#eaf7ff'); ring(px, py, 8 + 52 * k, Math.max(1, 5 - t / 6), '#7fb8e8'); }); }, act, route, say, impact, punch, sparks, num, add, ring,
+      ring(px, py, 16 + 84 * k, Math.max(1, 7 - t / 4), '#eaf7ff'); ring(px, py, 8 + 52 * k, Math.max(1, 5 - t / 6), '#7fb8e8'); }); }, route, say, impact, punch, sparks, num, add, ring,
+  act(n) { // hồi 0,75s sau mỗi chiêu; đánh thường, lướt, biến hình không tính
+    const sk = ['u', 'wu', 'su', 'i', 'wi', 'si'].includes(n), was = me.an;
+    if (sk && (me.inSk || me.skCd > 0)) return;
+    act(n); if (sk && me.an !== was && !FREE.includes(me.an)) me.inSk = 1;
+  },
+  skillTimer() {
+    if (me.inSk && (FREE.includes(me.an) || /^(j\d|sj|kj|jump|dash|hit|launch|down|win|lose)$/.test(me.an))) { me.inSk = 0; me.skCd = 45; }
+    else if (me.skCd > 0) me.skCd--;
+  },
   sets: () => me.set(), setOver: v => { over = v; }, setStop: v => { stop = v; },
   spawn(x, face, foe) { reset(1); me.x = x; me.face = face; me.pose = { ...me.pose, x: 0 }; dm = foe; fx = []; },
   gain(tag) { if (me.form === 1) GAIN(me, tag); },
@@ -39,7 +48,7 @@ return {
     if (buf && me.i === 2 && me.ft > 1) go(buf);
     if (me.an === 'dash' && me.i === 1) me.x = clamp(me.x + me.face * DASH[me.form - 1], 70, W - 70);
     if (me.vy || me.alt > 0) { me.alt += me.vy; me.vy -= .42; if (me.alt <= 0) me.alt = me.vy = 0; }
-    me.step(); tickFx(); this.idleTimers();
+    me.step(); this.skillTimer(); tickFx(); this.idleTimers();
   },
   settleStep() { T++; stepPower(); if (me.vy || me.alt > 0) { me.alt += me.vy; me.vy -= .42; if (me.alt <= 0) me.alt = me.vy = 0; } me.step(); tickFx(); this.idleTimers(); },
   helper() { HELPER(); },
