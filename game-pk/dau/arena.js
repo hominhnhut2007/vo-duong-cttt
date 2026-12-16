@@ -48,7 +48,7 @@ return {
 function tickFx() { for (const f of [...fx]) { f.t++; if (f.tick) f.tick(f.t); } fx = fx.filter(f => f.t < f.life); }`;
 
 const TRAITS = {
-  khuong: `const SPEED = [3.24, 5.4], DASH = [18, 30], GAIN = gainContext, CUTBACK = null;
+  khuong: `const SPEED = [4, 5.4], DASH = [24, 30], GAIN = gainContext, CUTBACK = null;
     const HELPER = () => { if (me.form !== 2) return; if (me.auto > 0) me.auto--; if (me.auto <= 0 && Math.abs(dm.x - me.x) < 340 && dm.an !== 'down' && !['hit', 'lose', 'win', 'i', 'si', 'down', 'launch'].includes(me.an)) { me.auto = 80; autoHit(Math.sign(dm.x - me.x) || 1); } };
     const EXTRA = () => {
       if (me.form === 2) { if (me.an !== 'lose') for (let i = 0; i < 12; i++) { const u = (T * 2 + i * 23) % 130; disc(me.x + me.pose.x * me.face + Math.sin(i * 2.3 + T / 16) * (58 - u * .25), GY + me.pose.y - 12 - u * 1.7, u < 60 ? 4 : u < 100 ? 3 : 1, i % 3 ? '#d97757' : '#f6dfb0'); } return; }
@@ -133,6 +133,7 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   if (A.id === 'nhut' && !A.ult()) dmg *= NHUT_BAL[me.form - 1]; // cân bằng theo đấu thử
   if (A.id === 'long') dmg = Math.min(dmg * (window.LONG_BAL || [1.8, 1.9])[me.form - 1], window.LONG_CAP || 190); // cân bằng theo đấu thử, có trần cho một đòn
   if (D.id === 'long') dmg *= window.LONG_DEF || .68; // hắc long hộ thể: Nhật Minh chịu đòn lì hơn
+  if (A.id === 'khuong') dmg *= 1.1; // Duy Khương: sát thương 110%
   if (v.form === 2) dmg *= .85;
   if (block) dmg *= .15; dmg = Math.round(dmg);
   v.hp = Math.max(0, v.hp - dmg); me.en = Math.min(300, me.en + 4 + dmg * .12); v.en = Math.min(300, v.en + 5);

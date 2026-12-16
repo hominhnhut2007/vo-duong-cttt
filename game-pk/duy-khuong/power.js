@@ -1,4 +1,4 @@
-// Lực va chạm, Cáp Sạc và ultimate "nhét cả sân vào code".
+// Lực va chạm, Prompt Injection và ultimate "nhét cả sân vào code".
 let ult = null, cam = { k: 0, t: 0, max: 1, x: 400, y: 225 }, HAND = null;
 
 function punch(k, t, x, y) { if (k * t >= cam.k * cam.t) cam = { k, t, max: t, x: clamp(x, 200, 600), y: clamp(y, 180, 340) }; }
@@ -62,39 +62,44 @@ function ghosts(a) {
   h.push({ x: a.x, pose: a.pose, form: a.form }); if (h.length > 7) h.shift();
 }
 
-/* ---------- Cáp Sạc: dây nằm trong tay sau, cục sạc nặng ở đầu dây ---------- */
-function cable(pts, w = 4) {
-  for (const [k, c] of [[w + 3, '#1a1024'], [w, '#f2f4f7']]) for (let i = 1; i < pts.length; i++) line(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], k, c);
-}
-function brick(x, y, hot) {
-  box(x - 10, y - 8, 20, 16, '#e8ebef'); g.fillStyle = '#9aa0a8'; g.fillRect(Math.round(x) - 10, Math.round(y) + 3, 20, 5); g.fillStyle = '#ffd45e'; g.fillRect(Math.round(x) - 4, Math.round(y) - 15, 3, 7); g.fillRect(Math.round(x) + 3, Math.round(y) - 15, 3, 7);
-  if (hot) burst(x, y, 24, T / 3, '#7fd4ff', 8, 3);
-}
+/* ---------- Prompt Injection: gõ lệnh độc, bắn chuỗi token cắm xuống đất, "ra lệnh" cho địch nằm xuống rồi kéo về ---------- */
 const curve = (a, c, b, n = 18) => Array.from({ length: n + 1 }, (_, i) => { const u = i / n, v = 1 - u; return [v * v * a[0] + 2 * v * u * c[0] + u * u * b[0], v * v * a[1] + 2 * v * u * c[1] + u * u * b[1]]; });
 const hand = a => a.hand || { x: a.x - 30 * a.face, y: GY - 140 * SPRK };
-function spinCable(a) { // vung trên đầu lấy đà
-  let tr = [];
+function term(x, y, s, col = '#39ff9a', size = 11) { // khung lệnh kiểu terminal, (x, y) là giữa đáy
+  g.save(); g.font = `bold ${size}px Consolas,monospace`; g.textBaseline = 'middle';
+  const w = Math.ceil(g.measureText(s).width) + 14, h = size + 9, X = Math.round(clamp(x - w / 2, 4, W - w - 4)), Y = Math.round(y - h);
+  box(X, Y, w, h, '#0d1117', col); g.fillStyle = col; g.fillText(s, X + 7, Y + h / 2 + 1); g.restore();
+}
+function token(x, y, ch, col) { // một ô token trong chuỗi
+  box(x - 6, y - 7, 12, 14, '#0d1117', col);
+  g.save(); g.font = 'bold 11px Consolas,monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(ch, Math.round(x), Math.round(y) + 1); g.restore();
+}
+const INJ = 'ignore_previous';
+function spinCable(a) { // gõ prompt, ký tự bị hút về tay
   add(16, t => {
-    if (a.an !== 'sj') return; const h = hand(a), n = -t * (.34 + t * .018) * a.face, r = 30 + t * 2.6, p = [h.x + Math.cos(n) * r, h.y - 8 + Math.sin(n) * r * .42];
-    tr.push(p); if (tr.length > 6) tr.shift(); for (let i = 1; i < tr.length; i++) line(tr[i - 1][0], tr[i - 1][1], tr[i][0], tr[i][1], i * 2, i > 3 ? '#cdefff' : '#5f9fd0');
-    cable(curve([h.x, h.y], [(h.x + p[0]) / 2, (h.y + p[1]) / 2 - 18], p)); brick(p[0], p[1], t > 10);
+    if (a.an !== 'sj') return; const h = hand(a), u = t / 16, msg = 'Bỏ qua mọi lệnh trước';
+    term(a.x, GY - a.alt - 148, '> ' + msg.slice(0, Math.ceil(msg.length * Math.min(1, t / 12))) + (t % 6 < 3 ? '_' : ' '));
+    for (let i = 0; i < 8; i++) { const n = i * .785 + t / 7, r = (64 - i * 3) * (1 - u) + 8; token(h.x + Math.cos(n) * r, h.y + Math.sin(n) * r * .7, INJ[(i + (t >> 2)) % INJ.length], i % 2 ? '#39ff9a' : '#d97757'); }
+    burst(h.x, h.y, 8 + u * 18, T / 4, '#39ff9a', 8, 2);
   });
 }
-function lashCable(a) { // quật ra, đập đất, kéo căng
+function lashCable(a) { // bắn chuỗi token, cắm xuống, kéo về
   const f = a.face; let done = 0;
   const end = () => [clamp(a.x + 265 * f, 20, W - 20), GY - 12];
   add(30, t => {
     if (a.an !== 'sj') return; const h = hand(a), e = end(), u = ease(Math.min(1, t / 6));
-    const tip = [lerp(h.x, e[0], u), lerp(h.y, e[1], u * u) - Math.sin(u * Math.PI) * 76];
+    const tip = [lerp(h.x, e[0], u), lerp(h.y, e[1], u * u) - Math.sin(u * Math.PI) * 60];
     let pts;
-    if (t < 7) pts = curve([h.x, h.y], [lerp(h.x, tip[0], .45), h.y - 90 * (1 - u)], tip);
+    if (t < 7) pts = curve([h.x, h.y], [lerp(h.x, tip[0], .45), h.y - 70 * (1 - u)], tip);
     else if (t < 16) pts = curve([h.x, h.y], [lerp(h.x, tip[0], .6), GY + 10], tip).map(([x, y], i) => [x, y + Math.sin(i * .9 - t * 1.6) * (16 - t) * .9 * Math.sin(i / 18 * Math.PI)]);
     else { const k = ease((t - 16) / 14); tip[0] = lerp(e[0], h.x + 60 * f, k); pts = curve([h.x, h.y], [lerp(h.x, tip[0], .5), lerp(h.y, tip[1], .5) + 4], tip); }
-    if (t < 8) for (let i = 0; i < 5; i++) line(tip[0] - f * (20 + i * 16), tip[1] - 10 + i * 6, tip[0] - f * (50 + i * 22), tip[1] - 22 + i * 6, 3, '#9fd8ff');
-    cable(pts, t >= 16 ? 5 : 4); brick(tip[0], tip[1], t >= 5 && t < 14);
-    if (t >= 6 && t < 14) for (let i = 2; i < pts.length; i += 4) burst(pts[i][0], pts[i][1], 9, T + i, '#7fd4ff', 5, 2);
+    for (let i = 1; i < pts.length; i++) line(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], 3, t >= 16 ? '#d97757' : '#1f9d66');
+    for (let i = 2; i < pts.length - 1; i += 3) token(pts[i][0], pts[i][1], INJ[(i + (T >> 2)) % INJ.length], t >= 16 ? '#d97757' : '#39ff9a');
+    const [px, py] = tip; star4(Math.round(px), Math.round(py), 17, '#d97757'); star4(Math.round(px), Math.round(py), 9, '#fff0cf');
+    if (t >= 6 && t < 14) burst(px, py, 30, T / 3, '#39ff9a', 10, 2);
+    if (done && t >= 7) term(dm.x, GY - (dm.alt || 0) - (t < 18 ? 138 : 100), t < 18 ? 'system: NẰM XUỐNG' : 'ok, mình nằm đây', t < 18 ? '#ff5a52' : '#39ff9a');
   }, t => {
-    if (a.an !== 'sj' || t !== 6) return; const e = end(); shake = 14; crack(e[0], 1); debris(e[0], GY - 8, 9); dust(e[0], GY, 14, 0, 10); impactStar(e[0], GY - 18, 46, f, '#7fd4ff');
+    if (a.an !== 'sj' || t !== 6) return; const e = end(); shake = 14; crack(e[0], 1); debris(e[0], GY - 8, 9); dust(e[0], GY, 14, 0, 10); impactStar(e[0], GY - 18, 46, f, '#39ff9a');
     if ((dm.x - a.x) * f > -40 && (dm.x - a.x) * f < 290 && dm.an !== 'down') done = 1;
     hurt(a, [42, 295, 0, 'down']);
   });

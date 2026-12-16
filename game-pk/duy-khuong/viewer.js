@@ -67,6 +67,7 @@ function hurt(a, [dmg, range, kb, kind, all], tag, otg) {
   a.landed = 1;
   const block = (v.an === 'guard' || (v.form === 2 && v.an === 'su')) && v.face === -a.face;
   if (otg) dmg *= a.ult || 1; else if (a === me && a.form === 1) { if (combo >= 16) dmg *= .6; else if (combo >= 9) dmg *= .8; }
+  if (a === me) dmg *= 1.1; // sát thương 110%
   if (v.form === 2) dmg *= .85; if (block) dmg *= .15; dmg = Math.round(dmg);
   v.hp = Math.max(0, v.hp - dmg); a.en = Math.min(300, a.en + 4 + dmg * .12); v.en = Math.min(300, v.en + 5);
   if (a.form === 1) gainContext(a, tag); if (v.form === 1) v.ctx = Math.min(100, v.ctx + (block ? 2 : 6));
@@ -359,7 +360,7 @@ function cutDraw() {
 
 /* ---------- phím bấm ---------- */
 const key = {};
-const M1 = [['J', 'j', 'Gõ Phím (bấm liên tục)'], ['S+J', 'sj', 'Cáp Sạc'], ['K J', 'kj', 'Rơi Máy'], ['U', 'u', 'ChatGPT'], ['W+U', 'wu', 'Gemini'], ['S+U', 'su', 'Claude'], ['I', 'i', 'Multi-Agent'], ['W+I', 'wi', 'Kernel Panic'], ['S+I', 'tf', 'Biến hình'], ['L', 'dash', 'Alt-Tab (lướt)'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'win', 'Thắng']];
+const M1 = [['J', 'j', 'Gõ Phím (bấm liên tục)'], ['S+J', 'sj', 'Prompt Injection'], ['K J', 'kj', 'Rơi Máy'], ['U', 'u', 'ChatGPT'], ['W+U', 'wu', 'Gemini'], ['S+U', 'su', 'Claude'], ['I', 'i', 'Multi-Agent'], ['W+I', 'wi', 'Kernel Panic'], ['S+I', 'tf', 'Biến hình'], ['L', 'dash', 'Alt-Tab (lướt)'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'win', 'Thắng']];
 const M2 = [['J', 'j', 'Đa Luồng (bấm liên tục)'], ['S+J', 'sj', 'Quét Bug'], ['K J', 'kj', 'Deploy'], ['U', 'u', 'Tool Use'], ['W+U', 'wu', 'Extended Thinking'], ['S+U', 'su', 'Bạn Nói Hoàn Toàn Đúng!'], ['I', 'i', 'Claude Code'], ['S+I', 'si', 'Context Compacted'], ['L', 'dash', 'Phóng xúc tu (lướt)'], ['', 'hit', 'Trúng đòn'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
 const AI = ['u', 'wu', 'su'], COST = { 1: { i: 100, wi: 100 }, 2: { i: 100, si: 300 } };
 function go(n) { buf = null; me.play(n); $('name').textContent = me.set()[n].n || ''; }
@@ -447,10 +448,10 @@ function tick() {
   stepPower();
   if (cut) cutStep(); else {
     const dx = (key.D ? 1 : 0) - (key.A ? 1 : 0); const want = n => { if (me.an !== n) me.play(n); };
-    if (FREE.includes(me.an)) { if (key.S) want('guard'); else if (dx) { me.face = dx; me.x = clamp(me.x + dx * (me.form === 1 ? 3.24 : 5.4), 70, W - 70); want('run'); } else want('idle'); }
+    if (FREE.includes(me.an)) { if (key.S) want('guard'); else if (dx) { me.face = dx; me.x = clamp(me.x + dx * (me.form === 1 ? 4 : 5.4), 70, W - 70); want('run'); } else want('idle'); }
     else if ((me.an === 'jump' || me.an === 'kj') && dx) me.x = clamp(me.x + dx * 3, 70, W - 70);
     if (buf && me.i === 2 && me.ft > 1) go(buf);
-    if (me.an === 'dash' && me.i === 1) me.x = clamp(me.x + me.face * (me.form === 1 ? 18 : 30), 70, W - 70);
+    if (me.an === 'dash' && me.i === 1) me.x = clamp(me.x + me.face * (me.form === 1 ? 24 : 30), 70, W - 70);
     world();
   }
   if (me.vy || me.alt > 0) { me.alt += me.vy; me.vy -= .42; if (me.alt <= 0) me.alt = me.vy = 0; }
