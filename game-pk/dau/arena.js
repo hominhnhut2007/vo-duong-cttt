@@ -319,13 +319,27 @@ function hud() {
   }
   text(String(Math.ceil(clock / 60)), 400, 30, 24, '#fff6e0', 'center');
 }
+/* cả hai cùng dạng 2: nền người 1 bên trái, nền người 2 bên phải, hoà vào nhau ở giữa */
+let mixBg = null, mixKey = '';
+function bothBg() {
+  const key = SIDES[0].id + SIDES[1].id;
+  if (key === mixKey) return mixBg;
+  const mk = () => { const c = document.createElement('canvas'); c.width = 800; c.height = 450; return c; };
+  mixBg = mk(); mixKey = key;
+  const top = mk(), q = top.getContext('2d'), m = mixBg.getContext('2d');
+  q.drawImage(SIDES[1].bg(true), 0, 0);
+  const gr = q.createLinearGradient(260, 0, 540, 0); gr.addColorStop(0, 'transparent'); gr.addColorStop(1, '#000');
+  q.globalCompositeOperation = 'destination-in'; q.fillStyle = gr; q.fillRect(0, 0, 800, 450);
+  m.drawImage(SIDES[0].bg(true), 0, 0); m.drawImage(top, 0, 0);
+  return mixBg;
+}
 function render() {
   const cine = SIDES.find(s => s.ult());
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
   if (cine) { cine.ultDraw(); return; }
   // không rung hay zoom màn hình khi đánh thường; ultimate tự rung trong ultDraw ở trên
   const twos = SIDES.filter(s => s.me().form === 2), bgs = twos.find(s => s.slot === lastForm2) || twos[0];
-  ctx.drawImage(bgs ? bgs.bg(true) : SIDES[0].bg(false), 0, 0);
+  ctx.drawImage(twos.length === 2 ? bothBg() : bgs ? bgs.bg(true) : SIDES[0].bg(false), 0, 0);
   const dark = Math.max(SIDES[0].dark, SIDES[1].dark);
   if (dark) { ctx.fillStyle = `rgba(10,8,18,${Math.min(.72, dark / 14)})`; ctx.fillRect(-20, -20, 840, 490); }
   for (const s of SIDES) { const m = s.me(), al = Math.max(0, Math.min(1, m.pose.al ?? 1)); ctx.fillStyle = `rgba(0,0,0,${.35 * al})`; ctx.fillRect(m.x - 54 | 0, 411, 108, 4); ctx.fillStyle = s.slot ? `rgba(255,120,90,${.8 * al})` : `rgba(90,180,255,${.8 * al})`; ctx.fillRect(m.x - 22 | 0, 418, 44, 3); }
