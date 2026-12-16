@@ -17,7 +17,7 @@ const POINT = { torso: 6, aF: 92, fF: 92, aB: -44, fB: -30 }; // chỉ tay ra l�
 
 const A1 = {
   ...HURT, jump: JUMP, guard: GUARD,
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 22); return { torso: 5 + s * 1.2, head: -3 + Math.sin(t / 22 + .6) * 1.2, aF: 46 + s * 3, fF: 142 + s * 4, aB: 30 + s * 2, fB: 132 - s * 3, kL: 6 + s * 2, kR: 24 - s * 2 }; } },
+  idle: { loop: 1, f: t => { const s = Math.sin(t / 24); return { torso: 7 + s, head: -4, aF: 38 + s * 2, fF: 84 + s * 3, aB: -34 - s, fB: 38 + s * 2, tL: -48, kL: -2 + s, tR: 50, kR: 10 - s }; } },
   run: { loop: 1, f: t => runPose(t, 20) },
   j1: { n: 'Móc Phải', k: [[3, { torso: -6, aF: -20, fF: 80 }], [4, { torso: 18, aF: 84, fF: 96, x: 16 }, { arc: [44, -122, 50, -70, 50], hit: [20, 120, 2] }], [6, { torso: 14, aF: 76, fF: 100, x: 16 }]] },
   j2: { n: 'Đá Vòng', k: [[4, { torso: -8, ...CROUCH, x: 16 }], [5, { flip: 0, torso: -34, y: -14, tR: 112, kR: 100, fR: 20, tL: -12, kL: -8, aF: -30, fF: 20, aB: -90, fB: -60, x: 36 }, { arc: [36, -112, 76, -90, 70], hit: [22, 135, 2], streak: 1 }], [7, { torso: -16, tR: 50, kR: 20, x: 36 }]] },
@@ -47,7 +47,7 @@ const F = { air: true, flip: 0, tL: -5, kL: -12, tR: 9, kR: -4, fL: 18, fR: 22 }
 const CMD = { torso: 1, head: -2, aF: 74, fF: 96, aB: -16, fB: -4 }; // nâng điện thoại ra lệnh
 const A2 = {
   ...HURT, jump: JUMP, guard: { k: [[1e9, { ...F, y: -18, torso: -3, aF: 50, fF: 140, aB: 20, fB: 120 }]] },
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 24); return { torso: 5 + s, head: -3, aF: 46 + s * 3, fF: 142 + s * 3, aB: 30 + s * 2, fB: 132 - s * 3, tL: -36, kL: 4 + s * 2, tR: 38, kR: 20 - s * 2 }; } },
+  idle: { loop: 1, f: t => { const s = Math.sin(t / 34), c = Math.sin(t / 34 - .9); return { ...F, y: -30 + s * 6, torso: -7 + c * 2, head: -5 + c * 1.5, aF: 20 + c * 3, fF: 58 + c * 5, aB: -32 - c * 3, fB: -16 - c * 4, tL: -16 + c * 3, kL: -50 + c * 6, tR: 12 + c * 2, kR: -10 + c * 4, fL: 34, fR: 26 }; } },
   run: { loop: 1, f: t => { const s = Math.sin(t / 10); return { ...F, y: -20 + s * 3, torso: 12, head: -8, tL: -16, kL: -30, tR: -2, kR: -22, aF: 30, fF: 84, aB: -34, fB: -26 }; } },
   j1: { n: 'Điểm Xạ', k: [[4, { ...F, y: -24, torso: -4, aF: 40, fF: 140 }], [4, { ...F, y: -24, torso: 8, aF: 92, fF: 92, aB: -40, fB: -20, x: 8 }, { combo: 1, hit2: 0 }], [10, { ...F, y: -24, torso: 4, aF: 84, fF: 96, x: 8 }]] },
   j2: { n: 'Chéo Hoả', k: [[4, { ...F, y: -30, torso: -6, aF: -20, fF: 30, aB: 120, fB: 170, x: 8 }], [5, { ...F, y: -30, torso: 14, aF: 130, fF: 150, aB: 40, fB: 60, tL: -20, kL: -40, x: 16 }, { combo: 2 }], [12, { ...F, y: -28, torso: 8, aF: 110, fF: 130, x: 16 }]] },

@@ -65,7 +65,7 @@ const SKIN = '#eea872', SKIN_D = '#c98256', SKIN_DD = '#9c5a3c', SKIN_H = '#ffc9
 function bit(n, x, y, rot = 0) { const q = NP[n]; sctx.save(); sctx.translate(Math.round(x), Math.round(y)); sctx.rotate(rot * R); sctx.drawImage(IMG, q[0], q[1], q[2], q[3], -q[4], -q[5], q[2], q[3]); sctx.restore(); }
 
 /* ---------- thân ---------- */
-const IDLE = { x: 0, y: 0, rot: 0, torso: 7, head: 0, aB: -28, fB: -26, aF: 22, fF: 74, tL: -40, kL: 6, tR: 42, kR: 24, al: 1, sw: 0, eye: 0, n: 66, m: 8, g: 0 };
+const IDLE = { x: 0, y: 0, rot: 0, torso: 6, head: 0, aB: -72, fB: -30, aF: 46, fF: 80, tL: -24, kL: -34, tR: 33, kR: 5, al: 1, sw: 0, eye: 0, n: 52, m: 8, g: 0 };
 const LOW_W = 360, LOW_H = 460, SX = 180, SY = 432; // gốc chân trong khung
 const spr = document.createElement('canvas'); spr.width = LOW_W; spr.height = LOW_H;
 const sctx = spr.getContext('2d');
@@ -147,6 +147,12 @@ function handPos(p, form) { // vị trí nắm tay trước, gốc ở chân (d�
 function nunchaku(hand, p, form, t) {
   const { tail, e, b, tip } = nunPoints(hand, p), sag = (1 - p.g) * 3;
   stick(tail, e);
+  if (p.ch) { // xích và thanh sau lấy từ mô phỏng trong Actor.rope()
+    const P = p.ch.pts.map(([x, y]) => [hand[0] + x, hand[1] + y]);
+    for (let i = 0; i < 4; i++) if (form !== 2) { const [a, c] = [P[i], P[i + 1]]; for (const u of [.25, .75]) { const x = lerp(a[0], c[0], u), y = lerp(a[1], c[1], u), tall = u < .5 === i % 2 > 0; fillP(oval(x, y, tall ? 1.5 : 2.4, tall ? 2.4 : 1.5, 8), '#d5d9e6'); } }
+    if (form === 2) { dots(sctx, P.slice(0, 5), 4, '#050208'); dots(sctx, P.slice(0, 5), 1, t % 6 < 3 ? VIO_H : VIO); }
+    return stick(P[4], P[5]);
+  }
   if (form !== 2) chainLinks(e, b, sag); else { const m = [(e[0] + b[0]) / 2, (e[1] + b[1]) / 2 + sag]; dots(sctx, [e, m, b], 4, '#050208'); dots(sctx, [e, m, b], 1, t % 6 < 3 ? VIO_H : VIO); }
   stick(b, tip);
 }

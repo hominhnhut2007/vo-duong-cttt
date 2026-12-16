@@ -330,13 +330,13 @@ function transform() {
   if (cut || me.form === 2 || over) return; const r = route();
   if (!r) return say(me.full || me.ap >= 100 ? 'Cần thêm 1 vạch năng lượng' : 'Chưa mở khoá dạng 2', 60);
   me.en -= r.cost; if (r.id === 'low') me.rescue = 0;
-  me.alt = me.vy = 0; me.pose = { ...me.pose, x: 0 }; me.play('idle'); cut = { t: seenCut ? 160 : 0 }; seenCut = true; fx = []; buf = null; stop = 0;
+  me.alt = me.vy = 0; me.pose = { ...me.pose, x: 0 }; me.play('idle'); cut = { t: seenCut ? 160 : -STORY }; seenCut = true; fx = []; buf = null; stop = 0;
   if (Math.abs(dm.x - me.x) < 190) dm.x = clamp(me.x + 210 * me.face, 70, W - 70); $('name').textContent = 'Khởi Động Hệ Thống';
 }
 function goForm2() { me.form = 2; me.ap = 0; me.full = 0; me.pose = { ...AGILE }; me.play('idle'); }
 function cutStep() {
   const t = ++cut.t; dark = 12; if (flash) flash--; if (shake) shake--; // sân đấu dừng đồng hồ trong cảnh, phải tự tắt chớp
-  if (t === 8) say('…', 36);
+  if (t === -158 || t === -18) thud(.5, true);
   if (t === 46) { say(''); flash = 8; shake = 8; }
   if (t === 130 && me.form === 1) { flash = 10; goForm2(); }
   if (t === 161) { if (me.form === 1) goForm2(); flash = 8; say(''); }
@@ -371,10 +371,47 @@ function techBg(t, a = 1) { // nền lưới phối cảnh và dòng mã chạy
   for (let i = 0; i < 9; i++) { const y = 250 + ((i * 24 + t * 2) % 216) ** 1.25 * .25; line(0, y, W, y, 1, 'rgba(111,216,255,.26)'); }
   for (let c = 0; c < 8; c++) for (let r = 0; r < 9; r++) { const n = (c * 977 + r * 131 + (t >> 2) * (c % 3 + 1)) % 4096; hudText(n.toString(16).padStart(3, '0').toUpperCase(), c < 4 ? 14 + c * 42 : 626 + (c - 4) * 42, 92 + r * 30 + (c % 2) * 10, 12, '#6fd8ff', .25 + (n % 5) * .1); }
 }
+const STORY = 236; // số khung của đoạn truyện trước khi hệ thống khởi động
+function typed(s, k, from, x, y, size, col, al = 1) { const n = Math.floor(clamp((k - from) * .8, 0, s.length)); if (n) hudText(s.slice(0, n), x, y, size, col, al, 'center'); }
+function storyDraw(k) { // k: 0 → STORY. Thua sấp mặt → một cuộc gọi lạ → nhận lời → hệ thống mở
+  g.fillStyle = '#02050c'; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 70; i++) { const x = (i * 97 + k * 3) % (W + 60) - 30, y = (i * 61 + k * (11 + i % 5)) % H; line(x, y, x - 5, y + 18, 1, 'rgba(150,180,220,.28)'); }
+  const buzz = k > 78 && k < 128 && k % 22 < 12 ? Math.sin(k * 2.6) * 3 : 0;
+  if (k < 78) { // một mình trong mưa, gục đầu
+    const sl = ease(clamp(k / 30, 0, 1));
+    g.globalAlpha = sl; stamp({ ...IDLE, x: 0, y: 0, air: false, torso: 26, head: 26, aF: 16, fF: 24, aB: -6, fB: 8, tL: -58, kL: -8, tR: 66, kR: -4, cast: 1 }, 1, 400, 372, 1, 1.35); g.globalAlpha = 1;
+    typed('Hết xích. Hết sức. Hết cả cách.', k, 16, 400, 108, 19, '#c9d4e8');
+  } else if (k < 128) { // điện thoại rung
+    g.save(); g.translate(400 + buzz, 222);
+    g.fillStyle = '#0a1220'; g.strokeStyle = '#6fd8ff'; g.lineWidth = 3; g.beginPath(); g.roundRect(-105, -158, 210, 316, 22); g.fill(); g.stroke();
+    for (let i = 0; i < 3; i++) { const q = (k * 2 + i * 30) % 90; ring(0, -52, 40 + q, 2, `rgba(111,216,255,${1 - q / 90})`); }
+    disc(0, -52, 38, '#13294a'); hudText('?', 0, -34, 52, '#bfefff', 1, 'center');
+    hudText('CUỘC GỌI ĐẾN', 0, 42, 16, '#ffffff', 1, 'center'); hudText('số không tồn tại', 0, 66, 13, '#6fd8ff', 1, 'center');
+    disc(-48, 116, 22, '#e0484f'); disc(48, 116, 22, k > 116 && k % 8 < 4 ? '#bfffd9' : '#2fbf71');
+    g.restore();
+  } else if (k < 200) { // đối thoại, cận mặt
+    stamp(EYE_POSE, 1, 400 - 17.5 * 5.4, 214 + 149.5 * 5.4, 1, 5.4);
+    g.fillStyle = 'rgba(2,5,12,.45)'; g.fillRect(0, 0, W, H);
+    for (let y = (k * 5) % 12; y < H; y += 12) line(0, y, W, y, 1, 'rgba(111,216,255,.08)');
+    if (k < 166) { hudText('???', 400, 352, 13, '#6fd8ff', 1, 'center'); typed('"Cậu còn muốn thua thêm lần nữa không?"', k, 130, 400, 378, 18, '#bfefff'); }
+    else { hudText('NHỰT', 400, 352, 13, '#ffb01f', 1, 'center'); typed('"...Không."', k, 168, 400, 378, 22, '#ffffff'); }
+  } else { // cấp quyền
+    const u = ease(clamp((k - 200) / 12, 0, 1)), hit = k > 218;
+    techBg(k);
+    hudText('"Vậy thì ngẩng đầu lên."', 400, 138, 18, '#bfefff', u, 'center');
+    g.globalAlpha = u; g.fillStyle = hit ? '#6fd8ff' : 'rgba(111,216,255,.14)'; g.strokeStyle = '#6fd8ff'; g.lineWidth = 2; g.beginPath(); g.roundRect(250, 196, 300, 58, 12); g.fill(); g.stroke(); g.globalAlpha = 1;
+    hudText(hit ? 'ĐÃ CẤP QUYỀN' : 'CẤP QUYỀN QUỸ ĐẠO', 400, 232, 19, hit ? '#04121f' : '#ffffff', u, 'center');
+    if (hit) for (let i = 0; i < 3; i++) ring(400, 225, (k - 218) * (18 + i * 9), 3, '#bfefff');
+  }
+  bars(1);
+  for (const cutAt_ of [0, 78, 128, 200]) { const d = Math.abs(k - cutAt_); if (d < 7) { g.fillStyle = `rgba(0,0,0,${1 - d / 7})`; g.fillRect(0, 0, W, H); } }
+  if (k > STORY - 8) { g.fillStyle = `rgba(210,240,255,${(k - STORY + 8) / 8})`; g.fillRect(0, 0, W, H); }
+}
 function cutDraw() {
   const t = cut.t;
   if (t >= 216) return;
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  if (t < 0) { storyDraw(t + STORY); g.restore(); return; }
   if (t < 46) { // cận mặt: tai nghe bật, kính ngắm khoá vào mắt, chữ khởi động
     g.fillStyle = `rgba(3,9,20,${clamp(t / 10, 0, .96)})`; g.fillRect(0, 0, W, H);
     zoom(400 - 12 * 6.4 * me.face, 1140 + t * .5, 6.4);

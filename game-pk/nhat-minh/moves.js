@@ -9,7 +9,7 @@ const STANCE = { tL: -44, kL: -14, tR: 52, kR: -4 };
 const AIR = { tL: -10, kL: -65, tR: 55, kR: -20 };
 const FALL = { rot: -88, x: -70, y: 74, tL: 6, kL: -8, tR: 22, kR: 6, aB: 70, fB: 100, aF: 60, fF: 100 };
 const BASE = {
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 22); return { torso: 7 + s * 1.5, y: s, aF: 22 + s * 3, fF: 74 + s * 4 }; } },
+  idle: { loop: 1, f: t => { const s = Math.sin(t / 22); return { torso: 6 + s * 1.5, y: s, aF: 46 + s * 3, fF: 80 + s * 4 }; } },
   run: { loop: 1, f: runPose },
   guard: { k: [[1e9, { n: 160, g: .6, torso: -6, head: 5, aF: 55, fF: 150, aB: 40, fB: 140, ...LOW }]] },
   jump: { air: 1, k: [[8, AIR], [22, { ...AIR, aF: 120, fF: 160 }], [14, { tL: -18, kL: -34, tR: 32, kR: 12 }]] },
@@ -30,14 +30,14 @@ const A1 = {
   u: { n: 'Phi Côn', k: [[12, { torso: -18, aF: -110, fF: -60, n: -130, ...STANCE }], [6, { torso: 28, aF: 96, fF: 92, n: 92, g: 1, x: 18, ...LOW }, { boomerang: 1, say: 'Đi!' }], [52, { torso: 12, aF: 70, fF: 110, x: 18, ua: 1, ...STANCE }], [14, { torso: 6, aF: 40, fF: 80, x: 18, n: 66, ...STANCE }]] },
   wu: { n: 'Thăng Long', k: [[12, { torso: 34, ...LOW, aF: -30, fF: 0, n: -100 }, { charge: 12 }], [48, { torso: -16, head: -16, y: -170, aF: 172, fF: 190, n: 900, g: 1, ...AIR }, { ride: 1, say: 'Thăng!' }], [12, { torso: 30, y: -30, aF: 50, fF: 30, n: 1150, g: 1, ...AIR }], [20, { torso: 20, n: 1146, ...LOW }]] },
   su: { n: 'Long Tiên', k: [[12, { torso: -20, aF: 160, fF: 210, n: 230, ...STANCE }], [16, { torso: 30, aF: 92, fF: 88, n: 88, g: 1, ua: 1, ...LOW }, { whip: 1, say: 'Lại đây.' }], [28, { torso: -24, head: -14, aF: 168, fF: 205, ua: 1, ...STANCE }], [30, { torso: 36, aF: 40, fF: 16, ua: 1, ...LOW }], [18, { torso: 12, aF: 40, fF: 80, n: 66, ...STANCE }]] },
-  i: { n: 'Nhất Thiểm Cửu Long', k: [[20, { torso: 36, head: -10, ...LOW, aF: -50, fF: -20, n: -110 }, { dark: 140, say: 'Nhất thiểm.', charge: 20 }], [72, { torso: 30, al: 0, ...LOW }, { flicker: 1 }], [36, { torso: -6, head: 8, aF: 20, fF: 150, n: 200, al: 1, ...STANCE }], [20, { torso: 6, n: 66, al: 1, ...STANCE }]] },
+  i: { n: 'Nhất Thiểm Cửu Long', k: [[48, { torso: 36, head: -10, ...LOW, aF: -50, fF: -20, n: -110 }, { dark: 165, say: 'Nhất thiểm.', charge: 48, iai: 48 }], [72, { torso: 30, al: 0, ...LOW }, { flicker: 1 }], [36, { torso: -6, head: 8, aF: 20, fF: 150, n: 200, al: 1, ...STANCE }], [20, { torso: 6, n: 66, al: 1, ...STANCE }]] },
   wi: { n: 'Điểm Nhãn', k: [[46, { torso: -8, aF: 120, fF: 150, n: 800, g: .8, ...STANCE }, { dark: 60, paint: 1, say: 'Vẽ rồng…' }], [10, { torso: 26, aF: 92, fF: 92, n: 812, g: 1, ...LOW }, { say: '…điểm mắt.', flash: 6, shake: 14 }], [14, { torso: 8, n: 786, ...STANCE }]] },
   dash: { n: 'Lướt', k: [[2, { n: -70, torso: 26, tL: -40, kL: -75, tR: 55, kR: 10 }], [8, { n: -90, torso: 34, head: -20, tL: -55, kL: -80, tR: 62, kR: 24, aF: -60, fF: -50 }, { streak: 1 }], [4, { torso: 10 }]] }
 };
 
 const A2 = {
   ...BASE,
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 14); return { torso: 6 + s * 1.5, y: -Math.abs(s) * 2, aF: -34 + s * 4, fF: 6 + s * 5, aB: 34, fB: 96, tL: -30, kL: -12, tR: 34, kR: 8 }; } },
+  idle: { loop: 1, f: t => { const s = Math.sin(t / 14); return { torso: 12 + s * 1.5, y: -Math.abs(s) * 2, aF: 58 + s * 4, fF: 96 + s * 5, aB: -70, fB: -10, tL: -28, kL: -42, tR: 39, kR: 3, n: 58 }; } },
   j1: { n: 'Hư Côn 1', k: [[4, { torso: -4, aF: -30, fF: 60, n: -40 }], [4, { torso: 20, aF: 90, fF: 92, x: 20, n: 94, g: 1 }, { hit: [35, 140, 2], brush: [-60, 60, 66] }], [7, { torso: 16, aF: 80, fF: 100, x: 20 }]] },
   j2: { n: 'Hư Côn 2', k: [[5, { torso: -10, aF: 150, fF: 200, x: 20, n: 230 }], [4, { torso: 24, aF: 60, fF: 40, x: 40, n: 55, g: 1, ...LOW }, { hit: [45, 150, 3], brush: [-130, 40, 82] }], [9, { torso: 18, x: 40 }]] },
   j3: { n: 'Long Vĩ', k: [[12, { torso: -20, ...LOW, x: 40 }], [6, { torso: 14, aF: 60, fF: 120, x: 48 }, { tail: 1 }], [22, { torso: 8, x: 48 }]] },
