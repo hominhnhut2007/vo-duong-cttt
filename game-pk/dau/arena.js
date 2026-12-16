@@ -120,6 +120,7 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   const lying = v.an === 'down' || v.an === 'launch' && !kind;
   if (v.an === 'down' && !otg && !(A.id === 'thac' && kind)) return;
   if (v.an === 'dash' || D.cut() || (v.pose.al ?? 1) < .05) return;
+  if (v.brk > 0 && !A.ult()) return; // vừa phá combo
   if (v.alt > 120 && !all && !kind && !otg) return; // nhảy cao thì né được đòn nhẹ
   // độ cao của đòn, dùng cho Nhật Minh
   const height = me.alt > 30 || ['kj', 'j4', 'j5', 'wu'].includes(me.an) ? 'high' : me.an === 'sj' ? 'low' : 'mid';
@@ -167,11 +168,36 @@ function endRound(winner, why) {
   for (const s of SIDES) s.setOver(1);
 }
 
+/* ---------- phá combo: đang bị combo thì bấm phím lướt, tốn 1 vạch ---------- */
+const BREAK = { cost: 100, safe: 50, cool: 240, push: 150 };
+function inCombo(s) { // đang bị địch đánh trúng liên tiếp
+  const m = s.me(), A = SIDES[1 - s.slot];
+  return !over && m.hp > 0 && A.combo > 0 && ['hit', 'launch', 'down'].includes(m.an) && !SIDES.some(q => q.cut() || q.ult());
+}
+function breakCombo(s) {
+  if (!inCombo(s)) return false;
+  const m = s.me(), A = SIDES[1 - s.slot], o = A.me();
+  if (m.brkCd > 0 || m.en < BREAK.cost) return false;
+  m.en -= BREAK.cost; m.brk = BREAK.safe; m.brkCd = BREAK.cool;
+  m.alt = m.vy = 0; m.slide = 0; m.hurtT = 0; m.pose = { ...m.pose, x: 0, y: 0, rot: 0 }; m.play('idle');
+  A.clearFx(); // cắt mọi đòn, dây xích, đạn địch đang ra
+  const d = o.x >= m.x ? 1 : -1;
+  o.alt = o.vy = 0; o.link = 0; o.landed = 0; o.pose = { ...o.pose, x: 0, y: 0, rot: 0 };
+  o.x = Math.max(80, Math.min(720, m.x + d * Math.max(Math.abs(o.x - m.x), BREAK.push)));
+  if (Math.abs(o.x - m.x) < BREAK.push - 10) m.x = Math.max(80, Math.min(720, o.x - d * BREAK.push)); // địch kẹt tường thì mình bật ra
+  o.play('hit'); A.combo = 0; stopT = 6;
+  const x = m.x;
+  s.add(28, t => { const k = 1 - (1 - t / 28) ** 3; s.ring(x, 330, 30 + 190 * k, Math.max(1, 10 - t / 3), '#9fe8ff'); s.ring(x, 330, 20 + 130 * k, Math.max(1, 6 - t / 5), '#ffffff'); });
+  s.sparks(x, 330, '#dff6ff', 18); s.shake = 16; s.punch(.08, 16, x, 330); s.say('PHÁ COMBO!', 50);
+  return true;
+}
+
 /* ---------- máy điều khiển: cả hai bên dùng cùng một cách nghĩ ---------- */
 const BUSY_FOE = o => !['idle', 'run', 'guard', 'hit', 'launch', 'down', 'jump', 'win', 'lose'].includes(o.an);
 function think(s) {
   const F = SIDES[1 - s.slot], m = s.me(), o = F.me(), ai = s.ai, d = Math.abs(o.x - m.x), dir = o.x > m.x ? 1 : -1;
   ai.dx = 0; let guard = false;
+  if (inCombo(s) && F.combo >= 3 && Math.random() < .03 && breakCombo(s)) return { dx: 0, guard };
   if (s.route() && Math.random() < .08) s.act('tf');
   const free = s.FREE.includes(m.an), zoner = (s.id === 'thac' && m.form === 1) || (s.id === 'nhut' && m.form === 2);
   const jr = s.id === 'thac' ? (m.form === 1 ? 420 : 165) : s.id === 'nhut' ? (m.form === 1 ? 210 : 430) : s.id === 'long' ? 175 : (m.form === 1 ? 185 : 320);
@@ -206,7 +232,7 @@ function press(slot, code) {
   s.key.A = held[M.L]; s.key.D = held[M.R]; s.key.W = up; s.key.S = down;
   if (M.J.includes(code)) s.act(down ? 'sj' : 'j');
   if (M.K.includes(code)) s.jump();
-  if (M.Lk.includes(code)) s.act('dash');
+  if (M.Lk.includes(code) && !breakCombo(s)) s.act('dash');
   if (M.Uk.includes(code)) s.act(up ? 'wu' : down ? 'su' : 'u');
   if (M.I.includes(code)) s.act(down ? (s.me().form === 1 ? 'tf' : 'si') : up && s.me().form === 1 ? 'wi' : 'i');
 }
@@ -252,6 +278,7 @@ function tick() {
   }
   for (const s of SIDES) { // năng lượng, đồng hồ mở khoá, đòn tự đánh, rơi sau khi bị nhấc
     const m = s.me(), o = SIDES[1 - s.slot].me(); m.en = Math.min(300, m.en + (m.form === 2 && s.id === 'khuong' ? .2 : .1));
+    if (m.brk > 0) m.brk--; if (m.brkCd > 0) m.brkCd--;
     if (m.full) m.full--; for (const k in m.trio) if (m.trio[k]) m.trio[k]--;
     if (m.alt > 0 && !m.vy && !(o.an === 'u' && o.form === 2)) m.alt = Math.max(0, m.alt - 11);
     s.helper();
@@ -272,6 +299,8 @@ function hud() {
     for (let i = 0; i < 3; i++) bar(16 + i * 68, 34, 62, 7, m.en / 100 - i, '#4fb4ff');
     if (m.form === 1) bar(16, 47, 198, 6, (s.id === 'khuong' ? m.ctx : m.ap) / 100, col);
     text(`${s.label}${m.form === 2 ? ' · dạng 2' : ''}${s.route() ? ' · S+I!' : ''}`, r ? 784 : 16, 70, 13, col, r ? 'right' : 'left');
+    const key_ = r ? '/' : 'L';
+    if (isHuman(s.slot) && inCombo(s)) { if (m.brkCd > 0) text(`Phá combo: hồi ${Math.ceil(m.brkCd / 60)}s`, r ? 784 : 16, 100, 13, '#8b93a6', r ? 'right' : 'left'); else if (m.en < BREAK.cost) text('Phá combo: thiếu 1 vạch', r ? 784 : 16, 100, 13, '#8b93a6', r ? 'right' : 'left'); else text(`[${key_}] PHÁ COMBO`, r ? 784 : 16, 100, 17, Date.now() % 500 < 250 ? '#ffffff' : '#9fe8ff', r ? 'right' : 'left'); }
     for (let i = 0; i < wins[s.slot] && i < 12; i++) { ctx.fillStyle = col; ctx.fillRect(r ? 776 - i * 11 : 16 + i * 11, 76, 8, 8); }
   }
   text(String(Math.ceil(clock / 60)), 400, 30, 24, '#fff6e0', 'center');
