@@ -66,7 +66,7 @@ function bit(n, x, y, rot = 0) { const q = NP[n]; sctx.save(); sctx.translate(Ma
 
 /* ---------- thân ---------- */
 const IDLE = { x: 0, y: 0, rot: 0, torso: 7, head: 0, aB: -28, fB: -26, aF: 22, fF: 74, tL: -40, kL: 6, tR: 42, kR: 24, al: 1, sw: 0, eye: 0, n: 66, m: 8, g: 0 };
-const LOW_W = 360, LOW_H = 290, SX = 180, SY = 262; // gốc chân trong khung
+const LOW_W = 360, LOW_H = 460, SX = 180, SY = 432; // gốc chân trong khung
 const spr = document.createElement('canvas'); spr.width = LOW_W; spr.height = LOW_H;
 const sctx = spr.getContext('2d');
 const PANT = '#24202e', PANT_D = '#16131c', PANT_H = '#433d55', SHIRT = '#f6f2ea', SHIRT_D = '#cbc4c6', SHIRT_DD = '#a39caa', INK = '#17101f', VIO = '#8b4fe0', VIO_H = '#d2adff';

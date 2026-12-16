@@ -230,7 +230,7 @@ function gunsat(a, px, py, aimFn, { delay = 0, charge = 10, fire: hold = 8, widt
       if (q < charge) { if (q > 3) { line(x, y, tx, ty, 1, 'rgba(111,216,255,.45)'); disc(x + Math.cos(ang) * 22 * k, y + Math.sin(ang) * 22 * k, 1 + (q / charge) * 6, '#bfefff'); } }
       else if (q < charge + hold) { const w = width * clamp((charge + hold - q) / hold + .25, 0, 1); laser(x + Math.cos(ang) * 16 * k, y + Math.sin(ang) * 16 * k, x + Math.cos(ang) * 900, y + Math.sin(ang) * 900, w); disc(x + Math.cos(ang) * 18, y + Math.sin(ang) * 18, w * .55, '#ffffff'); }
       sat(x, y, k * 1.15, clamp((delay + charge + hold + 10 - t) / 8, 0, 1), q > 3 ? ang - Math.PI / 2 : 0, q > charge * .5 && q < charge + hold + 2); },
-    t => { const q = t - delay; if (q >= 0 && q <= Math.max(1, charge - 4)) [tx, ty] = aimFn(); if (q === charge) { thud(clamp(width / 40, .1, .8), true); if (onFire) onFire(tx, ty); } });
+    t => { const q = t - delay; if (q >= 0 && q <= Math.max(1, charge - 4)) [tx, ty] = aimFn(); if (q === charge) { thud(clamp(width / 40, .1, .8), true); const tg = foeOf(a), L = Math.hypot(tx - px, ty - py) || 1, off = Math.abs((tg.x - px) * (ty - py) - (GY - 60 - (tg.alt || 0) - py) * (tx - px)) / L; if (onFire && off < width / 2 + 55) onFire(tx, ty); } });
 }
 function orbit(a, front) { // bốn vệ tinh quay quanh người, nửa sau vẽ trước, nửa trước vẽ sau thân
   if (a.form === 1) { if (front && (a.pose.al ?? 1) > .5) dangle(a); return; }

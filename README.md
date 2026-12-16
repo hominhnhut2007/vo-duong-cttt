@@ -36,6 +36,7 @@ Nhân vật: **Duy Khương**, **Diệp Thác**, **Minh Nhựt**, **Nhật Minh*
 | Đánh (bấm liên tục ra combo) | `J` | `,` hoặc numpad 1 |
 | Nhảy | `K` | `.` hoặc numpad 2 |
 | Lướt | `L` | `/` hoặc numpad 3 |
+| Phá combo (khi đang bị đánh, 1 vạch) | `O` | `/` hoặc numpad 3 |
 | Chiêu | `U` | `;` hoặc numpad 4 |
 | Tuyệt kỹ | `I` | `'` hoặc numpad 5 |
 

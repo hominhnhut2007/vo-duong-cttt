@@ -49,7 +49,7 @@ function sparks(x, y, c = '#fff3c8', n = 9) {
 }
 // tag: hệ khí gây đòn (trieu, phong, troi). Người bị đánh là phe còn lại.
 function hurt(a, [dmg, range, kb, kind, all], tag) {
-  const A = a === dm ? dm : me, v = A === me ? dm : me, d = (v.x - a.x) * a.face; if ((all ? Math.abs(d) : d) < (all ? 0 : -60) || Math.abs(d) > range || over || ult && tag !== 'ult') return;
+  const A = a === dm ? dm : me, v = A === me ? dm : me, d = (v.x - a.x) * a.face; if ((all ? Math.abs(d) : d) < (all ? 0 : -40) || Math.abs(d) > range || over || ult && tag !== 'ult') return;
   const soft = kind === 'soft'; if (soft) kind = 0;
   if (v.an === 'down' && !kind && !all) return;
   if (v.an === 'dash' || (v === me && cut) || (v.pose.al ?? 1) < .05) return; // đang lướt, biến hình hoặc đã lặn hẳn
@@ -198,6 +198,8 @@ function linkDraw(a) { // sợi xích đang móc vào địch: võng theo trọn
 }
 
 /* ---------- sự kiện của chiêu ---------- */
+// vùng trúng: người phải còn đứng trong khoảng w quanh x và thấp hơn h thì mới dính đòn
+const inBox = (v, x, w, h = 130) => Math.abs(v.x - x) < w && (v.alt || 0) < h;
 function fire(a, e) {
   const tg = foeOf(a), f = a.face, X = o => a.x + (a.pose.x + o) * f, Y = o => GY + o - a.alt;
   if (e.say) { say(e.say); roar(a); } if (e.dark) dark = e.dark; if (e.flash) flash = e.flash; if (e.shake) shake = e.shake;
@@ -262,9 +264,9 @@ function fire(a, e) {
       t => { if (t <= 18) { const u = t / 18, s = .5 - Math.cos(u * Math.PI) / 2; a.x = lerp(x0, x1, s); a.alt = Math.sin(u * Math.PI) * 150; } if (!hit && t === 18) { hit = 1; a.alt = 0; if (grab(a, [60, 170, 5, 'down', 1], 'troi')) { shake = 14; rubble(tg.x, GY - 6, 10); tg.alt = 1; fling(tg, 7 * a.face, 6); } } });
   }
   if (e.carousel) { // Ly Tâm: xoay địch quanh người, càng lúc càng nhanh, rồi thả cho bay theo đà và dội tường
-    let got = 0, th = 0, w = .07, rad = 120;
+    let got = 0, th = 0, w = .07, rad = 120; const x0 = tg.x;
     add(96, t => { if (got && t < 76) { const P = [handOf(a), [(handOf(a)[0] + tg.x) / 2 - Math.sin(th) * 26 * a.face, (handOf(a)[1] + GY - 96 - tg.alt) / 2 + 14], [tg.x, GY - 96 - tg.alt]]; links(P, 1.2, 'ring', true); g.save(); g.translate(a.x, GY - 110); g.scale(1, .5); arc(0, 0, rad - 12, rad + 22, th / R - 90 - w * 500, th / R - 90, `rgba(255,220,120,${clamp(w * 2.4, .15, .7)})`); g.restore(); } },
-      t => { if (t === 4) got = grab(a, [30, 9999, 0]) ? 1 : 0; if (!got || tg.hp === undefined) return;
+      t => { if (t === 4) got = inBox(tg, x0, 110) && grab(a, [30, 9999, 0]) ? 1 : 0; if (!got || tg.hp === undefined) return;
         if (t > 8 && t < 76) { w = Math.min(.34, w + .0046); th += w; rad = Math.min(175, rad + 1.2); tg.x = clamp(a.x + Math.sin(th) * rad * a.face, 70, W - 70); tg.alt = Math.max(0, 80 - Math.cos(th) * 70); if (tg.hp > 0 && tg.an !== 'hit' && tg.an !== 'lose') tg.play('hit'); if (t === 30 || t === 48 || t === 66) { shake = 8; grab(a, [20, 9999, 0, 0, 1]); } }
         if (t === 76) { shake = 16; flash = 4; thud(.8); if (grab(a, [90, 9999, 4, 'launch', 1])) { tg.alt = Math.max(30, tg.alt); fling(tg, 19 * a.face, 6, { bounces: 3, onWall: () => { crack(tg.x, true); flash = 5; } }); } } });
   }
@@ -282,10 +284,10 @@ function fire(a, e) {
   if (e.combo === 1) gunsat(a, clamp(a.x + 26 * f, 40, W - 40), GY - 196 - a.alt, chest, { charge: 5, fire: 6, width: 12, k: .9, onFire: () => grab(a, [14, 9999, 2, 0, 1]) });
   if (e.combo === 2) [[-10, -240, 0], [60, -34, 4]].forEach(([dx, dy, d], n) => gunsat(a, clamp(a.x + dx * f, 40, W - 40), GY + dy, chest, { charge: 5, fire: 6, width: 11, k: .85, delay: d, onFire: () => { grab(a, [10, 9999, 0, 0, 1]); if (n) sparks(tg.x, GY - 100 - tg.alt, '#bfefff', 14); } }));
   if (e.combo === 3) { // ném thẳng một đầu pháo vào địch như quả chùy
-    const x0 = a.x + 20 * f, y0 = GY - 190 - a.alt; let hit = 0;
+    const x0 = a.x + 20 * f, y0 = GY - 190 - a.alt, cx0 = tg.x; let hit = 0;
     add(22, t => { const u = clamp(t / 9, 0, 1), [cx, cy] = chest(), back = clamp((t - 9) / 13, 0, 1), x = lerp(x0, cx - 20 * f, u) - back * 90 * f, y = lerp(y0, cy, u * u) - back * 70;
         for (let i = 1; i < 5 && t < 11; i++) disc(x - f * i * 20, y - i * 6 * (1 - u), 13 - i * 2, 'rgba(111,216,255,.4)'); sat(x, y, 1.5, 1 - back, (t < 9 ? -t * .5 : t * .3) * f, t < 9); },
-      t => { if (!hit && t === 9) { hit = 1; if (grab(a, [20, 9999, 0, 0, 1])) { shake = 14; burstFx(tg.x, GY - 100 - tg.alt, 80, '#bfefff'); juggle(1.6, 10, 0); } } });
+      t => { if (!hit && t === 9) { hit = 1; if (inBox(tg, cx0, 90, 220) && grab(a, [20, 9999, 0, 0, 1])) { shake = 14; burstFx(tg.x, GY - 100 - tg.alt, 80, '#bfefff'); juggle(1.6, 10, 0); } } });
   }
   if (e.combo === 4) { // đầu pháo dưới đất bắn thốc lên, giữ địch trên không
     const x = tg.x;
@@ -293,10 +295,10 @@ function fire(a, e) {
   }
   if (e.combo === 5) { const x = tg.x; // ba đầu pháo xếp vòng cung trên đầu địch
     [-90, 0, 90].forEach((dx, n) => gunsat(a, clamp(x + dx, 30, W - 30), 80 + Math.abs(dx) * .4, chest, { charge: 13, fire: 8, width: n === 1 ? 26 : 15, k: n === 1 ? 1.3 : .9 })); }
-  if (e.combo === 6) add(8, () => { }, t => { if (t !== 4) return; if (grab(a, [34, 9999, 8, 'down', 1])) { const gx = tg.x; flash = 5; shake = 24; thud(1, true); crack(gx, true); rubble(gx, GY - 8, 16); burstFx(gx, GY - 40, 170, '#bfefff'); tg.alt = 1; fling(tg, 5 * f, 9, { bounces: 2 }); } });
+  if (e.combo === 6) { const x6 = tg.x; add(8, () => { }, t => { if (t !== 4 || !inBox(tg, x6, 90, 260)) return; if (grab(a, [34, 9999, 8, 'down', 1])) { const gx = tg.x; flash = 5; shake = 24; thud(1, true); crack(gx, true); rubble(gx, GY - 8, 16); burstFx(gx, GY - 40, 170, '#bfefff'); tg.alt = 1; fling(tg, 5 * f, 9, { bounces: 2 }); } }); }
   if (e.sweepbeam) { const x0 = X(40); let hit = 0;
     add(36, t => { const x = x0 + clamp((t - 8) * 26, 0, 520) * f, sx = x - 90 * f, sy = GY - 120; sat(sx, sy, 1, clamp((36 - t) / 8, 0, 1), -Math.atan2(x - sx, GY - sy), t > 6 && t < 32); if (t > 8 && t < 30) { laser(sx, sy + 6, x, GY - 4, 12); dust(x, GY, 1, -f, 7); disc(x, GY - 6, 8 + t % 3, '#bfefff'); } },
-      t => { const x = x0 + clamp((t - 8) * 26, 0, 520) * f; if (!hit && t > 8 && t < 30 && Math.abs(tg.x - x) < 34) { hit = 1; grab(a, [40, 9999, 3, 'down', 1]); } }); }
+      t => { const x = x0 + clamp((t - 8) * 26, 0, 520) * f; if (!hit && t > 8 && t < 30 && inBox(tg, x, 34, 80)) { hit = 1; grab(a, [40, 9999, 3, 'down', 1]); } }); }
   if (e.rain) for (let i = 0; i < 3; i++) gunsat(a, a.x + (20 + i * 46) * f, GY - 250 + i * 10, chest, { charge: 7, fire: 5, width: 9, k: .65, delay: i * 4, onFire: () => grab(a, [14, 9999, 0, 0, 1]) });
   if (e.twin) { const y = GY - 100;
     for (const s of [-1, 1]) gunsat(a, clamp(tg.x + s * 210, 30, W - 30), y - (s > 0 ? 24 : -18), () => [tg.x, y - (tg.alt || 0)], { charge: 24, fire: 12, width: 34, k: 1.3, onFire: () => { if (s < 0) { shake = 16; flash = 3; grab(a, [80, 9999, 7, 'down', 1]); } } }); }
@@ -304,13 +306,13 @@ function fire(a, e) {
     add(60, t => { const al = clamp((60 - t) / 8, 0, 1); for (let i = -1; i < 2; i++) sat(x + i * 52, 66 - Math.abs(i) * 8 - (1 - ease(clamp(t / 10, 0, 1))) * 90, i ? .9 : 1.5, al, 0, t > 18 && t < 50);
         if (t < 30) { g.save(); g.translate(x, GY); g.scale(1, .28); reticle(0, 0, 70 - t, t); g.restore(); line(x, 70, x, GY, 1, 'rgba(111,216,255,.4)'); }
         else if (t < 48) { const w = 92 * clamp((48 - t) / 12, 0, 1); laser(x, 70, x, GY, w); disc(x, GY - 6, w * .6, '#ffffff'); } },
-      t => { if (!hit && t === 30) { hit = 1; shake = 22; flash = 5; thud(1, true); crack(x, true); debris(x, GY - 8, 14); if (Math.abs(tg.x - x) < 78) grab(a, [90, 9999, 0, 'down', 1]); } }); }
-  if (e.gravity) { let got = 0;
+      t => { if (!hit && t === 30) { hit = 1; shake = 22; flash = 5; thud(1, true); crack(x, true); debris(x, GY - 8, 14); if (inBox(tg, x, 78, 400)) grab(a, [90, 9999, 0, 'down', 1]); } }); }
+  if (e.gravity) { let got = 0; const x0 = tg.x;
     add(62, t => { const [cx, cy] = chest(); if (t < 12) reticle(cx, cy, 80 - t * 4, t); if (got && t < 48) for (let i = 0; i < 3; i++) { const q = t / 12 + i * 2.094, sx = cx + Math.cos(q) * 74, sy = cy + Math.sin(q) * 40; line(sx, sy, cx, cy, 2, 'rgba(111,216,255,.7)'); sat(sx, sy, .7, 1, 0, true); ring(cx, cy, 36 + (t * 2 + i * 14) % 40, 1, '#6fd8ff'); } },
-      t => { if (t === 12) got = grab(a, [30, 9999, 0]) ? 1 : 0; if (!got) return; if (t > 14 && t < 46 && tg.hp > 0) place(tg, tg.x, lerp(tg.alt || 0, 150, .12)); if (t === 50) { tg.alt = 0; shake = 24; flash = 5; crack(tg.x, true); debris(tg.x, GY - 8, 16); dust(tg.x, GY, 16, 0, 13); grab(a, [60, 9999, 8, 'launch', 1]); } }); }
-  if (e.constel) { const P = [[-150, -80], [-90, -190], [30, -220], [140, -160], [160, -60], [-130, -170]];
+      t => { if (t === 12) got = inBox(tg, x0, 90) && grab(a, [30, 9999, 0]) ? 1 : 0; if (!got) return; if (t > 14 && t < 46 && tg.hp > 0) place(tg, tg.x, lerp(tg.alt || 0, 150, .12)); if (t === 50) { tg.alt = 0; shake = 24; flash = 5; crack(tg.x, true); debris(tg.x, GY - 8, 16); dust(tg.x, GY, 16, 0, 13); grab(a, [60, 9999, 8, 'launch', 1]); } }); }
+  if (e.constel) { const x0 = tg.x, P = [[-150, -80], [-90, -190], [30, -220], [140, -160], [160, -60], [-130, -170]];
     P.forEach(([px, py], i) => gunsat(a, clamp(tg.x + px, 30, W - 30), GY + py, chest, { charge: 16 + i * 8, fire: 8, width: 14, k: .85, delay: i, onFire: () => grab(a, [20, 9999, 0, 0, 1]) }));
-    add(84, () => { }, t => { if (t !== 78) return; flash = 8; shake = 26; const [cx, cy] = chest(); add(16, q => { for (const [px, py] of P) laser(cx + px, cy + py + 100, cx, cy, 20 - q); disc(cx, cy, 50 - q * 3, '#ffffff'); }); grab(a, [80, 9999, 10, 'launch', 1]); }); }
+    add(84, () => { }, t => { if (t !== 78) return; flash = 8; shake = 26; const [cx, cy] = chest(); add(16, q => { for (const [px, py] of P) laser(cx + px, cy + py + 100, cx, cy, 20 - q); disc(cx, cy, 50 - q * 3, '#ffffff'); }); if (inBox(tg, x0, 170, 300)) grab(a, [80, 9999, 10, 'launch', 1]); }); }
   if (e.jet) { const x = a.x; add(14, t => { for (let i = 0; i < 4; i++) ring(x, GY - 40 - i * 34, 10 + t * 3, 2, 'rgba(111,216,255,.8)'); }); }
   if (e.warp) { const x = a.x, d = warpDir(a, tg); a.x = clamp(x + d * 190, 70, W - 70); const to = a.x; a.face = tg.x > to ? 1 : -1; a.cd = 30; add(12, t => { for (let i = 0; i < 4; i++) line(x, GY - 60 - i * 30, to, GY - 60 - i * 30, Math.max(.5, 4 - t / 3), 'rgba(111,216,255,.7)'); }); }
   if (e.compact) startUlt(a);

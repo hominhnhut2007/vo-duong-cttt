@@ -22,7 +22,7 @@ return {
   me: () => me, cut: () => cut, ult: () => ult, fx: () => fx, clearFx: () => { fx = []; },
   get dark() { return dark; }, get flash() { return flash; }, get shake() { return shake; }, set shake(v) { shake = v; }, cam: () => cam, bg: two => two ? bgc2 : bgc,
   get combo() { return combo; }, set combo(v) { combo = v; comboT = 90; },
-  off, octx, key, FREE, audioOn: typeof audioOn === 'function' ? audioOn : null, jump() { if (!cut && !over && !ult && FREE.includes(me.an)) { me.vy = 8.4; go('jump'); } }, act, route, say, impact, punch, sparks, num, add, ring,
+  off, octx, key, FREE, audioOn: typeof audioOn === 'function' ? audioOn : null, jump() { const air = me.alt > 0; if (cut || over || ult || !(FREE.includes(me.an) || air && me.an === 'jump') || air && me.dj) return; me.dj = air; me.vy = 8.4; if (air) me.play('jump'); else go('jump'); }, act, route, say, impact, punch, sparks, num, add, ring,
   sets: () => me.set(), setOver: v => { over = v; }, setStop: v => { stop = v; },
   spawn(x, face, foe) { reset(1); me.x = x; me.face = face; me.pose = { ...me.pose, x: 0 }; dm = foe; fx = []; },
   gain(tag) { if (me.form === 1) GAIN(me, tag); },
@@ -114,7 +114,7 @@ function proxy(B) {
 const NHUT_BAL = [1.7, 2];
 function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   const A = SIDES[slot], D = SIDES[1 - slot], me = A.me(), v = D.me();
-  const d = (v.x - a.x) * a.face; if ((all ? Math.abs(d) : d) < (all ? 0 : -60) || Math.abs(d) > range || over) return;
+  const d = (v.x - a.x) * a.face; if ((all ? Math.abs(d) : d) < (all ? 0 : -40) || Math.abs(d) > range || over) return;
   if (A.ult() && A.id === 'khuong' && A.ult().t < 214) return; // ultimate của Khương chỉ tính đòn nổ
   otg = otg || all; const soft = kind === 'soft'; if (soft) kind = 0;
   const lying = v.an === 'down' || v.an === 'launch' && !kind;
@@ -122,6 +122,7 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   if (v.an === 'dash' || D.cut() || (v.pose.al ?? 1) < .05) return;
   if (v.brk > 0 && !A.ult()) return; // vừa phá combo
   if (v.alt > 120 && !all && !kind && !otg) return; // nhảy cao thì né được đòn nhẹ
+  if (v.alt - me.alt > 55 && !all && !otg && range < 600 && me.an !== 'wu' && !['hit', 'launch'].includes(v.an)) return; // nhảy qua đầu đòn đánh tầm gần; wu là chiêu chống nhảy
   // độ cao của đòn, dùng cho Nhật Minh
   const height = me.alt > 30 || ['kj', 'j4', 'j5', 'wu'].includes(me.an) ? 'high' : me.an === 'sj' ? 'low' : 'mid';
   if (D.id === 'long' && v.phase > 0 && !A.ult()) { v.warpHit(height); D.say('Xuyên qua!', 30); return; } // Hư Hóa: xuyên mọi đòn, trừ cảnh ultimate
@@ -132,8 +133,8 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   else if (!A.ult()) { if (A.combo >= 16) dmg *= .6; else if (A.combo >= 9) dmg *= .8; dmg *= me.ult || 1; }
   if (A.id === 'thac' && !A.ult()) dmg *= me.form === 1 ? .9 : 1.6; // cân bằng theo đấu thử, ultimate giữ nguyên
   if (A.id === 'nhut' && !A.ult()) dmg *= NHUT_BAL[me.form - 1]; // cân bằng theo đấu thử
-  if (A.id === 'long') dmg = Math.min(dmg * (window.LONG_BAL || [1.8, 1.9])[me.form - 1], window.LONG_CAP || 190); // cân bằng theo đấu thử, có trần cho một đòn
-  if (D.id === 'long') dmg *= window.LONG_DEF || .68; // hắc long hộ thể: Nhật Minh chịu đòn lì hơn
+  if (A.id === 'long') dmg = Math.min(dmg * (window.LONG_BAL || [1.6, 1.7])[me.form - 1], window.LONG_CAP || 190); // cân bằng theo đấu thử, có trần cho một đòn
+  if (D.id === 'long') dmg *= window.LONG_DEF || .88; // hắc long hộ thể: Nhật Minh chịu đòn lì hơn
   if (A.id === 'khuong') dmg *= 1.1; // Duy Khương: sát thương 110%
   if (v.form === 2) dmg *= .85;
   if (block) dmg *= .15; dmg = Math.round(dmg);
@@ -168,7 +169,7 @@ function endRound(winner, why) {
   for (const s of SIDES) s.setOver(1);
 }
 
-/* ---------- phá combo: đang bị combo thì bấm phím lướt, tốn 1 vạch ---------- */
+/* ---------- phá combo: đang bị combo thì bấm O (người 2: /), tốn 1 vạch ---------- */
 const BREAK = { cost: 100, safe: 50, cool: 240, push: 150 };
 function inCombo(s) { // đang bị địch đánh trúng liên tiếp
   const m = s.me(), A = SIDES[1 - s.slot];
@@ -200,7 +201,7 @@ function think(s) {
   if (inCombo(s) && F.combo >= 3 && Math.random() < .03 && breakCombo(s)) return { dx: 0, guard };
   if (s.route() && Math.random() < .08) s.act('tf');
   const free = s.FREE.includes(m.an), zoner = (s.id === 'thac' && m.form === 1) || (s.id === 'nhut' && m.form === 2);
-  const jr = s.id === 'thac' ? (m.form === 1 ? 420 : 165) : s.id === 'nhut' ? (m.form === 1 ? 210 : 430) : s.id === 'long' ? 175 : (m.form === 1 ? 185 : 320);
+  const jr = s.id === 'thac' ? (m.form === 1 ? 420 : 135) : s.id === 'nhut' ? (m.form === 1 ? 115 : 430) : s.id === 'long' ? 135 : (m.form === 1 ? 125 : 230);
   if (!free) { // đang ra đòn: bấm tiếp combo, trúng thì thử nối chiêu
     if (/^j\d$/.test(m.an) && Math.random() < .3 && (d < jr + 40 || m.landed)) s.act('j');
     if (m.landed && Math.random() < .07) s.act(pickW([['u', 3], ['wu', 3], ['su', 2], ['i', 2], ['dash', 1]]));
@@ -212,7 +213,7 @@ function think(s) {
   if ((m.x <= 80 && ai.dx < 0) || (m.x >= 720 && ai.dx > 0)) ai.dx = 0;
   if (--ai.cool <= 0) {
     ai.cool = 12 + Math.random() * 26 | 0;
-    const L = [['j', d < jr ? 6 : 0], ['sj', d < 250 ? 1.2 : 0], ['u', 2], ['wu', 1.6], ['su', 1.4], ['i', m.en >= 100 ? 2.5 : 0], ['wi', m.form === 1 && m.en >= 100 && d < 260 ? 2 : 0], ['si', m.form === 2 && m.en >= 300 ? 8 : 0], ['dash', s.id === 'nhut' && m.form === 2 ? (d < 190 ? 4 : 0) : d > jr + 120 ? 1 : 0]];
+    const L = [['j', d < jr ? 6 : 0], ['sj', d < jr + 30 ? 1.2 : 0], ['u', 2], ['wu', 1.6], ['su', 1.4], ['i', m.en >= 100 ? 2.5 : 0], ['wi', m.form === 1 && m.en >= 100 && d < 260 ? 2 : 0], ['si', m.form === 2 && m.en >= 300 ? 8 : 0], ['dash', s.id === 'nhut' && m.form === 2 ? (d < 190 ? 4 : 0) : d > jr + 120 ? 1 : 0]];
     if (s.id === 'thac' && m.form === 1 && d > 430) L[2][1] = 3;
     const n = pickW(L); if (n) s.act(n);
   }
@@ -223,8 +224,8 @@ function pickW(L) { let sum = 0; for (const [, w] of L) sum += w; let r = Math.r
 /* ---------- phím ---------- */
 const held = {};
 const MAP = [
-  { L: 'KeyA', R: 'KeyD', U: 'KeyW', D: 'KeyS', J: ['KeyJ'], K: ['KeyK'], Lk: ['KeyL'], Uk: ['KeyU'], I: ['KeyI'] },
-  { L: 'ArrowLeft', R: 'ArrowRight', U: 'ArrowUp', D: 'ArrowDown', J: ['Numpad1', 'Comma'], K: ['Numpad2', 'Period'], Lk: ['Numpad3', 'Slash'], Uk: ['Numpad4', 'Semicolon'], I: ['Numpad5', 'Quote'] }
+  { L: 'KeyA', R: 'KeyD', U: 'KeyW', D: 'KeyS', J: ['KeyJ'], K: ['KeyK'], Lk: ['KeyL'], Br: ['KeyO'], Uk: ['KeyU'], I: ['KeyI'] },
+  { L: 'ArrowLeft', R: 'ArrowRight', U: 'ArrowUp', D: 'ArrowDown', J: ['Numpad1', 'Comma'], K: ['Numpad2', 'Period'], Lk: ['Numpad3', 'Slash'], Br: ['Numpad3', 'Slash'], Uk: ['Numpad4', 'Semicolon'], I: ['Numpad5', 'Quote'] }
 ];
 const isHuman = slot => mode === '2p' || (mode === 'cpu' && slot === 0);
 function press(slot, code) {
@@ -232,7 +233,8 @@ function press(slot, code) {
   s.key.A = held[M.L]; s.key.D = held[M.R]; s.key.W = up; s.key.S = down;
   if (M.J.includes(code)) s.act(down ? 'sj' : 'j');
   if (M.K.includes(code)) s.jump();
-  if (M.Lk.includes(code) && !breakCombo(s)) s.act('dash');
+  if (M.Br.includes(code) && breakCombo(s)) return;
+  if (M.Lk.includes(code)) s.act('dash');
   if (M.Uk.includes(code)) s.act(up ? 'wu' : down ? 'su' : 'u');
   if (M.I.includes(code)) s.act(down ? (s.me().form === 1 ? 'tf' : 'si') : up && s.me().form === 1 ? 'wi' : 'i');
 }
@@ -299,7 +301,7 @@ function hud() {
     for (let i = 0; i < 3; i++) bar(16 + i * 68, 34, 62, 7, m.en / 100 - i, '#4fb4ff');
     if (m.form === 1) bar(16, 47, 198, 6, (s.id === 'khuong' ? m.ctx : m.ap) / 100, col);
     text(`${s.label}${m.form === 2 ? ' · dạng 2' : ''}${s.route() ? ' · S+I!' : ''}`, r ? 784 : 16, 70, 13, col, r ? 'right' : 'left');
-    const key_ = r ? '/' : 'L';
+    const key_ = r ? '/' : 'O';
     if (isHuman(s.slot) && inCombo(s)) { if (m.brkCd > 0) text(`Phá combo: hồi ${Math.ceil(m.brkCd / 60)}s`, r ? 784 : 16, 100, 13, '#8b93a6', r ? 'right' : 'left'); else if (m.en < BREAK.cost) text('Phá combo: thiếu 1 vạch', r ? 784 : 16, 100, 13, '#8b93a6', r ? 'right' : 'left'); else text(`[${key_}] PHÁ COMBO`, r ? 784 : 16, 100, 17, Date.now() % 500 < 250 ? '#ffffff' : '#9fe8ff', r ? 'right' : 'left'); }
     for (let i = 0; i < wins[s.slot] && i < 12; i++) { ctx.fillStyle = col; ctx.fillRect(r ? 776 - i * 11 : 16 + i * 11, 76, 8, 8); }
   }
@@ -309,10 +311,7 @@ function render() {
   const cine = SIDES.find(s => s.ult());
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
   if (cine) { cine.ultDraw(); return; }
-  const shake = Math.max(SIDES[0].shake, SIDES[1].shake);
-  if (shake) ctx.translate((Math.random() - .5) * shake | 0, (Math.random() - .5) * shake * .7 | 0);
-  const cam = SIDES.map(s => s.cam()).sort((a, b) => b.k * b.t - a.k * a.t)[0];
-  if (cam.t > 0) { const z = 1 + cam.k * cam.t / cam.max; ctx.translate(cam.x, cam.y); ctx.scale(z, z); ctx.translate(-cam.x, -cam.y); }
+  // không rung hay zoom màn hình khi đánh thường; ultimate tự rung trong ultDraw ở trên
   const twos = SIDES.filter(s => s.me().form === 2), bgs = twos.find(s => s.slot === lastForm2) || twos[0];
   ctx.drawImage(bgs ? bgs.bg(true) : SIDES[0].bg(false), 0, 0);
   const dark = Math.max(SIDES[0].dark, SIDES[1].dark);

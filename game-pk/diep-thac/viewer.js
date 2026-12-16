@@ -53,7 +53,7 @@ function sparks(x, y, c = '#fff3c8', n = 9) {
 }
 // tag: loại xe gây đòn (oto, roi, sac). Người bị đánh là phe còn lại.
 function hurt(a, [dmg, range, kb, kind, all], tag) {
-  const A = a === dm ? dm : me, v = A === me ? dm : me, d = (v.x - a.x) * a.face; if ((all ? Math.abs(d) : d) < (all ? 0 : -60) || Math.abs(d) > range || over || ult && tag !== 'ult') return;
+  const A = a === dm ? dm : me, v = A === me ? dm : me, d = (v.x - a.x) * a.face; if ((all ? Math.abs(d) : d) < (all ? 0 : -40) || Math.abs(d) > range || over || ult && tag !== 'ult') return;
   const soft = kind === 'soft'; if (soft) kind = 0;
   if (v.an === 'down' && !kind && !all) return;
   if (v.an === 'dash' || (v === me && cut) || (v.pose.al ?? 1) < .05) return; // đang lướt, biến hình hoặc đã lặn hẳn
@@ -131,9 +131,11 @@ function drive(a, n, v, dmg, kind, from = -220, wet = 0, tag) {
   const f = a.face, foe = () => a === dm ? me : dm; let x = a.x + from * f, hit = 0;
   add(Math.ceil((W + 500) / v), t => { speed(x - 50 * f, f, 60, wet ? '#8fc3cc' : '#d9fff0'); vehicle(n, x, GY + 3 + (t % 6 < 3 ? 0 : 1), f, 0, n === 'motoM' ? 1.2 : wet ? 1.5 : 1); }, t => {
     x += v * f; if (wet && t % 4 === 0 && x > 0 && x < W) splash(x - 60 * f, 5, .6);
-    if (!hit && (foe().x - x) * f < 60 && (foe().x - x) * f > -40) { hit = 1; shake = 8; hurt(a, [dmg, 9999, 8, kind], tag); sparks(foe().x, GY - 50, '#7dffbf', 12); pus(foe().x, GY - 70 * SPRK, .8); }
+    if (!hit && (foe().alt || 0) < 70 && (foe().x - x) * f < 60 && (foe().x - x) * f > -40) { hit = 1; shake = 8; hurt(a, [dmg, 9999, 8, kind], tag); sparks(foe().x, GY - 50, '#7dffbf', 12); pus(foe().x, GY - 70 * SPRK, .8); }
   });
 }
+// vùng trúng: người phải còn đứng trong khoảng w quanh x và thấp hơn h thì mới dính đòn
+const inBox = (v, x, w, h = 130) => Math.abs(v.x - x) < w && (v.alt || 0) < h;
 function fire(a, e) {
   const tg = a === dm ? me : dm, f = a.face, X = o => a.x + (a.pose.x + o) * f, Y = o => GY + o - a.alt;
   if (e.say) { say(e.say); if (a.form === 1 && e.say.includes('!')) voice(e.say); } if (e.dark) dark = e.dark; if (e.flash) flash = e.flash; if (e.shake) shake = e.shake;
@@ -169,12 +171,12 @@ function fire(a, e) {
   }
   if (e.crawl) {
     let x = X(60), hit = 0; const x0 = x;
-    add(34, t => { bolt(Math.abs(x - x0) > 120 ? x - 120 * f : x0, GY - 5, x, GY - 8); disc(x, GY - 9, 6 + t % 3, '#eafff4'); }, () => { x += 12 * f; if (!hit && Math.abs(tg.x - x) < 24) { hit = 1; hurt(a, [32, 9999, 3, 'down']); } });
+    add(34, t => { bolt(Math.abs(x - x0) > 120 ? x - 120 * f : x0, GY - 5, x, GY - 8); disc(x, GY - 9, 6 + t % 3, '#eafff4'); }, () => { x += 12 * f; if (!hit && inBox(tg, x, 24, 40)) { hit = 1; hurt(a, [32, 9999, 3, 'down']); } });
   }
   if (e.park) {
     const x = tg.x; let hit = 0;
     add(64, t => { const y = Math.min(0, -470 + t * t * 1.15); if (y < 0) { g.fillStyle = 'rgba(0,0,0,.45)'; const w = 30 + t * 3; g.fillRect(x - w | 0, GY, w * 2 | 0, 5); } if (t < 56 || t % 4 < 2) vehicle('car', x, GY + 3 + y, f, y < 0 ? 6 : 0); },
-      t => { if (!hit && t * t * 1.15 > 440) { hit = 1; shake = 13; flash = 3; hurt(a, [88, 9999, 0, 'down'], 'roi'); for (const s of [-1, 1]) sparks(x + s * 70, GY - 8, '#d9d2c5', 9); } });
+      t => { if (!hit && t * t * 1.15 > 440) { hit = 1; shake = 13; flash = 3; if (inBox(tg, x, 85)) hurt(a, [88, 9999, 0, 'down'], 'roi'); for (const s of [-1, 1]) sparks(x + s * 70, GY - 8, '#d9d2c5', 9); } });
   }
   if (e.charger) {
     const x = clamp(a.x + clamp((tg.x - a.x) * f - 50, 90, 460) * f, 60, W - 60); let trig = 0; // cắm gần địch, tối đa 460 px
@@ -191,12 +193,12 @@ function fire(a, e) {
   if (e.geyser) { const x = X(60); splash(x, 22, 1.2); add(24, t => { const h = 230 * Math.sin(Math.min(1, t / 24) * Math.PI); for (const [w, c] of [[30, '#3f7685'], [20, '#8fc3cc'], [8, '#f0fcfc']]) for (let y = 0; y < h; y += 4) { const q = w * (1 + .2 * Math.sin(y / 14 + t)); g.fillStyle = c; g.fillRect(Math.round(x - q / 2 + Math.sin(y / 20 - t / 2) * 5), GY - y, Math.round(q), 4); } }); }
   if (e.dash) { // phóng xuyên qua địch rồi quay đầu
     const x0 = a.x, x1 = clamp(tg.x + 170 * f, 80, W - 80), [at, dmg, kind] = e.hitAt;
-    add(e.dash[1], t => { for (let i = 0; i < 3; i++) line(a.x - f * (60 + i * 20), GY - 20 - i * 30, a.x - f * (130 + i * 30), GY - 20 - i * 30, 1, 'rgba(200,235,240,.5)'); }, t => { a.x = lerp(x0, x1, ease(t / e.dash[1])); if (t === at) { const X0 = tg.x, d = a.face; a.face = Math.sign(tg.x - x0) || d; hurt({ x: x0, face: a.face, form: 2 }, [dmg, 9999, 0, kind]); add(8, q => line(X0 - 100, GY - 60 * SPRK, X0 + 100, GY - 130 * SPRK, 8 - q, '#f0fcfc')); } });
+    add(e.dash[1], t => { for (let i = 0; i < 3; i++) line(a.x - f * (60 + i * 20), GY - 20 - i * 30, a.x - f * (130 + i * 30), GY - 20 - i * 30, 1, 'rgba(200,235,240,.5)'); }, t => { a.x = lerp(x0, x1, ease(t / e.dash[1])); if (t === at) { const X0 = tg.x, d = a.face; a.face = Math.sign(tg.x - x0) || d; if (inBox(tg, (x0 + x1) / 2, Math.abs(x1 - x0) / 2 + 40)) hurt({ x: x0, face: a.face, form: 2 }, [dmg, 9999, 0, kind]); add(8, q => line(X0 - 100, GY - 60 * SPRK, X0 + 100, GY - 130 * SPRK, 8 - q, '#f0fcfc')); } });
   }
   if (e.cuts) {
     const x = tg.x;
     add(66, t => { for (let i = 0; i < 6; i++) { const q = t - 6 - i * 10; if (q < 0 || q > 8) continue; const b = -1.2 + i * 1.1, c = Math.cos(b) * 130, s = Math.sin(b) * 90, u = Math.min(1, q / 4); for (const [w, k] of [[8 - q, '#4f8d9b'], [3, '#ffffff']]) line(x - c, GY - 105 * SPRK - s, x - c + 2 * c * u, GY - 105 * SPRK - s + 2 * s * u, Math.max(1, w), k); } },
-      t => { if (t >= 8 && (t - 8) % 10 === 0) hurt({ x: tg.x - 10, face: f }, [20, 9999, 0]); });
+      t => { if (t >= 8 && (t - 8) % 10 === 0 && inBox(tg, x, 120, 200)) hurt({ x: tg.x - 10, face: f }, [20, 9999, 0]); });
   }
   if (e.compact) startUlt(a);
 }
@@ -373,7 +375,7 @@ function fishHit() { // cá thác lác con nhảy lên đớp địch, không c�
     g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(f, 1); g.rotate((u - .5) * 1.8);
     for (const [o, c] of [[2, '#1a1024'], [0, '#8f7850']]) { g.fillStyle = c; for (let i = -20; i <= 18; i++) { const w = Math.round(9 * Math.sin((i + 20) / 38 * Math.PI) ** .7) + o; g.fillRect(i, -w, 1, w * 2 + 1); } g.fillRect(-28 - o, -7 - o, 9 + o, 14 + o * 2); }
     g.fillStyle = '#fff6c8'; g.fillRect(9, -4, 4, 4); g.fillStyle = '#1a1024'; g.fillRect(11, -4, 2, 3); g.fillStyle = '#d3cdb0'; g.fillRect(-12, 3, 24, 3); g.restore();
-  }, t => { if (t === 18 && !over && dm.an !== 'down') { const l = me.landed, keep = me.ult; me.ult = 1; hurt({ x: x0, face: f }, [10, 360, 0, 'soft']); me.landed = l; me.ult = keep; splash(x1, 6, .6); } });
+  }, t => { if (t === 18 && !over && dm.an !== 'down' && inBox(dm, x1, 70)) { const l = me.landed, keep = me.ult; me.ult = 1; hurt({ x: x0, face: f }, [10, 360, 0, 'soft']); me.landed = l; me.ult = keep; splash(x1, 6, .6); } });
 }
 function world() { // năng lượng, đồng hồ Đủ Đội Xe, bot, hết hiệp
   if (!over) { me.en = Math.min(300, me.en + .1); dm.en = Math.min(300, dm.en + .1); }

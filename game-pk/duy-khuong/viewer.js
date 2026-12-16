@@ -60,7 +60,7 @@ function sparks(x, y, c = '#fff3c8', n = 9) {
 }
 // tag: AI gây đòn (gpt, gem, cla). otg: đánh được cả khi địch đang nằm
 function hurt(a, [dmg, range, kb, kind, all], tag, otg) {
-  const v = a === me ? dm : me, d = (v.x - a.x) * a.face; if ((all ? Math.abs(d) : d) < (all ? 0 : -60) || Math.abs(d) > range || over) return;
+  const v = a === me ? dm : me, d = (v.x - a.x) * a.face; if ((all ? Math.abs(d) : d) < (all ? 0 : -40) || Math.abs(d) > range || over) return;
   otg = otg || all; const soft = kind === 'soft'; if (soft) kind = 0;
   if (v.an === 'down' && !otg) return;
   if (v.an === 'dash' || (v === me && cut)) return;
@@ -147,16 +147,17 @@ function summon(a, id) {
       const C = [['#4285f4', '#78a8f8', '#a9c7fb', '#d6e4fd'], ['#9b72cb', '#b795dd', '#cdb5ea', '#e4d8f5']]; let hit = 0;
       const pos = (q, s) => [x + q * 12 * d, lerp(y, GY - 112, ease(Math.min(1, q / 16))) + Math.sin(q / 3 + s * Math.PI) * 44];
       add(74, q0 => { for (const s of [0, 1]) for (let k = 6; k >= 0; k--) { const q = q0 - k * 1.3; if (q >= 0) star4(...pos(q, s), [30, 22, 17, 13, 10, 8, 6][k], C[s][Math.min(3, k)]); } },
-        q => { const px = pos(q, 0)[0]; if (!hit && (px - dm.x) * d > -30 && (px - dm.x) * d < 60) { hit = q; agentHit(a, [38, 900, 2], 'gem'); } if (hit && q === hit + 7) agentHit(a, [38, 900, 8, 'launch'], 'gem'); });
+        q => { const px = pos(q, 0)[0]; if (!hit && (px - dm.x) * d > -30 && (px - dm.x) * d < 60) { hit = q; agentHit(a, [38, 900, 2], 'gem'); } if (hit && q === hit + 7 && inBox(dm, pos(hit, 0)[0], 110)) agentHit(a, [38, 900, 8, 'launch'], 'gem'); });
     }
     if (id === 'cla' && t === 14) {
+      const tx = dm.x, ty = GY - 110 - dm.alt; // khoá ngắm lúc bắn, không bẻ tia theo người
       add(26, q => {
-        const px = Math.round(x + 30 * d), py = Math.round(y), tx = dm.x, ty = GY - 110 - dm.alt, L = 900, n = Math.atan2(ty - py, Math.abs(tx - px) < 40 ? 40 * d : tx - px);
+        const px = Math.round(x + 30 * d), py = Math.round(y), L = 900, n = Math.atan2(ty - py, Math.abs(tx - px) < 40 ? 40 * d : tx - px);
         const w = (q < 4 ? q / 4 : q > 20 ? (26 - q) / 6 : 1) * (17 + Math.sin(q * 1.7) * 3), ex = px + Math.cos(n) * L, ey = py + Math.sin(n) * L;
         g.save(); g.lineCap = 'butt';
         for (const [k, c] of [[2.6, '#2a1210'], [2.2, '#a8431f'], [1.8, '#d97757'], [1.15, '#f6c79a'], [.55, '#fffaf0']]) { g.strokeStyle = c; g.lineWidth = Math.max(1, w * k); g.beginPath(); g.moveTo(px, py); g.lineTo(ex, ey); g.stroke(); }
         g.restore(); burst(px, py, w * 1.9, q / 5, '#d97757', 14, 5); disc(px, py, Math.max(1, Math.round(w * .7)), '#fffaf0');
-      }, q => { shake = Math.max(shake, 3); if (q % 4 === 2 && q < 22) agentHit(a, [18, 900, 2, q === 18 ? 'launch' : 0], 'cla'); });
+      }, q => { shake = Math.max(shake, 3); const px = x + 30 * d, n = Math.atan2(ty - y, Math.abs(tx - px) < 40 ? 40 * d : tx - px), off = Math.abs((dm.x - px) * Math.sin(n) - (GY - 60 - dm.alt - y) * Math.cos(n)); if (q % 4 === 2 && q < 22 && off < 75) agentHit(a, [18, 900, 2, q === 18 ? 'launch' : 0], 'cla'); });
     }
   });
 }
@@ -172,6 +173,8 @@ function passive(a) { // Auto-Reply: dính combo thì Claude kéo Khương lư�
 }
 
 /* ---------- sự kiện của chiêu ---------- */
+// vùng trúng: người phải còn đứng trong khoảng w quanh x và thấp hơn h thì mới dính đòn
+const inBox = (v, x, w, h = 130) => Math.abs(v.x - x) < w && (v.alt || 0) < h;
 function fire(a, e) {
   const f = a.face, X = o => a.x + (a.pose.x + o) * f, Y = o => GY + o - a.alt;
   if (e.say) say(e.say); if (e.dark) dark = e.dark; if (e.flash) flash = e.flash; if (e.shake) shake = e.shake; if (e.hit) hurt(a, e.hit, 0, e.hit[1] >= 700);
@@ -192,8 +195,8 @@ function fire(a, e) {
       if (i === 0) { g.fillStyle = '#10a37f';[38, 44, 30].forEach((w, j) => g.fillRect(Math.round(x) + 8, y + 14 + j * 8, w, 3)); } else if (i === 1) star4(x + 30, y + 25, 14, '#6f7fe8'); else burst(x + 30, y + 25, 13, t / 20);
       const b = (t + i * 9) % 27; if (t > 20 && b < 9) { line(x + 30, y + 46, cx, GY - 96 * SPRK, b < 3 ? 7 : 4, C[i][1]); line(x + 30, y + 46, cx, GY - 96 * SPRK, 2, '#fff'); }
     }), t => {
-      if (t > 22 && t < 86 && t % 9 === 0) hurt(a, [18, 900, 0], 0, 1);
-      if (t === 92) { flash = 8; shake = 10; hurt(a, [60, 900, 10, 'launch'], 0, 1); C.forEach(c => sparks(cx, GY - 110 * SPRK, c[1], 10)); }
+      if (t > 22 && t < 86 && t % 9 === 0 && inBox(dm, cx, 100)) hurt(a, [18, 900, 0], 0, 1);
+      if (t === 92) { flash = 8; shake = 10; if (inBox(dm, cx, 100)) hurt(a, [60, 900, 10, 'launch'], 0, 1); C.forEach(c => sparks(cx, GY - 110 * SPRK, c[1], 10)); }
     });
   }
   if (e.panic) {
@@ -219,12 +222,13 @@ function fire(a, e) {
   if (e.nova) { const px = X(6), y = GY - 150 * SPRK; add(20, t => { const r = ease(t / 20) * e.nova; burst(px, y, r, t / 30, '#d97757', 24, t < 10 ? 7 : 4); burst(px, y, r * .7, -t / 30, '#ffe2c4', 16, t < 10 ? 5 : 2); }); }
   if (e.shield) { const px = X(76); add(e.shield, t => { for (let i = 0; i < 6; i++) { const b = i * 60 + t * 3; arc(px, GY - 132 * SPRK, 52, 58, b - 18, b + 18, i % 2 ? '#f6dfb0' : '#f0a37f'); } }); }
   if (e.term) {
+    const cx = dm.x;
     const L = ['> claude "đánh bại đối thủ"', '  đọc chuyển động địch…  xong', '  sửa 4 file…            xong', '  chạy test…             đạt', '  triển khai!'];
     add(92, t => {
       const k = ease(Math.min(1, t / 10)), w = 400 * k, x = 400 - w / 2; win(x, 74, w, 126 * k, '#1f1b1a', '#d97757');
       if (k === 1) { g.font = '700 14px Consolas,monospace'; let n = (t - 10) * 1.9; L.forEach((s, i) => { if (n > 0) { g.fillStyle = i ? '#f0d9c4' : '#f0a37f'; g.fillText(s.slice(0, n | 0), x + 16, 102 + i * 22); } n -= s.length; }); }
-      for (let i = 0; i < 5; i++) { const q = t - 18 - i * 14; if (q < 0 || q >= 9) continue; const s = i % 2 ? 1 : -1, u = Math.min(1, q / 4), x0 = dm.x - 90, y0 = GY - 110 * SPRK - s * 64; for (const [w2, c] of [[q < 5 ? 8 : 3, '#d97757'], [2, '#fff']]) line(x0, y0, x0 + 180 * u, y0 + s * 128 * u, w2, c); }
-    }, t => { if (t > 18 && (t - 20) % 14 === 0 && t < 80) hurt(a, [30, 900, 0], 0, 1); });
+      for (let i = 0; i < 5; i++) { const q = t - 18 - i * 14; if (q < 0 || q >= 9) continue; const s = i % 2 ? 1 : -1, u = Math.min(1, q / 4), x0 = cx - 90, y0 = GY - 110 * SPRK - s * 64; for (const [w2, c] of [[q < 5 ? 8 : 3, '#d97757'], [2, '#fff']]) line(x0, y0, x0 + 180 * u, y0 + s * 128 * u, w2, c); }
+    }, t => { if (t > 18 && (t - 20) % 14 === 0 && t < 80 && inBox(dm, cx, 110)) hurt(a, [30, 900, 0], 0, 1); });
   }
   if (e.compact) startUlt(a);
 }

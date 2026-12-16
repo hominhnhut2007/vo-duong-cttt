@@ -483,6 +483,8 @@ function dragonClaw(x, y, f, s, t) { // chân trước của rồng chúa
 function portalFx(x, y, r, life) {
   add(life, t => { const q = r * Math.min(1, t / 5, (life - t) / 5); if (q <= 1) return; disc(x, y, q + 3, '#43207e'); disc(x, y, q, '#050208'); for (let i = 0; i < 16; i++) { const a = i * .45 + t / 4, rr = q * (1 - i / 18); g.fillStyle = i < 8 ? '#c79bff' : '#8b4fe0'; g.fillRect(x + Math.cos(a) * rr - 2, y + Math.sin(a) * rr - 2, 4, 4); } });
 }
+// vùng trúng: người phải còn đứng trong khoảng w quanh x và thấp hơn h thì mới dính đòn
+const inBox = (v, x, w, h = 130) => Math.abs(v.x - x) < w && (v.alt || 0) < h;
 function fire(a, e) {
   const tg = dm, f = a.face, chest = () => [tg.x, GY - 110 * SPRK - (tg.alt || 0)];
   if (e.say) say(e.say); if (e.dark) dark = e.dark; if (e.flash) flash = e.flash; if (e.shake) shake = e.shake;
@@ -496,12 +498,12 @@ function fire(a, e) {
   if (e.dragon) { // đầu rồng lao ra; dragon 2 = hai đợt của tuyệt kỹ
     const big = e.dragon === 2 ? 1.6 : 1, x0 = a.x + 30 * f, y = GY - 115 * SPRK; let done = 0;
     add(34, t => { const x = x0 + Math.min(t * 17, 420) * f; const P = Array.from({ length: 12 }, (_, i) => [lerp(x0, x, i / 11), y + Math.sin(i * .9 - t / 3) * 16]); g.globalAlpha = t > 26 ? (34 - t) / 8 : 1; pline(P, 16 * big, '#161020'); pline(P, 4, '#5b4a7a'); dragonHead(x, y, f, big); g.globalAlpha = 1; },
-      t => { const x = x0 + Math.min(t * 17, 420) * f; if (!done && Math.abs(tg.x - x) < 46 * big) { done = 1; hurt(a, e.dragon === 2 ? [90, 9999, 2, 0, 1] : [150, 9999, 8, 'down', 1]); shake = 14; sealMark(...chest()); } });
+      t => { const x = x0 + Math.min(t * 17, 420) * f; if (!done && inBox(tg, x, 46 * big, 120)) { done = 1; hurt(a, e.dragon === 2 ? [90, 9999, 2, 0, 1] : [150, 9999, 8, 'down', 1]); shake = 14; sealMark(...chest()); } });
   }
   if (e.finale) { // tuyệt kỹ: cú nghiền cuối, thêm sát thương theo số lỗ
-    const dmg = Math.min(250, 130 + 30 * Object.keys(a.holes).length);
+    const dmg = Math.min(250, 130 + 30 * Object.keys(a.holes).length), x0 = tg.x;
     add(34, t => { const [x, y] = chest(), o = t < 16 ? 110 - t * 6 : 12; dragonHead(x - o, y - o * .6, 1, 2); dragonHead(x + o, y + o * .6, -1, 2); },
-      t => { if (t === 16) { flash = 10; shake = 28; hurt(a, [dmg, 9999, 10, 'launch', 1]); crack(tg.x, true); debris(tg.x, GY - 8, 18); } });
+      t => { if (t === 16) { flash = 10; shake = 28; if (inBox(tg, x0, 110, 260)) hurt(a, [dmg, 9999, 10, 'launch', 1]); crack(tg.x, true); debris(tg.x, GY - 8, 18); } });
   }
   if (e.portal) { // côn đâm vào lỗ, chui ra cạnh đối thủ
     let k = e.portal;
@@ -509,8 +511,9 @@ function fire(a, e) {
     const x = clamp(tg.x + (k === 'mid' ? 70 * f : 0), 40, W - 40), y = k === 'high' ? GY - 215 * SPRK : k === 'low' ? GY - 8 : GY - 115 * SPRK;
     const to = () => [tg.x, GY - (k === 'high' ? 150 : k === 'low' ? 30 : 110) - (tg.alt || 0)];
     portalFx(x, y, 24, 24);
-    add(18, t => { const u = Math.sin(clamp(t / 14, 0, 1) * Math.PI), [tx, ty] = to(), ex = lerp(x, tx, u), ey = lerp(y, ty, u); pline([[x, y], [ex, ey]], 8, '#3a262d'); pline([[ex, ey], [ex, ey]], 10, '#cfd3de'); },
-      t => { if (t === 7) { hurt(a, [90, 9999, 4, k === 'low' ? 'down' : 0, 1]); sparks(...to(), '#c79bff', 12); } });
+    const [tx, ty] = to(), x0 = tg.x;
+    add(18, t => { const u = Math.sin(clamp(t / 14, 0, 1) * Math.PI), ex = lerp(x, tx, u), ey = lerp(y, ty, u); pline([[x, y], [ex, ey]], 8, '#3a262d'); pline([[ex, ey], [ex, ey]], 10, '#cfd3de'); },
+      t => { if (t === 7) { if (inBox(tg, x0, 60, k === 'low' ? 40 : 200)) hurt(a, [90, 9999, 4, k === 'low' ? 'down' : 0, 1]); sparks(tx, ty, '#c79bff', 12); } });
   }
   if (e.tail) { // long vĩ từ lỗ bụng
     if (!a.holes.low) { say('Chưa có lỗ bụng', 50); return; }
@@ -542,7 +545,7 @@ function fire(a, e) {
       serpent(Array.from({ length: 12 }, (_, i) => at(Math.max(0, t - (11 - i) * 1.3))), 12);
     }, t => {
       const [x] = at(t);
-      if (t % 7 === 3 && Math.abs(tg.x - x) < 80) { if (land([21, 9999, 0, 0, 1])) { sparks(tg.x, y, '#ff6a4d', 10); if (t > 26) drag = 1; } }
+      if (t % 7 === 3 && inBox(tg, x, 80)) { if (land([21, 9999, 0, 0, 1])) { sparks(tg.x, y, '#ff6a4d', 10); if (t > 26) drag = 1; } }
       if (drag && t > 26 && t < 50) hold(lerp(tg.x, x + 20 * f, .2), 18);
       if (drag && t === 50) { tg.alt = 0; land([34, 9999, 7, 'down', 1]); }
     });
@@ -595,10 +598,11 @@ function fire(a, e) {
       if (t >= 100) { const q = t - 100; for (const c of cuts) if (c.x !== undefined) { const L = 380, dx = Math.cos(c.an) * c.d, dy = Math.sin(c.an) * .62, w = Math.max(2, 22 - q);
         pline([[c.x - dx * L, c.y - dy * L], [c.x + dx * L, c.y + dy * L]], w + 8, '#d6332a'); pline([[c.x - dx * L, c.y - dy * L], [c.x + dx * L, c.y + dy * L]], w, '#ffffff'); } }
     }, t => {
-      if (cuts.some(c => c.at + 3 === t) && land([10, 9999, 0, 0, 1])) { shake = 7; }
+      for (const c of cuts) if (c.at === t) c.hx = tg.x;
+      if (cuts.some(c => c.at + 3 === t && inBox(tg, c.hx, 110, 220)) && land([10, 9999, 0, 0, 1])) { shake = 7; }
       if (t > 8 && t < 96 && tg.hp > 0 && tg.an === 'hit') tg.alt = Math.min(70, tg.alt + 3);
       if (t === 76) { a.x = clamp(tg.x + 150 * f, 80, W - 80); a.face = tg.x > a.x ? 1 : -1; }
-      if (t === 100) { tg.alt = 0; flash = 14; shake = 34; land([98, 9999, 12, 'launch', 1]); crack(tg.x, true); debris(tg.x, GY - 8, 26); sealMark(tg.x, GY - 90 * SPRK); }
+      if (t === 100) { tg.alt = 0; flash = 14; shake = 34; if (cuts.some(c => inBox(tg, c.hx, 140, 260))) land([98, 9999, 12, 'launch', 1]); crack(tg.x, true); debris(tg.x, GY - 8, 26); sealMark(tg.x, GY - 90 * SPRK); }
     });
   }
   if (e.paint) { // Điểm Nhãn: vẽ rồng bằng mực giữa không trung, điểm mắt thì rồng sống dậy tự săn địch
@@ -623,7 +627,7 @@ function fire(a, e) {
     });
   }
   if (e.pincer) { // Song Long Giáp Kích: hai thanh côn hóa hai rồng, ập vào từ hai phía
-    let n = 0;
+    let n = 0, lx = tg.x;
     add(58, t => {
       for (const d of [-1, 1]) {
         const u = t < 14 ? ease(t / 14) : 1, v = ease(clamp((t - 22) / 14, 0, 1));
@@ -635,8 +639,9 @@ function fire(a, e) {
       if (t > 36 && t < 52) for (const [w, c] of [[14, '#06030a'], [6, '#8b4fe0'], [2, '#ffffff']]) ringFx(tg.x, GY - 82 * SPRK, (t - 35) * 16, w, c, .8);
     }, t => {
       if (t > 24 && t < 36 && tg.hp > 0 && n) hold(tg.x, 22);
-      if (t === 26) n = land([24, 9999, 0, 0, 1]) ? 1 : 0;
-      if (t === 36) { tg.alt = 0; flash = 8; shake = 28; land([96, 9999, 11, 'launch', 1]); }
+      if (t === 22) lx = tg.x;
+      if (t === 26) n = inBox(tg, lx, 80) && land([24, 9999, 0, 0, 1]) ? 1 : 0;
+      if (t === 36) { tg.alt = 0; flash = 8; shake = 28; if (inBox(tg, lx, 110)) land([96, 9999, 11, 'launch', 1]); }
     });
   }
   if (e.swallow) { // Thôn Thiên: rồng trồi lên nuốt chửng địch, chở qua sân rồi nhổ vào tường
@@ -650,7 +655,7 @@ function fire(a, e) {
       serpent(Array.from({ length: 26 }, (_, i) => [x - d * (25 - i) * 20, y + Math.sin(i * .6 - t / 3) * 26 + 20]), 48); dragonHead(x + d * 36, y, d, 1.75); g.globalAlpha = 1;
     }, t => {
       if (t < 18) { x0 = lerp(x0, tg.x, .08); return; }
-      if (t === 28 && Math.abs(tg.x - x0) < 105 && land([22, 9999, 0, 0, 1])) { got = 1; shake = 18; }
+      if (t === 28 && inBox(tg, x0, 105) && land([22, 9999, 0, 0, 1])) { got = 1; shake = 18; }
       if (got && t > 28 && t < 82) { const q = ease((t - 28) / 54); hold(lerp(x0, wall, q), 60 + Math.sin(q * Math.PI) * 150); }
       if (got && t === 82) { tg.alt = 0; flash = 9; shake = 32; land([98, 9999, 6, 'down', 1]); crack(tg.x, true); debris(tg.x, GY - 8, 28); dust(tg.x, GY, 22, 0, 13); }
     });
@@ -665,7 +670,7 @@ function fire(a, e) {
         serpent(Array.from({ length: 16 }, (_, i) => { const qq = Math.max(0, q - (15 - i) * .9); return [a.x + qq * 24 * d, lerp(GY - 90 * SPRK, L.y, ease(Math.min(1, qq / 14))) + Math.sin(qq / 3 + L.p) * 26]; }), 24 * L.s); dragonHead(x, y, d, L.s); }
       portalFx.t = 0; disc(a.x + 16 * d, GY - 90 * SPRK, 26 + Math.sin(t / 3) * 6, 'rgba(139,79,224,.45)');
     }, t => {
-      if (t > 14 && t < 88 && t % 12 === 0 && land([15, 9999, 0, 0, 1])) { shake = 10; sparks(tg.x, GY - 80 * SPRK, '#d2adff', 10); }
+      if (t > 14 && t < 88 && t % 12 === 0 && (tg.x - a.x) * d > -30 && land([15, 9999, 0, 0, 1])) { shake = 10; sparks(tg.x, GY - 80 * SPRK, '#d2adff', 10); }
       if (t > 14 && t < 92 && tg.hp > 0 && tg.an === 'hit') tg.x = clamp(tg.x + 1.6 * d, 90, W - 90);
     });
   }
@@ -677,7 +682,7 @@ function fire(a, e) {
       if (t < 62) { serpent(Array.from({ length: 30 }, (_, i) => { const q = i / 29; return down ? [x + Math.sin(i * .5) * 30, y - 60 - (29 - i) * 24] : [x + Math.sin(i * .7 + t / 4) * 90 * (1 - q * .5), lerp(GY + 40, y, q)]; }), 58); dragonHead(x, y - (down ? -10 : 50), f, 2.2); }
       if (t >= 52) { const q = t - 52; for (const [w, c] of [[18, '#06030a'], [8, '#8b4fe0'], [3, '#ffffff']]) ringFx(tg.x, GY - 10, q * 19, w, c, .3); }
     }, t => {
-      if (t === 6 && land([20, 9999, 0, 0, 1])) { got = 1; x0 = tg.x; shake = 16; }
+      if (t === 6 && inBox(tg, x0, 110) && land([20, 9999, 0, 0, 1])) { got = 1; x0 = tg.x; shake = 16; }
       if (got && t > 6 && t <= 42) hold(lerp(x0, 400, ease((t - 6) / 36)), ease((t - 6) / 36) * 250);
       if (got && t > 42 && t < 52) hold(400, 250 * (1 - ((t - 42) / 10) ** 2));
       if (got && t === 52) { tg.alt = 0; flash = 16; shake = 40; land([Math.min(120, 80 + 10 * Object.keys(a.holes).length), 9999, 12, 'launch', 1]); crack(tg.x, true); debris(tg.x, GY - 8, 34); dust(tg.x, GY, 28, 0, 15); sealMark(tg.x, GY - 90 * SPRK); }
