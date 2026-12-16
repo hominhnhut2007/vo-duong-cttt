@@ -53,34 +53,43 @@ return {
   settleStep() { T++; stepPower(); if (me.vy || me.alt > 0) { me.alt += me.vy; me.vy -= .42; if (me.alt <= 0) me.alt = me.vy = 0; } me.step(); tickFx(); this.idleTimers(); },
   helper() { HELPER(); },
   under() { for (const f of fx) if (f.under) f.draw(f.t); },
-  body() { g = main; if (CUTBACK) CUTBACK(); if (!cut) ghosts(me); me.draw(); EXTRA(); },
+  body() { g = main; if (CUTBACK) CUTBACK(); if (!cut && me.form === 1 && route()) readyAura(); if (!cut) ghosts(me); me.draw(); EXTRA(); },
   over() { g = main; if (cut) cutDraw(); for (const f of fx) if (!f.under) f.draw(f.t); },
   ultDraw() { ultDraw(); }
 };
+function readyAura() { // đủ điều kiện biến hình: lửa khí bốc lên từ chân, vẽ sau lưng nhân vật
+  const x = me.x + me.pose.x * SPRK * me.face, y = GY - me.alt, A = g.globalAlpha;
+  for (let k = 0; k < 2; k++) for (let i = -48; i <= 48; i += 4) {
+    const u = 1 - (i / 52) ** 2, h = (k ? 95 : 150) * u * (.6 + .4 * Math.sin(T / (5 + k) + i * (k ? .31 : .19)));
+    if (k && Math.abs(i) > 36) continue;
+    for (let j = 0; j < h; j += 4) { g.globalAlpha = (k ? .9 : .75) * (1 - j / h) ** .7; g.fillStyle = AURA[k]; g.fillRect(Math.round(x + i + Math.sin(T / 7 + j / 16) * 3), Math.round(y - j), 4, 4); }
+  }
+  for (let j = 0; j < 4; j++) { const w = 58 - j * 11; g.globalAlpha = .2 + j * .1; g.fillStyle = AURA[j > 1 ? 1 : 0]; g.fillRect(Math.round(x - w), Math.round(y - 3), w * 2, 6); }
+  for (let i = 0; i < 7; i++) { const q = (T * 1.6 + i * 19) % 120; g.globalAlpha = 1 - q / 120; g.fillStyle = AURA[i % 2]; g.fillRect(Math.round(x + Math.sin(i * 2.4 + T / 20) * 44), Math.round(y - q), 3, 6); }
+  g.globalAlpha = A;
+}
 function tickFx() { for (const f of [...fx]) { f.t++; if (f.tick) f.tick(f.t); } fx = fx.filter(f => f.t < f.life); }`;
 
 const TRAITS = {
-  khuong: `const SPEED = [4, 5.4], DASH = [24, 30], GAIN = gainContext, CUTBACK = null;
+  khuong: `const AURA = ['#d97757', '#f6dfb0']; const SPEED = [4, 5.4], DASH = [24, 30], GAIN = gainContext, CUTBACK = null;
     const HELPER = () => { if (me.form !== 2) return; if (me.auto > 0) me.auto--; if (me.auto <= 0 && Math.abs(dm.x - me.x) < 340 && dm.an !== 'down' && !['hit', 'lose', 'win', 'i', 'si', 'down', 'launch'].includes(me.an)) { me.auto = 80; autoHit(Math.sign(dm.x - me.x) || 1); } };
     const EXTRA = () => {
       if (me.form === 2) { if (me.an !== 'lose') for (let i = 0; i < 12; i++) { const u = (T * 2 + i * 23) % 130; disc(me.x + me.pose.x * me.face + Math.sin(i * 2.3 + T / 16) * (58 - u * .25), GY + me.pose.y - 12 - u * 1.7, u < 60 ? 4 : u < 100 ? 3 : 1, i % 3 ? '#d97757' : '#f6dfb0'); } return; }
       const gl = me.pose.glow; if (gl) for (let i = 0; i < 7; i++) { const E = dir(me.pose.aF, 28), a = i * .9 + T / 9, r = 22 + ((T * 2 + i * 7) % 24); disc(me.x + (me.pose.x + 23 + E[0] + 30) * me.face + Math.cos(a) * r, GY - me.alt - 155 + E[1] + Math.sin(a) * r, 2, gl); }
-      if (route() && !cut) { const E = dir(me.pose.aF, 28); burst(me.x + (me.pose.x + 56 + E[0]) * me.face, GY - me.alt - 168 + E[1], 11 + Math.sin(T / 5) * 3, T / 24, '#f0a37f', 12, 3); }
     };`,
-  thac: `const SPEED = [3.6, 5.4], DASH = [18, 26], GAIN = gainAp, CUTBACK = () => cutBack();
+  thac: `const AURA = ['#3fbf8c', '#c8ff8a']; const SPEED = [3.6, 5.4], DASH = [18, 26], GAIN = gainAp, CUTBACK = () => cutBack();
     const HELPER = () => { if (me.form !== 2) return; if (me.auto > 0) me.auto--; if (me.auto <= 0 && Math.abs(dm.x - me.x) < 300 && dm.an !== 'down' && !['hit', 'lose', 'win', 'i', 'si', 'down', 'launch'].includes(me.an)) { me.auto = 110; fishHit(); } };
     const EXTRA = () => {
       if (me.form === 2 && me.an === 'run') for (let i = -108; i < 92; i += 4) { const u = (i + 108) / 200, h = Math.sin(Math.PI * Math.pow(u, 1.7)) * 24; if (h < 1) continue; g.fillStyle = 'rgba(63,118,133,.8)'; g.fillRect(Math.round(me.x + i * me.face), Math.round(GY + 5 - h), 4, Math.ceil(h)); g.fillStyle = '#d6f1f4'; g.fillRect(Math.round(me.x + i * me.face), Math.round(GY + 5 - h), 4, 2); }
-      if (me.form === 1 && route() && !cut) for (let i = 0; i < 3; i++) { const q = (T + i * 11) % 34; ring(me.x, GY - 120 - q, 14 + q, 2, i % 2 ? '#ff8a6a' : '#c4b487'); }
     };`,
-  nhut: `const SPEED = [3.8, 4.4], DASH = [18, 0], GAIN = gainAp, CUTBACK = () => { cutBack(); if (!cut) { linkDraw(me); auraBack(me); } };\n    const FRONT = () => { if (!cut) orbit(me, true); };
+  nhut: `const AURA = ['#8f74e8', '#ffd94a']; const SPEED = [3.8, 4.4], DASH = [18, 0], GAIN = gainAp, CUTBACK = () => { cutBack(); if (!cut) { linkDraw(me); auraBack(me); } };\n    const FRONT = () => { if (!cut) orbit(me, true); };
     const HELPER = () => { if (me.cd) me.cd--; if (me.link) me.link--; };
-    const EXTRA = () => { FRONT(); if (me.form === 1 && route() && !cut) for (let i = 0; i < 3; i++) { const q = (T + i * 11) % 34; ring(me.x, GY - 120 - q, 14 + q, 2, i % 2 ? '#8f74e8' : '#ffd94a'); } };`
+    const EXTRA = () => { FRONT(); };`
 };
 
-TRAITS.long = `const SPEED = [3.6, 5.2], DASH = [18, 0], GAIN = gainAp, CUTBACK = null;
+TRAITS.long = `const AURA = ['#c8342b', '#161020']; const SPEED = [3.6, 5.2], DASH = [18, 0], GAIN = gainAp, CUTBACK = null;
   const HELPER = () => { if (me.cd) me.cd--; if (me.phase) me.phase--; };
-  const EXTRA = () => { if (me.form === 1 && route() && !cut) for (let i = 0; i < 3; i++) { const q = (T + i * 11) % 34; ring(me.x, GY - 120 - q, 14 + q, 2, i % 2 ? '#c8342b' : '#161020'); } };`;
+  const EXTRA = () => { };`;
 
 const FROM_FILE = location.protocol === 'file:'; // mở trực tiếp: đọc từ bundle.js (tạo bằng build.py)
 async function readSource(path) {
