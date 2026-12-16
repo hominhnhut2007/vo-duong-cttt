@@ -111,6 +111,9 @@ function proxy(B) {
 }
 
 /* ---------- trọng tài ---------- */
+// cân bằng từng cặp đấu, dò bằng máy đấu máy: số > 1 là nhân vật đứng trước được lợi (đánh đau hơn, chịu đòn nhẹ hơn)
+const MATCH = { 'khuong-long': 1.165, 'khuong-nhut': 1.03, 'khuong-thac': .97, 'nhut-long': 1.105, 'thac-long': 1.01, 'thac-nhut': 1.03 };
+function matchup(a, d) { const M = window.MATCH_TEST || MATCH; return M[a + '-' + d] || (M[d + '-' + a] ? 1 / M[d + '-' + a] : 1); }
 const NHUT_BAL = [1.7, 2];
 function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   const A = SIDES[slot], D = SIDES[1 - slot], me = A.me(), v = D.me();
@@ -134,6 +137,7 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   if (A.id === 'long') dmg = Math.min(dmg * (window.LONG_BAL || [1.8, 1.9])[me.form - 1], window.LONG_CAP || 190); // cân bằng theo đấu thử, có trần cho một đòn
   if (D.id === 'long') dmg *= window.LONG_DEF || .68; // hắc long hộ thể: Nhật Minh chịu đòn lì hơn
   if (v.form === 2) dmg *= .85;
+  dmg *= matchup(A.id, D.id);
   if (block) dmg *= .15; dmg = Math.round(dmg);
   v.hp = Math.max(0, v.hp - dmg); me.en = Math.min(300, me.en + 4 + dmg * .12); v.en = Math.min(300, v.en + 5);
   A.gain(tag);
