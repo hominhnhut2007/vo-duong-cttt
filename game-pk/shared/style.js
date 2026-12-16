@@ -68,10 +68,47 @@
     g.drawImage(ec, -1, 0); g.drawImage(ec, 1, 0); g.drawImage(ec, 0, -1); g.drawImage(ec, 0, 1); g.drawImage(fc, 0, 0);
   }
 
+  /* cùng phép chốt pixel như finish() nhưng chạy bằng shader: getImageData bắt trình duyệt chờ card đồ hoạ, là chỗ gây lag chính.
+     Trả về false nếu không có WebGL thì dùng đường cũ. */
+  let gl = null, gc = null, tc = null, tx = null;
+  function gpu(g, paint) {
+    if (gl === null) {
+      gc = document.createElement('canvas'); tc = document.createElement('canvas'); gc.width = tc.width = W; gc.height = tc.height = H; tx = tc.getContext('2d');
+      gl = gc.getContext('webgl', { failIfMajorPerformanceCaveat: true }) || false;
+      if (gl) {
+        const p = gl.createProgram(), sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(p, x); };
+        sh(gl.VERTEX_SHADER, 'attribute vec2 p; void main() { gl_Position = vec4(p, 0, 1); }');
+        sh(gl.FRAGMENT_SHADER, `precision highp float; uniform sampler2D s; const vec2 S = vec2(${W}., ${H}.);
+          float A(vec2 q) { if (q.x < 0. || q.y < 0. || q.x > S.x || q.y > S.y) return -1.; return step(109.5 / 255., texture2D(s, q / S).a); }
+          void main() {
+            vec2 q = vec2(gl_FragCoord.x, S.y - gl_FragCoord.y), X = vec2(1, 0), Y = vec2(0, 1);
+            if (A(q) > .5) {
+              float f = A(q - Y) == 0. ? ${RIM_UP} : A(q + Y) == 0. ? ${RIM_DN} : 1.;
+              vec3 c = min(floor(texture2D(s, q / S).rgb * 255. * f), 255.);
+              gl_FragColor = vec4(min(floor(c / ${STEP}. + .5) * ${STEP}., 255.) / 255., 1);
+            } else if (A(q - X) > .5 || A(q + X) > .5 || A(q - Y) > .5 || A(q + Y) > .5) gl_FragColor = vec4(vec3(${OUT}) / 255., 1);
+            else gl_FragColor = vec4(0);
+          }`);
+        gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { gl = false; return false; }
+        gl.useProgram(p);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        for (const [k, v] of [['MIN_FILTER', 'NEAREST'], ['MAG_FILTER', 'NEAREST'], ['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE']]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], gl[v]);
+      }
+    }
+    if (!gl || gl.isContextLost()) return false;
+    tx.clearRect(0, 0, W, H); tx.save(); paint(tx); tx.restore();
+    try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tc); } catch (e) { gl = false; tc = document.createElement('canvas'); return false; } // ảnh tainted
+    gl.drawArrays(gl.TRIANGLES, 0, 3); g.drawImage(gc, 0, 0); return true;
+  }
+
   /* off: lớp vẽ nhân vật cỡ đầy đủ. Thu về cỡ trong sân (k) rồi chốt pixel, vẽ lên g tại (px, py) là chân nhân vật */
   function blit(g, off, px, py, k) {
     const paint = q => { q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.translate(px, py); q.scale(k, k); q.translate(-px, -py); q.drawImage(off, 0, 0); };
     if (g.globalAlpha < .7) { g.save(); paint(g); g.restore(); return; } // bóng mờ khi ra đòn: không cần chốt pixel
+    if (gpu(g, paint)) return;
     if (window.STYLE.fast) return quick(g, q => { q.imageSmoothingEnabled = false; q.translate(px, py); q.scale(k, k); q.translate(-px, -py); q.drawImage(off, 0, 0); });
     scratch(); let b;
     try { b = bounds(off); } catch (e) { b = [0, 0, W, H]; }
@@ -80,6 +117,7 @@
   /* off đã ở cỡ trong sân (Minh Nhựt dựng sẵn bản thu nhỏ): chỉ chốt pixel */
   function draw(g, off) {
     if (g.globalAlpha < .7) { g.drawImage(off, 0, 0); return; }
+    if (gpu(g, q => { q.imageSmoothingEnabled = false; q.drawImage(off, 0, 0); })) return;
     if (window.STYLE.fast) return quick(g, q => { q.imageSmoothingEnabled = false; q.drawImage(off, 0, 0); });
     scratch(); let b;
     try { b = bounds(off); } catch (e) { b = [0, 0, W, H]; }
