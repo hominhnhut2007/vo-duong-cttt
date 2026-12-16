@@ -45,10 +45,10 @@ class Actor {
   draw(tint, alpha) {
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = (stop % 2 ? 5 : -5); }
     const dst = g; g = octx; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = false;
-    g.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); g.scale(this.face, 1);
-    HAND = null; (this.form === 1 ? draw1 : draw2)(this.pose); if (HAND) { const px = Math.round(this.x + jx), py = Math.round(GY - this.alt); this.hand = { x: px + (HAND.x - px) * SPRK, y: py + (HAND.y - py) * SPRK }; } g.setTransform(1, 0, 0, 1, 0, 0);
+    g.translate(Math.round(this.x + jx), GY); g.scale(this.face, 1);
+    HAND = null; (this.form === 1 ? draw1 : draw2)(this.pose); if (HAND) { const px = Math.round(this.x + jx), py = GY; this.hand = { x: px + (HAND.x - px) * SPRK, y: py - this.alt + (HAND.y - py) * SPRK }; } g.setTransform(1, 0, 0, 1, 0, 0);
     if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
-    g = dst; if (alpha !== undefined) g.globalAlpha = alpha; blit(Math.round(this.x + jx), Math.round(GY - this.alt)); g.globalAlpha = 1;
+    g = dst; if (alpha !== undefined) g.globalAlpha = alpha; blit(Math.round(this.x + jx), GY, SPRK, Math.round(this.alt)); g.globalAlpha = 1;
   }
 }
 

@@ -22,7 +22,7 @@ return {
   me: () => me, cut: () => cut, ult: () => ult, fx: () => fx, clearFx: () => { fx = []; },
   get dark() { return dark; }, get flash() { return flash; }, get shake() { return shake; }, set shake(v) { shake = v; }, cam: () => cam, bg: two => two ? bgc2 : bgc,
   get combo() { return combo; }, set combo(v) { combo = v; comboT = 90; },
-  off, octx, key, FREE, audioOn: typeof audioOn === 'function' ? audioOn : null, jump() { const air = me.alt > 0; if (cut || over || ult || !(FREE.includes(me.an) || air && me.an === 'jump') || air && me.dj) return; me.dj = air; if (!air) { me.vy = 8.4; return go('jump'); } me.vy = Math.sqrt(.84 * Math.max(70, 215 - me.alt)); /* đỉnh ~215px dù bấm sớm hay muộn */ me.play('jump'); const px = me.x, py = GY - me.alt;
+  off, octx, key, FREE, audioOn: typeof audioOn === 'function' ? audioOn : null, jump() { const air = me.alt > 0; if (cut || over || ult || !(FREE.includes(me.an) || air && me.an === 'jump') || air && me.dj) return; me.dj = air; me.vy = 8.4; if (!air) return go('jump'); me.play('jump'); const px = me.x, py = GY - me.alt;
     add(30, t => { const k = 1 - (1 - t / 30) ** 2, r = 9 * (1 - t / 30) + 1;
       for (let i = -3; i <= 3; i++) { const x = px + i * (10 + 26 * k), y = py + (58 - Math.abs(i) * 14) * k; disc(x, y, Math.round(r + 2), '#7fb8e8'); disc(x, y - 2, Math.round(r), '#f2fbff'); }
       ring(px, py, 16 + 84 * k, Math.max(1, 7 - t / 4), '#eaf7ff'); ring(px, py, 8 + 52 * k, Math.max(1, 5 - t / 6), '#7fb8e8'); }); }, act, route, say, impact, punch, sparks, num, add, ring,
@@ -320,11 +320,12 @@ function render() {
   const dark = Math.max(SIDES[0].dark, SIDES[1].dark);
   if (dark) { ctx.fillStyle = `rgba(10,8,18,${Math.min(.72, dark / 14)})`; ctx.fillRect(-20, -20, 840, 490); }
   for (const s of SIDES) { const m = s.me(), al = Math.max(0, Math.min(1, m.pose.al ?? 1)); ctx.fillStyle = `rgba(0,0,0,${.35 * al})`; ctx.fillRect(m.x - 54 | 0, 411, 108, 4); ctx.fillStyle = s.slot ? `rgba(255,120,90,${.8 * al})` : `rgba(90,180,255,${.8 * al})`; ctx.fillRect(m.x - 22 | 0, 418, 44, 3); }
+  hud(); // vẽ trước nhân vật, để nhảy cao không bị thanh máu che đầu
   for (const s of SIDES) s.under();
   for (const s of [...SIDES].sort((a, b) => (a.FREE.includes(a.me().an) ? 0 : 1) - (b.FREE.includes(b.me().an) ? 0 : 1))) s.body();
   const shot = SIDES.find(s => s.cut()); for (const s of shot ? [shot] : SIDES) s.over(); // đang chiếu cảnh biến hình thì hiệu ứng bên kia không đè lên
   for (const s of SIDES) if (s.combo > 1) s.num(s.combo, s.slot ? 60 : 740, 96, 6);
-  ctx.setTransform(1, 0, 0, 1, 0, 0); hud();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   const flash = Math.max(SIDES[0].flash, SIDES[1].flash);
   if (flash > 8) { ctx.fillStyle = `rgba(255,246,230,${Math.min(.75, (flash - 8) / 8)})`; ctx.fillRect(0, 0, 800, 450); }
   if (ended) text(ended, 400, 160, 36, '#ffe08a', 'center');

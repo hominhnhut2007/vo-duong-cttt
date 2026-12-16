@@ -8,7 +8,7 @@ const octx = off.getContext('2d');
 let g = main;
 /* cỡ người trong sân: vẽ đầy đủ rồi thu mềm về còn khoảng 2/3, cùng kiểu với Minh Nhựt */
 const SPRK = .63, HS = 1.05; // chuẩn chung: người cao khoảng 120 px, đầu cao khoảng 33 px (SPRK: cỡ cả người, HS: cỡ đầu)
-function blit(px, py, k = SPRK) { STYLE.blit(g, off, px, py, k); } // chốt pixel chung: shared/style.js
+function blit(px, py, k = SPRK, dy = 0) { STYLE.blit(g, off, px, py, k, dy); } // chốt pixel chung: shared/style.js
 const R = Math.PI / 180;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

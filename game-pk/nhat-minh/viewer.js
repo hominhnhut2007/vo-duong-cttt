@@ -89,11 +89,11 @@ class Actor {
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
     if (alpha === undefined && !tint) { this.aura(); this.ink(); }
     const s = pixelBody(this.pose, this.form, tint, this.holes, this.life, { unarmed: this.pose.ua > .5 });
-    octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); octx.scale(this.face, 1); octx.drawImage(s, -SX, -SY); octx.restore();
+    octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(Math.round(this.x + jx), GY); octx.scale(this.face, 1); octx.drawImage(s, -SX, -SY); octx.restore();
     if (!tint) rim(s, Math.round(this.x + jx), Math.round(GY - this.alt), this.face, this.form === 2 ? '#7a3fe0' : FREE.includes(this.an) ? '#0b0710' : '#a8231c');
     const cy = Math.round(GY - this.alt - (this.passT ? this.passY : 105));
     if (this.passT) this.twist(Math.round(this.x), cy, Math.sin(this.passT / 16 * Math.PI));
-    const sm = g.imageSmoothingEnabled; g.globalAlpha = al * (alpha ?? 1) * (this.phase ? (this.phase < 24 && this.phase % 6 < 3 ? .95 : .55) : 1); blit(Math.round(this.x + jx), Math.round(GY - this.alt)); g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
+    const sm = g.imageSmoothingEnabled; g.globalAlpha = al * (alpha ?? 1) * (this.phase ? (this.phase < 24 && this.phase % 6 < 3 ? .95 : .55) : 1); blit(Math.round(this.x + jx), GY, SPRK, Math.round(this.alt)); g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
     if (this.phase || this.passT) { // xoắn ốc quanh tâm hư không
       const k = this.passT ? 1 : .45, x = this.x, y = this.passT ? cy : GY - this.alt - 132;
       for (let arm = 0; arm < 3; arm++) pline(Array.from({ length: 14 }, (_, i) => { const a = arm * 2.094 + i * .34 - this.life * .28, r = 4 + i * (this.passT ? 4.4 : 2.2); return [x + Math.cos(a) * r, y + Math.sin(a) * r * .8]; }), 2, `rgba(210,173,255,${k})`);

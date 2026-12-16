@@ -105,14 +105,14 @@
   }
 
   /* off: lớp vẽ nhân vật cỡ đầy đủ. Thu về cỡ trong sân (k) rồi chốt pixel, vẽ lên g tại (px, py) là chân nhân vật */
-  function blit(g, off, px, py, k) {
-    const paint = q => { q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.translate(px, py); q.scale(k, k); q.translate(-px, -py); q.drawImage(off, 0, 0); };
+  function blit(g, off, px, py, k, dy = 0) { /* dy: nhấc cả hình lên sau khi thu nhỏ, để nhảy cao không bị mép lớp nháp cắt đầu */
+    const paint = q => { q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.translate(px, py - dy); q.scale(k, k); q.translate(-px, -py); q.drawImage(off, 0, 0); };
     if (g.globalAlpha < .7) { g.save(); paint(g); g.restore(); return; } // bóng mờ khi ra đòn: không cần chốt pixel
     if (gpu(g, paint)) return;
-    if (window.STYLE.fast) return quick(g, q => { q.imageSmoothingEnabled = false; q.translate(px, py); q.scale(k, k); q.translate(-px, -py); q.drawImage(off, 0, 0); });
+    if (window.STYLE.fast) return quick(g, q => { q.imageSmoothingEnabled = false; q.translate(px, py - dy); q.scale(k, k); q.translate(-px, -py); q.drawImage(off, 0, 0); });
     scratch(); let b;
     try { b = bounds(off); } catch (e) { b = [0, 0, W, H]; }
-    if (b) run(g, [px + (b[0] - px) * k - 3, py + (b[1] - py) * k - 3, px + (b[2] - px) * k + 3, py + (b[3] - py) * k + 3], paint);
+    if (b) run(g, [px + (b[0] - px) * k - 3, py - dy + (b[1] - py) * k - 3, px + (b[2] - px) * k + 3, py - dy + (b[3] - py) * k + 3], paint);
   }
   /* off đã ở cỡ trong sân (Minh Nhựt dựng sẵn bản thu nhỏ): chỉ chốt pixel */
   function draw(g, off) {
