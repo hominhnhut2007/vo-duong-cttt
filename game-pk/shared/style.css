@@ -1,0 +1,33 @@
+/* Khung trang chung cho các bản xem thử. Mỗi nhân vật chỉ khai báo ba màu trong :root của trang mình:
+   --ac (màu nhấn), --on (màu chữ đặt trên nền nhấn), --kbd (màu phím tắt). */
+:root{--bg:#191b22;--fg:#eee8dc;--dim:#a3a3ad;--line:#3a3d49;--key:#2a2d37;--ink:#0e0a14;--ac:#e9b872;--on:#241a08;--kbd:#f0c98f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:1200px;margin:auto;padding:14px 16px 40px}
+#stage{position:relative;aspect-ratio:16/9;max-height:74vh;max-width:100%;margin:auto;overflow:hidden;background:#000;border:3px solid var(--ink);box-shadow:0 0 0 2px var(--ac)}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+#name,#say,.say,.name{position:absolute;text-align:center;font-weight:700;text-shadow:0 2px 0 #000,0 0 7px #000;pointer-events:none}
+#name,#say{left:0;right:0}
+#name{bottom:2%;font-size:clamp(13px,1.9vw,22px)}
+#say{top:16%;font-size:clamp(15px,2.2vw,26px)}
+#dlg{position:absolute;left:50%;top:14%;transform:translateX(-50%);width:min(440px,84%);background:#fbf7ef;color:#2a211c;border:3px solid #2a211c;padding:12px 18px;display:none}
+#dlg i{font-style:normal}#dlg b{display:block;font-size:17px}
+#dlg span{display:inline-block;margin-top:8px;background:var(--ac);color:var(--on);font-weight:700;padding:5px 16px}
+h1{font-size:20px;margin:16px 0 4px;padding-left:10px;border-left:4px solid var(--ac)}
+p{margin:0 0 12px;color:var(--dim)}
+#paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin:0 0 14px}
+#paths[hidden],#p2[hidden]{display:none}
+#p2{color:var(--fg)}
+#paths div{border:1px solid var(--line);border-radius:6px;padding:9px 12px}
+#paths b,#paths i,#paths span{display:block;font-style:normal}
+#paths i{color:var(--dim);font-size:14px}
+#paths span{margin-top:4px;font-weight:600;font-variant-numeric:tabular-nums}
+#paths .on{background:var(--ac);border-color:var(--ac);color:var(--on)}
+#paths .on i{color:var(--on)}
+#btns{display:flex;flex-wrap:wrap;gap:8px}
+button{background:var(--key);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--ac)}
+button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button kbd{font:700 13px Consolas,monospace;color:var(--kbd);margin-right:7px}
+button[aria-pressed=true]{background:var(--ac);color:var(--on)}
+button[aria-pressed=true] kbd{color:inherit}

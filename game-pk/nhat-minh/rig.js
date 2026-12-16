@@ -3,8 +3,11 @@ const $ = id => document.getElementById(id);
 const W = 800, H = 450, GY = 412;
 const main = $('c').getContext('2d');
 const off = document.createElement('canvas'); off.width = W; off.height = H;
-const octx = off.getContext('2d');
+const octx = off.getContext('2d', { willReadFrequently: true });
 let g = main;
+/* cỡ người trong sân: vẽ đầy đủ rồi thu mềm về còn khoảng 2/3, cùng kiểu với Minh Nhựt */
+const SPRK = .70, HS = .81; // chuẩn chung: người cao khoảng 120 px, đầu cao khoảng 33 px
+function blit(px, py, k = SPRK) { STYLE.blit(g, off, px, py, k); } // chốt pixel chung: shared/style.js
 const R = Math.PI / 180;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -62,7 +65,7 @@ const SKIN = '#eea872', SKIN_D = '#c98256', SKIN_DD = '#9c5a3c', SKIN_H = '#ffc9
 function bit(n, x, y, rot = 0) { const q = NP[n]; sctx.save(); sctx.translate(Math.round(x), Math.round(y)); sctx.rotate(rot * R); sctx.drawImage(IMG, q[0], q[1], q[2], q[3], -q[4], -q[5], q[2], q[3]); sctx.restore(); }
 
 /* ---------- thân ---------- */
-const IDLE = { x: 0, y: 0, rot: 0, torso: 5, head: 0, aB: -24, fB: 36, aF: 24, fF: 70, tL: -32, kL: -6, tR: 34, kR: 6, al: 1, sw: 0, eye: 0, n: 66, m: 8, g: 0 };
+const IDLE = { x: 0, y: 0, rot: 0, torso: 7, head: 0, aB: -28, fB: -26, aF: 22, fF: 74, tL: -40, kL: 6, tR: 42, kR: 24, al: 1, sw: 0, eye: 0, n: 66, m: 8, g: 0 };
 const LOW_W = 360, LOW_H = 290, SX = 180, SY = 262; // gốc chân trong khung
 const spr = document.createElement('canvas'); spr.width = LOW_W; spr.height = LOW_H;
 const sctx = spr.getContext('2d');
@@ -107,6 +110,7 @@ function leg(hip, t, k, side, form) {
 function arm(sh, a, f, form, w, held) {
   const el = plus(sh, dir(a, 23)), hand = plus(el, dir(f, 22));
   if (form !== 1) limb(sh, el, w, w - 2, SKIN, SKIN_D, SKIN_H);
+  else { limb(sh, el, w + 1, w - 1, SHIRT_D, SHIRT_DD, SHIRT); limb(el, hand, w - 2, w - 5, SKIN, SKIN_D, SKIN_H); } // ống lót cho tay liền thân
   if (held) held(hand); // côn vẽ trước để bàn tay nắm đè lên
   bit('fore', el[0], el[1], -34 - f);
   if (form === 1) bit('sleeve', sh[0], sh[1], -28 - a);
@@ -183,7 +187,7 @@ function pixelBody(p, form, tint, holes = {}, t = 0, opt = {}) {
   mark('mid', at(25, -7), 3.5); mark('low', at(7, 6), 3); mark('high', at(46, 14), 3); mark('arm', plus(plus(shF, dir(p.aF, 23)), dir(p.fF, 9)), 2.5);
   SPOTS.forEach((s, i) => { if (s.type !== 'arm' && holes[s.type]) hole(s.x, s.y, s.r, t, i); });
   sctx.save(); sctx.translate(Math.round(neck[0]), Math.round(neck[1])); sctx.rotate((p.torso * .35 + p.head) * R);
-  const eye = opt.eye ?? Math.round(p.eye); const hq = NP.head10; sctx.drawImage(HEADS[form === 2 ? 2 : 1][eye] || HEADS[1][0], 1 - hq[4], -6 - hq[5]); sctx.restore();
+  const eye = opt.eye ?? Math.round(p.eye); const hq = NP.head10; sctx.scale(HS, HS); sctx.drawImage(HEADS[form === 2 ? 2 : 1][eye] || HEADS[1][0], 1 - hq[4], -6 - hq[5]); sctx.restore();
   arm(shF, p.aF, p.fF, f, 12, opt.unarmed ? null : h => nunchaku(h, p, form, t));
   SPOTS.forEach((s, i) => { if (s.type === 'arm' && holes.arm) hole(s.x, s.y, s.r, t, i); });
   sctx.setTransform(1, 0, 0, 1, 0, 0);

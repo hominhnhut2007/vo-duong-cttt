@@ -1,11 +1,14 @@
 // Khung xương của Diệp Thác. Phần hình cơ bản giống hệt bên Duy Khương.
-const IMG = new Image(); IMG.src = 'atlas.png';
+const IMG = new Image(); IMG.src = 'atlas.png'; if (window.ATLAS_DATA) IMG.src = window.ATLAS_DATA; // bản nhúng, để mở bằng file:// vẫn chốt pixel được (shared/embed_atlas.py)
 const $ = id => document.getElementById(id);
 const W = 800, H = 450, GY = 412;
 const main = $('c').getContext('2d');
 const off = document.createElement('canvas'); off.width = W; off.height = H;
-const octx = off.getContext('2d');
+const octx = off.getContext('2d', { willReadFrequently: true });
 let g = main;
+/* cỡ người trong sân: vẽ đầy đủ rồi thu mềm về còn khoảng 2/3, cùng kiểu với Minh Nhựt */
+const SPRK = .62; // chuẩn chung: người cao khoảng 120 px, đầu cao khoảng 33 px (Thác là mốc)
+function blit(px, py, k = SPRK) { STYLE.blit(g, off, px, py, k); } // chốt pixel chung: shared/style.js
 const R = Math.PI / 180;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -44,6 +47,11 @@ function part(n, rot = 0, fx = 1) {
   const p = ATLAS[n]; g.save(); g.rotate(rot * R); g.scale(fx, 1);
   g.drawImage(IMG, p[0], p[1], p[2], p[3], -p[4], -p[5], p[2], p[3]); g.restore();
 }
+// khớp nối liền: lót ống vải và ống da dưới các mảnh tay, gập mạnh cũng không hở
+function bridge(x0, y0, x1, y1, r, c) {
+  const n = Math.max(2, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 2));
+  for (const [rr, cc] of [[r + 1, '#1a1024'], [r, c]]) for (let i = 0; i <= n; i++) disc(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, rr, cc);
+}
 function at(x, y, rot, f) { g.save(); g.translate(x, y); g.rotate(rot * R); f(); g.restore(); }
 const dir = (a, l) => [Math.sin(a * R) * l, Math.cos(a * R) * l];
 
@@ -80,7 +88,8 @@ function drawBody(p, form) { // gốc toạ độ: điểm chạm đất
   if (!X && p.boil > 0) boil(-29 - p.boil * 8, -3, p.boil);
   g.rotate(p.torso * R);
   const arm = (sx, sy, a, f, sl, fo, l, ba, bf) => {
-    const E = dir(a, l);
+    const E = dir(a, l), W = dir(f, 22);
+    bridge(sx, sy, sx + E[0], sy + E[1], 6, X ? '#5f8f6c' : '#78b584'); bridge(sx + E[0], sy + E[1], sx + E[0] + W[0], sy + E[1] + W[1], 4, X ? '#8f7850' : '#f1b384');
     at(sx + E[0], sy + E[1], 0, () => {
       if (sl === 'sleeveF' && !X && !p.ride) { const h = dir(f, 27); at(h[0], h[1], -f, () => { box(-3, 0, 7, 12, '#262a39'); g.fillStyle = p.glow ? '#eafff4' : '#37e39a'; g.fillRect(-1, 6, 3, 3); }); } // chìa khoá xe
       part(fo + X, bf - f);

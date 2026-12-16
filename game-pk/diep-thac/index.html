@@ -1,38 +1,8 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Diệp Thác: xem animation</title>
-<style>
-:root{--bg:#191b22;--fg:#eee8dc;--dim:#a3a3ad;--line:#3a3d49;--key:#2a2d37;--ac:#3fbf8c}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
-main{max-width:1200px;margin:auto;padding:14px 16px 40px}
-#stage{position:relative;aspect-ratio:16/9;max-height:74vh;max-width:100%;margin:auto;overflow:hidden;background:#000}
-canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
-#name,#say{position:absolute;left:0;right:0;text-align:center;font-weight:700;text-shadow:0 2px 0 #000,0 0 7px #000;pointer-events:none}
-#name{bottom:2%;font-size:clamp(13px,1.9vw,22px)}
-#say{top:16%;font-size:clamp(15px,2.2vw,26px)}
-#dlg{position:absolute;left:50%;top:14%;transform:translateX(-50%);width:min(440px,84%);background:#fbf7ef;color:#2a211c;border:3px solid #2a211c;padding:12px 18px;display:none}
-#dlg i{font-style:normal}#dlg b{display:block;font-size:17px}
-#dlg span{display:inline-block;margin-top:8px;background:var(--ac);color:#08231a;font-weight:700;padding:5px 16px}
-h1{font-size:20px;margin:16px 0 4px}
-p{margin:0 0 12px;color:var(--dim)}
-#paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin:0 0 14px}
-#paths[hidden],#p2[hidden]{display:none}
-#p2{color:var(--fg)}
-#paths div{border:1px solid var(--line);border-radius:6px;padding:9px 12px}
-#paths b,#paths i,#paths span{display:block;font-style:normal}
-#paths i{color:var(--dim);font-size:14px}
-#paths span{margin-top:4px;font-weight:600;font-variant-numeric:tabular-nums}
-#paths .on{background:var(--ac);border-color:var(--ac);color:#08231a}
-#paths .on i{color:#08231a}
-#btns{display:flex;flex-wrap:wrap;gap:8px}
-button{background:var(--key);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font:inherit;cursor:pointer}
-button:hover{border-color:var(--ac)}
-button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-button kbd{font:700 13px Consolas,monospace;color:#8fe3bd;margin-right:7px}
-button[aria-pressed=true]{background:var(--ac);color:#08231a}
-button[aria-pressed=true] kbd{color:inherit}
-</style></head><body><main>
+<link rel="stylesheet" href="../shared/style.css">
+<style>:root{--ac:#3fbf8c;--on:#08231a;--kbd:#8fe3bd}</style></head><body><main>
 <div id="stage"><canvas id="c" width="800" height="450"></canvas><div id="say"></div>
 <div id="dlg"><b>Cục áp xê: <i id="psi">100</i>%</b><span>Vui lòng không ngồi</span></div><div id="name"></div></div>
 <h1 id="ttl">Dạng 1: Sát thủ gọi xe</h1>
@@ -44,6 +14,8 @@ button[aria-pressed=true] kbd{color:inherit}
 </div>
 <p id="p2" hidden>Đang bật ở dạng 2: cá thác lác con tự nhảy đớp địch trong tầm, đòn nhẹ không làm khựng, giảm 15% sát thương nhận vào, lặn hẳn thì không bị đánh trúng.</p>
 <div id="btns"></div></main>
+<script src="../shared/style.js"></script>
+<script src="atlas_data.js"></script>
 <script src="atlas.js"></script>
 <script src="rig.js"></script>
 <script src="moves.js"></script>

@@ -2,6 +2,10 @@
 
 Game đối kháng 2D pixel art, 1 đấu 1, chạy ngay trên trình duyệt. Không cần cài gì.
 
+Chơi online: https://hominhnhut2007.github.io/vo-duong-cttt/
+
+Muốn làm chung: xem [HUONG-DAN-COLLAB.md](HUONG-DAN-COLLAB.md).
+
 ## Cách mở game
 
 1. Tải project về (nút **Code → Download ZIP** trên GitHub) rồi giải nén.

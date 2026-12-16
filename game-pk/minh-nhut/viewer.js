@@ -33,7 +33,7 @@ class Actor {
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.75)'; if (stop) jx = stop % 2 ? 5 : -5; }
     const s = pixelBody(this.pose, this.form, tint);
     octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); octx.scale(this.face, 1); octx.drawImage(s, -SX, -SY); octx.restore();
-    const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1); g.drawImage(off, 0, 0); g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
+    const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1); STYLE.draw(g, off); g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
   }
 }
 
@@ -164,7 +164,7 @@ function links(P, size = 1, tip = null, glow = false) { // vẽ mắt xích dọ
   if (tip) { const [ex, ey] = P[P.length - 1], [fx0, fy0] = P[P.length - 2]; chainTip(ex, ey, Math.atan2(ey - fy0, ex - fx0), tip, size); }
 }
 const pts = r => r.p.map(q => [q.x, q.y]);
-const handOf = a => a.pose.hand ? [a.x + a.pose.hand[0] * a.face, GY - a.alt + a.pose.hand[1]] : HAND_(a);
+const handOf = a => a.pose.hand ? [a.x + a.pose.hand[0] * SPRK * a.face, GY - a.alt + a.pose.hand[1] * SPRK] : HAND_(a);
 function dangle(a) { // hai sợi xích buông từ nắm tay, đung đưa theo quán tính
   if (a.pose.cast || a.pose.rot || ['down', 'launch', 'lose'].includes(a.an)) { a.ropes = null; return; }
   const [x, y] = handOf(a); if (!a.ropes || Math.hypot(a.ropes[0].p[0].x - x, a.ropes[0].p[0].y - y) > 120) a.ropes = [rope(6, x, y), rope(7, x, y)];
@@ -189,7 +189,7 @@ function rubble(x, y, n, side = 0) { // đá vụn rơi, nảy và lăn
 /* ---------- đòn khống chế: trúng thì mới được di chuyển địch ---------- */
 function grab(a, spec, tag) { const tg = foeOf(a), hp = tg.hp; hurt(a, spec, tag); if (tg.hp >= hp) return false; const hard = tg.an !== 'guard'; power(tg.x - 12 * a.face, GY - 104 - (tg.alt || 0), hard ? spec[0] : 10, a.form); return hard; }
 const place = (tg, x, alt) => { tg.x = clamp(x, 70, W - 70); tg.alt = Math.max(0, alt); if (tg.hp > 0 && tg.an !== 'hit' && tg.an !== 'lose') tg.play('hit'); };
-const HAND_ = a => [a.x + (a.pose.x + 42) * a.face, GY - a.alt - 112 + a.pose.y];
+const HAND_ = a => [a.x + (a.pose.x + 42) * SPRK * a.face, GY - a.alt - 112 * SPRK + a.pose.y * SPRK];
 function linkDraw(a) { // sợi xích đang móc vào địch: võng theo trọng lực, căng khi kéo xa
   if (!(a.link > 0) || a.form !== 1 || ['hit', 'launch', 'down', 'lose'].includes(a.an)) { a.tie = null; return; }
   const tg = foeOf(a), [x, y] = handOf(a), x1 = tg.x, y1 = GY - 96 - tg.alt, d = Math.hypot(x1 - x, y1 - y);
@@ -210,7 +210,7 @@ function fire(a, e) {
   }
   if (e.nova) { const px = a.x, y = GY - 110; add(20, t => { const q = ease(t / 20) * e.nova; ring(px, y, q, Math.max(2, 12 - t), '#c9cbe0'); ring(px, y, q * .7, Math.max(1, 8 - t / 2), '#ffffff'); }); }
   if (e.arc) { const [x, y, r, a0, a1] = e.arc, px = X(x), py = Y(y), c = a.form === 2 ? '111,216,255' : '255,176,31'; add(9, t => { g.save(); g.translate(px, py); g.scale(f, 1); const k = .75 + t * .05, al = 1 - t / 9; arc(0, 0, r * k * 1.05, r * k * 1.35, a0 - 18, a1 + 14, `rgba(${c},${al * .8})`, 1); arc(0, 0, r * k * 1.1, r * k * 1.28, a0 - 8, a1 + 6, `rgba(255,255,255,${al})`, 1); g.restore(); }); thud(.08); }
-  if (e.focus) add(11, t => { const x = a.x + 12 * a.face, y = GY - 170; line(x - 26 - t * 3, y, x + 26 + t * 3, y, Math.max(1, 4 - t / 4), '#ffb01f'); disc(x, y, Math.max(1, 6 - t / 3), '#fff1b0'); });
+  if (e.focus) add(11, t => { const x = a.x + 12 * a.face, y = GY - 120; line(x - 26 - t * 3, y, x + 26 + t * 3, y, Math.max(1, 4 - t / 4), '#ffb01f'); disc(x, y, Math.max(1, 6 - t / 3), '#fff1b0'); });
 
   /* ===== dạng 1: xích móc, quăng, tung hứng ===== */
   if (e.sweep) { add(14, t => { const u = ease(clamp(t / 6, 0, 1)), x0 = a.x + 36 * a.face, x1 = x0 + (60 + 190 * u) * a.face; chain(x0, GY - 50, x1, GY - 12, { sag: 36 * (1 - u), size: 1.2, tip: 'blade', glow: true }); }); for (let i = 1; i <= 4; i++) dust(X(40 + i * 50), GY, 4, f, 7); }
@@ -473,19 +473,7 @@ addEventListener('blur', () => { for (const k in key) key[k] = 0; });
 
 /* ---------- sân đấu + vòng lặp ---------- */
 const mkbg = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }, bgc = mkbg(), bgc2 = mkbg();
-function paintStage(cv, sky, sun, far, near, win, ground, lit) {
-  g = cv.getContext('2d'); sky.forEach((c, i) => { g.fillStyle = c; g.fillRect(0, i * 52, W, 450); }); disc(610, cv === bgc ? 212 : 96, cv === bgc ? 46 : 34, sun);
-  let r = 7; const q = () => (r = r * 16807 % 2147483647) / 2147483647;
-  for (const [c, w0, y0, l] of [[far, 46, 200, 0], [near, 74, 250, 1]]) for (let x = -10; x < W; x += w0 * .9) {
-    const h = q() * 80; g.fillStyle = c; g.fillRect(x | 0, (y0 - h) | 0, w0, 300);
-    if (l) for (let y = y0 - h + 10; y < 380; y += 16) for (let i = 8; i < w0 - 10; i += 14) if (q() < lit) { g.fillStyle = q() < .5 ? win[0] : win[1]; g.fillRect((x + i) | 0, y | 0, 6, 8); }
-  }
-  g.fillStyle = ground[0]; g.fillRect(0, GY - 22, W, 90); g.fillStyle = ground[1]; g.fillRect(0, GY - 22, W, 4); g.fillStyle = ground[2]; for (let i = 0; i < 6; i++) g.fillRect(0, (GY - 10 + i * i * 1.8) | 0, W, 1); g = main;
-}
-function stage() {
-  paintStage(bgc, ['#2b2f4a', '#3a3a5c', '#54476b', '#7a5873', '#a86f72', '#cf8d72'], '#f3c58e', '#4a3f5f', '#2c2a42', ['#e9b872', '#5e5a7c'], ['#3a3642', '#57505c', '#48424f'], .36);
-  paintStage(bgc2, ['#0b0620', '#150a35', '#22104a', '#33185c', '#4b2568', '#6b3570'], '#ffd94a', '#1e1042', '#0d0826', ['#ffd94a', '#7b5cd6'], ['#1a1038', '#7b5cd6', '#2b1f52'], .3);
-}
+function stage() { STYLE.stage(bgc, 'nhut1'); STYLE.stage(bgc2, 'nhut2'); } // sân chung: shared/style.js
 function auraBack(a) { // dạng 2: điện chạy quanh người (sói đã nhập vào thân, không còn bóng đi theo)
   if (a.form === 2) { orbit(a, false); return; } // dạng 2: vệ tinh bay sau lưng
   if (a.form !== 1 || !a.pose.red) return;

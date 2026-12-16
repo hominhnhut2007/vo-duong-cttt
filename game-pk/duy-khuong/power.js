@@ -71,7 +71,7 @@ function brick(x, y, hot) {
   if (hot) burst(x, y, 24, T / 3, '#7fd4ff', 8, 3);
 }
 const curve = (a, c, b, n = 18) => Array.from({ length: n + 1 }, (_, i) => { const u = i / n, v = 1 - u; return [v * v * a[0] + 2 * v * u * c[0] + u * u * b[0], v * v * a[1] + 2 * v * u * c[1] + u * u * b[1]]; });
-const hand = a => a.hand || { x: a.x - 30 * a.face, y: GY - 140 };
+const hand = a => a.hand || { x: a.x - 30 * a.face, y: GY - 140 * SPRK };
 function spinCable(a) { // vung trên đầu lấy đà
   let tr = [];
   add(16, t => {
@@ -98,7 +98,7 @@ function lashCable(a) { // quật ra, đập đất, kéo căng
     if ((dm.x - a.x) * f > -40 && (dm.x - a.x) * f < 290 && dm.an !== 'down') done = 1;
     hurt(a, [42, 295, 0, 'down']);
   });
-  add(30, () => { }, t => { if (t === 17 && done && a.an === 'sj') { dm.slide = -f * 11; dust(dm.x, GY, 14, -f, 10); punch(.06, 14, dm.x, GY - 60); } });
+  add(30, () => { }, t => { if (t === 17 && done && a.an === 'sj') { dm.slide = -f * 11; dust(dm.x, GY, 14, -f, 10); punch(.06, 14, dm.x, GY - 60 * SPRK); } });
 }
 
 /* ---------- ultimate: cả sân và địch bị biến thành code, nén lại rồi nổ ---------- */

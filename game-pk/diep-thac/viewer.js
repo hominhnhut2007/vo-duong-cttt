@@ -35,7 +35,7 @@ class Actor {
     g.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); g.scale(this.face, 1);
     drawBody(this.form === 1 ? { ...this.pose, boil: Math.max(this.pose.boil || 0, this.ap > 8 ? this.ap / 100 * .55 : 0) } : this.pose, this.form); g.restore();
     if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
-    g = dst; g.globalAlpha = al * (alpha ?? 1); g.drawImage(off, 0, 0); g.globalAlpha = 1;
+    g = dst; g.globalAlpha = al * (alpha ?? 1); blit(Math.round(this.x + jx), Math.round(GY - this.alt)); g.globalAlpha = 1;
   }
 }
 
@@ -62,10 +62,10 @@ function hurt(a, [dmg, range, kb, kind, all], tag) {
   if (v.form === 2) dmg *= .85; if (block) dmg *= .15; dmg = Math.round(dmg);
   v.hp = Math.max(0, v.hp - dmg); A.en = Math.min(300, A.en + 4 + dmg * .12); v.en = Math.min(300, v.en + 5);
   if (A.form === 1) gainAp(A, tag); if (v.form === 1) v.ap = Math.min(100, v.ap + (block ? 2 : 6));
-  const X = v.x + rnd(-14, 14); add(34, t => num(dmg, X, GY - 206 - t * .7, kind ? 3 : 2));
-  if (block) { punch(.03, 8, v.x, GY - 110); shake = Math.max(shake, 5); sparks(v.x + 34 * v.face, GY - 120, '#9fd0ff', 7); v.x = clamp(v.x + 6 * a.face, 70, W - 70); stop = 3; return; }
+  const X = v.x + rnd(-14, 14); add(34, t => num(dmg, X, GY - 206 * SPRK - t * .7, kind ? 3 : 2));
+  if (block) { punch(.03, 8, v.x, GY - 110 * SPRK); shake = Math.max(shake, 5); sparks(v.x + 34 * v.face, GY - 120 * SPRK, '#9fd0ff', 7); v.x = clamp(v.x + 6 * a.face, 70, W - 70); stop = 3; return; }
   if (v.hp <= 0) kind = v.form === 1 ? 'launch' : 'lose';
-  if (v.form === 2 && !kind) { sparks(v.x + 30 * v.face, GY - 130, '#bfe6ee', 9); stop = 3; return; } // giáp: đòn nhẹ không làm khựng
+  if (v.form === 2 && !kind) { sparks(v.x + 30 * v.face, GY - 130 * SPRK, '#bfe6ee', 9); stop = 3; return; } // giáp: đòn nhẹ không làm khựng
   v.face = all ? (v.x > a.x ? -1 : 1) : -a.face;
   v.x = clamp(v.x - kb * 1.6 * v.face, 80, W - 70);
   if (!soft || FREE.includes(v.an)) v.play(kind || 'hit');
@@ -144,14 +144,15 @@ function fire(a, e) {
     const c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d');
     add(8 + i * 4, t => { if (t === 1 + i * 2 && !c.done) { const keep = g; a.draw(); g = keep; q.drawImage(off, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = a.form === 2 ? '#7fe3f0' : '#8ceb96'; q.fillRect(0, 0, W, H); c.done = 1; } if (c.done && t % 2) { g.globalAlpha = .45; g.drawImage(c, 0, 0); g.globalAlpha = 1; } });
   }
-  if (e.nova) { const px = a.x, y = GY - 120; add(20, t => { const q = ease(t / 20) * e.nova; ring(px, y, q, Math.max(2, 14 - t), '#7fe3f0'); ring(px, y, q * .7, Math.max(1, 9 - t / 2), '#eafff8'); }); }
+  if (e.nova) { const px = a.x, y = GY - 120 * SPRK; add(20, t => { const q = ease(t / 20) * e.nova; ring(px, y, q, Math.max(2, 14 - t), '#7fe3f0'); ring(px, y, q * .7, Math.max(1, 9 - t / 2), '#eafff8'); }); }
   if (e.arc) { const [x, y, r, a0, a1] = e.arc, px = X(x), py = Y(y), q = a.face; add(9, t => { g.save(); g.translate(Math.round(px), Math.round(py)); g.scale(q, 1); arc(0, 0, r * (.55 + t * .03), r, a0, a1, a.form === 2 ? '#bfe6ee' : '#d8ffb0', 1 - t / 9); g.restore(); }); }
   if (e.yell) e.yell.forEach(([pool, ang, dmg, wait]) => { // câu quát bay tới địch
     const s = pick(pool), big = pool === 'to', vx = Math.cos(ang) * (big ? 10 : 12) * f, vy = Math.sin(ang) * 12; let x, y, done = 0;
+    // bong bóng sinh ra ngang miệng (Y(-104)): đầu cao khoảng 103 px, trước đây 146 nên bay quá đầu địch
     add(90, t => { if (!done && t > wait) shoutBox(s, x, y, big, f, t - wait); }, t => {
-      if (done || t <= wait) return; if (t === wait + 1) { x = X(64) + shoutW(s, big) / 2 * f; y = Y(-146); soundWave(X(44), Y(-146), f); voice(s, pool === 'troi'); sfx(big ? 'yellBig' : 'yell'); }
+      if (done || t <= wait) return; if (t === wait + 1) { x = X(64) + shoutW(s, big) / 2 * f; y = Y(-104); soundWave(X(44), Y(-104), f); voice(s, pool === 'troi'); sfx(big ? 'yellBig' : 'yell'); }
       x += vx; y += vy; if (y > GY - 14) { done = 1; sparks(x, GY - 14, '#fff3c8', 6); }
-      if (!done && (tg.x - x) * f < shoutW(s, big) / 2 + 12 && (tg.x - x) * f > -60 && y > GY - 190) { done = 1; sfx(big ? 'bonkBig' : 'bonk'); hurt(a, [dmg, 9999, big ? 8 : 4]); }
+      if (!done && (tg.x - x) * f < shoutW(s, big) / 2 + 12 && (tg.x - x) * f > -60 && y > GY - (tg.alt || 0) - 190 * SPRK) { done = 1; sfx(big ? 'bonkBig' : 'bonk'); hurt(a, [dmg, 9999, big ? 8 : 4]); }
     });
   });
   if (e.drive) drive(a, ...e.drive, -220, 0, a.an === 'u' ? 'oto' : undefined);
@@ -160,7 +161,7 @@ function fire(a, e) {
     add(wait + 80, t => { if (!done && t > wait) { bubble(x, y, 17 + Math.sin(t / 2) * 1.5, t); if (t - wait < 6) for (let j = -1; j < 2; j++) line(X(48), Y(-80), X(74 + (t - wait) * 4), Y(-80 + j * 14), 2, '#e8e2b8'); } }, t => {
       if (done || t <= wait) return; if (t === wait + 1) { x = X(48); y = Y(-80); vy = rnd(-1.6, -.4); shake = 4; sfx('phut'); }
       x += 10.5 * f; y += vy; vy += .07;
-      const hit = Math.abs(tg.x - x) < 28 && y > GY - 190; if (!hit && y < GY - 8) return;
+      const hit = Math.abs(tg.x - x) < 28 && y > GY - 190 * SPRK; if (!hit && y < GY - 8) return;
       done = 1; sfx('pop'); sparks(x, y, '#ffc2b8', 10); splash(x, 6, .6); if (hit) hurt(a, [24, 9999, 3, i === e.apxe - 1 ? 'launch' : 0]);
     });
   }
@@ -175,7 +176,7 @@ function fire(a, e) {
   }
   if (e.charger) {
     const x = clamp(a.x + clamp((tg.x - a.x) * f - 50, 90, 460) * f, 60, W - 60); let trig = 0; // cắm gần địch, tối đa 460 px
-    add(260, t => { const k = ease(Math.min(1, t / 10)); vehicle('charger', x, GY + 3 + (1 - k) * 92, 1); if (trig && t - trig < 46) { bolt(x, GY - 70, tg.x, GY - 110); bolt(x, GY - 66, tg.x, GY - 70, '#37e39a'); } else if (t % 40 < 6) bolt(x - 18, GY - 80, x + 18, GY - 62); },
+    add(260, t => { const k = ease(Math.min(1, t / 10)); vehicle('charger', x, GY + 3 + (1 - k) * 92, 1); if (trig && t - trig < 46) { bolt(x, GY - 70 * SPRK, tg.x, GY - 110 * SPRK); bolt(x, GY - 66 * SPRK, tg.x, GY - 70 * SPRK, '#37e39a'); } else if (t % 40 < 6) bolt(x - 18, GY - 80 * SPRK, x + 18, GY - 62 * SPRK); },
       function (t) { if (!trig && t > 24 && Math.abs(tg.x - x) < 110) { trig = t; this.life = t + 50; hurt(a, [48, 9999, 0], 'sac'); } if (trig && t < this.life - 6 && tg.an === 'idle') tg.play('hit'); });
   }
   if (e.fleet) {
@@ -188,11 +189,11 @@ function fire(a, e) {
   if (e.geyser) { const x = X(60); splash(x, 22, 1.2); add(24, t => { const h = 230 * Math.sin(Math.min(1, t / 24) * Math.PI); for (const [w, c] of [[30, '#3f7685'], [20, '#8fc3cc'], [8, '#f0fcfc']]) for (let y = 0; y < h; y += 4) { const q = w * (1 + .2 * Math.sin(y / 14 + t)); g.fillStyle = c; g.fillRect(Math.round(x - q / 2 + Math.sin(y / 20 - t / 2) * 5), GY - y, Math.round(q), 4); } }); }
   if (e.dash) { // phóng xuyên qua địch rồi quay đầu
     const x0 = a.x, x1 = clamp(tg.x + 170 * f, 80, W - 80), [at, dmg, kind] = e.hitAt;
-    add(e.dash[1], t => { for (let i = 0; i < 3; i++) line(a.x - f * (60 + i * 20), GY - 20 - i * 30, a.x - f * (130 + i * 30), GY - 20 - i * 30, 1, 'rgba(200,235,240,.5)'); }, t => { a.x = lerp(x0, x1, ease(t / e.dash[1])); if (t === at) { const X0 = tg.x, d = a.face; a.face = Math.sign(tg.x - x0) || d; hurt({ x: x0, face: a.face, form: 2 }, [dmg, 9999, 0, kind]); add(8, q => line(X0 - 100, GY - 60, X0 + 100, GY - 130, 8 - q, '#f0fcfc')); } });
+    add(e.dash[1], t => { for (let i = 0; i < 3; i++) line(a.x - f * (60 + i * 20), GY - 20 - i * 30, a.x - f * (130 + i * 30), GY - 20 - i * 30, 1, 'rgba(200,235,240,.5)'); }, t => { a.x = lerp(x0, x1, ease(t / e.dash[1])); if (t === at) { const X0 = tg.x, d = a.face; a.face = Math.sign(tg.x - x0) || d; hurt({ x: x0, face: a.face, form: 2 }, [dmg, 9999, 0, kind]); add(8, q => line(X0 - 100, GY - 60 * SPRK, X0 + 100, GY - 130 * SPRK, 8 - q, '#f0fcfc')); } });
   }
   if (e.cuts) {
     const x = tg.x;
-    add(66, t => { for (let i = 0; i < 6; i++) { const q = t - 6 - i * 10; if (q < 0 || q > 8) continue; const b = -1.2 + i * 1.1, c = Math.cos(b) * 130, s = Math.sin(b) * 90, u = Math.min(1, q / 4); for (const [w, k] of [[8 - q, '#4f8d9b'], [3, '#ffffff']]) line(x - c, GY - 105 - s, x - c + 2 * c * u, GY - 105 - s + 2 * s * u, Math.max(1, w), k); } },
+    add(66, t => { for (let i = 0; i < 6; i++) { const q = t - 6 - i * 10; if (q < 0 || q > 8) continue; const b = -1.2 + i * 1.1, c = Math.cos(b) * 130, s = Math.sin(b) * 90, u = Math.min(1, q / 4); for (const [w, k] of [[8 - q, '#4f8d9b'], [3, '#ffffff']]) line(x - c, GY - 105 * SPRK - s, x - c + 2 * c * u, GY - 105 * SPRK - s + 2 * s * u, Math.max(1, w), k); } },
       t => { if (t >= 8 && (t - 8) % 10 === 0) hurt({ x: tg.x - 10, face: f }, [20, 9999, 0]); });
   }
   if (e.compact) startUlt(a);
@@ -347,19 +348,7 @@ addEventListener('blur', () => { for (const k in key) key[k] = 0; });
 
 /* ---------- sân đấu + vòng lặp ---------- */
 const mkbg = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }, bgc = mkbg(), bgc2 = mkbg();
-function paintStage(cv, sky, sun, far, near, win, ground, lit) {
-  g = cv.getContext('2d'); sky.forEach((c, i) => { g.fillStyle = c; g.fillRect(0, i * 52, W, 450); }); disc(610, cv === bgc ? 212 : 96, cv === bgc ? 46 : 34, sun);
-  let r = 7; const q = () => (r = r * 16807 % 2147483647) / 2147483647;
-  for (const [c, w0, y0, l] of [[far, 46, 200, 0], [near, 74, 250, 1]]) for (let x = -10; x < W; x += w0 * .9) {
-    const h = q() * 80; g.fillStyle = c; g.fillRect(x | 0, (y0 - h) | 0, w0, 300);
-    if (l) for (let y = y0 - h + 10; y < 380; y += 16) for (let i = 8; i < w0 - 10; i += 14) if (q() < lit) { g.fillStyle = q() < .5 ? win[0] : win[1]; g.fillRect((x + i) | 0, y | 0, 6, 8); }
-  }
-  g.fillStyle = ground[0]; g.fillRect(0, GY - 22, W, 90); g.fillStyle = ground[1]; g.fillRect(0, GY - 22, W, 4); g.fillStyle = ground[2]; for (let i = 0; i < 6; i++) g.fillRect(0, (GY - 10 + i * i * 1.8) | 0, W, 1); g = main;
-}
-function stage() {
-  paintStage(bgc, ['#2b2f4a', '#3a3a5c', '#54476b', '#7a5873', '#a86f72', '#cf8d72'], '#f3c58e', '#4a3f5f', '#2c2a42', ['#e9b872', '#5e5a7c'], ['#3a3642', '#57505c', '#48424f'], .36);
-  paintStage(bgc2, ['#040d12', '#07181f', '#0b252e', '#11363f', '#1a4c54', '#276368'], '#cfeee8', '#0e2c36', '#061319', ['#3f8f96', '#14333c'], ['#0c252d', '#3f7685', '#1b424c'], .5);
-}
+function stage() { STYLE.stage(bgc, 'thac1'); STYLE.stage(bgc2, 'thac2'); } // sân chung: shared/style.js
 function fishHit() { // cá thác lác con nhảy lên đớp địch, không cần bấm
   const x0 = me.x, x1 = dm.x, f = Math.sign(x1 - x0) || 1; splash(x0, 6, .6);
   add(26, t => {
@@ -441,7 +430,7 @@ function render() {
   }
   if (me.form === 1 && me.pose.glow) { const E = dir(me.pose.aF, 29), F = dir(me.pose.fF, 34); for (let i = 0; i < 6; i++) { const a = i * 1.05 + T / 9, r = 8 + ((T + i * 5) % 18); disc(me.x + (me.pose.x + 26 + E[0] + F[0]) * me.face + Math.cos(a) * r, GY - me.alt - 135 + E[1] + F[1] + Math.sin(a) * r, 2, me.pose.glow); } }
   if (cut) cutDraw(); for (const f of fx) if (!f.under) f.draw(f.t);
-  if (me.form === 1 && route() && !cut) for (let i = 0; i < 3; i++) { const q = (T + i * 11) % 34; ring(me.x, GY - 120 - q, 14 + q, 2, i % 2 ? '#ff8a6a' : '#c4b487'); }
+  if (me.form === 1 && route() && !cut) for (let i = 0; i < 3; i++) { const q = (T + i * 11) % 34; ring(me.x, GY - 120 * SPRK - q, 14 + q, 2, i % 2 ? '#ff8a6a' : '#c4b487'); }
   if (combo > 1) num(combo, W - 60, 92, 7);
   g.setTransform(1, 0, 0, 1, 0, 0); hud(); if (flash) { g.fillStyle = `rgba(255,246,230,${Math.min(.9, flash / 8)})`; g.fillRect(0, 0, W, H); }
 }

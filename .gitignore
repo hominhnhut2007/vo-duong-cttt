@@ -2,6 +2,7 @@
 /*
 !/.gitignore
 !/README.md
+!/HUONG-DAN-COLLAB.md
 !/index.html
 !/game-pk/
 /game-pk/*
@@ -10,8 +11,12 @@
 !/game-pk/diep-thac/
 !/game-pk/minh-nhut/
 !/game-pk/nhat-minh/
+!/game-pk/shared/
 *.py
 *.md
 !/README.md
+!/HUONG-DAN-COLLAB.md
+!/game-pk/dau/build.py
+!/game-pk/shared/embed_atlas.py
 test.js
 __pycache__/

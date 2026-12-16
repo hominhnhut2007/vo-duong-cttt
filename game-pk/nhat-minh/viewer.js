@@ -46,7 +46,7 @@ class Actor {
     this.pose = { ...p, m: this.m };
     // vệt mực: lấy 4 mẫu giữa hai khung cho đường cong liền
     const fast = speed > 9 && !['hit', 'launch', 'down', 'lose'].includes(this.an);
-    if (fast) for (let i = 1; i <= 4; i++) { const q = mix(before, this.pose, i / 4); q.m = before.m + wrap(this.m - before.m) * i / 4; const tip = nunPoints(handPos(q, this.form), q).tip; this.tips.push({ x: this.x + tip[0] * this.face, y: GY - this.alt + tip[1], age: (4 - i) / 4 }); }
+    if (fast) for (let i = 1; i <= 4; i++) { const q = mix(before, this.pose, i / 4); q.m = before.m + wrap(this.m - before.m) * i / 4; const tip = nunPoints(handPos(q, this.form), q).tip; this.tips.push({ x: this.x + tip[0] * SPRK * this.face, y: GY - this.alt + tip[1] * SPRK, age: (4 - i) / 4 }); }
     for (const t of this.tips) t.age++;
     this.tips = this.tips.filter(t => t.age < 9);
   }
@@ -74,7 +74,7 @@ class Actor {
     octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); octx.scale(this.face, 1); octx.drawImage(s, -SX, -SY); octx.restore();
     const cy = Math.round(GY - this.alt - (this.passT ? this.passY : 105));
     if (this.passT) this.twist(Math.round(this.x), cy, Math.sin(this.passT / 16 * Math.PI));
-    const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1) * (this.phase ? (this.phase < 24 && this.phase % 6 < 3 ? .95 : .55) : 1); g.drawImage(off, 0, 0); g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
+    const sm = g.imageSmoothingEnabled; g.globalAlpha = al * (alpha ?? 1) * (this.phase ? (this.phase < 24 && this.phase % 6 < 3 ? .95 : .55) : 1); blit(Math.round(this.x + jx), Math.round(GY - this.alt)); g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
     if (this.phase || this.passT) { // xoắn ốc quanh tâm hư không
       const k = this.passT ? 1 : .45, x = this.x, y = this.passT ? cy : GY - this.alt - 132;
       for (let arm = 0; arm < 3; arm++) pline(Array.from({ length: 14 }, (_, i) => { const a = arm * 2.094 + i * .34 - this.life * .28, r = 4 + i * (this.passT ? 4.4 : 2.2); return [x + Math.cos(a) * r, y + Math.sin(a) * r * .8]; }), 2, `rgba(210,173,255,${k})`);
@@ -126,7 +126,7 @@ function cutStep() {
 }
 function cutBack() { }
 function burstOut() { // sóng đen đẩy lùi đối thủ
-  const x = me.x; add(22, t => { for (let i = 0; i < 3; i++) { const r = t * (16 - i * 3); pline(Array.from({ length: 25 }, (_, k) => [x + Math.cos(k / 24 * 6.283) * r, GY - 90 + Math.sin(k / 24 * 6.283) * r * .6]), Math.max(2, 12 - t / 2 - i * 3), ['#06030a', '#8b4fe0', '#ffffff'][i]); } });
+  const x = me.x; add(22, t => { for (let i = 0; i < 3; i++) { const r = t * (16 - i * 3); pline(Array.from({ length: 25 }, (_, k) => [x + Math.cos(k / 24 * 6.283) * r, GY - 90 * SPRK + Math.sin(k / 24 * 6.283) * r * .6]), Math.max(2, 12 - t / 2 - i * 3), ['#06030a', '#8b4fe0', '#ffffff'][i]); } });
   hurt(me, [40, 420, 18, 'launch', 1]);
 }
 function serpent(P, w) { // thân rồng: đen viền tím sáng, gai sống lưng
@@ -189,7 +189,7 @@ function ultDraw() { }
 /* ---------- sự kiện của chiêu ---------- */
 function brush(a, a0, a1, r) { // nét mực giờ do Actor.ink() vẽ theo đúng đầu côn
   return;
-  const x = a.x + a.pose.x * a.face, y = GY - 115 - a.alt, f = a.face;
+  const x = a.x + a.pose.x * a.face, y = GY - 115 * SPRK - a.alt, f = a.face;
   add(14, t => { const n = 12, P = Array.from({ length: n + 1 }, (_, i) => { const q = lerp(a0, a1, i / n) * R, rr = r * (1 + t * .02); return [x + Math.cos(q) * rr * f, y + Math.sin(q) * rr]; });
     g.globalAlpha = 1 - t / 15; for (let i = 0; i < n; i++) pline([P[i], P[i + 1]], Math.max(2, Math.round(Math.sin((i + .5) / n * Math.PI) * 14 / 2) * 2), '#161020'); g.globalAlpha = 1; });
 }
@@ -210,7 +210,7 @@ function portalFx(x, y, r, life) {
   add(life, t => { const q = r * Math.min(1, t / 5, (life - t) / 5); if (q <= 1) return; disc(x, y, q + 3, '#43207e'); disc(x, y, q, '#050208'); for (let i = 0; i < 16; i++) { const a = i * .45 + t / 4, rr = q * (1 - i / 18); g.fillStyle = i < 8 ? '#c79bff' : '#8b4fe0'; g.fillRect(x + Math.cos(a) * rr - 2, y + Math.sin(a) * rr - 2, 4, 4); } });
 }
 function fire(a, e) {
-  const tg = dm, f = a.face, chest = () => [tg.x, GY - 110 - (tg.alt || 0)];
+  const tg = dm, f = a.face, chest = () => [tg.x, GY - 110 * SPRK - (tg.alt || 0)];
   if (e.say) say(e.say); if (e.dark) dark = e.dark; if (e.flash) flash = e.flash; if (e.shake) shake = e.shake;
   if (e.lunge) a.x = clamp(a.x + e.lunge * f, 70, W - 70);
   if (e.brush) brush(a, ...e.brush);
@@ -220,7 +220,7 @@ function fire(a, e) {
   if (e.streak) add(9, t => { for (let i = 0; i < 6; i++) pline([[a.x - f * (20 + i * 9 + t * 6), GY - 20 - i * 26], [a.x - f * (100 + i * 12), GY - 20 - i * 26]], 2, 'rgba(235,235,250,.75)'); });
   if (e.claw) { const x = a.x + 60 * f; add(20, t => { for (let i = 0; i < 3; i++) { const bx = x + i * 26 * f, h = 230 * ease(Math.min(1, (t + 3) / 9)); g.globalAlpha = t > 12 ? (20 - t) / 8 : 1; pline([[bx - 20 * f, GY], [bx + 14 * f, GY - h * .5], [bx - 8 * f, GY - h]], 12, '#161020'); pline([[bx - 12 * f, GY - 10], [bx + 14 * f, GY - h * .5]], 4, '#8b4fe0'); } g.globalAlpha = 1; }); }
   if (e.dragon) { // đầu rồng lao ra; dragon 2 = hai đợt của tuyệt kỹ
-    const big = e.dragon === 2 ? 1.6 : 1, x0 = a.x + 30 * f, y = GY - 115; let done = 0;
+    const big = e.dragon === 2 ? 1.6 : 1, x0 = a.x + 30 * f, y = GY - 115 * SPRK; let done = 0;
     add(34, t => { const x = x0 + Math.min(t * 17, 420) * f; const P = Array.from({ length: 12 }, (_, i) => [lerp(x0, x, i / 11), y + Math.sin(i * .9 - t / 3) * 16]); g.globalAlpha = t > 26 ? (34 - t) / 8 : 1; pline(P, 16 * big, '#161020'); pline(P, 4, '#5b4a7a'); dragonHead(x, y, f, big); g.globalAlpha = 1; },
       t => { const x = x0 + Math.min(t * 17, 420) * f; if (!done && Math.abs(tg.x - x) < 46 * big) { done = 1; hurt(a, e.dragon === 2 ? [90, 9999, 2, 0, 1] : [150, 9999, 8, 'down', 1]); shake = 14; sealMark(...chest()); } });
   }
@@ -232,7 +232,7 @@ function fire(a, e) {
   if (e.portal) { // côn đâm vào lỗ, chui ra cạnh đối thủ
     let k = e.portal;
     if (!a.holes[k]) { say(`Chưa có lỗ ${HOLE_NAME[k]}, dùng lỗ ngực`, 50); k = 'mid'; }
-    const x = clamp(tg.x + (k === 'mid' ? 70 * f : 0), 40, W - 40), y = k === 'high' ? GY - 215 : k === 'low' ? GY - 8 : GY - 115;
+    const x = clamp(tg.x + (k === 'mid' ? 70 * f : 0), 40, W - 40), y = k === 'high' ? GY - 215 * SPRK : k === 'low' ? GY - 8 : GY - 115 * SPRK;
     const to = () => [tg.x, GY - (k === 'high' ? 150 : k === 'low' ? 30 : 110) - (tg.alt || 0)];
     portalFx(x, y, 24, 24);
     add(18, t => { const u = Math.sin(clamp(t / 14, 0, 1) * Math.PI), [tx, ty] = to(), ex = lerp(x, tx, u), ey = lerp(y, ty, u); pline([[x, y], [ex, ey]], 8, '#3a262d'); pline([[ex, ey], [ex, ey]], 10, '#cfd3de'); },
@@ -240,20 +240,20 @@ function fire(a, e) {
   }
   if (e.tail) { // long vĩ từ lỗ bụng
     if (!a.holes.low) { say('Chưa có lỗ bụng', 50); return; }
-    add(16, t => { const x = a.x + 10 * a.face, y = GY - 70, q = ease(Math.min(1, t / 6)); const P = Array.from({ length: 12 }, (_, i) => { const u = i / 11; return [x + u * 230 * q * a.face, y + Math.sin(u * 3 - t / 2) * 34 * u]; }); g.globalAlpha = t > 10 ? (16 - t) / 6 : 1; for (let i = 0; i < 11; i++) pline([P[i], P[i + 1]], 22 - i * 2 + 2, '#161020'); g.globalAlpha = 1; },
+    add(16, t => { const x = a.x + 10 * a.face, y = GY - 70 * SPRK, q = ease(Math.min(1, t / 6)); const P = Array.from({ length: 12 }, (_, i) => { const u = i / 11; return [x + u * 230 * q * a.face, y + Math.sin(u * 3 - t / 2) * 34 * u]; }); g.globalAlpha = t > 10 ? (16 - t) / 6 : 1; for (let i = 0; i < 11; i++) pline([P[i], P[i + 1]], 22 - i * 2 + 2, '#161020'); g.globalAlpha = 1; },
       t => { if (t === 5) { hurt(a, [130, 240, 8, 'down']); shake = 12; } });
   }
-  if (e.phase) { a.phase = e.phase; a.phaseCd = 260; portalFx(a.x, GY - 132, 16, 14); }
+  if (e.phase) { a.phase = e.phase; a.phaseCd = 260; portalFx(a.x, GY - 132 * SPRK, 16, 14); }
   if (e.suck) { // hút đối thủ vào xoáy rồi nhả ra sau lưng
-    const x0 = tg.x, y0 = GY - 110; let got = 0;
-    add(30, t => { const u = clamp(t / 14, 0, 1), hx = a.x + 20 * a.face, hy = GY - 130; if (t > 15 && !got) return;
+    const x0 = tg.x, y0 = GY - 110 * SPRK; let got = 0;
+    add(30, t => { const u = clamp(t / 14, 0, 1), hx = a.x + 20 * a.face, hy = GY - 130 * SPRK; if (t > 15 && !got) return;
       for (let arm = 0; arm < 4; arm++) pline(Array.from({ length: 16 }, (_, i) => { const q = i / 15, ang = arm * 1.571 + q * 5 - t * .5, r = (1 - q) * 80 * (1 - u * .5); return [lerp(x0, hx, q * u) + Math.cos(ang) * r, lerp(y0, hy, q * u) + Math.sin(ang) * r]; }), arm % 2 ? 4 : 2, arm % 2 ? '#8b4fe0' : '#06030a'); },
-      t => { if (t === 14) { const hp = tg.hp; hurt(a, [35, 270, 0, 'launch', 1]); got = tg.hp < hp; if (got) { tg.x = clamp(a.x - 100 * a.face, 80, W - 80); portalFx(tg.x, GY - 120, 40, 18); shake = 12; flash = 3; } } });
+      t => { if (t === 14) { const hp = tg.hp; hurt(a, [35, 270, 0, 'launch', 1]); got = tg.hp < hp; if (got) { tg.x = clamp(a.x - 100 * a.face, 80, W - 80); portalFx(tg.x, GY - 120 * SPRK, 40, 18); shake = 12; flash = 3; } } });
   }
   if (e.warp) { // bước hư không: ra sau lưng đối thủ, hoặc lùi nếu đang giữ phím lùi
     const from = a.x, held = (key.D ? 1 : 0) - (key.A ? 1 : 0), side = tg.x > a.x ? 1 : -1;
     a.x = clamp(held && held !== side ? a.x + held * 200 : tg.x + side * 90, 70, W - 70); a.face = tg.x > a.x ? 1 : -1; a.cd = 40;
-    portalFx(from, GY - 110, 34, 18); portalFx(a.x, GY - 110, 34, 18);
+    portalFx(from, GY - 110 * SPRK, 34, 18); portalFx(a.x, GY - 110 * SPRK, 34, 18);
   }
 }
 
@@ -266,7 +266,7 @@ function act(n) {
   if (cut || over) return; const free = FREE.includes(me.an);
   if (n === 'tf') return free || me.hp <= 350 ? transform() : undefined;
   // Đảo Cổng: bấm lại trong lúc lấy đà để huỷ đòn (cần lỗ bắp tay)
-  if (me.form === 2 && SP.includes(n) && me.an === n && me.i === 0 && me.holes.arm) { portalFx(dm.x, GY - 115, 18, 14); me.play('idle'); return; }
+  if (me.form === 2 && SP.includes(n) && me.an === n && me.i === 0 && me.holes.arm) { portalFx(dm.x, GY - 115 * SPRK, 18, 14); me.play('idle'); return; }
   if (n === 'j') {
     me.phase = 0;
     const m = /^j(\d)$/.exec(me.an);
@@ -291,16 +291,7 @@ function act(n) {
 
 /* ---------- sân ---------- */
 const mkbg = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }, bgc = mkbg(), bgc2 = mkbg();
-function paintStage(cv, sky, sun, far, ground) {
-  const q = cv.getContext('2d'); sky.forEach((c, i) => { q.fillStyle = c; q.fillRect(0, i * 70, W, 450); });
-  q.fillStyle = sun; q.beginPath(); q.arc(620, 110, 40, 0, 6.284); q.fill();
-  for (let i = 0; i < 9; i++) { const x = i * 100 - 30, h = 90 + (i * 53) % 90; q.fillStyle = far[i % 2]; for (let y = 0; y < h; y += 6) q.fillRect(x + y * .7, GY - 22 - h + y, 6 + (h - y) * .1 + y * .9, 6); }
-  q.fillStyle = ground[0]; q.fillRect(0, GY - 22, W, 90); q.fillStyle = ground[1]; q.fillRect(0, GY - 22, W, 4);
-}
-function stage() {
-  paintStage(bgc, ['#cfc9bc', '#d8d2c4', '#e0d9ca', '#e4ddcf', '#e6dfd1', '#e6dfd1'], '#c8342b', ['#8d887f', '#a8a296'], ['#4a454d', '#6b6570']);
-  paintStage(bgc2, ['#0b0620', '#150a35', '#22104a', '#2b1650', '#3a1f5c', '#3a1f5c'], '#8b4fe0', ['#120c22', '#1b1232'], ['#1a1038', '#7b5cd6']);
-}
+function stage() { STYLE.stage(bgc, 'long1'); STYLE.stage(bgc2, 'long2'); } // sân chung: shared/style.js
 function buttons() { }
 function panel() { }
 function hud() { }

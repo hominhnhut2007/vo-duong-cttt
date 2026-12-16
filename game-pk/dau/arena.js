@@ -138,13 +138,13 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   if (v.form === 1) { const k = D.id === 'khuong' ? 'ctx' : 'ap'; v[k] = Math.min(100, v[k] + (block ? 2 : 6)); }
   if (D.id === 'long') v.took(height, dmg, block);
   if (stats) { stats.dmg[slot] += dmg; const key = me.an; stats.by[slot][key] = (stats.by[slot][key] || 0) + dmg; }
-  const X = v.x + (Math.random() * 28 - 14); A.add(34, t => A.num(dmg, X, 412 - 206 - t * .7, kind ? 3 : 2));
+  const X = v.x + (Math.random() * 28 - 14); A.add(34, t => A.num(dmg, X, 412 - 136 - t * .7, kind ? 3 : 2));
   if (block && D.id === 'khuong' && v.form === 2 && v.an === 'su') v.parry = 1;
-  if (block && v.hp > 0) { A.punch(.03, 8, v.x, 302); A.shake = Math.max(A.shake, 5); A.sparks(v.x + 34 * v.face, 292, '#9fd0ff', 7); v.x = Math.max(70, Math.min(730, v.x + 6 * a.face)); stopT = 3; return; }
+  if (block && v.hp > 0) { A.punch(.03, 8, v.x, 340); A.shake = Math.max(A.shake, 5); A.sparks(v.x + 34 * v.face, 333, '#9fd0ff', 7); v.x = Math.max(70, Math.min(730, v.x + 6 * a.face)); stopT = 3; return; }
   const dead = v.hp <= 0;
   if (dead) kind = v.form === 1 ? 'launch' : 'lose';
   const armor = v.form === 2 && !kind; // cả ba dạng 2 đều có giáp
-  if (armor) { A.sparks(v.x + 30 * v.face, 282, '#f6dfb0', 9); stopT = 3; return; }
+  if (armor) { A.sparks(v.x + 30 * v.face, 326, '#f6dfb0', 9); stopT = 3; return; }
   v.face = all ? (v.x > a.x ? -1 : 1) : -a.face;
   v.x = Math.max(80, Math.min(730, v.x - kb * 1.6 * v.face));
   const name = dead ? kind : (D.id === 'khuong' && v.form === 2 ? 'hit' : kind || 'hit');

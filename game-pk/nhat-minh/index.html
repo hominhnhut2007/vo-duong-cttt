@@ -1,29 +1,14 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nhật Minh: test nhân vật</title>
-<style>
-:root{--bg:#191b22;--fg:#eee8dc;--dim:#a3a3ad;--line:#3a3d49;--key:#2a2d37;--ac:#c8342b}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
-main{max-width:1200px;margin:auto;padding:14px 16px 40px}
-#stage{position:relative;aspect-ratio:16/9;max-height:70vh;max-width:100%;margin:auto;overflow:hidden;background:#000}
-canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
-#name,#say{position:absolute;left:0;right:0;text-align:center;font-weight:700;text-shadow:0 2px 0 #000,0 0 7px #000;pointer-events:none}
-#name{bottom:2%;font-size:clamp(13px,1.9vw,22px)}#say{top:18%;font-size:clamp(15px,2.2vw,26px)}
-h1{font-size:20px;margin:14px 0 4px}
-p{margin:0 0 10px;color:var(--dim)}
-#btns{display:flex;flex-wrap:wrap;gap:8px}
-button{background:var(--key);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font:inherit;cursor:pointer}
-button:hover{border-color:var(--ac)}
-button kbd{font:700 13px Consolas,monospace;color:#ff9a8f;margin-right:7px}
-button[aria-pressed=true]{background:var(--ac);color:#fff}
-button[aria-pressed=true] kbd{color:inherit}
-</style></head><body><main>
+<link rel="stylesheet" href="../shared/style.css">
+<style>:root{--ac:#c8342b;--on:#fff;--kbd:#ff9a8f}</style></head><body><main>
 <div id="stage"><canvas id="c" width="800" height="450"></canvas><div id="say"></div><div id="name"></div></div>
 <h1 id="ttl">Nhật Minh</h1>
 <p>A / D chạy, S thủ, K nhảy, L lướt, J đánh liên tục ra combo. Bấm nút bên dưới để xem từng chiêu. <span id="holes"></span></p>
 <div id="btns"></div>
 </main>
+<script src="../shared/style.js"></script>
 <script src="rig.js"></script>
 <script src="moves.js"></script>
 <script src="power.js"></script>

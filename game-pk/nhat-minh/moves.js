@@ -9,7 +9,7 @@ const STANCE = { tL: -44, kL: -14, tR: 52, kR: -4 };
 const AIR = { tL: -10, kL: -65, tR: 55, kR: -20 };
 const FALL = { rot: -88, x: -70, y: 74, tL: 6, kL: -8, tR: 22, kR: 6, aB: 70, fB: 100, aF: 60, fF: 100 };
 const BASE = {
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 22); return { torso: 3 + s * 1.5, y: s, aF: 14 + s * 3, fF: 42 + s * 6 }; } },
+  idle: { loop: 1, f: t => { const s = Math.sin(t / 22); return { torso: 7 + s * 1.5, y: s, aF: 22 + s * 3, fF: 74 + s * 4 }; } },
   run: { loop: 1, f: runPose },
   guard: { k: [[1e9, { n: 160, g: .6, torso: -6, head: 5, aF: 55, fF: 150, aB: 40, fB: 140, ...LOW }]] },
   jump: { air: 1, k: [[8, AIR], [22, { ...AIR, aF: 120, fF: 160 }], [14, { tL: -18, kL: -34, tR: 32, kR: 12 }]] },

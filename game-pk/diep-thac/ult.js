@@ -22,8 +22,8 @@ function mobPos(m, t) {
   const d = t - m.th, f = ult.f;
   if (m.kind === 'run') return [m.tx + d * 19 * f, GY + 4, f, 0];
   if (m.kind === 'back') return [m.tx - d * 19 * f, GY + 4, -f, 0];
-  if (m.kind === 'leap') return [m.tx + d * 11 * f, GY - 96 * (1 - (d / 17) ** 2) + 30, f, d * 2.6];
-  return [m.tx + d * 9 * f, GY - 70 + d * 17, f, 34]; // rain
+  if (m.kind === 'leap') return [m.tx + d * 11 * f, GY - 96 * SPRK * (1 - (d / 17) ** 2) + 30, f, d * 2.6];
+  return [m.tx + d * 9 * f, GY - 70 * SPRK + d * 17, f, 34]; // rain
 }
 function ultStep() {
   const u = ult, t = ++u.t, f = u.f, alive = dm.hp > 0 && !over;
