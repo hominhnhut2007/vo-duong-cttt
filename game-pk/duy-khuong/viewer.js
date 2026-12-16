@@ -40,7 +40,7 @@ class Actor {
     this.pose.air = this.form === 1 && !!a.air;
   }
   draw(tint, alpha) {
-    let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.75)'; if (stop) jx = (stop % 2 ? 5 : -5); }
+    let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = (stop % 2 ? 5 : -5); }
     const dst = g; g = octx; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = false;
     g.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); g.scale(this.face, 1);
     HAND = null; (this.form === 1 ? draw1 : draw2)(this.pose); if (HAND) { const px = Math.round(this.x + jx), py = Math.round(GY - this.alt); this.hand = { x: px + (HAND.x - px) * SPRK, y: py + (HAND.y - py) * SPRK }; } g.setTransform(1, 0, 0, 1, 0, 0);
@@ -56,7 +56,7 @@ const add = (life, draw, tick, under) => fx.push({ t: 0, life, draw, tick, under
 
 function sparks(x, y, c = '#fff3c8', n = 9) {
   const p = Array.from({ length: n }, () => [rnd(0, 6.28), rnd(14, 46)]);
-  add(12, t => { for (const [a, r] of p) { const q = r * ease(t / 12); line(x + Math.cos(a) * q * .5, y + Math.sin(a) * q * .5, x + Math.cos(a) * q, y + Math.sin(a) * q, t < 7 ? 3 : 2, c); } disc(x, y, Math.max(1, 9 - t), '#fff'); });
+  add(12, t => { for (const [a, r] of p) { const q = r * ease(t / 12); line(x + Math.cos(a) * q * .5, y + Math.sin(a) * q * .5, x + Math.cos(a) * q, y + Math.sin(a) * q, t < 7 ? 3 : 2, c); } disc(x, y, Math.max(1, 9 - t), c); });
 }
 // tag: AI gây đòn (gpt, gem, cla). otg: đánh được cả khi địch đang nằm
 function hurt(a, [dmg, range, kb, kind, all], tag, otg) {
@@ -498,7 +498,7 @@ function render() {
   const gl = me.pose.glow; if (me.form === 1 && gl) for (let i = 0; i < 7; i++) { const E = dir(me.pose.aF, 28), a = i * .9 + T / 9, r = 22 + ((T * 2 + i * 7) % 24); disc(me.x + (me.pose.x + 23 + E[0] + 30) * me.face + Math.cos(a) * r, GY - me.alt - 155 + E[1] + Math.sin(a) * r, 2, gl); }
   if (cut) cutDraw(); for (const f of fx) if (!f.under) f.draw(f.t); if (me.form === 1 && route() && !cut) { const E = dir(me.pose.aF, 28); burst(me.x + (me.pose.x + 56 + E[0]) * me.face, GY - me.alt - 168 + E[1], 11 + Math.sin(T / 5) * 3, T / 24, '#f0a37f', 12, 3); }
   if (combo > 1) num(combo, W - 60, 92, 7);
-  g.setTransform(1, 0, 0, 1, 0, 0); hud(); if (flash) { g.fillStyle = `rgba(255,246,230,${Math.min(.9, flash / 8)})`; g.fillRect(0, 0, W, H); }
+  g.setTransform(1, 0, 0, 1, 0, 0); hud(); if (flash > 8) { g.fillStyle = `rgba(255,246,230,${Math.min(.75, (flash - 8) / 8)})`; g.fillRect(0, 0, W, H); }
 }
 let last = 0;
 function loop(ts) { // xin khung kế tiếp trước, để một lỗi vẽ không bao giờ làm game đứng hình

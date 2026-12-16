@@ -98,7 +98,7 @@ function el(id) { return document.getElementById(id); }
 /* ---------- đối thủ đại diện ---------- */
 function proxy(B) {
   const p = {};
-  for (const k of ['x', 'face', 'form', 'alt', 'vy', 'an', 't', 'i', 'ft', 'pose', 'hp', 'en', 'hurtT', 'slide', 'trail', 'landed', 'parry', 'hand'])
+  for (const k of ['x', 'face', 'form', 'alt', 'vy', 'an', 't', 'i', 'ft', 'pose', 'hp', 'en', 'hurtT', 'heavy', 'slide', 'trail', 'landed', 'parry', 'hand'])
     Object.defineProperty(p, k, { get: () => B().me()[k], set: v => { B().me()[k] = v; } });
   p.play = n => { const m = B().me(); if (B().cut() || over && n !== 'lose' && m.hp <= 0) return; m.play(m.set()[n] ? n : 'hit'); };
   p.set = () => B().me().set();
@@ -324,7 +324,7 @@ function render() {
   for (const s of SIDES) if (s.combo > 1) s.num(s.combo, s.slot ? 60 : 740, 96, 6);
   ctx.setTransform(1, 0, 0, 1, 0, 0); hud();
   const flash = Math.max(SIDES[0].flash, SIDES[1].flash);
-  if (flash) { ctx.fillStyle = `rgba(255,246,230,${Math.min(.9, flash / 8)})`; ctx.fillRect(0, 0, 800, 450); }
+  if (flash > 8) { ctx.fillStyle = `rgba(255,246,230,${Math.min(.75, (flash - 8) / 8)})`; ctx.fillRect(0, 0, 800, 450); }
   if (ended) text(ended, 400, 160, 36, '#ffe08a', 'center');
 }
 

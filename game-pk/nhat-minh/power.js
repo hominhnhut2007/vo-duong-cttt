@@ -23,12 +23,12 @@ function impactStar(x, y, r, dirX, col) {
   const spikes = Array.from({ length: 11 }, (_, i) => [i / 11 * 6.283 + rnd(-.2, .2), rnd(.55, 1.35)]);
   add(13, t => {
     const k = ease(Math.min(1, (t + 2) / 4)), fade = t > 5 ? 1 - (t - 5) / 8 : 1;
-    for (const [w, c, m] of [[11, '#1a1024', 1.12], [7, col, 1], [3, '#ffffff', .72]]) for (const [a, len] of spikes) {
+    for (const [w, c, m] of [[11, '#1a1024', 1.12], [7, col, 1], [3, r < 66 ? col : '#ffffff', .72]]) for (const [a, len] of spikes) {
       const R1 = r * len * k * m * (Math.cos(a) * dirX > .4 ? 1.7 : 1), i0 = t > 4 ? R1 * (t - 4) / 9 : 0;
       line(x + Math.cos(a) * i0, y + Math.sin(a) * i0, x + Math.cos(a) * R1, y + Math.sin(a) * R1, Math.max(1, Math.round(w * fade)), c);
     }
-    if (t < 5) disc(x, y, Math.round(r * .2 * (1 - t / 6)), '#ffffff');
-    ring(x, y, r * .6 + t * r * .14, Math.max(1, 6 - t / 2), '#fff6e0');
+    if (t < 5 && r >= 66) disc(x, y, Math.round(r * .2 * (1 - t / 6)), '#ffffff');
+    ring(x, y, r * .6 + t * r * .14, Math.max(1, 6 - t / 2), r < 66 ? col : '#fff6e0');
   });
 }
 // mực văng theo hướng đòn: giọt đen và giọt màu, rơi theo trọng lực
@@ -44,7 +44,7 @@ function cutLine(x, y, d, len, col) { // vệt chém xé ngang qua người trú
 // gọi mỗi khi có đòn trúng
 function impact(v, a, dmg, kind, soft) {
   const d = v.x >= a.x ? 1 : -1, y = GY - (v.alt || 0) - rnd(62, 88), big = !!kind || dmg >= 70, col = a.form === 2 ? '#8b4fe0' : '#d6332a';
-  v.hurtT = soft ? 3 : 9;
+  v.heavy = !soft && dmg >= 80; v.hurtT = soft ? 3 : 9;
   if (soft) { impactStar(v.x - 14 * d, y, 18, d, col); return 0; }
   impactStar(v.x - 14 * d, y, clamp(30 + dmg * .7, 34, 120), d, col);
   inkSplash(v.x, y, d, big ? 22 : 9, col);
@@ -53,7 +53,7 @@ function impact(v, a, dmg, kind, soft) {
   dust(v.x, GY, big ? 16 : 6, d, big ? 11 : 7);
   punch(clamp(dmg / 620, .035, .17), big ? 18 : 10, v.x, y);
   shake = Math.max(shake, clamp(dmg / 4, 6, 28) | 0);
-  if (big) { flash = Math.max(flash, 3); debris(v.x, GY - 6, 10); add(7, t => { g.fillStyle = `rgba(10,6,16,${.55 - t * .075})`; g.fillRect(-60, -60, W + 120, H + 120); for (let i = 0; i < 24; i++) { const n = i * .262 + .1, r0 = 110 + (i * 37 % 100); line(v.x + Math.cos(n) * r0, y + Math.sin(n) * r0, v.x + Math.cos(n) * 660, y + Math.sin(n) * 660, i % 3 ? 2 : 6, i % 4 ? '#fff6e0' : col); } }, null, 1); }
+  if (dmg >= 80) { flash = Math.max(flash, 3); debris(v.x, GY - 6, 10); add(7, t => { g.fillStyle = `rgba(10,6,16,${.55 - t * .075})`; g.fillRect(-60, -60, W + 120, H + 120); for (let i = 0; i < 24; i++) { const n = i * .262 + .1, r0 = 110 + (i * 37 % 100); line(v.x + Math.cos(n) * r0, y + Math.sin(n) * r0, v.x + Math.cos(n) * 660, y + Math.sin(n) * 660, i % 3 ? 2 : 6, i % 4 ? '#fff6e0' : col); } }, null, 1); }
   if (kind === 'down' || kind === 'launch') crack(v.x, dmg >= 90);
   return clamp(5 + dmg / 11, 5, 17) | 0; // khựng hình: đòn càng nặng khựng càng lâu
 }
