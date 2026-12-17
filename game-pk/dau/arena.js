@@ -632,7 +632,11 @@ function netHost() {
       c.on('open', () => {
         NET.role = 'host'; NET.sent = ''; overlay = null; mode = '2p'; scene = 'select';
         pick = { step: 0, cur: [IDS.indexOf(p1), Math.max(0, IDS.indexOf(p2))], chosen: [null, null], map: mapIdx };
-        p.call(c.peer, el('c').captureStream(60));
+        const st = el('c').captureStream(60); for (const t of st.getVideoTracks()) try { t.contentHint = 'detail'; } catch (e) {} // giữ đủ 800x450 cho nét pixel
+        const call = p.call(c.peer, st), tune = (n = 0) => {
+          const pc = call && call.peerConnection; if (!pc || pc.connectionState !== 'connected') { if (n < 100) setTimeout(() => tune(n + 1), 200); return; }
+          for (const sd of pc.getSenders()) if (sd.track && sd.track.kind === 'video') { const q = sd.getParameters(); q.degradationPreference = 'maintain-resolution'; if (!q.encodings || !q.encodings.length) q.encodings = [{}]; q.encodings[0].maxBitrate = 6e6; q.encodings[0].maxFramerate = 60; q.encodings[0].scaleResolutionDownBy = 1; sd.setParameters(q).catch(() => {}); }
+        }; tune();
       });
       c.on('data', d => { if (d && d.t === 'k') netKey(String(d.c), !!d.d); if (d && d.t === 'bye') netFail('Bạn kia đã rời phòng'); });
       c.on('close', () => { if (NET.role === 'host') netFail('Bạn kia đã rời phòng'); });
