@@ -16,6 +16,8 @@ class Actor {
   set() { return this.form === 1 ? A1 : A2; }
   play(n) { this.an = n; this.landed = 0; if (FREE.includes(n)) this.chain = []; this.t = 0; this.i = -1; this.ft = 0; this.from = this.pose; }
   step() {
+    // chiêu ẩn thân (Nhím Cuộn, Bão Gai) gắn với một hiệu ứng: hiệu ứng bị xoá giữa chừng (địch phá combo) thì hiện lại ngay
+    if (this.busy && !fx.includes(this.busy)) { this.busy = null; const k = (this.set()[this.an].k || [])[this.i]; if (k && k[2] && (k[2].roll || k[2].storm)) { this.pose = { ...this.pose, al: 1 }; this.play('idle'); } }
     const a = this.set()[this.an]; this.t++; this.life++;
     if (a.f) { const q = { ...IDLE, ...a.f(this.t) }; this.pose = this.t < 14 ? mix(this.pose, q, .22) : q; return; }
     if (this.i < 0 || this.ft >= a.k[this.i][0]) {
@@ -88,11 +90,67 @@ function ultDraw() { }
 
 /* ---------- sự kiện của chiêu ---------- */
 const inBox = (v, x, w, h = 130) => Math.abs(v.x - x) < w && (v.alt || 0) < h;
+const last = () => fx[fx.length - 1];
+const kept = (a, n) => a.an === n && a.hp > 0; // hiệu ứng chỉ chạy khi người ra chiêu còn đang ở đúng chiêu đó
+// quả cầu gai bạc của Nhím Cuộn
+function spikeBall(x, y, r, spin) {
+  x = Math.round(x); y = Math.round(y);
+  const sp = (w, c, r0, r1) => { for (let i = 0; i < 14; i++) { const n = spin + i / 14 * 6.283, cx = Math.cos(n), cy = Math.sin(n); line(x + cx * r0, y + cy * r0, x + cx * r1, y + cy * r1, w, typeof c === 'function' ? c(i) : c); } };
+  sp(7, OUT, r - 4, r + 12); disc(x, y, r + 2, OUT); disc(x, y, r, HAIR[3]); disc(x - 3, y - 3, r - 5, HAIR[2]); disc(x - 7, y - 7, r - 13, HAIR[1]);
+  sp(3, i => i % 2 ? HAIR[0] : HAIR[1], r - 2, r + 10);
+  disc(x - 9, y - 10, 3, '#ffffff');
+}
+// vệt bạc thẳng đứng: người chạy nhanh tới mức chỉ còn một vệt
+function blur(x, h, c) { for (let i = 0; i < 5; i++) pline([[x - i * 3, GY - 8 - i * 4], [x - i * 3, GY - h + i * 6]], i ? 2 : 6, i ? 'rgba(233,248,255,.5)' : c); }
 function fire(a, e) {
-  const f = a.face;
+  const f = a.face, tg = dm, col = HUE(a.form);
   if (e.say) say(e.say); if (e.dark) dark = e.dark; if (e.flash) flash = e.flash; if (e.shake) shake = e.shake;
+  if (e.lunge) a.x = clamp(a.x + e.lunge * f, 70, W - 70);
+  if (e.slip) a.slide = e.slip * f;
   if (e.hit) hurt(a, e.hit);
   if (e.streak) add(9, t => { for (let i = 0; i < 6; i++) pline([[a.x - f * (20 + i * 9 + t * 6), GY - 20 - i * 26], [a.x - f * (100 + i * 12), GY - 20 - i * 26]], 2, 'rgba(235,245,255,.75)'); });
+  if (e.flurry) { // Liên Hoàn Cước: quạt chân tàn ảnh trước mặt
+    const x0 = a.x;
+    add(22, t => { g.globalAlpha = t > 14 ? (22 - t) / 8 : 1; for (let i = 0; i < 5; i++) { const y = GY - 70 - i * 16 + Math.sin(t / 2 + i) * 6, r = 60 + i * 6, k = clamp((t - i * 3) / 5, 0, 1); if (!k) continue;
+      const P = Array.from({ length: 7 }, (_, j) => { const n = (-.9 + j / 6 * 1.2) * k; return [x0 + f * (30 + Math.cos(n) * r), y + Math.sin(n) * r * .45]; }); pline(P, 6, col[0]); pline(P, 2, '#ffffff'); } g.globalAlpha = 1; });
+  }
+  if (e.twister) { // Cước Lốc Xoáy: lốc gió cuốn quanh người, bốc lên
+    add(28, t => { const x = a.x, u = t / 28; g.globalAlpha = 1 - u * .8;
+      for (let k = 0; k < 6; k++) { const y = GY - 16 - k * 30 - u * 40, rx = 26 + k * 9, ry = 6 + k * 1.5;
+        for (let i = 0; i < 10; i++) { const n = i / 10 * 6.283 + t * .5 + k; if (Math.sin(n) < 0) continue; pline([[x + Math.cos(n) * rx, y + Math.sin(n) * ry], [x + Math.cos(n + .4) * rx, y + Math.sin(n + .4) * ry]], k % 2 ? 2 : 4, k % 2 ? '#ffffff' : col[0]); } }
+      g.globalAlpha = 1; });
+  }
+  if (e.pass) { // Lướt Ảnh: xuyên qua người địch, ra sau lưng, để lại năm tàn ảnh
+    const x0 = a.x, x1 = clamp(tg.x + 90 * f, 70, W - 70), shots = []; let hit = 0;
+    add(26, t => { shots.forEach((q, i) => { const keep = [a.x, a.pose, a.alt]; a.x = q[0]; a.pose = q[1]; a.alt = 0; a.draw('rgb(150,225,255)', (.1 + i * .07) * (1 - t / 26)); [a.x, a.pose, a.alt] = keep; }); },
+      t => { if (t > 6 || !kept(a, 'u')) return;
+        const px = a.x; a.x = lerp(x0, x1, ease(t / 6)); if (shots.length < 5) shots.push([px, a.pose]);
+        if (!hit && ((px - tg.x) * (a.x - tg.x) <= 0 || t === 6 && inBox(tg, a.x, 80))) { hit = 1; hurt(a, [60, 9999, 4, 0, 1]); }
+        if (t === 6) { a.face = tg.x >= a.x ? 1 : -1; dust(a.x, GY, 6, f, 6); } });
+  }
+  if (e.roll) { // Nhím Cuộn: cuộn thành quả cầu gai bạc lăn tới, đâm nhiều nhát
+    let gone = 0, n = 0, cd = 0, spin = 0; const R = 24;
+    add(44, t => { if (kept(a, 'su')) { for (let i = 1; i <= 3; i++) pline([[a.x - f * (R + i * 10), GY - R - 12 + i * 8], [a.x - f * (R + 40 + i * 14), GY - R - 12 + i * 8]], 2, 'rgba(233,248,255,.6)'); spikeBall(a.x, GY - R - 2, R, spin); } },
+      t => { if (!kept(a, 'su')) return; const sp = n > 0 && n < 6 ? 3 : 13;
+        if (gone < 320) { const nx = clamp(a.x + sp * f, 70, W - 70); gone += nx === a.x ? 320 : Math.abs(nx - a.x); a.x = nx; spin += sp * f / R; }
+        if (cd > 0) cd--; else if (n < 6 && inBox(tg, a.x, 54, 120)) { n++; cd = 5; hurt(a, n < 6 ? [16, 9999, 1, 0, 1] : [40, 9999, 6, 'down', 1]); sparks(tg.x, GY - 60, '#e9f8ff', 7); }
+        if (t % 4 === 0) dust(a.x, GY, 2, -f, 5); });
+    a.busy = last();
+  }
+  if (e.storm) { // Bão Gai: chạy vòng quanh địch thành lốc, gai bắn vào trong
+    const cx = clamp(tg.x, 150, W - 150), f0 = f; let n = 0;
+    add(74, t => { if (!kept(a, 'wi')) return; const u = Math.min(1, t / 10);
+      for (let k = 0; k < 7; k++) { const y = GY - 14 - k * 30, rx = (90 + k * 8) * u, ry = 10 + k * 2;
+        for (let i = 0; i < 16; i++) { const q = i / 16 * 6.283 + t * .45 + k * .7; pline([[cx + Math.cos(q) * rx, y + Math.sin(q) * ry], [cx + Math.cos(q + .25) * rx, y + Math.sin(q + .25) * ry]], k % 2 ? 2 : 4, k % 2 ? 'rgba(255,255,255,.7)' : col[0]); } }
+      blur(a.x, 170, HAIR[1]); },
+      t => { if (!kept(a, 'wi')) return; a.x = clamp(cx + Math.cos(t * .42) * 110 * -f0, 70, W - 70);
+        if (t % 7 === 3 && n < 8) { n++; const q = n * 2.2, sx = cx + Math.cos(q) * 110, sy = GY - 40 - n * 14;
+          add(8, k => { const v = k / 8; pline([[lerp(sx, tg.x, v), lerp(sy, GY - 80, v)], [lerp(sx, tg.x, v) + (sx - tg.x) * .12, lerp(sy, GY - 80, v) + (sy - GY + 80) * .12]], 4, HAIR[0]); });
+          if (inBox(tg, cx, 160, 220)) hurt(a, [12, 9999, 0, 0, 1]); }
+        if (t === 64) { if (inBox(tg, cx, 160, 260)) hurt(a, [50, 9999, 6, 'launch', 1]); flash = 6; shake = 18; ring(cx, GY - 90, 120, 8, col[1]); }
+        if (t === 72) { a.x = clamp(cx - 100 * f0, 70, W - 70); a.face = tg.x >= a.x ? 1 : -1; } });
+    a.busy = last();
+  }
 }
 
 /* ---------- ra đòn ---------- */
