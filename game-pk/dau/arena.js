@@ -206,7 +206,8 @@ function spawn() {
 }
 function endRound(winner, why) {
   if (over) return;
-  if (mode === 'train') { for (const s of SIDES) if (s.me().hp <= 0) s.me().hp = 1000; return; } // luyện tập: không ai thua over = 180; if (winner >= 0) { wins[winner]++; ended = `${why} ${SIDES[winner].label} thắng`; } else ended = 'Hòa';
+  if (mode === 'train') { for (const s of SIDES) if (s.me().hp <= 0) s.me().hp = 1000; return; } // luyện tập: không ai thua
+  over = 180; if (winner >= 0) { wins[winner]++; ended = `${why} ${SIDES[winner].label} thắng`; } else ended = 'Hòa';
   for (const s of SIDES) s.setOver(1);
 }
 
