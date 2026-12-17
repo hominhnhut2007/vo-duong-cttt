@@ -61,5 +61,6 @@ const A2 = {
     [10, { torso: 30, head: -6, ...LOW, aF: 100, fF: 90 }, { hit: [70, 150, 6, 'down'], stamp: 1, shake: 12 }], [14, DESK]] },
   wu: { n: 'Tua Lại', k: [[8, { ...DESK, aF: 110, fF: 190, eye: 1 }], [10, { ...DESK, aF: 120, fF: 60, eye: 1 }, { rewind: 1 }], [14, DESK]] },
   su: { n: 'Quét AI', k: [[6, { ...DESK, aF: 90, fF: 120, head: -6, eye: 1 }], [30, { ...DESK, aF: 92, fF: 92, head: -4, eye: 1 }, { scan: 1 }], [10, DESK]] },
+  si: { n: 'Thu Hồi Quyền Truy Cập', k: [[6, { ...DESK, aF: 160, fF: 190, eye: 1 }, { revoke: 1 }], [20, DESK]] },
   i: { n: 'Lập Biên Bản', k: [[10, { ...DESK, aF: 150, fF: 170, eye: 1 }, { say: 'Lập biên bản.', dark: 40 }], [64, { ...DESK, aF: 60, fF: 140, eye: 1 }, { report: 1 }], [14, DESK]] }
 };

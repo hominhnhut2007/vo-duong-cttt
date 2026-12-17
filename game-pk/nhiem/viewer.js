@@ -201,8 +201,87 @@ function soundDraw() {
   if (flash) fillAll(`rgba(235,248,255,${Math.min(.85, flash / 12)})`);
   g.restore();
 }
-function ultStep() { if (ult.kind === 'sound') return soundStep(); ult = null; }
-function ultDraw() { if (ult.kind === 'sound') soundDraw(); }
+/* Thu Hồi Quyền Truy Cập: 0 hộp thoại, con trỏ bấm Đồng ý · 90 năm cú đá · 190 lôi Claude ra (nếu có) · 300 chốt, khoá chiêu · 360 hết */
+const R_CLICK = 74, R_KICKS = 90, R_PULL = 190, R_BOOM = 300, R_END = 360;
+function startRevoke(a) {
+  const f = dm.x >= a.x ? 1 : -1; a.face = f; dm.face = -f;
+  a.alt = dm.alt = a.vy = dm.vy = 0; fx = []; dark = flash = shake = 0; buf = null;
+  ult = { kind: 'revoke', t: 0, f, x0: a.x, cx: clamp(dm.x, 170, W - 170), claude: !!(dm.aiUser && dm.form === 2), out: 0 };
+  $('name').textContent = 'Thu Hồi Quyền Truy Cập';
+}
+function revokeStep() {
+  const u = ult, t = ++u.t, a = me, f = u.f; a.life++;
+  if (t === 2) say('Thu hồi quyền truy cập.', 70);
+  if (t < R_KICKS) a.pose = mix(a.pose, { ...IDLE, ...DESK, aF: 150, fF: 200, eye: 1 }, .15);
+  if (t === R_CLICK) { flash = 4; shake = 6; }
+  if (t >= R_KICKS && t < R_PULL) { // năm cú đá chớp hai bên địch
+    const k = t - R_KICKS - 6;
+    if (k >= 0 && k % 20 === 0 && k / 20 < 5) { const i = k / 20, side = i % 2 ? 1 : -1;
+      a.x = clamp(u.cx + side * 74, 70, W - 70); a.face = side > 0 ? -1 : 1; a.pose = { ...IDLE, ...SOUND_KICKS[i % 4], eye: 1 };
+      hurt(a, [20, 9999, 0, 0, 1]); sparks(dm.x, GY - 80, '#e8323a', 9); shake = 10; }
+  }
+  if (t === R_PULL) { a.x = clamp(u.cx - 120 * f, 70, W - 70); a.face = f; a.pose = { ...IDLE, ...DESK, aF: 100, fF: 100, eye: 1 }; if (!u.claude) say(dm.aiUser ? 'Không còn AI nào chiếm quyền.' : 'Đối tượng không dùng AI. Vẫn khoá.', 70); }
+  if (t > R_PULL) a.pose = mix(a.pose, { ...IDLE, ...DESK, aF: 96, fF: 90, eye: 1 }, .12);
+  if (u.claude && t === R_PULL + 70) { u.out = t; dm.form = 1; dm.play('idle'); flash = 8; shake = 16; say('Đã thu hồi Claude.', 70); }
+  if (t === R_BOOM) { flash = 18; shake = 34; hurt(a, [110, 9999, 12, 'launch', 1]); dm.lock = { ...(dm.lock || {}), u: 180, wu: 180, su: 180 }; stampMark(dm, 'ĐÃ KHOÁ', 60); }
+  if (dm.hurtT) dm.hurtT--;
+  if (t >= R_KICKS) dm.step();
+  for (const q of [...fx]) { q.t++; if (q.tick) q.tick(q.t); } fx = fx.filter(q => q.t < q.life);
+  if (flash) flash--; if (shake) shake--; if (dark) dark--; if (cam.t > 0) cam.t--; if (sayT && !--sayT) say('');
+  if (t >= R_END) { ult = null; fx = []; a.alt = 0; a.pose = { ...a.pose, x: 0 }; a.play('idle'); $('name').textContent = ''; }
+}
+// đốm cam có tia (Claude trong người Khương), vẽ theo kiểu pixel
+function claudeBlob(x, y, r, rot) { for (const [w, c] of [[8, OUT], [5, '#d97757']]) for (let i = 0; i < 10; i++) { const n = rot + i / 10 * 6.283, k = i % 2 ? .62 : 1; line(x, y, x + Math.cos(n) * r * k, y + Math.sin(n) * r * k, w, c); } disc(x, y, r * .3, '#fff6e0'); }
+function revokeDraw() {
+  const u = ult, t = u.t, a = me, f = u.f;
+  g = main; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
+  if (shake) g.translate(rnd(-shake, shake) / 2 | 0, rnd(-shake, shake) / 3 | 0);
+  const fillAll = c => { g.fillStyle = c; g.fillRect(-60, -60, W + 120, H + 120); };
+  g.drawImage(bgc2, 0, 0);
+  if (t < R_KICKS + 10) fillAll(`rgba(4,8,18,${.6 * clamp((R_KICKS + 10 - t) / 10, 0, 1)})`);
+  dm.draw();
+  if (u.claude && t > R_PULL && t <= R_PULL + 70) { // Claude bị lôi ra khỏi lưng, dây đỏ nối về tay Nhiệm
+    const k = ease(clamp((t - R_PULL - 10) / 50, 0, 1)), bx = dm.x + 30 * f, by = GY - 100, hx = a.x + 40 * f, hy = GY - 92;
+    const x = lerp(bx, (bx + hx) / 2, k), y = lerp(by, GY - 210, k) + Math.sin(t / 3) * 4 * (1 - k);
+    pline([[hx, hy], [lerp(hx, x, .5), lerp(hy, y, .5) - 20], [x, y]], 4, TAG.red); claudeBlob(x, y, 20 + 6 * k, t / 9);
+    if (t > R_PULL + 50) { const s = clamp(1.8 - (t - R_PULL - 50) * .16, 1, 1.8); g.save(); g.translate(x, y + 40); g.rotate(-.15); g.scale(s, s); g.strokeStyle = TAG.red; g.lineWidth = 4; g.strokeRect(-70, -18, 140, 36); g.fillStyle = TAG.red; g.font = '900 19px "Segoe UI",sans-serif'; g.textAlign = 'center'; g.fillText('ĐÃ THU HỒI', 0, 7); g.restore(); }
+  }
+  if (u.out && t > u.out && t < u.out + 40) { const k = (t - u.out) / 40; g.globalAlpha = 1 - k; claudeBlob(lerp((dm.x + a.x) / 2, a.x, k), GY - 210 + k * 90, 26 * (1 - k * .7), t / 6); g.globalAlpha = 1; } // Claude bị thu vào thẻ
+  a.draw();
+  for (const q of fx) q.draw(q.t);
+  if (t < R_KICKS + 6) { // hộp thoại xin quyền, con trỏ bấm Đồng ý
+    const o = ease(clamp(t / 10, 0, 1)) * clamp((R_KICKS + 6 - t) / 8, 0, 1), w = 520 * o, h = 200 * o, x = 400 - w / 2, y = 200 - h / 2, hit = t >= R_CLICK;
+    g.fillStyle = OUT; g.fillRect(x - 3, y - 3, w + 6, h + 6); g.fillStyle = '#f4f6fb'; g.fillRect(x, y, w, h);
+    if (o > .98) {
+      g.fillStyle = TAG.strap; g.fillRect(x, y, w, 28); g.fillStyle = '#ffffff'; g.font = '900 14px "Segoe UI",sans-serif'; g.textAlign = 'left'; g.fillText('THANH TRA AI · YÊU CẦU', x + 12, y + 19);
+      g.fillStyle = '#1b1a22'; g.font = '800 24px "Segoe UI",sans-serif'; g.textAlign = 'center'; g.fillText('Thu hồi quyền truy cập?', 400, y + 76);
+      g.font = '400 14px "Segoe UI",sans-serif'; g.fillText(`Đối tượng: ${dm.label}${dm.aiUser ? ' · có dùng AI' : ''}`, 400, y + 102);
+      for (const [bx, lbl, on] of [[x + 70, 'Từ chối', 0], [x + 290, 'Đồng ý', 1]]) { g.fillStyle = OUT; g.fillRect(bx - 2, y + 128, 164, 46); g.fillStyle = on ? (hit ? '#ff8a90' : TAG.red) : '#d9dbe4'; g.fillRect(bx, y + 130, 160, 42); g.fillStyle = on ? '#ffffff' : '#1b1a22'; g.font = '800 17px "Segoe UI",sans-serif'; g.fillText(lbl, bx + 80, y + 157); }
+      const k = ease(clamp((t - 30) / 36, 0, 1)), cx = lerp(700, x + 370, k), cy = lerp(400, y + 156, k);
+      for (const [w2, c] of [[9, OUT], [5, '#ffffff']]) { line(cx, cy, cx, cy + 24, w2, c); line(cx, cy, cx + 17, cy + 17, w2, c); line(cx, cy + 24, cx + 17, cy + 17, w2, c); line(cx + 7, cy + 19, cx + 14, cy + 32, w2, c); }
+      if (hit) for (let i = 0; i < 2; i++) { const rr = (t - R_CLICK) * 9 - i * 24; if (rr > 0) ring(x + 370, y + 151, rr, 3, '#ffffff'); }
+      g.textAlign = 'left';
+    }
+  }
+  const bar_ = 46 * ease(clamp(t / 30, 0, 1)) * clamp((R_END - t) / 30, 0, 1);
+  g.fillStyle = '#000'; g.fillRect(-60, -60, W + 120, 60 + bar_); g.fillRect(-60, H - bar_, W + 120, bar_ + 60);
+  if (t > R_BOOM - 30 && t < R_BOOM + 20) {
+    const x = lerp(-470, 30, ease(clamp((t - R_BOOM + 30) / 12, 0, 1)));
+    g.textAlign = 'left'; g.fillStyle = 'rgba(232,50,58,.92)'; g.fillRect(x - 40, 326, 520, 62); g.fillStyle = '#ffffff'; g.font = '900 32px "Segoe UI",sans-serif'; g.fillText('THU HỒI QUYỀN TRUY CẬP', x, 368, 470);
+  }
+  if (flash) fillAll(`rgba(255,236,236,${Math.min(.85, flash / 12)})`);
+  g.restore();
+}
+// nhãn [AI] đỏ trên đầu đối thủ có AI khi Nhiệm là Thanh tra, cùng các chiêu đang bị khoá
+function aiTag() {
+  if (cut || over) return; const x = Math.round(dm.x), y = Math.round(GY - (dm.alt || 0) - 158), l = dm.lock || {}, mv = dm.aiMoves || {};
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.font = '900 12px "Segoe UI",sans-serif'; g.textAlign = 'center';
+  if (me.form === 2 && dm.aiUser) { g.fillStyle = OUT; g.fillRect(x - 20, y - 12, 40, 21); g.fillStyle = TAG.red; g.fillRect(x - 18, y - 10, 36, 17); g.fillStyle = '#ffffff'; g.fillText('[AI]', x, y + 3); }
+  let row = 0; for (const k of ['u', 'wu', 'su']) if (l[k] > 0) { const s = `${mv[k] || k.toUpperCase()} khoá ${Math.ceil(l[k] / 60)}s`, yy = y - 22 - row++ * 15; g.fillStyle = 'rgba(20,15,26,.8)'; g.fillRect(x - 52, yy - 10, 104, 14); g.fillStyle = '#ff8a90'; g.fillText(s, x, yy + 1); }
+  g.restore();
+}
+function ultStep() { if (ult.kind === 'sound') return soundStep(); if (ult.kind === 'revoke') return revokeStep(); ult = null; }
+function ultDraw() { if (ult.kind === 'sound') soundDraw(); else if (ult.kind === 'revoke') revokeDraw(); }
 
 /* ---------- sự kiện của chiêu ---------- */
 const inBox = (v, x, w, h = 130) => Math.abs(v.x - x) < w && (v.alt || 0) < h;
@@ -228,6 +307,7 @@ function fire(a, e) {
   const f = a.face, tg = dm, col = HUE(a.form);
   if (e.say) say(e.say); if (e.dark) dark = e.dark; if (e.flash) flash = e.flash; if (e.shake) shake = e.shake;
   if (e.sound) return startSound(a);
+  if (e.revoke) return startRevoke(a);
   if (e.lunge) a.x = clamp(a.x + e.lunge * f, 70, W - 70);
   if (e.slip) a.slide = e.slip * f;
   let got = 0; if (e.hit) { const hp = tg.hp; hurt(a, e.hit); got = tg.hp < hp; }
@@ -264,7 +344,10 @@ function fire(a, e) {
     const go = clamp(Math.abs(tg.x - a.x) - 80, 0, e.dash2), x0 = a.x;
     add(6, () => { }, t => { if (kept(a, 'u')) a.x = clamp(x0 + go * f * ease(t / 6), 70, W - 70); });
   }
-  if (e.stamp && got) stampMark(tg, 'VI PHẠM', 80);
+  if (e.stamp && got) { // đối thủ có AI: mỗi dấu đình chỉ một chiêu AI 4 giây, lần lượt chiêu đang khoá ít nhất
+    stampMark(tg, 'VI PHẠM', 80); const mv = tg.aiMoves;
+    if (mv) { const l = tg.lock || (tg.lock = {}), k = Object.keys(mv).sort((p, q) => (l[p] || 0) - (l[q] || 0))[0]; l[k] = 240; say(`Đình chỉ ${mv[k]}`, 60); }
+  }
   if (e.rewind) { // Tua Lại: vạch nhiễu băng video, kéo địch về chỗ của 1 giây trước
     const [hx, ha] = a.hist[0] || [tg.x, tg.alt || 0];
     add(22, t => { g.globalAlpha = t < 16 ? .8 : (22 - t) / 6; for (let i = 0; i < 9; i++) { const y = (i * 53 + t * 31) % H; g.fillStyle = i % 3 ? 'rgba(127,216,255,.35)' : 'rgba(232,50,58,.35)'; g.fillRect(0, y, W, 3 + i % 4); }
@@ -275,7 +358,7 @@ function fire(a, e) {
     const x0 = a.x; let done = 0;
     add(32, t => { const x = x0 + f * t * 26; g.fillStyle = 'rgba(127,216,255,.18)'; g.fillRect(x - 18, 40, 36, GY - 40); g.fillStyle = '#7fd8ff'; g.fillRect(x - 2, 40, 4, GY - 40);
       for (let y = 50; y < GY; y += 22) { g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(x - 10, y, 20, 2); } },
-      t => { const x = x0 + f * t * 26, px = x0 + f * (t - 1) * 26; if (!done && (px - tg.x) * (x - tg.x) <= 0) { done = 1; hurt(a, [45, 9999, 4, 'stun', 1]); } });
+      t => { const x = x0 + f * t * 26, px = x0 + f * (t - 1) * 26; if (!done && (px - tg.x) * (x - tg.x) <= 0) { done = 1; if (tg.aiUser) { tg.clearFx(); say('Đã xoá hiệu ứng AI', 50); } hurt(a, [45, 9999, 4, 'stun', 1]); } });
   }
   if (e.report) { // Lập Biên Bản: 6 tờ giấy bay ghim quanh địch, rồi đập dấu
     const pins = [];

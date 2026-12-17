@@ -11,6 +11,8 @@ const CHARS = {
 const IDS = Object.keys(CHARS), COLORS = { khuong: '#d97757', thac: '#3fbf8c', thac3: '#ffd24a', nhut: '#8f74e8', long: '#c8342b', nhiem: '#7fd8ff' };
 // nhân vật có AI trong chiêu: Thanh tra AI (Nhiệm dạng 2) khắc chế những người này. Làm nhân vật có AI mới thì thêm id vào đây
 const AI_CHARS = ['khuong'];
+// chiêu AI của từng nhân vật: Đóng Dấu của Thanh tra AI khoá lần lượt từng chiêu này
+const AI_MOVES = { khuong: { u: 'ChatGPT', wu: 'Gemini', su: 'Claude' } };
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const SIDES = [];
 let over = 0, stopT = 0, clock = 99 * 60, wins = [0, 0], ended = '', mode = 'cpu', p1 = 'khuong', p2 = 'nhut', slowMo = false, lastForm2 = null, stats = null;
@@ -34,6 +36,7 @@ return {
       ring(px, py, 16 + 84 * k, Math.max(1, 7 - t / 4), '#eaf7ff'); ring(px, py, 8 + 52 * k, Math.max(1, 5 - t / 6), '#7fb8e8'); }); }, route, say, impact, punch, sparks, num, add, ring,
   act(n) { // hồi 0,75s sau mỗi chiêu; đánh thường, lướt, biến hình không tính
     const sk = ['u', 'wu', 'su', 'i', 'wi', 'si'].includes(n), was = me.an;
+    if (me.lock && me.lock[n] > 0) { if (!sayT) say(((me.set()[n] || {}).n || 'Chiêu') + ' bị đình chỉ', 40); return; } // Thanh tra AI khoá chiêu
     if (sk && (me.inSk || me.skCd > 0)) return;
     act(n); if (sk && me.an !== was && !FREE.includes(me.an)) me.inSk = 1;
   },
@@ -103,7 +106,7 @@ TRAITS.thac3 = `const START_FORM = 3; const AURA = ['#ffd24a', '#fff6c8']; const
   };`;
 TRAITS.nhiem = `const AURA = ['#7fd8ff', '#ffffff']; const SPEED = [4.6, 5.8], DASH = [30, 34], GAIN = gainAp, CUTBACK = null;
   const HELPER = () => { if (me.cd) me.cd--; track(); };
-  const EXTRA = () => { };`;
+  const EXTRA = () => aiTag();`;
 TRAITS.long = `const AURA = ['#c8342b', '#161020']; const SPEED = [3.6, 5.2], DASH = [18, 0], GAIN = gainAp, CUTBACK = null;
   const HELPER = () => { if (me.cd) me.cd--; if (me.phase) me.phase--; };
   const EXTRA = () => { };`;
@@ -136,13 +139,15 @@ function el(id) { return document.getElementById(id); }
 /* ---------- đối thủ đại diện ---------- */
 function proxy(B) {
   const p = {};
-  for (const k of ['x', 'face', 'form', 'alt', 'vy', 'an', 't', 'i', 'ft', 'pose', 'hp', 'en', 'hurtT', 'heavy', 'slide', 'trail', 'landed', 'parry', 'hand'])
+  for (const k of ['x', 'face', 'form', 'alt', 'vy', 'an', 't', 'i', 'ft', 'pose', 'hp', 'en', 'hurtT', 'heavy', 'slide', 'trail', 'landed', 'parry', 'hand', 'lock'])
     Object.defineProperty(p, k, { get: () => B().me()[k], set: v => { B().me()[k] = v; } });
   p.play = n => { const m = B().me(); if (B().cut() || over && n !== 'lose' && m.hp <= 0) return; m.play(m.set()[n] ? n : 'hit'); };
   p.set = () => B().me().set();
   Object.defineProperty(p, 'id', { get: () => B().id }); // đối thủ là ai (Nhiệm dạng 2 cần biết để khắc chế)
   Object.defineProperty(p, 'aiUser', { get: () => AI_CHARS.includes(B().id) });
   Object.defineProperty(p, 'label', { get: () => B().label }); // tên hiển thị, cho cảnh biến hình của Nhiệm
+  Object.defineProperty(p, 'aiMoves', { get: () => AI_MOVES[B().id] || null });
+  p.clearFx = () => B().clearFx(); // Quét AI xoá hiệu ứng của đối thủ
   p.step = () => B().settleStep();
   p.draw = function (tint) { // vẽ đối thủ, đồng thời chép sang lớp nháp của hộp đang gọi (cảnh ultimate cần)
     const other = B(), mine = SIDES[1 - other.slot]; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); other.me().draw(tint); ctx.restore();
@@ -181,7 +186,9 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   if (A.id === 'khuong') dmg *= 1.1; // Duy Khương: sát thương 110%
   if (v.form === 2) dmg *= .85;
   if (v.form === 3) dmg *= .75; // giáp Thống Soái
-  if (block) dmg *= .15; dmg = Math.round(dmg);
+  if (block) dmg *= .15;
+  if (D.id === 'nhiem' && v.form === 2 && AI_CHARS.includes(A.id) && (['gpt', 'gem', 'cla'].includes(tag) || me.form === 2)) dmg *= .5; // Thanh tra AI: đòn AI chỉ còn một nửa
+  dmg = Math.round(dmg);
   if (D.hooks && !block) [dmg, kind] = D.hooks.shield(dmg, kind); // Khiên Hoàng Kim, Ấn Niêm Phong, Cuồng Nộ
   if (A.hooks && A.hooks.judge && !A.ult() && !block && dmg > 0) { const b = A.hooks.judge(v); if (b) { dmg += b; if (!(v.stunImm > 0)) { kind = 'stun'; if (v.set().stun) v.stunImm = 330; } } } // Thác dạng 3: Ấn Phán Xét
   // choáng: nhân vật không có dáng choáng thì bị khoá ở dáng trúng đòn khoảng 1,2 giây, sau đó miễn choáng khoảng 5,5 giây
@@ -344,6 +351,7 @@ function tick() {
     if (m.brk > 0) m.brk--; if (m.brkCd > 0) m.brkCd--; if (m.hold > 0) m.hold--; // hold: đang nhấc giữ địch trên không bằng chiêu, địch không rơi
     if (m.stunImm > 0) m.stunImm--; if (m.stun3 > 0) { m.stun3--; if (m.hp > 0 && s.FREE.includes(m.an)) m.play('hit'); }
     if (m.full) m.full--; for (const k in m.trio) if (m.trio[k]) m.trio[k]--;
+    if (m.lock) for (const k in m.lock) if (m.lock[k] > 0) m.lock[k]--; // chiêu bị Thanh tra AI khoá
     if (m.alt > 0 && !m.vy && !(o.form === 2 && (o.an === 'u' || o.an === 'sj')) && !(o.hold > 0)) m.alt = Math.max(0, m.alt - 11);
     s.helper();
   }
