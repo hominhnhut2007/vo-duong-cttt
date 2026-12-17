@@ -619,7 +619,7 @@ async function iceServers() {
   if (window.TURN_API) try { turn = turn.concat(await (await fetch(window.TURN_API)).json()); } catch (e) {}
   return ICE = [{ urls: 'stun:stun.cloudflare.com:3478' }, { urls: 'stun:stun.l.google.com:19302' }, ...turn];
 }
-async function peerOpts() { return Object.assign({ config: { iceServers: await iceServers() } }, window.PEER_OPTS || {}); }
+async function peerOpts() { return Object.assign({ config: Object.assign({ iceServers: await iceServers() }, /[?&]relay\b/.test(location.search) ? { iceTransportPolicy: 'relay' } : {}) }, window.PEER_OPTS || {}); } // ?relay: ép đi qua TURN để thử
 function netSend(d) { try { if (NET.conn && NET.conn.open) NET.conn.send(d); } catch (e) {} }
 function netLeave() {
   netSend({ t: 'bye' }); const p = NET.peer; NET.role = null; NET.conn = null; NET.peer = null; NET.copied = 0;

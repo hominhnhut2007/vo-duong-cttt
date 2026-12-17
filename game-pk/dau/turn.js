@@ -5,5 +5,5 @@
 // Cách 2: dùng Open Relay của Metered, đặt đường dẫn lấy thông tin TURN (có apiKey):
 //   window.TURN_API = 'https://<tên-app>.metered.live/api/v1/turn/credentials?apiKey=...';
 // Lưu ý: file này công khai trên web, ai xem mã nguồn cũng thấy, nên chỉ dùng tài khoản TURN miễn phí dành riêng cho game.
-window.TURN_SERVERS = [];
+window.TURN_SERVERS = [{ urls: ['turn:free.expressturn.com:3478', 'turn:free.expressturn.com:3478?transport=tcp'], username: '000000002112920076', credential: 'l/yxQ0ldWsDId6NBSCSqPTJAhQw=' }]; // ExpressTURN, gói miễn phí
 window.TURN_API = '';
