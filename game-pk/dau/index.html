@@ -1,14 +1,17 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sân đấu: Khương, Thác, Nhựt, Nhật Minh</title>
+<title>Võ đường CTTT</title>
+<meta name="description" content="Game đối kháng pixel 2D chơi ngay trên trình duyệt: 4 võ sinh CTTT, 5 sàn đấu.">
+<meta property="og:title" content="Võ đường CTTT"><meta property="og:description" content="Game đối kháng pixel chơi ngay trên trình duyệt">
+<meta property="og:image" content="assets/menu-nen.png"><link rel="icon" href="assets/logo.png">
 <link rel="stylesheet" href="../shared/style.css">
 <style>
-:root{--bg:#191b22;--fg:#eee8dc;--dim:#a3a3ad;--line:#3a3d49;--key:#2a2d37;--ac:#e9b872}
+:root{--bg:#0c0a16;--fg:#eee8dc;--dim:#a3a3ad;--line:#3a3d49;--key:#2a2d37;--ac:#e9b872}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
-main{max-width:1200px;margin:auto;padding:14px 16px 40px}
-#stage{position:relative;aspect-ratio:16/9;max-height:74vh;max-width:100%;margin:auto;overflow:hidden;background:#000}
-canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:15px/1.45 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+main{height:100%;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;overflow:hidden;background:#000}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated;outline:none}
 .say,.name{position:absolute;width:50%;text-align:center;font-weight:700;text-shadow:0 2px 0 #000,0 0 7px #000;pointer-events:none}
 .say{top:20%;font-size:clamp(12px,1.6vw,20px)}
 .name{bottom:11%;font-size:clamp(11px,1.4vw,17px)}
@@ -16,12 +19,12 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 .dlg{position:absolute;left:50%;top:24%;transform:translateX(-50%);width:min(440px,84%);background:#fbf7ef;color:#2a211c;border:3px solid #2a211c;padding:12px 18px;display:none}
 .dlg b{display:block;font-size:17px}.dlg i{font-style:normal}
 .dlg span{display:inline-block;margin-top:8px;background:var(--ac);font-weight:700;padding:5px 16px}
-#btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-button{background:var(--key);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font:inherit;cursor:pointer}
-button:hover{border-color:var(--ac)}
+/* nút thử nghiệm chỉ hiện khi mở trang với ?dev */
+#btns{display:none;position:fixed;left:8px;bottom:8px;flex-wrap:wrap;gap:6px;max-width:calc(100vw - 16px);z-index:5}
+body.dev #btns{display:flex}
+button{background:var(--key);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font:13px "Segoe UI",system-ui,sans-serif;cursor:pointer;opacity:.85}
 button[aria-pressed=true]{background:var(--ac);color:#241a08}
-p{margin:0 0 6px;color:var(--dim)}b{color:var(--fg)}
-#err{color:#ff8a6a}
+#err{position:fixed;left:0;right:0;top:8px;text-align:center;color:#ff8a6a;margin:0;pointer-events:none}
 </style></head><body><main>
 <div id="stage"><canvas id="c" width="800" height="450"></canvas>
 <div class="say" id="say0"></div><div class="say" id="say1"></div>
@@ -29,9 +32,7 @@ p{margin:0 0 6px;color:var(--dim)}b{color:var(--fg)}
 <div class="dlg" id="dlg0"></div><div class="dlg" id="dlg1"></div></div>
 <div id="btns"></div>
 <p id="err"></p>
-<p><b>Người 1 (vạch xanh dưới chân):</b> A/D chạy, S thủ, J đánh, K nhảy, L lướt, U / W+U / S+U chiêu, I / W+I tuyệt kỹ, S+I biến hình hoặc ultimate.</p>
-<p><b>Người 2 (vạch đỏ):</b> phím mũi tên, rồi <b>, . / ; '</b> (hoặc numpad 1–5) tương ứng J K L U I.</p>
-<p><b>Phá combo:</b> đang bị đánh liên tiếp thì bấm <b>O</b> (người 2: <b>/</b>). Tốn 1 vạch, đẩy địch ra, bất tử gần 1 giây, hồi 4 giây. Không phá được ultimate.</p>
+<script>if (/[?&]dev\b/.test(location.search)) document.body.classList.add('dev');</script>
 <script>if (location.protocol === 'file:') document.write('<script src="bundle.js"><\/script>');</script>
 <script src="../shared/style.js"></script>
 <script src="arena.js"></script>

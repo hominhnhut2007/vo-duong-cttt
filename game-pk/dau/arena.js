@@ -454,7 +454,8 @@ function mapBg() { const m = MAPS[mapIdx]; return m.img && okImg(art(m.img)) ? a
 const HEAD = { khuong: 49, thac: 42, thac3: 42, nhut: 33, long: 34 }, HEADY = { khuong: 9 }, FACE = { khuong: 1, thac: 1, thac3: 1, nhut: -1, long: -1 };
 const MENU = [['cpu'], ['2p'], ['watch'], ['train'], ['keys'], ['opts']];
 const MODE_NAME = { cpu: 'ĐẤU VỚI MÁY', '2p': 'HAI NGƯỜI', watch: 'MÁY ĐẤU MÁY', train: 'LUYỆN TẬP' };
-function toMenu() { scene = 'menu'; overlay = null; pick = null; for (const k in held) held[k] = 0; }
+function hushDom() { for (const k of ['say0', 'say1', 'name0', 'name1']) if (el(k)) el(k).textContent = ''; for (const k of ['dlg0', 'dlg1']) if (el(k)) el(k).style.display = 'none'; } // chữ nói/tên chiêu của trận trước không đè lên menu
+function toMenu() { hushDom(); scene = 'menu'; overlay = null; pick = null; for (const k in held) held[k] = 0; }
 function launch() { // chốt chọn: nạp hai võ sinh rồi vào trận
   p1 = pick.chosen[0]; p2 = pick.chosen[1]; mapIdx = pick.map; scene = 'load'; ready = false;
   start().then(() => { ready = true; scene = 'fight'; }).catch(e => { el('err').textContent = 'Không mở được sân đấu: ' + e.message; console.error(e); toMenu(); });
