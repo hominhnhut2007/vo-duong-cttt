@@ -301,9 +301,9 @@ function tick() {
   }
   for (const s of SIDES) { // năng lượng, đồng hồ mở khoá, đòn tự đánh, rơi sau khi bị nhấc
     const m = s.me(), o = SIDES[1 - s.slot].me(); m.en = Math.min(300, m.en + (m.form === 2 && s.id === 'khuong' ? .2 : .1));
-    if (m.brk > 0) m.brk--; if (m.brkCd > 0) m.brkCd--;
+    if (m.brk > 0) m.brk--; if (m.brkCd > 0) m.brkCd--; if (m.hold > 0) m.hold--; // hold: đang nhấc giữ địch trên không bằng chiêu, địch không rơi
     if (m.full) m.full--; for (const k in m.trio) if (m.trio[k]) m.trio[k]--;
-    if (m.alt > 0 && !m.vy && !(o.form === 2 && (o.an === 'u' || o.an === 'sj'))) m.alt = Math.max(0, m.alt - 11);
+    if (m.alt > 0 && !m.vy && !(o.form === 2 && (o.an === 'u' || o.an === 'sj')) && !(o.hold > 0)) m.alt = Math.max(0, m.alt - 11);
     s.helper();
   }
   const [a, b] = SIDES.map(s => s.me()), solid = o => !['dash', 'launch', 'down'].includes(o.an) && !o.alt && (o.pose.al ?? 1) > .5;

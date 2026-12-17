@@ -521,7 +521,7 @@ KIT.banana = a => {
   const v = foe(a), f = a.face; let bx = v.x, D1 = null, D2 = null, held = 0, slam = 0, done = 0, gone = 0, glow = 0;
   a.busy.wu = 220; const sparkles = [];
   const vy0 = () => GY - v.alt - 66;
-  const grab = (x, alt) => { v.x = clamp(x, 40, W - 40); v.alt = Math.max(0, alt); if (v.an !== 'hit' && v.an !== 'down') v.play('hit'); };
+  const grab = (x, alt) => { a.hold = 3; v.x = clamp(x, 40, W - 40); v.alt = Math.max(0, alt); if (v.an !== 'hit' && v.an !== 'down') v.play('hit'); };
   add(150, t => {
     if (gone) return;
     if (glow && !D1) { const q = t - glow; for (let i = 0; i < 3; i++) ring(bx, GY - 2, 18 + ((q * 3 + i * 14) % 44), 2, i % 2 ? '#4285f4' : '#c9a7ff'); g.fillStyle = 'rgba(66,133,244,.35)'; g.fillRect(bx - 34, GY - 3, 68, 5); }
@@ -666,58 +666,116 @@ KIT.subs = a => {
 };
 
 
-/* I dạng 2: Kraken: Bom Tensor. Kraken trồi lên sau lưng, há miệng hút năng lượng thành một quả cầu đặc, nén lại rồi bắn thẳng vào địch, nổ thành vòm */
+/* I dạng 2: Kraken: Bom Tensor. Kraken trồi lên sau lưng, xoáy năng lượng hút vào miệng thành quả cầu, nén lại, bắn thẳng vào địch, nổ thành vòm lửa và cột khói */
+function bolt(x0, y0, x1, y1, c, w) { let px = x0, py = y0; const n = 6; for (let i = 1; i <= n; i++) { const u = i / n, x = lerp(x0, x1, u) + (i < n ? rnd(-12, 12) : 0), y = lerp(y0, y1, u) + (i < n ? rnd(-12, 12) : 0); line(px, py, x, y, w, c); px = x; py = y; } }
 KIT.kbomb = a => {
-  const v = foe(a), f = a.face, kx = clamp(a.x - f * 150, 80, W - 80); let rise = 0, sink = 0, out = 0, R0 = 0, ball = null, boom = 0, bxp = 0, byp = 0, fizz = 0;
-  const motes = [], mouth = () => [kx + f * 26, GY + 40 - 200 * rise + 34 + sink * 9];
-  add(190, t => { // thân kraken, nằm dưới hai võ sĩ
+  const v = foe(a), f = a.face, kx = clamp(a.x - f * 150, 80, W - 80); let rise = 0, sink = 0, out = 0, R0 = 0, ball = null, boom = 0, bxp = 0, byp = 0, fizz = 0, spin = 0, fired = 0;
+  const motes = [], rocks = [], smoke = [], chunks = [], mouth = () => [kx + f * 26, GY + 40 - 200 * rise + 34 + sink * 9 + (fired && !boom ? -6 : 0)];
+  add(200, t => { // thân kraken, dưới hai võ sĩ
     if (out || rise <= 0) { if (t >= 4 && t < 12) for (let i = 0; i < 4; i++) disc(kx + rnd(-60, 60), GY - 2, rnd(3, 7), '#8f8474'); return; }
-    const by = GY + 40 - 200 * rise + sink * 9, charging = t >= 28 && !ball && !fizz;
-    krakenBody(kx, by, f * 4, charging || (ball && !boom), charging ? .9 + Math.sin(t / 2) * .1 : ball ? .6 : .2);
+    const by = GY + 40 - 200 * rise + sink * 9 - (fired && t - fired < 8 ? (8 - (t - fired)) * 2 : 0), charging = t >= 28 && !ball && !fizz;
+    krakenBody(kx, by, f * 4, charging || (ball && !boom), charging ? .9 + Math.sin(t / 2) * .1 : fired && t - fired < 10 ? 1 : .2);
   }, t => {
     if (t === 4) { shake = 10; crack(kx, 1); dust(kx, GY, 14, 0, 9); }
     if (t >= 6 && !sink) rise = Math.min(1, rise + .07);
-    if (!ball && !fizz && t >= 28 && a.an !== 'i') { fizz = t; sink = 1; sparks(...mouth(), '#f0a37f', 14); } // Khương bị ngắt khi đang tụ: quả cầu tan
-    if (!sink && boom && t - boom > 24) sink = 1;
+    if (!ball && !fizz && t >= 28 && a.an !== 'i') { fizz = t; sink = 1; sparks(...mouth(), '#f0a37f', 16); }
+    if (!sink && boom && t - boom > 30) sink = 1;
     if (sink) { sink++; rise = Math.max(0, rise - .05); if (rise <= 0) out = 1; }
   }, 1);
-  add(190, t => { // năng lượng tụ về miệng, quả cầu, đường bay, vụ nổ
+  add(130, t => { if (!boom) return; const q = t - boom; g.fillStyle = `rgba(30,12,8,${Math.max(0, .7 - q / 180)})`; g.fillRect(Math.round(bxp - 150), GY - 3, 300, 9); if (q < 60) { g.fillStyle = `rgba(255,140,60,${.5 * (1 - q / 60)})`; g.fillRect(Math.round(bxp - 90), GY - 2, 180, 4); } }, null, 1); // hố cháy
+  add(200, t => {
     const [mx, my] = mouth();
+    for (const r of rocks) disc(r.x, r.y, r.s, '#6b5a4a');
     if (!ball && !fizz && t >= 28) {
-      for (const m of motes) { const x = mx + Math.cos(m.a) * m.r, y = my + Math.sin(m.a) * m.r, x2 = mx + Math.cos(m.a) * (m.r + 18), y2 = my + Math.sin(m.a) * (m.r + 18); line(x, y, x2, y2, m.w, m.c); }
-      if (R0 > 1) {
-        burst(mx, my, R0 + 10, t / 3, '#2a1210', 14, 5); burst(mx, my, R0 + 6, -t / 4, '#d97757', 10, 3);
-        disc(mx, my, R0 + 3, '#2a1210'); disc(mx, my, R0, '#7a2b14'); disc(mx, my, R0 * .78, '#d97757'); disc(mx - R0 * .15, my - R0 * .15, R0 * .45, '#f6c79a'); disc(mx - R0 * .2, my - R0 * .2, R0 * .2, '#fff6e0');
-        if (t > 70) { const q = (t - 70) / 12; ring(mx, my, R0 + 60 * (1 - q), 3, '#fff6e0'); ring(mx, my, R0 + 34 * (1 - q), 2, '#d97757'); }
-      }
+      for (let arm = 0; arm < 3; arm++) for (let i = 0; i < 22; i++) { const u = i / 22, an = spin + arm * 2.094 + u * 4.2, rr = R0 + 18 + u * 150; disc(mx + Math.cos(an) * rr, my + Math.sin(an) * rr * .7, Math.max(1, 9 - u * 8), i % 3 ? (arm === 1 ? '#7b3fb8' : '#d97757') : '#fff6e0'); } // ba nhánh xoáy
+      for (const m of motes) { const x = mx + Math.cos(m.a) * m.r, y = my + Math.sin(m.a) * m.r * .8, x2 = mx + Math.cos(m.a) * (m.r + 22), y2 = my + Math.sin(m.a) * (m.r + 22) * .8; line(x, y, x2, y2, m.w, m.c); }
+      if (R0 > 6 && t % 2 === 0) for (let i = 0; i < 2; i++) { const an = rnd(0, 6.283), L = R0 + rnd(30, 70); bolt(mx, my, mx + Math.cos(an) * L, my + Math.sin(an) * L, i ? '#fff6e0' : '#f0a37f', 2); }
+      if (R0 > 1) { const hot = t > 76;
+        burst(mx, my, R0 + 14, t / 3, '#2a1210', 16, 6); burst(mx, my, R0 + 8, -t / 4, hot ? '#fff6e0' : '#d97757', 12, 3);
+        disc(mx, my, R0 + 3, '#2a1210'); disc(mx, my, R0, hot ? '#f0a37f' : '#7a2b14'); disc(mx, my, R0 * .78, hot ? '#fff6e0' : '#d97757'); disc(mx - R0 * .15, my - R0 * .15, R0 * .45, hot ? '#ffffff' : '#f6c79a'); disc(mx - R0 * .2, my - R0 * .2, R0 * .2, '#ffffff');
+        if (t > 68) { const q = (t - 68) / 14; for (let k = 0; k < 3; k++) ring(mx, my, R0 + (90 - k * 26) * (1 - q), 3 - k, k % 2 ? '#d97757' : '#fff6e0'); } }
     }
+    if (fired && t - fired < 10) { const q = t - fired; ring(mx, my, 30 + q * 14, Math.max(1, 8 - q), '#fff6e0'); ring(mx, my, 18 + q * 9, 3, '#d97757'); }
     if (ball && !boom) {
-      for (let i = 1; i <= 5; i++) disc(ball.x - ball.vx * i * .9, ball.y - ball.vy * i * .9, 26 - i * 4, i % 2 ? 'rgba(217,119,87,.55)' : 'rgba(42,18,16,.5)');
-      burst(ball.x, ball.y, 40, t / 2, '#2a1210', 12, 5); disc(ball.x, ball.y, 31, '#2a1210'); disc(ball.x, ball.y, 28, '#7a2b14'); disc(ball.x, ball.y, 21, '#d97757'); disc(ball.x - 5, ball.y - 5, 11, '#f6c79a'); disc(ball.x - 6, ball.y - 6, 5, '#fff6e0');
+      for (let i = 1; i <= 8; i++) disc(ball.x - ball.vx * i * .8, ball.y - ball.vy * i * .8, 30 - i * 3, i % 2 ? 'rgba(217,119,87,.5)' : 'rgba(42,18,16,.45)');
+      for (let k = 0; k < 2; k++) { g.save(); g.translate(ball.x, ball.y); g.rotate(t / 3 + k * 1.57); g.scale(1, .35); ring(0, 0, 44 + k * 8, 3, k ? '#fff6e0' : '#f0a37f'); g.restore(); }
+      burst(ball.x, ball.y, 42, t / 2, '#2a1210', 14, 5); disc(ball.x, ball.y, 31, '#2a1210'); disc(ball.x, ball.y, 28, '#f0a37f'); disc(ball.x, ball.y, 21, '#fff6e0'); disc(ball.x - 5, ball.y - 5, 10, '#ffffff');
     }
-    if (boom) { const q = t - boom, Rr = 240 * ease(Math.min(1, q / 12)), al = q < 14 ? 1 : Math.max(0, 1 - (q - 14) / 22);
-      g.save(); g.globalAlpha = al; g.beginPath(); g.rect(-60, -100, W + 120, GY + 104); g.clip();
-      for (const [k, c] of [[1, '#2a1210'], [.94, '#7a2b14'], [.8, '#d97757'], [.6, '#f0a37f'], [.38, '#fff6e0']]) disc(bxp, byp, Rr * k, c);
-      g.restore(); g.globalAlpha = 1;
-      if (q < 20) { ring(bxp, byp, Rr + q * 6, Math.max(1, 10 - q / 2), '#fff6e0'); g.fillStyle = `rgba(255,246,224,${Math.max(0, .6 - q / 30)})`; g.fillRect(bxp - Rr * 1.6, GY - 6, Rr * 3.2, 8); }
-      for (let i = 0; i < 14; i++) { const an = i / 14 * 6.283 + q * .02, rr = Rr * 1.05 + q * 3; if (Math.sin(an) < .2) line(bxp + Math.cos(an) * Rr * .9, byp + Math.sin(an) * Rr * .9, bxp + Math.cos(an) * rr, byp + Math.sin(an) * rr, 4, '#2a1210'); }
+    if (boom) { const q = t - boom;
+      if (q < 4) { disc(bxp, byp, 20 + q * 40, '#ffffff'); } // lóe trắng trước khi nở
+      else { const Rr = 250 * ease(Math.min(1, (q - 4) / 12)), al = q < 22 ? 1 : Math.max(0, 1 - (q - 22) / 20);
+        g.save(); g.globalAlpha = al; g.beginPath(); g.rect(-60, -200, W + 120, GY + 204); g.clip();
+        for (const [k, c] of [[1, '#2a1210'], [.95, '#7a2b14'], [.82, '#d97757'], [.64, '#f0a37f'], [.42, '#fff6e0'], [.22, '#ffffff']]) disc(bxp, byp, Rr * k * (1 + Math.sin(q / 2 + k * 9) * .02), c);
+        g.restore(); g.globalAlpha = 1; }
+      for (const p of smoke) { const k = q - p.t0; if (k < 0 || k > p.life) continue; const u = k / p.life, r = p.r * (1 + u * 1.6); g.save(); g.globalAlpha = (1 - u) * .85; disc(p.x + p.vx * k, p.y + p.vy * k, r, u < .25 ? '#f0a37f' : u < .5 ? '#7a4a3a' : '#3a2e34'); g.restore(); } // cột khói nấm
+      for (const c of chunks) disc(c.x, c.y, c.s, '#4a3a30');
+      if (q < 24) for (const s0 of [-1, 1]) { const r = q * 22; g.save(); g.globalAlpha = Math.max(0, 1 - r / 520); arc(bxp + s0 * r, GY, 22, 32, s0 > 0 ? -90 : 90, s0 > 0 ? 0 : 180, '#fff6e0'); g.restore(); } // sóng xung kích dọc mặt đất
     }
   }, t => {
     const [mx, my] = mouth();
+    for (const r of rocks) { if (ball || fizz) { r.vy += .6; r.y += r.vy; r.x += r.vx; } else { r.x += (mx - r.x) * .03; r.y += (my - r.y) * .03 - .4; } }
+    for (let i = rocks.length - 1; i >= 0; i--) if (rocks[i].y > GY + 10 || Math.hypot(rocks[i].x - mx, rocks[i].y - my) < R0) rocks.splice(i, 1);
+    for (const c of chunks) { c.vy += .55; c.x += c.vx; c.y = Math.min(GY - 3, c.y + c.vy); }
     if (fizz) return;
     if (t >= 28 && !ball) {
-      dark = Math.max(dark, 18);
-      if (t < 76) for (let i = 0; i < 3; i++) motes.push({ a: rnd(0, 6.283), r: rnd(160, 260), sp: rnd(7, 12), w: rnd(2, 5) | 0, c: ['#d97757', '#fff6e0', '#7b3fb8', '#f0a37f', '#2a1210'][i + (t % 3)] });
-      for (const m of motes) { m.r -= m.sp; m.a += .03; } for (let i = motes.length - 1; i >= 0; i--) if (motes[i].r < R0) motes.splice(i, 1);
-      R0 = t < 70 ? lerp(0, 54, (t - 28) / 42) : lerp(54, 26, ease(Math.min(1, (t - 70) / 12))); if (t % 6 === 0) shake = Math.max(shake, 3);
-      if (t === 84) { const tx = clamp(v.x, 40, W - 40), ty = Math.min(GY - 30, GY - v.alt - 60), d = Math.hypot(tx - mx, ty - my), n = Math.max(6, Math.round(d / 22)); ball = { x: mx, y: my, vx: (tx - mx) / n, vy: (ty - my) / n, n, tx, ty }; flash = 4; shake = 12; }
+      dark = Math.max(dark, 20); spin += .14;
+      if (t < 78) for (let i = 0; i < 3; i++) motes.push({ a: rnd(0, 6.283), r: rnd(170, 280), sp: rnd(8, 13), w: rnd(2, 5) | 0, c: ['#d97757', '#fff6e0', '#7b3fb8', '#f0a37f', '#2a1210'][(i + t) % 5] });
+      if (t % 5 === 0 && t < 74) rocks.push({ x: mx + rnd(-260, 260), y: GY - 4, s: rnd(3, 7), vx: 0, vy: 0 });
+      for (const m of motes) { m.r -= m.sp; m.a += .04; } for (let i = motes.length - 1; i >= 0; i--) if (motes[i].r < R0) motes.splice(i, 1);
+      R0 = t < 68 ? lerp(0, 58, (t - 28) / 40) : lerp(58, 18, ease(Math.min(1, (t - 68) / 14))); if (t % 4 === 0) shake = Math.max(shake, t > 60 ? 6 : 3);
+      if (t === 70) punch(.07, 18, mx, my);
+      if (t === 84) { fired = t; const tx = clamp(v.x, 40, W - 40), ty = Math.min(GY - 30, GY - v.alt - 60), d = Math.hypot(tx - mx, ty - my), n = Math.max(5, Math.round(d / 26)); ball = { x: mx, y: my, vx: (tx - mx) / n, vy: (ty - my) / n, n, tx, ty }; flash = 5; shake = 16; motes.length = 0; }
       return;
     }
     if (ball && !boom) { ball.x += ball.vx; ball.y += ball.vy; if (--ball.n <= 0) {
-      boom = t; bxp = ball.tx; byp = Math.max(ball.ty, GY - 60); flash = 12; shake = 32; punch(.12, 22, bxp, byp); crack(bxp, 1); debris(bxp, GY - 6, 18, '#8f8474'); dust(bxp, GY, 24, 0, 14);
+      boom = t; bxp = ball.tx; byp = Math.max(ball.ty, GY - 70); flash = 14; shake = 34; punch(.14, 24, bxp, byp); crack(bxp, 1); dust(bxp, GY, 26, 0, 14);
+      for (let i = 0; i < 26; i++) smoke.push({ t0: 6 + (i / 26) * 18, life: 40 + rnd(0, 30), x: bxp + rnd(-40, 40), y: byp - 40 - i * 6, vx: rnd(-.6, .6), vy: -rnd(1.5, 3.5) - i * .05, r: 22 + (i > 18 ? 18 : 0) + rnd(0, 10) });
+      for (let i = 0; i < 18; i++) chunks.push({ x: bxp + rnd(-30, 30), y: GY - 10, vx: rnd(-9, 9), vy: rnd(-16, -6), s: rnd(3, 7) });
       if (Math.abs(v.x - bxp) < 170 && v.alt < 260) hitFrom(a, [100, 900, 18, 'launch'], 0, bxp - f * 40); } }
   });
 };
+
+/* U dạng 2: Kraken: Xoáy Lốc. Kraken trồi sau lưng, quấn hai xúc tu khổng lồ quanh Khương thành một cơn lốc xoay, lao tới địch, cuốn theo rồi hất văng lên trời */
+KIT.kvortex = a => {
+  const v = foe(a), f = a.face, kx = clamp(a.x - f * 130, 80, W - 80); let rise = 0, ang = 0, spd = .1, held = 0, done = 0, n = 0, out = 0, launched = 0;
+  const C = () => [a.x + f * (a.pose.x || 0) * SPRK, GY + ((a.pose.y || 0) - 118) * SPRK];
+  const bands = (front, k, t) => { const [cx, cy] = C(), R0 = 62, tilt = a.i === 2 ? f * .5 : 0;
+    for (let band = 0; band < 4; band++) for (let i = 0; i < 26; i++) {
+      const u = i / 26, nn = ang + u * 6.283 + band * 1.571, yy = cy - R0 * 1.05 + u * R0 * 2.1, r = (R0 * Math.sqrt(Math.max(0, 1 - Math.pow(2 * u - 1, 2))) * .9 + 14) * k, x = cx + Math.cos(nn) * r + (yy - cy) * tilt, fr = Math.sin(nn) > 0;
+      if (fr !== front) continue; const big = band < 2, rr = big ? 12 : 8;
+      disc(x, yy, rr + 2, '#2a1210'); disc(x, yy, rr, fr ? (big ? '#c2552c' : '#d97757') : '#8f3a1c'); if (fr && big && i % 3 === 0) { disc(x - 2, yy - 2, 4, '#f6dfb0'); disc(x - 2, yy - 2, 2, '#c99a55'); } } };
+  const coil = t => a.an === 'u' && !out ? (a.i === 0 ? 0 : a.i === 1 ? ease(Math.min(1, a.ft / 14)) : a.i === 4 ? Math.max(0, 1 - a.ft / 10) : 1) : 0;
+  add(100, t => { // thân kraken và lưng cơn lốc, dưới hai võ sĩ
+    if (rise > 0) { const by = GY + 40 - 170 * rise; krakenBody(kx, by, f * 4, 1, a.i === 0 ? .8 : .3);
+      if (a.i === 1) { const [cx, cy] = C(), u = ease(Math.min(1, a.ft / 12)); for (const s0 of [-1, 1]) { const bx = kx + s0 * 60, b0 = GY + 6, tx = lerp(kx + s0 * 160, cx + s0 * 30, u), ty = lerp(GY - 220, cy, u); g.save(); g.translate(bx, b0); g.scale(SPRK * 2.2, SPRK * 2.2); tentacle(0, 0, (tx - bx) / (SPRK * 2.2), (ty - b0) / (SPRK * 2.2), 1, s0, .2, 1); g.restore(); } } }
+    const k = coil(t); if (k > 0) bands(false, k, t);
+  }, t => {
+    if (out) return;
+    if (a.an !== 'u') { out = 1; if (held) held = 0; return; }
+    if (t === 2) { shake = 10; crack(kx, 1); dust(kx, GY, 14, 0, 9); }
+    if (a.i === 0) rise = Math.min(.85, rise + .08); else rise = Math.max(0, rise - (a.i === 1 ? .05 : .12));
+    spd = a.i === 0 ? .1 : Math.min(1.1, spd + .07); ang += spd;
+    if (a.i === 2) { // lao tới
+      if (!held) { const nx = clamp(a.x + f * 17, 70, W - 70); a.x = nx; if (t % 2 === 0) dust(a.x - f * 30, GY, 3, -f, 6);
+        if (Math.abs(v.x - a.x) < 74 && v.alt < 140 && v.an !== 'down') { held = 1; shake = 12; flash = 3; hitFrom(a, [10, 900, 0], 0, a.x); impactStar(v.x, GY - v.alt - 70, 60, f, '#d97757'); } }
+      else { a.x = clamp(a.x + f * 5, 70, W - 70); v.x = clamp(a.x + f * 52, 40, W - 40); a.hold = 3; v.alt = 0; if (v.an !== 'hit') v.play('hit');
+        if (a.ft % 7 === 3 && n < 2) { n++; hitFrom(a, [10, 900, 0], 0, a.x); sparks(v.x, GY - 70, '#f0a37f', 8); shake = Math.max(shake, 6); } }
+    }
+    if (a.i === 3 && !launched) { // hất lên
+      if (held) { a.hold = 3; v.x = clamp(a.x + f * 44, 40, W - 40); v.alt = Math.max(0, -(a.pose.y || 0) * SPRK + 20); if (v.an !== 'hit') v.play('hit'); }
+      if (a.ft >= 9) { launched = 1; shake = 22; flash = 6; punch(.1, 18, v.x, GY - v.alt - 70); const near = held || (Math.abs(v.x - a.x) < 110 && v.an !== 'down');
+        if (near) { hitFrom(a, [60, 900, 12, 'launch'], 0, a.x - f * 20); impactStar(v.x, GY - v.alt - 80, 84, f, '#ff8a3d'); } held = 0; }
+    }
+  }, 1);
+  add(100, t => { // nửa trước cơn lốc, vệt gió, đè lên người
+    const k = coil(t); if (k <= 0) return; const [cx, cy] = C();
+    if (a.i === 2) for (let i = 0; i < 6; i++) { const y = cy - 60 + i * 24, L = 60 + (i * 37 % 50); line(cx - f * (70 + (t * 9 + i * 17) % 40), y, cx - f * (70 + L + (t * 9 + i * 17) % 40), y, 3, i % 2 ? '#f6dfb0' : '#d97757'); }
+    for (let j = 0; j < 3; j++) { g.save(); g.globalAlpha = .4 - j * .1; arc(cx, cy, 80 + j * 10, 4, (ang * 57 + j * 60) % 360, (ang * 57 + j * 60 + 110) % 360, '#f0a37f'); g.restore(); }
+    bands(true, k, t);
+    if (a.i === 3) for (let i = 0; i < 10; i++) { const y = cy + 40 + i * 14; disc(cx + Math.sin(ang * 2 + i) * (20 + i * 4), y, 6, i % 2 ? '#f0a37f' : '#d97757'); } // đuôi lốc khi bốc lên
+  });
+};
+
 const KR = {};
 /* thân kraken: vẽ ở nửa độ phân giải rồi phóng lên, cho ra hạt pixel khớp với nhân vật. Dùng chung cho U và I dạng 2 */
 function krakenBody(kx, by, look, rage, maw) {
