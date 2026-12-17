@@ -223,12 +223,12 @@ const A3 = {
   su: { n: 'Lôi Xích', k: [[8, { ...SHOOT, torso: 4 }], [30, { ...SHOOT, torso: -10, muzzle: 1 }, { chain: 1, say: 'Lại đây!', call: ['LÔI XÍCH', 'KÉO VỀ · CHOÁNG'] }], [10, {}]] },
   i: { n: 'Kim Thuẫn', k: [[10, { ...RAISE, head: -10 }], [6, { torso: 24, ...CROUCH, aF: 70, fF: 20, bl: 0, glow3: 1 }, { aegis: 1, say: 'Hoàng Đế V che chở!', call: ['KIM THUẪN', 'CHẶN 160 MÁU'] }], [22, { torso: 22, ...CROUCH, aF: 70, fF: 20, bl: 0, glow3: 1 }], [10, {}]] },
   wi: { n: 'Chiến Kỳ', k: [[10, { torso: 10, aF: 120, fF: 150, bl: 180, aB: 100, fB: 160 }], [8, { torso: 24, ...CROUCH, aF: 70, fF: 30, bl: 10, aB: 60, fB: 10 }, { banner: 1, say: 'Đứng vững! Vì Hoàng Đế V!', call: ['CHIẾN KỲ', '+20% SÁT THƯƠNG'] }], [16, {}]] },
-  si: { n: 'For the Emperor', k: [[2, {}, { ult3: 1 }], [10, {}]] },
+  si: { n: 'Vì Bác Vượng', k: [[2, {}, { ult3: 1 }], [10, {}]] },
   dash: { n: 'Phản Lực', k: [[2, { flip: 0, torso: 16, tL: -30, kL: -60, tR: 50, kR: 10 }], [8, { flip: 0, torso: 22, tL: -40, kL: -60, tR: 50, kR: 10, aF: 40, fF: 92, bl: 130, flow: 1 }, { blink: 1, jet: 1 }], [4, {}]] },
   lose: { n: 'Thua', k: [[14, { torso: 16, head: 12, x: -6, aF: 20, fF: 40, bl: 20 }, { say: 'Thần… có lỗi với Hoàng Đế V…' }], [14, { flip: 0, torso: 22, head: 16, tL: 30, kL: -86, tR: 80, kR: -10, aF: 20, fF: 14, bl: 0 }], [90, { flip: 0, torso: 25, head: 18, tL: 30, kL: -88, tR: 82, kR: -8, aF: 18, fF: 10, bl: 0 }]] },
   win: { n: 'Thắng', k: [[14, {}], [90, { ...RAISE, head: -6, flow: .5 }, { say: 'Chiến thắng này, dâng Hoàng Đế V!' }], [16, {}]] }
 };
-const M3 = [['J', 'j', 'Gươm Hoàng Đế (bấm liên tục)'], ['S+J', 'sj', 'Bất Khuất (đỡ, phản choáng)'], ['K J', 'kj', 'Thiên Giáng'], ['U', 'u', 'Lôi Đạn (xa)'], ['W+U', 'wu', 'Thuấn Di (áp sát, sau lưng)'], ['S+U', 'su', 'Lôi Xích (kéo về, choáng)'], ['I', 'i', 'Kim Thuẫn (khiên, đẩy lùi)'], ['W+I', 'wi', 'Chiến Kỳ (tăng sức)'], ['S+I', 'si', 'For the Emperor (tuyệt kỹ)'], ['L', 'dash', 'Phản Lực'], ['', 'pc', 'Phản Kích'], ['', 'stun', 'Bị choáng'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
+const M3 = [['J', 'j', 'Gươm Hoàng Đế (bấm liên tục)'], ['S+J', 'sj', 'Bất Khuất (đỡ, phản choáng)'], ['K J', 'kj', 'Thiên Giáng'], ['U', 'u', 'Lôi Đạn (xa)'], ['W+U', 'wu', 'Thuấn Di (áp sát, sau lưng)'], ['S+U', 'su', 'Lôi Xích (kéo về, choáng)'], ['I', 'i', 'Kim Thuẫn (khiên, đẩy lùi)'], ['W+I', 'wi', 'Chiến Kỳ (tăng sức)'], ['S+I', 'si', 'Vì Bác Vượng (tuyệt kỹ)'], ['L', 'dash', 'Phản Lực'], ['', 'pc', 'Phản Kích'], ['', 'stun', 'Bị choáng'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
 
 /* ---------- sự kiện riêng của dạng 3 ---------- */
 // Thế Thủ: đòn tới từ trước mặt bị gạt đi, người đỡ phản đòn ngay (Phản Đòn làm choáng). Gọi từ hurt() trong viewer.js.
@@ -464,7 +464,7 @@ function cut3Draw() {
     cineText(t < 30 ? 'Tối nay đi êm ghê ha…' : t < 46 ? 'Hả…?' : 'Ê! THẢ TUI RA!!!', 400 + (t >= 46 ? rnd(-3, 3) : 0), 422, t >= 46 ? 26 : 20, t >= 46 ? '#ff8a6a' : '#eafff8', clamp((t - 4) / 8, 0, 1));
   } else if (t < CT.armor) { // 2. xưởng cải tạo: ghép xương, tiêm gen
     lab(t); const u = (t - CT.lab) / (CT.armor - CT.lab), j = u * 3;
-    stamp(STRAP, 1, 400 + rnd(-j, j), 360, 1, 1.45);
+    stamp(STRAP, 2, 400 + rnd(-j, j), 360, 1, 1.45);
     for (const yy of [150, 240, 330]) { box(344, yy, 112, 8, P3.gold[1], '#0a0e12'); }
     for (const [x0, ty, i] of [[0, 160, 0], [W, 200, 1], [0, 280, 2], [W, 120, 3]]) robotArm(x0, 20 + i * 40, 400 + (x0 ? 26 : -26), ty + Math.sin(t / 6 + i) * 10, t, i);
     for (const tx of [70, 730]) { g.strokeStyle = 'rgba(88,199,154,.8)'; g.lineWidth = 4; g.beginPath(); g.moveTo(tx, 140); g.quadraticCurveTo((tx + 400) / 2, 60 + Math.sin(t / 8) * 20, 400 + (tx < 400 ? -10 : 10), 190); g.stroke(); }
@@ -473,7 +473,7 @@ function cut3Draw() {
     bars(1); cineText(t < 110 ? 'Đau… đau quá…!' : 'Đừng mà… tui chỉ là sinh viên thôi…!', 400 + rnd(-2, 2), 422, 20, '#ffffff');
   } else if (t < CT.wake) { // 3. lắp giáp: từng mảnh gắn lên, người to dần
     lab(t); const u = (t - CT.armor) / (CT.wake - CT.armor), B = ease(clamp(u * 1.08, 0, 1));
-    g.globalAlpha = clamp(1 - B * 1.5, 0, 1); stamp(STRAP, 1, 400, 360, 1, 1.45); g.globalAlpha = 1;
+    g.globalAlpha = clamp(1 - B * 1.5, 0, 1); stamp(STRAP, 2, 400, 360, 1, 1.45); g.globalAlpha = 1;
     stamp({ ...IDLE3, head: lerp(14, 4, B), aF: 30, fF: 70, aB: -30, fB: -10, bl: 150, build: B }, 3, 400, 366, 1, lerp(.95, 1.08, B));
     if ((t - CT.armor) % 10 < 3) { const y = 360 - [40, 110, 170, 200, 230, 210, 260][Math.min(6, (t - CT.armor) / 10 | 0)] * 1.1; for (let i = 0; i < 12; i++) { const a = i * .52, r = rnd(20, 60); line(400, y, 400 + Math.cos(a) * r, y + Math.sin(a) * r, 3, i % 2 ? '#ffe68a' : '#ffffff'); } disc(400, y, 10, '#fff6e0'); }
     for (const [x0, i] of [[0, 0], [W, 1]]) robotArm(x0, 40 + i * 60, 400 + (x0 ? 40 : -40), 220 + Math.sin(t / 5 + i) * 60, t, i);
@@ -504,7 +504,7 @@ function cut3Draw() {
   g.restore();
 }
 
-/* ---------- tuyệt kỹ dạng 3: FOR THE EMPEROR ----------
+/* ---------- tuyệt kỹ dạng 3: VÌ BÁC VƯỢNG ----------
    1. Cận cảnh: Thác quỳ một gối trong thánh đường, cúi đầu, hai tay chống chuôi gươm cắm trước mặt (dáng của Guilliman).
    2. Cột sáng từ trời giáng xuống, kính màu vỡ tung, máy quay giật lùi: Hoàng Đế V hiện ra, khổng lồ, hào quang xoay.
    3. Thác đứng dậy nhận ánh sáng, xả Súng Điện; bàn tay ánh sáng của Hoàng Đế tóm địch giữ trên không.
@@ -519,7 +519,7 @@ const KNEEL3 = { torso: 6, head: 26, tL: -5, kL: -95, tR: 88, kR: 0, aF: 60, fF:
 function startUlt3(a) {
   const f = dm.x >= me.x ? 1 : -1;
   ult = { k3: 1, t: 0, a, f, lift: 0, shards: [], ghosts: [], x0: me.x, ex: 0, motes: Array.from({ length: 26 }, (_, i) => [rnd(-40, 40), rnd(0, 260), rnd(.3, .9), i]) };
-  fx = []; dark = flash = shake = stop = 0; cam.t = 0; buf = null; say(''); $('name').textContent = 'For the Emperor';
+  fx = []; dark = flash = shake = stop = 0; cam.t = 0; buf = null; say(''); $('name').textContent = 'Vì Bác Vượng';
   me.alt = me.vy = 0; me.face = f; dm.face = -f;
   dm.x = clamp(dm.x, 260, W - 260); me.x = clamp(me.x, 90, W - 90); if (Math.abs(dm.x - me.x) < 200) me.x = clamp(dm.x - f * 240, 90, W - 90);
   if (dm.hp > 0) dm.play('hit');
@@ -791,9 +791,9 @@ function ult3Draw() {
   const L = (a, b, txt, col) => { if (t > a && t < b) line3(txt, col, Math.min(1, (t - a) / 8, (b - t) / 8)); };
   L(C + 24, UT3.wake - 4, '“Đứng dậy, con trai ta.”', '#ffe68a');
   slam3('THỨC TỈNH', null, t - UT3.wake, 120, 64, '#ffb04a', 34);
-  slam3('VÌ HOÀNG ĐẾ V!!!', null, t - UT3.raise - 2, 118, 56, t % 6 < 3 ? '#ffe68a' : '#ffffff', UT3.boom - UT3.raise + 8);
+  slam3('VÌ BÁC VƯỢNG!!!', null, t - UT3.raise - 2, 118, 56, t % 6 < 3 ? '#ffe68a' : '#ffffff', UT3.boom - UT3.raise + 8);
   if (t >= UT3.boom + 30) { const q = t - UT3.boom - 30, a = Math.min(1, q / 8, (UT3.end - t) / 8), x = lerp(-420, 30, ease(Math.min(1, q / 8)));
     g.globalAlpha = a; g.fillStyle = 'rgba(4,6,12,.88)'; g.beginPath(); g.moveTo(x, H - 128); g.lineTo(x + 420, H - 128); g.lineTo(x + 390, H - 56); g.lineTo(x, H - 56); g.closePath(); g.fill(); g.fillStyle = P3.gold[2]; g.fillRect(x, H - 132, 420, 4); g.fillRect(x, H - 56, 390, 4); g.fillStyle = P3.mint[2]; g.fillRect(x, H - 128, 8, 72); g.globalAlpha = 1;
-    vmark(x + 44, H - 92, 18, P3.gold[3]); cineText('FOR THE EMPEROR', x + 78, H - 90, 30, '#ffe68a', a, 'left'); cineText('THỐNG SOÁI CHỮ V', x + 80, H - 68, 12, '#c3cad8', a, 'left'); }
+    vmark(x + 44, H - 92, 18, P3.gold[3]); cineText('VÌ BÁC VƯỢNG', x + 78, H - 90, 30, '#ffe68a', a, 'left'); cineText('THỐNG SOÁI CHỮ V', x + 80, H - 68, 12, '#c3cad8', a, 'left'); }
   hud(); if (flash) { g.fillStyle = `rgba(255,246,224,${Math.min(.92, flash / 8)})`; g.fillRect(0, 0, W, H); }
 }
