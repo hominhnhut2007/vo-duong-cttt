@@ -103,7 +103,7 @@ TRAITS.long = `const AURA = ['#c8342b', '#161020']; const SPEED = [3.6, 5.2], DA
 TRAITS.rage = `const AURA = ['#c8d89a', '#e8eaf0']; const SPEED = [4.1, 3.8], DASH = [20, 20], GAIN = gainAp, CUTBACK = () => { cutBack(); if (!cut) auraBack(me); };
   const HELPER = () => { };
   const EXTRA = () => { };
-  const HOOKS = { parry: (a, spec) => parry2(me, a, spec), shield: (d, k) => [d, k], atk: () => 1 }; // dạng 2: né đòn thường mỗi 3 giây, Đổi Vai Trò phản 120%`;
+  const HOOKS = { parry: (a, spec) => parry2(me, a, spec), shield: (d, k) => [d, k], atk: () => 1 }; // dạng 2: né đòn thường mỗi 6 giây, Đổi Vai Trò phản 120%`;
 
 const FROM_FILE = location.protocol === 'file:'; // mở trực tiếp: đọc từ bundle.js (tạo bằng build.py)
 async function readSource(path) {
@@ -147,6 +147,7 @@ function proxy(B) {
 
 /* ---------- trọng tài ---------- */
 const NHUT_BAL = [1.7, 2];
+const STUN_MAX = 18; // luật: không ai bị choáng quá 0,3 giây (18 khung ở 60 fps), kể cả nhân vật có dáng choáng riêng
 function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   const A = SIDES[slot], D = SIDES[1 - slot], me = A.me(), v = D.me();
   const d = (v.x - a.x) * a.face; if ((all ? Math.abs(d) : d) < (all ? 0 : -40) || Math.abs(d) > range || over) return;
@@ -178,7 +179,7 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   if (block) dmg *= .15; dmg = Math.round(dmg);
   if (D.hooks && !block) [dmg, kind] = D.hooks.shield(dmg, kind); // Khiên Hoàng Kim, Ấn Niêm Phong, Cuồng Nộ
   if (A.hooks && A.hooks.judge && !A.ult() && !block && dmg > 0) { const b = A.hooks.judge(v); if (b) { dmg += b; if (!(v.stunImm > 0)) { kind = 'stun'; if (v.set().stun) v.stunImm = 330; } } } // Thác dạng 3: Ấn Phán Xét
-  // choáng: nhân vật không có dáng choáng thì bị khoá ở dáng trúng đòn khoảng 1,2 giây, sau đó miễn choáng khoảng 5,5 giây
+  // choáng: nhân vật không có dáng choáng thì bị khoá ở dáng trúng đòn STUN_MAX khung, sau đó miễn choáng khoảng 5,5 giây
   let stun = 0; if (kind === 'stun' && !v.set().stun) { kind = 0; stun = !(v.stunImm > 0); }
   v.hp = Math.max(0, v.hp - dmg); me.en = Math.min(300, me.en + 4 + dmg * .12); v.en = Math.min(300, v.en + 5);
   A.gain(tag);
@@ -196,7 +197,7 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   v.x = Math.max(80, Math.min(730, v.x - kb * 1.6 * v.face));
   const name = dead ? kind : (D.id === 'khuong' && v.form === 2 ? 'hit' : kind || 'hit');
   if ((!soft || D.FREE.includes(v.an)) && !(lying && !kind)) v.play(v.set()[name] ? name : 'hit');
-  if (stun) { v.stun3 = 70; v.stunImm = 330; }
+  if (stun) { v.stun3 = STUN_MAX; v.stunImm = 330; }
   const heavy = A.impact(v, a, dmg, kind, soft); stopT = soft ? 0 : heavy; A.combo = A.combo + 1;
   if (dead) endRound(slot, 'K.O.');
 }
@@ -337,7 +338,8 @@ function tick() {
   for (const s of SIDES) { // năng lượng, đồng hồ mở khoá, đòn tự đánh, rơi sau khi bị nhấc
     const m = s.me(), o = SIDES[1 - s.slot].me(); m.en = Math.min(300, m.en + (m.form === 2 && s.id === 'khuong' ? .2 : .1));
     if (m.brk > 0) m.brk--; if (m.brkCd > 0) m.brkCd--; if (m.hold > 0) m.hold--; // hold: đang nhấc giữ địch trên không bằng chiêu, địch không rơi
-    if (m.stunImm > 0) m.stunImm--; if (m.stun3 > 0) { m.stun3--; if (m.hp > 0 && s.FREE.includes(m.an)) m.play('hit'); }
+    if (m.stunImm > 0) m.stunImm--; if (m.stun3 > 0) { m.stun3--; if (m.hp > 0 && (m.stun3 ? s.FREE.includes(m.an) : m.an === 'hit')) m.play(m.stun3 ? 'hit' : 'idle'); }
+    if (m.an !== 'stun') m.stunLen = 0; else if ((m.stunLen = (m.stunLen || 0) + 1) >= STUN_MAX) m.play('idle');
     if (m.full) m.full--; for (const k in m.trio) if (m.trio[k]) m.trio[k]--;
     if (m.alt > 0 && !m.vy && !(o.form === 2 && (o.an === 'u' || o.an === 'sj')) && !(o.hold > 0)) m.alt = Math.max(0, m.alt - 11);
     s.helper();

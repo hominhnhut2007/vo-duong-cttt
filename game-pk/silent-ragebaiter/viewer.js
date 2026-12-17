@@ -82,17 +82,18 @@ function route(a = me) { // đường đang mở
   if (a.ap >= 100 && a.en >= 100) return { id: 'ap', cost: 100 };
   return null;
 }
-// dạng 2: tự lách người khỏi đòn đánh thường đầu tiên mỗi 3 giây (địch mất năng lượng); đang Đổi Vai Trò thì phản 120%
+// dạng 2: đang rảnh tay thì lách khỏi đòn đánh thường mỗi 6 giây (địch mất năng lượng); Đổi Vai Trò phản 120% trong cửa sổ ngắn, không phản ultimate
+const DODGE_CD = 360;
 function parry2(v, a, spec) {
   if (v.form !== 2 || ['hit', 'launch', 'down', 'lose', 'stun'].includes(v.an) || cut || ult) return false;
   const dmg = spec ? spec[0] : 30;
-  if (v.counterT > T) {
+  if (v.counterT > T && a.an !== 'si') {
     v.counterT = 0; v.play('pc'); say('Có vậy thôi à?', 70); bubble(v, 'Có vậy thôi à?');
     add(3, () => { }, t => { if (t === 2) { const f = foeOf(v), keep = v.face; v.face = f.x > v.x ? 1 : -1; strike(v, [Math.round(dmg * 1.2) + 10, 9999, 16, 'launch', 1], 'counter'); fling(f, 16 * v.face, 6); v.face = keep; } });
     return true;
   }
-  if (/^(j\d|sj|kj)$/.test(a.an || '') && !(v.dodgeT > T)) {
-    v.dodgeT = T + 180; v.face = a.x > v.x ? 1 : -1; v.play('dodge'); a.en = Math.max(0, (a.en || 0) - 25);
+  if (/^(j\d|sj|kj)$/.test(a.an || '') && FREE.includes(v.an) && !(v.dodgeT > T)) {
+    v.dodgeT = T + DODGE_CD; v.face = a.x > v.x ? 1 : -1; v.play('dodge'); a.en = Math.max(0, (a.en || 0) - 25);
     const x = v.x, y = GY - 120; add(30, t => { chip('hụt rồi', x, y - t * 1.2, 15, '#3a3d48', '#e8eaf0', pop(t, 30)); }); whoosh();
     return true;
   }
@@ -373,7 +374,7 @@ function hud() {
   bar(20, 16, 330, 14, me.hp / 1000, me.hp <= 350 ? '#e8563f' : '#5fce7a'); bar(W - 350, 16, 330, 14, dm.hp / 1000, '#5fce7a', 1);
   for (let i = 0; i < 3; i++) bar(20 + i * 68, 37, 62, 7, me.en / 100 - i, me.form === 2 ? '#c9cbe0' : '#4fb4ff');
   if (me.form === 1) { bar(20, 51, 198, 7, me.ap / 100, me.ap >= 100 && T % 20 < 10 ? '#ff6a4d' : '#9aa86a'); g.font = '800 11px "Segoe UI",sans-serif'; g.fillStyle = '#e8eaf0'; g.fillText('TILT ' + Math.floor(me.ap) + '%', 226, 59); }
-  else { const r = clamp(1 - (me.dodgeT - T) / 180, 0, 1); bar(20, 51, 120, 5, r, r >= 1 ? '#e8eaf0' : '#6a6e7a'); g.font = '800 11px "Segoe UI",sans-serif'; g.fillStyle = '#e8eaf0'; g.fillText(r >= 1 ? 'NÉ: SẴN SÀNG' : 'NÉ', 148, 57); }
+  else { const r = clamp(1 - (me.dodgeT - T) / DODGE_CD, 0, 1); bar(20, 51, 120, 5, r, r >= 1 ? '#e8eaf0' : '#6a6e7a'); g.font = '800 11px "Segoe UI",sans-serif'; g.fillStyle = '#e8eaf0'; g.fillText(r >= 1 ? 'NÉ: SẴN SÀNG' : 'NÉ', 148, 57); }
   if (T % 6 === 0) panel();
 }
 function panel() {

@@ -60,8 +60,8 @@ const A2 = {
   u: { n: 'Cầm Dép Vỗ Má', k: [[8, { torso: 20, aF: 20, fF: -40, tR: 60, kR: -60, fR: 40, barefoot: 1 }, { say: 'Bạch.' }], [4, { torso: 18, aF: -30, fF: 20, slip: 1, barefoot: 1, x: 10 }, { dashIn: 60 }],
     ...[0, 1, 2, 3].map(i => [5, i % 2 ? { torso: -6, aF: -40, fF: 40, slip: 1, barefoot: 1, x: 30 } : { torso: 18, aF: 100, fF: 80, slip: 1, barefoot: 1, x: 30 }, { whack: [16, 0] }]),
     [6, { torso: -12, aF: 160, fF: 200, slip: 1, barefoot: 1, x: 30 }], [5, { torso: 34, aF: 70, fF: 20, slip: 1, barefoot: 1, x: 40, ...CROUCH }, { whack: [44, 1] }], [16, { torso: 14, aF: 30, fF: -10, tR: 40, kR: -40, x: 40 }]] },
-  // Skill 2: giơ một ngón tay ra cản: dính đòn trong lúc này thì phản lại 120% sát thương và đẩy văng đập tường
-  wu: { n: 'Đổi Vai Trò', k: [[6, { ...POCKET, aF: 110, fF: 150, point: 1, head: -4 }, { counter: 50 }], [44, { aB: -4, fB: 20, aF: 112, fF: 152, point: 1, head: -2, lid: 1 }], [8, {}]] },
+  // Skill 2: giơ một ngón tay ra cản: dính đòn trong 0,4s đầu thì phản lại 120% sát thương và đẩy văng đập tường; hụt thì đứng hở sườn
+  wu: { n: 'Đổi Vai Trò', k: [[6, { ...POCKET, aF: 110, fF: 150, point: 1, head: -4 }, { counter: 24 }], [44, { aB: -4, fB: 20, aF: 112, fF: 152, point: 1, head: -2, lid: 1 }], [8, {}]] },
   pc: { n: 'Có vậy thôi à?', k: [[4, { aF: 120, fF: 150, point: 1, torso: -4 }], [24, { aF: 116, fF: 148, point: 1, head: 4, smug: 1 }], [10, {}]] },
   su: { n: 'Phủi Bụi', k: [[4, { torso: 18, ...CROUCH, al: .6 }, { behind: 60, blink: 1 }], [9, { torso: 6, aF: 110, fF: 160, palm: 1 }, { pat: [14, 0] }], [7, { torso: 10, aF: 100, fF: 120, palm: 1 }, { pat: [16, 0] }], [7, { torso: 24, aF: 96, fF: 92, palm: 1, x: 16 }, { pat: [34, 2] }], [10, { ...POCKET, smug: 1 }]] },
   i: { n: 'Thở Dài', k: [[14, { ...POCKET, head: 20, torso: 8 }, { say: 'Haizz…', dark: 40 }], [6, { ...POCKET, head: -16, torso: -10, mouth: 'o' }, { sigh: 1 }], [26, { ...POCKET, head: -6 }]] },
