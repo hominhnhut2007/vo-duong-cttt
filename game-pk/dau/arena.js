@@ -5,9 +5,12 @@ const CHARS = {
   thac: { name: 'Diệp Thác', dir: '../diep-thac/', files: ['atlas', 'rig', 'moves', 'power', 'ult', 'voice', 'audio', 'viewer'] },
   thac3: { name: 'Diệp Thác (dạng 3)', dir: '../diep-thac/', files: ['atlas', 'rig', 'moves', 'power', 'ult', 'form3', 'voice', 'audio', 'viewer'] },
   nhut: { name: 'Minh Nhựt', dir: '../minh-nhut/', files: ['rig', 'moves', 'power', 'ult', 'viewer'] },
-  long: { name: 'Nhật Minh', dir: '../nhat-minh/', files: ['rig', 'moves', 'power', 'viewer'] }
+  long: { name: 'Nhật Minh', dir: '../nhat-minh/', files: ['rig', 'moves', 'power', 'viewer'] },
+  nhiem: { name: 'Nhiệm', dir: '../nhiem/', files: ['rig', 'moves', 'power', 'viewer'] }
 };
-const IDS = Object.keys(CHARS), COLORS = { khuong: '#d97757', thac: '#3fbf8c', thac3: '#ffd24a', nhut: '#8f74e8', long: '#c8342b' };
+const IDS = Object.keys(CHARS), COLORS = { khuong: '#d97757', thac: '#3fbf8c', thac3: '#ffd24a', nhut: '#8f74e8', long: '#c8342b', nhiem: '#7fd8ff' };
+// nhân vật có AI trong chiêu: Thanh tra AI (Nhiệm dạng 2) khắc chế những người này. Làm nhân vật có AI mới thì thêm id vào đây
+const AI_CHARS = ['khuong'];
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const SIDES = [];
 let over = 0, stopT = 0, clock = 99 * 60, wins = [0, 0], ended = '', mode = 'cpu', p1 = 'khuong', p2 = 'nhut', slowMo = false, lastForm2 = null, stats = null;
@@ -98,6 +101,9 @@ TRAITS.thac3 = `const START_FORM = 3; const AURA = ['#ffd24a', '#fff6c8']; const
     atk: () => (me.buff3 > T ? 1.2 : 1) * (me.holyT > T ? 1.2 : 1) * (me.doc3 > T ? 1.15 : 1),
     judge: v => judge3(me, v) // Ấn Phán Xét, hồi năng lượng của Cuồng Nộ
   };`;
+TRAITS.nhiem = `const AURA = ['#7fd8ff', '#ffffff']; const SPEED = [4.6, 5.8], DASH = [30, 34], GAIN = gainAp, CUTBACK = null;
+  const HELPER = () => { if (me.cd) me.cd--; };
+  const EXTRA = () => { };`;
 TRAITS.long = `const AURA = ['#c8342b', '#161020']; const SPEED = [3.6, 5.2], DASH = [18, 0], GAIN = gainAp, CUTBACK = null;
   const HELPER = () => { if (me.cd) me.cd--; if (me.phase) me.phase--; };
   const EXTRA = () => { };`;
@@ -134,6 +140,8 @@ function proxy(B) {
     Object.defineProperty(p, k, { get: () => B().me()[k], set: v => { B().me()[k] = v; } });
   p.play = n => { const m = B().me(); if (B().cut() || over && n !== 'lose' && m.hp <= 0) return; m.play(m.set()[n] ? n : 'hit'); };
   p.set = () => B().me().set();
+  Object.defineProperty(p, 'id', { get: () => B().id }); // đối thủ là ai (Nhiệm dạng 2 cần biết để khắc chế)
+  Object.defineProperty(p, 'aiUser', { get: () => AI_CHARS.includes(B().id) });
   p.step = () => B().settleStep();
   p.draw = function (tint) { // vẽ đối thủ, đồng thời chép sang lớp nháp của hộp đang gọi (cảnh ultimate cần)
     const other = B(), mine = SIDES[1 - other.slot]; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); other.me().draw(tint); ctx.restore();
@@ -243,7 +251,7 @@ function think(s) {
   if (inCombo(s) && F.combo >= 3 && Math.random() < .03 && breakCombo(s)) return { dx: 0, guard };
   if (s.route() && Math.random() < .08) s.act('tf');
   const free = s.FREE.includes(m.an), zoner = (s.id === 'thac' && m.form === 1) || (s.id === 'nhut' && m.form === 2) || (s.id === 'khuong' && m.form === 1);
-  const jr = s.id === 'thac3' ? 175 : s.id === 'thac' ? (m.form === 1 ? 420 : 135) : s.id === 'nhut' ? (m.form === 1 ? 115 : 430) : s.id === 'long' ? 135 : (m.form === 1 ? 420 : 230);
+  const jr = s.id === 'thac3' ? 175 : s.id === 'thac' ? (m.form === 1 ? 420 : 135) : s.id === 'nhut' ? (m.form === 1 ? 115 : 430) : s.id === 'long' ? 135 : s.id === 'nhiem' ? 150 : (m.form === 1 ? 420 : 230);
   if (!free) { // đang ra đòn: bấm tiếp combo, trúng thì thử nối chiêu
     if (/^j\d$/.test(m.an) && Math.random() < .3 && (d < jr + 40 || m.landed)) s.act('j');
     if (m.landed && Math.random() < .07) s.act(pickW([['u', 3], ['wu', 3], ['su', 2], ['i', 2], ['dash', 1]]));

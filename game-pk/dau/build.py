@@ -7,7 +7,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FILES = {'duy-khuong': ['atlas', 'rig', 'moves', 'power', 'viewer'],
          'diep-thac': ['atlas', 'rig', 'moves', 'power', 'ult', 'form3', 'voice', 'audio', 'viewer'],
          'minh-nhut': ['rig', 'moves', 'power', 'ult', 'viewer'],
-         'nhat-minh': ['rig', 'moves', 'power', 'viewer']}
+         'nhat-minh': ['rig', 'moves', 'power', 'viewer'],
+         'nhiem': ['rig', 'moves', 'power', 'viewer']}
 out = {}
 for folder, names in FILES.items():
     d = os.path.join(HERE, '..', folder)
