@@ -331,7 +331,7 @@ const aim = () => { if (Math.abs(dm.x - me.x) > 20) me.face = dm.x > me.x ? 1 : 
 const settle = () => { me.x = clamp(me.x + me.pose.x * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0 }; };
 function act(n) {
   if (cut || over || ult) return; const free = FREE.includes(me.an);
-  if (n === 'cap') return free && typeof transform3 === 'function' ? transform3(false) : undefined;
+  if (n === 'cap') return (free || ['j1', 'jump', 'kj'].includes(me.an) && me.t <= 12) && typeof transform3 === 'function' ? transform3(false) : undefined;
   if (n === 'tf') return free || canCancel('i') || (['hit', 'launch', 'down'].includes(me.an) && me.rescue && me.hp <= 350) ? transform() : undefined;
   if (n === 'j') {
     const m = /^j(\d)$/.exec(me.an);
@@ -357,17 +357,18 @@ function buttons() {
   const b = $('btns'); b.innerHTML = ''; $('ttl').textContent = me.form === 1 ? 'Dạng 1: Sát thủ gọi xe' : me.form === 2 ? 'Dạng 2: Người cá thác lác' : 'Dạng 3: Thống Soái Chữ V';
   const has3 = typeof A3 !== 'undefined';
   const mk = (k, l, f, p) => { const e = document.createElement('button'); if (k) { const q = document.createElement('kbd'); q.textContent = k; e.append(q); } e.append(l); if (p !== undefined) e.setAttribute('aria-pressed', p); e.onclick = f; b.append(e); };
-  (me.form === 1 ? M1 : me.form === 3 ? M3 : has3 ? [...M2, ['W+I', 'cap', 'Bị bắt đi cải tạo: dạng 3']] : M2).forEach(([k, n, l]) => mk(k, l, () => act(n)));
+  (me.form === 1 ? M1 : me.form === 3 ? M3 : has3 ? [...M2, ['J+K', 'cap', 'Bị bắt đi cải tạo: dạng 3']] : M2).forEach(([k, n, l]) => mk(k, l, () => act(n)));
   mk('1', 'Về dạng 1', () => reset(1)); mk('2', 'Sang thẳng dạng 2', () => reset(2)); if (has3) { mk('4', 'Xem cảnh cải tạo', () => transform3(true)); mk('5', 'Sang thẳng dạng 3', () => reset(3)); } mk('3', 'Nạp đầy', fill); mk('B', 'Bot đánh trả', toggleBot, bot); mk('T', 'Xem chậm', toggleSlow, slow); mk('M', 'Tắt tiếng', toggleMute, muted);
 }
 const code = e => e.code.replace('Key', '').replace('Digit', '');
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; const k = code(e), first = !key[k]; key[k] = 1; if (!first) return;
   if (k === '1') reset(1); if (k === '2') reset(2); if (k === 'T') toggleSlow(); if (k === 'M') toggleMute(); if (k === '3') fill(); if (k === 'B') toggleBot(); if (typeof A3 !== 'undefined') { if (k === '4') transform3(true); if (k === '5') reset(3); } if (cut || over || ult) return;
+  if (me.form === 2 && (k === 'J' && key.K || k === 'K' && key.J)) return act('cap'); // J+K cùng lúc: lên dạng 3
   if (k === 'L') act('dash');
   if (k === 'J') act(key.S ? 'sj' : 'j');
   if (k === 'U') act(key.W ? 'wu' : key.S ? 'su' : 'u');
-  if (k === 'I') act(key.S ? (me.form === 1 ? 'tf' : 'si') : key.W ? (me.form === 2 ? 'cap' : 'wi') : 'i');
+  if (k === 'I') act(key.S ? (me.form === 1 ? 'tf' : 'si') : key.W && me.form !== 2 ? 'wi' : 'i');
   if (k === 'K' && FREE.includes(me.an) && !cut) { me.vy = 8.4; go('jump'); }
 });
 addEventListener('keyup', e => { key[code(e)] = 0; });
