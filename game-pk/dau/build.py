@@ -18,3 +18,10 @@ for folder, names in FILES.items():
 with open(os.path.join(HERE, 'bundle.js'), 'w', encoding='utf8') as f:
     f.write('window.BUNDLE=' + json.dumps(out, ensure_ascii=False) + ';')
 print('bundle.js', os.path.getsize(os.path.join(HERE, 'bundle.js')) // 1024, 'KB')
+
+# đóng số phiên bản mới vào index.html (?v=...), để người chơi trên web luôn tải bản mới thay vì bản trình duyệt còn giữ
+import re, time
+V = time.strftime('%Y%m%d%H%M')
+p = os.path.join(HERE, 'index.html'); h = open(p, encoding='utf8').read()
+h = re.sub(r'\?v=\d+', '?v=' + V, h); h = re.sub(r'window\.VER="\d+"', f'window.VER="{V}"', h)
+open(p, 'w', encoding='utf8').write(h); print('phiên bản', V)

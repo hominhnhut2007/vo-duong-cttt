@@ -105,7 +105,7 @@ TRAITS.long = `const AURA = ['#c8342b', '#161020']; const SPEED = [3.6, 5.2], DA
 const FROM_FILE = location.protocol === 'file:'; // mở trực tiếp: đọc từ bundle.js (tạo bằng build.py)
 async function readSource(path) {
   if (FROM_FILE) { if (!window.BUNDLE) throw new Error('Thiếu bundle.js, chạy: python build.py'); return window.BUNDLE[path]; }
-  const r = await fetch(path, { cache: /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'no-cache' : 'default' }); if (!r.ok) throw new Error('Không đọc được ' + path); return r.text();
+  const r = await fetch(path + (window.VER ? '?v=' + window.VER : ''), { cache: /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'no-cache' : 'default' }); if (!r.ok) throw new Error('Không đọc được ' + path); return r.text();
 }
 async function loadChar(id, slot) {
   const c = CHARS[id];
@@ -444,7 +444,7 @@ function render() {
 
 /* ---------- giao diện: menu chính, chọn võ sinh, chọn sàn (ảnh trong assets/, vẽ pixel cỡ thật 800x450) ---------- */
 const ART = {};
-function art(n) { if (n === 'vs-thac3') n = 'vs-thac'; /* dạng 3 dùng chung chân dung với Thác */ if (!ART[n]) { const i = new Image(); i.src = 'assets/' + n + '.png'; ART[n] = i; } return ART[n]; }
+function art(n) { if (n === 'vs-thac3') n = 'vs-thac'; /* dạng 3 dùng chung chân dung với Thác */ if (!ART[n]) { const i = new Image(); i.src = 'assets/' + n + '.png' + (window.VER ? '?v=' + window.VER : ''); // số phiên bản để trình duyệt không giữ ảnh cũ ART[n] = i; } return ART[n]; }
 const okImg = i => i && i.complete && i.naturalWidth > 0;
 const MAPS = [
   { id: 'pho', name: 'Thành phố hoàng hôn', img: null, desc: 'Mái nhà lúc chiều tà, đèn phố vừa lên' },
@@ -609,7 +609,7 @@ function drawOverlay() {
 const NET = { role: null, peer: null, conn: null, code: '', input: '', msg: '', bad: 0, copied: 0, sent: '' };
 const PFX = 'vo-duong-cttt-v1-', CODE_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 function peerLib() {
-  return window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'peerjs.min.js'; s.onload = ok; s.onerror = () => no(new Error('Không tải được thư viện kết nối, kiểm tra mạng')); document.head.appendChild(s); });
+  return window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'peerjs.min.js' + (window.VER ? '?v=' + window.VER : ''); s.onload = ok; s.onerror = () => no(new Error('Không tải được thư viện kết nối, kiểm tra mạng')); document.head.appendChild(s); });
 }
 function netSend(d) { try { if (NET.conn && NET.conn.open) NET.conn.send(d); } catch (e) {} }
 function netLeave() {
