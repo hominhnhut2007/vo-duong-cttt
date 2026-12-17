@@ -36,7 +36,7 @@ function impact(v, a, dmg, kind, soft) {
   const d = v.x >= a.x ? 1 : -1, y = GY - (v.alt || 0) - rnd(96, 128), big = !!kind || dmg >= 40;
   v.heavy = !soft && dmg >= 80; v.hurtT = soft ? 3 : 8;
   if (soft) { impactStar(v.x - 14 * d, y, 18, d, '#bfe6ee'); return 0; }
-  impactStar(v.x - 14 * d, y, clamp(22 + dmg * .55, 26, 92), d, a.form === 2 ? '#7fe3f0' : '#c8ff8a');
+  impactStar(v.x - 14 * d, y, clamp(22 + dmg * .55, 26, 92), d, a.form === 3 ? '#ffd24a' : a.form === 2 ? '#7fe3f0' : '#c8ff8a');
   v.slide = kind ? d * clamp(3 + dmg * .09, 3, 11) : 0;
   dust(v.x, GY, big ? 12 : 5, d, big ? 9 : 6);
   punch(clamp(dmg / 900, .025, .14), big ? 16 : 9, v.x, y);

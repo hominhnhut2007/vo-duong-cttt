@@ -93,6 +93,7 @@ function juice(a, e, tg, f, X, Y) {
 // Hào quang lúc đứng trên sân: dạng 1 bốc hơi xê khi sắp chín, dạng 2 có hai con thác lác bơi quanh.
 function auraDraw(a, front) {
   if (cut || ult || a.hp <= 0) return; const al = clamp(a.pose.al ?? 1, 0, 1); if (al < .3 || a.pose.rot) return;
+  if (a.form === 3) { if (typeof aura3 === 'function') aura3(a, front, al); return; }
   const t = performance.now() / 16.7, y0 = GY - (a.alt || 0);
   if (a.form === 2) {
     for (let i = 0; i < 2; i++) { const q = t / 38 + i * Math.PI, z = Math.sin(q); if ((z > 0) !== front) continue; lac(a.x + Math.cos(q) * 92, y0 - (88 + i * 52) * SPRK + Math.sin(q * 2) * 14, .5 + z * .1, z > 0 ? -1 : 1, 0, t, (front ? .9 : .55) * al); }

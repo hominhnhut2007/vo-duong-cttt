@@ -70,6 +70,7 @@ function boil(x, y, k) { // cục áp xê trên đít (vẫn mặc quần), k: 0
   if (k > .7) for (let i = 0; i < 3; i++) { const a = 2.3 + i * .75; line(x + Math.cos(a) * (r + 6), y + Math.sin(a) * (r + 6), x + Math.cos(a) * (r + 15), y + Math.sin(a) * (r + 15), 2, '#ff8a6a'); } // nhức
 }
 function drawBody(p, form) { // gốc toạ độ: điểm chạm đất
+  if (form === 3 && typeof drawArmor === 'function') return drawArmor(p); // dạng 3: form3.js
   const X = form === 2 ? 'X' : '', hip = p.ride ? -74 : p.air ? -88 : -(footDepth(p) + 20);
   g.save(); g.translate(Math.round(p.x), Math.round(p.y));
   if (p.turn) g.scale(-1, 1); // quay đít xe về phía địch
