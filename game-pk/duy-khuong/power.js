@@ -748,7 +748,6 @@ function drillDraw(cx, cy, dx, dy, k, spin, al) { // dx, dy: hướng mũi khoan
   for (let i = -2; i < 12; i++) { const x = X0 + ((i * 34 + spin * 34) % 34 + 34) % 34 + i * 34 - 34; q.fillStyle = '#7a2b14'; q.beginPath(); q.moveTo(x, -R0 - 4); q.lineTo(x + 14, -R0 - 4); q.lineTo(x + 44, R0 + 4); q.lineTo(x + 30, R0 + 4); q.fill(); // rãnh xoắn
     q.fillStyle = '#f6dfb0'; for (let j = 0; j < 4; j++) { const u = (j + .5) / 4, yy = -R0 + u * 2 * R0, xx = x + 22 + u * 30; if (Math.abs(yy) < R0 * Math.max(0, 1 - (xx - X0) / (L - X0)) - 4) { q.beginPath(); q.arc(xx, yy, 4, 0, 6.283); q.fill(); q.fillStyle = '#c99a55'; q.beginPath(); q.arc(xx, yy, 2, 0, 6.283); q.fill(); q.fillStyle = '#f6dfb0'; } } } // giác hút
   q.fillStyle = 'rgba(255,240,207,.3)'; q.fillRect(X0, -R0 * .62, L - X0, 8); q.restore();
-  for (const s0 of [-1, 1]) { const ex = X0 + 26, ey = s0 * 30; q.fillStyle = '#2a1210'; q.beginPath(); q.ellipse(ex, ey, 17, 12, 0, 0, 6.283); q.fill(); q.fillStyle = '#ffd45e'; q.beginPath(); q.ellipse(ex, ey, 13, 9, 0, 0, 6.283); q.fill(); q.fillStyle = '#140808'; q.fillRect(ex - 2, ey - 8, 4, 16); } // mắt kraken ở gốc
   q.fillStyle = '#fff3e0'; q.beginPath(); q.moveTo(L - 34, -10); q.lineTo(L + 12, 0); q.lineTo(L - 34, 10); q.fill(); // mỏ nhọn ở mũi
   q.restore();
   g.save(); g.globalAlpha = al; g.imageSmoothingEnabled = false; g.drawImage(DRL.c, 0, 0, W / 2, H / 2, 0, 0, W, H); g.restore();
