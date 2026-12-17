@@ -444,7 +444,7 @@ function render() {
 
 /* ---------- giao diện: menu chính, chọn võ sinh, chọn sàn (ảnh trong assets/, vẽ pixel cỡ thật 800x450) ---------- */
 const ART = {};
-function art(n) { if (n === 'vs-thac3') n = 'vs-thac'; /* dạng 3 dùng chung chân dung với Thác */ if (!ART[n]) { const i = new Image(); i.src = 'assets/' + n + '.png' + (window.VER ? '?v=' + window.VER : ''); // số phiên bản để trình duyệt không giữ ảnh cũ ART[n] = i; } return ART[n]; }
+function art(n) { if (n === 'vs-thac3') n = 'vs-thac'; /* dạng 3 dùng chung chân dung với Thác */ if (!ART[n]) { const i = new Image(); i.src = 'assets/' + n + '.png' + (window.VER ? '?v=' + window.VER : ''); /* số phiên bản để trình duyệt không giữ ảnh cũ */ ART[n] = i; } return ART[n]; }
 const okImg = i => i && i.complete && i.naturalWidth > 0;
 const MAPS = [
   { id: 'pho', name: 'Thành phố hoàng hôn', img: null, desc: 'Mái nhà lúc chiều tà, đèn phố vừa lên' },
