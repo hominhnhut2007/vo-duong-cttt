@@ -735,7 +735,7 @@ KIT.kbomb = a => {
   });
 };
 
-/* U dạng 2: Kraken: Mũi Khoan. Kraken quấn quanh Khương thành mũi khoan nằm ngang, lao cày qua sân, ghim địch vào mũi khoan, cú thúc cuối nổ văng địch */
+/* U dạng 2: Kraken: Mũi Khoan. Xúc tu kraken quấn quanh Khương thành mũi khoan nằm ngang, lao cày qua sân, ghim địch vào mũi khoan, cú thúc cuối nổ văng địch */
 const DRL = {};
 function drillDraw(cx, cy, dx, dy, k, spin, al) { // dx, dy: hướng mũi khoan; k: độ dài 0..1; vẽ nửa độ phân giải cho hạt pixel khớp kraken
   if (!DRL.c) { DRL.c = document.createElement('canvas'); DRL.c.width = W / 2; DRL.c.height = H / 2; DRL.q = DRL.c.getContext('2d'); }
@@ -754,20 +754,17 @@ function drillDraw(cx, cy, dx, dy, k, spin, al) { // dx, dy: hướng mũi khoan
   g.save(); g.globalAlpha = al; g.imageSmoothingEnabled = false; g.drawImage(DRL.c, 0, 0, W / 2, H / 2, 0, 0, W, H); g.restore();
 }
 KIT.kdrill = a => {
-  const v = foe(a), f = a.face, kx = clamp(a.x - f * 120, 80, W - 80); let rise = 0, ang = 0, spin = 0, pin = 0, n = 0, out = 0, launched = 0, th = 0, endT = 0;
+  const v = foe(a), f = a.face; let ang = 0, spin = 0, pin = 0, n = 0, out = 0, launched = 0, th = 0, endT = 0;
   const ghosts = [], trail = [], ink = [];
   const C = () => [a.x + f * (a.pose.x || 0) * SPRK, GY + ((a.pose.y || 0) - 118) * SPRK];
   const dirv = () => [f * Math.cos(th), -Math.sin(th)];
   const len = () => a.an !== 'u' || out ? 0 : a.i === 0 ? 0 : a.i === 1 ? ease(Math.min(1, a.ft / 12)) : a.i === 4 ? Math.max(0, 1 - a.ft / 8) : 1;
   const tip = () => { const [cx, cy] = C(), [dx, dy] = dirv(), k = len(); return [cx + dx * 230 * k, cy + dy * 230 * k]; };
-  add(120, t => { // dưới hai võ sĩ: kraken trồi lên, rãnh cày trên sàn
+  add(120, t => { // dưới hai võ sĩ: rãnh cày trên sàn
     for (const p of trail) { const q = t - p.t; if (q > 60) continue; g.fillStyle = `rgba(30,12,8,${.7 * (1 - q / 60)})`; g.fillRect(Math.round(p.x - 12), GY - 3, 24, 7); if (q < 14) { g.fillStyle = `rgba(255,150,70,${1 - q / 14})`; g.fillRect(Math.round(p.x - 12), GY - 1, 24, 3); } }
-    if (rise > 0) krakenBody(kx, GY + 40 - 170 * rise, f * 4, 1, .9);
   }, t => {
     if (out) return;
     if (a.an !== 'u') { out = 1; pin = 0; return; }
-    if (t === 4) { shake = 10; crack(kx, 1); dust(kx, GY, 14, 0, 9); }
-    if (a.i === 0) rise = Math.min(.8, rise + .07); else rise = Math.max(0, rise - .14);
     spin += a.i === 0 ? 0 : a.i === 2 ? 1.1 : .6;
     const [tx, ty] = tip();
     if (a.i === 2) { // lao cày
