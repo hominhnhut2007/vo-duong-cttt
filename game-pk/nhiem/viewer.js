@@ -75,14 +75,58 @@ function transform() {
   me.en -= r.cost; if (r.id === 'low') me.rescue = 0;
   me.alt = me.vy = 0; me.pose = { ...me.pose, x: 0 }; me.play('idle'); cut = { t: 0 }; fx = []; buf = null; stop = 0;
 }
-const CUT_END = 60;
+// lịch sử vị trí địch 60 khung (1 giây) cho Tua Lại; sân gọi mỗi khung qua HELPER
+function track() { const h = me.hist; h.push([dm.x, dm.alt || 0]); if (h.length > 60) h.shift(); }
+/* cảnh biến hình: 0 cận mặt, kính loé · 40 quét AI · 100 kẹp thẻ (120 đổi dạng) · 150 báo đối tượng có AI · 222 bung sóng · 240 hết */
+const CUT_END = 240, C_SCAN = 40, C_CARD = 100, C_FORM = 120, C_SUBJ = 150, C_WAVE = 222;
 function cutStep() {
   const t = ++cut.t; dark = 12;
-  if (t === CUT_END - 10) { me.form = 2; me.ap = 0; me.pose = { ...IDLE }; me.play('idle'); }
-  if (t >= CUT_END) { cut = null; flash = 9; shake = 14; say('Thanh tra AI!', 70); }
+  if (t === 2) say('Kiểm tra.', 50);
+  if (t === C_FORM) { me.form = 2; me.ap = 0; me.pose = { ...IDLE }; me.play('idle'); flash = 6; shake = 6; }
+  if (t === C_SUBJ && dm.aiUser) say('Phát hiện AI.', 60);
+  if (t === C_WAVE) { hurt(me, [40, 420, 18, 'launch', 1]); flash = 10; shake = 20; const x = me.x; add(26, k => { const u = ease(k / 26); ring(x, GY - 70, 30 + 380 * u, Math.max(1, 10 - k / 3), '#7fd8ff'); ring(x, GY - 70, 20 + 260 * u, Math.max(1, 6 - k / 4), '#e8323a'); }); }
+  if (t > C_WAVE) dm.step();
+  if (t >= CUT_END) { cut = null; say('Thanh tra AI!', 70); }
 }
 function cutBack() { }
-function cutDraw() { }
+function cutDraw() {
+  const t = cut.t, open = ease(clamp(t / 14, 0, 1)) * clamp((CUT_END - 12 - t) / 12, 0, 1); if (open <= 0) return;
+  const y0 = 96, h = 220 * open, top = y0 + (220 - h) / 2;
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
+  g.beginPath(); g.rect(0, top, W, h); g.clip();
+  g.fillStyle = 'rgba(6,11,24,.94)'; g.fillRect(0, top, W, h);
+  for (let y = top; y < top + h; y += 4) { g.fillStyle = 'rgba(127,216,255,.05)'; g.fillRect(0, y, W, 1); }
+  // cận mặt: dạng 1 trước khi kẹp thẻ, dạng 2 sau đó
+  const f = t < C_FORM ? 1 : 2, hx = 60, hy = y0 + 6, k = 2.6;
+  g.drawImage(HEADS[f][1], hx, hy, HW * k, HH * k);
+  if (t > 20 && t < 40) { const u = (t - 20) / 20; g.globalAlpha = 1 - u; pline([[hx + 40 + u * 140, hy + 70], [hx + 70 + u * 140, hy + 140]], 10, '#ffffff'); g.globalAlpha = 1; } // kính loé
+  if (t >= C_SCAN && t < C_CARD + 20) { // vạch quét chạy trên mặt, chữ gõ dần
+    const u = clamp((t - C_SCAN) / 60, 0, 1), sy = hy + u * HH * k;
+    g.fillStyle = 'rgba(127,216,255,.25)'; g.fillRect(hx - 10, sy - 6, HW * k + 20, 12); g.fillStyle = '#7fd8ff'; g.fillRect(hx - 10, sy, HW * k + 20, 2);
+    const msg = 'ĐANG QUÉT AI…', n = Math.min(msg.length, (t - C_SCAN) / 3 | 0);
+    g.textAlign = 'left'; g.font = '900 26px "Segoe UI",sans-serif'; g.fillStyle = '#7fd8ff'; g.fillText(msg.slice(0, n), 300, y0 + 56);
+    g.font = '700 16px "Segoe UI",sans-serif'; g.fillStyle = '#bfeaff'; g.fillText(`${Math.round(u * 100)}%`, 300, y0 + 82);
+  }
+  if (t >= C_CARD) { // thẻ thanh tra trượt vào, kẹp lên
+    const u = ease(clamp((t - C_CARD) / 16, 0, 1)), cx = lerp(W + 40, 470, u), cy = y0 + 34;
+    g.fillStyle = TAG.strap; g.fillRect(cx + 86, top - 4, 14, cy - top + 10);
+    g.fillStyle = OUT; g.fillRect(cx - 4, cy - 4, 248, 148); g.fillStyle = TAG.card; g.fillRect(cx, cy, 240, 140);
+    g.fillStyle = TAG.red; g.fillRect(cx, cy, 240, 26); g.fillStyle = '#ffffff'; g.font = '900 15px "Segoe UI",sans-serif'; g.textAlign = 'left'; g.fillText('THẺ NGHIỆP VỤ', cx + 10, cy + 19);
+    g.drawImage(HEADS[2][0], cx + 10, cy + 34, 76, 80);
+    g.fillStyle = '#1b1a22'; g.font = '900 24px "Segoe UI",sans-serif'; g.fillText('THANH TRA', cx + 96, cy + 66, 134); g.fillText('AI', cx + 96, cy + 94);
+    g.font = '700 13px "Segoe UI",sans-serif'; g.fillStyle = '#2a6fd6'; g.fillText('Nhiệm · TT-AI-01', cx + 96, cy + 120);
+    if (t >= C_FORM && t < C_FORM + 6) { g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(cx, cy, 240, 140); }
+  }
+  if (t >= C_SUBJ && dm.aiUser) { // đối tượng có AI: dòng cảnh báo đỏ
+    const u = ease(clamp((t - C_SUBJ) / 10, 0, 1)), blink = (t >> 3) % 2;
+    g.globalAlpha = u; g.fillStyle = 'rgba(232,50,58,.92)'; g.fillRect(250, y0 + 182, 540, 30);
+    g.fillStyle = '#ffffff'; g.font = '900 17px "Segoe UI",sans-serif'; g.textAlign = 'left'; g.fillText(`Đối tượng: ${dm.label} · phát hiện AI`, 262, y0 + 203);
+    if (blink) { g.fillStyle = '#ffffff'; g.fillRect(740, y0 + 186, 42, 22); g.fillStyle = TAG.red; g.font = '900 14px "Segoe UI",sans-serif'; g.fillText('[AI]', 746, y0 + 202); }
+    g.globalAlpha = 1;
+  }
+  g.fillStyle = '#7fd8ff'; g.fillRect(0, top, W, 2); g.fillRect(0, top + h - 2, W, 2);
+  g.restore();
+}
 
 /* ---------- tuyệt kỹ (cảnh phim) ----------
    Phá Rào Âm Thanh: 0 ngưng thời gian · 60 chớp quanh 8 chỗ, đá treo lơ lửng · 300 quay về · 330 sóng âm, mọi cú cùng trúng · 360 chốt · 420 hết */
@@ -163,6 +207,12 @@ function ultDraw() { if (ult.kind === 'sound') soundDraw(); }
 /* ---------- sự kiện của chiêu ---------- */
 const inBox = (v, x, w, h = 130) => Math.abs(v.x - x) < w && (v.alt || 0) < h;
 const last = () => fx[fx.length - 1];
+// dấu đỏ đóng lên người địch, đi theo địch
+function stampMark(v, text, life) {
+  add(life, t => { const s = t < 5 ? 1.8 - t * .16 : 1, x = v.x, y = GY - 92 - (v.alt || 0); g.save(); g.translate(Math.round(x), Math.round(y)); g.rotate(-.18); g.scale(s, s); g.globalAlpha = t > life - 15 ? (life - t) / 15 : 1;
+    g.strokeStyle = TAG.red; g.lineWidth = 4; g.strokeRect(-62, -18, 124, 36); g.lineWidth = 2; g.strokeRect(-56, -13, 112, 26);
+    g.fillStyle = TAG.red; g.font = '900 20px "Segoe UI",sans-serif'; g.textAlign = 'center'; g.fillText(text, 0, 7); g.restore(); });
+}
 const kept = (a, n) => a.an === n && a.hp > 0; // hiệu ứng chỉ chạy khi người ra chiêu còn đang ở đúng chiêu đó
 // quả cầu gai bạc của Nhím Cuộn
 function spikeBall(x, y, r, spin) {
@@ -180,7 +230,7 @@ function fire(a, e) {
   if (e.sound) return startSound(a);
   if (e.lunge) a.x = clamp(a.x + e.lunge * f, 70, W - 70);
   if (e.slip) a.slide = e.slip * f;
-  if (e.hit) hurt(a, e.hit);
+  let got = 0; if (e.hit) { const hp = tg.hp; hurt(a, e.hit); got = tg.hp < hp; }
   if (e.streak) add(9, t => { for (let i = 0; i < 6; i++) pline([[a.x - f * (20 + i * 9 + t * 6), GY - 20 - i * 26], [a.x - f * (100 + i * 12), GY - 20 - i * 26]], 2, 'rgba(235,245,255,.75)'); });
   if (e.flurry) { // Liên Hoàn Cước: quạt chân tàn ảnh trước mặt
     const x0 = a.x;
@@ -209,6 +259,33 @@ function fire(a, e) {
         if (cd > 0) cd--; else if (n < 6 && inBox(tg, a.x, 54, 120)) { n++; cd = 5; hurt(a, n < 6 ? [16, 9999, 1, 0, 1] : [40, 9999, 6, 'down', 1]); sparks(tg.x, GY - 60, '#e9f8ff', 7); }
         if (t % 4 === 0) dust(a.x, GY, 2, -f, 5); });
     a.busy = last();
+  }
+  if (e.dash2) { // lao tới trước khi đóng dấu, dừng trước mặt địch
+    const go = clamp(Math.abs(tg.x - a.x) - 80, 0, e.dash2), x0 = a.x;
+    add(6, () => { }, t => { if (kept(a, 'u')) a.x = clamp(x0 + go * f * ease(t / 6), 70, W - 70); });
+  }
+  if (e.stamp && got) stampMark(tg, 'VI PHẠM', 80);
+  if (e.rewind) { // Tua Lại: vạch nhiễu băng video, kéo địch về chỗ của 1 giây trước
+    const [hx, ha] = a.hist[0] || [tg.x, tg.alt || 0];
+    add(22, t => { g.globalAlpha = t < 16 ? .8 : (22 - t) / 6; for (let i = 0; i < 9; i++) { const y = (i * 53 + t * 31) % H; g.fillStyle = i % 3 ? 'rgba(127,216,255,.35)' : 'rgba(232,50,58,.35)'; g.fillRect(0, y, W, 3 + i % 4); }
+      g.fillStyle = '#ffffff'; g.font = '900 18px "Segoe UI",sans-serif'; g.textAlign = 'left'; if ((t >> 2) % 2) g.fillText('◀◀ TUA LẠI', 20, 140); g.globalAlpha = 1; },
+      t => { if (t !== 8 || !kept(a, 'wu')) return; tg.x = clamp(hx, 70, W - 70); tg.alt = Math.max(0, ha); tg.vy = 0; tg.play('hit'); const hp = tg.hp; hurt(a, [30, 9999, 0, 0, 1]); tg.slide = 0; if (tg.hp < hp) sparks(tg.x, GY - 70 - tg.alt, '#7fd8ff', 12); });
+  }
+  if (e.scan) { // Quét AI: tia quét chạy ngang cả sân trong 30 khung
+    const x0 = a.x; let done = 0;
+    add(32, t => { const x = x0 + f * t * 26; g.fillStyle = 'rgba(127,216,255,.18)'; g.fillRect(x - 18, 40, 36, GY - 40); g.fillStyle = '#7fd8ff'; g.fillRect(x - 2, 40, 4, GY - 40);
+      for (let y = 50; y < GY; y += 22) { g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(x - 10, y, 20, 2); } },
+      t => { const x = x0 + f * t * 26, px = x0 + f * (t - 1) * 26; if (!done && (px - tg.x) * (x - tg.x) <= 0) { done = 1; hurt(a, [45, 9999, 4, 'stun', 1]); } });
+  }
+  if (e.report) { // Lập Biên Bản: 6 tờ giấy bay ghim quanh địch, rồi đập dấu
+    const pins = [];
+    add(70, t => { if (!kept(a, 'i')) return;
+      for (let i = 0; i < 6; i++) { const b = 4 + i * 7, u = clamp((t - b) / 8, 0, 1); if (t < b) continue; const q = pins[i] || [0, 0];
+        const x = lerp(a.x + 20 * f, tg.x + q[0], ease(u)), y = lerp(GY - 110, GY - 40 - tg.alt + q[1], ease(u)), r = u < 1 ? t * .6 + i : q[2] || 0;
+        g.save(); g.translate(Math.round(x), Math.round(y)); g.rotate(r); g.fillStyle = OUT; g.fillRect(-13, -17, 26, 34); g.fillStyle = '#f4f6fb'; g.fillRect(-11, -15, 22, 30);
+        g.fillStyle = '#8d8fa0'; for (let j = 0; j < 4; j++) g.fillRect(-7, -9 + j * 6, 14, 2); g.fillStyle = TAG.red; g.fillRect(-11, -15, 22, 4); g.restore(); } },
+      t => { if (!kept(a, 'i')) return; for (let i = 0; i < 6; i++) if (t === 12 + i * 7) { pins[i] = [rnd(-34, 34), -rnd(0, 90), rnd(-.5, .5)]; hurt(a, [14, 9999, 0, 0, 1]); }
+        if (t === 58) { const hp = tg.hp; hurt(a, [90, 9999, 10, 'down', 1]); flash = 8; shake = 22; if (tg.hp < hp) stampMark(tg, 'BIÊN BẢN', 90); } });
   }
   if (e.storm) { // Bão Gai: chạy vòng quanh địch thành lốc, gai bắn vào trong
     const cx = clamp(tg.x, 150, W - 150), f0 = f; let n = 0;

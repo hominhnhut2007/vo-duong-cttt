@@ -102,7 +102,7 @@ TRAITS.thac3 = `const START_FORM = 3; const AURA = ['#ffd24a', '#fff6c8']; const
     judge: v => judge3(me, v) // Ấn Phán Xét, hồi năng lượng của Cuồng Nộ
   };`;
 TRAITS.nhiem = `const AURA = ['#7fd8ff', '#ffffff']; const SPEED = [4.6, 5.8], DASH = [30, 34], GAIN = gainAp, CUTBACK = null;
-  const HELPER = () => { if (me.cd) me.cd--; };
+  const HELPER = () => { if (me.cd) me.cd--; track(); };
   const EXTRA = () => { };`;
 TRAITS.long = `const AURA = ['#c8342b', '#161020']; const SPEED = [3.6, 5.2], DASH = [18, 0], GAIN = gainAp, CUTBACK = null;
   const HELPER = () => { if (me.cd) me.cd--; if (me.phase) me.phase--; };
@@ -142,6 +142,7 @@ function proxy(B) {
   p.set = () => B().me().set();
   Object.defineProperty(p, 'id', { get: () => B().id }); // đối thủ là ai (Nhiệm dạng 2 cần biết để khắc chế)
   Object.defineProperty(p, 'aiUser', { get: () => AI_CHARS.includes(B().id) });
+  Object.defineProperty(p, 'label', { get: () => B().label }); // tên hiển thị, cho cảnh biến hình của Nhiệm
   p.step = () => B().settleStep();
   p.draw = function (tint) { // vẽ đối thủ, đồng thời chép sang lớp nháp của hộp đang gọi (cảnh ultimate cần)
     const other = B(), mine = SIDES[1 - other.slot]; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); other.me().draw(tint); ctx.restore();

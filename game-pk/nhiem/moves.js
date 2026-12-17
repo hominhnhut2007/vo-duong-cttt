@@ -52,4 +52,14 @@ const A1 = {
   dash: { n: 'Lướt', k: [[2, { torso: 30, tL: -40, kL: -75, tR: 55, kR: 10 }], [8, { torso: 36, head: -20, tL: -55, kL: -80, tR: 62, kR: 24, aF: -60, fF: -50 }, { streak: 1 }], [4, { torso: 10 }]] }
 };
 
-const A2 = { ...A1 };
+// dạng 2 Thanh tra AI: ba cú đá, còn lại là nghiệp vụ thanh tra
+const DESK = { torso: 4, head: 6, aF: 70, fF: 150, aB: -20, fB: 30, ...STANCE };
+const A2 = {
+  ...BASE, j1: A1.j1, j2: A1.j2, sj: A1.sj, kj: A1.kj, dash: A1.dash,
+  j3: { ...A1.j3, k: A1.j3.k.map((f, i) => i === 1 ? [f[0], f[1], { hit: [44, 160, 5, 'down'], lunge: 8 }] : f) },
+  u: { n: 'Đóng Dấu Vi Phạm', k: [[6, { torso: 20, ...LOW, aF: 170, fF: 200 }, { dash2: 200 }], // lao tới, giơ con dấu
+    [10, { torso: 30, head: -6, ...LOW, aF: 100, fF: 90 }, { hit: [70, 150, 6, 'down'], stamp: 1, shake: 12 }], [14, DESK]] },
+  wu: { n: 'Tua Lại', k: [[8, { ...DESK, aF: 110, fF: 190, eye: 1 }], [10, { ...DESK, aF: 120, fF: 60, eye: 1 }, { rewind: 1 }], [14, DESK]] },
+  su: { n: 'Quét AI', k: [[6, { ...DESK, aF: 90, fF: 120, head: -6, eye: 1 }], [30, { ...DESK, aF: 92, fF: 92, head: -4, eye: 1 }, { scan: 1 }], [10, DESK]] },
+  i: { n: 'Lập Biên Bản', k: [[10, { ...DESK, aF: 150, fF: 170, eye: 1 }, { say: 'Lập biên bản.', dark: 40 }], [64, { ...DESK, aF: 60, fF: 140, eye: 1 }, { report: 1 }], [14, DESK]] }
+};
