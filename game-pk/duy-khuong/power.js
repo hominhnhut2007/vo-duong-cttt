@@ -735,7 +735,7 @@ KIT.kbomb = a => {
   });
 };
 
-/* U dạng 2: Kraken: Mũi Khoan. Cảnh chèn mắt kraken, kraken quấn quanh Khương thành mũi khoan nằm ngang, lao cày qua sân, ghim địch vào mũi khoan, rồi bẻ ngoặt lên trời hất văng */
+/* U dạng 2: Kraken: Mũi Khoan. Kraken quấn quanh Khương thành mũi khoan nằm ngang, lao cày qua sân, ghim địch vào mũi khoan, cú thúc cuối nổ văng địch */
 const DRL = {};
 function drillDraw(cx, cy, dx, dy, k, spin, al) { // dx, dy: hướng mũi khoan; k: độ dài 0..1; vẽ nửa độ phân giải cho hạt pixel khớp kraken
   if (!DRL.c) { DRL.c = document.createElement('canvas'); DRL.c.width = W / 2; DRL.c.height = H / 2; DRL.q = DRL.c.getContext('2d'); }
@@ -752,20 +752,6 @@ function drillDraw(cx, cy, dx, dy, k, spin, al) { // dx, dy: hướng mũi khoan
   q.fillStyle = '#fff3e0'; q.beginPath(); q.moveTo(L - 34, -10); q.lineTo(L + 12, 0); q.lineTo(L - 34, 10); q.fill(); // mỏ nhọn ở mũi
   q.restore();
   g.save(); g.globalAlpha = al; g.imageSmoothingEnabled = false; g.drawImage(DRL.c, 0, 0, W / 2, H / 2, 0, 0, W, H); g.restore();
-}
-function cutIn(t, life, title, col) { // dải ngang chèn giữa trận: cận cảnh mắt kraken mở ra, tên chiêu
-  const inn = ease(Math.min(1, t / 6)), outk = t > life - 6 ? ease((t - (life - 6)) / 6) : 0, y0 = 70, h = 96, sx = (1 - inn) * -W + outk * W;
-  g.save(); g.translate(Math.round(sx), 0);
-  g.fillStyle = '#0d0708'; g.fillRect(-20, y0, W + 40, h); g.fillStyle = col; g.fillRect(-20, y0 - 4, W + 40, 4); g.fillRect(-20, y0 + h, W + 40, 4);
-  g.save(); g.beginPath(); g.rect(-20, y0, W + 40, h); g.clip();
-  const ex = 250, ey = y0 + h / 2, open = Math.min(1, Math.max(0, (t - 6) / 8));
-  g.fillStyle = '#7a2b14'; g.fillRect(ex - 200, y0, 400, h); g.fillStyle = '#d97757'; for (let i = 0; i < 12; i++) g.fillRect(ex - 200 + i * 34, y0, 16, h); // da kraken có vằn
-  g.fillStyle = '#2a1210'; g.beginPath(); g.ellipse(ex, ey, 150, 40, 0, 0, 6.283); g.fill();
-  g.fillStyle = '#ffd45e'; g.beginPath(); g.ellipse(ex, ey, 140, 34 * open, 0, 0, 6.283); g.fill();
-  if (open > .2) { g.fillStyle = '#140808'; g.fillRect(ex - 7, ey - 32 * open, 14, 64 * open); g.fillStyle = '#fff6e0'; g.fillRect(ex - 60, ey - 12 * open, 10, 6); }
-  g.restore();
-  g.font = 'bold 30px "Be Vietnam Pro", Arial, sans-serif'; g.textBaseline = 'middle'; g.fillStyle = '#2a1210'; g.fillText(title, 452, ey + 3); g.fillStyle = '#fff6e0'; g.fillText(title, 450, ey);
-  g.restore();
 }
 KIT.kdrill = a => {
   const v = foe(a), f = a.face, kx = clamp(a.x - f * 120, 80, W - 80); let rise = 0, ang = 0, spin = 0, pin = 0, n = 0, out = 0, launched = 0, th = 0, endT = 0;
@@ -791,23 +777,21 @@ KIT.kdrill = a => {
       if (pin) { a.hold = 3; v.x = clamp(tx - f * 6, 40, W - 40); v.alt = Math.max(0, GY - ty - 64); if (v.an !== 'hit') v.play('hit');
         if (a.ft % 4 === 2 && n < 6) { n++; hitFrom(a, [8, 900, 0], 0, a.x); sparks(tx, ty, n % 2 ? '#fff6e0' : '#ffd45e', 9); shake = Math.max(shake, 7); punch(.03, 6, tx, ty); } }
     }
-    if (a.i === 3) { th = Math.min(1.25, th + .16); // bẻ ngoặt lên trời
+    if (a.i === 3) { // cú thúc cuối: mũi khoan nổ, địch văng ra
       if (pin) { a.hold = 3; v.x = clamp(tx, 40, W - 40); v.alt = Math.max(0, GY - ty - 64); if (v.an !== 'hit') v.play('hit'); }
       ink.push({ x: tx + rnd(-16, 16), y: ty + rnd(-16, 16), t, s: rnd(6, 13) });
-      if (a.ft >= 10 && !launched) { launched = 1; shake = 26; flash = 7; punch(.12, 22, tx, ty);
+      if (a.ft >= 2 && !launched) { launched = 1; shake = 26; flash = 7; punch(.12, 22, tx, ty);
         if (pin || (Math.hypot(v.x - tx, GY - v.alt - 64 - ty) < 110 && v.an !== 'down')) { hitFrom(a, [50, 900, 14, 'launch'], 0, a.x - f * 20); impactStar(tx, ty, 96, f, '#ff8a3d'); }
         pin = 0; endT = t; for (let i = 0; i < 18; i++) ink.push({ x: tx, y: ty, t, s: rnd(8, 16), vx: rnd(-6, 6), vy: rnd(-10, -2) }); }
     }
-    if (a.i === 4) th = Math.max(0, th - .1);
   }, 1);
-  add(120, t => { // trên hai võ sĩ: bóng mờ, mũi khoan, mực, cảnh chèn
+  add(120, t => { // trên hai võ sĩ: bóng mờ, mũi khoan, mực
     for (const p of ink) { const q = t - p.t; if (q > 30) continue; disc(p.x + (p.vx || 0) * q, p.y + (p.vy || 0) * q + (p.vx ? .3 * q * q : -q * .6), Math.max(1, p.s * (1 - q / 30)), q < 8 ? '#f0a37f' : '#3a1a20'); }
     const k = len(); if (k > 0) { const [cx, cy] = C(), [dx, dy] = dirv();
       for (const gh of ghosts) { const q = t - gh.t; if (q < 9) drillDraw(gh.x, gh.y, dx, dy, k, spin, .22 * (1 - q / 9)); }
       drillDraw(cx, cy, dx, dy, k, spin, 1);
       if (a.i === 2) for (let i = 0; i < 7; i++) { const y = cy - 70 + i * 23, L = 50 + (i * 37 % 60), o = (t * 13 + i * 29) % 60; line(cx - f * (90 + o), y, cx - f * (90 + o + L), y, 3, i % 2 ? '#fff6e0' : '#d97757'); }
       if (a.i >= 2 && a.i <= 3) { const [tx, ty] = tip(); for (let i = 0; i < 4; i++) { const an = rnd(0, 6.283); line(tx, ty, tx + Math.cos(an) * rnd(10, 30), ty + Math.sin(an) * rnd(10, 30), 2, '#ffd45e'); } } }
-    if (t < 26) cutIn(t, 26, 'KRAKEN: MŨI KHOAN', '#d97757');
   });
 };
 
