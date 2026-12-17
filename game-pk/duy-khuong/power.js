@@ -500,37 +500,59 @@ function dragonBody(P, sk, col, al, t) {
   if (col > .99 && sk >= 1) { const [x, y] = P[n - 1], [x0, y0] = P[n - 3]; const a0 = Math.atan2(y - y0, x - x0); for (const s0 of [-1, 1]) line(x, y, x + Math.cos(a0 + s0 * .6) * 22, y + Math.sin(a0 + s0 * .6) * 22, 5, s0 > 0 ? '#a46fc8' : '#7d74df'); star4(x, y, 6, '#ffffff'); } // vây đuôi
   g.restore();
 }
+/* W+U dạng 1: Gemini. Rồng xanh trồi từ dưới đất hất địch lên trời, rồng tím từ trên trời lao xuống đập địch cắm đất */
+const DR2 = ['#7a6cf0', '#9b72cb', '#b06fcf', '#c66dc4', '#d86cb4', '#e46aa6'];
+function wyrm(x, y, vx, vy, tailDx, tailDy) { // một con rồng: đầu và đường thân đã bay qua
+  const Hs = []; for (let k = 0; k <= 200; k++) Hs.push([x + tailDx * k * 2.2, y + tailDy * k * 2.2]);
+  return { x, y, vx, vy, Hs, fade: 1, on: 1, open: .3 };
+}
+function wyrmSteer(d, tx, ty, sp, turn) {
+  const want = Math.atan2(ty - d.y, tx - d.x), cur = Math.atan2(d.vy, d.vx); let q = want - cur; while (q > Math.PI) q -= 6.283; while (q < -Math.PI) q += 6.283;
+  const n = cur + clamp(q, -turn, turn); d.vx = Math.cos(n) * sp; d.vy = Math.sin(n) * sp;
+}
+function wyrmMove(d) { d.x += d.vx; d.y += d.vy; d.Hs.unshift([d.x, d.y]); if (d.Hs.length > 300) d.Hs.pop(); }
+function wyrmDraw(d, pal, t) {
+  if (!d.on || d.fade <= 0) return; const keep = DR.body; DR.body = pal;
+  g.save(); g.beginPath(); g.rect(-60, -200, W + 120, GY + 202); g.clip(); // phần dưới mặt đất bị che: rồng như chui ra / cắm xuống đất
+  dragonBody(trailPts(d.Hs, DR.N, DR.SP), 1, 1, d.fade, t); dragonHead(d.x, d.y, Math.atan2(d.vy, d.vx), d.open, 1, d.fade);
+  g.restore(); DR.body = keep;
+}
 KIT.banana = a => {
-  const v = foe(a), f = v.x >= a.x ? 1 : -1; let phase = 0, caught = 0, n = 0, toss = 0, gone = 0, birth = 0, fade = 1, vx = 0, vy = 0, dive = 0;
-  a.busy.wu = 220; const sparkles = [], Hs = [];
-  const hx0 = clamp(a.x + f * 110, 60, W - 60), hy0 = GY - 170; // dáng nằm lúc mới vẽ: đầu ngẩng, thân uốn chữ S về phía Khương
-  for (let k = 0; k <= 160; k++) { const s1 = k / 160; Hs.push([hx0 - f * s1 * 330, hy0 + Math.sin(s1 * 6.28) * 34 + s1 * 90]); }
-  let hx = hx0, hy = hy0, ang = f > 0 ? 0 : Math.PI;
-  add(190, t => {
+  const v = foe(a), f = a.face; let bx = v.x, D1 = null, D2 = null, held = 0, slam = 0, done = 0, gone = 0, glow = 0;
+  a.busy.wu = 220; const sparkles = [];
+  const vy0 = () => GY - v.alt - 66;
+  const grab = (x, alt) => { v.x = clamp(x, 40, W - 40); v.alt = Math.max(0, alt); if (v.an !== 'hit' && v.an !== 'down') v.play('hit'); };
+  add(150, t => {
     if (gone) return;
-    const sk = clamp((t - 2) / 8, 0, 1), col = clamp((t - 10) / 4, 0, 1), P = trailPts(Hs, DR.N, DR.SP);
-    if (sk < 1) { const tip = P[Math.min(DR.N - 1, Math.floor(sk * DR.N))]; star4(tip[0], tip[1], 9, '#ffffff'); star4(tip[0], tip[1], 4, DR.gold); }
-    for (const p of sparkles) { const k = t - p.t; if (k < 26) star4(p.x + p.vx * k, p.y + p.vy * k, Math.max(1, 7 - k / 4), p.c); }
-    dragonBody(P, sk, col, fade, t);
-    if (sk > .02) dragonHead(hx, hy, ang, caught ? (Math.sin(t * .9) > 0 ? 1 : .15) : birth && t - birth < 10 ? 1 : phase ? .3 + .25 * Math.sin(t / 3) : 0, col > .5, fade);
-    if (birth && t - birth < 14) { ring(hx, hy, 24 + (t - birth) * 10, 3, '#a46fc8'); ring(hx, hy, 14 + (t - birth) * 7, 2, '#ffffff'); }
+    if (glow && !D1) { const q = t - glow; for (let i = 0; i < 3; i++) ring(bx, GY - 2, 18 + ((q * 3 + i * 14) % 44), 2, i % 2 ? '#4285f4' : '#c9a7ff'); g.fillStyle = 'rgba(66,133,244,.35)'; g.fillRect(bx - 34, GY - 3, 68, 5); }
+    for (const p of sparkles) { const k = t - p.t; if (k < 24) star4(p.x + p.vx * k, p.y + p.vy * k, Math.max(1, 6 - k / 4), p.c); }
+    if (D1) wyrmDraw(D1, DR.body, t);
+    if (D2) wyrmDraw(D2, DR2, t);
+    if (slam && t - slam < 16) { const q = t - slam; ring(bx, GY - 4, 20 + q * 16, Math.max(1, 8 - q / 2), '#c9a7ff'); ring(bx, GY - 4, 10 + q * 11, 2, '#ffffff'); }
   }, t => {
-    if (gone) return;
-    if (t < 14 && a.an !== 'wu') { gone = 1; sparks(hx, hy, '#9b72cb', 12); return; } // bị ngắt khi đang vẽ thì bức vẽ tan
-    if (t === 14) { phase = 1; birth = t; shake = 12; flash = 3; vx = f * 9; vy = -13; }
-    if (!phase) return;
-    const ty = GY - v.alt - 80;
-    const steer = (tx, tyy, sp, turn) => { const want = Math.atan2(tyy - hy, tx - hx), cur = Math.atan2(vy, vx); let d = want - cur; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; const nA = cur + clamp(d, -turn, turn); vx = Math.cos(nA) * sp; vy = Math.sin(nA) * sp; };
-    if (!caught && !toss) {
-      if (!dive) { steer(lerp(a.x, v.x, .6), 70, 14, .16); if (hy < 110 || t - birth > 22) dive = t; }
-      else { steer(v.x, ty, 20, .2); if (Math.abs(v.x - hx) < 44 && Math.abs(ty - hy) < 70 && v.an !== 'down') { caught = t; shake = 10; } if (hy > GY + 20 || t - dive > 40) { toss = t; } }
-      hx += vx; hy += vy;
-    } else if (caught && !toss) { const w = t - caught; hx = v.x - f * 16 + Math.cos(w / 3) * 8; hy = ty + Math.sin(w / 3) * 8; vx = f; vy = 0;
-      if (w % 7 === 3 && n < 3) { n++; hitFrom(a, [16, 900, 0], 'gem', hx - 40 * f); shake = Math.max(shake, 7); sparks(v.x, ty, '#ffffff', 8); }
-      if (w >= 24) { toss = t; flash = 5; shake = 16; hitFrom(a, [50, 900, 8, 'launch'], 'gem', hx - 40 * f); impactStar(v.x, ty - 20, 70, f, '#a46fc8'); vx = f * 6; vy = -16; } }
-    else { steer(hx + f * 60, -200, 17, .12); hx += vx; hy += vy; fade = Math.max(0, 1 - (t - toss) / 26); if (fade <= 0) gone = 1; }
-    ang = Math.atan2(vy, vx); Hs.unshift([hx, hy]); if (Hs.length > 260) Hs.pop();
-    if (t % 2 === 0) { const P = trailPts(Hs, DR.N, DR.SP), q = P[DR.N - 1]; sparkles.push({ t, x: q[0], y: q[1], vx: rnd(-1, 1), vy: rnd(-1, 1), c: rnd(0, 1) < .5 ? '#4285f4' : '#c9a7ff' }); }
+    if (gone || done) return;
+    if (t < 12 && a.an !== 'wu') { gone = 1; return; } // bị ngắt trước khi rồng ra thì thôi
+    if (t === 6) { bx = clamp(v.x, 60, W - 60); glow = t; shake = 4; }
+    if (t === 12) { // rồng 1 trồi lên ngay dưới chân địch
+      D1 = wyrm(bx, GY + 40, 0, -26, 0, 1); D1.open = 1; shake = 16; flash = 3; crack(bx, 1); dust(bx, GY, 16, 0, 10); debris(bx, GY - 6, 14, '#8f8474');
+      if (Math.abs(v.x - bx) < 70 && v.alt < 120 && v.an !== 'down') { held = 1; hitFrom(a, [30, 900, 0], 'gem', bx); impactStar(bx, vy0(), 56, f, '#4285f4'); }
+    }
+    if (D1 && D1.on) {
+      if (t < 24) { D1.vx = Math.sin(t / 3) * 3; wyrmMove(D1); if (held === 1) grab(bx, GY - D1.y - 50); }
+      else { if (held === 1) { held = 2; D1.open = .3; } wyrmSteer(D1, D1.x - f * 300, -400, 20, .14); wyrmMove(D1); D1.fade -= .03; if (D1.fade <= 0) D1.on = 0; }
+    }
+    if (held === 2 && !D2?.hit) grab(bx, 230 + Math.sin(t / 4) * 6); // địch lơ lửng chờ rồng thứ hai
+    if (t === 26) { D2 = wyrm(bx - f * 300, -70, f * 8, 18, -f * .4, -1); D2.open = 1; flash = 2; }
+    if (D2 && D2.on && !D2.hit) {
+      wyrmSteer(D2, v.x, vy0(), 27, .3); wyrmMove(D2);
+      if (Math.hypot(D2.x - v.x, D2.y - vy0()) < 54 && v.an !== 'down') { D2.hit = t; shake = 14; flash = 4; hitFrom(a, [15, 900, 0], 'gem', D2.x - 30 * f); impactStar(v.x, vy0(), 70, f, '#c66dc4'); held = 3; }
+      else if (D2.y > GY + 20) { D2.hit = t; held = 0; slam = t; shake = 14; crack(D2.x, 1); dust(D2.x, GY, 14, 0, 9); } // trượt: cắm đất
+    } else if (D2 && D2.hit) {
+      if (held === 3) { D2.vx = 0; D2.vy = 24; wyrmMove(D2); grab(D2.x, GY - D2.y - 40);
+        if (v.alt <= 0) { held = 0; slam = t; bx = v.x; v.alt = 0; shake = 26; flash = 6; punch(.1, 16, v.x, GY - 40); crack(v.x, 1); dust(v.x, GY, 20, 0, 12); debris(v.x, GY - 6, 14, '#8f8474'); hitFrom(a, [55, 900, 12, 'down'], 'gem', v.x - 40 * f); } }
+      else { D2.vy = 24; wyrmMove(D2); D2.fade -= .05; if (D2.fade <= 0) { D2.on = 0; if (!D1 || !D1.on) done = 1; } }
+    }
+    for (const d of [D1, D2]) if (d && d.on && t % 2 === 0) { const P = trailPts(d.Hs, DR.N, DR.SP), q = P[DR.N - 1]; sparkles.push({ t, x: q[0], y: q[1], vx: rnd(-1, 1), vy: rnd(-1, 1), c: rnd(0, 1) < .5 ? '#4285f4' : '#e46aa6' }); }
   });
 };
 
@@ -643,7 +665,87 @@ KIT.subs = a => {
   });
 };
 
+
+/* I dạng 2: Kraken: Bom Tensor. Kraken trồi lên sau lưng, há miệng hút năng lượng thành một quả cầu đặc, nén lại rồi bắn thẳng vào địch, nổ thành vòm */
+KIT.kbomb = a => {
+  const v = foe(a), f = a.face, kx = clamp(a.x - f * 150, 80, W - 80); let rise = 0, sink = 0, out = 0, R0 = 0, ball = null, boom = 0, bxp = 0, byp = 0, fizz = 0;
+  const motes = [], mouth = () => [kx + f * 26, GY + 40 - 200 * rise + 34 + sink * 9];
+  add(190, t => { // thân kraken, nằm dưới hai võ sĩ
+    if (out || rise <= 0) { if (t >= 4 && t < 12) for (let i = 0; i < 4; i++) disc(kx + rnd(-60, 60), GY - 2, rnd(3, 7), '#8f8474'); return; }
+    const by = GY + 40 - 200 * rise + sink * 9, charging = t >= 28 && !ball && !fizz;
+    krakenBody(kx, by, f * 4, charging || (ball && !boom), charging ? .9 + Math.sin(t / 2) * .1 : ball ? .6 : .2);
+  }, t => {
+    if (t === 4) { shake = 10; crack(kx, 1); dust(kx, GY, 14, 0, 9); }
+    if (t >= 6 && !sink) rise = Math.min(1, rise + .07);
+    if (!ball && !fizz && t >= 28 && a.an !== 'i') { fizz = t; sink = 1; sparks(...mouth(), '#f0a37f', 14); } // Khương bị ngắt khi đang tụ: quả cầu tan
+    if (!sink && boom && t - boom > 24) sink = 1;
+    if (sink) { sink++; rise = Math.max(0, rise - .05); if (rise <= 0) out = 1; }
+  }, 1);
+  add(190, t => { // năng lượng tụ về miệng, quả cầu, đường bay, vụ nổ
+    const [mx, my] = mouth();
+    if (!ball && !fizz && t >= 28) {
+      for (const m of motes) { const x = mx + Math.cos(m.a) * m.r, y = my + Math.sin(m.a) * m.r, x2 = mx + Math.cos(m.a) * (m.r + 18), y2 = my + Math.sin(m.a) * (m.r + 18); line(x, y, x2, y2, m.w, m.c); }
+      if (R0 > 1) {
+        burst(mx, my, R0 + 10, t / 3, '#2a1210', 14, 5); burst(mx, my, R0 + 6, -t / 4, '#d97757', 10, 3);
+        disc(mx, my, R0 + 3, '#2a1210'); disc(mx, my, R0, '#7a2b14'); disc(mx, my, R0 * .78, '#d97757'); disc(mx - R0 * .15, my - R0 * .15, R0 * .45, '#f6c79a'); disc(mx - R0 * .2, my - R0 * .2, R0 * .2, '#fff6e0');
+        if (t > 70) { const q = (t - 70) / 12; ring(mx, my, R0 + 60 * (1 - q), 3, '#fff6e0'); ring(mx, my, R0 + 34 * (1 - q), 2, '#d97757'); }
+      }
+    }
+    if (ball && !boom) {
+      for (let i = 1; i <= 5; i++) disc(ball.x - ball.vx * i * .9, ball.y - ball.vy * i * .9, 26 - i * 4, i % 2 ? 'rgba(217,119,87,.55)' : 'rgba(42,18,16,.5)');
+      burst(ball.x, ball.y, 40, t / 2, '#2a1210', 12, 5); disc(ball.x, ball.y, 31, '#2a1210'); disc(ball.x, ball.y, 28, '#7a2b14'); disc(ball.x, ball.y, 21, '#d97757'); disc(ball.x - 5, ball.y - 5, 11, '#f6c79a'); disc(ball.x - 6, ball.y - 6, 5, '#fff6e0');
+    }
+    if (boom) { const q = t - boom, Rr = 240 * ease(Math.min(1, q / 12)), al = q < 14 ? 1 : Math.max(0, 1 - (q - 14) / 22);
+      g.save(); g.globalAlpha = al; g.beginPath(); g.rect(-60, -100, W + 120, GY + 104); g.clip();
+      for (const [k, c] of [[1, '#2a1210'], [.94, '#7a2b14'], [.8, '#d97757'], [.6, '#f0a37f'], [.38, '#fff6e0']]) disc(bxp, byp, Rr * k, c);
+      g.restore(); g.globalAlpha = 1;
+      if (q < 20) { ring(bxp, byp, Rr + q * 6, Math.max(1, 10 - q / 2), '#fff6e0'); g.fillStyle = `rgba(255,246,224,${Math.max(0, .6 - q / 30)})`; g.fillRect(bxp - Rr * 1.6, GY - 6, Rr * 3.2, 8); }
+      for (let i = 0; i < 14; i++) { const an = i / 14 * 6.283 + q * .02, rr = Rr * 1.05 + q * 3; if (Math.sin(an) < .2) line(bxp + Math.cos(an) * Rr * .9, byp + Math.sin(an) * Rr * .9, bxp + Math.cos(an) * rr, byp + Math.sin(an) * rr, 4, '#2a1210'); }
+    }
+  }, t => {
+    const [mx, my] = mouth();
+    if (fizz) return;
+    if (t >= 28 && !ball) {
+      dark = Math.max(dark, 18);
+      if (t < 76) for (let i = 0; i < 3; i++) motes.push({ a: rnd(0, 6.283), r: rnd(160, 260), sp: rnd(7, 12), w: rnd(2, 5) | 0, c: ['#d97757', '#fff6e0', '#7b3fb8', '#f0a37f', '#2a1210'][i + (t % 3)] });
+      for (const m of motes) { m.r -= m.sp; m.a += .03; } for (let i = motes.length - 1; i >= 0; i--) if (motes[i].r < R0) motes.splice(i, 1);
+      R0 = t < 70 ? lerp(0, 54, (t - 28) / 42) : lerp(54, 26, ease(Math.min(1, (t - 70) / 12))); if (t % 6 === 0) shake = Math.max(shake, 3);
+      if (t === 84) { const tx = clamp(v.x, 40, W - 40), ty = Math.min(GY - 30, GY - v.alt - 60), d = Math.hypot(tx - mx, ty - my), n = Math.max(6, Math.round(d / 22)); ball = { x: mx, y: my, vx: (tx - mx) / n, vy: (ty - my) / n, n, tx, ty }; flash = 4; shake = 12; }
+      return;
+    }
+    if (ball && !boom) { ball.x += ball.vx; ball.y += ball.vy; if (--ball.n <= 0) {
+      boom = t; bxp = ball.tx; byp = Math.max(ball.ty, GY - 60); flash = 12; shake = 32; punch(.12, 22, bxp, byp); crack(bxp, 1); debris(bxp, GY - 6, 18, '#8f8474'); dust(bxp, GY, 24, 0, 14);
+      if (Math.abs(v.x - bxp) < 170 && v.alt < 260) hitFrom(a, [100, 900, 18, 'launch'], 0, bxp - f * 40); } }
+  });
+};
 const KR = {};
+/* thân kraken: vẽ ở nửa độ phân giải rồi phóng lên, cho ra hạt pixel khớp với nhân vật. Dùng chung cho U và I dạng 2 */
+function krakenBody(kx, by, look, rage, maw) {
+  // thân vẽ ở nửa độ phân giải rồi phóng lên, cho ra hạt pixel khớp với nhân vật
+  if (!KR.c) { KR.c = document.createElement('canvas'); KR.c.width = W / 2; KR.c.height = H / 2; KR.q = KR.c.getContext('2d'); }
+  const q = KR.q, keep = g; q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, W / 2, H / 2); q.setTransform(.5, 0, 0, .5, 0, 0); g = q;
+  try {
+    g.save(); g.beginPath(); g.rect(-40, -40, W + 80, GY + 2); g.clip();
+    const body = () => { g.beginPath(); g.ellipse(kx, by + 40, 76, 70, 0, 0, 6.283); g.ellipse(kx, by - 66, 104, 112, 0, 0, 6.283); };
+    g.fillStyle = '#2a1210'; g.beginPath(); g.ellipse(kx, by + 40, 82, 76, 0, 0, 6.283); g.ellipse(kx, by - 66, 110, 118, 0, 0, 6.283); g.fill(); // viền tối
+    for (let i = 0; i < 5; i++) { const sx = kx - 64 + i * 32, h = 46 + (i === 2 ? 22 : i % 2 ? 8 : 0); g.fillStyle = '#2a1210'; g.beginPath(); g.moveTo(sx - 16, by - 150); g.lineTo(sx + 2, by - 150 - h); g.lineTo(sx + 16, by - 150); g.fill(); g.fillStyle = i % 2 ? '#a8431f' : '#c2552c'; g.beginPath(); g.moveTo(sx - 10, by - 150); g.lineTo(sx + 2, by - 146 - h); g.lineTo(sx + 10, by - 150); g.fill(); } // vây gai
+    const gr = g.createLinearGradient(kx - 100, by - 170, kx + 80, by + 100); gr.addColorStop(0, '#f6a07a'); gr.addColorStop(.45, '#d97757'); gr.addColorStop(1, '#7a2b14');
+    g.fillStyle = gr; body(); g.fill();
+    g.save(); body(); g.clip(); g.fillStyle = 'rgba(80,20,8,.35)'; for (let y = by - 180; y < by + 120; y += 4) for (let x = kx - 120 + ((y >> 2) % 2) * 2; x < kx + 120; x += 4) if ((x - kx) * .6 + (y - by) > 40) g.fillRect(x, y, 2, 2); // chấm đổ bóng
+    g.strokeStyle = 'rgba(110,30,12,.55)'; g.lineWidth = 7; for (const [oy, w] of [[-140, 60], [-118, 84], [-94, 98]]) { g.beginPath(); g.ellipse(kx, by + oy + 40, w, 26, 0, 3.6, 5.8); g.stroke(); } // sọc vằn
+    g.strokeStyle = '#5a1a0a'; g.lineWidth = 3; g.beginPath(); g.moveTo(kx + 50, by - 130); g.lineTo(kx + 70, by - 96); g.moveTo(kx + 56, by - 118); g.lineTo(kx + 74, by - 112); g.stroke(); // sẹo
+    g.fillStyle = 'rgba(255,240,207,.28)'; for (const [ox, oy, r] of [[-56, -140, 14], [-74, -96, 9], [-30, -160, 8]]) { g.beginPath(); g.arc(kx + ox, by + oy, r, 0, 6.283); g.fill(); } g.restore();
+    for (const s0 of [-1, 1]) { const ex = kx + s0 * 38, ey = by - 24; // mắt thú: tròng vàng, con ngươi dọc, phát sáng khi nổi điên
+      if (rage) { g.fillStyle = 'rgba(255,170,60,.35)'; g.beginPath(); g.arc(ex, ey, 30, 0, 6.283); g.fill(); }
+      g.fillStyle = '#2a1210'; g.beginPath(); g.ellipse(ex, ey, 24, 18, 0, 0, 6.283); g.fill(); g.fillStyle = rage ? '#ffd45e' : '#f0c05a'; g.beginPath(); g.ellipse(ex, ey, 20, 14, 0, 0, 6.283); g.fill();
+      g.fillStyle = '#140808'; g.fillRect(Math.round(ex + look - 3), ey - 12, 6, 24); g.fillStyle = '#fff6e0'; g.fillRect(ex - 12, ey - 8, 4, 4);
+      g.fillStyle = '#2a1210'; g.beginPath(); g.moveTo(kx + s0 * 8, ey - 14); g.lineTo(kx + s0 * 66, ey - 42); g.lineTo(kx + s0 * 70, ey - 26); g.lineTo(kx + s0 * 14, ey - 4); g.fill(); } // mày gồ
+    const my = by + 30, mw = 54, mh = 8 + maw * 34; g.fillStyle = '#2a1210'; g.beginPath(); g.ellipse(kx, my, mw, mh, 0, 0, 6.283); g.fill(); g.fillStyle = '#5a0f12'; g.beginPath(); g.ellipse(kx, my + 2, mw - 8, Math.max(2, mh - 8), 0, 0, 6.283); g.fill(); // mồm
+    g.fillStyle = '#fff3e0'; for (let i = -4; i <= 4; i++) { const tx = kx + i * 11; g.beginPath(); g.moveTo(tx - 5, my - mh + 2); g.lineTo(tx, my - mh + 12 + maw * 6); g.lineTo(tx + 5, my - mh + 2); g.fill(); g.beginPath(); g.moveTo(tx - 5, my + mh - 2); g.lineTo(tx, my + mh - 12 - maw * 6); g.lineTo(tx + 5, my + mh - 2); g.fill(); } // răng
+    g.restore();
+  } finally { g = keep; }
+  g.save(); g.imageSmoothingEnabled = false; g.drawImage(KR.c, 0, 0, W / 2, H / 2, 0, 0, W, H); g.restore();
+}
 /* U dạng 2: Kraken. Bạch tuộc cam khổng lồ trồi lên sau lưng địch, vỗ úp, nhấc lên, đập xuống, rồi lặn */
 KIT.kraken = a => {
   const v = foe(a), f = a.face, kx = clamp(v.x + f * 110, 90, W - 90); let rise = 0, cx = v.x, held = 0, hx = 0, out = 0, sink = 0;
@@ -661,30 +763,7 @@ KIT.kraken = a => {
     g.save(); g.beginPath(); g.rect(-40, -40, W + 80, GY + 42); g.clip();
     for (let i = 0; i < 6; i++) { const bx = kx - 100 + i * 40, sw = Math.sin(t / 5 + i) * 30; g.save(); g.translate(bx, GY + 10); g.scale(SPRK * 1.3, SPRK * 1.3); tentacle(0, 30, sw / (SPRK * 1.3), -90 / (SPRK * 1.3) + Math.cos(t / 4 + i) * 10, 1, i % 2 ? 1 : -1, .7, 1); g.restore(); } // xúc tu nhỏ quanh gốc
     g.restore();
-    // thân vẽ ở nửa độ phân giải rồi phóng lên, cho ra hạt pixel khớp với nhân vật
-    if (!KR.c) { KR.c = document.createElement('canvas'); KR.c.width = W / 2; KR.c.height = H / 2; KR.q = KR.c.getContext('2d'); }
-    const q = KR.q, keep = g; q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, W / 2, H / 2); q.setTransform(.5, 0, 0, .5, 0, 0); g = q;
-    try {
-      g.save(); g.beginPath(); g.rect(-40, -40, W + 80, GY + 2); g.clip();
-      const body = () => { g.beginPath(); g.ellipse(kx, by + 40, 76, 70, 0, 0, 6.283); g.ellipse(kx, by - 66, 104, 112, 0, 0, 6.283); };
-      g.fillStyle = '#2a1210'; g.beginPath(); g.ellipse(kx, by + 40, 82, 76, 0, 0, 6.283); g.ellipse(kx, by - 66, 110, 118, 0, 0, 6.283); g.fill(); // viền tối
-      for (let i = 0; i < 5; i++) { const sx = kx - 64 + i * 32, h = 46 + (i === 2 ? 22 : i % 2 ? 8 : 0); g.fillStyle = '#2a1210'; g.beginPath(); g.moveTo(sx - 16, by - 150); g.lineTo(sx + 2, by - 150 - h); g.lineTo(sx + 16, by - 150); g.fill(); g.fillStyle = i % 2 ? '#a8431f' : '#c2552c'; g.beginPath(); g.moveTo(sx - 10, by - 150); g.lineTo(sx + 2, by - 146 - h); g.lineTo(sx + 10, by - 150); g.fill(); } // vây gai
-      const gr = g.createLinearGradient(kx - 100, by - 170, kx + 80, by + 100); gr.addColorStop(0, '#f6a07a'); gr.addColorStop(.45, '#d97757'); gr.addColorStop(1, '#7a2b14');
-      g.fillStyle = gr; body(); g.fill();
-      g.save(); body(); g.clip(); g.fillStyle = 'rgba(80,20,8,.35)'; for (let y = by - 180; y < by + 120; y += 4) for (let x = kx - 120 + ((y >> 2) % 2) * 2; x < kx + 120; x += 4) if ((x - kx) * .6 + (y - by) > 40) g.fillRect(x, y, 2, 2); // chấm đổ bóng
-      g.strokeStyle = 'rgba(110,30,12,.55)'; g.lineWidth = 7; for (const [oy, w] of [[-140, 60], [-118, 84], [-94, 98]]) { g.beginPath(); g.ellipse(kx, by + oy + 40, w, 26, 0, 3.6, 5.8); g.stroke(); } // sọc vằn
-      g.strokeStyle = '#5a1a0a'; g.lineWidth = 3; g.beginPath(); g.moveTo(kx + 50, by - 130); g.lineTo(kx + 70, by - 96); g.moveTo(kx + 56, by - 118); g.lineTo(kx + 74, by - 112); g.stroke(); // sẹo
-      g.fillStyle = 'rgba(255,240,207,.28)'; for (const [ox, oy, r] of [[-56, -140, 14], [-74, -96, 9], [-30, -160, 8]]) { g.beginPath(); g.arc(kx + ox, by + oy, r, 0, 6.283); g.fill(); } g.restore();
-      for (const s0 of [-1, 1]) { const ex = kx + s0 * 38, ey = by - 24; // mắt thú: tròng vàng, con ngươi dọc, phát sáng khi nổi điên
-        if (rage) { g.fillStyle = 'rgba(255,170,60,.35)'; g.beginPath(); g.arc(ex, ey, 30, 0, 6.283); g.fill(); }
-        g.fillStyle = '#2a1210'; g.beginPath(); g.ellipse(ex, ey, 24, 18, 0, 0, 6.283); g.fill(); g.fillStyle = rage ? '#ffd45e' : '#f0c05a'; g.beginPath(); g.ellipse(ex, ey, 20, 14, 0, 0, 6.283); g.fill();
-        g.fillStyle = '#140808'; g.fillRect(Math.round(ex + look - 3), ey - 12, 6, 24); g.fillStyle = '#fff6e0'; g.fillRect(ex - 12, ey - 8, 4, 4);
-        g.fillStyle = '#2a1210'; g.beginPath(); g.moveTo(kx + s0 * 8, ey - 14); g.lineTo(kx + s0 * 66, ey - 42); g.lineTo(kx + s0 * 70, ey - 26); g.lineTo(kx + s0 * 14, ey - 4); g.fill(); } // mày gồ
-      const my = by + 30, mw = 54, mh = 8 + maw * 34; g.fillStyle = '#2a1210'; g.beginPath(); g.ellipse(kx, my, mw, mh, 0, 0, 6.283); g.fill(); g.fillStyle = '#5a0f12'; g.beginPath(); g.ellipse(kx, my + 2, mw - 8, Math.max(2, mh - 8), 0, 0, 6.283); g.fill(); // mồm
-      g.fillStyle = '#fff3e0'; for (let i = -4; i <= 4; i++) { const tx = kx + i * 11; g.beginPath(); g.moveTo(tx - 5, my - mh + 2); g.lineTo(tx, my - mh + 12 + maw * 6); g.lineTo(tx + 5, my - mh + 2); g.fill(); g.beginPath(); g.moveTo(tx - 5, my + mh - 2); g.lineTo(tx, my + mh - 12 - maw * 6); g.lineTo(tx + 5, my + mh - 2); g.fill(); } // răng
-      g.restore();
-    } finally { g = keep; }
-    g.save(); g.imageSmoothingEnabled = false; g.drawImage(KR.c, 0, 0, W / 2, H / 2, 0, 0, W, H); g.restore();
+    krakenBody(kx, by, look, rage, maw);
     g.save(); g.beginPath(); g.rect(-40, -40, W + 80, GY + 42); g.clip();
     for (let i = 0; i < 9; i++) { const n = i * .7 + t / 14, r = 70 + (i % 3) * 22; disc(kx + Math.cos(n) * r, GY - 8 - Math.abs(Math.sin(n)) * 16, 16 - (i % 3) * 3, i % 2 ? 'rgba(42,18,40,.55)' : 'rgba(70,28,56,.45)'); } // mực khói quanh gốc
     for (const s0 of [-1, 1]) { const [tx, ty] = arm(s0, t), bx = kx + s0 * 70, b0 = GY + 6; g.save(); g.translate(bx, b0); g.scale(SPRK * 2.4, SPRK * 2.4); tentacle(0, 0, (tx - bx) / (SPRK * 2.4), (ty - b0) / (SPRK * 2.4), 1, s0, held && !sink ? 0 : .6, 1, s0 > 0 ? Math.PI : 0); g.restore(); } // hai xúc tu to

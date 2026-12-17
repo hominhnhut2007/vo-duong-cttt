@@ -371,7 +371,7 @@ function cutDraw() {
 /* ---------- phím bấm ---------- */
 const key = {};
 const M1 = [['J', 'j', 'Spam Code (bấm 3 lần)'], ['S+J', 'sj', 'Prompt Injection'], ['K J', 'kj', 'Kernel Panic'], ['U', 'u', 'ChatGPT: Sóng Thần Code'], ['W+U', 'wu', 'Gemini: Nano Banana'], ['S+U', 'su', 'Claude'], ['I', 'i', 'sudo rm -rf /'], ['W+I', 'wi', 'Overclock'], ['S+I', 'tf', 'Biến hình'], ['L', 'dash', 'Alt-Tab (lướt)'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'win', 'Thắng']];
-const M2 = [['J', 'j', 'Đa Luồng (bấm liên tục)'], ['S+J', 'sj', 'Garbage Collector: tóm đập'], ['K J', 'kj', 'Deploy'], ['U', 'u', 'Kraken'], ['W+U', 'wu', 'Extended Thinking'], ['S+U', 'su', 'Bạn Nói Hoàn Toàn Đúng!'], ['I', 'i', 'Sub-agents'], ['S+I', 'si', 'Context Compacted'], ['L', 'dash', 'Phóng xúc tu (lướt)'], ['', 'hit', 'Trúng đòn'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
+const M2 = [['J', 'j', 'Đa Luồng (bấm liên tục)'], ['S+J', 'sj', 'Garbage Collector: tóm đập'], ['K J', 'kj', 'Deploy'], ['U', 'u', 'Kraken'], ['W+U', 'wu', 'Extended Thinking'], ['S+U', 'su', 'Bạn Nói Hoàn Toàn Đúng!'], ['I', 'i', 'Kraken: Bom Tensor'], ['S+I', 'si', 'Context Compacted'], ['L', 'dash', 'Phóng xúc tu (lướt)'], ['', 'hit', 'Trúng đòn'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
 const AI = ['u', 'wu', 'su'], COST = { 1: { i: 100, wi: 100 }, 2: { i: 100, si: 300 } };
 function go(n) { buf = null; me.play(n); $('name').textContent = me.set()[n].n || ''; }
 function canCancel(n) { // nối đòn đang đánh sang chiêu khác
