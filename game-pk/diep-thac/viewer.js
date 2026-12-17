@@ -31,12 +31,13 @@ class Actor {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
     if (alpha === undefined) auraDraw(this, false);
+    const c = this.form === 3 ? .7 : 1; // dạng 3 giơ gươm cao hơn lớp nháp 450 px: vẽ nhỏ lại rồi blit bù, kẻo mất mũi gươm
     const dst = g; g = octx; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = false;
-    g.save(); g.beginPath(); g.rect(0, 0, W, this.pose.y > 20 && !this.pose.rot ? GY + (2 + this.alt) / SPRK : H); g.clip(); // lặn xuống đất thì cắt ở mặt đất
-    g.translate(Math.round(this.x + jx), GY); g.scale(this.face, 1);
+    g.save(); g.beginPath(); g.rect(0, 0, W, this.pose.y > 20 && !this.pose.rot ? GY + (2 + this.alt) * c / SPRK : H); g.clip(); // lặn xuống đất thì cắt ở mặt đất
+    g.translate(Math.round(this.x + jx), GY); g.scale(this.face * c, c);
     drawBody(this.form === 1 ? { ...this.pose, boil: Math.max(this.pose.boil || 0, this.ap > 8 ? this.ap / 100 * .55 : 0) } : this.pose, this.form); g.restore();
     if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
-    g = dst; g.globalAlpha = al * (alpha ?? 1); blit(Math.round(this.x + jx), GY, SPRK, Math.round(this.alt)); g.globalAlpha = 1;
+    g = dst; g.globalAlpha = al * (alpha ?? 1); blit(Math.round(this.x + jx), GY, SPRK / c, Math.round(this.alt)); g.globalAlpha = 1;
     if (alpha === undefined) auraDraw(this, true);
   }
 }
