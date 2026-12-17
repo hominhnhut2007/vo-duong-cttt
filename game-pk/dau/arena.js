@@ -5,9 +5,10 @@ const CHARS = {
   thac: { name: 'Diệp Thác', dir: '../diep-thac/', files: ['atlas', 'rig', 'moves', 'power', 'ult', 'voice', 'audio', 'viewer'] },
   thac3: { name: 'Diệp Thác (dạng 3)', dir: '../diep-thac/', files: ['atlas', 'rig', 'moves', 'power', 'ult', 'form3', 'voice', 'audio', 'viewer'] },
   nhut: { name: 'Minh Nhựt', dir: '../minh-nhut/', files: ['rig', 'moves', 'power', 'ult', 'viewer'] },
-  long: { name: 'Nhật Minh', dir: '../nhat-minh/', files: ['rig', 'moves', 'power', 'viewer'] }
+  long: { name: 'Nhật Minh', dir: '../nhat-minh/', files: ['rig', 'moves', 'power', 'viewer'] },
+  ahtd: { name: 'Anh Hùng Trái Đất', dir: '../anh-hung-trai-dat/', files: ['rig', 'moves', 'power', 'ult', 'viewer'] }
 };
-const IDS = Object.keys(CHARS), COLORS = { khuong: '#d97757', thac: '#3fbf8c', thac3: '#ffd24a', nhut: '#8f74e8', long: '#c8342b' };
+const IDS = Object.keys(CHARS), COLORS = { khuong: '#d97757', thac: '#3fbf8c', thac3: '#ffd24a', nhut: '#8f74e8', long: '#c8342b', ahtd: '#6fc8ff' };
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const SIDES = [];
 let over = 0, stopT = 0, clock = 99 * 60, wins = [0, 0], ended = '', mode = 'cpu', p1 = 'khuong', p2 = 'nhut', slowMo = false, lastForm2 = null, stats = null;
@@ -98,6 +99,10 @@ TRAITS.thac3 = `const START_FORM = 3; const AURA = ['#ffd24a', '#fff6c8']; const
     atk: () => (me.buff3 > T ? 1.2 : 1) * (me.holyT > T ? 1.2 : 1) * (me.doc3 > T ? 1.15 : 1),
     judge: v => judge3(me, v) // Ấn Phán Xét, hồi năng lượng của Cuồng Nộ
   };`;
+TRAITS.ahtd = `const AURA = ['#6fc8ff', '#eaf8ff']; const SPEED = [4.4, 4.6], DASH = [24, 30], GAIN = gainAp, CUTBACK = () => { cutBack(); if (!cut) auraBack(me); };
+  const HELPER = () => { if (me.form === 1) gainAp(me); }; // thanh phụ dạng 1 báo tiến độ tới 3 vạch biến hình
+  const EXTRA = () => { if (!cut) handWisps(me); }; // gió xoáy quanh tay (dạng 1), lửa dọc Huyết Ảnh Kiếm (dạng 2)`;
+
 TRAITS.long = `const AURA = ['#c8342b', '#161020']; const SPEED = [3.6, 5.2], DASH = [18, 0], GAIN = gainAp, CUTBACK = null;
   const HELPER = () => { if (me.cd) me.cd--; if (me.phase) me.phase--; };
   const EXTRA = () => { };`;
@@ -167,6 +172,7 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   if (A.id === 'thac' && !A.ult()) dmg *= me.form === 1 ? .9 : 1.6; // cân bằng theo đấu thử, ultimate giữ nguyên
   if (A.id === 'thac3' && !A.ult()) dmg *= (window.THAC3_BAL || 1.1) * A.hooks.atk(); // Thác dạng 3: cân bằng theo đấu thử
   if (A.id === 'nhut' && !A.ult()) dmg *= NHUT_BAL[me.form - 1]; // cân bằng theo đấu thử
+  if (A.id === 'ahtd' && !A.ult()) dmg *= (window.AHTD_BAL || [2.5, 2.3])[me.form - 1]; // cân bằng theo đấu thử
   if (A.id === 'long') dmg = Math.min(dmg * (window.LONG_BAL || [1.6, 1.7])[me.form - 1], window.LONG_CAP || 190); // cân bằng theo đấu thử, có trần cho một đòn
   if (D.id === 'long') dmg *= window.LONG_DEF || .88; // hắc long hộ thể: Nhật Minh chịu đòn lì hơn
   if (A.id === 'khuong') dmg *= 1.1; // Duy Khương: sát thương 110%
@@ -243,7 +249,7 @@ function think(s) {
   if (inCombo(s) && F.combo >= 3 && Math.random() < .03 && breakCombo(s)) return { dx: 0, guard };
   if (s.route() && Math.random() < .08) s.act('tf');
   const free = s.FREE.includes(m.an), zoner = (s.id === 'thac' && m.form === 1) || (s.id === 'nhut' && m.form === 2) || (s.id === 'khuong' && m.form === 1);
-  const jr = s.id === 'thac3' ? 175 : s.id === 'thac' ? (m.form === 1 ? 420 : 135) : s.id === 'nhut' ? (m.form === 1 ? 115 : 430) : s.id === 'long' ? 135 : (m.form === 1 ? 420 : 230);
+  const jr = s.id === 'thac3' ? 175 : s.id === 'thac' ? (m.form === 1 ? 420 : 135) : s.id === 'nhut' ? (m.form === 1 ? 115 : 430) : s.id === 'long' ? 135 : s.id === 'ahtd' ? (m.form === 1 ? 150 : 185) : (m.form === 1 ? 420 : 230);
   if (!free) { // đang ra đòn: bấm tiếp combo, trúng thì thử nối chiêu
     if (/^j\d$/.test(m.an) && Math.random() < .3 && (d < jr + 40 || m.landed)) s.act('j');
     if (m.landed && Math.random() < .07) s.act(pickW([['u', 3], ['wu', 3], ['su', 2], ['i', 2], ['dash', 1]]));
@@ -255,7 +261,7 @@ function think(s) {
   if ((m.x <= 80 && ai.dx < 0) || (m.x >= 720 && ai.dx > 0)) ai.dx = 0;
   if (--ai.cool <= 0) {
     ai.cool = 12 + Math.random() * 26 | 0;
-    const L = [['j', d < jr ? 6 : 0], ['sj', d < jr + 30 ? 1.2 : 0], ['u', 2], ['wu', 1.6], ['su', 1.4], ['i', m.en >= 100 ? 2.5 : 0], ['wi', (m.form === 1 || m.form === 3) && m.en >= 100 && d < 260 ? 2 : 0], ['si', m.form >= 2 && m.en >= 300 ? 8 : 0], ['dash', s.id === 'nhut' && m.form === 2 ? (d < 190 ? 4 : 0) : d > jr + 120 ? 1 : 0]];
+    const L = [['j', d < jr ? 6 : 0], ['sj', d < jr + 30 ? 1.2 : 0], ['u', 2], ['wu', 1.6], ['su', 1.4], ['i', m.en >= 100 && !(s.id === 'ahtd' && m.form === 1) ? 2.5 : 0], ['wi', (m.form === 1 || m.form === 3) && m.en >= 100 && d < 260 ? 2 : 0], ['si', m.form >= 2 && m.en >= 300 ? 8 : 0], ['dash', s.id === 'nhut' && m.form === 2 ? (d < 190 ? 4 : 0) : d > jr + 120 ? 1 : 0]];
     if (s.id === 'thac' && m.form === 1 && d > 430) L[2][1] = 3;
     const n = pickW(L); if (n) s.act(n);
   }
@@ -276,6 +282,7 @@ const isHuman = slot => mode === '2p' || ((mode === 'cpu' || mode === 'train') &
 function press(slot, code) {
   const s = SIDES[slot], M = mapOf(slot), up = held[M.U], down = held[M.D];
   s.key.A = held[M.L]; s.key.D = held[M.R]; s.key.W = up; s.key.S = down;
+  if (s.id === 'ahtd' && s.me().form === 1 && (M.J.includes(code) || M.K.includes(code)) && M.J.some(c => held[c]) && M.K.some(c => held[c])) return s.act('tf'); // Anh Hùng Trái Đất: J+K cùng lúc biến hình
   const sw = s.id === 'khuong'; // Khương: S+J ra chiêu S+U và ngược lại
   if (M.J.includes(code)) s.act(down ? (sw ? 'su' : 'sj') : 'j');
   if (M.K.includes(code)) s.jump();
@@ -377,7 +384,7 @@ function hud() {
     const hx = HEAD[s.id]; face(s.id, cx - 25, cy - 24, hx - 25, HEADY[s.id] || 0, 50, 50, 50, 50, (FACE[s.id] > 0) === r); ctx.restore();
     // tên, dạng 2, sẵn sàng biến hình
     outlined(s.label + (m.form === 2 ? ' · DẠNG 2' : ''), r ? 800 - 64 : 64, 54, 11, col, r ? 'right' : 'left');
-    if (s.route()) outlined('S+I SẴN SÀNG', r ? 800 - 64 : 64, 68, 10, Date.now() % 600 < 300 ? '#ffe04a' : '#fff6e0', r ? 'right' : 'left');
+    if (s.route()) outlined(s.id === 'ahtd' ? 'J+K SẴN SÀNG' : 'S+I SẴN SÀNG', r ? 800 - 64 : 64, 68, 10, Date.now() % 600 < 300 ? '#ffe04a' : '#fff6e0', r ? 'right' : 'left');
     if (m.form === 3) s.codexHud(ctx, 60, 74, r);
     // góc dưới: chân dung nhỏ, cấp năng lượng, thanh năng lượng, thanh riêng dạng 1
     const px = r ? 800 - 8 - 30 : 8, py = 412;
@@ -456,7 +463,7 @@ const MAPS = [
 let mapIdx = 0, scene = 'menu', menuSel = 0, pick = null, overlay = null, uiT = 0;
 function mapBg() { const m = MAPS[mapIdx]; return m.img && okImg(art(m.img)) ? art(m.img) : null; }
 // tâm đầu (theo trục ngang) trong ảnh assets/vs-*.png và hướng mặt của ảnh đó; thêm võ sinh mới thì thêm một dòng
-const HEAD = { khuong: 49, thac: 42, thac3: 42, nhut: 33, long: 34 }, HEADY = { khuong: 9 }, FACE = { khuong: 1, thac: 1, thac3: 1, nhut: -1, long: -1 };
+const HEAD = { khuong: 49, thac: 42, thac3: 42, nhut: 33, long: 34, ahtd: 26 }, HEADY = { khuong: 9, ahtd: 12 }, FACE = { khuong: 1, thac: 1, thac3: 1, nhut: -1, long: -1, ahtd: 1 };
 const VS_ALIAS = { thac3: 'thac' }, vsName = id => 'vs-' + (VS_ALIAS[id] || id); // dạng khác của cùng một người dùng chung ảnh
 HEAD.thac3 = HEAD.thac; FACE.thac3 = FACE.thac;
 const MENU = [['cpu'], ['2p'], ['net'], ['watch'], ['train'], ['keys'], ['opts']];
