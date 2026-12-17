@@ -8,8 +8,8 @@ const FREE = ['idle', 'run', 'guard'];
 
 class Actor {
   constructor(x, face, form) { this.x = x; this.face = face; this.form = form; this.vy = 0; this.alt = 0; this.hp = 1000; this.en = 100; this.ap = 0; this.last = ''; this.trio = { oto: 0, roi: 0, sac: 0 }; this.full = 0; this.rescue = 1; this.chain = []; this.landed = 0; this.ult = 1; this.auto = 60; this.pose = { ...this.base() }; this.play('idle'); }
-  base() { return this.form === 1 ? IDLE : LURK; }
-  set() { return this.form === 1 ? A1 : A2; }
+  base() { return this.form === 1 ? IDLE : this.form === 3 ? IDLE3 : LURK; }
+  set() { return this.form === 1 ? A1 : this.form === 3 ? A3 : A2; }
   play(n) { this.an = n; this.landed = 0; if (FREE.includes(n)) this.chain = []; this.t = 0; this.i = -1; this.ft = 0; this.from = this.pose; }
   step() {
     const a = this.set()[this.an]; this.t++;
@@ -42,7 +42,7 @@ class Actor {
 }
 
 let T = 0, me, dm, fx = [], dark = 0, flash = 0, shake = 0, combo = 0, comboT = 0, cut = null, stop = 0, slow = false, acc = 0, sayT = 0, buf = null, bot = false, botCd = 60, over = 0, warned = '';
-const GAP = { 1: 320, 2: 150 };
+const GAP = { 1: 320, 2: 150, 3: 240 };
 function reset(form = 1) { ult = null; cam.t = 0; over = 0; warned = ''; fx = []; dark = flash = shake = stop = combo = 0; buf = null; cut = null; me = new Actor(form === 1 ? 200 : 290, 1, form); dm = new Actor(me.x + GAP[form], -1, 1); $('dlg').style.display = 'none'; say(''); $('name').textContent = ''; buttons(); }
 function say(s, t = 90) { $('say').textContent = s; sayT = s ? t : 0; }
 const add = (life, draw, tick, under) => fx.push({ t: 0, life, draw, tick, under });
@@ -55,22 +55,27 @@ function sparks(x, y, c = '#fff3c8', n = 9) {
 function hurt(a, [dmg, range, kb, kind, all], tag) {
   const A = a === dm ? dm : me, v = A === me ? dm : me, d = (v.x - a.x) * a.face; if ((all ? Math.abs(d) : d) < (all ? 0 : -40) || Math.abs(d) > range || over || ult && tag !== 'ult') return;
   const soft = kind === 'soft'; if (soft) kind = 0;
+  if (kind === 'stun') { if ((v.stunT || 0) > T || !v.set().stun) kind = 0; else v.stunT = T + 260; } // miễn choáng 4 giây sau mỗi lần choáng
   if (v.an === 'down' && !kind && !all) return;
   if (v.an === 'dash' || (v === me && cut) || (v.pose.al ?? 1) < .05) return; // đang lướt, biến hình hoặc đã lặn hẳn
+  if (typeof parry3 === 'function' && v.parryT > T && parry3(v, A)) return; // dạng 3: Thế Thủ
   A.landed = 1;
   const block = v.an === 'guard' && v.face === -a.face;
   if (A === me && !ult) { if (combo >= 16) dmg *= .6; else if (combo >= 9) dmg *= .8; dmg *= me.ult; }
-  if (A === me && !ult) dmg *= A.form === 2 ? 1.6 : .9; // cân bằng theo đấu thử với Duy Khương
-  if (v.form === 2) dmg *= .85; if (block) dmg *= .15; dmg = Math.round(dmg);
+  if (A === me && !ult) dmg *= A.form === 2 ? 1.6 : A.form === 3 ? 1.25 : .9;
+  if (A.buff3 > T) dmg *= 1.2; if (A.holyT > T) dmg *= 1.2; if (A.doc3 > T) dmg *= 1.15; // dạng 3: Cắm Cờ, Thánh Chiến // cân bằng theo đấu thử với Duy Khương
+  if (v.form === 2) dmg *= .85; if (v.form === 3) dmg *= .75; if (block) dmg *= .15; dmg = Math.round(dmg);
+  if (typeof shield3 === 'function') [dmg, kind] = shield3(v, dmg, kind); // dạng 3: Khiên Hoàng Kim, Ấn Niêm Phong, Cuồng Nộ
+  if (typeof judge3 === 'function' && A === me && A.form === 3 && !ult && !block && dmg > 0) { const b = judge3(A, v); if (b) { dmg += b; if (!((v.stunT || 0) > T) && v.set().stun) { kind = 'stun'; v.stunT = T + 260; } } } // dạng 3: Ấn Phán Xét
   v.hp = Math.max(0, v.hp - dmg); A.en = Math.min(300, A.en + 4 + dmg * .12); v.en = Math.min(300, v.en + 5);
   if (A.form === 1) gainAp(A, tag); if (v.form === 1) v.ap = Math.min(100, v.ap + (block ? 2 : 6));
   const X = v.x + rnd(-14, 14); add(34, t => num(dmg, X, GY - 206 * SPRK - t * .7, kind ? 3 : 2));
   if (block) { punch(.03, 8, v.x, GY - 110 * SPRK); shake = Math.max(shake, 5); sparks(v.x + 34 * v.face, GY - 120 * SPRK, '#9fd0ff', 7); v.x = clamp(v.x + 6 * a.face, 70, W - 70); stop = 3; return; }
   if (v.hp <= 0) kind = v.form === 1 ? 'launch' : 'lose';
-  if (v.form === 2 && !kind) { sparks(v.x + 30 * v.face, GY - 130 * SPRK, '#bfe6ee', 9); stop = 3; return; } // giáp: đòn nhẹ không làm khựng
+  if (v.form >= 2 && !kind) { sparks(v.x + 30 * v.face, GY - 130 * SPRK, '#bfe6ee', 9); stop = 3; return; } // giáp: đòn nhẹ không làm khựng
   v.face = all ? (v.x > a.x ? -1 : 1) : -a.face;
   v.x = clamp(v.x - kb * 1.6 * v.face, 80, W - 70);
-  if (!soft || FREE.includes(v.an)) v.play(kind || 'hit');
+  if ((!soft || FREE.includes(v.an)) && !(v.an === 'stun' && !kind)) v.play(kind || 'hit'); // đang choáng thì đòn thường không làm tỉnh
   const heavy = impact(v, a, dmg, kind, soft); stop = soft ? 0 : heavy; if (A === me) { combo++; comboT = 90; }
   if (v.hp <= 0) { over = 150; buf = null; say(v === me ? 'Hết hiệp' : 'K.O.', 140); }
 }
@@ -144,6 +149,7 @@ function fire(a, e) {
     a.x = clamp(tg.x + e.behind * f * side, 70, W - 70); a.face = tg.x > a.x ? 1 : -1;
   }
   juice(a, e, tg, f, X, Y);
+  if (typeof fire3 === 'function') fire3(a, e, tg, f, X, Y); // dạng 3 và sao choáng
   if (e.hit) hurt(a, e.hit);
   if (e.blink) { // lướt: chỉ vài vệt gió, không dựng lại tàn ảnh nhân vật (rất nặng)
     const col = a.form === 2 ? '#7fe3f0' : '#8ceb96'; add(9, t => { for (let i = 0; i < 3; i++) { const x = a.x - a.face * (24 + i * 8 + t * 5); line(x, GY - a.alt - 34 - i * 30, x - a.face * (58 - t * 5), GY - a.alt - 34 - i * 30, 2, col); } });
@@ -206,7 +212,7 @@ function fire(a, e) {
 /* ---------- cảnh biến hình: cục áp xê trên đít phát tác ---------- */
 let seenCut = false; // từ lần thứ hai chỉ chiếu đoạn cuối
 function transform() {
-  if (cut || me.form === 2 || over) return; const r = route();
+  if (cut || me.form !== 1 || over) return; const r = route();
   if (!r) return say(me.full || me.ap >= 100 ? 'Cần thêm 1 vạch năng lượng' : 'Chưa mở khoá dạng 2', 60);
   me.en -= r.cost; if (r.id === 'low') me.rescue = 0;
   me.alt = me.vy = 0; me.pose = { ...me.pose, x: 0 }; me.play('idle'); cut = { t: seenCut ? 168 : 0 }; seenCut = true; say(''); fx = []; buf = null; stop = 0;
@@ -314,7 +320,7 @@ function cutDraw() {
 const key = {};
 const M1 = [['J', 'j', 'Quát (bấm liên tục)'], ['S+J', 'sj', 'Rò Điện'], ['K J', 'kj', 'Quát Từ Trên Trời'], ['U', 'u', 'Gọi Xe Chữ V'], ['W+U', 'wu', 'Đỗ Xe Từ Trên Trời'], ['S+U', 'su', 'Trạm Sạc'], ['I', 'i', 'Đoàn Xe Chữ V'], ['W+I', 'wi', 'Bắn Áp Xê'], ['S+I', 'tf', 'Nổ Áp Xê: biến hình'], ['L', 'dash', 'Lướt Dép'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
 const M2 = [['J', 'j', 'Vây Cắt (bấm liên tục)'], ['S+J', 'sj', 'Quét Đáy'], ['K J', 'kj', 'Lao Đáy'], ['U', 'u', 'Xe Im Lặng'], ['W+U', 'wu', 'Vọt Nước'], ['S+U', 'su', 'Lặn'], ['I', 'i', 'Nhát Cắt Không Tiếng'], ['S+I', 'si', 'Thủy Quái Xuất Bến'], ['L', 'dash', 'Quẫy Đuôi (lướt)'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
-const SP = ['u', 'wu', 'su'], COST = { 1: { i: 100, wi: 100 }, 2: { i: 100, si: 300 } };
+const SP = ['u', 'wu', 'su'], COST = { 1: { i: 100, wi: 100 }, 2: { i: 100, si: 300 }, 3: { i: 100, si: 300, wi: 100 } };
 function go(n) { buf = null; me.play(n); $('name').textContent = me.set()[n].n || ''; }
 function canCancel(n) { // nối đòn đang đánh sang chiêu khác
   if (me.chain.includes(n)) return false;
@@ -325,6 +331,7 @@ const aim = () => { if (Math.abs(dm.x - me.x) > 20) me.face = dm.x > me.x ? 1 : 
 const settle = () => { me.x = clamp(me.x + me.pose.x * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0 }; };
 function act(n) {
   if (cut || over || ult) return; const free = FREE.includes(me.an);
+  if (n === 'cap') return free && typeof transform3 === 'function' ? transform3(false) : undefined;
   if (n === 'tf') return free || canCancel('i') || (['hit', 'launch', 'down'].includes(me.an) && me.rescue && me.hp <= 350) ? transform() : undefined;
   if (n === 'j') {
     const m = /^j(\d)$/.exec(me.an);
@@ -347,19 +354,20 @@ function toggleBot() { bot = !bot; botCd = 40; buttons(); }
 function toggleMute() { setMute(!muted); buttons(); }
 function toggleSlow() { slow = !slow; buttons(); }
 function buttons() {
-  const b = $('btns'); b.innerHTML = ''; $('ttl').textContent = me.form === 1 ? 'Dạng 1: Sát thủ gọi xe' : 'Dạng 2: Người cá thác lác';
+  const b = $('btns'); b.innerHTML = ''; $('ttl').textContent = me.form === 1 ? 'Dạng 1: Sát thủ gọi xe' : me.form === 2 ? 'Dạng 2: Người cá thác lác' : 'Dạng 3: Thống Soái Chữ V';
+  const has3 = typeof A3 !== 'undefined';
   const mk = (k, l, f, p) => { const e = document.createElement('button'); if (k) { const q = document.createElement('kbd'); q.textContent = k; e.append(q); } e.append(l); if (p !== undefined) e.setAttribute('aria-pressed', p); e.onclick = f; b.append(e); };
-  (me.form === 1 ? M1 : M2).forEach(([k, n, l]) => mk(k, l, () => act(n)));
-  mk('1', 'Về dạng 1', () => reset(1)); mk('2', 'Sang thẳng dạng 2', () => reset(2)); mk('3', 'Nạp đầy', fill); mk('B', 'Bot đánh trả', toggleBot, bot); mk('T', 'Xem chậm', toggleSlow, slow); mk('M', 'Tắt tiếng', toggleMute, muted);
+  (me.form === 1 ? M1 : me.form === 3 ? M3 : has3 ? [...M2, ['W+I', 'cap', 'Bị bắt đi cải tạo: dạng 3']] : M2).forEach(([k, n, l]) => mk(k, l, () => act(n)));
+  mk('1', 'Về dạng 1', () => reset(1)); mk('2', 'Sang thẳng dạng 2', () => reset(2)); if (has3) { mk('4', 'Xem cảnh cải tạo', () => transform3(true)); mk('5', 'Sang thẳng dạng 3', () => reset(3)); } mk('3', 'Nạp đầy', fill); mk('B', 'Bot đánh trả', toggleBot, bot); mk('T', 'Xem chậm', toggleSlow, slow); mk('M', 'Tắt tiếng', toggleMute, muted);
 }
 const code = e => e.code.replace('Key', '').replace('Digit', '');
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; const k = code(e), first = !key[k]; key[k] = 1; if (!first) return;
-  if (k === '1') reset(1); if (k === '2') reset(2); if (k === 'T') toggleSlow(); if (k === 'M') toggleMute(); if (k === '3') fill(); if (k === 'B') toggleBot(); if (cut || over || ult) return;
+  if (k === '1') reset(1); if (k === '2') reset(2); if (k === 'T') toggleSlow(); if (k === 'M') toggleMute(); if (k === '3') fill(); if (k === 'B') toggleBot(); if (typeof A3 !== 'undefined') { if (k === '4') transform3(true); if (k === '5') reset(3); } if (cut || over || ult) return;
   if (k === 'L') act('dash');
   if (k === 'J') act(key.S ? 'sj' : 'j');
   if (k === 'U') act(key.W ? 'wu' : key.S ? 'su' : 'u');
-  if (k === 'I') act(key.S ? (me.form === 1 ? 'tf' : 'si') : key.W && me.form === 1 ? 'wi' : 'i');
+  if (k === 'I') act(key.S ? (me.form === 1 ? 'tf' : 'si') : key.W ? (me.form === 2 ? 'cap' : 'wi') : 'i');
   if (k === 'K' && FREE.includes(me.an) && !cut) { me.vy = 8.4; go('jump'); }
 });
 addEventListener('keyup', e => { key[code(e)] = 0; });
@@ -368,6 +376,8 @@ addEventListener('blur', () => { for (const k in key) key[k] = 0; });
 /* ---------- sân đấu + vòng lặp ---------- */
 const mkbg = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }, bgc = mkbg(), bgc2 = mkbg();
 function stage() { STYLE.stage(bgc, 'thac1'); STYLE.stage(bgc2, 'thac2'); } // sân chung: shared/style.js
+// Card đồ hoạ bị reset (CONTEXT_LOST) thì các canvas nền vẽ sẵn bị xoá trắng: mỗi 2 giây kiểm tra 1 điểm ảnh, mất thì vẽ lại.
+function healBg() { try { if (bgc.getContext('2d').getImageData(5, 5, 1, 1).data[3] === 0) { stage(); if (typeof BG3 !== 'undefined') BG3 = null; } } catch (e) { } }
 function fishHit() { // cá thác lác con nhảy lên đớp địch, không cần bấm
   const x0 = me.x, x1 = dm.x, f = Math.sign(x1 - x0) || 1; splash(x0, 6, .6);
   add(26, t => {
@@ -394,14 +404,14 @@ function world() { // năng lượng, đồng hồ Đủ Đội Xe, bot, hết h
   } else { const m = /^j(\d)$/.exec(dm.an); if (m && +m[1] < dm.combo && dm.i === 2 && dm.ft > 4) dm.play('j' + (+m[1] + 1)); }
 }
 function tick() {
-  T++; if (ult) return ultStep(); if (stop > 0) { stop--; return; }
+  T++; if (ult) return (ult.k3 ? ult3Step : ultStep)(); if (stop > 0) { stop--; return; }
   stepPower();
-  if (cut) cutStep(); else {
+  if (cut) (cut.k3 ? cut3Step : cutStep)(); else {
     const dx = (key.D ? 1 : 0) - (key.A ? 1 : 0), want = n => { if (me.an !== n) me.play(n); };
-    if (FREE.includes(me.an)) { if (key.S) want('guard'); else if (dx) { me.face = dx; me.x = clamp(me.x + dx * (me.form === 1 ? 3.6 : 5.4), 70, W - 70); want('run'); if (me.form === 2 && T % 5 === 0) splash(me.x - 60 * me.face, 4, .55); } else want('idle'); }
+    if (FREE.includes(me.an)) { if (key.S) want('guard'); else if (dx) { me.face = dx; me.x = clamp(me.x + dx * ({ 1: 3.6, 2: 5.4, 3: 3 }[me.form]) * (me.holyT > T ? 1.35 : 1), 70, W - 70); want('run'); if (me.form === 2 && T % 5 === 0) splash(me.x - 60 * me.face, 4, .55); } else want('idle'); }
     else if ((me.an === 'jump' || me.an === 'kj') && dx) me.x = clamp(me.x + dx * 3, 70, W - 70);
     if (buf && me.i === 2 && me.ft > 1) go(buf);
-    if (me.an === 'dash' && me.i === 1) me.x = clamp(me.x + me.face * (me.form === 1 ? 18 : 26), 70, W - 70);
+    if (me.an === 'dash' && me.i === 1) me.x = clamp(me.x + me.face * ({ 1: 18, 2: 26, 3: 22 }[me.form]), 70, W - 70);
     world();
   }
   if (me.vy || me.alt > 0) { me.alt += me.vy; me.vy -= .42; if (me.alt <= 0) me.alt = me.vy = 0; }
@@ -416,7 +426,8 @@ function tick() {
 function hud() {
   const bar = (x, y, w, h, k, c, rev) => { box(x, y, w, h, '#2b2734'); const n = Math.round(w * clamp(k, 0, 1)); g.fillStyle = c; g.fillRect(rev ? x + w - n : x, y, n, h); };
   bar(20, 16, 330, 14, me.hp / 1000, me.hp <= 350 ? '#e8563f' : '#5fce7a'); bar(W - 350, 16, 330, 14, dm.hp / 1000, '#5fce7a', 1);
-  for (let i = 0; i < 3; i++) bar(20 + i * 68, 37, 62, 7, me.en / 100 - i, me.form === 2 ? '#7fe3f0' : '#4fb4ff');
+  for (let i = 0; i < 3; i++) bar(20 + i * 68, 37, 62, 7, me.en / 100 - i, me.form === 2 ? '#7fe3f0' : me.form === 3 ? '#ffd24a' : '#4fb4ff');
+  if (me.form === 3 && typeof codexHud3 === 'function') codexHud3(g, 20, 50, 0, me); // thanh Codex Astartes
   if (me.form === 1) {
     bar(20, 51, 198, 7, me.ap / 100, me.ap >= 100 && T % 20 < 10 ? '#ff6a4d' : '#c4b487');
     [['oto', '#2f8f7c'], ['roi', '#8e4fa8'], ['sac', '#b98a1c']].forEach(([k, c], i) => {
@@ -427,7 +438,7 @@ function hud() {
   if (T % 6 === 0) panel();
 }
 function panel() {
-  const p = $('paths'); p.hidden = me.form !== 1; $('p2').hidden = me.form !== 2; if (p.hidden) return; const r = route(), en = me.en >= 100, n = Object.values(me.trio).filter(Boolean).length;
+  const p = $('paths'); p.hidden = me.form !== 1; $('p2').hidden = me.form !== 2; if ($('p3')) $('p3').hidden = me.form !== 3; if (p.hidden) return; const r = route(), en = me.en >= 100, n = Object.values(me.trio).filter(Boolean).length;
   const set = (id, ok, txt) => { const e = $('p-' + id); e.classList.toggle('on', ok); const s = e.lastElementChild; if (s.textContent !== txt) s.textContent = txt; };
   const lack = 'Đủ rồi, thiếu 1 vạch năng lượng';
   set('full', !!me.full && en, me.full ? (en ? `Bấm S+I, còn ${Math.ceil(me.full / 60)} giây` : lack) : `${n}/3 loại xe đã trúng`);
@@ -435,10 +446,11 @@ function panel() {
   set('low', !!r && r.id === 'low', me.rescue && me.hp <= 350 ? 'Bấm S+I, kể cả đang bị đánh' : me.rescue ? `Máu ${me.hp}, cần còn 350` : 'Đã dùng trong hiệp này');
 }
 function render() {
-  if (ult) return ultDraw();
+  if (ult) return (ult.k3 ? ult3Draw : ultDraw)();
   g = main; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; if (shake) g.translate(rnd(-shake, shake) / 2 | 0, rnd(-shake, shake) / 3 | 0); const two = me.form === 2;
   if (cam.t > 0) { const z = 1 + cam.k * cam.t / cam.max; g.translate(cam.x, cam.y); g.scale(z, z); g.translate(-cam.x, -cam.y); }
-  g.drawImage(two ? bgc2 : bgc, 0, 0);
+  if (T % 120 === 0) healBg(); g.fillStyle = '#000'; g.fillRect(-60, -60, W + 120, H + 120); // xoá khung cũ, kể cả khi nền bị mất
+  g.drawImage(me.form === 3 && typeof bg3 === 'function' ? bg3() : two ? bgc2 : bgc, 0, 0);
   if (two) for (let i = 0; i < 30; i++) { const y = H - ((T * (.6 + i % 3 * .35) + i * 71) % H), x = (i * 137 + Math.sin(T / 34 + i) * 14) % W; disc(x, y, 1 + i % 3, i % 4 ? 'rgba(160,220,225,.45)' : 'rgba(234,255,248,.7)'); }
   if (dark) { g.fillStyle = `rgba(10,8,18,${Math.min(.72, dark / 14)})`; g.fillRect(-20, -20, W + 40, H + 40); }
   for (const a of [dm, me]) { const al = a.pose.al ?? 1; g.fillStyle = `rgba(0,0,0,${.35 * clamp(al, 0, 1)})`; g.fillRect((a.x - 54) | 0, GY - 1, 108, 4); g.fillRect((a.x - 44) | 0, GY + 3, 88, 2); }
@@ -449,7 +461,7 @@ function render() {
     g.fillStyle = 'rgba(63,118,133,.8)'; g.fillRect(Math.round(me.x + i * me.face), Math.round(GY + 5 - h), 4, Math.ceil(h)); g.fillStyle = '#d6f1f4'; g.fillRect(Math.round(me.x + i * me.face), Math.round(GY + 5 - h), 4, 2);
   }
   if (me.form === 1 && me.pose.glow) { const E = dir(me.pose.aF, 29), F = dir(me.pose.fF, 34); for (let i = 0; i < 6; i++) { const a = i * 1.05 + T / 9, r = 8 + ((T + i * 5) % 18); disc(me.x + (me.pose.x + 26 + E[0] + F[0]) * me.face + Math.cos(a) * r, GY - me.alt - 135 + E[1] + F[1] + Math.sin(a) * r, 2, me.pose.glow); } }
-  if (cut) cutDraw(); for (const f of fx) if (!f.under) f.draw(f.t);
+  if (cut) (cut.k3 ? cut3Draw : cutDraw)(); for (const f of fx) if (!f.under) f.draw(f.t);
   if (me.form === 1 && route() && !cut) for (let i = 0; i < 3; i++) { const q = (T + i * 11) % 34; ring(me.x, GY - 120 * SPRK - q, 14 + q, 2, i % 2 ? '#ff8a6a' : '#c4b487'); }
   if (combo > 1) num(combo, W - 60, 92, 7);
   g.setTransform(1, 0, 0, 1, 0, 0); hud(); if (flash > 8) { g.fillStyle = `rgba(255,246,230,${Math.min(.75, (flash - 8) / 8)})`; g.fillRect(0, 0, W, H); }

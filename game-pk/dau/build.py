@@ -5,7 +5,7 @@ import base64, json, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FILES = {'duy-khuong': ['atlas', 'rig', 'moves', 'power', 'viewer'],
-         'diep-thac': ['atlas', 'rig', 'moves', 'power', 'ult', 'voice', 'audio', 'viewer'],
+         'diep-thac': ['atlas', 'rig', 'moves', 'power', 'ult', 'form3', 'voice', 'audio', 'viewer'],
          'minh-nhut': ['rig', 'moves', 'power', 'ult', 'viewer'],
          'nhat-minh': ['rig', 'moves', 'power', 'viewer']}
 out = {}
