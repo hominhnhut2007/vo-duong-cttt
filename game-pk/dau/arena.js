@@ -269,9 +269,12 @@ const MAP = [
   { L: 'KeyA', R: 'KeyD', U: 'KeyW', D: 'KeyS', J: ['KeyJ'], K: ['KeyK'], Lk: ['KeyL'], Br: ['KeyO'], Uk: ['KeyU'], I: ['KeyI'] },
   { L: 'ArrowLeft', R: 'ArrowRight', U: 'ArrowUp', D: 'ArrowDown', J: ['Numpad1', 'Comma'], K: ['Numpad2', 'Period'], Lk: ['Numpad3', 'Slash'], Br: ['Numpad3', 'Slash'], Uk: ['Numpad4', 'Semicolon'], I: ['Numpad5', 'Quote'] }
 ];
+// đấu online: phím của khách đến qua mạng, lưu trong held với tiền tố R:, khách bấm bộ phím của người 1
+const MAP_NET = { L: 'R:KeyA', R: 'R:KeyD', U: 'R:KeyW', D: 'R:KeyS', J: ['R:KeyJ'], K: ['R:KeyK'], Lk: ['R:KeyL'], Br: ['R:KeyO'], Uk: ['R:KeyU'], I: ['R:KeyI'] };
+const mapOf = slot => NET.role === 'host' && slot === 1 ? MAP_NET : MAP[slot];
 const isHuman = slot => mode === '2p' || ((mode === 'cpu' || mode === 'train') && slot === 0);
 function press(slot, code) {
-  const s = SIDES[slot], M = MAP[slot], up = held[M.U], down = held[M.D];
+  const s = SIDES[slot], M = mapOf(slot), up = held[M.U], down = held[M.D];
   s.key.A = held[M.L]; s.key.D = held[M.R]; s.key.W = up; s.key.S = down;
   if (M.J.includes(code)) s.act(down ? 'sj' : 'j');
   if (M.K.includes(code)) s.jump();
@@ -282,6 +285,7 @@ function press(slot, code) {
 }
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (NET.role === 'guest') { e.preventDefault(); if (e.code === 'Escape') netFail('Bạn đã rời phòng'); else if (!e.repeat) netSend({ t: 'k', c: e.code, d: 1 }); return; }
   if (scene !== 'fight') { if (uiKey(e.code)) e.preventDefault(); return; }
   if (e.code === 'Escape') { toMenu(); return; }
   if (!SIDES[1]) return; audio();
@@ -292,7 +296,7 @@ addEventListener('keydown', e => {
   if (over || SIDES.some(s => s.cut() || s.ult())) return;
   for (const slot of [0, 1]) if (isHuman(slot)) press(slot, e.code);
 });
-addEventListener('keyup', e => { held[e.code] = 0; });
+addEventListener('keyup', e => { held[e.code] = 0; if (NET.role === 'guest') netSend({ t: 'k', c: e.code, d: 0 }); });
 addEventListener('blur', () => { for (const k in held) held[k] = 0; });
 addEventListener('pointerdown', () => audio());
 let thacAudio = null;
@@ -316,7 +320,7 @@ function tick() {
   if (mode === 'train') { clock = 99 * 60; const d = SIDES[1].me(), p = SIDES[0].me(); p.en = Math.max(p.en, 300); if (!SIDES[0].combo && d.hp < 1000 && !['hit', 'launch', 'down'].includes(d.an)) d.hp = Math.min(1000, d.hp + 8); if (d.hp < 60) d.hp = 60; }
   if (--clock <= 0) { const [a, b] = SIDES.map(s => s.me().hp); return endRound(a === b ? -1 : a > b ? 0 : 1, 'Hết giờ.'); }
   for (const s of SIDES) {
-    const M = MAP[s.slot], o = SIDES[1 - s.slot].me(), m = s.me(), look = Math.abs(o.x - m.x) > 20 ? (o.x > m.x ? 1 : -1) : m.face;
+    const M = mapOf(s.slot), o = SIDES[1 - s.slot].me(), m = s.me(), look = Math.abs(o.x - m.x) > 20 ? (o.x > m.x ? 1 : -1) : m.face;
     let dx = 0, guard = false;
     if (isHuman(s.slot)) { dx = (held[M.R] ? 1 : 0) - (held[M.L] ? 1 : 0); guard = !!held[M.D]; s.key.A = held[M.L]; s.key.D = held[M.R]; }
     else if (mode === 'train') { s.key.A = s.key.D = 0; } // bao cát: đứng yên chịu đòn
@@ -344,7 +348,7 @@ function text(s, x, y, size, col, align = 'left') { ctx.font = `800 ${size}px "S
 function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 function outlined(s, x, y, size, col, align = 'left') { ctx.font = `800 ${size}px "Segoe UI",system-ui,sans-serif`; ctx.textAlign = align; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#0d1530'; ctx.strokeText(s, x, y); ctx.fillStyle = col; ctx.fillText(s, x, y); ctx.textAlign = 'left'; }
 function face(id, dx, dy, sx, sy, sw, sh, dw, dh, flip) { // vẽ một phần ảnh võ sinh, lật khi cần cho mặt nhìn vào giữa
-  const im = art('vs-' + id); if (!im.complete || !im.naturalWidth) return;
+  const im = art(vsName(id)); if (!im.complete || !im.naturalWidth) return;
   ctx.save(); ctx.imageSmoothingEnabled = false;
   if (flip) { ctx.translate(dx + dw, dy); ctx.scale(-1, 1); ctx.drawImage(im, im.naturalWidth - sx - sw, sy, sw, sh, 0, 0, dw, dh); }
   else ctx.drawImage(im, sx, sy, sw, sh, dx, dy, dw, dh);
@@ -452,30 +456,37 @@ let mapIdx = 0, scene = 'menu', menuSel = 0, pick = null, overlay = null, uiT = 
 function mapBg() { const m = MAPS[mapIdx]; return m.img && okImg(art(m.img)) ? art(m.img) : null; }
 // tâm đầu (theo trục ngang) trong ảnh assets/vs-*.png và hướng mặt của ảnh đó; thêm võ sinh mới thì thêm một dòng
 const HEAD = { khuong: 49, thac: 42, thac3: 42, nhut: 33, long: 34 }, HEADY = { khuong: 9 }, FACE = { khuong: 1, thac: 1, thac3: 1, nhut: -1, long: -1 };
-const MENU = [['cpu'], ['2p'], ['watch'], ['train'], ['keys'], ['opts']];
+const VS_ALIAS = { thac3: 'thac' }, vsName = id => 'vs-' + (VS_ALIAS[id] || id); // dạng khác của cùng một người dùng chung ảnh
+HEAD.thac3 = HEAD.thac; FACE.thac3 = FACE.thac;
+const MENU = [['cpu'], ['2p'], ['net'], ['watch'], ['train'], ['keys'], ['opts']];
 const MODE_NAME = { cpu: 'ĐẤU VỚI MÁY', '2p': 'HAI NGƯỜI', watch: 'MÁY ĐẤU MÁY', train: 'LUYỆN TẬP' };
 function hushDom() { for (const k of ['say0', 'say1', 'name0', 'name1']) if (el(k)) el(k).textContent = ''; for (const k of ['dlg0', 'dlg1']) if (el(k)) el(k).style.display = 'none'; } // chữ nói/tên chiêu của trận trước không đè lên menu
-function toMenu() { hushDom(); scene = 'menu'; overlay = null; pick = null; for (const k in held) held[k] = 0; }
+function toMenu() { if (NET.role) netLeave(); hushDom(); scene = 'menu'; overlay = null; pick = null; for (const k in held) held[k] = 0; }
 function launch() { // chốt chọn: nạp hai võ sinh rồi vào trận
   p1 = pick.chosen[0]; p2 = pick.chosen[1]; mapIdx = pick.map; scene = 'load'; ready = false;
   start().then(() => { ready = true; scene = 'fight'; }).catch(e => { el('err').textContent = 'Không mở được sân đấu: ' + e.message; console.error(e); toMenu(); });
 }
-function uiKey(code) {
+function uiKey(code, who = 'local') {
+  if (who === 'local' && overlay === 'join' && !NET.role) return joinKey(code);
   const up = ['KeyW', 'ArrowUp'].includes(code), dn = ['KeyS', 'ArrowDown'].includes(code), lf = ['KeyA', 'ArrowLeft'].includes(code), rt = ['KeyD', 'ArrowRight'].includes(code);
   const ok = ['KeyJ', 'Enter', 'Space', 'Numpad1', 'Comma'].includes(code), back = ['KeyK', 'Escape', 'Backspace', 'Numpad2', 'Period'].includes(code);
   if (!(up || dn || lf || rt || ok || back)) return false;
   if (scene === 'load') return true;
+  if (overlay === 'online') { if (up || dn) optSel = 1 - optSel; if (ok) { if (optSel === 0) { overlay = 'host'; netHost(); } else { overlay = 'join'; NET.input = ''; NET.msg = ''; } } if (back) overlay = null; return true; }
+  if (overlay === 'host' || overlay === 'join') { if (back) { netLeave(); overlay = 'online'; } return true; }
+  if (overlay === 'netmsg') { if (ok || back) overlay = null; return true; }
   if (overlay) {
     if (overlay === 'opts') { const o = OPTS; if (up) optSel = (optSel + o.length - 1) % o.length; if (dn) optSel = (optSel + 1) % o.length; if (ok || lf || rt) o[optSel][1](); }
     if (back || (overlay === 'keys' && ok)) overlay = null; return true;
   }
   if (scene === 'menu') {
     if (up) menuSel = (menuSel + MENU.length - 1) % MENU.length; if (dn) menuSel = (menuSel + 1) % MENU.length;
-    if (ok) { const m = MENU[menuSel][0]; if (m === 'keys' || m === 'opts') { overlay = m; optSel = 0; } else { mode = m; scene = 'select'; pick = { step: 0, cur: [IDS.indexOf(p1), Math.max(0, IDS.indexOf(p2))], chosen: [null, null], map: mapIdx }; } }
+    if (ok) { const m = MENU[menuSel][0]; if (m === 'keys' || m === 'opts' || m === 'net') { overlay = m === 'net' ? 'online' : m; optSel = 0; } else { mode = m; scene = 'select'; pick = { step: 0, cur: [IDS.indexOf(p1), Math.max(0, IDS.indexOf(p2))], chosen: [null, null], map: mapIdx }; } }
     return true;
   }
   if (scene === 'select') {
     const st = pick.step, n = IDS.length + 1, COLS = 6;
+    if (NET.role === 'host' && (st === 1) !== (who === 'net') && !(back && who === 'local')) return true; // online: khách chọn người 2, chủ phòng chọn người 1 và sàn
     if (st < 2) {
       let c = pick.cur[st];
       if (lf) c = (c + n - 1) % n; if (rt) c = (c + 1) % n; if (up && c - COLS >= 0) c -= COLS; if (dn && c + COLS < n) c += COLS;
@@ -515,15 +526,15 @@ function drawSelect() {
   if (okImg(bg)) ctx.drawImage(bg, 0, 0); else { const g = ctx.createLinearGradient(0, 0, 0, 450); g.addColorStop(0, '#2b2347'); g.addColorStop(.6, '#7a4a62'); g.addColorStop(1, '#c97a5f'); ctx.fillStyle = g; ctx.fillRect(0, 0, 800, 450); }
   ctx.fillStyle = 'rgba(14,11,26,.5)'; ctx.fillRect(0, 0, 800, 450);
   ctx.fillStyle = 'rgba(14,11,26,.92)'; ctx.fillRect(0, 0, 800, 36); ctx.fillStyle = '#c8211c'; ctx.fillRect(0, 36, 800, 2);
-  outlined('CHỌN VÕ SINH', 20, 25, 17, '#fff6e0'); outlined(MODE_NAME[mode] || '', 780, 24, 12, '#ffe04a', 'right');
+  outlined('CHỌN VÕ SINH', 20, 25, 17, '#fff6e0'); outlined(NET.role === 'host' ? 'ĐẤU ONLINE · PHÒNG ' + NET.code : MODE_NAME[mode] || '', 780, 24, 12, '#ffe04a', 'right');
   // hai võ sinh lớn hai bên (x2, giữ nét pixel)
   for (const sl of [0, 1]) {
     const id = pick.chosen[sl] || (pick.step === sl ? (pick.cur[sl] < IDS.length ? IDS[pick.cur[sl]] : null) : null);
     const r = sl === 1, x0 = r ? 780 : 20;
-    outlined(r ? (mode === '2p' ? 'P2' : 'MÁY') : 'P1', x0, 58, 12, r ? '#9fb3d6' : '#ff6a5a', r ? 'right' : 'left');
+    outlined(NET.role === 'host' ? (r ? 'KHÁCH' : 'CHỦ PHÒNG') : r ? (mode === '2p' ? 'P2' : 'MÁY') : 'P1', x0, 58, 12, r ? '#9fb3d6' : '#ff6a5a', r ? 'right' : 'left');
     if (!id) { outlined(pick.step === sl && pick.cur[sl] === IDS.length ? 'NGẪU NHIÊN' : (pick.step < sl ? '…' : ''), x0, 82, 18, '#fff6e0', r ? 'right' : 'left'); continue; }
     outlined(CHARS[id].name, x0, 82, 18, COLORS[id], r ? 'right' : 'left');
-    const im = art('vs-' + id); if (!okImg(im)) continue;
+    const im = art(vsName(id)); if (!okImg(im)) continue;
     const w = im.naturalWidth * 2, h = im.naturalHeight * 2, flip = (FACE[id] > 0) === r, dx = r ? 790 - w : 10;
     ctx.save(); ctx.globalAlpha = pick.chosen[sl] ? 1 : .75; if (flip) { ctx.translate(dx + w, 440 - h); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0, w, h); } else ctx.drawImage(im, dx, 440 - h, w, h); ctx.restore();
   }
@@ -550,12 +561,35 @@ function drawSelect() {
     ctx.save(); ctx.imageSmoothingEnabled = true; if (okImg(im)) ctx.drawImage(im, x, y, tw, th); else { const g = ctx.createLinearGradient(0, y, 0, y + th); g.addColorStop(0, '#2b2347'); g.addColorStop(1, '#c97a5f'); ctx.fillStyle = g; ctx.fillRect(x, y, tw, th); } ctx.restore();
     ctx.strokeStyle = i === pick.map ? '#ffe04a' : '#3a3350'; ctx.lineWidth = i === pick.map ? 2 : 1; ctx.strokeRect(x - .5, y - .5, tw + 1, th + 1); ctx.lineWidth = 1;
     if (i === pick.map) outlined(mp.name, x + tw / 2, y + th + 14, 8, '#ffe04a', 'center'); });
-  const hint = pick.step < 2 ? 'A/D/W/S chọn · J chốt · K quay lại' : 'A/D đổi sàn · J vào trận · K quay lại';
+  const hint = NET.role === 'host' && pick.step === 1 ? 'Khách đang chọn võ sinh (A/D/W/S, J chốt)' : pick.step < 2 ? 'A/D/W/S chọn · J chốt · K quay lại' : 'A/D đổi sàn · J vào trận · K quay lại';
   ctx.fillStyle = 'rgba(14,11,26,.9)'; ctx.fillRect(0, 430, 800, 20); outlined(hint, 400, 444, 11, '#d8d2e4', 'center');
 }
 function drawOverlay() {
   ctx.fillStyle = 'rgba(8,6,18,.82)'; ctx.fillRect(0, 0, 800, 450);
   const w = 520, x = 140, y = 60, h = 330; ctx.fillStyle = '#1a1430'; ctx.fillRect(x, y, w, h); ctx.strokeStyle = '#ffc84a'; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, w - 2, h - 2); ctx.lineWidth = 1;
+  if (overlay === 'online') {
+    outlined('ĐẤU ONLINE', 400, y + 34, 18, '#ffe04a', 'center');
+    outlined('Mỗi người chơi trên máy mình, ai cũng dùng phím của người 1.', 400, y + 62, 12, '#d8d2e4', 'center');
+    [['TẠO PHÒNG', 'Bạn chạy trận đấu, gửi mã phòng cho bạn mình'], ['VÀO PHÒNG', 'Nhập mã phòng bạn mình gửi']].forEach(([a, b], i) => { const yy = y + 120 + i * 70; if (i === optSel) { ctx.fillStyle = 'rgba(255,200,74,.15)'; ctx.fillRect(x + 40, yy - 26, w - 80, 52); }
+      outlined(a, 400, yy, 18, i === optSel ? '#ffe04a' : '#fff6e0', 'center'); outlined(b, 400, yy + 18, 11, '#a3a3ad', 'center'); });
+    outlined('W/S chọn · J chốt · K quay lại', 400, y + h - 16, 11, '#a3a3ad', 'center'); return;
+  }
+  if (overlay === 'host') {
+    outlined('TẠO PHÒNG', 400, y + 34, 18, '#ffe04a', 'center'); outlined('Gửi mã này cho bạn mình:', 400, y + 80, 13, '#d8d2e4', 'center');
+    outlined(NET.code || '····', 400, y + 150, 64, '#ffe04a', 'center');
+    outlined(NET.copied ? 'Đã chép link mời, dán gửi cho bạn là vào thẳng' : 'Bấm C để chép link mời', 400, y + 190, 12, NET.copied ? '#7cff9a' : '#fff6e0', 'center');
+    outlined(NET.msg, 400, y + 232, 13, '#9fe8ff', 'center');
+    outlined('Để tab game mở trong lúc chơi, ẩn tab là trận dừng', 400, y + 262, 11, '#a3a3ad', 'center');
+    outlined('K huỷ phòng', 400, y + h - 16, 11, '#a3a3ad', 'center'); return;
+  }
+  if (overlay === 'join') {
+    outlined('VÀO PHÒNG', 400, y + 34, 18, '#ffe04a', 'center'); outlined('Gõ mã phòng 4 ký tự rồi bấm Enter:', 400, y + 80, 13, '#d8d2e4', 'center');
+    for (let i = 0; i < 4; i++) { const bx = 400 - 118 + i * 60; ctx.fillStyle = '#0d0a1a'; ctx.fillRect(bx, y + 104, 50, 60); ctx.strokeStyle = i === NET.input.length && !NET.role ? '#ffe04a' : '#4a4266'; ctx.lineWidth = 2; ctx.strokeRect(bx + 1, y + 105, 48, 58); ctx.lineWidth = 1; outlined(NET.input[i] || '', bx + 25, y + 152, 34, '#fff6e0', 'center'); }
+    outlined(NET.msg, 400, y + 210, 13, NET.bad ? '#ff8a6a' : '#9fe8ff', 'center');
+    outlined('Vào rồi: dùng phím người 1 (A/D, W/S, J K L U I O) · Esc rời phòng', 400, y + 240, 11, '#a3a3ad', 'center');
+    outlined(NET.role ? 'K huỷ' : 'Enter vào · Esc quay lại', 400, y + h - 16, 11, '#a3a3ad', 'center'); return;
+  }
+  if (overlay === 'netmsg') { outlined('ĐẤU ONLINE', 400, y + 34, 18, '#ffe04a', 'center'); outlined(NET.msg, 400, y + 160, 15, '#fff6e0', 'center'); outlined('J hoặc K để đóng', 400, y + h - 16, 11, '#a3a3ad', 'center'); return; }
   if (overlay === 'keys') {
     outlined('PHÍM ĐIỀU KHIỂN', 400, y + 34, 18, '#ffe04a', 'center');
     const L = [['Người 1', 'A/D chạy · S thủ · J đánh · K nhảy · L lướt'], ['', 'U · W+U · S+U chiêu · I · W+I tuyệt kỹ'], ['', 'S+I biến hình hoặc ultimate · O phá combo'], ['Người 2', 'Mũi tên · , . / ; \' (hoặc numpad 1–5)'], ['', 'tương ứng J K L U I · / phá combo'], ['Trong trận', 'Esc về menu · R đấu lại · T xem chậm']];
@@ -568,6 +602,89 @@ function drawOverlay() {
     outlined('W/S chọn · J đổi · K quay lại', 400, y + h - 16, 11, '#a3a3ad', 'center');
   }
 }
+
+
+/* ---------- đấu online (WebRTC qua PeerJS): chủ phòng chạy trận và gửi hình canvas sang khách, khách gửi phím về ---------- */
+const NET = { role: null, peer: null, conn: null, code: '', input: '', msg: '', bad: 0, copied: 0, sent: '' };
+const PFX = 'vo-duong-cttt-v1-', CODE_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function peerLib() {
+  return window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'peerjs.min.js'; s.onload = ok; s.onerror = () => no(new Error('Không tải được thư viện kết nối, kiểm tra mạng')); document.head.appendChild(s); });
+}
+function netSend(d) { try { if (NET.conn && NET.conn.open) NET.conn.send(d); } catch (e) {} }
+function netLeave() {
+  netSend({ t: 'bye' }); const p = NET.peer; NET.role = null; NET.conn = null; NET.peer = null; NET.copied = 0;
+  setTimeout(() => { try { p && p.destroy(); } catch (e) {} }, 200);
+  const v = el('net'); if (v) { v.srcObject = null; v.remove(); } badge(-1);
+  for (const k in held) if (k.startsWith('R:')) held[k] = 0;
+}
+function netFail(msg) { const was = NET.role; netLeave(); hushDom(); scene = 'menu'; pick = null; NET.msg = msg; NET.bad = 1; overlay = was === 'guest-wait' ? 'join' : 'netmsg'; }
+function netHost() {
+  NET.role = 'host-wait'; NET.code = Array.from({ length: 4 }, () => CODE_CH[Math.random() * CODE_CH.length | 0]).join(''); NET.msg = 'Đang mở phòng…'; NET.copied = 0;
+  peerLib().then(() => {
+    if (NET.role !== 'host-wait') return;
+    const p = NET.peer = new Peer(PFX + NET.code, window.PEER_OPTS || {});
+    p.on('open', () => { NET.msg = 'Đang chờ bạn vào phòng…'; });
+    p.on('error', e => { if (e.type === 'unavailable-id') { p.destroy(); NET.role = null; netHost(); } else if (NET.role) netFail('Lỗi kết nối (' + e.type + ')'); });
+    p.on('connection', c => {
+      if (NET.conn) { c.on('open', () => { c.send({ t: 'full' }); setTimeout(() => c.close(), 400); }); return; }
+      NET.conn = c;
+      c.on('open', () => {
+        NET.role = 'host'; NET.sent = ''; overlay = null; mode = '2p'; scene = 'select';
+        pick = { step: 0, cur: [IDS.indexOf(p1), Math.max(0, IDS.indexOf(p2))], chosen: [null, null], map: mapIdx };
+        p.call(c.peer, el('c').captureStream(60));
+      });
+      c.on('data', d => { if (d && d.t === 'k') netKey(String(d.c), !!d.d); if (d && d.t === 'bye') netFail('Bạn kia đã rời phòng'); });
+      c.on('close', () => { if (NET.role === 'host') netFail('Bạn kia đã rời phòng'); });
+    });
+  }).catch(e => netFail(e.message));
+}
+function netJoin(code) {
+  NET.role = 'guest-wait'; NET.code = code; NET.msg = 'Đang vào phòng ' + code + '…'; NET.bad = 0; overlay = 'join'; NET.input = code;
+  peerLib().then(() => {
+    if (NET.role !== 'guest-wait') return;
+    const p = NET.peer = new Peer(window.PEER_OPTS || {});
+    p.on('open', () => {
+      const c = NET.conn = p.connect(PFX + code, { reliable: true });
+      c.on('open', () => { NET.msg = 'Đã vào phòng, đang nhận hình…'; });
+      c.on('data', d => { if (!d) return; if (d.t === 'full') netFail('Phòng ' + code + ' đã đủ 2 người'); if (d.t === 'bye') netFail('Chủ phòng đã đóng phòng'); if (d.t === 's') badge(d.s === 'fight' ? 1 : -1); });
+      c.on('close', () => { if (NET.role) netFail('Mất kết nối với chủ phòng'); });
+      setTimeout(() => { if (NET.role === 'guest-wait') netFail('Không vào được phòng ' + code + ' (mạng có thể chặn kết nối)'); }, 20000);
+    });
+    p.on('call', call => { call.answer(); call.on('stream', st => showVideo(st)); });
+    p.on('error', e => { if (NET.role) netFail(e.type === 'peer-unavailable' ? 'Không có phòng ' + code + ', kiểm tra lại mã' : 'Lỗi kết nối (' + e.type + ')'); });
+  }).catch(e => netFail(e.message));
+}
+function showVideo(st) {
+  let v = el('net');
+  if (!v) { v = document.createElement('video'); v.id = 'net'; v.autoplay = v.playsInline = v.muted = true; v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;background:#000;z-index:3'; el('stage').appendChild(v); }
+  v.srcObject = st; v.play().catch(() => {}); NET.role = 'guest'; overlay = null; hushDom();
+}
+function joinKey(code) {
+  const m = /^(Key|Digit|Numpad)([A-Z0-9])$/.exec(code);
+  if (m && NET.input.length < 4) { const ch = m[2] === '0' ? 'O' : m[2] === '1' ? 'I' : m[2]; NET.input += ch; NET.bad = 0; NET.msg = ''; }
+  else if (code === 'Backspace') NET.input = NET.input.slice(0, -1);
+  else if (code === 'Enter' || code === 'NumpadEnter') { if (NET.input.length === 4) netJoin(NET.input); else { NET.msg = 'Mã phòng có 4 ký tự'; NET.bad = 1; } }
+  else if (code === 'Escape') overlay = 'online';
+  else return false;
+  return true;
+}
+function netKey(code, down) { // phím của khách, chạy trên máy chủ phòng
+  const c = 'R:' + code;
+  if (!down) { held[c] = 0; return; }
+  if (held[c]) return; held[c] = 1;
+  if (scene === 'select') { if (pick && pick.step === 1) uiKey(code, 'net'); return; }
+  if (scene !== 'fight' || !ready || !SIDES[1]) return;
+  if (code === 'KeyR' && over) { spawn(); return; }
+  if (over || SIDES.some(s => s.cut() || s.ult())) return;
+  press(1, c);
+}
+function badge(slot) { // chữ "BẠN" dưới chân dung của mình, chỉ hiện trên máy mình (không nằm trong hình gửi đi)
+  let b = el('ban');
+  if (slot < 0) { if (b) b.style.display = 'none'; return; }
+  if (!b) { b = document.createElement('div'); b.id = 'ban'; b.textContent = '▲ BẠN'; b.style.cssText = 'position:absolute;top:15.5%;padding:1px 7px;background:#ffe04a;color:#241a08;font:800 clamp(9px,1.3vw,14px) "Segoe UI",system-ui,sans-serif;border:2px solid #0d1530;z-index:4;pointer-events:none'; el('stage').appendChild(b); }
+  b.style.display = 'block'; b.style.left = slot ? 'auto' : '1%'; b.style.right = slot ? '1%' : 'auto';
+}
+addEventListener('keydown', e => { if (overlay === 'host' && e.code === 'KeyC' && NET.code) { const u = location.origin + location.pathname + '?phong=' + NET.code; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { NET.copied = 1; }).catch(() => { NET.msg = u; }); } });
 
 /* ---------- mở trận ---------- */
 async function start() {
@@ -606,9 +723,12 @@ function perf(ms, gap) {
   if (slowFrames > 45) STYLE.fast = true;
 }
 function loop(ts) {
-  if (scene !== 'fight' && !window.DBG_HOLD) drawUI(ts);
+  if (NET.role === 'host' && NET.sent !== scene) { NET.sent = scene; netSend({ t: 's', s: scene }); badge(scene === 'fight' ? 0 : -1); }
+  if (NET.role === 'guest') {} // khách chỉ xem hình từ chủ phòng
+  else if (scene !== 'fight' && !window.DBG_HOLD) drawUI(ts);
   else if (ready && !window.DBG_HOLD) { const dt = Math.min(34, ts - last); acc += dt * (slowMo ? .25 : 1); if (!slowMo && dt > 14.5 && acc > 13.5 && acc < 16.66) acc = 16.66; /* màn hình 60Hz: mỗi khung đúng một nhịp */ let n = 0; while (acc >= 16.66) { acc -= 16.66; tick(); n++; } if (n) { const t0 = performance.now(); render(); perf(performance.now() - t0, ts - last); } /* màn 120/144 Hz: chưa sang khung mới thì khỏi vẽ lại */ }
   last = ts; requestAnimationFrame(loop);
 }
-for (const n of ['menu-nen', 'logo', 'menu-chu', 'menu-khung', 'so', ...MAPS.filter(m => m.img).map(m => m.img), ...IDS.map(i => 'vs-' + i)]) art(n); // tải trước ảnh giao diện
+for (const n of ['menu-nen', 'logo', 'menu-chu', 'menu-khung', 'so', ...MAPS.filter(m => m.img).map(m => m.img), ...IDS.map(vsName)]) art(n); // tải trước ảnh giao diện
 requestAnimationFrame(t => { last = t; loop(t); });
+{ const q = /[?&]phong=([A-Za-z0-9]{4})/.exec(location.search); if (q) netJoin(q[1].toUpperCase()); } // mở link mời là vào thẳng phòng
