@@ -35,13 +35,13 @@ const LEG = 35, SHIN = 34;
 const depth = (t, k) => Math.cos(t * R) * LEG + Math.cos(k * R) * SHIN;
 const OUT = '#15121f';
 const C = {
-  skin: '#f0c49a', skinD: '#d4a078', skinS: '#b98560',
+  skin: '#f2cdb0', skinD: '#dcab8e', skinS: '#bf8b70', blush: '#ecb8a2', lip: '#cf8a80', lipD: '#a8625a',
   hair: '#17161c', hairL: '#2c2c36',
-  rim: '#8a929e', rimL: '#c3c9d2', lens: '#cfdbe4',
+  rim: '#c4ccd6', rimL: '#eef2f6', lens: '#dfe8ee',
   oli: '#6b7a4a', oliD: '#4f5a35', oliS: '#3a4327', oliL: '#86965e',
   tee: '#f0f0ea', pack: '#1e1f24', packL: '#32343c',
   pant: '#23242b', pantD: '#17181d', pantL: '#383a43',
-  sole: '#101014', strap: '#2b2c33', mouth: '#8a4a3a'
+  sole: '#101014', strap: '#2b2c33', mouth: '#6a2a30'
 };
 
 // đoạn chi thuôn dần, có viền và mảng tối phía sau
@@ -64,34 +64,46 @@ function slipper(x, y, rot, bare) { // dép lê đen: đế dày, quai ngang; ch
 function heldSlipper(x, y, a) { // chiếc dép cầm trên tay để vỗ
   at(x, y, a / R + 90, () => { shape('M-4,-2 L26,-2 Q30,1 26,5 L-3,5 Q-6,2 -4,-2 Z', C.sole, OUT, 2); shape('M6,-6 L15,-6 L15,-1 L6,-1 Z', C.strap, OUT, 1.4); });
 }
-function glassesShape(x, y, s = 1, glint = 0) { // kính gọng chữ nhật xám, tròng trong
+function glassesShape(x, y, s = 1, glint = 0) { // kính gọng nhựa trong, tròng to bo góc (như ảnh chủ nhân)
   g.save(); g.translate(x, y); g.scale(s, s);
-  for (const [lx, w] of [[-1, 9], [10, 7]]) { g.globalAlpha = .55; g.fillStyle = C.lens; g.fillRect(lx, -4, w, 7); g.globalAlpha = 1; g.strokeStyle = C.rim; g.lineWidth = 1.8; g.strokeRect(lx, -4, w, 7); g.fillStyle = C.rimL; g.fillRect(lx + 1, -3, 3, 1); }
-  line(8, -1, 10, -1, 1.6, C.rim); line(-1, -2, -11, -1, 1.6, C.rim); // cầu kính, gọng
-  if (glint) { g.globalAlpha = glint; g.fillStyle = '#ffffff'; g.fillRect(0, -4, 8, 7); g.fillRect(11, -4, 5, 7); g.globalAlpha = 1; }
+  const lens = (lx, w) => { const P = `M${lx + 2},-5 L${lx + w - 2},-5 Q${lx + w},-5 ${lx + w},-3 L${lx + w},2 Q${lx + w},5 ${lx + w - 3},5 L${lx + 3},5 Q${lx},5 ${lx},2 L${lx},-3 Q${lx},-5 ${lx + 2},-5 Z`;
+    g.globalAlpha = .35; shape(P, C.lens, null); g.globalAlpha = 1; stroke(P, C.rim, 1.7); stroke(`M${lx + 2},-3.6 L${lx + 5},-3.6`, C.rimL, 1.2); };
+  lens(-2, 10); lens(10, 8);
+  stroke('M8,-2 Q9,-3.5 10,-2', C.rim, 1.5); line(-2, -2, -12, -1, 1.5, C.rim); // cầu kính, gọng
+  if (glint) { g.globalAlpha = glint; g.fillStyle = '#ffffff'; g.fillRect(-1, -4, 8, 8); g.fillRect(11, -4, 6, 8); g.globalAlpha = 1; }
   g.restore();
 }
+// mặt theo ảnh chủ nhân: tóc đen dày phồng có xoáy trên đỉnh, mái lởm chởm phủ trán; mặt tròn, má đầy, môi dày, kính trong.
+// p.shock: tròn mắt, nhướng mày, há miệng (ảnh 1); p.lid: mặt liệt, mí sụp nửa mắt (ảnh 2)
 function headDraw(p, form) { // gốc: cổ. Mặt quay phải
-  const z = form === 2 || p.zip;
-  shape('M-4,2 L-4,-8 L6,-8 L6,2 Z', C.skinD, null); // cổ
-  shape('M-12,-24 Q-13,-40 3,-42 Q19,-41 19,-24 Q19,-10 12,-5 Q6,-1 0,-3 Q-9,-6 -12,-24 Z', C.skin, OUT, 2.4); // mặt
-  shape('M-12,-24 Q-13,-12 -6,-5 Q-2,-3 2,-4 Q-6,-10 -8,-22 Z', C.skinD, null); // bóng má sau
-  shape('M-11,-24 Q-15,-25 -15,-19 Q-14,-14 -10,-15 Z', C.skin, OUT, 1.8); // tai
-  // tóc rối: chỏm dựng, mái lởm chởm, gáy ôm sau đầu
-  shape('M-14,-16 Q-18,-30 -12,-40 L-10,-46 L-5,-42 L-1,-49 L4,-43 L9,-48 L12,-42 L18,-45 L18,-38 L22,-36 Q22,-30 19,-28 L17,-32 L14,-27 L11,-32 L8,-28 L5,-33 L1,-29 L-3,-33 L-6,-27 Q-9,-26 -10,-20 Z', C.hair, OUT, 2);
-  stroke('M-6,-41 L-2,-36 M3,-42 L6,-37 M10,-41 L12,-37', C.hairL, 1.4);
-  // lông mày
-  const brow = p.lid ? 1 : p.smug ? -1 : 0;
-  line(4, -31 + brow, 9, -31, 1.8, C.hair); line(13, -31, 17, -31 + brow * .6, 1.8, C.hair);
-  // mắt: dạng 2 mí sụp lờ đờ
-  if (!p.blink) { disc(7, -25, 1.6, OUT); disc(15, -25, 1.4, OUT); }
-  if (p.lid || z && form === 2) { line(4, -27, 10, -27, 1.6, C.skinD); line(12, -27, 17, -27, 1.6, C.skinD); }
-  if (p.blink) { line(5, -25, 9, -25, 1.4, OUT); line(13, -25, 17, -25, 1.4, OUT); }
-  stroke('M17,-22 L19,-17 L16,-16', C.skinS, 1.4); // mũi
-  // miệng: cười mỉm nhếch một bên, há khi la
-  if (p.mouth === 'o') shape('M9,-12 Q12,-15 15,-12 Q12,-8 9,-12 Z', C.mouth, OUT, 1.4);
-  else if (!(z && form === 2 && !p.unzipFace)) stroke(p.smug ? 'M8,-11 Q12,-10 16,-14' : 'M9,-11 Q12,-10 15,-12', C.mouth, 1.6);
-  if (!p.noGlasses) glassesShape(3, -25, 1, p.glint || 0);
+  const dead = (form === 2 || p.lid) && !p.shock && !p.smug, shock = p.shock;
+  shape('M-4,2 L-4,-8 L7,-8 L7,2 Z', C.skinD, null); // cổ
+  shape('M-12,-26 Q-13,-42 4,-43 Q20,-42 21,-27 Q22,-13 14,-5 Q7,0 -1,-2 Q-11,-6 -12,-26 Z', C.skin, OUT, 2.4); // mặt tròn, má đầy
+  shape('M-12,-26 Q-13,-12 -5,-4 Q-1,-2 3,-3 Q-6,-10 -8,-24 Z', C.skinD, null); // bóng má sau
+  disc(13, -15, 3, C.blush); // má hồng nhạt
+  shape('M-11,-25 Q-16,-26 -16,-19 Q-15,-13 -10,-15 Z', C.skin, OUT, 1.8); stroke('M-13,-22 Q-14,-19 -12,-17', C.skinS, 1.2); // tai
+  // tóc: khối phồng ôm đầu, gáy dày, mái rủ lởm chởm xuống ngang lông mày
+  shape('M-17,-13 Q-25,-31 -19,-47 Q-13,-58 -1,-59 L2,-63 L5,-59 L9,-63 L11,-58 L15,-61 L16,-56 Q24,-53 27,-43 Q29,-35 25,-29 L22,-32 L20,-26 L17,-31 L14,-27 L11,-33 L9,-30 L7,-34 L4,-29 L1,-33 Q-2,-34 -4,-30 L-7,-25 Q-10,-21 -11,-15 L-13,-19 Z', C.hair, OUT, 2);
+  stroke('M8,-56 Q6,-46 9,-34 M8,-56 Q-4,-52 -13,-40 M9,-56 Q18,-52 22,-42', C.hairL, 1.6); // xoáy, ngôi rẽ giữa
+  stroke('M2,-48 Q0,-41 2,-34 M15,-47 Q15,-40 17,-33 M-15,-34 Q-18,-25 -14,-18 M-7,-50 Q-11,-46 -13,-42', C.hairL, 1.2); // lọn rối, ánh tóc
+  // lông mày đậm, thẳng
+  const by = shock ? -36 : -31, tilt = p.smug ? -1 : 0;
+  shape(`M3,${by + 1} L10,${by - .5 + tilt} L10,${by + 1.5 + tilt} L3,${by + 2.5} Z`, C.hair, null); shape(`M12,${by - .5} L19,${by + .5 + tilt * .6} L19,${by + 2.2} L12,${by + 1.5} Z`, C.hair, null);
+  // mắt
+  if (shock) { for (const [ex, r] of [[6, 3.2], [15.5, 2.8]]) { disc(ex, -24, r + .8, OUT); disc(ex, -24, r, '#ffffff'); disc(ex + .6, -24, r * .5, OUT); } }
+  else if (p.blink) { line(4, -24, 9, -24, 1.4, OUT); line(13, -24, 18, -24, 1.4, OUT); }
+  else {
+    disc(6.5, -24, 1.8, OUT); disc(15.5, -24, 1.6, OUT); g.fillStyle = '#ffffff'; g.fillRect(6, -25.5, 1, 1);
+    if (dead) { shape('M3,-28 L10,-28 L10,-24.5 L3,-25.5 Z', C.skin, null); shape('M12.5,-28 L18.5,-28 L18.5,-25 L12.5,-24.5 Z', C.skin, null); line(3, -25.2, 10, -24.6, 1.3, OUT); line(12.5, -24.6, 18.5, -25, 1.3, OUT); } // mí sụp nửa mắt
+    else { line(3.5, -26.6, 9.5, -26.6, 1.2, OUT); line(13, -26.4, 18, -26.4, 1.2, OUT); }
+  }
+  stroke('M18,-22 L21,-15 Q19,-13 16,-14', C.skinS, 1.5); disc(17.5, -14.5, .9, C.skinS); // mũi to, cánh mũi
+  // môi dày
+  if (shock) { shape('M9,-12 Q12.5,-15 16,-12 Q15.5,-6 12.5,-6 Q9.5,-6 9,-12 Z', C.mouth, null); g.fillStyle = '#ffffff'; g.fillRect(10, -12.5, 5, 1.5); stroke('M9,-12 Q12.5,-15 16,-12 Q15.5,-6 12.5,-6 Q9.5,-6 9,-12 Z', C.lip, 1.6); }
+  else if (p.mouth === 'o') { shape('M10,-12 Q13,-15 16,-12 Q13,-7 10,-12 Z', C.mouth, null); stroke('M10,-12 Q13,-15 16,-12 Q13,-7 10,-12 Z', C.lip, 1.3); }
+  else if (p.smug) { shape('M9,-11 Q13,-12.5 17,-14 Q16,-10.5 12.5,-10 Q9.5,-10 9,-11 Z', C.lip, null); line(9.5, -11, 16.5, -13.4, 1, C.lipD); }
+  else { shape('M9,-11.5 Q11,-13 12.8,-12.2 Q14.6,-13 16.6,-11.5 Q15.6,-8.6 12.8,-8.6 Q10,-8.6 9,-11.5 Z', C.lip, null); line(9.5, -11.3, 16.2, -11.3, 1, C.lipD); } // môi dày mím lại, mặt tỉnh bơ
+  if (!p.noGlasses) glassesShape(3, -24, 1, p.glint || 0);
 }
 function drawBody(p, form) { // gốc toạ độ: điểm chạm đất
   const reach = Math.max(depth(p.tL, p.kL), depth(p.tR, p.kR)), hip = p.air ? -78 : -(reach + 12);
@@ -150,6 +162,10 @@ function drawBody(p, form) { // gốc toạ độ: điểm chạm đất
   stroke('M12,-34 L16,-34', C.packL, 2);
   g.save(); g.translate(1, -60); g.rotate(p.head * R); headDraw(p, form); g.restore();
   if (zipped) shape('M-10,-66 Q4,-70 16,-64 L17,-54 L-12,-54 Z', C.oli, OUT, 2.2); // cổ áo dựng che cằm
+  if (form === 2) { // dây chuyền bạc đeo ngoài áo (như ảnh chủ nhân)
+    for (let i = 0; i <= 12; i++) { const u = i / 12, x = lerp(-8, 15, u), y = -55 + Math.sin(u * Math.PI) * 13; disc(x, y, 1.9, OUT); disc(x, y, 1.2, i % 2 ? '#9aa4b0' : '#eef2f6'); }
+    shape('M4,-43 L7,-43 L7,-36 L4,-36 Z', '#d7dbe2', OUT, 1.2); // mặt dây thanh dài
+  }
   g.restore();
   if (p.aB > 10) arm(-20, p.aB, p.fB, true);
   arm(20, p.aF, p.fF, false);

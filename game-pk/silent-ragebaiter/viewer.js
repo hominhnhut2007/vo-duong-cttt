@@ -192,7 +192,10 @@ function fire(a, e) {
 function star(x, y, r, c) { if (r <= 0) return; g.fillStyle = c; g.beginPath(); for (let i = 0; i < 8; i++) { const q = i * .785, k = i % 2 ? r * .25 : r; g.lineTo(x + Math.cos(q) * k, y + Math.sin(q) * k); } g.fill(); }
 
 /* ---------- cảnh biến hình: kéo khoá, lau kính, thở dài, đeo lại ---------- */
-const CUT = { zip: 60, wipe: 150, sigh: 190, wear: 205, end: 262 };
+// 1. cận mặt tròn mắt, tay ôm đầu (đối thủ cay thật rồi kìa)  2. kéo khoá tới cằm  3. tháo kính lau  4. thở dài lắc đầu
+// 5. đeo kính lại  6. cận mặt liệt, tròng kính loé sáng  7. bước ra, thẻ tên
+const CUT = { shock: 52, zip: 110, wipe: 190, sigh: 228, glass: 244, wear: 292, end: 350 };
+const SHOCKP = { ...IDLE, shock: 1, aB: 188, fB: 137, aF: 34, fF: 128, palm: 1, head: -8, torso: -4 }; // ôm đầu như ảnh chủ nhân
 let seenCut = false;
 function transform() {
   if (cut || me.form === 2 || over) return; const r = route();
@@ -203,16 +206,18 @@ function transform() {
 }
 function goForm2() { me.form = 2; me.ap = 0; me.pose = { ...DEAD }; me.play('idle'); }
 function cutPose(t) { // dáng theo thời gian trong cảnh
-  const zip = clamp(t / CUT.zip, 0, 1);
+  if (t < CUT.shock) return { ...SHOCKP, fB: SHOCKP.fB + Math.sin(t / 3) * 3 };
+  const zip = clamp((t - CUT.shock) / (CUT.zip - CUT.shock), 0, 1);
   if (t < CUT.zip) return { ...IDLE, zip: zip > .9 ? 1 : 0, aF: lerp(30, 12, zip), fF: lerp(110, 178, zip), head: -4 };
   if (t < CUT.wipe) { const w = Math.sin(t / 5); return { ...IDLE, zip: 1, lid: 1, noGlasses: 1, glassesHand: 1, aF: 40 + w * 6, fF: 120 + w * 10, aB: 30, fB: 110, head: 8 }; }
   if (t < CUT.sigh) return { ...IDLE, zip: 1, lid: 1, noGlasses: 1, glassesHand: 1, aF: 30, fF: 100, head: Math.sin((t - CUT.wipe) / 4) * 12 };
-  if (t < CUT.wear) return { ...IDLE, zip: 1, lid: 1, ...GLASS, glint: t > CUT.wear - 6 ? 1 : 0 };
+  if (t < CUT.glass) return { ...IDLE, zip: 1, lid: 1, ...GLASS, glint: t > CUT.glass - 6 ? 1 : 0 };
+  if (t < CUT.wear) return { ...DEAD, ...GLASS, point: 0, aF: 14, fF: 34, glint: t > CUT.glass + 18 && t < CUT.glass + 30 ? 1 : 0 };
   return { ...DEAD };
 }
 function cutStep() {
   const t = ++cut.t; dark = 14; if (flash) flash--; if (shake) shake--; // sân đấu dừng đồng hồ trong cảnh, phải tự tắt chớp
-  if (t === 8 || t === CUT.zip - 10) whoosh();
+  if (t === 2) { thud(.3); shake = 6; } if (t === CUT.shock + 8 || t === CUT.zip - 10 || t === CUT.glass + 18) whoosh();
   if (t === CUT.wipe + 6) say('Haizz…', 50);
   if (t === CUT.wear) { flash = 14; shake = 14; goForm2(); me.hp = Math.min(1000, me.hp + 100); me.en = Math.max(me.en, 100); hurt(me, [40, 800, 20, 'launch', 1]); stop = 0; say('Chán không buồn đánh.', 100); buttons(); }
   if (t >= CUT.end) { cut = null; $('name').textContent = ''; }
@@ -236,10 +241,21 @@ function cutDraw() {
   }
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = `rgba(6,6,10,${clamp(t / 10, 0, .96)})`; g.fillRect(0, 0, W, H);
-  if (t < CUT.zip) zoomed(t, 3.2, 238 + 120 * 3.2); // kéo khoá áo lên tận cằm
+  if (t < CUT.shock) { // cận mặt: tròn mắt há miệng, tay ôm đầu, vạch tốc độ kiểu truyện tranh
+    for (let i = 0; i < 40; i++) { const a = i * .157 + (t % 4) * .02, r0 = 150 + (i * 37 % 60); line(400 + Math.cos(a) * r0, 210 + Math.sin(a) * r0, 400 + Math.cos(a) * 520, 210 + Math.sin(a) * 520, 2 + i % 3, i % 2 ? '#2a2c38' : '#e8eaf0'); }
+    const k = 5.4 + Math.min(t, 10) * .04, j = t < 14 ? rnd(-4, 4) : 0; stamp({ ...me.pose, x: 0, air: false }, 1, 400 + j, 236 + 166 * k, 1, k);
+    cineText(t < 26 ? 'Hả…?' : 'Cay thật luôn á?', 400, 420, 26, '#ffe08a', clamp((t - 4) / 6, 0, 1));
+  } else if (t < CUT.zip) zoomed(t, 3.2, 238 + 120 * 3.2); // kéo khoá áo lên tận cằm
   else if (t < CUT.sigh) zoomed(t, 4.6, 214 + 160 * 4.6); // tháo kính lau chậm rãi, lắc đầu
-  else zoomed(t, 4.6 - (t - CUT.sigh) / 15 * 1.4, 214 + 160 * (4.6 - (t - CUT.sigh) / 15 * 1.4)); // đeo kính lại, máy lùi ra
-  if (t > CUT.zip && t < CUT.wipe) cineText('*lau kính*', 400, 392, 16, '#c3c9d2', clamp((t - CUT.zip) / 10, 0, 1));
+  else if (t < CUT.glass) zoomed(t, 4.6, 214 + 160 * 4.6); // đeo kính lại
+  else { // cận mặt liệt: máy dí sát dần, tròng kính loé một vệt sáng
+    const u = (t - CUT.glass) / (CUT.wear - CUT.glass), k = 6 + u * 1.6; g.fillStyle = '#0c0d12'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 6; i++) disc(400, 200, 260 - i * 34, `rgba(200,206,220,${.03 + i * .012})`);
+    stamp({ ...me.pose, x: 0, air: false }, 2, 400, 250 + 166 * k, 1, k);
+    if (t > CUT.glass + 18 && t < CUT.glass + 30) { const q = (t - CUT.glass - 18) / 12; g.save(); g.globalAlpha = .85 * Math.sin(q * Math.PI); g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(160 + q * 420, 120); g.lineTo(220 + q * 420, 120); g.lineTo(120 + q * 420, 300); g.lineTo(60 + q * 420, 300); g.fill(); g.restore(); }
+    cineText('…', 400, 420, 34, '#e8eaf0', clamp((t - CUT.glass - 8) / 8, 0, 1));
+  }
+  if (t > CUT.zip + 6 && t < CUT.wipe) cineText('*lau kính*', 400, 392, 16, '#c3c9d2', clamp((t - CUT.zip - 6) / 10, 0, 1));
   if (t > CUT.wear - 8) { g.fillStyle = `rgba(240,242,248,${(t - CUT.wear + 8) / 8})`; g.fillRect(0, 0, W, H); }
   bars(1); g.restore();
 }

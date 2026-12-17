@@ -1,6 +1,6 @@
 // Tuyệt kỹ "Phá Phá Phá (Keyboard Smash)": dấu ?, nút Report, EZ và tiếng gõ phím dồn dập vây kín địch, khoá mọi nút né 1,5 giây,
 // rồi kết liễu bằng một cú đá dép lê thẳng mặt, đẩy văng đập tường.
-const UT = { type: 26, barrage: 40, kick: 142, end: 214 };
+const UT = { intro: 46, type: 66, barrage: 80, kick: 182, end: 254 }; // mở đầu: cận mặt liệt, ánh màn hình hắt lên kính
 const HITS = 9, HIT = 20, FINAL = 360 - HIT * HITS; // tổng 360 như các tuyệt kỹ khác
 const KEYS = 'QWERTYUIOPASDFGHJKLZXCVBNM?!'.split('');
 function startUlt(a) {
@@ -12,6 +12,7 @@ function startUlt(a) {
 const TYPE = { ...DEAD, torso: 10, head: 14, aF: 60, fF: 96, aB: 50, fB: 92, unzipFace: 0 }; // cúi đầu gõ phím
 function ultStep() {
   const u = ult, t = ++u.t, f = u.f, alive = dm.hp > 0 && !over;
+  if (t === 2 || t === 30) keySfx(); if (t === UT.intro) { shake = 8; thud(.4); }
   if (t < UT.kick - 12) { const j = t % 4 < 2 ? 4 : -4; me.pose = { ...TYPE, aF: TYPE.aF + j, aB: TYPE.aB - j }; if (t > UT.type && t % 2 === 0) keySfx(); }
   else if (t < UT.kick) { const k = ease((t - UT.kick + 12) / 12); me.x = lerp(u.x0, dm.x - 80 * f, k); me.pose = { ...DEAD, torso: 18, tL: -40, kL: -30, tR: 50, kR: 10, aF: -30, fF: 0, aB: -40, fB: -20 }; if (t % 3 === 0) dust(me.x, GY, 3, -f, 6); }
   else if (t < UT.kick + 20) me.pose = { ...DEAD, torso: -24, tR: 100, kR: 92, fR: 10, tL: -16, kL: -6, aF: -50, fF: -20, aB: -60, fB: -40, barefoot: 0 };
@@ -32,7 +33,15 @@ function ultDraw() {
   const u = ult, t = u.t;
   g = main; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
   if (shake) g.translate(rnd(-shake, shake) / 2, rnd(-shake, shake) / 3);
-  g.drawImage(bgc2, 0, 0); g.fillStyle = `rgba(8,8,14,${clamp(t / 14, 0, .82)})`; g.fillRect(-40, -40, W + 80, H + 80);
+  if (t < UT.intro) { // cận mặt: cúi nhìn màn hình, ánh xanh hắt lên, tròng kính chạy chữ
+    g.fillStyle = '#06070c'; g.fillRect(-40, -40, W + 80, H + 80); const k = 6 + t * .02;
+    stamp({ ...TYPE, head: 6, aF: 20, fF: 40, aB: -10, fB: 10, glint: t > 28 && t < 34 ? 1 : 0 }, 2, 400, 262 + 166 * k, u.f, k);
+    g.fillStyle = 'rgba(70,130,255,.16)'; g.fillRect(0, 0, W, H);
+    g.font = '900 13px Consolas,monospace'; for (let i = 0; i < 9; i++) { g.globalAlpha = .35; g.fillStyle = '#9cc4ff'; g.fillText('?? ez gg report ??? lol '.repeat(3).slice((t + i * 5) % 20, (t + i * 5) % 20 + 60), 20, 80 + i * 34 - (t * 2 % 34)); } g.globalAlpha = 1;
+    cineText(t < 24 ? '…' : '*lạch cạch*', 400, 416, t < 24 ? 34 : 20, '#e8eaf0', clamp(t / 6, 0, 1) * clamp((UT.intro - t) / 6, 0, 1));
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, W, 40); g.fillRect(0, H - 40, W, 40); if (t > UT.intro - 4) { g.fillStyle = `rgba(245,246,250,${(t - UT.intro + 4) / 4})`; g.fillRect(0, 0, W, H); } return;
+  }
+  g.drawImage(bgc2, 0, 0); g.fillStyle = `rgba(8,8,14,${clamp((t - UT.intro) / 14, 0, .82)})`; g.fillRect(-40, -40, W + 80, H + 80);
   // mưa phím: chữ cái và dấu ? rơi khắp màn hình
   for (let i = 0; i < 40; i++) { const x = (i * 97 + 13) % W, y = ((t * (3 + i % 4) + i * 53) % (H + 80)) - 40; keycap(x, y, 14 + i % 3 * 4, KEYS[(i * 7 + (t >> 3)) % KEYS.length], .25 + (i % 4) * .12, (i % 5 - 2) * .12); }
   me.draw(); dm.draw(t > UT.barrage && t < UT.kick && (t - UT.barrage) % 11 < 3 ? 'rgba(255,255,255,.9)' : undefined);
@@ -42,7 +51,7 @@ function ultDraw() {
     if (q.k === 0) qmark(x, y + 8, 30 * q.s, '#ffe08a', al); else if (q.k === 1) chip('REPORT', x, y, 12 * q.s, '#c8343a', '#ffffff', al); else if (q.k === 2) chip('EZ', x, y, 16 * q.s, '#2f6fd6', '#ffffff', al); else if (q.k === 3) smirk(x, y, 10 * q.s, al); else if (q.k === 4) keycap(x, y, 18 * q.s, KEYS[(q.d + (t >> 2)) % KEYS.length], al, Math.sin(t / 7 + q.a) * .3); else qmark(x, y + 8, 22 * q.s, '#ffffff', al); }
   // chữ nhịp gõ
   if (t > UT.barrage && t < UT.kick) { const n = Math.floor((t - UT.barrage) / 4); for (let i = 0; i < 3; i++) chip(['lạch cạch', 'tạch tạch', '?????'][(n + i) % 3], 140 + i * 260, 90 + ((n + i) % 2) * 24, 14, '#22242c', '#e8eaf0', .8); }
-  if (t > 4 && t < UT.barrage + 6) { const k = clamp((t - 4) / 10, 0, 1); cineText('PHÁ PHÁ PHÁ', 400, 150, 46, '#ffffff', k); cineText('Keyboard Smash', 400, 186, 18, '#c3c9d2', k); }
+  if (t > UT.intro && t < UT.barrage + 12) { const k = clamp((t - UT.intro) / 10, 0, 1); cineText('PHÁ PHÁ PHÁ', 400, 150, 46, '#ffffff', k); cineText('Keyboard Smash', 400, 186, 18, '#c3c9d2', k); }
   if (t >= UT.kick) { const q = t - UT.kick; if (q < 8) { ring(cx, cy, q * 26, Math.max(1, 10 - q), '#ffffff'); star(cx, cy, 40 - q * 4, '#fff6d0'); } if (q > 14) { const k = clamp((q - 14) / 10, 0, 1); chip('EZ.', 400, 160, 54, '#2f6fd6', '#ffffff', k); cineText('GG', 400, 214, 20, '#e8eaf0', k); } }
   for (const q of fx) q.draw(q.t);
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, W, 14); g.fillRect(0, H - 14, W, 14);
