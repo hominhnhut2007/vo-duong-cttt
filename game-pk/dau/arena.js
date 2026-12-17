@@ -611,6 +611,15 @@ const PFX = 'vo-duong-cttt-v1-', CODE_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 function peerLib() {
   return window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'peerjs.min.js' + (window.VER ? '?v=' + window.VER : ''); s.onload = ok; s.onerror = () => no(new Error('Không tải được thư viện kết nối, kiểm tra mạng')); document.head.appendChild(s); });
 }
+// máy chủ STUN để hai máy tìm đường đến nhau; TURN (khai báo trong turn.js) để chuyển tiếp khi mạng chặn kết nối thẳng
+let ICE = null;
+async function iceServers() {
+  if (ICE) return ICE;
+  let turn = window.TURN_SERVERS || [];
+  if (window.TURN_API) try { turn = turn.concat(await (await fetch(window.TURN_API)).json()); } catch (e) {}
+  return ICE = [{ urls: 'stun:stun.cloudflare.com:3478' }, { urls: 'stun:stun.l.google.com:19302' }, ...turn];
+}
+async function peerOpts() { return Object.assign({ config: { iceServers: await iceServers() } }, window.PEER_OPTS || {}); }
 function netSend(d) { try { if (NET.conn && NET.conn.open) NET.conn.send(d); } catch (e) {} }
 function netLeave() {
   netSend({ t: 'bye' }); const p = NET.peer; NET.role = null; NET.conn = null; NET.peer = null; NET.copied = 0;
@@ -621,9 +630,10 @@ function netLeave() {
 function netFail(msg) { const was = NET.role; netLeave(); hushDom(); scene = 'menu'; pick = null; NET.msg = msg; NET.bad = 1; overlay = was === 'guest-wait' ? 'join' : 'netmsg'; }
 function netHost() {
   NET.role = 'host-wait'; NET.code = Array.from({ length: 4 }, () => CODE_CH[Math.random() * CODE_CH.length | 0]).join(''); NET.msg = 'Đang mở phòng…'; NET.copied = 0;
-  peerLib().then(() => {
+  setTimeout(() => { if (NET.role === 'host-wait' && !(NET.peer && NET.peer.open)) NET.msg = 'Chưa kết nối được máy chủ ghép phòng, tải lại trang rồi tạo lại'; }, 12000);
+  peerLib().then(peerOpts).then(o => {
     if (NET.role !== 'host-wait') return;
-    const p = NET.peer = new Peer(PFX + NET.code, window.PEER_OPTS || {});
+    const p = NET.peer = new Peer(PFX + NET.code, o);
     p.on('open', () => { NET.msg = 'Đang chờ bạn vào phòng…'; });
     p.on('error', e => { if (e.type === 'unavailable-id') { p.destroy(); NET.role = null; netHost(); } else if (NET.role) netFail('Lỗi kết nối (' + e.type + ')'); });
     p.on('connection', c => {
@@ -645,15 +655,17 @@ function netHost() {
 }
 function netJoin(code) {
   NET.role = 'guest-wait'; NET.code = code; NET.msg = 'Đang vào phòng ' + code + '…'; NET.bad = 0; overlay = 'join'; NET.input = code;
-  peerLib().then(() => {
+  const myTry = NET.try = (NET.try || 0) + 1; setTimeout(() => { if (NET.role === 'guest-wait' && NET.try === myTry && !(NET.peer && NET.peer.open)) netFail('Không kết nối được máy chủ ghép phòng, tải lại trang rồi thử lại'); }, 12000);
+  peerLib().then(peerOpts).then(o => {
     if (NET.role !== 'guest-wait') return;
-    const p = NET.peer = new Peer(window.PEER_OPTS || {});
+    const p = NET.peer = new Peer(o);
     p.on('open', () => {
       const c = NET.conn = p.connect(PFX + code, { reliable: true });
-      c.on('open', () => { NET.msg = 'Đã vào phòng, đang nhận hình…'; });
+      c.on('open', () => { NET.linked = 1; NET.msg = 'Đã kết nối, đang nhận hình…'; });
       c.on('data', d => { if (!d) return; if (d.t === 'full') netFail('Phòng ' + code + ' đã đủ 2 người'); if (d.t === 'bye') netFail('Chủ phòng đã đóng phòng'); if (d.t === 's') badge(d.s === 'fight' ? 1 : -1); });
       c.on('close', () => { if (NET.role) netFail('Mất kết nối với chủ phòng'); });
-      setTimeout(() => { if (NET.role === 'guest-wait') netFail('Không vào được phòng ' + code + ' (mạng có thể chặn kết nối)'); }, 20000);
+      NET.msg = 'Đã thấy phòng ' + code + ', đang nối hai máy…'; NET.linked = 0;
+      setTimeout(() => { if (NET.role === 'guest-wait') netFail(NET.linked ? 'Đã nối nhưng không nhận được hình từ chủ phòng' : (window.TURN_SERVERS || []).length || window.TURN_API ? 'Không nối được hai máy, thử đổi mạng (wifi khác, 4G)' : 'Mạng hai bên chặn kết nối thẳng, cần máy chủ chuyển tiếp (TURN)'); }, 25000);
     });
     p.on('call', call => { call.answer(); call.on('stream', st => showVideo(st)); });
     p.on('error', e => { if (NET.role) netFail(e.type === 'peer-unavailable' ? 'Không có phòng ' + code + ', kiểm tra lại mã' : 'Lỗi kết nối (' + e.type + ')'); });
