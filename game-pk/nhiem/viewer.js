@@ -418,4 +418,89 @@ function stage() { STYLE.stage(bgc, NHIEM1); STYLE.stage(bgc2, NHIEM2); } // sâ
 function buttons() { }
 function panel() { }
 function hud() { }
-IMG.decode().then(() => { });
+IMG.decode().then(() => { stage(); reset(1); boot(); });
+
+/* ---------- trang thử riêng: sân đấu cắt bỏ từ dòng IMG.decode().then ở trên trở xuống ---------- */
+const M1 = [['J', 'j', 'Đá liên hoàn'], ['S+J', 'sj', 'Xoạc'], ['U', 'u', 'Lướt Ảnh'], ['W+U', 'wu', 'Cước Lốc Xoáy'], ['S+U', 'su', 'Nhím Cuộn'], ['I', 'i', 'Phá Rào Âm Thanh'], ['W+I', 'wi', 'Bão Gai'], ['L', 'dash', 'Lướt'], ['S+I', 'tf', 'Biến Thanh tra AI']];
+const M2 = [['J', 'j', 'Ba cú đá'], ['S+J', 'sj', 'Xoạc'], ['U', 'u', 'Đóng Dấu Vi Phạm'], ['W+U', 'wu', 'Tua Lại'], ['S+U', 'su', 'Quét AI'], ['I', 'i', 'Lập Biên Bản'], ['S+I', 'si', 'Thu Hồi Quyền Truy Cập'], ['L', 'dash', 'Lướt']];
+let slow = 0, acc = 0, lastT = 0, shownForm = 0;
+const reset0 = reset;
+reset = form => { reset0(form); dm.label = 'Bao cát'; dm.hp = 1000; shownForm = 0; }; // bao cát: không có AI
+buttons = function () {
+  const b = $('btns'); b.innerHTML = ''; $('ttl').textContent = me.form === 1 ? 'Nhiệm · Dạng 1: Tốc độ' : 'Nhiệm · Dạng 2: Thanh tra AI';
+  const mk = (k, l, f) => { const e = document.createElement('button'); if (k) { const q = document.createElement('kbd'); q.textContent = k; e.append(q); } e.append(l); e.onclick = () => { f(); e.blur(); }; b.append(e); };
+  (me.form === 1 ? M1 : M2).forEach(([k, n, l]) => mk(k, l, () => { if (n === 'tf') { me.ap = 100; me.en = Math.max(me.en, 100); } if (n === 'si') me.en = 300; act(n); }));
+  mk('1', 'Về dạng 1', () => reset(1)); mk('2', 'Sang thẳng dạng 2', () => reset(2)); mk('3', 'Nạp đầy', () => { me.en = 300; me.ap = 100; }); mk('T', 'Xem chậm', () => { slow = !slow; });
+};
+// trọng tài đơn giản cho trang thử; trong sân đấu, trọng tài chung thay hàm này
+hurt = function (a, [dmg, range, kb, kind, all]) {
+  const v = a === me ? dm : me, d = (v.x - a.x) * a.face;
+  if ((all ? Math.abs(d) : d) < (all ? 0 : -40) || Math.abs(d) > range || (v.pose.al ?? 1) < .05 || v.an === 'dash') return;
+  if (kind === 'stun' || kind === 'soft') kind = 0; dmg = Math.round(dmg);
+  v.hp = Math.max(60, v.hp - dmg); a.en = Math.min(300, a.en + 4 + dmg * .12); if (a === me) gainAp(me); a.landed = 1;
+  v.face = all ? (v.x > a.x ? -1 : 1) : -a.face; v.x = clamp(v.x - kb * 1.6 * v.face, 70, W - 70);
+  if (!(v.an === 'down' && !kind)) v.play(kind && v.set()[kind] ? kind : 'hit');
+  const X = v.x; add(34, t => num(dmg, X, 276 - t * .7, kind ? 3 : 2));
+  stop = impact(v, a, dmg, kind); combo++; comboT = 90;
+};
+function tickLocal() { for (const f of [...fx]) { f.t++; if (f.tick) f.tick(f.t); } fx = fx.filter(f => f.t < f.life); }
+function jump() { if (!FREE.includes(me.an) || me.alt > 0) return; me.vy = 8.4; me.play('jump'); }
+function step() {
+  T++;
+  if (ult) return ultStep();
+  if (cut) { cutStep(); me.step(); tickLocal(); return; }
+  if (stop > 0) { stop--; return; }
+  const dx = (key.D ? 1 : 0) - (key.A ? 1 : 0), look = dm.x > me.x ? 1 : -1;
+  if (FREE.includes(me.an)) {
+    if (key.S && !dx) { me.face = look; if (me.an !== 'guard') me.play('guard'); }
+    else if (dx) { me.face = dx; me.x = clamp(me.x + dx * [4.6, 5.8][me.form - 1], 70, W - 70); if (me.an !== 'run') me.play('run'); }
+    else { me.face = look; if (me.an !== 'idle') me.play('idle'); }
+  } else if ((me.an === 'jump' || me.an === 'kj') && dx) me.x = clamp(me.x + dx * 3, 70, W - 70);
+  if (buf && me.i === 2 && me.ft > 1) go(buf);
+  if (me.an === 'dash' && me.i === 1) me.x = clamp(me.x + me.face * [30, 34][me.form - 1], 70, W - 70);
+  for (const a of [me, dm]) if (a.vy || a.alt > 0) { a.alt += a.vy; a.vy -= .42; if (a.alt <= 0) a.alt = a.vy = 0; }
+  if (FREE.includes(dm.an)) dm.face = me.x > dm.x ? 1 : -1;
+  stepPower(); me.step(); dm.step(); track(); tickLocal();
+  if (FREE.includes(dm.an) && dm.hp < 1000) dm.hp = Math.min(1000, dm.hp + 6);
+  me.en = Math.min(300, me.en + .1);
+  if (dark) dark--; if (flash) flash--; if (shake) shake--; if (comboT && !--comboT) combo = 0; if (sayT && !--sayT) say('');
+  if (me.an === 'idle' && !cut) $('name').textContent = '';
+}
+function hpBar(x, y, w, v, max, c) { g.fillStyle = '#140f1a'; g.fillRect(x - 2, y - 2, w + 4, 14); g.fillStyle = c; g.fillRect(x, y, Math.round(w * clamp(v / max, 0, 1)), 10); }
+function hudLocal() {
+  hpBar(20, 16, 300, me.hp, 1000, '#7fd8ff'); hpBar(480, 16, 300, dm.hp, 1000, '#ff8a6a'); hpBar(20, 34, 200, me.en, 300, '#ffd34a'); hpBar(20, 52, 120, me.ap, 100, '#e8323a');
+  g.fillStyle = '#ffffff'; g.font = '700 12px "Segoe UI",sans-serif'; g.textAlign = 'left';
+  g.fillText(`Năng lượng ${Math.floor(me.en)}`, 230, 44); g.fillText(`Thanh tra ${Math.floor(me.ap)}%`, 150, 62);
+  if (combo > 1) num(combo, 740, 110, 5);
+}
+function paint() {
+  g = main; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
+  if (ult) { ultDraw(); return; }
+  g.save(); if (shake) g.translate(rnd(-shake, shake) / 2 | 0, rnd(-shake, shake) / 3 | 0);
+  g.drawImage(me.form === 2 ? bgc2 : bgc, 0, 0);
+  if (dark) { g.fillStyle = `rgba(10,8,18,${Math.min(.72, dark / 14)})`; g.fillRect(-20, -20, W + 40, H + 40); }
+  for (const f of fx) if (f.under) f.draw(f.t);
+  dm.draw('rgba(60,64,92,.55)');
+  if (!cut) ghosts(me); me.draw(); aiTag();
+  if (cut) cutDraw(); for (const f of fx) if (!f.under) f.draw(f.t);
+  g.restore(); hudLocal();
+  if (flash > 8) { g.fillStyle = `rgba(255,246,230,${Math.min(.75, (flash - 8) / 8)})`; g.fillRect(0, 0, W, H); }
+}
+function loop(t) {
+  acc += Math.min(100, t - lastT); lastT = t; const dt = 1000 / (slow ? 15 : 60);
+  while (acc >= dt) { acc -= dt; step(); }
+  if (me.form !== shownForm) { shownForm = me.form; buttons(); }
+  paint(); requestAnimationFrame(loop);
+}
+function boot() { buttons(); requestAnimationFrame(t => { lastT = t; loop(t); }); }
+const code = e => e.code.replace('Key', '').replace('Digit', '');
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return; const k = code(e), first = !key[k]; key[k] = 1; if (!first) return;
+  if (k === '1') reset(1); if (k === '2') reset(2); if (k === '3') { me.en = 300; me.ap = 100; } if (k === 'T') slow = !slow;
+  if (cut || ult) return;
+  if (k === 'L') act('dash'); if (k === 'K') jump();
+  if (k === 'J') act(key.S ? 'sj' : 'j');
+  if (k === 'U') act(key.W ? 'wu' : key.S ? 'su' : 'u');
+  if (k === 'I') act(key.S ? (me.form === 1 ? 'tf' : 'si') : key.W && me.form === 1 ? 'wi' : 'i');
+});
+addEventListener('keyup', e => { key[code(e)] = 0; });
