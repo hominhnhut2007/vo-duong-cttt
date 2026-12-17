@@ -276,11 +276,12 @@ const isHuman = slot => mode === '2p' || ((mode === 'cpu' || mode === 'train') &
 function press(slot, code) {
   const s = SIDES[slot], M = mapOf(slot), up = held[M.U], down = held[M.D];
   s.key.A = held[M.L]; s.key.D = held[M.R]; s.key.W = up; s.key.S = down;
-  if (M.J.includes(code)) s.act(down ? 'sj' : 'j');
+  const sw = s.id === 'khuong'; // Khương: S+J ra chiêu S+U và ngược lại
+  if (M.J.includes(code)) s.act(down ? (sw ? 'su' : 'sj') : 'j');
   if (M.K.includes(code)) s.jump();
   if (M.Br.includes(code) && breakCombo(s)) return;
   if (M.Lk.includes(code)) s.act('dash');
-  if (M.Uk.includes(code)) s.act(up ? 'wu' : down ? 'su' : 'u');
+  if (M.Uk.includes(code)) s.act(up ? 'wu' : down ? (sw ? 'sj' : 'su') : 'u');
   if (M.I.includes(code)) s.act(down ? (s.me().form === 1 ? 'tf' : 'si') : up && s.me().form !== 2 ? 'wi' : 'i');
 }
 addEventListener('keydown', e => {
