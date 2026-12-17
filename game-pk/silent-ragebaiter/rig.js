@@ -123,16 +123,16 @@ function headDraw(p, form) { // gốc: cổ. Mặt quay phải
 }
 function drawBody(p, form) { // gốc toạ độ: điểm chạm đất
   const reach = Math.max(depth(p.tL, p.kL), depth(p.tR, p.kR)), hip = p.air ? -78 : -(reach + 12);
-  const zipped = form === 2 || p.zip;
+  const bare = form === 2 || p.bare, zipped = !bare && p.zip; // dạng 2: cởi trần, đeo dây chuyền bạc (như ảnh chủ nhân)
   g.save(); g.translate(Math.round(p.x), Math.round(p.y + hip)); g.rotate((p.rot || 0) * R);
   const t = p.torso * R;
   const arm = (sx, a, f, back) => {
     const x0 = sx * Math.cos(t) + 47 * Math.sin(t), y0 = sx * Math.sin(t) - 47 * Math.cos(t);
     const E = dir(a + p.torso, 26), H_ = dir(f + p.torso, 24), ex = x0 + E[0], ey = y0 + E[1], hx = ex + H_[0], hy = ey + H_[1];
-    const col = back ? C.oliD : C.oli, dk = back ? C.oliS : C.oliD;
-    limb(x0, y0, ex, ey, 14, 13, col, dk); disc(ex, ey, 6, col);
-    limb(ex, ey, hx - H_[0] * .1, hy - H_[1] * .1, 13, 11, col, dk);
-    stroke(`M${hx - H_[0] * .22},${hy - H_[1] * .22} L${hx - H_[0] * .12},${hy - H_[1] * .12}`, back ? C.oliS : C.oliD, 11); // bo tay áo
+    const col = bare ? (back ? C.skinD : C.skin) : back ? C.oliD : C.oli, dk = bare ? (back ? C.skinS : C.skinD) : back ? C.oliS : C.oliD;
+    limb(x0, y0, ex, ey, bare ? 12 : 14, bare ? 10 : 13, col, dk); disc(ex, ey, bare ? 5 : 6, col);
+    limb(ex, ey, hx - H_[0] * .1, hy - H_[1] * .1, bare ? 10 : 13, bare ? 8 : 11, col, dk);
+    if (!bare) stroke(`M${hx - H_[0] * .22},${hy - H_[1] * .22} L${hx - H_[0] * .12},${hy - H_[1] * .12}`, back ? C.oliS : C.oliD, 11); // bo tay áo
     const fx_ = hx + H_[0] * .1, fy = hy + H_[1] * .1, sk = back ? C.skinD : C.skin;
     const pt = g.getTransform().transformPoint(new DOMPoint(fx_, fy)); if (!back) p.hand = [pt.x - SX, pt.y - SY];
     if (!back && p.palm) { // xoè bàn tay
@@ -157,30 +157,38 @@ function drawBody(p, form) { // gốc toạ độ: điểm chạm đất
     g.restore();
   };
   if (p.aB <= 10) arm(-20, p.aB, p.fB, true);
-  pack();
+  if (!bare) pack();
   leg(-9, p.tL, p.kL, p.fL, true);
   leg(9, p.tR, p.kR, p.fR, false);
   g.save(); g.rotate(t);
-  // mũ hoodie gấp sau gáy
-  shape('M-20,-52 Q-24,-62 -12,-64 Q-4,-64 -2,-56 Z', C.oliD, OUT, 2);
-  // thân hoodie
-  shape('M-21,-54 Q-25,-28 -21,0 L21,0 Q24,-28 20,-54 Q2,-60 -21,-54 Z', C.oli, OUT, 2.4);
-  shape('M-21,-54 Q-25,-28 -21,0 L-11,0 Q-14,-28 -12,-56 Z', C.oliD, null); // mảng tối phía sau
-  shape('M10,-54 Q18,-54 20,-50 Q22,-30 21,-6 L16,-6 Q17,-30 14,-50 Z', C.oliL, null); // mảng sáng phía trước
-  shape('M-21,0 L21,0 L21,7 L-21,7 Z', C.oliD, OUT, 2); // bo gấu
-  stroke('M-4,-30 Q4,-28 12,-30', C.oliS, 1.4); stroke('M12,-30 L12,-16', C.oliS, 1.4); // túi
-  // cổ áo: dạng 1 hở cổ thấy áo thun trắng; dạng 2 kéo khoá tới cằm
-  if (!zipped) { shape('M-2,-56 L12,-56 L5,-46 Z', C.tee, OUT, 1.6); stroke('M5,-46 L5,4', C.rimL, 1.6); }
-  else stroke('M6,-58 L6,4', C.rimL, 1.6);
-  stroke('M6,-30 L6,-26', '#d7dbe2', 2.6); // đầu khoá kéo
-  // quai balo vắt qua vai
-  shape('M-10,-56 L-4,-56 L-8,-14 L-13,-14 Z', C.pack, OUT, 1.6); shape('M12,-55 L17,-54 L15,-20 L11,-20 Z', C.pack, OUT, 1.6);
-  stroke('M12,-34 L16,-34', C.packL, 2);
+  if (bare) { // thân trần: vai, ngực, bụng thon, cạp quần đen
+    shape('M-17,-54 Q-21,-30 -16,0 L17,0 Q21,-30 18,-54 Q2,-60 -17,-54 Z', C.skin, OUT, 2.4);
+    shape('M-17,-54 Q-21,-30 -16,0 L-8,0 Q-11,-28 -9,-56 Z', C.skinD, null); // mảng tối phía sau
+    stroke('M-3,-40 Q4,-35 13,-38', C.skinD, 1.4); stroke('M4,-35 L4,-12', C.skinD, 1.1); stroke('M-1,-24 Q4,-22 9,-24 M-1,-15 Q4,-13 9,-15', C.skinD, 1); // ngực, bụng
+    disc(4.5, -7, 1, C.skinS); disc(13, -40, 1, C.skinS); // rốn, núm
+    shape('M-17,-3 L17,-3 L18,6 L-17,6 Z', C.pant, OUT, 2); stroke('M-15,-1 L16,-1', C.pantL, 1.2); // cạp quần
+  } else {
+    // mũ hoodie gấp sau gáy
+    shape('M-20,-52 Q-24,-62 -12,-64 Q-4,-64 -2,-56 Z', C.oliD, OUT, 2);
+    // thân hoodie
+    shape('M-21,-54 Q-25,-28 -21,0 L21,0 Q24,-28 20,-54 Q2,-60 -21,-54 Z', C.oli, OUT, 2.4);
+    shape('M-21,-54 Q-25,-28 -21,0 L-11,0 Q-14,-28 -12,-56 Z', C.oliD, null); // mảng tối phía sau
+    shape('M10,-54 Q18,-54 20,-50 Q22,-30 21,-6 L16,-6 Q17,-30 14,-50 Z', C.oliL, null); // mảng sáng phía trước
+    shape('M-21,0 L21,0 L21,7 L-21,7 Z', C.oliD, OUT, 2); // bo gấu
+    stroke('M-4,-30 Q4,-28 12,-30', C.oliS, 1.4); stroke('M12,-30 L12,-16', C.oliS, 1.4); // túi
+    // cổ áo: dạng 1 hở cổ thấy áo thun trắng; dạng 2 kéo khoá tới cằm
+    if (!zipped) { shape('M-2,-56 L12,-56 L5,-46 Z', C.tee, OUT, 1.6); stroke('M5,-46 L5,4', C.rimL, 1.6); }
+    else stroke('M6,-58 L6,4', C.rimL, 1.6);
+    stroke('M6,-30 L6,-26', '#d7dbe2', 2.6); // đầu khoá kéo
+    // quai balo vắt qua vai
+    shape('M-10,-56 L-4,-56 L-8,-14 L-13,-14 Z', C.pack, OUT, 1.6); shape('M12,-55 L17,-54 L15,-20 L11,-20 Z', C.pack, OUT, 1.6);
+    stroke('M12,-34 L16,-34', C.packL, 2);
+  }
   g.save(); g.translate(1, -60); g.rotate(p.head * R); headDraw(p, form); g.restore();
   if (zipped) shape('M-10,-66 Q4,-70 16,-64 L17,-54 L-12,-54 Z', C.oli, OUT, 2.2); // cổ áo dựng che cằm
-  if (form === 2) { // dây chuyền bạc đeo ngoài áo (như ảnh chủ nhân)
-    for (let i = 0; i <= 12; i++) { const u = i / 12, x = lerp(-8, 15, u), y = -55 + Math.sin(u * Math.PI) * 13; disc(x, y, 1.9, OUT); disc(x, y, 1.2, i % 2 ? '#9aa4b0' : '#eef2f6'); }
-    shape('M4,-43 L7,-43 L7,-36 L4,-36 Z', '#d7dbe2', OUT, 1.2); // mặt dây thanh dài
+  if (bare) { // dây chuyền bạc dài trên ngực trần (như ảnh chủ nhân)
+    for (let i = 0; i <= 14; i++) { const u = i / 14, x = lerp(-7, 14, u), y = -56 + Math.sin(u * Math.PI) * 17; disc(x, y, 1.9, OUT); disc(x, y, 1.2, i % 2 ? '#9aa4b0' : '#eef2f6'); }
+    shape('M3.5,-40 L6.5,-40 L6.5,-31 L3.5,-31 Z', '#d7dbe2', OUT, 1.2); // mặt dây thanh dài
   }
   g.restore();
   if (p.aB > 10) arm(-20, p.aB, p.fB, true);

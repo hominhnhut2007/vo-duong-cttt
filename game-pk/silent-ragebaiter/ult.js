@@ -9,7 +9,7 @@ function startUlt(a) {
   fx = []; dark = flash = shake = stop = 0; cam.t = 0; buf = null; say(''); $('name').textContent = 'Phá Phá Phá';
   me.alt = me.vy = 0; me.x = clamp(400 - 190 * f, 110, W - 110); me.face = f; dm.face = -f; dm.x = clamp(400 + 120 * f, 110, W - 110); ult.x0 = me.x; if (dm.hp > 0) dm.play('hit');
 }
-const TYPE = { ...DEAD, torso: 10, head: 14, aF: 60, fF: 96, aB: 50, fB: 92, unzipFace: 0 }; // cúi đầu gõ phím
+const TYPE = { ...DEAD, torso: 10, head: 14, aF: 60, fF: 96, aB: 50, fB: 92 }; // cúi đầu gõ phím
 function ultStep() {
   const u = ult, t = ++u.t, f = u.f, alive = dm.hp > 0 && !over;
   if (t === 2 || t === 30) keySfx(); if (t === UT.intro) { shake = 8; thud(.4); }

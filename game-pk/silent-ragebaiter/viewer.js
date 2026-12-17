@@ -192,7 +192,7 @@ function fire(a, e) {
 function star(x, y, r, c) { if (r <= 0) return; g.fillStyle = c; g.beginPath(); for (let i = 0; i < 8; i++) { const q = i * .785, k = i % 2 ? r * .25 : r; g.lineTo(x + Math.cos(q) * k, y + Math.sin(q) * k); } g.fill(); }
 
 /* ---------- cảnh biến hình: kéo khoá, lau kính, thở dài, đeo lại ---------- */
-// 1. cận mặt tròn mắt, tay ôm đầu (đối thủ cay thật rồi kìa)  2. kéo khoá tới cằm  3. tháo kính lau  4. thở dài lắc đầu
+// 1. cận mặt tròn mắt, tay ôm đầu (đối thủ cay thật rồi kìa)  2. cởi hoodie quăng đi  3. tháo kính lau  4. thở dài lắc đầu
 // 5. đeo kính lại  6. cận mặt liệt, tròng kính loé sáng  7. bước ra, thẻ tên
 const CUT = { shock: 52, zip: 110, wipe: 190, sigh: 228, glass: 244, wear: 292, end: 350 };
 const SHOCKP = { ...IDLE, shock: 1, aB: 188, fB: 137, aF: 34, fF: 128, palm: 1, head: -8, torso: -4 }; // ôm đầu như ảnh chủ nhân
@@ -208,16 +208,19 @@ function goForm2() { me.form = 2; me.ap = 0; me.pose = { ...DEAD }; me.play('idl
 function cutPose(t) { // dáng theo thời gian trong cảnh
   if (t < CUT.shock) return { ...SHOCKP, fB: SHOCKP.fB + Math.sin(t / 3) * 3 };
   const zip = clamp((t - CUT.shock) / (CUT.zip - CUT.shock), 0, 1);
-  if (t < CUT.zip) return { ...IDLE, zip: zip > .9 ? 1 : 0, aF: lerp(30, 12, zip), fF: lerp(110, 178, zip), head: -4 };
-  if (t < CUT.wipe) { const w = Math.sin(t / 5); return { ...IDLE, zip: 1, lid: 1, noGlasses: 1, glassesHand: 1, aF: 40 + w * 6, fF: 120 + w * 10, aB: 30, fB: 110, head: 8 }; }
-  if (t < CUT.sigh) return { ...IDLE, zip: 1, lid: 1, noGlasses: 1, glassesHand: 1, aF: 30, fF: 100, head: Math.sin((t - CUT.wipe) / 4) * 12 };
-  if (t < CUT.glass) return { ...IDLE, zip: 1, lid: 1, ...GLASS, glint: t > CUT.glass - 6 ? 1 : 0 };
+  if (t < CUT.zip) { // cởi áo: hai tay kéo hoodie qua đầu rồi quăng đi, lộ thân trần đeo dây chuyền
+    if (zip < .5) { const u = ease(zip / .5); return { ...IDLE, aF: lerp(30, 176, u), fF: lerp(110, 188, u), aB: lerp(-8, 168, u), fB: lerp(14, 186, u), head: lerp(-4, 12, u) }; }
+    const u = ease((zip - .5) / .5); return { ...IDLE, bare: 1, aF: lerp(176, 14, u), fF: lerp(188, 34, u), aB: lerp(168, -8, u), fB: lerp(186, 14, u), head: lerp(12, -2, u) };
+  }
+  if (t < CUT.wipe) { const w = Math.sin(t / 5); return { ...IDLE, bare: 1, lid: 1, noGlasses: 1, glassesHand: 1, aF: 40 + w * 6, fF: 120 + w * 10, aB: 30, fB: 110, head: 8 }; }
+  if (t < CUT.sigh) return { ...IDLE, bare: 1, lid: 1, noGlasses: 1, glassesHand: 1, aF: 30, fF: 100, head: Math.sin((t - CUT.wipe) / 4) * 12 };
+  if (t < CUT.glass) return { ...IDLE, bare: 1, lid: 1, ...GLASS, glint: t > CUT.glass - 6 ? 1 : 0 };
   if (t < CUT.wear) return { ...DEAD, ...GLASS, point: 0, aF: 14, fF: 34, glint: t > CUT.glass + 18 && t < CUT.glass + 30 ? 1 : 0 };
   return { ...DEAD };
 }
 function cutStep() {
   const t = ++cut.t; dark = 14; if (flash) flash--; if (shake) shake--; // sân đấu dừng đồng hồ trong cảnh, phải tự tắt chớp
-  if (t === 2) { thud(.3); shake = 6; } if (t === CUT.shock + 8 || t === CUT.zip - 10 || t === CUT.glass + 18) whoosh();
+  if (t === 2) { thud(.3); shake = 6; } if (t === CUT.shock + 8 || t === CUT.shock + 30 || t === CUT.glass + 18) whoosh();
   if (t === CUT.wipe + 6) say('Haizz…', 50);
   if (t === CUT.wear) { flash = 14; shake = 14; goForm2(); me.hp = Math.min(1000, me.hp + 100); me.en = Math.max(me.en, 100); hurt(me, [40, 800, 20, 'launch', 1]); stop = 0; say('Chán không buồn đánh.', 100); buttons(); }
   if (t >= CUT.end) { cut = null; $('name').textContent = ''; }
@@ -227,6 +230,13 @@ function cutBack() { // luồng khí trắng xám bùng ra sau lưng khi bước
   const k = clamp((t - CUT.wear) / 10, 0, 1) * clamp((CUT.end - t) / 16, 0, 1), x = me.x, y = GY - 100;
   g.save(); g.globalAlpha = k; for (const [r, a] of [[130, .08], [98, .1], [70, .14]]) disc(x, y, r, `rgba(225,228,236,${a})`);
   for (let i = 0; i < 10; i++) { const q = i * .628 + t / 30, d = 60 + (t - CUT.wear) * 3 + i * 6; if (i % 2) qmark(x + Math.cos(q) * d, y + Math.sin(q) * d * .7, 22, '#e8eaf0', k); else smirk(x + Math.cos(q) * d, y + Math.sin(q) * d * .7, 9, k); }
+  g.restore();
+}
+function hoodieFly(u) { // chiếc hoodie xanh rêu bay vèo ra khỏi khung hình
+  const x = lerp(420, -160, u), y = lerp(110, -140, u) + Math.sin(u * 3) * 30, r = -u * 5;
+  g.save(); g.translate(x, y); g.rotate(r); g.scale(3, 3);
+  shape('M-20,-26 L20,-26 L34,-6 L26,0 L18,-10 L18,24 L-18,24 L-18,-10 L-26,0 L-34,-6 Z', C.oli, OUT, 1.6);
+  shape('M-18,-10 L-18,24 L-8,24 L-8,-20 Z', C.oliD, null); shape('M-8,-26 Q0,-34 8,-26 Z', C.oliD, OUT, 1.2); stroke('M0,-26 L0,24', C.rimL, 1);
   g.restore();
 }
 function zoomed(t, k, cy) { stamp({ ...me.pose, x: 0, air: false }, me.form, 400, cy, me.face, k); }
@@ -245,7 +255,9 @@ function cutDraw() {
     for (let i = 0; i < 40; i++) { const a = i * .157 + (t % 4) * .02, r0 = 150 + (i * 37 % 60); line(400 + Math.cos(a) * r0, 210 + Math.sin(a) * r0, 400 + Math.cos(a) * 520, 210 + Math.sin(a) * 520, 2 + i % 3, i % 2 ? '#2a2c38' : '#e8eaf0'); }
     const k = 5.4 + Math.min(t, 10) * .04, j = t < 14 ? rnd(-4, 4) : 0; stamp({ ...me.pose, x: 0, air: false }, 1, 400 + j, 236 + 166 * k, 1, k);
     cineText(t < 26 ? 'Hả…?' : 'Cay thật luôn á?', 400, 420, 26, '#ffe08a', clamp((t - 4) / 6, 0, 1));
-  } else if (t < CUT.zip) zoomed(t, 3.2, 238 + 120 * 3.2); // kéo khoá áo lên tận cằm
+  } else if (t < CUT.zip) { zoomed(t, 3.2, 238 + 120 * 3.2); // cởi áo hoodie, quăng cả balo đi
+    const u = (t - CUT.shock) / (CUT.zip - CUT.shock); if (u > .5) hoodieFly((u - .5) / .5);
+    cineText('*cởi áo*', 400, 392, 16, '#c3c9d2', clamp((t - CUT.shock - 4) / 8, 0, 1) * clamp((CUT.zip - t) / 8, 0, 1)); }
   else if (t < CUT.sigh) zoomed(t, 4.6, 214 + 160 * 4.6); // tháo kính lau chậm rãi, lắc đầu
   else if (t < CUT.glass) zoomed(t, 4.6, 214 + 160 * 4.6); // đeo kính lại
   else { // cận mặt liệt: máy dí sát dần, tròng kính loé một vệt sáng
