@@ -84,9 +84,81 @@ function cutStep() {
 function cutBack() { }
 function cutDraw() { }
 
-/* ---------- tuyệt kỹ (cảnh phim) ---------- */
-function ultStep() { ult = null; }
-function ultDraw() { }
+/* ---------- tuyệt kỹ (cảnh phim) ----------
+   Phá Rào Âm Thanh: 0 ngưng thời gian · 60 chớp quanh 8 chỗ, đá treo lơ lửng · 300 quay về · 330 sóng âm, mọi cú cùng trúng · 360 chốt · 420 hết */
+const S_BLINK = 60, S_BACK = 300, S_WAVE = 330, S_BOOM = 360, S_END = 420;
+const SPOTS = Array.from({ length: 8 }, (_, i) => ({ side: i % 2 ? 1 : -1, d: 66 + (i * 37) % 60, alt: [0, 70, 130, 20, 100, 0, 150, 40][i], kick: i % 4 }));
+const SOUND_KICKS = [
+  { ...KICK, tR: 94, kR: 96 }, { ...KICK, torso: -32, head: 16, tR: 132, kR: 152 },
+  { ...KICK, rot: -16, torso: -20, tR: 104, kR: 112, tL: -70, kL: -100 }, { ...KICK, torso: -8, tR: 70, kR: 40, tL: -40, kL: -80 }];
+function startSound(a) {
+  const f = dm.x >= a.x ? 1 : -1; a.face = f; dm.face = -f;
+  a.alt = dm.alt = a.vy = dm.vy = 0; fx = []; dark = flash = shake = 0; buf = null;
+  ult = { kind: 'sound', t: 0, f, x0: a.x, cx: clamp(dm.x, 160, W - 160), marks: [], prints: [] };
+  $('name').textContent = 'Phá Rào Âm Thanh';
+}
+function soundStep() {
+  const u = ult, t = ++u.t, a = me; a.life++;
+  if (t === 2) say('Phá rào âm thanh.', 70);
+  if (t < S_BLINK) { a.pose = mix(a.pose, { ...IDLE, torso: 36, head: -18, ...LOW, aB: -70, aF: -70, fF: -40, eye: 1 }, .2); if (t === 40) { shake = 14; flash = 6; } }
+  if (t >= S_BLINK && t < S_BACK) { // mỗi 30 khung chớp tới một chỗ quanh địch, đá một cú rồi để vệt đá treo lại
+    const i = (t - S_BLINK) / 30 | 0, k = (t - S_BLINK) % 30, s = SPOTS[i];
+    if (k === 0) {
+      a.x = clamp(u.cx + s.side * s.d, 70, W - 70); a.alt = s.alt; a.face = s.side > 0 ? -1 : 1;
+      a.pose = { ...IDLE, ...SOUND_KICKS[s.kick], eye: 1 }; shake = 4;
+      u.prints.push([a.x, a.face, t]);
+      u.marks.push({ x: u.cx - a.face * 14, y: GY - 76 - s.alt * .55, f: a.face, r: 34 + s.kick * 6, born: t, hit: 0 });
+    }
+  }
+  if (t === S_BACK) { a.x = u.x0; a.alt = 0; a.face = u.f; a.pose = { ...IDLE, torso: -6, head: 10, aF: 20, fF: 60, aB: -10, fB: 40, eye: 1 }; say('Giờ mới nghe thấy.', 70); }
+  if (t > S_BACK) a.pose = mix(a.pose, { ...IDLE, torso: -6, head: 10, aF: 20, fF: 60, aB: -10, fB: 40, eye: 1 }, .1);
+  if (t >= S_WAVE && t < S_WAVE + 24 && (t - S_WAVE) % 2 === 0) { // 12 nhát trong 24 khung: mỗi vệt đá treo nổ một lần
+    const m = u.marks[((t - S_WAVE) / 2 | 0) % u.marks.length]; m.hit = t;
+    hurt(a, [12, 9999, 0, 0, 1]); sparks(m.x, m.y, '#e9f8ff', 10); shake = 10; dm.x = clamp(u.cx + Math.sin(t) * 6, 70, W - 70);
+  }
+  if (t === S_BOOM) { flash = 20; shake = 40; hurt(a, [70, 9999, 14, 'launch', 1]); say(''); }
+  if (dm.hurtT) dm.hurtT--;
+  if (t >= S_WAVE) dm.step(); // trước đó thời gian của địch đứng yên
+  for (const q of [...fx]) { q.t++; if (q.tick) q.tick(q.t); } fx = fx.filter(q => q.t < q.life);
+  if (flash) flash--; if (shake) shake--; if (dark) dark--; if (cam.t > 0) cam.t--; if (sayT && !--sayT) say('');
+  if (t >= S_END) { ult = null; fx = []; a.alt = 0; a.pose = { ...a.pose, x: 0 }; a.play('idle'); $('name').textContent = ''; }
+}
+function soundDraw() {
+  const u = ult, t = u.t, a = me, cold = t < S_WAVE ? Math.min(1, t / 20) : clamp((S_BOOM - t) / 30, 0, 1);
+  g = main; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
+  if (shake) g.translate(rnd(-shake, shake) / 2 | 0, rnd(-shake, shake) / 3 | 0);
+  const fillAll = c => { g.fillStyle = c; g.fillRect(-60, -60, W + 120, H + 120); };
+  g.drawImage(bgc, 0, 0);
+  if (cold) { fillAll(`rgba(30,80,150,${.45 * cold})`); for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(220,240,255,${.5 * cold})`; g.fillRect((i * 137) % W, 40 + (i * 89) % 340, 2, 2); } } // bụi đứng yên giữa không trung
+  // dấu chân phát sáng ở chỗ vừa chớp tới
+  for (const [x, f, b] of u.prints) { const o = clamp(1 - (t - b) / 200, .25, 1) * (t < S_BOOM ? 1 : clamp((S_END - t) / 40, 0, 1)); g.globalAlpha = o; box(x - 10 * f - 4, GY - 3, 9, 3, '#7fd8ff'); box(x + 6 * f - 4, GY - 3, 9, 3, '#7fd8ff'); g.globalAlpha = 1; }
+  dm.draw();
+  // tàn ảnh ở các chỗ đã chớp qua
+  if (t >= S_BLINK && t < S_BACK) u.prints.forEach(([x, f, b], i) => { if (i === u.prints.length - 1) return; const k = SPOTS[i]; const keep = [a.x, a.face, a.alt, a.pose]; a.x = x; a.face = f; a.alt = k.alt; a.pose = { ...IDLE, ...SOUND_KICKS[k.kick] }; a.draw('rgb(150,225,255)', .22); [a.x, a.face, a.alt, a.pose] = keep; });
+  a.draw();
+  // vệt đá treo lơ lửng: trăng khuyết trắng xanh, nổ khi sóng âm tới
+  for (const m of u.marks) {
+    if (m.hit && t - m.hit > 8) continue; const pop = m.hit ? (t - m.hit) / 8 : 0, wob = m.hit ? 0 : Math.sin(t / 5 + m.r) * 1.5;
+    const P = Array.from({ length: 9 }, (_, j) => { const q = -1.1 + j / 8 * 2.2; return [m.x + m.f * Math.cos(q) * m.r * (1 + pop), m.y + Math.sin(q) * m.r * .7 * (1 + pop) + wob]; });
+    g.globalAlpha = 1 - pop; pline(P, 8, '#1a3a5c'); pline(P, 5, '#7fd8ff'); pline(P, 2, '#ffffff'); g.globalAlpha = 1;
+  }
+  // sóng âm: những vòng tròn nở ra từ chỗ Nhiệm đứng
+  if (t >= S_WAVE - 4 && t < S_BOOM + 30) for (let i = 0; i < 4; i++) { const r = (t - S_WAVE + 4 - i * 6) * 22; if (r > 0 && r < 900) { g.globalAlpha = clamp(1 - r / 900, 0, 1); ring(a.x, GY - 70, r, 6 - i, i % 2 ? '#ffffff' : '#7fd8ff'); g.globalAlpha = 1; } }
+  if (t === 40) ring(a.x, GY - 70, 60, 8, '#ffffff');
+  for (const q of fx) q.draw(q.t);
+  // viền điện ảnh và tên chiêu
+  const bar_ = 46 * ease(clamp(t / 30, 0, 1)) * clamp((S_END - t) / 30, 0, 1);
+  g.fillStyle = '#000'; g.fillRect(-60, -60, W + 120, 60 + bar_); g.fillRect(-60, H - bar_, W + 120, bar_ + 60);
+  if (t > S_BACK && t < S_BOOM) {
+    const x = lerp(-420, 30, ease(clamp((t - S_BACK) / 12, 0, 1)));
+    g.textAlign = 'left'; g.fillStyle = 'rgba(37,82,184,.9)'; g.fillRect(x - 40, 326, 420, 62); g.fillStyle = '#ffffff'; g.font = '900 34px "Segoe UI",sans-serif'; g.fillText('PHÁ RÀO ÂM THANH', x, 369, 370);
+  }
+  if (t === S_BOOM + 1 || t === S_BOOM + 2) { g.globalCompositeOperation = 'difference'; fillAll('#ffffff'); g.globalCompositeOperation = 'source-over'; }
+  if (flash) fillAll(`rgba(235,248,255,${Math.min(.85, flash / 12)})`);
+  g.restore();
+}
+function ultStep() { if (ult.kind === 'sound') return soundStep(); ult = null; }
+function ultDraw() { if (ult.kind === 'sound') soundDraw(); }
 
 /* ---------- sự kiện của chiêu ---------- */
 const inBox = (v, x, w, h = 130) => Math.abs(v.x - x) < w && (v.alt || 0) < h;
@@ -105,6 +177,7 @@ function blur(x, h, c) { for (let i = 0; i < 5; i++) pline([[x - i * 3, GY - 8 -
 function fire(a, e) {
   const f = a.face, tg = dm, col = HUE(a.form);
   if (e.say) say(e.say); if (e.dark) dark = e.dark; if (e.flash) flash = e.flash; if (e.shake) shake = e.shake;
+  if (e.sound) return startSound(a);
   if (e.lunge) a.x = clamp(a.x + e.lunge * f, 70, W - 70);
   if (e.slip) a.slide = e.slip * f;
   if (e.hit) hurt(a, e.hit);

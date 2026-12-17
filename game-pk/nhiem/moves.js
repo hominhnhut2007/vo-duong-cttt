@@ -46,6 +46,7 @@ const A1 = {
     [6, { ...KICK, y: -36, torso: -22, tR: 150, kR: 168, tL: -6, kL: -10 }, { hit: [22, 150, 2], lunge: 30, twister: 1 }],
     [8, { ...KICK, y: -76, rot: -6, torso: -32, head: 20, tR: 172, kR: 182, tL: 10, kL: -20 }, { hit: [48, 160, 4, 'launch'], shake: 10 }],
     [14, { torso: 6, ...STANCE }]] },
+  i: { n: 'Phá Rào Âm Thanh', k: [[6, { torso: 34, head: -14, ...LOW, aB: -60, aF: -60, fF: -30 }, { sound: 1 }], [20, { torso: 8, ...STANCE }]] },
   su: { n: 'Nhím Cuộn', k: [[6, { ...CURL, al: 1 }], [42, { ...CURL, al: 0 }, { roll: 1, strike: 1 }], [10, { torso: 16, ...LOW, al: 1 }]] },
   wi: { n: 'Bão Gai', k: [[8, { torso: 34, ...LOW, aB: -60, aF: -60, fF: -30 }, { say: 'Bão Gai!', dark: 20 }], [72, { torso: 40, ...LOW, al: 0 }, { storm: 1, strike: 1 }], [12, { torso: 8, ...STANCE, al: 1 }]] },
   dash: { n: 'Lướt', k: [[2, { torso: 30, tL: -40, kL: -75, tR: 55, kR: 10 }], [8, { torso: 36, head: -20, tL: -55, kL: -80, tR: 62, kR: 24, aF: -60, fF: -50 }, { streak: 1 }], [4, { torso: 10 }]] }
