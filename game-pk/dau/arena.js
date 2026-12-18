@@ -166,6 +166,7 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   if (D.hooks && D.hooks.parry(a, [dmg, range, kb, kind, all])) return; // Thác dạng 3: Thế Thủ gạt đòn; Ragebaiter dạng 2: né, phản đòn
   me.landed = 1;
   const block = (v.an === 'guard' || D.id === 'khuong' && v.form === 2 && v.an === 'su') && v.face === -a.face;
+  if (A.id === 'khuong') dmg *= 1.1; // Khương: +10% sát thương gốc mọi chiêu
   if (A.id === 'khuong') { if (otg) dmg *= me.ult || 1; else if (me.form === 1) { if (A.combo >= 16) dmg *= .6; else if (A.combo >= 9) dmg *= .8; } }
   else if (!A.ult()) { if (A.combo >= 16) dmg *= .6; else if (A.combo >= 9) dmg *= .8; dmg *= me.ult || 1; }
   if (A.id === 'thac' && !A.ult()) dmg *= me.form === 1 ? .9 : me.form === 2 ? 1.6 : (window.THAC3_BAL || 1.1) * A.hooks.atk(); // cân bằng theo đấu thử, ultimate giữ nguyên

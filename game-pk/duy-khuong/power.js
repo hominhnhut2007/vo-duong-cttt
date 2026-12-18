@@ -767,14 +767,16 @@ KIT.kdrill = a => {
     spin += a.i === 0 ? 0 : a.i === 2 ? 1.1 : .6;
     const [tx, ty] = tip();
     if (a.i === 2) { // lao cày
-      a.x = clamp(a.x + f * (pin ? 10 : 20), 70, W - 70); trail.push({ x: a.x + f * 40, t }); if (t % 2 === 0) debris(a.x + f * 60, GY - 6, 2, '#8f8474');
+      a.x = clamp(a.x + f * (pin ? 13 : 20), 70, W - 70); trail.push({ x: a.x + f * 40, t }); if (t % 2 === 0) debris(a.x + f * 60, GY - 6, 2, '#8f8474');
       if (t % 3 === 0) ghosts.push({ x: C()[0], y: C()[1], t });
-      if (!pin && Math.abs(v.x - tx) < 56 && v.alt < 150 && v.an !== 'down') { pin = 1; shake = 14; flash = 3; punch(.06, 10, tx, ty); }
-      if (pin) { a.hold = 3; v.x = clamp(tx - f * 6, 40, W - 40); v.alt = Math.max(0, GY - ty - 64); if (v.an !== 'hit') v.play('hit');
+      const d = (v.x - a.x) * f; // địch nằm đâu đó trên thân mũi khoan (từ người tới mũi) là dính
+      if (!pin && d > -10 && d < 230 * len() + 50 && v.alt < 150 && v.an !== 'down') { pin = 1; shake = 14; flash = 3; punch(.06, 10, tx, ty); }
+      if (pin) { a.hold = 3; v.x = clamp(v.x + (tx - f * 6 - v.x) * .45 + f * 4, 40, W - 40); v.alt = Math.max(0, GY - ty - 64); if (v.an !== 'hit') v.play('hit'); // bị mũi khoan đẩy lùi theo hướng lao
+        if (t % 2 === 0) dust(v.x, GY, 3, f, 8);
         if (a.ft % 4 === 2 && n < 6) { n++; hitFrom(a, [8, 900, 0], 0, a.x); sparks(tx, ty, n % 2 ? '#fff6e0' : '#ffd45e', 9); shake = Math.max(shake, 7); punch(.03, 6, tx, ty); } }
     }
     if (a.i === 3) { // cú thúc cuối: mũi khoan nổ, địch văng ra
-      if (pin) { a.hold = 3; v.x = clamp(tx, 40, W - 40); v.alt = Math.max(0, GY - ty - 64); if (v.an !== 'hit') v.play('hit'); }
+      if (pin) { a.hold = 3; v.x = clamp(v.x + (tx - v.x) * .5 + f * 6, 40, W - 40); v.alt = Math.max(0, GY - ty - 64); if (v.an !== 'hit') v.play('hit'); }
       ink.push({ x: tx + rnd(-16, 16), y: ty + rnd(-16, 16), t, s: rnd(6, 13) });
       if (a.ft >= 2 && !launched) { launched = 1; shake = 26; flash = 7; punch(.12, 22, tx, ty);
         if (pin || (Math.hypot(v.x - tx, GY - v.alt - 64 - ty) < 110 && v.an !== 'down')) { hitFrom(a, [50, 900, 14, 'launch'], 0, a.x - f * 20); impactStar(tx, ty, 96, f, '#ff8a3d'); }

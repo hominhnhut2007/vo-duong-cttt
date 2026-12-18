@@ -72,6 +72,7 @@ function hurt(a, [dmg, range, kb, kind, all], tag, otg) {
   if (v.an === 'dash' || (v === me && cut)) return;
   a.landed = 1;
   const block = (v.an === 'guard' || (v.form === 2 && v.an === 'su')) && v.face === -a.face;
+  if (a === me) dmg *= 1.1; // +10% sát thương gốc mọi chiêu, giống sân đấu chung
   if (otg) dmg *= a.ult || 1; else if (a === me && a.form === 1) { if (combo >= 16) dmg *= .6; else if (combo >= 9) dmg *= .8; }
   if (a === me) dmg *= 1.1; // sát thương 110%
   if (v.form === 2) dmg *= .85; if (block) dmg *= .15; dmg = Math.round(dmg);
