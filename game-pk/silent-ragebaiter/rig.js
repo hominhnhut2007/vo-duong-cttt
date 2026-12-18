@@ -67,8 +67,8 @@ function heldSlipper(x, y, a) { // chiếc dép cầm trên tay để vỗ
 function glassesShape(x, y, s = 1, glint = 0) { // kính gọng nhựa trong, tròng to bo góc (như ảnh chủ nhân)
   g.save(); g.translate(x, y); g.scale(s, s);
   const lens = (lx, w) => { const P = `M${lx + 2},-5 L${lx + w - 2},-5 Q${lx + w},-5 ${lx + w},-3 L${lx + w},2 Q${lx + w},5 ${lx + w - 3},5 L${lx + 3},5 Q${lx},5 ${lx},2 L${lx},-3 Q${lx},-5 ${lx + 2},-5 Z`;
-    g.globalAlpha = .35; shape(P, C.lens, null); g.globalAlpha = 1; stroke(P, C.rim, 1.7); stroke(`M${lx + 2},-3.6 L${lx + 5},-3.6`, C.rimL, 1.2); };
-  lens(-2, 10); lens(10, 8);
+    g.globalAlpha = .35; shape(P, C.lens, null); g.globalAlpha = 1; stroke(P, C.rim, 2); stroke(`M${lx + 2},-3.6 L${lx + 5},-3.6`, C.rimL, 1.2); };
+  lens(-3, 12); lens(10, 10);
   stroke('M8,-2 Q9,-3.5 10,-2', C.rim, 1.5); line(-2, -2, -12, -1, 1.5, C.rim); // cầu kính, gọng
   if (glint) { g.globalAlpha = glint; g.fillStyle = '#ffffff'; g.fillRect(-1, -4, 8, 8); g.fillRect(11, -4, 6, 8); g.globalAlpha = 1; }
   g.restore();
@@ -86,39 +86,47 @@ function lock(x0, y0, x1, y1, w, bend, col = C.hair, hi = C.hairL) {
 function headDraw(p, form) { // gốc: cổ. Mặt quay phải
   const dead = (form === 2 || p.lid) && !p.shock && !p.smug, shock = p.shock;
   shape('M-4,2 L-4,-8 L7,-8 L7,2 Z', C.skinD, null); // cổ
-  shape('M-12,-27 Q-13,-43 4,-44 Q20,-43 21,-28 Q21.5,-18 18,-11 Q14,-4.5 9,-2.5 Q4,-1.5 0,-3 Q-6,-6 -9,-12 Q-12,-18 -12,-27 Z', C.skin, OUT, 2.4); // cằm V gọn
-  shape('M-12,-27 Q-12,-18 -9,-12 Q-6,-6 0,-3 Q-4,-9 -7,-14 Q-9,-20 -8,-26 Z', C.skinD, null); // bóng quai hàm
-  stroke('M-7,-14 Q-2,-7 5,-4', C.skinD, 1.2); disc(14, -15, 2.4, C.blush);
-  // tóc nền: chỏm đầu + gáy tỉa ngắn
-  shape('M-13,-12 L-16,-17 Q-20,-29 -18,-41 Q-14,-53 -3,-57 Q9,-60 19,-55 Q26,-50 26,-41 Q26,-36 23,-33 L17,-34 Q9,-35 3,-34 Q-2,-33 -5,-30 Q-7,-27 -8,-23 L-9,-18 Z', C.hair, OUT, 2);
-  // tầng sau gáy và hai bên: tỉa mỏng, so le
-  lock(-11, -44, -19, -30, 7, -2); lock(-10, -36, -16, -17, 6, -2); lock(-6, -46, -14, -36, 6, -1);
-  // tầng đỉnh: phồng, xếp lớp chồng lên nhau
-  lock(9, -58, -12, -55, 9, -4); lock(4, -59, -17, -46, 8, -3); lock(13, -58, -4, -61, 7, -3, C.hair, C.hairM);
-  lock(12, -57, 17, -63, 4, 1); lock(1, -57, -3, -63, 4, -1); lock(16, -56, 22, -60, 4, 1); // ngọn texture dựng nhẹ
-  // mái layer: rẽ nhẹ ở giữa, từng lọn rủ cong, ngọn so le, lọn ngoài hất ra
-  lock(8, -55, 1, -33, 8, -2); lock(11, -55, 7, -31, 7, -1, C.hair, C.hairM); lock(13, -54, 13, -30, 7, 1);
-  lock(17, -53, 19, -32, 7, 2, C.hair, C.hairM); lock(21, -50, 25, -35, 6, 2); lock(23, -46, 28, -38, 4, 1);
-  lock(6, -54, -3, -36, 6, -2, C.hair, C.hairM); // lọn mái sau
-  shape('M-9,-29 L-6,-29 L-7,-20 L-9,-21 Z', C.hair, OUT, 1); // tóc mai ngắn
-  shape('M-11,-25 Q-16,-26 -16,-19 Q-15,-13 -10,-15 Z', C.skin, OUT, 1.8); stroke('M-13,-22 Q-14,-19 -12,-17', C.skinS, 1.2); // tai lộ ra (hai bên tỉa gọn)
+  shape('M-11,-27 Q-12,-41 4,-42 Q18,-41 20,-27 Q21,-17 18,-9 Q14,0 7,1.5 Q2,2 -1,0 Q-7,-2 -10,-9 Q-12,-16 -11,-27 Z', C.skin, OUT, 2.4); // mặt vừa phải, hàm rộng, cằm bo (cao 43, rộng 32)
+  shape('M-11,-27 Q-12,-16 -10,-9 Q-7,-2 -1,0 Q-5,-8 -7,-14 Q-8,-20 -7,-26 Z', C.skinD, null); // bóng quai hàm phía sau
+  stroke('M18,-12 Q15,-3 7,1', C.skinD, 1.1); disc(13, -14, 1.8, C.blush); // đường hàm phía trước, má không phính
+  // tóc nền: bát úp thấp, ôm sát, gáy dày
+  shape('M-12,-10 L-15,-16 Q-19,-28 -17,-38 Q-14,-49 -2,-51 Q4,-52 6,-50 Q11,-53 18,-49 Q25,-45 25,-37 Q25,-33 22,-31 L17,-32 Q9,-33 3,-32 Q-2,-31 -5,-28 Q-7,-25 -8,-21 L-9,-14 Z', C.hair, OUT, 2);
+  shape('M-9,-22 Q-20,-24 -21,-12 Q-20,-2 -8,-3 L-6,-12 Z', C.hair, OUT, 2); // gáy dày che sau cổ
+  // tầng sau gáy và hai bên: tối nhất
+  lock(-10, -38, -18, -24, 6, -2); lock(-9, -26, -18, -8, 7, -2); lock(-6, -14, -14, -4, 6, -1); lock(-5, -40, -13, -30, 5, -1);
+  // tầng giữa: sáng hơn một bậc, mỗi lọn có vệt sáng riêng
+  lock(8, -50, -10, -48, 7, -3, C.hairL, C.hairM); lock(3, -51, -14, -42, 6, -3, C.hairL, C.hairM); lock(12, -51, -2, -53, 6, -3, C.hair, C.hairM);
+  // tầng đỉnh: chỉ nhô nhẹ, không dựng
+  lock(11, -50, 15, -53, 5, 1, C.hairL, C.hairM); lock(1, -51, -3, -53, 5, -1, C.hair, C.hairM); lock(16, -49, 21, -51, 5, 1, C.hairL, C.hairM);
+  stroke('M4,-51 Q6,-54 10,-52', C.hairM, 1.2); stroke('M5,-49 Q7,-52 11,-50', C.hairM, 1); stroke('M6,-51 L8,-42', C.hairL, 1.2); // xoáy và đường rẽ giữa đỉnh
+  // mái layer: rẽ giữa, lọn xen tông sáng tối, ngọn so le
+  lock(7, -49, 1, -34, 7, -2, C.hairL, C.hairM); lock(10, -49, 7, -33, 6, -1); lock(12, -48, 12, -32, 6, 1, C.hairL, C.hairM);
+  lock(16, -47, 18, -33, 6, 2); lock(20, -45, 24, -35, 5, 2, C.hairL, C.hairM); lock(22, -41, 26, -37, 4, 1);
+  lock(5, -48, -3, -36, 5, -2, C.hair, C.hairM); // lọn mái sau
+  shape('M-8,-29 L-5,-29 L-6,-21 L-8,-22 Z', C.hair, OUT, 1); // tóc mai ngắn
+  shape('M-10,-25 Q-15,-26 -15,-19 Q-14,-13 -9,-15 Z', C.skin, OUT, 1.8); stroke('M-12,-22 Q-13,-19 -11,-17', C.skinS, 1.2); // tai lộ ra
   // lông mày đậm, hơi xếch
   const by = shock ? -36 : -31, tilt = p.smug ? -1 : 0;
-  shape(`M3,${by + 1.5} L7,${by - .2} L10,${by - 1 + tilt} L10,${by + 1.2 + tilt} L3,${by + 2.6} Z`, C.hair, null); shape(`M12,${by - .5} L19,${by + .5 + tilt * .6} L19,${by + 2.2} L12,${by + 1.5} Z`, C.hair, null);
+  shape(`M3,${by + 2} L7,${by - .3} L10,${by - 1.8 + tilt} L10,${by + 1.6 + tilt} L3,${by + 3.4} Z`, C.hair, null); shape(`M12,${by - 1.4} L19,${by + .3 + tilt * .6} L19,${by + 2.6} L12,${by + 1.8} Z`, C.hair, null);
   // mắt
   if (shock) { for (const [ex, r] of [[6, 3.2], [15.5, 2.8]]) { disc(ex, -24, r + .8, OUT); disc(ex, -24, r, '#ffffff'); disc(ex + .6, -24, r * .5, OUT); } }
   else if (p.blink) { line(4, -24, 9, -24, 1.4, OUT); line(13, -24, 18, -24, 1.4, OUT); }
   else {
-    disc(6.5, -24, 1.8, OUT); disc(15.5, -24, 1.6, OUT); g.fillStyle = '#ffffff'; g.fillRect(6, -25.5, 1, 1);
+    const eye = (ex, rx) => { // mắt to hơn một chút cho hơi anime: tròng trắng, mống mắt đen cao, điểm sáng
+      g.beginPath(); g.ellipse(ex, -24, rx, 2.7, 0, 0, 6.284); g.fillStyle = '#ffffff'; g.fill();
+      g.beginPath(); g.ellipse(ex + .6, -24, rx * .56, 2.5, 0, 0, 6.284); g.fillStyle = C.hair; g.fill(); g.fillStyle = '#ffffff'; g.fillRect(ex - .4, -25.8, 1.3, 1.3); };
+    eye(6.8, 3.6); eye(15.2, 3.2);
     if (dead) { shape('M3,-28 L10,-28 L10,-24.5 L3,-25.5 Z', C.skin, null); shape('M12.5,-28 L18.5,-28 L18.5,-25 L12.5,-24.5 Z', C.skin, null); line(3, -25.2, 10, -24.6, 1.3, OUT); line(12.5, -24.6, 18.5, -25, 1.3, OUT); } // mí sụp nửa mắt
-    else { stroke('M3.5,-26.2 Q6.5,-27.4 10,-26.4 L10.8,-27', OUT, 1.3); stroke('M13,-26.2 Q15.5,-27.2 18.3,-26.2', OUT, 1.2); line(4.5, -22.4, 8.5, -22.4, .8, C.skinD); } // mắt dài, đuôi mi nhếch
+    else { stroke('M3,-26.4 Q6.8,-29.4 10.8,-26.8', OUT, 1.6); stroke('M11.8,-26.6 Q15.2,-29 18.8,-26.2', OUT, 1.5); line(4.5, -22.4, 8.5, -22.4, .8, C.skinD); } // mắt dài, đuôi mi nhếch
   }
-  stroke('M19,-22 L20.8,-16.2 Q19.6,-14.8 17.2,-15.2', C.skinS, 1.3); // sống mũi thanh
-  // môi
+  stroke('M19,-22 L20.8,-15.2 Q19.6,-13.8 17.2,-14.2', C.skinS, 1.3); // sống mũi
+  shape('M17,-15.6 Q20,-17.4 21.8,-14.6 Q21,-12.4 17.6,-12.8 Z', C.skin, OUT, 1.2); disc(19.6, -13.6, .8, C.skinS); // chóp mũi tròn như ảnh
+  g.save(); g.translate(0, 2); // môi hạ thấp cho mặt dài
   if (shock) { shape('M9,-12 Q12.5,-15 16,-12 Q15.5,-6 12.5,-6 Q9.5,-6 9,-12 Z', C.mouth, null); g.fillStyle = '#ffffff'; g.fillRect(10, -12.5, 5, 1.5); stroke('M9,-12 Q12.5,-15 16,-12 Q15.5,-6 12.5,-6 Q9.5,-6 9,-12 Z', C.lip, 1.6); }
   else if (p.mouth === 'o') { shape('M10,-12 Q13,-15 16,-12 Q13,-7 10,-12 Z', C.mouth, null); stroke('M10,-12 Q13,-15 16,-12 Q13,-7 10,-12 Z', C.lip, 1.3); }
   else if (p.smug) { shape('M9,-11 Q13,-12.5 17,-14 Q16,-10.5 12.5,-10 Q9.5,-10 9,-11 Z', C.lip, null); line(9.5, -11, 16.5, -13.4, 1, C.lipD); }
-  else { shape('M9.5,-11.4 Q11.3,-12.6 12.9,-12 Q14.5,-12.6 16.2,-11.4 Q15.2,-9.2 12.9,-9.2 Q10.4,-9.2 9.5,-11.4 Z', C.lip, null); line(9.8, -11.2, 15.9, -11.2, 1, C.lipD); } // môi mím, mặt tỉnh bơ
+  else { shape('M9,-11.6 Q11,-13.4 12.9,-12.6 Q14.8,-13.4 16.8,-11.6 Q15.8,-8.2 12.9,-8.2 Q10,-8.2 9,-11.6 Z', C.lip, null); line(9.4, -11.2, 16.4, -11.2, 1.1, C.lipD); } // môi mím, mặt tỉnh bơ
+  g.restore();
   if (!p.noGlasses) glassesShape(3, -24, 1, p.glint || 0);
 }
 function drawBody(p, form) { // gốc toạ độ: điểm chạm đất

@@ -31,9 +31,11 @@ class Actor {
   draw(tint, alpha) {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
-    const s = pixelBody(this.pose, this.form, tint);
-    octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); octx.scale(this.face, 1); octx.drawImage(s, -SX, -SY); octx.restore();
-    const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1); STYLE.draw(g, off); g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
+    const dst = g; g = octx; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = false;
+    g.translate(Math.round(this.x + jx), GY); g.scale(this.face, 1); // vẽ ở gốc mặt đất rồi nhấc lên khi thu nhỏ, nhảy cao không bị cắt đầu
+    HAND = null; drawBody(this.pose, this.form); if (HAND) { const px = Math.round(this.x + jx); this.hand = { x: px + (HAND.x - px) * SPRK, y: GY - this.alt + (HAND.y - GY) * SPRK }; } g.setTransform(1, 0, 0, 1, 0, 0);
+    if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
+    g = dst; g.globalAlpha = al * (alpha ?? 1); blit(Math.round(this.x + jx), GY, SPRK, Math.round(this.alt)); g.globalAlpha = 1;
   }
 }
 
@@ -164,7 +166,7 @@ function links(P, size = 1, tip = null, glow = false) { // vẽ mắt xích dọ
   if (tip) { const [ex, ey] = P[P.length - 1], [fx0, fy0] = P[P.length - 2]; chainTip(ex, ey, Math.atan2(ey - fy0, ex - fx0), tip, size); }
 }
 const pts = r => r.p.map(q => [q.x, q.y]);
-const handOf = a => a.pose.hand ? [a.x + a.pose.hand[0] * SPRK * a.face, GY - a.alt + a.pose.hand[1] * SPRK] : HAND_(a);
+const handOf = a => a.hand ? [a.hand.x, a.hand.y] : HAND_(a);
 function dangle(a) { // hai sợi xích buông từ nắm tay, đung đưa theo quán tính
   if (a.pose.cast || a.pose.rot || ['down', 'launch', 'lose'].includes(a.an)) { a.ropes = null; return; }
   const [x, y] = handOf(a); if (!a.ropes || Math.hypot(a.ropes[0].p[0].x - x, a.ropes[0].p[0].y - y) > 120) a.ropes = [rope(6, x, y), rope(7, x, y)];
