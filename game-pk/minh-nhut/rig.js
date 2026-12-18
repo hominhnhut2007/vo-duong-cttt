@@ -115,7 +115,7 @@ function drawBody(p, form) { // gốc toạ độ: điểm chạm đất. Cùng 
   };
   if (p.aB <= 10) arm(-23, -47, p.aB, p.fB, 26, false); // tay sau xuôi ra sau thì nằm sau thân, gập ra trước thì vẽ đè lên thân để còn thấy
   bit('torso' + form);
-  g.save(); g.translate(1, -62); g.rotate(p.head * R); g.scale(HS, HS); bit('head' + form); g.restore();
+  g.save(); g.translate(1, -68); g.rotate(p.head * R); g.scale(HS, HS); bit('head' + form); g.restore();
   if (p.aB > 10) arm(-23, -47, p.aB, p.fB, 26, false);
   arm(23, -47, p.aF, p.fF, 28, true);
   g.restore();
