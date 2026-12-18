@@ -150,7 +150,7 @@ function proxy(B) {
 /* ---------- trọng tài ---------- */
 const NHUT_BAL = [1.7, 2];
 const STUN_MAX = 18; // luật: không ai bị choáng quá 0,3 giây (18 khung ở 60 fps), kể cả nhân vật có dáng choáng riêng
-const EN_GAIN = [6, .4], CTX_GAIN = .4; // năng lượng mỗi đòn trúng: k0 + sát thương × k1. Khương: thanh biến hình += sát thương AI × CTX_GAIN
+const EN_GAIN = [6, .4], EN_TAKE = 3, CTX_GAIN = .4; // năng lượng mỗi đòn trúng: k0 + sát thương × k1. Khương: thanh biến hình += sát thương AI × CTX_GAIN
 function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   const A = SIDES[slot], D = SIDES[1 - slot], me = A.me(), v = D.me();
   const d = (v.x - a.x) * a.face; if ((all ? Math.abs(d) : d) < (all ? 0 : -40) || Math.abs(d) > range || over) return;
@@ -176,7 +176,7 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   if (A.id === 'rage' && !A.ult()) dmg *= (window.RAGE_BAL || [3, 3.3])[me.form - 1]; // cân bằng theo đấu thử
   if (A.id === 'long') dmg = Math.min(dmg * (window.LONG_BAL || [1.6, 1.7])[me.form - 1], window.LONG_CAP || 190); // cân bằng theo đấu thử, có trần cho một đòn
   if (D.id === 'long') dmg *= window.LONG_DEF || .88; // hắc long hộ thể: Nhật Minh chịu đòn lì hơn
-  if (A.id === 'khuong') dmg *= 1.21; // Duy Khương: sát thương 121% (110% rồi tăng thêm 10%)
+  if (A.id === 'khuong') dmg *= 1.1; // Duy Khương: sát thương 110%
   if (v.form === 2) dmg *= .85;
   if (v.form === 3) dmg *= .75; // giáp Thống Soái
   if (block) dmg *= .15; dmg = Math.round(dmg);
@@ -185,8 +185,8 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   // choáng: nhân vật không có dáng choáng thì bị khoá ở dáng trúng đòn STUN_MAX khung, sau đó miễn choáng khoảng 5,5 giây
   let stun = 0; if (kind === 'stun' && !v.set().stun) { kind = 0; stun = !(v.stunImm > 0); }
   v.hp = Math.max(0, v.hp - dmg);
-  // năng lượng chỉ tăng khi đánh trúng (đỡ thì được ít), không tự hồi, bị đánh cũng không tăng
-  if (!A.ult()) { const [k0, k1] = window.EN_GAIN || EN_GAIN; me.en = Math.min(300, me.en + (k0 + dmg * k1) * (block ? .3 : 1)); v.en = Math.min(300, v.en + (window.EN_TAKE || 0)); }
+  // năng lượng tăng khi đánh trúng (đỡ thì được ít), bị đánh được chút ít (EN_TAKE), không tự hồi
+  if (!A.ult()) { const [k0, k1] = window.EN_GAIN || EN_GAIN; me.en = Math.min(300, me.en + (k0 + dmg * k1) * (block ? .3 : 1)); v.en = Math.min(300, v.en + (window.EN_TAKE ?? EN_TAKE)); }
   // thanh biến hình riêng chỉ còn ở Khương: chỉ ChatGPT, Gemini, Claude đánh trúng mới làm đầy
   if (A.id === 'khuong') { if (tag && me.form === 1) me.ctx = Math.min(100, me.ctx + (window.CTX_GAIN || CTX_GAIN) * dmg); } else A.gain(tag);
   if (D.id === 'long') v.took(height, dmg, block);
@@ -404,13 +404,14 @@ function hud() {
     const eg = ctx.createLinearGradient(0, ey, 0, ey + 10), full = lv >= 3, tm = performance.now() / 1000, pulse = .5 + .5 * Math.sin(tm * 6);
     if (full) { eg.addColorStop(0, '#fff6c0'); eg.addColorStop(.5, '#ffd23a'); eg.addColorStop(1, '#e8901a'); } else { eg.addColorStop(0, '#bff0ff'); eg.addColorStop(.5, '#38a8f0'); eg.addColorStop(1, '#1a62c8'); }
     ctx.fillStyle = eg; if (r) ctx.fillRect(ex + 150 - en, ey, en, 10); else ctx.fillRect(ex, ey, en, 10);
-    if (full) { // mức 3: vàng chớp nhẹ và vài tia sét nhỏ chạy dọc thanh
-      ctx.fillStyle = `rgba(255,255,220,${.12 + .28 * pulse})`; ctx.fillRect(ex, ey, 150, 10);
-      ctx.strokeStyle = `rgba(255,236,140,${.5 + .4 * pulse})`; ctx.lineWidth = 2; ctx.strokeRect(ex - 2, ey - 2, 154, 14); ctx.lineWidth = 1;
-      const seed = Math.floor(tm * 12); let q = seed * 9301 + s.slot * 49297; const rn = () => ((q = (q * 9301 + 49297) % 233280) / 233280);
-      for (let b = 0; b < 2; b++) { if (rn() < .35) continue; let x = ex + 8 + rn() * 134, y = ey + (rn() < .5 ? -2 : 12); const dy = y < ey ? -1 : 1;
-        ctx.strokeStyle = b ? '#fff8d8' : '#ffe26a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y);
-        for (let k = 0; k < 4; k++) { x += rn() * 10 - 5; y += dy * (2 + rn() * 3); ctx.lineTo(x, y); } ctx.stroke(); ctx.lineWidth = 1; }
+    if (full) { // mức 3: vàng chớp nhẹ, sét nhỏ chạy ngay trong lòng thanh
+      ctx.fillStyle = `rgba(255,255,220,${.1 + .25 * pulse})`; ctx.fillRect(ex, ey, 150, 10);
+      ctx.save(); ctx.beginPath(); ctx.rect(ex, ey, 150, 10); ctx.clip();
+      const seed = Math.floor(tm * 14); let q = seed * 9301 + s.slot * 49297 + 7; const rn = () => ((q = (q * 9301 + 49297) % 233280) / 233280);
+      for (let b = 0; b < 3; b++) { if (b && rn() < .4) continue; const pts = [[ex + rn() * 115, ey + 2 + rn() * 6]], L = 18 + rn() * 24;
+        for (let k = 0; k < 5; k++) pts.push([pts[k][0] + L / 5, ey + 1 + rn() * 8]);
+        for (const [w, c] of [[3, 'rgba(176,74,0,.85)'], [1.4, '#ffffff']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineJoin = 'miter'; ctx.beginPath(); pts.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); } }
+      ctx.restore(); ctx.lineWidth = 1;
       ctx.strokeStyle = `rgba(255,226,106,${.4 + .5 * pulse})`; ctx.strokeRect(lx - 2.5, py - .5, 25, 31); }
     if (m.form === 1 && s.id === 'khuong') { const k = Math.max(0, Math.min(1, m.ctx / 100)), mw = 90, mx = r ? 800 - 72 - mw : 72; // chỉ Khương còn thanh biến hình riêng: 3 AI đánh trúng mới đầy
       ctx.fillStyle = '#0d1530'; ctx.fillRect(mx - 1, py + 1, mw + 2, 7); ctx.fillStyle = col; const n = Math.round(mw * k); ctx.fillRect(r ? mx + mw - n : mx, py + 2, n, 5); }
