@@ -136,7 +136,7 @@ function headDraw(p, form) { // gốc: cổ. Mặt quay phải
   g.restore();
   if (!p.noGlasses) glassesShape(3, -24, 1, p.glint || 0);
 }
-let HDEFER = false, HPOS = null;
+let HDEFER = false, HPOS = null, HLATE = false, HPASTE = null;
 const [hcv, hctx] = [document.createElement('canvas'), null]; hcv.width = 64; hcv.height = 64; const hcx = hcv.getContext('2d');
 function headImg(p) { // đầu ảnh mẫu: gốc ở cổ như headDraw
   if (HDEFER) { const m = g.getTransform(); HPOS = { x: m.e, y: m.f, a: Math.atan2(m.b, m.a), glint: p.glint || 0 }; return; } // trong sân: dán 1:1 sau khi thu nhỏ để giữ đúng từng pixel
@@ -238,7 +238,7 @@ const [spr, sctx] = mk(560, 380), [spr2, sctx2] = mk(560, 380), SX = 280, SY = 3
 const SPRK = .66; // chuẩn chung: người cao khoảng 120 px, đầu cao khoảng 33 px
 function pixelBody(pose, form, tint, full) { // trả về khung pixel của một tư thế, gốc chân ở (SX, SY), mặt quay phải
   const keep = g; g = sctx; sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.imageSmoothingEnabled = false; sctx.clearRect(0, 0, 560, 380);
-  HDEFER = !full; HPOS = null; sctx.save(); sctx.translate(SX, SY); drawBody(pose, form); sctx.restore(); HDEFER = false;
+  HDEFER = !full; HPOS = null; HPASTE = null; sctx.save(); sctx.translate(SX, SY); drawBody(pose, form); sctx.restore(); HDEFER = false;
   if (!(window.STYLE && STYLE.fast)) snap(spr, sctx, 0, 0, 560, 380);
   if (tint) { sctx.globalCompositeOperation = 'source-atop'; sctx.fillStyle = tint; sctx.fillRect(0, 0, 560, 380); sctx.globalCompositeOperation = 'source-over'; }
   g = keep; if (full) return spr;
@@ -249,7 +249,8 @@ function pixelBody(pose, form, tint, full) { // trả về khung pixel của m�
     if (HPOS.glint) { hcx.globalAlpha = Math.min(1, HPOS.glint); hcx.fillStyle = '#ffffff'; hcx.fillRect(HAX - 8, HAY - 24, 18, 3); hcx.globalAlpha = 1; }
     if (tint) { hcx.globalCompositeOperation = 'source-atop'; hcx.fillStyle = tint; hcx.fillRect(0, 0, 64, 64); hcx.globalCompositeOperation = 'source-over'; }
     const x = SX + (HPOS.x - SX) * SPRK, y = SY + (HPOS.y - SY) * SPRK;
-    sctx2.imageSmoothingEnabled = false; sctx2.save(); sctx2.translate(Math.round(x), Math.round(y)); if (Math.abs(HPOS.a) > .05) sctx2.rotate(HPOS.a); sctx2.drawImage(hcv, -HAX, -HAY); sctx2.restore();
+    if (HLATE) HPASTE = { x: Math.round(x), y: Math.round(y), a: Math.abs(HPOS.a) > .2 ? HPOS.a : 0 }; // sân dán sau bước chốt pixel chung để giữ đúng màu
+    else { sctx2.imageSmoothingEnabled = false; sctx2.save(); sctx2.translate(Math.round(x), Math.round(y)); if (Math.abs(HPOS.a) > .2) sctx2.rotate(HPOS.a); sctx2.drawImage(hcv, -HAX, -HAY); sctx2.restore(); }
   }
   return spr2;
 }
