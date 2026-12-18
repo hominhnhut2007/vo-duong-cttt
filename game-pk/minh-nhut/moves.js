@@ -47,7 +47,7 @@ const F = { air: true, flip: 0, tL: -5, kL: -12, tR: 9, kR: -4, fL: 18, fR: 22 }
 const CMD = { torso: 1, head: -2, aF: 74, fF: 96, aB: -16, fB: -4 }; // nâng điện thoại ra lệnh
 const A2 = {
   ...HURT, jump: JUMP, guard: { k: [[1e9, { ...F, y: -18, torso: -3, aF: 50, fF: 140, aB: 20, fB: 120 }]] },
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 34), c = Math.sin(t / 34 - .9); return { ...F, y: -30 + s * 6, torso: -7 + c * 2, head: -5 + c * 1.5, aF: 20 + c * 3, fF: 58 + c * 5, aB: -32 - c * 3, fB: -16 - c * 4, tL: -16 + c * 3, kL: -50 + c * 6, tR: 12 + c * 2, kR: -10 + c * 4, fL: 34, fR: 26 }; } },
+  idle: { loop: 1, f: t => { const s = Math.sin(t / 34), c = Math.sin(t / 34 - .9); return { ...F, y: -6 + s * 3, torso: 3 + c, head: -2, aF: 22 + c * 2, fF: 66 + c * 3, aB: -10 - c * 2, fB: 6 + c * 3, tL: -7 + c, kL: -13 + c, tR: 9 - c, kR: 3 - c, fL: 22, fR: 18 }; } },
   run: { loop: 1, f: t => { const s = Math.sin(t / 10); return { ...F, y: -20 + s * 3, torso: 12, head: -8, tL: -16, kL: -30, tR: -2, kR: -22, aF: 30, fF: 84, aB: -34, fB: -26 }; } },
   j1: { n: 'Điểm Xạ', k: [[4, { ...F, y: -24, torso: -4, aF: 40, fF: 140 }], [4, { ...F, y: -24, torso: 8, aF: 92, fF: 92, aB: -40, fB: -20, x: 8 }, { combo: 1, hit2: 0 }], [10, { ...F, y: -24, torso: 4, aF: 84, fF: 96, x: 8 }]] },
   j2: { n: 'Chéo Hoả', k: [[4, { ...F, y: -30, torso: -6, aF: -20, fF: 30, aB: 120, fB: 170, x: 8 }], [5, { ...F, y: -30, torso: 14, aF: 130, fF: 150, aB: 40, fB: 60, tL: -20, kL: -40, x: 16 }, { combo: 2 }], [12, { ...F, y: -28, torso: 8, aF: 110, fF: 130, x: 16 }]] },
