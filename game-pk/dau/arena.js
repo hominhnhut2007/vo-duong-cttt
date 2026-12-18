@@ -150,7 +150,7 @@ function proxy(B) {
 /* ---------- trọng tài ---------- */
 const NHUT_BAL = [1.7, 2];
 const STUN_MAX = 18; // luật: không ai bị choáng quá 0,3 giây (18 khung ở 60 fps), kể cả nhân vật có dáng choáng riêng
-const EN_GAIN = [6, .4], EN_TAKE = 3, CTX_GAIN = .4; // năng lượng mỗi đòn trúng: k0 + sát thương × k1. Khương: thanh biến hình += sát thương AI × CTX_GAIN
+const EN_GAIN = [6, .4], EN_TAKE = 3, CTX_GAIN = .4, RAGE_DRAIN = { feint: 25, glint: 20, dust: 8 }; // RAGE_DRAIN: năng lượng Khang hút mỗi đòn chọc tức trúng // năng lượng mỗi đòn trúng: k0 + sát thương × k1. Khương: thanh biến hình += sát thương AI × CTX_GAIN
 function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   const A = SIDES[slot], D = SIDES[1 - slot], me = A.me(), v = D.me();
   const d = (v.x - a.x) * a.face; if ((all ? Math.abs(d) : d) < (all ? 0 : -40) || Math.abs(d) > range || over) return;
@@ -186,7 +186,9 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   let stun = 0; if (kind === 'stun' && !v.set().stun) { kind = 0; stun = !(v.stunImm > 0); }
   v.hp = Math.max(0, v.hp - dmg);
   // năng lượng tăng khi đánh trúng (đỡ thì được ít), bị đánh được chút ít (EN_TAKE), không tự hồi
-  if (!A.ult()) { const [k0, k1] = window.EN_GAIN || EN_GAIN; me.en = Math.min(300, me.en + (k0 + dmg * k1) * (block ? .3 : 1)); v.en = Math.min(300, v.en + (window.EN_TAKE ?? EN_TAKE)); }
+  if (!A.ult()) { const [k0, k1] = window.EN_GAIN || EN_GAIN; me.en = Math.min(300, me.en + (k0 + dmg * k1) * (block ? .3 : 1)); v.en = Math.min(300, v.en + (window.EN_TAKE ?? EN_TAKE) * (D.id === 'rage' ? 2 : 1)); } // Khang tỉnh bơ chịu đòn: bị đánh được gấp đôi năng lượng
+  if (A.id === 'rage' && !block && RAGE_DRAIN[tag]) { // Khang chọc tức trúng: hút năng lượng của đối thủ sang mình
+    const take = Math.min(v.en, RAGE_DRAIN[tag]); if (take > 0) { v.en -= take; me.en = Math.min(300, me.en + take); const X0 = v.x; A.add(40, t => outlined('-' + Math.round(take) + ' NĂNG LƯỢNG', X0, 412 - 190 - t * .6, 11, t % 6 < 3 ? '#9fe8ff' : '#ffffff', 'center')); } }
   // thanh biến hình riêng chỉ còn ở Khương: chỉ ChatGPT, Gemini, Claude đánh trúng mới làm đầy
   if (A.id === 'khuong') { if (tag && me.form === 1) me.ctx = Math.min(100, me.ctx + (window.CTX_GAIN || CTX_GAIN) * dmg); } else A.gain(tag);
   if (D.id === 'long') v.took(height, dmg, block);
@@ -367,6 +369,29 @@ function face(id, dx, dy, sx, sy, sw, sh, dw, dh, flip) { // vẽ một phần �
   else ctx.drawImage(im, sx, sy, sw, sh, dx, dy, dw, dh);
   ctx.restore();
 }
+/* mức 3: dòng điện chạy dọc thanh năng lượng, giật liên tục. Vẽ trong khung thanh (x, y, w, h) */
+function electric(x, y, w, h, slot, tm, pulse, rev) {
+  const fr = Math.floor(tm * 30); let q = fr * 7919 + slot * 104729; const rn = () => ((q = (q * 16807 + 11) % 2147483647) / 2147483647);
+  ctx.save(); ctx.beginPath(); ctx.rect(x - 1, y - 1, w + 2, h + 2); ctx.clip();
+  ctx.fillStyle = `rgba(255,236,150,${.05 + .18 * pulse})`; ctx.fillRect(x, y, w, h); // cả thanh chớp nhẹ
+  // xung điện chạy dọc thanh theo hướng nạp
+  for (let k = 0; k < 2; k++) { const u = (tm * 1.6 + k * .5) % 1, px = rev ? x + w - u * w : x + u * w, gr = ctx.createRadialGradient(px, y + h / 2, 0, px, y + h / 2, 22);
+    gr.addColorStop(0, 'rgba(255,255,255,.85)'); gr.addColorStop(.35, 'rgba(255,235,140,.45)'); gr.addColorStop(1, 'rgba(255,200,60,0)'); ctx.fillStyle = gr; ctx.fillRect(px - 22, y, 44, h); }
+  // hai luồng sét chạy suốt chiều dài thanh, đổi hình mỗi khung
+  const bolt = (amp, seg) => { const pts = []; for (let i = 0; i <= seg; i++) pts.push([x + w * i / seg + (i && i < seg ? (rn() - .5) * 4 : 0), y + h / 2 + (i && i < seg ? (rn() - .5) * amp : (rn() - .5) * 3)]); return pts; };
+  const stroke = (pts, wdt, col) => { ctx.strokeStyle = col; ctx.lineWidth = wdt; ctx.lineJoin = 'miter'; ctx.beginPath(); pts.forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.stroke(); };
+  for (let k = 0; k < 2; k++) { const pts = bolt(h * (k ? .7 : 1.1), 12 + (rn() * 6 | 0));
+    if (k) { stroke(pts, 2.2, 'rgba(255,230,140,.35)'); stroke(pts, .9, 'rgba(255,250,220,.75)'); continue; } // luồng phụ mờ
+    stroke(pts, 5, 'rgba(255,236,150,.35)'); stroke(pts, 2.6, 'rgba(255,244,190,.9)'); stroke(pts, 1.1, '#ffffff');
+    for (let i = 2; i < pts.length - 2; i++) if (rn() < .15) { // nhánh rẽ ngắn
+      let [bx, by] = pts[i]; const br = [[bx, by]], dir = rn() < .5 ? -1 : 1; for (let j = 0; j < 3; j++) { bx += (rn() - .3) * 6; by += dir * (1.5 + rn() * 2.5); br.push([bx, by]); }
+      stroke(br, 1.8, 'rgba(255,236,150,.5)'); stroke(br, .8, '#fffbe8'); } }
+  ctx.restore();
+  // tia lửa điện văng khỏi mép thanh
+  for (let i = 0; i < 3; i++) { if (rn() < .45) continue; const sx = x + rn() * w, up = rn() < .5, sy = up ? y - 1 : y + h + 1;
+    ctx.strokeStyle = rn() < .5 ? '#fff6c0' : '#ffd23a'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + (rn() - .5) * 6, sy + (up ? -1 : 1) * (2 + rn() * 4)); ctx.lineTo(sx + (rn() - .5) * 8, sy + (up ? -1 : 1) * (5 + rn() * 4)); ctx.stroke(); }
+  ctx.lineWidth = 1;
+}
 function hud() {
   if (!SIDES[1]) return;
   ctx.save(); ctx.imageSmoothingEnabled = false;
@@ -402,17 +427,9 @@ function hud() {
     ctx.fillStyle = '#2a4f96'; ctx.fillRect(ex - 2, ey - 2, 154, 14); ctx.fillStyle = '#0d1530'; ctx.fillRect(ex, ey, 150, 10);
     const en = Math.round(150 * Math.max(0, Math.min(1, (m.en % 100) / 100 + (lv >= 3 ? 1 : 0))));
     const eg = ctx.createLinearGradient(0, ey, 0, ey + 10), full = lv >= 3, tm = performance.now() / 1000, pulse = .5 + .5 * Math.sin(tm * 6);
-    if (full) { eg.addColorStop(0, '#fff6c0'); eg.addColorStop(.5, '#ffd23a'); eg.addColorStop(1, '#e8901a'); } else { eg.addColorStop(0, '#bff0ff'); eg.addColorStop(.5, '#38a8f0'); eg.addColorStop(1, '#1a62c8'); }
+    if (full) { eg.addColorStop(0, '#ffd75a'); eg.addColorStop(.45, '#e0901a'); eg.addColorStop(1, '#7a3c04'); } else { eg.addColorStop(0, '#bff0ff'); eg.addColorStop(.5, '#38a8f0'); eg.addColorStop(1, '#1a62c8'); }
     ctx.fillStyle = eg; if (r) ctx.fillRect(ex + 150 - en, ey, en, 10); else ctx.fillRect(ex, ey, en, 10);
-    if (full) { // mức 3: vàng chớp nhẹ, sét nhỏ chạy ngay trong lòng thanh
-      ctx.fillStyle = `rgba(255,255,220,${.1 + .25 * pulse})`; ctx.fillRect(ex, ey, 150, 10);
-      ctx.save(); ctx.beginPath(); ctx.rect(ex, ey, 150, 10); ctx.clip();
-      const seed = Math.floor(tm * 14); let q = seed * 9301 + s.slot * 49297 + 7; const rn = () => ((q = (q * 9301 + 49297) % 233280) / 233280);
-      for (let b = 0; b < 3; b++) { if (b && rn() < .4) continue; const pts = [[ex + rn() * 115, ey + 2 + rn() * 6]], L = 18 + rn() * 24;
-        for (let k = 0; k < 5; k++) pts.push([pts[k][0] + L / 5, ey + 1 + rn() * 8]);
-        for (const [w, c] of [[3, 'rgba(176,74,0,.85)'], [1.4, '#ffffff']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineJoin = 'miter'; ctx.beginPath(); pts.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); } }
-      ctx.restore(); ctx.lineWidth = 1;
-      ctx.strokeStyle = `rgba(255,226,106,${.4 + .5 * pulse})`; ctx.strokeRect(lx - 2.5, py - .5, 25, 31); }
+    if (full) electric(ex, ey, 150, 10, s.slot, tm, pulse, r), ctx.strokeStyle = `rgba(255,226,106,${.45 + .5 * pulse})`, ctx.strokeRect(lx - 2.5, py - .5, 25, 31);
     if (m.form === 1 && s.id === 'khuong') { const k = Math.max(0, Math.min(1, m.ctx / 100)), mw = 90, mx = r ? 800 - 72 - mw : 72; // chỉ Khương còn thanh biến hình riêng: 3 AI đánh trúng mới đầy
       ctx.fillStyle = '#0d1530'; ctx.fillRect(mx - 1, py + 1, mw + 2, 7); ctx.fillStyle = col; const n = Math.round(mw * k); ctx.fillRect(r ? mx + mw - n : mx, py + 2, n, 5); }
     // phá combo
