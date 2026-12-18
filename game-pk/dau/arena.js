@@ -103,7 +103,7 @@ TRAITS.long = `const AURA = ['#c8342b', '#161020']; const SPEED = [3.6, 5.2], DA
 TRAITS.rage = `const AURA = ['#c8d89a', '#e8eaf0']; const SPEED = [4.1, 3.8], DASH = [20, 20], GAIN = gainAp, CUTBACK = () => { cutBack(); if (!cut) auraBack(me); };
   const HELPER = () => { };
   const EXTRA = () => { };
-  const HOOKS = { parry: (a, spec) => parry2(me, a, spec), shield: (d, k) => [d, k], atk: () => 1 }; // dạng 2: né đòn thường mỗi 6 giây, Đổi Vai Trò phản 120%`;
+  const HOOKS = { parry: (a, spec) => parry2(me, a, spec), shield: (d, k) => [d, k], atk: () => 1 }; // dạng 2: né đòn thường mỗi 4,5 giây, Đổi Vai Trò phản 120%`;
 
 const FROM_FILE = location.protocol === 'file:'; // mở trực tiếp: đọc từ bundle.js (tạo bằng build.py)
 async function readSource(path) {
@@ -148,7 +148,7 @@ function proxy(B) {
 }
 
 /* ---------- trọng tài ---------- */
-const NHUT_BAL = [1.7, 2];
+const NHUT_BAL = [1.53, 1.8];
 const STUN_MAX = 18; // luật: không ai bị choáng quá 0,3 giây (18 khung ở 60 fps), kể cả nhân vật có dáng choáng riêng
 const EN_GAIN = [6, .4], EN_TAKE = 3, CTX_GAIN = .4, RAGE_DRAIN = { feint: 25, glint: 20, dust: 8 }, THAC_FULL = 80, THAC_XE = 60, THAC_EN = 1.15; // THAC_EN: Thác đánh trúng được nhiều năng lượng hơn người khác 15% // RAGE_DRAIN: năng lượng Khang hút mỗi đòn chọc tức trúng // năng lượng mỗi đòn trúng: k0 + sát thương × k1. Khương: thanh biến hình += sát thương AI × CTX_GAIN
 function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
@@ -173,7 +173,7 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   else if (!A.ult()) { if (A.combo >= 16) dmg *= .6; else if (A.combo >= 9) dmg *= .8; dmg *= me.ult || 1; }
   if (A.id === 'thac' && !A.ult()) dmg *= me.form === 1 ? (window.THAC1 || 1.2) : me.form === 2 ? 1.45 : (window.THAC3_BAL || 1.1) * A.hooks.atk(); // cân bằng theo đấu thử, ultimate giữ nguyên
   if (A.id === 'nhut' && !A.ult()) dmg *= NHUT_BAL[me.form - 1]; // cân bằng theo đấu thử
-  if (A.id === 'rage' && !A.ult()) dmg *= (window.RAGE_BAL || [3, 3.3])[me.form - 1]; // cân bằng theo đấu thử
+  if (A.id === 'rage' && !A.ult()) dmg *= (window.RAGE_BAL || [3, 3.8])[me.form - 1]; // cân bằng theo đấu thử
   if (A.id === 'long') dmg = Math.min(dmg * (window.LONG_BAL || [1.6, 1.7])[me.form - 1], window.LONG_CAP || 190); // cân bằng theo đấu thử, có trần cho một đòn
   if (D.id === 'long') dmg *= window.LONG_DEF || .88; // hắc long hộ thể: Nhật Minh chịu đòn lì hơn
   if (A.id === 'khuong') dmg *= 1.1; // Duy Khương: sát thương 110%

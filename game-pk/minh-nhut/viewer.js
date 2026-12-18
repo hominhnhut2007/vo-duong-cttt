@@ -4,7 +4,7 @@ const mix = (a, b, t) => {
   for (const k in b) if (typeof b[k] === 'number' && typeof a[k] === 'number') o[k] = lerp(a[k], b[k], t);
   o.flip = b.flip; o.air = b.air; return o;
 };
-const BAL = [1.7, 2]; // hệ số sát thương dạng 1, dạng 2 (giống sân đấu)
+const BAL = [1.53, 1.8]; // hệ số sát thương dạng 1, dạng 2 (giống sân đấu)
 const FREE = ['idle', 'run', 'guard'];
 
 class Actor {

@@ -82,8 +82,8 @@ function route(a = me) { // đường đang mở
   if (a.ap >= 100 && a.en >= 100) return { id: 'ap', cost: 100 };
   return null;
 }
-// dạng 2: đang rảnh tay thì lách khỏi đòn đánh thường mỗi 6 giây (địch mất năng lượng); Đổi Vai Trò phản 120% trong cửa sổ ngắn, không phản ultimate
-const DODGE_CD = 360;
+// dạng 2: đang rảnh tay thì lách khỏi đòn đánh thường mỗi 4,5 giây (địch mất năng lượng); Đổi Vai Trò phản 120% trong cửa sổ 0,55s, không phản ultimate
+const DODGE_CD = 270;
 function parry2(v, a, spec) {
   if (v.form !== 2 || ['hit', 'launch', 'down', 'lose', 'stun'].includes(v.an) || cut || ult) return false;
   const dmg = spec ? spec[0] : 30;
