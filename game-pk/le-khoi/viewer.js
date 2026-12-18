@@ -31,9 +31,11 @@ class Actor {
   draw(tint, alpha) {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
-    const s = pixelBody({ ...this.pose, oc: this.oc || 0, noAxe: this.axeOut || this.pose.noAxe }, this.form, tint);
+    HLATE = true; const s = pixelBody({ ...this.pose, oc: this.oc || 0, noAxe: this.axeOut || this.pose.noAxe }, this.form, tint); HLATE = false; const hp = HPASTE;
     octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); octx.scale(this.face, 1); octx.drawImage(s, -SX, -SY); octx.restore();
-    const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1); STYLE.draw(g, off); g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
+    const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1); STYLE.draw(g, off);
+    if (hp) { g.imageSmoothingEnabled = false; g.save(); g.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); g.scale(this.face, 1); g.translate(hp.x - SX, hp.y - SY); if (hp.a) g.rotate(hp.a); g.drawImage(hcv, -hp.ax, -hp.ay); g.restore(); } // đầu ảnh mẫu dán sau cùng, đúng từng pixel
+    g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
   }
 }
 

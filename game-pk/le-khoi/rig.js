@@ -13,6 +13,19 @@ const main = $('c').getContext('2d');
 const off = document.createElement('canvas'); off.width = W; off.height = H;
 const octx = off.getContext('2d');
 let g = main;
+/* <headpx> đầu chép đúng từng pixel từ ảnh mẫu, ở cỡ trong sân; trong sân dán 1:1 sau khi thu nhỏ */
+const HP = [null, new Image(), new Image()]; HP[1].src = 'data:image/png;base64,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'; HP[2].src = 'data:image/png;base64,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';
+const HP_AX = [0, 12, 12], HP_AY = [0, 34, 46];
+let HDEFER = false, HPOS = null, HLATE = false, HPASTE = null; const hcv = document.createElement('canvas'); hcv.width = 64; hcv.height = 64; const hcx = hcv.getContext('2d');
+function headPx(p, F) {
+  if (HDEFER) { const m = g.getTransform(); HPOS = { x: m.e, y: m.f, a: Math.atan2(m.b, m.a), glint: p.glint || 0, F }; return; }
+  const k = 1 / SPRK, sm = g.imageSmoothingEnabled; g.save(); g.imageSmoothingEnabled = false; g.scale(k, k);
+  if (HP[F].complete && HP[F].naturalWidth) g.drawImage(HP[F], -HP_AX[F], -HP_AY[F]);
+  if (p.glint) { g.globalAlpha = Math.min(1, p.glint); g.fillStyle = '#ffffff'; g.fillRect(-2, -14, 20, 3); g.globalAlpha = 1; }
+  g.restore(); g.imageSmoothingEnabled = sm;
+}
+/* </headpx> */
+
 const R = Math.PI / 180;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -191,14 +204,14 @@ function drawBody(p, form) { // gốc toạ độ: điểm chạm đất
       if (!p.noAxe) { g.save(); g.translate(hx, hy); const [ax_, ay_] = dir(p.axA, 1); g.rotate(Math.atan2(ay_, ax_)); const k = F === 2 ? 1.75 : 1.65; g.scale(k, -k); axeDraw(F, p.oc || 0, p.hot || 0); g.restore(); disc(hx, hy, 6, '#1a1024'); disc(hx, hy, 5, F === 2 ? '#3c3d4c' : skin); } }
   };
   if (p.aB <= 10) arm(-23, -47, p.aB, p.fB, 'sleeveB', 26, -28, false); // tay sau buông thì nằm sau thân
-  bit('torso' + F); at(1, -62, p.head, () => { g.scale(HS, HS); bit('head' + F); if (p.glint && F === 1) { g.globalAlpha = Math.min(1, p.glint); g.fillStyle = '#ffffff'; g.fillRect(LX, LY, 22, 3); g.globalAlpha = 1; } }); // đầu: đúng từng pixel theo ảnh mẫu
+  bit('torso' + F); at(1, -62, p.head, () => headPx(p, F)); // đầu: đúng từng pixel theo ảnh mẫu
   if (p.aB > 10) arm(-23, -47, p.aB, p.fB, 'sleeveB', 26, -28, false); // tay sau gập ra trước thì vẽ đè lên thân để luôn thấy đủ hai tay
   arm(23, -47, p.aF, p.fF, 'sleeveF', 28, 27, true);
   g.restore();
 }
 
 /* ---------- chốt về bảng màu: mỗi điểm ảnh chỉ nhận một màu trong danh sách ---------- */
-const PAL = (Object.values(C).map(h => h.slice(1)).join(' ') + ' 14121c 1a1024 ffffff 000000 f0b48a ' + NP_COLORS).split(' ').map(h => [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)));
+const PAL = (Object.values(C).map(h => h.slice(1)).join(' ') + ' 14121c 1a1024 ffffff 000000 f0b48a ' + NP_COLORS + ' 141317 161412 170d1c 181716 190f21 19131d 1a1024 1b1917 1f1b19 24170f 251917 26201c 2c1c1a 32201b 352620 3a2416 3a3840 3b2c24 423328 533b31 5c3d25 664838 6f6d6c 7f5642 7fd8ff 915d49 a66f56 bd8266 d09677 dea77f e3b18a e3d0be e6b991 e8bd96 ebc39f').split(' ').map(h => [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)));
 const LUT = new Map();
 function snap(cv, ctx2, x, y, w, h) {
   const im = ctx2.getImageData(x, y, w, h), d = im.data;
@@ -215,12 +228,21 @@ const [spr, sctx] = mk(600, 420), [spr2, sctx2] = mk(600, 420), SX = 300, SY = 3
 const SPRK = .63, HS = 1.05, LX = -2, LY = -19; // cùng Duy Khương: vẽ đủ cỡ (cao ~190 px, đầu 54×50) rồi thu về sân
 function pixelBody(pose, form, tint, full) { // trả về khung pixel của một tư thế, gốc chân ở (SX, SY), mặt quay phải
   const keep = g; g = sctx; sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.imageSmoothingEnabled = false; sctx.clearRect(0, 0, 600, 420);
-  sctx.save(); sctx.translate(SX, SY); drawBody(pose, form); sctx.restore();
+  HDEFER = !full; HPOS = null; HPASTE = null; sctx.save(); sctx.translate(SX, SY); drawBody(pose, form); sctx.restore(); HDEFER = false;
   if (full && !(window.STYLE && STYLE.fast)) snap(spr, sctx, 0, 0, 600, 420); // trong sân: không chốt màu ở cỡ lớn, để STYLE thu nhỏ rồi chốt pixel y như Duy Khương
   if (tint) { sctx.globalCompositeOperation = 'source-atop'; sctx.fillStyle = tint; sctx.fillRect(0, 0, 600, 420); sctx.globalCompositeOperation = 'source-over'; }
   g = keep; if (full) return spr;
   sctx2.setTransform(1, 0, 0, 1, 0, 0); sctx2.clearRect(0, 0, 600, 420); sctx2.imageSmoothingEnabled = true; sctx2.imageSmoothingQuality = 'high';
-  sctx2.translate(SX, SY); sctx2.scale(SPRK, SPRK); sctx2.drawImage(spr, -SX, -SY); sctx2.setTransform(1, 0, 0, 1, 0, 0); return spr2;
+  sctx2.translate(SX, SY); sctx2.scale(SPRK, SPRK); sctx2.drawImage(spr, -SX, -SY); sctx2.setTransform(1, 0, 0, 1, 0, 0);
+  if (HPOS && HP[HPOS.F].complete && HP[HPOS.F].naturalWidth) { const F = HPOS.F; // đầu ảnh mẫu dán đúng cỡ sân, không qua thu nhỏ
+    hcx.setTransform(1, 0, 0, 1, 0, 0); hcx.clearRect(0, 0, 64, 64); hcx.imageSmoothingEnabled = false; hcx.drawImage(HP[F], 0, 0);
+    if (HPOS.glint) { hcx.globalAlpha = Math.min(1, HPOS.glint); hcx.fillStyle = '#ffffff'; hcx.fillRect(HP_AX[F] - 2, HP_AY[F] - 14, 20, 3); hcx.globalAlpha = 1; }
+    if (tint) { hcx.globalCompositeOperation = 'source-atop'; hcx.fillStyle = tint; hcx.fillRect(0, 0, 64, 64); hcx.globalCompositeOperation = 'source-over'; }
+    const x = SX + (HPOS.x - SX) * SPRK, y = SY + (HPOS.y - SY) * SPRK;
+    if (HLATE) HPASTE = { x: Math.round(x), y: Math.round(y), a: Math.abs(HPOS.a) > .2 ? HPOS.a : 0, ax: HP_AX[F], ay: HP_AY[F] }; // sân dán sau bước chốt pixel chung để giữ đúng màu
+    else { sctx2.imageSmoothingEnabled = false; sctx2.save(); sctx2.translate(Math.round(x), Math.round(y)); if (Math.abs(HPOS.a) > .2) sctx2.rotate(HPOS.a); sctx2.drawImage(hcv, -HP_AX[F], -HP_AY[F]); sctx2.restore(); }
+  }
+  return spr2;
 }
 function stamp(pose, form, x, y, face, k = 1, tint) { // dán khung pixel lên sân
   const s = pixelBody(pose, form, tint, true), sm = g.imageSmoothingEnabled; g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(x), Math.round(y)); g.scale(face * k, k); g.drawImage(s, -SX, -SY); g.restore(); g.imageSmoothingEnabled = sm;

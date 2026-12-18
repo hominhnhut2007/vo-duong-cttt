@@ -512,7 +512,7 @@ const MAPS = [
 let mapIdx = 0, scene = 'menu', menuSel = 0, pick = null, overlay = null, uiT = 0;
 function mapBg() { const m = MAPS[mapIdx]; return m.img && okImg(art(m.img)) ? art(m.img) : null; }
 // tâm đầu (theo trục ngang) trong ảnh assets/vs-*.png và hướng mặt của ảnh đó; thêm võ sinh mới thì thêm một dòng
-const HEAD = { khuong: 49, thac: 42, thac3: 42, nhut: 33, long: 34, rage: 30, khoi: 41, ahtd: 26 }, HEADY = { khuong: 9, rage: 10, ahtd: 12 }, FACE = { khuong: 1, thac: 1, thac3: 1, nhut: -1, long: -1, rage: 1, khoi: 1, ahtd: 1 };
+const HEAD = { khuong: 49, thac: 42, thac3: 42, nhut: 33, long: 34, rage: 30, khoi: 45, ahtd: 26 }, HEADY = { khuong: 9, rage: 10, ahtd: 12 }, FACE = { khuong: 1, thac: 1, thac3: 1, nhut: -1, long: -1, rage: 1, khoi: 1, ahtd: 1 };
 const VS_ALIAS = { thac3: 'thac' }, vsName = id => 'vs-' + (VS_ALIAS[id] || id); // dạng khác của cùng một người dùng chung ảnh
 HEAD.thac3 = HEAD.thac; FACE.thac3 = FACE.thac;
 const MENU = [['cpu'], ['2p'], ['net'], ['watch'], ['train'], ['keys'], ['opts']];
