@@ -8,7 +8,8 @@ FILES = {'duy-khuong': ['atlas', 'rig', 'moves', 'power', 'viewer'],
          'diep-thac': ['atlas', 'rig', 'moves', 'power', 'ult', 'voice', 'audio', 'viewer'],
          'minh-nhut': ['rig', 'moves', 'power', 'ult', 'viewer'],
          'silent-ragebaiter': ['rig', 'moves', 'power', 'ult', 'viewer'],
-         'nhat-minh': ['rig', 'moves', 'power', 'viewer']}
+         'nhat-minh': ['rig', 'moves', 'power', 'viewer'],
+         'le-khoi': ['rig', 'moves', 'power', 'ult', 'viewer']}
 out = {}
 for folder, names in FILES.items():
     d = os.path.join(HERE, '..', folder)
