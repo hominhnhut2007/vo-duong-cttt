@@ -216,7 +216,7 @@ const SPRK = .63, HS = 1.05, LX = -2, LY = -19; // cùng Duy Khương: vẽ đ�
 function pixelBody(pose, form, tint, full) { // trả về khung pixel của một tư thế, gốc chân ở (SX, SY), mặt quay phải
   const keep = g; g = sctx; sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.imageSmoothingEnabled = false; sctx.clearRect(0, 0, 600, 420);
   sctx.save(); sctx.translate(SX, SY); drawBody(pose, form); sctx.restore();
-  if (!(window.STYLE && STYLE.fast)) snap(spr, sctx, 0, 0, 600, 420);
+  if (full && !(window.STYLE && STYLE.fast)) snap(spr, sctx, 0, 0, 600, 420); // trong sân: không chốt màu ở cỡ lớn, để STYLE thu nhỏ rồi chốt pixel y như Duy Khương
   if (tint) { sctx.globalCompositeOperation = 'source-atop'; sctx.fillStyle = tint; sctx.fillRect(0, 0, 600, 420); sctx.globalCompositeOperation = 'source-over'; }
   g = keep; if (full) return spr;
   sctx2.setTransform(1, 0, 0, 1, 0, 0); sctx2.clearRect(0, 0, 600, 420); sctx2.imageSmoothingEnabled = true; sctx2.imageSmoothingQuality = 'high';
