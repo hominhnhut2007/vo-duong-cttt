@@ -5,9 +5,10 @@ const CHARS = {
   thac: { name: 'Thác Lác', dir: '../diep-thac/', files: ['atlas', 'rig', 'moves', 'power', 'ult', 'voice', 'audio', 'viewer'] },
   nhut: { name: 'Hồ Bố', dir: '../minh-nhut/', files: ['rig', 'moves', 'power', 'ult', 'viewer'] },
   long: { name: 'Côn', dir: '../nhat-minh/', files: ['rig', 'moves', 'power', 'viewer'] },
-  rage: { name: 'Nha Trang', dir: '../silent-ragebaiter/', files: ['rig', 'moves', 'power', 'ult', 'viewer'] }
+  rage: { name: 'Nha Trang', dir: '../silent-ragebaiter/', files: ['rig', 'moves', 'power', 'ult', 'viewer'] },
+  khoi: { name: 'Lê Khôi', dir: '../le-khoi/', files: ['rig', 'moves', 'power', 'ult', 'viewer'] }
 };
-const IDS = Object.keys(CHARS), COLORS = { khuong: '#d97757', thac: '#3fbf8c', nhut: '#8f74e8', long: '#c8342b', rage: '#7a8a58' };
+const IDS = Object.keys(CHARS), COLORS = { khuong: '#d97757', thac: '#3fbf8c', nhut: '#8f74e8', long: '#c8342b', rage: '#7a8a58', khoi: '#3fb8ff' };
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const SIDES = [];
 let over = 0, stopT = 0, clock = 99 * 60, wins = [0, 0], ended = '', mode = 'cpu', p1 = 'khuong', p2 = 'nhut', slowMo = false, lastForm2 = null, stats = null;
@@ -105,6 +106,11 @@ TRAITS.rage = `const AURA = ['#c8d89a', '#e8eaf0']; const SPEED = [4.1, 3.8], DA
   const EXTRA = () => { };
   const HOOKS = { parry: (a, spec) => parry2(me, a, spec), shield: (d, k) => [d, k], atk: () => 1 }; // dạng 2: né đòn thường mỗi 6 giây, Đổi Vai Trò phản 120%`;
 
+TRAITS.khoi = `const AURA = ['#3fb8ff', '#ffe08a']; const SPEED = [3.6, 4.6], DASH = [22, 26], GAIN = gainAp, CUTBACK = () => { cutBack(); if (!cut) auraBack(me); };
+  const HELPER = () => { };
+  const EXTRA = () => { if (cut || !me.oc) return; const x = me.x + (me.pose.x || 0) * SPRK * me.face, y = GY - me.alt - 168; // nấc Overcharge: 3 tia sét nhỏ trên đầu
+    for (let i = 0; i < me.oc; i++) { const px = x + (i - 1) * 14; if (me.oc >= 3 && T % 8 < 4) bolt(px, y - 8, px + 2, y + 6, 2, '#ffffff', 3, 3); else bolt(px - 2, y - 7, px + 2, y + 6, 2, '#8fe0ff', 3, 3); } };`;
+
 const FROM_FILE = location.protocol === 'file:'; // mở trực tiếp: đọc từ bundle.js (tạo bằng build.py)
 async function readSource(path) {
   if (FROM_FILE) { if (!window.BUNDLE) throw new Error('Thiếu bundle.js, chạy: python build.py'); return window.BUNDLE[path]; }
@@ -150,7 +156,7 @@ function proxy(B) {
 /* ---------- trọng tài ---------- */
 const NHUT_BAL = [1.7, 2];
 const STUN_MAX = 18; // luật: không ai bị choáng quá 0,3 giây (18 khung ở 60 fps), kể cả nhân vật có dáng choáng riêng
-const EN_GAIN = [6, .4], EN_TAKE = 3, CTX_GAIN = .4, RAGE_DRAIN = { feint: 25, glint: 20, dust: 8 }, THAC_FULL = 80, THAC_XE = 60, THAC_EN = 1.15; // THAC_EN: Thác đánh trúng được nhiều năng lượng hơn người khác 15% // RAGE_DRAIN: năng lượng Khang hút mỗi đòn chọc tức trúng // năng lượng mỗi đòn trúng: k0 + sát thương × k1. Khương: thanh biến hình += sát thương AI × CTX_GAIN
+const EN_GAIN = [6, .4], EN_TAKE = 3, CTX_GAIN = .4, RAGE_DRAIN = { feint: 25, glint: 20, dust: 8 }, THAC_FULL = 80, THAC_XE = 60, THAC_EN = 1.15, KHOI_BAL = [2.8, 2.6]; // THAC_EN: Thác đánh trúng được nhiều năng lượng hơn người khác 15% // RAGE_DRAIN: năng lượng Khang hút mỗi đòn chọc tức trúng // năng lượng mỗi đòn trúng: k0 + sát thương × k1. Khương: thanh biến hình += sát thương AI × CTX_GAIN
 function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   const A = SIDES[slot], D = SIDES[1 - slot], me = A.me(), v = D.me();
   const d = (v.x - a.x) * a.face; if ((all ? Math.abs(d) : d) < (all ? 0 : -40) || Math.abs(d) > range || over) return;
@@ -177,8 +183,10 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   if (A.id === 'long') dmg = Math.min(dmg * (window.LONG_BAL || [1.6, 1.7])[me.form - 1], window.LONG_CAP || 190); // cân bằng theo đấu thử, có trần cho một đòn
   if (D.id === 'long') dmg *= window.LONG_DEF || .88; // hắc long hộ thể: Nhật Minh chịu đòn lì hơn
   if (A.id === 'khuong') dmg *= 1.1; // Duy Khương: sát thương 110%
-  if (v.form === 2) dmg *= .85;
-  if (v.form === 3) dmg *= .75; // giáp Thống Soái
+  const pierce = A.id === 'khoi' && me.form === 2; // Lê Khôi dạng 2: xuyên giáp
+  if (A.id === 'khoi' && !A.ult()) dmg *= (window.KHOI_BAL || KHOI_BAL)[me.form - 1]; // cân bằng theo đấu thử
+  if (v.form === 2 && !pierce) dmg *= .85;
+  if (v.form === 3 && !pierce) dmg *= .75; // giáp Thống Soái
   if (block) dmg *= .15; dmg = Math.round(dmg);
   if (D.hooks && !block) [dmg, kind] = D.hooks.shield(dmg, kind); // Khiên Hoàng Kim, Ấn Niêm Phong, Cuồng Nộ
   if (A.hooks && A.hooks.judge && !A.ult() && !block && dmg > 0) { const b = A.hooks.judge(v); if (b) { dmg += b; if (!(v.stunImm > 0)) { kind = 'stun'; if (v.set().stun) v.stunImm = 330; } } } // Thác dạng 3: Ấn Phán Xét
@@ -196,10 +204,11 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   if (stats) { stats.dmg[slot] += dmg; const key = me.an; stats.by[slot][key] = (stats.by[slot][key] || 0) + dmg; }
   const X = v.x + (Math.random() * 28 - 14); A.add(34, t => A.num(dmg, X, 412 - 136 - t * .7, kind ? 3 : 2));
   if (block && D.id === 'khuong' && v.form === 2 && v.an === 'su') v.parry = 1;
+  if (block && D.id === 'khoi') v.oc = Math.min(3, (v.oc || 0) + 1); // Lê Khôi đỡ đòn cũng tích Overcharge
   if (block && v.hp > 0) { A.punch(.03, 8, v.x, 340); A.shake = Math.max(A.shake, 5); A.sparks(v.x + 34 * v.face, 333, '#9fd0ff', 7); v.x = Math.max(70, Math.min(730, v.x + 6 * a.face)); stopT = 3; return; }
   const dead = v.hp <= 0;
   if (dead) kind = v.form === 1 ? 'launch' : 'lose';
-  const armor = !stun && (v.form >= 2 || D.id === 'long' && ['u', 'wu', 'su', 'i', 'wi'].includes(v.an)) && !kind; // Nhật Minh không bị đòn nhẹ cắt ngang khi đang ra chiêu; // cả ba dạng 2 đều có giáp
+  const armor = !stun && !pierce && (v.form >= 2 || D.id === 'long' && ['u', 'wu', 'su', 'i', 'wi'].includes(v.an)) && !kind; // Nhật Minh không bị đòn nhẹ cắt ngang khi đang ra chiêu; // cả ba dạng 2 đều có giáp
   if (armor) { A.sparks(v.x + 30 * v.face, 326, '#f6dfb0', 9); stopT = 3; return; }
   v.face = all ? (v.x > a.x ? -1 : 1) : -a.face;
   v.x = Math.max(80, Math.min(730, v.x - kb * 1.6 * v.face));
@@ -255,7 +264,7 @@ function think(s) {
   if (inCombo(s) && F.combo >= 3 && Math.random() < .03 && breakCombo(s)) return { dx: 0, guard };
   if (s.route() && Math.random() < .08) s.act('tf');
   const free = s.FREE.includes(m.an), zoner = (s.id === 'thac' && m.form === 1) || (s.id === 'nhut' && m.form === 2) || (s.id === 'khuong' && m.form === 1);
-  const jr = s.id === 'thac' ? (m.form === 1 ? 420 : m.form === 2 ? 135 : 175) : s.id === 'nhut' ? (m.form === 1 ? 115 : 430) : s.id === 'long' ? 135 : s.id === 'rage' ? 150 : (m.form === 1 ? 420 : 230);
+  const jr = s.id === 'thac' ? (m.form === 1 ? 420 : m.form === 2 ? 135 : 175) : s.id === 'nhut' ? (m.form === 1 ? 115 : 430) : s.id === 'long' ? 135 : s.id === 'rage' ? 150 : s.id === 'khoi' ? 170 : (m.form === 1 ? 420 : 230);
   if (!free) { // đang ra đòn: bấm tiếp combo, trúng thì thử nối chiêu
     if (/^j\d$/.test(m.an) && Math.random() < .3 && (d < jr + 40 || m.landed)) s.act('j');
     if (m.landed && Math.random() < .07) s.act(pickW([['u', 3], ['wu', 3], ['su', 2], ['i', 2], ['dash', 1]]));
@@ -496,7 +505,7 @@ const MAPS = [
 let mapIdx = 0, scene = 'menu', menuSel = 0, pick = null, overlay = null, uiT = 0;
 function mapBg() { const m = MAPS[mapIdx]; return m.img && okImg(art(m.img)) ? art(m.img) : null; }
 // tâm đầu (theo trục ngang) trong ảnh assets/vs-*.png và hướng mặt của ảnh đó; thêm võ sinh mới thì thêm một dòng
-const HEAD = { khuong: 49, thac: 42, thac3: 42, nhut: 33, long: 34, rage: 25 }, HEADY = { khuong: 9 }, FACE = { khuong: 1, thac: 1, thac3: 1, nhut: -1, long: -1, rage: 1 };
+const HEAD = { khuong: 49, thac: 42, thac3: 42, nhut: 33, long: 34, rage: 25, khoi: 32 }, HEADY = { khuong: 9, khoi: 12 }, FACE = { khuong: 1, thac: 1, thac3: 1, nhut: -1, long: -1, rage: 1, khoi: 1 };
 const VS_ALIAS = { thac3: 'thac' }, vsName = id => 'vs-' + (VS_ALIAS[id] || id); // dạng khác của cùng một người dùng chung ảnh
 HEAD.thac3 = HEAD.thac; FACE.thac3 = FACE.thac;
 const MENU = [['cpu'], ['2p'], ['net'], ['watch'], ['train'], ['keys'], ['opts']];
