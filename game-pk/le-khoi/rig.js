@@ -41,7 +41,7 @@ function bolt(x0, y0, x1, y1, w = 3, c = '#8fe0ff', seg = 7, amp = 12) {
 /* ---------- khung xương: 0 độ = chỉ thẳng xuống, dương = về phía trước mặt ---------- */
 const dir = (a, l) => [Math.sin(a * R) * l, Math.cos(a * R) * l];
 // axA: hướng cán rìu (cùng quy ước góc), tính từ bàn tay trước ra phía lưỡi
-const IDLE = { x: 0, y: 0, rot: 0, torso: 4, head: 0, aB: -28, fB: -34, aF: 27, fF: 90, axA: 168, tL: -28, kL: -14, tR: 30, kR: 24, fL: 0, fR: 0, flip: 0, al: 1 }; // dáng đứng như Duy Khương
+const IDLE = { x: 0, y: 0, rot: 0, torso: 4, head: 0, aB: -28, fB: -34, aF: 27, fF: 90, axA: 168, tL: -42, kL: 8, tR: 43, kR: 31, fL: 0, fR: 0, flip: 0, al: 1 }; // dáng đứng như Duy Khương
 const OVER = { ...IDLE }; // dạng 2 dùng cùng khung, khác phần vẽ
 const LEG = 36, SHIN = 35;
 const depth = (t, k) => Math.cos(t * R) * LEG + Math.cos(k * R) * SHIN;
