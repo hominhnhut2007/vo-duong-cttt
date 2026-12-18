@@ -62,14 +62,14 @@ class Actor {
   countered() { this.counter = 0; this.riposte = 1; }
   // côn nhị khúc: 4 mắt xích mềm + thanh sau cứng, mô phỏng Verlet nên có trọng lực và quán tính
   rope(p) {
-    const h = handPos(p, this.form), ox = this.x * this.face / SPRK, oy = -this.alt / SPRK, e = dir(p.n, 21), a = [h[0] + e[0] + ox, h[1] + e[1] + oy], L = [5, 5, 5, 5, 29];
+    const h = handPos(p, this.form), ox = this.x * this.face / SPRK, oy = -this.alt / SPRK, e = dir(p.n, 21), a = [h[0] + e[0] + ox, h[1] + e[1] + oy], L = [7, 7, 7, 7, 29]; // xích dài hơn
     let r = this.chainSim;
     if (!r || r.face !== this.face || Math.hypot(a[0] - r.p[0][0], a[1] - r.p[0][1]) > 140) { let y = a[1]; const pts = [a, ...L.map(l => [a[0], y += l])]; r = this.chainSim = { face: this.face, p: pts.map(q => [...q]), o: pts.map(q => [...q]) }; }
     const from = [...r.p[0]], N = 3;
     for (let s = 1; s <= N; s++) {
       for (let i = 1; i < 6; i++) { const q = r.p[i], o = r.o[i], vx = (q[0] - o[0]) * .965, vy = (q[1] - o[1]) * .965; r.o[i] = [q[0], q[1]]; q[0] += vx; q[1] += vy + .34; }
       r.p[0][0] = lerp(from[0], a[0], s / N); r.p[0][1] = lerp(from[1], a[1], s / N);
-      if (p.g > .2) { const d = dir(p.n, 49), k = p.g * .07, q = r.p[5]; q[0] += (r.p[0][0] + d[0] - q[0]) * k; q[1] += (r.p[0][1] + d[1] - q[1]) * k; } // ra đòn: thanh sau quất theo hướng đánh
+      if (p.g > .2) { const d = dir(p.n, 57), k = p.g * .07, q = r.p[5]; q[0] += (r.p[0][0] + d[0] - q[0]) * k; q[1] += (r.p[0][1] + d[1] - q[1]) * k; } // ra đòn: thanh sau quất theo hướng đánh
       for (let it = 0; it < 10; it++) for (let i = 0; i < 5; i++) {
         const u = r.p[i], v = r.p[i + 1], dx = v[0] - u[0], dy = v[1] - u[1], d = Math.hypot(dx, dy) || 1, k = (d - L[i]) / d, w = i ? .5 : 0;
         u[0] += dx * k * w; u[1] += dy * k * w; v[0] -= dx * k * (1 - w); v[1] -= dy * k * (1 - w);
@@ -105,12 +105,19 @@ class Actor {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
     if (alpha === undefined && !tint) { this.aura(); this.ink(); }
-    const s = pixelBody(this.pose, this.form, tint, this.holes, this.life, { unarmed: this.pose.ua > .5 });
+    HLATE = true; HPASTE = null; const s = pixelBody(this.pose, this.form, tint, this.holes, this.life, { unarmed: this.pose.ua > .5 }); HLATE = false; const hp = HPASTE;
     octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(Math.round(this.x + jx), GY); octx.scale(this.face, 1); octx.drawImage(s, -SX, -SY); octx.restore();
     if (!tint) rim(s, Math.round(this.x + jx), Math.round(GY - this.alt), this.face, this.form === 2 ? '#7a3fe0' : FREE.includes(this.an) ? '#0b0710' : '#a8231c');
     const cy = Math.round(GY - this.alt - (this.passT ? this.passY : 105));
     if (this.passT) this.twist(Math.round(this.x), cy, Math.sin(this.passT / 16 * Math.PI));
-    const sm = g.imageSmoothingEnabled; g.globalAlpha = al * (alpha ?? 1) * (this.phase ? (this.phase < 24 && this.phase % 6 < 3 ? .95 : .55) : 1); blit(Math.round(this.x + jx), GY, SPRK, Math.round(this.alt)); g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
+    const sm = g.imageSmoothingEnabled; g.globalAlpha = al * (alpha ?? 1) * (this.phase ? (this.phase < 24 && this.phase % 6 < 3 ? .95 : .55) : 1); blit(Math.round(this.x + jx), GY, SPRK, Math.round(this.alt));
+    if (hp && HP[hp.F].complete && HP[hp.F].naturalWidth) { // đầu ảnh mẫu: dán sau bước chốt pixel, đúng từng pixel
+      g.imageSmoothingEnabled = false; g.save(); g.translate(Math.round(this.x + jx + (hp.x - SX) * SPRK * this.face), Math.round(GY - this.alt + (hp.y - SY) * SPRK)); g.scale(this.face, 1); if (Math.abs(hp.a) > .2) g.rotate(hp.a);
+      hcx.setTransform(1, 0, 0, 1, 0, 0); hcx.clearRect(0, 0, 64, 64); hcx.drawImage(HP[hp.F], 0, 0);
+      if (tint) { hcx.globalCompositeOperation = 'source-atop'; hcx.fillStyle = tint; hcx.fillRect(0, 0, 64, 64); hcx.globalCompositeOperation = 'source-over'; }
+      g.drawImage(hcv, -HP_AX[hp.F], -HP_AY[hp.F]);
+      g.restore(); }
+    g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
     if (this.phase || this.passT) { // xoắn ốc quanh tâm hư không
       const k = this.passT ? 1 : .45, x = this.x, y = this.passT ? cy : GY - this.alt - 132;
       for (let arm = 0; arm < 3; arm++) pline(Array.from({ length: 14 }, (_, i) => { const a = arm * 2.094 + i * .34 - this.life * .28, r = 4 + i * (this.passT ? 4.4 : 2.2); return [x + Math.cos(a) * r, y + Math.sin(a) * r * .8]; }), 2, `rgba(210,173,255,${k})`);
