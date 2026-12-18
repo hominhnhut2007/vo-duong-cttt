@@ -7,6 +7,11 @@ const main = $('c').getContext('2d');
 const off = document.createElement('canvas'); off.width = W; off.height = H;
 const octx = off.getContext('2d');
 let g = main;
+/* <headimg> đầu Nha Trang chép đúng từng pixel từ ảnh mẫu (cỡ trong sân), vẽ phóng 1/SPRK rồi để sân thu về */
+const HIMG = new Image(); HIMG.src = 'data:image/png;base64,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';
+const HIMG_COLORS = '040309 0d0d10 12091a 141724 160f1e 16171b 161829 171717 1a1221 232525 2e2d33 464444 6e5952 956f65 ac8378 afa8a5 c0bfbc c28e7d cc9c89 d1d4cd daae96 dce3e2 e4bea3 e6c7aa edcaab edd9ae eed2ae f0dab9', HAX = 12, HAY = 35;
+/* </headimg> */
+
 const R = Math.PI / 180;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -131,6 +136,15 @@ function headDraw(p, form) { // gốc: cổ. Mặt quay phải
   g.restore();
   if (!p.noGlasses) glassesShape(3, -24, 1, p.glint || 0);
 }
+let HDEFER = false, HPOS = null;
+const [hcv, hctx] = [document.createElement('canvas'), null]; hcv.width = 64; hcv.height = 64; const hcx = hcv.getContext('2d');
+function headImg(p) { // đầu ảnh mẫu: gốc ở cổ như headDraw
+  if (HDEFER) { const m = g.getTransform(); HPOS = { x: m.e, y: m.f, a: Math.atan2(m.b, m.a), glint: p.glint || 0 }; return; } // trong sân: dán 1:1 sau khi thu nhỏ để giữ đúng từng pixel
+  const k = 1 / SPRK, sm = g.imageSmoothingEnabled; g.save(); g.imageSmoothingEnabled = false; g.scale(k, k);
+  if (HIMG.complete && HIMG.naturalWidth) g.drawImage(HIMG, -HAX, -HAY);
+  if (p.glint) { g.globalAlpha = Math.min(1, p.glint); g.fillStyle = '#ffffff'; g.fillRect(4, -22, 18, 4); g.globalAlpha = 1; }
+  g.restore(); g.imageSmoothingEnabled = sm;
+}
 function drawBody(p, form) { // gốc toạ độ: điểm chạm đất
   const reach = Math.max(depth(p.tL, p.kL), depth(p.tR, p.kR)), hip = p.air ? -78 : -(reach + 12);
   const bare = form === 2 || p.bare, zipped = !bare && p.zip; // dạng 2: cởi trần, đeo dây chuyền bạc (như ảnh chủ nhân)
@@ -194,7 +208,7 @@ function drawBody(p, form) { // gốc toạ độ: điểm chạm đất
     shape('M-10,-56 L-4,-56 L-8,-14 L-13,-14 Z', C.pack, OUT, 1.6); shape('M12,-55 L17,-54 L15,-20 L11,-20 Z', C.pack, OUT, 1.6);
     stroke('M12,-34 L16,-34', C.packL, 2);
   }
-  g.save(); g.translate(1, -60); g.rotate(p.head * R); headDraw(p, form); g.restore();
+  g.save(); g.translate(1, -60); g.rotate(p.head * R); headImg(p); g.restore();
   if (zipped) shape('M-10,-66 Q4,-70 16,-64 L17,-54 L-12,-54 Z', C.oli, OUT, 2.2); // cổ áo dựng che cằm
   if (bare) { // dây chuyền bạc dài trên ngực trần (như ảnh chủ nhân)
     for (let i = 0; i <= 14; i++) { const u = i / 14, x = lerp(-7, 14, u), y = -56 + Math.sin(u * Math.PI) * 17; disc(x, y, 1.9, OUT); disc(x, y, 1.2, i % 2 ? '#9aa4b0' : '#eef2f6'); }
@@ -207,7 +221,7 @@ function drawBody(p, form) { // gốc toạ độ: điểm chạm đất
 }
 
 /* ---------- chốt về bảng màu: mỗi điểm ảnh chỉ nhận một màu trong danh sách, không nhòe viền ---------- */
-const PAL = (Object.values(C).map(h => h.slice(1)).join(' ') + ' 15121f 1a1024 ffffff 44464f d7dbe2 000000').split(' ').map(h => [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)));
+const PAL = (Object.values(C).map(h => h.slice(1)).join(' ') + ' 15121f 1a1024 ffffff 44464f d7dbe2 000000 ' + HIMG_COLORS).split(' ').map(h => [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)));
 const LUT = new Map();
 function snap(cv, ctx2, x, y, w, h) {
   const im = ctx2.getImageData(x, y, w, h), d = im.data;
@@ -224,12 +238,20 @@ const [spr, sctx] = mk(560, 380), [spr2, sctx2] = mk(560, 380), SX = 280, SY = 3
 const SPRK = .66; // chuẩn chung: người cao khoảng 120 px, đầu cao khoảng 33 px
 function pixelBody(pose, form, tint, full) { // trả về khung pixel của một tư thế, gốc chân ở (SX, SY), mặt quay phải
   const keep = g; g = sctx; sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.imageSmoothingEnabled = false; sctx.clearRect(0, 0, 560, 380);
-  sctx.save(); sctx.translate(SX, SY); drawBody(pose, form); sctx.restore();
+  HDEFER = !full; HPOS = null; sctx.save(); sctx.translate(SX, SY); drawBody(pose, form); sctx.restore(); HDEFER = false;
   if (!(window.STYLE && STYLE.fast)) snap(spr, sctx, 0, 0, 560, 380);
   if (tint) { sctx.globalCompositeOperation = 'source-atop'; sctx.fillStyle = tint; sctx.fillRect(0, 0, 560, 380); sctx.globalCompositeOperation = 'source-over'; }
   g = keep; if (full) return spr;
   sctx2.setTransform(1, 0, 0, 1, 0, 0); sctx2.clearRect(0, 0, 560, 380); sctx2.imageSmoothingEnabled = true; sctx2.imageSmoothingQuality = 'high';
-  sctx2.translate(SX, SY); sctx2.scale(SPRK, SPRK); sctx2.drawImage(spr, -SX, -SY); sctx2.setTransform(1, 0, 0, 1, 0, 0); return spr2;
+  sctx2.translate(SX, SY); sctx2.scale(SPRK, SPRK); sctx2.drawImage(spr, -SX, -SY); sctx2.setTransform(1, 0, 0, 1, 0, 0);
+  if (HPOS && HIMG.complete && HIMG.naturalWidth) { // đầu ảnh mẫu dán đúng cỡ sân, không qua thu nhỏ
+    hcx.setTransform(1, 0, 0, 1, 0, 0); hcx.clearRect(0, 0, 64, 64); hcx.imageSmoothingEnabled = false; hcx.drawImage(HIMG, 0, 0);
+    if (HPOS.glint) { hcx.globalAlpha = Math.min(1, HPOS.glint); hcx.fillStyle = '#ffffff'; hcx.fillRect(HAX - 8, HAY - 24, 18, 3); hcx.globalAlpha = 1; }
+    if (tint) { hcx.globalCompositeOperation = 'source-atop'; hcx.fillStyle = tint; hcx.fillRect(0, 0, 64, 64); hcx.globalCompositeOperation = 'source-over'; }
+    const x = SX + (HPOS.x - SX) * SPRK, y = SY + (HPOS.y - SY) * SPRK;
+    sctx2.imageSmoothingEnabled = false; sctx2.save(); sctx2.translate(Math.round(x), Math.round(y)); if (Math.abs(HPOS.a) > .05) sctx2.rotate(HPOS.a); sctx2.drawImage(hcv, -HAX, -HAY); sctx2.restore();
+  }
+  return spr2;
 }
 function stamp(pose, form, x, y, face, k = 1, tint) { // dán khung pixel lên sân
   const s = pixelBody(pose, form, tint, true), sm = g.imageSmoothingEnabled; g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(x), Math.round(y)); g.scale(face * k, k); g.drawImage(s, -SX, -SY); g.restore(); g.imageSmoothingEnabled = sm;
