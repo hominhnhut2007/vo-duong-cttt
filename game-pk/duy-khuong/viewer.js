@@ -407,7 +407,7 @@ function fill() { me.en = 300; if (me.form === 1) me.ctx = 100; }
 function toggleBot() { bot = !bot; botCd = 40; buttons(); }
 function toggleSlow() { slow = !slow; buttons(); }
 function buttons() {
-  const b = $('btns'); b.innerHTML = ''; $('ttl').textContent = me.form === 1 ? 'Dạng 1: Duy Khương + MacBook' : 'Dạng 2: Claude chiếm quyền';
+  const b = $('btns'); b.innerHTML = ''; $('ttl').textContent = me.form === 1 ? 'Dạng 1: DKDZ + MacBook' : 'Dạng 2: Claude chiếm quyền';
   const mk = (k, l, f, p) => { const e = document.createElement('button'); if (k) { const q = document.createElement('kbd'); q.textContent = k; e.append(q); } e.append(l); if (p !== undefined) e.setAttribute('aria-pressed', p); e.onclick = f; b.append(e); };
   (me.form === 1 ? M1 : M2).forEach(([k, n, l]) => mk(k, l, () => act(n)));
   mk('1', 'Về dạng 1', () => reset(1)); mk('2', 'Sang thẳng dạng 2', () => reset(2)); mk('3', 'Nạp đầy', fill); mk('B', 'Bot đánh trả', toggleBot, bot); mk('T', 'Xem chậm', toggleSlow, slow);
