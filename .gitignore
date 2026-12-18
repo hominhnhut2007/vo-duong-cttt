@@ -13,6 +13,8 @@
 !/game-pk/silent-ragebaiter/
 !/game-pk/nhat-minh/
 !/game-pk/le-khoi/
+!/game-pk/gia-tuan/
+/game-pk/gia-tuan/src/
 !/game-pk/shared/
 *.py
 *.md
