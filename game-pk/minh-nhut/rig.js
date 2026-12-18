@@ -115,7 +115,8 @@ function drawBody(p, form) { // gốc toạ độ: điểm chạm đất. Cùng 
   };
   if (p.aB <= 10) arm(-23, -47, p.aB, p.fB, 26, false); // tay sau xuôi ra sau thì nằm sau thân, gập ra trước thì vẽ đè lên thân để còn thấy
   bit('torso' + form);
-  g.save(); g.translate(1, -68); g.rotate(p.head * R); g.scale(HS, HS); bit('head' + form); g.restore();
+  g.save(); g.translate(1, -68); g.rotate(p.head * R); g.scale(HS, HS); bit('head' + form);
+  { const m = g.getTransform(); EYES = EYE_PTS.map(([x, y]) => { const q = m.transformPoint(new DOMPoint(x, y)); return { x: q.x, y: q.y }; }); } g.restore();
   if (p.aB > 10) arm(-23, -47, p.aB, p.fB, 26, false);
   arm(23, -47, p.aF, p.fF, 28, true);
   g.restore();
@@ -141,6 +142,13 @@ const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; 
 const [spr, sctx] = mk(560, 380), SX = 280, SY = 330;
 const SPRK = .63, HS = .529; // chuẩn chung: người cao khoảng 120 px, đầu cao khoảng 33 px (cùng số với Duy Khương)
 function blit(px, py, k = SPRK, dy = 0) { STYLE.blit(g, off, px, py, k, dy); } // chốt pixel chung: shared/style.js
+let EYES = null; // hai mắt của đầu chép từ ảnh, tính theo toạ độ lớp nháp của lần vẽ gần nhất
+const EYE_PTS = [[21, -11.4], [5, -14.4]]; // tâm mắt trước và mắt sau, tính từ điểm neo cổ của phần đầu (toạ độ phần đầu, chưa thu nhỏ)
+let EYE_MID = null;
+function eyeMid() { // điểm giữa hai mắt khi đứng dáng EYE_POSE, tính từ chân: [x, y] ở cỡ đầy đủ
+  if (!EYE_MID) { pixelBody(EYE_POSE, 2); const [a, b] = EYES; EYE_MID = { x: (a.x + b.x) / 2 - SX, y: (a.y + b.y) / 2 - SY, w: Math.hypot(a.x - b.x, a.y - b.y) }; }
+  return EYE_MID;
+}
 function pixelBody(pose, form, tint) { // bản đầy đủ cho cảnh cận mặt: gốc chân ở (SX, SY), mặt quay phải
   const keep = g; g = sctx; sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.imageSmoothingEnabled = false; sctx.clearRect(0, 0, 560, 380);
   sctx.save(); sctx.translate(SX, SY); drawBody(pose, form); sctx.restore();

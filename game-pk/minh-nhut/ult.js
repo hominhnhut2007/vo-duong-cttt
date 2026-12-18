@@ -31,24 +31,24 @@ function auraParticles(k, n, x0, x1, speed, col) { // hạt khí pixel dâng lê
   g.globalAlpha = 1;
 }
 function prologue(k) { // k: 0 → PRO
-  const S = lerp(7, 8.6, k / PRO) * (1 + .02 * Math.max(0, Math.sin(k / 5.5)) ** 10), x0 = 400 - 17.5 * S, y0 = 210 + 149.5 * S;
+  const S = lerp(7, 8.6, k / PRO) * (1 + .02 * Math.max(0, Math.sin(k / 5.5)) ** 10), em = eyeMid(), x0 = 400 - em.x * S, y0 = 210 - em.y * S;
   const open = ease(clamp((k - 34) / 18, 0, 1)), glow = clamp((k - 38) / 10, 0, 1);
   g.fillStyle = '#02040b'; g.fillRect(0, 0, W, H);
   const rg = g.createRadialGradient(400, 215, 20, 400, 215, 380); rg.addColorStop(0, `rgba(34,230,255,${.1 + glow * .28})`); rg.addColorStop(1, 'rgba(2,4,11,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
   auraParticles(k, 70, 0, W, 2.2, '#22e6ff');
   stamp(EYE_POSE, 2, x0, y0, 1, S);
-  const P = (px, py) => [x0 + (1 + px - 20) * S, y0 + (-142.5 + py - 42) * S]; // toạ độ điểm ảnh của đầu → màn hình
-  const eyes = [[26, 35, 9], [40, 35, 6]];
-  for (const [ex, ey, w] of eyes) { // mí mắt: khép kín → hé → mở
-    const [ax, ay] = P(ex, 32), rows = 6, cl = Math.round(rows * (1 - open)); if (cl <= 0) continue;
-    g.fillStyle = '#d48c5e'; g.fillRect(ax, ay, (w + 2) * S, cl * S); g.fillStyle = '#9a5a3a'; g.fillRect(ax, ay + (cl - 1) * S, (w + 2) * S, S * .8); g.fillStyle = '#b0714a'; g.fillRect(ax, ay + cl * S, (w + 2) * S, S * .4);
+  const eyes = EYES.map(e => [x0 + (e.x - SX) * S, y0 + (e.y - SY) * S]), mid = [(eyes[0][0] + eyes[1][0]) / 2, (eyes[0][1] + eyes[1][1]) / 2];
+  const lw = 13 * S, lh = 9 * S;
+  for (const [cx, cy] of eyes) { // mí mắt: khép kín → hé → mở
+    const cl = lh * (1 - open); if (cl < 1) continue;
+    g.fillStyle = '#c98a5a'; g.fillRect(cx - lw / 2, cy - lh / 2, lw, cl); g.fillStyle = '#7a4a30'; g.fillRect(cx - lw / 2, cy - lh / 2 + cl - S * .8, lw, S * .8);
   }
   if (glow > 0) { // mắt bừng xanh
     g.save(); g.globalCompositeOperation = 'lighter';
-    for (const [px, py] of [[31, 36], [42, 36]]) { const [cx, cy] = P(px, py); const gr = g.createRadialGradient(cx, cy, 2, cx, cy, S * 9); gr.addColorStop(0, `rgba(120,245,255,${.85 * glow})`); gr.addColorStop(1, 'rgba(34,230,255,0)'); g.fillStyle = gr; g.fillRect(cx - S * 10, cy - S * 10, S * 20, S * 20); disc(cx, cy, S * 1.7 * glow, `rgba(34,230,255,${.9 * glow})`); disc(cx, cy, S * .8 * glow, '#ffffff'); }
-    const [mx, my] = P(36.5, 36); line(mx - 380 * glow, my, mx + 380 * glow, my, 3 + glow * 3, 'rgba(160,250,255,.9)'); line(mx - 520 * glow, my, mx + 520 * glow, my, 1, 'rgba(255,255,255,.8)'); line(mx, my - 90 * glow, mx, my + 90 * glow, 2, 'rgba(160,250,255,.5)');
+    for (const [cx, cy] of eyes) { const gr = g.createRadialGradient(cx, cy, 2, cx, cy, S * 9); gr.addColorStop(0, `rgba(120,245,255,${.85 * glow})`); gr.addColorStop(1, 'rgba(34,230,255,0)'); g.fillStyle = gr; g.fillRect(cx - S * 10, cy - S * 10, S * 20, S * 20); disc(cx, cy, S * 1.7 * glow, `rgba(34,230,255,${.9 * glow})`); disc(cx, cy, S * .8 * glow, '#ffffff'); }
+    const [mx, my] = mid; line(mx - 380 * glow, my, mx + 380 * glow, my, 3 + glow * 3, 'rgba(160,250,255,.9)'); line(mx - 520 * glow, my, mx + 520 * glow, my, 1, 'rgba(255,255,255,.8)'); line(mx, my - 90 * glow, mx, my + 90 * glow, 2, 'rgba(160,250,255,.5)');
     g.restore();
-    for (let i = 0; i < 3; i++) { const q = (k - 38) * 12 - i * 40; if (q > 0) ring(...P(36.5, 36), q, Math.max(1, 6 - q / 80), `rgba(111,216,255,${clamp(1 - q / 560, 0, 1)})`); }
+    for (let i = 0; i < 3; i++) { const q = (k - 38) * 12 - i * 40; if (q > 0) ring(mid[0], mid[1], q, Math.max(1, 6 - q / 80), `rgba(111,216,255,${clamp(1 - q / 560, 0, 1)})`); }
   }
   if (k > 40) for (let i = 0; i < 12; i++) { const a = i * .5236 + k / 40, d = 140 + (k * 6 + i * 31) % 220; line(400 + Math.cos(a) * d, 210 + Math.sin(a) * d * .5, 400 + Math.cos(a) * (d + 50), 210 + Math.sin(a) * (d + 50) * .5, 2, 'rgba(111,216,255,.55)'); }
   bars(1);

@@ -392,7 +392,7 @@ function storyDraw(k) { // k: 0 → STORY. Thua sấp mặt → một cuộc g�
     disc(-48, 116, 22, '#e0484f'); disc(48, 116, 22, k > 116 && k % 8 < 4 ? '#bfffd9' : '#2fbf71');
     g.restore();
   } else if (k < 200) { // đối thoại, cận mặt
-    stamp(EYE_POSE, 1, 400 - 17.5 * 5.4, 214 + 149.5 * 5.4, 1, 5.4);
+    { const em = eyeMid(); stamp(EYE_POSE, 1, 400 - em.x * 5.4, 214 - em.y * 5.4, 1, 5.4); }
     g.fillStyle = 'rgba(2,5,12,.45)'; g.fillRect(0, 0, W, H);
     for (let y = (k * 5) % 12; y < H; y += 12) line(0, y, W, y, 1, 'rgba(111,216,255,.08)');
     if (k < 166) { hudText('???', 400, 352, 13, '#6fd8ff', 1, 'center'); typed('"Cậu còn muốn thua thêm lần nữa không?"', k, 130, 400, 378, 18, '#bfefff'); }
@@ -416,9 +416,9 @@ function cutDraw() {
   if (t < 0) { storyDraw(t + STORY); g.restore(); return; }
   if (t < 46) { // cận mặt: tai nghe bật, kính ngắm khoá vào mắt, chữ khởi động
     g.fillStyle = `rgba(3,9,20,${clamp(t / 10, 0, .96)})`; g.fillRect(0, 0, W, H);
-    zoom(400 - 12 * 6.4 * me.face, 1140 + t * .5, 6.4);
+    { const em = eyeMid(); zoom(400 - em.x * 6.4 * me.face, 214 + t * .5 - em.y * 6.4, 6.4); }
     for (let y = (t * 9) % 14; y < H; y += 14) line(0, y, W, y, 1, 'rgba(111,216,255,.14)');
-    if (t > 16) reticle(400 + 14 * me.face, 214, 120 - ease(clamp((t - 16) / 14, 0, 1)) * 70, t);
+    if (t > 16) reticle(400, 214 + t * .5, 120 - ease(clamp((t - 16) / 14, 0, 1)) * 70, t);
     ['> TAI NGHE ........ KẾT NỐI', '> QUỸ ĐẠO ........ ĐỒNG BỘ', '> ĐẦU PHÁO 04/04 ... SẴN SÀNG'].forEach((s, i) => { const n = Math.floor(clamp((t - 6 - i * 10) * 3, 0, s.length)); if (n) hudText(s.slice(0, n), 34, 328 + i * 22, 15, '#bfefff'); });
     bars(clamp(t / 12, 0, 1));
   } else if (t < 101) { // lao qua đường truyền dữ liệu
