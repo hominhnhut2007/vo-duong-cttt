@@ -13,7 +13,7 @@ const HURT = {
   down: { n: 'Ngã và dậy', k: [[8, { rot: -88, x: -86, y: 60, tL: 6, kL: -8, tR: 22, kR: 6, aB: 70, fB: 100, aF: 60, fF: 100, axA: 100 }], [34, { rot: -90, x: -88, y: 62, tL: 4, kL: -4, tR: 16, kR: 8, aB: 78, fB: 104, aF: 66, fF: 104 }], [14, { rot: -24, x: -72, y: 4, torso: 26, tL: 20, kL: -84, tR: 84, kR: -6, aB: -40, fB: -40, aF: 30, fF: 60, axA: 20 }], [8, { x: -60, torso: 8 }]] }
 };
 const JUMP = { air: 1, k: [[8, { tL: -10, kL: -62, tR: 58, kR: -12, fL: 30, fR: 8, aB: -58, fB: -30, torso: 4, aF: 120, fF: 160, axA: 210 }], [18, { tL: 22, kL: -58, tR: 62, kR: -20, fL: 30, fR: 10, aB: -72, fB: -50 }], [14, { tL: -18, kL: -34, tR: 32, kR: 12, fL: 14, fR: 0, aB: -96, fB: -110 }]] };
-const GUARD = { k: [[1e9, { torso: -6, head: 4, aF: 70, fF: 150, axA: 175, aB: 50, fB: 150, tL: -40, kL: 6, tR: 44, kR: 28 }]] }; // dựng cán rìu chắn trước mặt
+const GUARD = { k: [[1e9, { torso: -6, head: 4, aF: 70, fF: 150, axA: 175, aB: 50, fB: 150, tL: -28, kL: -14, tR: 32, kR: 24 }]] }; // dựng cán rìu chắn trước mặt
 const CROUCH = { tL: -62, kL: -20, tR: 68, kR: -14 };
 const UP = { aF: 160, fF: 192, axA: 205 }; // giơ rìu qua đầu
 const MID = { aF: 96, fF: 96, axA: 92 }; // rìu ngang trước mặt
@@ -23,7 +23,7 @@ const GLASS = { aB: 150, fB: 115, glint: 1 }; // tay sau đưa lên đẩy gọn
 /* ---------- dạng 1: chậm, nặng ---------- */
 const A1 = {
   ...HURT, jump: JUMP, guard: GUARD,
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 28); return { torso: 4 + s, head: s, aF: 27 + s * 2, fF: 90 + s * 2, axA: 168, aB: -28 - s, fB: -34, tL: -42, kL: 8, tR: 43, kR: 31 - s }; } }, // đứng tấn như Duy Khương
+  idle: { loop: 1, f: t => { const s = Math.sin(t / 28); return { torso: 4 + s, head: s, aF: 27 + s * 2, fF: 90 + s * 2, axA: 168, aB: -28 - s, fB: -34, tL: -28, kL: -14, tR: 30, kR: 24 - s }; } }, // đứng tấn rộng, chân thẳng hơn
   run: { loop: 1, f: t => runPose(t, 12) },
   j1: { n: 'Chém Ngang', k: [[5, { torso: -10, aF: 140, fF: 170, axA: 170 }], [4, { torso: 16, ...MID, x: 14 }, { hit: [22, 175, 3], slash: 1 }], [8, { torso: 12, aF: 70, fF: 60, axA: 50, x: 14 }]] },
   j2: { n: 'Chém Ngược', k: [[5, { torso: 10, aF: 40, fF: 30, axA: 20, x: 14 }], [4, { torso: -6, aF: 120, fF: 150, axA: 150, x: 22 }, { hit: [24, 175, 4], slash: -1 }], [8, { torso: -4, aF: 130, fF: 160, axA: 170, x: 22 }]] },
@@ -50,7 +50,7 @@ const A1 = {
 const sp = (mv, k = .65) => ({ ...mv, k: mv.k.map(([n, p, e]) => e ? [Math.max(2, Math.round(n * k)), p, e] : [Math.max(2, Math.round(n * k)), p]) }); // tăng tốc độ một đòn
 const A2 = {
   ...HURT, jump: JUMP, guard: GUARD,
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 14); return { torso: 7 + s, head: -2, aF: 30 + s * 3, fF: 96, axA: 172, aB: -30 - s, fB: -34, tL: -44, kL: 6, tR: 45, kR: 30 - s, hot: .5 + .5 * Math.sin(t / 5) }; } },
+  idle: { loop: 1, f: t => { const s = Math.sin(t / 14); return { torso: 7 + s, head: -2, aF: 30 + s * 3, fF: 96, axA: 172, aB: -30 - s, fB: -34, tL: -30, kL: -14, tR: 32, kR: 24 - s, hot: .5 + .5 * Math.sin(t / 5) }; } },
   run: { loop: 1, f: t => ({ ...runPose(t * 1.3, 16), hot: 1 }) },
   j1: { n: 'Lôi Trảm 1', k: sp(A1.j1).k.map(([n, p, e]) => [n, p, e && { ...e, hit: [26, 180, 3] }]) },
   j2: { n: 'Lôi Trảm 2', k: sp(A1.j2).k.map(([n, p, e]) => [n, p, e && { ...e, hit: [28, 180, 4] }]) },
