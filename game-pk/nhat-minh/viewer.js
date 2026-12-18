@@ -111,11 +111,11 @@ class Actor {
     const cy = Math.round(GY - this.alt - (this.passT ? this.passY : 105));
     if (this.passT) this.twist(Math.round(this.x), cy, Math.sin(this.passT / 16 * Math.PI));
     const sm = g.imageSmoothingEnabled; g.globalAlpha = al * (alpha ?? 1) * (this.phase ? (this.phase < 24 && this.phase % 6 < 3 ? .95 : .55) : 1); blit(Math.round(this.x + jx), GY, SPRK, Math.round(this.alt));
-    if (hp && HP[hp.F].complete && HP[hp.F].naturalWidth) { // đầu ảnh mẫu: dán sau bước chốt pixel, đúng từng pixel
+    const hI = hp && headImg(); if (hI) { // đầu ảnh mẫu: dán sau bước chốt pixel, đúng từng pixel
       g.imageSmoothingEnabled = false; g.save(); g.translate(Math.round(this.x + jx + (hp.x - SX) * SPRK * this.face), Math.round(GY - this.alt + (hp.y - SY) * SPRK)); g.scale(this.face, 1); if (Math.abs(hp.a) > .2) g.rotate(hp.a);
-      hcx.setTransform(1, 0, 0, 1, 0, 0); hcx.clearRect(0, 0, 64, 64); hcx.drawImage(HP[hp.F], 0, 0);
+      hcx.setTransform(1, 0, 0, 1, 0, 0); hcx.clearRect(0, 0, 64, 64); hcx.drawImage(hI[0], 0, 0);
       if (tint) { hcx.globalCompositeOperation = 'source-atop'; hcx.fillStyle = tint; hcx.fillRect(0, 0, 64, 64); hcx.globalCompositeOperation = 'source-over'; }
-      g.drawImage(hcv, -HP_AX[hp.F], -HP_AY[hp.F]);
+      g.drawImage(hcv, -hI[1], -hI[2]);
       g.restore(); }
     g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
     if (this.phase || this.passT) { // xoắn ốc quanh tâm hư không

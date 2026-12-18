@@ -35,9 +35,16 @@ class Actor {
     const dst = g; g = octx; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = false;
     g.save(); g.beginPath(); g.rect(0, 0, W, this.pose.y > 20 && !this.pose.rot ? GY + (2 + this.alt) * c / SPRK : H); g.clip(); // lặn xuống đất thì cắt ở mặt đất
     g.translate(Math.round(this.x + jx), GY); g.scale(this.face * c, c);
-    drawBody(this.form === 1 ? { ...this.pose, boil: Math.max(this.pose.boil || 0, this.ap > 8 ? this.ap / 100 * .55 : 0) } : this.pose, this.form); g.restore();
+    HLATE = true; HPASTE = null; drawBody(this.form === 1 ? { ...this.pose, boil: Math.max(this.pose.boil || 0, this.ap > 8 ? this.ap / 100 * .55 : 0) } : this.pose, this.form); g.restore(); HLATE = false; const hp = HPASTE;
     if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
-    g = dst; g.globalAlpha = al * (alpha ?? 1); blit(Math.round(this.x + jx), GY, SPRK / c, Math.round(this.alt)); g.globalAlpha = 1;
+    g = dst; g.globalAlpha = al * (alpha ?? 1); blit(Math.round(this.x + jx), GY, SPRK / c, Math.round(this.alt));
+    if (hp && HP.complete && HP.naturalWidth) { // đầu chép từng pixel: dán 1:1 sau bước chốt pixel
+      const px = Math.round(this.x + jx), k = SPRK / c, sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.save();
+      g.translate(Math.round(px + (hp.x - px) * k), Math.round(GY - Math.round(this.alt) + (hp.y - GY) * k)); g.scale(this.face, 1); if (Math.abs(hp.a) > .2) g.rotate(hp.a);
+      hcx.setTransform(1, 0, 0, 1, 0, 0); hcx.clearRect(0, 0, 40, 40); hcx.drawImage(HP, 0, 0);
+      if (tint) { hcx.globalCompositeOperation = 'source-atop'; hcx.fillStyle = tint; hcx.fillRect(0, 0, 40, 40); hcx.globalCompositeOperation = 'source-over'; }
+      g.drawImage(hcv, -HP_AX, -HP_AY); g.restore(); g.imageSmoothingEnabled = sm; }
+    g.globalAlpha = 1;
     if (alpha === undefined) auraDraw(this, true);
   }
 }

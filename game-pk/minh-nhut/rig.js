@@ -59,7 +59,7 @@ function chainTip(x, y, a, kind, s = 1) {
 
 /* ---------- khung xương: 0 độ = chỉ thẳng xuống, dương = về phía trước mặt ---------- */
 const dir = (a, l) => [Math.sin(a * R) * l, Math.cos(a * R) * l];
-const IDLE = { x: 0, y: 0, rot: 0, torso: 5, head: -3, aB: 30, fB: 132, aF: 46, fF: 142, tL: -38, kL: 6, tR: 40, kR: 24, fL: 0, fR: 0, flip: 0, al: 1, tail: 0 };
+const IDLE = { x: 0, y: 0, rot: 0, torso: 5, head: -3, aB: 30, fB: 132, aF: 46, fF: 142, tL: -38, kL: 6, tR: 40, kR: 24, fL: 0, fR: 0, flip: 1, al: 1, tail: 0 };
 const AGILE = { ...IDLE, torso: 9, head: -7, aB: -34, fB: 30, aF: 30, fF: 118, tL: -34, kL: -10, tR: 40, kR: 6 };
 const OUT = '#15121f';
 
@@ -98,14 +98,14 @@ function footDepth(p) { const a = dir(p.tL, 30), b = dir(p.kL, 35), c = dir(p.tR
 function drawBody(p, form) { // gốc toạ độ: điểm chạm đất. Cùng khung ghép mảnh với Duy Khương (draw1)
   const hip = p.air ? -88 : -(footDepth(p) + 20), C = form === 1 ? '#343746' : '#2a2c3a';
   g.save(); g.translate(Math.round(p.x), Math.round(p.y + hip)); g.rotate(p.rot * R);
-  const leg = (hx, t, k, f, th, sh, lt, lk, bt, bk) => {
+  const leg = (hx, t, k, f, th, sh, lt, lk, bt, bk, flip) => {
     const K = dir(t, lt), A = dir(k, lk);
-    at(hx + K[0] + A[0], 2 + K[1] + A[1], f, () => bit('foot' + form));
+    at(hx + K[0] + A[0], 2 + K[1] + A[1], f, () => { if (flip) g.scale(-1, 1); bit('foot' + form); }); // chân sau: mũi dép quay ngược ra sau như Duy Khương
     at(hx + K[0], 2 + K[1], 0, () => bit(sh + (form === 2 ? '2' : ''), bk - k));
     at(hx, 2, 0, () => bit(th + (form === 2 ? '2' : ''), bt - t));
   };
   leg(13, p.tR, p.kR, p.fR, 'thighR', 'shinR', 38, 37, 43, 31);
-  leg(-13, p.tL, p.kL, p.fL, 'thighL', 'shinL', 30, 35, -42, 8);
+  leg(-13, p.tL, p.kL, p.fL, 'thighL', 'shinL', 30, 35, -42, 8, p.flip);
   g.rotate(p.torso * R);
   const arm = (sx, sy, a, f, l, front) => {
     const E = dir(a, l), W_ = dir(f, 22), ex = sx + E[0], ey = sy + E[1], skin = front ? '#d2905f' : '#b06f47';

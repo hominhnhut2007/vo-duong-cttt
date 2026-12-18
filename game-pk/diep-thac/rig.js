@@ -10,6 +10,15 @@ let g = main;
 const SPRK = .62; // chuẩn chung: người cao khoảng 120 px, đầu cao khoảng 33 px (Thác là mốc)
 function blit(px, py, k = SPRK, dy = 0) { STYLE.blit(g, off, px, py, k, dy); } // chốt pixel chung: shared/style.js
 const R = Math.PI / 180;
+/* đầu dạng 1 chép từng pixel theo ảnh mẫu (src/head_ref.png -> src/head_px1.png, đúng cỡ trong sân) */
+const HP = new Image(); HP.src = 'data:image/png;base64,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';
+const HP_AX = 12, HP_AY = 23; // điểm cổ trong ảnh đầu
+let HLATE = false, HPASTE = null; const hcv = document.createElement('canvas'); hcv.width = 40; hcv.height = 40; const hcx = hcv.getContext('2d');
+function headPx() { // trong sân: ghi lại chỗ đặt đầu để dán sau bước chốt pixel; ngoài sân: vẽ phóng ngược để thu về đúng cỡ
+  if (HLATE) { const m = g.getTransform(); HPASTE = { x: m.e, y: m.f, a: Math.atan2(m.b, m.d) }; return; }
+  if (!HP.complete || !HP.naturalWidth) return part('head');
+  g.save(); g.imageSmoothingEnabled = false; g.scale(1 / SPRK, 1 / SPRK); g.drawImage(HP, -HP_AX, -HP_AY); g.restore();
+}
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -97,7 +106,7 @@ function drawBody(p, form) { // gốc toạ độ: điểm chạm đất
     });
     at(sx, sy, 0, () => part(sl + X, ba - a));
   };
-  part('torso' + X); at(1, -61, p.head, () => part('head' + (X || (p.shout ? 'S' : ''))));
+  part('torso' + X); at(1, -61, p.head, () => X ? part('head' + X) : headPx());
   arm(30, -47, p.aF, p.fF, 'sleeveF', 'foreF', 30, 33, 39);
   arm(-30, -47, p.aB, p.fB, 'sleeveB', 'foreB', 28, -35, -39);
   g.restore();
