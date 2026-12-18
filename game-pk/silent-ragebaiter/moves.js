@@ -20,7 +20,7 @@ const SLAP0 = { torso: -8, aF: -40, fF: 40, palm: 1 }, SLAP1 = { torso: 16, aF: 
 
 const A1 = {
   ...HURT, jump: JUMP, guard: GUARD,
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 26); return { torso: 3 + s, head: -2 + s, aF: 14 + s * 2, fF: 34 + s * 2, aB: -8 - s, fB: 14, tL: -14, kL: 4, tR: 16, kR: 10 - s }; } },
+  idle: { loop: 1, f: t => { const s = Math.sin(t / 26); return { torso: 3 + s, head: -2 + s, aF: 14 + s * 2, fF: 34 + s * 2, aB: -8 - s, fB: 14, tL: -9, kL: -8, tR: 9, kR: 10 }; } },
   run: { loop: 1, f: t => runPose(t, 14) },
   j1: { n: 'Chọc Vai', k: [[2, { torso: -4, aF: 20, fF: 60 }], [3, { torso: 12, aF: 86, fF: 90, x: 12, point: 1 }, { hit: [14, 155, 1], tilt: 3 }], [5, { torso: 10, aF: 80, fF: 94, x: 12, point: 1 }]] },
   j2: { n: 'Búng Trán', k: [[2, { torso: -6, aF: 60, fF: 140 }], [3, { torso: 14, aF: 100, fF: 120, x: 16, point: 2 }, { hit: [14, 160, 1], tilt: 3 }], [5, { torso: 10, aF: 96, fF: 116, x: 16 }]] },
@@ -47,7 +47,7 @@ const A1 = {
 const POCKET = { aF: 4, fF: -20, aB: -4, fB: 20 };
 const A2 = {
   ...HURT, jump: JUMP, guard: GUARD,
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 40); return { ...POCKET, torso: 1, head: -1 + s, tL: -12, kL: 4, tR: 14, kR: 8 }; } },
+  idle: { loop: 1, f: t => { const s = Math.sin(t / 40); return { ...POCKET, torso: 1, head: -1 + s, tL: -9, kL: -8, tR: 9, kR: 10 }; } },
   run: { loop: 1, f: t => ({ ...runPose(t, 8), ...POCKET }) },
   dodge: { n: 'Đánh Vào Không Khí', k: [[4, { ...POCKET, torso: -26, head: -8, x: -26, tL: -40, kL: -10, tR: 20, kR: 30 }], [10, { ...POCKET, torso: -18, x: -30 }], [6, { ...POCKET, x: -30 }]] },
   j1: { n: 'Tát Nhẹ', k: [[3, { ...SLAP0 }], [3, { ...SLAP1 }, { hit: [18, 160, 1], slap: 1 }], [6, { ...SLAP1, torso: 10 }]] },

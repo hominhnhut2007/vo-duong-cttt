@@ -34,7 +34,7 @@ function at(x, y, rot, f) { g.save(); g.translate(x, y); g.rotate(rot * R); f();
 
 /* ---------- khung xương: 0 độ = chỉ thẳng xuống, dương = về phía trước mặt ---------- */
 const dir = (a, l) => [Math.sin(a * R) * l, Math.cos(a * R) * l];
-const IDLE = { x: 0, y: 0, rot: 0, torso: 3, head: -2, aB: -8, fB: 14, aF: 14, fF: 34, tL: -14, kL: 4, tR: 16, kR: 10, fL: 0, fR: 0, flip: 0, al: 1 };
+const IDLE = { x: 0, y: 0, rot: 0, torso: 3, head: -2, aB: -8, fB: 14, aF: 14, fF: 34, tL: -9, kL: -8, tR: 9, kR: 10, fL: 0, fR: 0, flip: 0, al: 1 };
 const DEAD = { ...IDLE, zip: 1, lid: 1 }; // dạng 2: kéo khoá tới cằm, mắt lờ đờ
 const LEG = 35, SHIN = 34;
 const depth = (t, k) => Math.cos(t * R) * LEG + Math.cos(k * R) * SHIN;

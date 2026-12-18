@@ -49,9 +49,16 @@ class Actor {
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = (stop % 2 ? 5 : -5); }
     const dst = g; g = octx; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = false;
     g.translate(Math.round(this.x + jx), GY); g.scale(this.face, 1);
-    HAND = null; (this.form === 1 ? draw1 : draw2)(this.pose); if (HAND) { const px = Math.round(this.x + jx), py = GY; this.hand = { x: px + (HAND.x - px) * SPRK, y: py - this.alt + (HAND.y - py) * SPRK }; } g.setTransform(1, 0, 0, 1, 0, 0);
+    HAND = null; HLATE = true; HPASTE = null; (this.form === 1 ? draw1 : draw2)(this.pose); HLATE = false; const hp = HPASTE; if (HAND) { const px = Math.round(this.x + jx), py = GY; this.hand = { x: px + (HAND.x - px) * SPRK, y: py - this.alt + (HAND.y - py) * SPRK }; } g.setTransform(1, 0, 0, 1, 0, 0);
     if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
-    g = dst; if (alpha !== undefined) g.globalAlpha = alpha; blit(Math.round(this.x + jx), GY, SPRK, Math.round(this.alt)); g.globalAlpha = 1;
+    g = dst; if (alpha !== undefined) g.globalAlpha = alpha; blit(Math.round(this.x + jx), GY, SPRK, Math.round(this.alt));
+    if (hp && HP.complete && HP.naturalWidth) { // đầu chép từng pixel: dán 1:1 sau bước chốt pixel
+      const px = Math.round(this.x + jx), sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.save();
+      g.translate(Math.round(px + (hp.x - px) * SPRK), Math.round(GY - Math.round(this.alt) + (hp.y - GY) * SPRK)); g.scale(this.face, 1); if (Math.abs(hp.a) > .2) g.rotate(hp.a);
+      hcx.setTransform(1, 0, 0, 1, 0, 0); hcx.clearRect(0, 0, 40, 40); hcx.drawImage(HP, 0, 0);
+      if (tint) { hcx.globalCompositeOperation = 'source-atop'; hcx.fillStyle = tint; hcx.fillRect(0, 0, 40, 40); hcx.globalCompositeOperation = 'source-over'; }
+      g.drawImage(hcv, -HP_AX, -HP_AY); g.restore(); g.imageSmoothingEnabled = sm; }
+    g.globalAlpha = 1;
   }
 }
 

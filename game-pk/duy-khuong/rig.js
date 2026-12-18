@@ -8,6 +8,15 @@ const octx = off.getContext('2d');
 let g = main;
 /* cỡ người trong sân: vẽ đầy đủ rồi thu mềm về còn khoảng 2/3, cùng kiểu với Minh Nhựt */
 const SPRK = .63, HS = 1.05; // chuẩn chung: người cao khoảng 120 px, đầu cao khoảng 33 px (SPRK: cỡ cả người, HS: cỡ đầu)
+/* đầu chép từng pixel theo ảnh mẫu (src/head_ref.png -> src/head_px1.png, đúng cỡ trong sân) */
+const HP = new Image(); HP.src = 'data:image/png;base64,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';
+const HP_AX = 13, HP_AY = 28; // điểm cổ trong ảnh đầu
+let HLATE = false, HPASTE = null; const hcv = document.createElement('canvas'); hcv.width = 40; hcv.height = 40; const hcx = hcv.getContext('2d');
+function headPx() { // trong sân: ghi lại chỗ đặt đầu để dán sau bước chốt pixel; ngoài sân: vẽ phóng ngược để thu về đúng cỡ
+  if (HLATE) { const m = g.getTransform(); HPASTE = { x: m.e, y: m.f, a: Math.atan2(m.b, m.d) }; return; }
+  if (!HP.complete || !HP.naturalWidth) { g.save(); g.scale(HS, HS); part('head'); g.restore(); return; }
+  g.save(); g.imageSmoothingEnabled = false; g.scale(1 / SPRK, 1 / SPRK); g.drawImage(HP, -HP_AX, -HP_AY); g.restore();
+}
 function blit(px, py, k = SPRK, dy = 0) { STYLE.blit(g, off, px, py, k, dy); } // chốt pixel chung: shared/style.js
 const R = Math.PI / 180;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -87,7 +96,7 @@ function draw1(p) { // gốc toạ độ: điểm chạm đất
     if (p.noLap && fo === 'foreF') { const H2 = dir(f, 22); disc(sx + E[0] + H2[0], sy + E[1] + H2[1], 7, '#1a1024'); disc(sx + E[0] + H2[0], sy + E[1] + H2[1], 6, '#f0b48a'); } else at(sx + E[0], sy + E[1], 0, () => part(fo, bf - f)); at(sx, sy, 0, () => part(sl, ba - a)); // noLap: laptop đang bay đi (Overclock)
     if (sl === 'sleeveB') { const H2 = dir(f, 24), q = g.getTransform().transformPoint(new DOMPoint(sx + E[0] + H2[0], sy + E[1] + H2[1])); HAND = { x: q.x, y: q.y }; }
   };
-  part('torso'); at(1, -62, p.head, () => { g.scale(HS, HS); part('head'); });
+  part('torso'); at(1, -62, p.head, headPx);
   arm(23, -47, p.aF, p.fF, 'sleeveF', 'foreF', 28, 27, 112);
   arm(-23, -47, p.aB, p.fB, 'sleeveB', 'foreB', 26, -28, -34);
   g.restore();
@@ -142,7 +151,7 @@ function draw2(p) {
   at(-25, -27, -13, () => { box(-5, -26, 9, 52, '#b9bdc3'); g.fillStyle = '#e8eaed'; g.fillRect(-5, -26, 3, 52); burst(-3, -2, 7 + p.glow * 4, performance.now() / (p.glow ? 120 : 900), '#d97757', 8, 2); });
   part('body2');
   at(20, -37, 0, () => part('armR2', 3 - p.aR));
-  at(10, -52, p.head, () => { g.scale(HS, HS); part('head'); });
+  at(10, -52, p.head, headPx);
   at(-10, -41, 0, () => part('armL2', -14 - p.aL));
   g.restore();
 }
