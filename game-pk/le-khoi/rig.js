@@ -41,7 +41,7 @@ function bolt(x0, y0, x1, y1, w = 3, c = '#8fe0ff', seg = 7, amp = 12) {
 /* ---------- khung xương: 0 độ = chỉ thẳng xuống, dương = về phía trước mặt ---------- */
 const dir = (a, l) => [Math.sin(a * R) * l, Math.cos(a * R) * l];
 // axA: hướng cán rìu (cùng quy ước góc), tính từ bàn tay trước ra phía lưỡi
-const IDLE = { x: 0, y: 0, rot: 0, torso: 4, head: 0, aB: -28, fB: -34, aF: 27, fF: 90, axA: 168, tL: -42, kL: 8, tR: 43, kR: 31, fL: 0, fR: 0, flip: 0, al: 1 }; // dáng đứng như Duy Khương
+const IDLE = { x: 0, y: 0, rot: 0, torso: 4, head: 0, aB: -28, fB: -34, aF: 27, fF: 90, axA: 168, tL: -42, kL: 8, tR: 43, kR: 31, fL: 0, fR: 0, flip: 1, al: 1 }; // dáng đứng như Duy Khương
 const OVER = { ...IDLE }; // dạng 2 dùng cùng khung, khác phần vẽ
 const LEG = 36, SHIN = 35;
 const depth = (t, k) => Math.cos(t * R) * LEG + Math.cos(k * R) * SHIN;
@@ -174,14 +174,14 @@ function footDepth(p) { const a = dir(p.tL, 30), b = dir(p.kL, 35), c = dir(p.tR
 function drawBody(p, form) { // gốc toạ độ: điểm chạm đất
   const F = form === 2 ? 2 : p.armor ? 2 : 1, hip = p.air ? -88 : -(footDepth(p) + 20), skin = '#f0b48a', cloth = F === 2 ? '#25252f' : '#f2c22e';
   g.save(); g.translate(Math.round(p.x), Math.round(p.y + hip)); g.rotate((p.rot || 0) * R);
-  const leg = (hx, t, k, f, th, sh, lt, lk, bt, bk) => {
+  const leg = (hx, t, k, f, th, sh, lt, lk, bt, bk, flip) => {
     const K = dir(t, lt), A = dir(k, lk);
-    at(hx + K[0] + A[0], 2 + K[1] + A[1], f, () => bit('foot' + F));
+    at(hx + K[0] + A[0], 2 + K[1] + A[1], f, () => { if (flip) g.scale(-1, 1); bit('foot' + F); }); // chân sau: mũi giày quay ngược ra sau như Duy Khương
     at(hx + K[0], 2 + K[1], bk - k, () => bit(sh + F));
     at(hx, 2, bt - t, () => bit(th + F));
   };
   leg(13, p.tR, p.kR, p.fR, 'thighR', 'shinR', 38, 37, 43, 31);
-  leg(-13, p.tL, p.kL, p.fL, 'thighL', 'shinL', 30, 35, -42, 8);
+  leg(-13, p.tL, p.kL, p.fL, 'thighL', 'shinL', 30, 35, -42, 8, p.flip ?? 1);
   g.rotate(p.torso * R);
   const arm = (sx, sy, a, f, sl, l, ba, front) => {
     const E = dir(a, l), Wv = dir(f, 22), ex = sx + E[0], ey = sy + E[1];
