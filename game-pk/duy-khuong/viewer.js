@@ -51,7 +51,14 @@ class Actor {
     g.translate(Math.round(this.x + jx), GY); g.scale(this.face, 1);
     HAND = null; HLATE = true; HPASTE = null; (this.form === 1 ? draw1 : draw2)(this.pose); HLATE = false; const hp = HPASTE; if (HAND) { const px = Math.round(this.x + jx), py = GY; this.hand = { x: px + (HAND.x - px) * SPRK, y: py - this.alt + (HAND.y - py) * SPRK }; } g.setTransform(1, 0, 0, 1, 0, 0);
     if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
-    g = dst; if (alpha !== undefined) g.globalAlpha = alpha; blit(Math.round(this.x + jx), GY, SPRK, Math.round(this.alt));
+    g = dst; if (alpha !== undefined) g.globalAlpha = alpha;
+    if (this.form === 1 && this.an === 'idle' && alpha === undefined && FULL.complete && FULL.naturalWidth) { // đứng yên: dán nguyên ảnh mẫu, đúng từng pixel
+      const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.save(); g.translate(Math.round(this.x + jx), GY - Math.round(this.alt)); g.scale(this.face, 1);
+      fcx.setTransform(1, 0, 0, 1, 0, 0); fcx.clearRect(0, 0, 128, 160); fcx.drawImage(FULL, 0, 0);
+      if (tint) { fcx.globalCompositeOperation = 'source-atop'; fcx.fillStyle = tint; fcx.fillRect(0, 0, 128, 160); fcx.globalCompositeOperation = 'source-over'; }
+      g.drawImage(fcv, -FULL_AX, -FULL_AY); g.restore(); g.imageSmoothingEnabled = sm; g.globalAlpha = 1; return;
+    }
+    blit(Math.round(this.x + jx), GY, SPRK, Math.round(this.alt));
     if (hp && HP.complete && HP.naturalWidth) { // đầu chép từng pixel: dán 1:1 sau bước chốt pixel
       const px = Math.round(this.x + jx), sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.save();
       g.translate(Math.round(px + (hp.x - px) * SPRK), Math.round(GY - Math.round(this.alt) + (hp.y - GY) * SPRK)); g.scale(this.face, 1); if (Math.abs(hp.a) > .2) g.rotate(hp.a);
