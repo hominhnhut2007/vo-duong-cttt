@@ -49,7 +49,7 @@ class Actor {
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = (stop % 2 ? 5 : -5); }
     const dst = g; g = octx; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = false;
     g.translate(Math.round(this.x + jx), GY); g.scale(this.face, 1);
-    HAND = null; HLATE = true; HPASTE = null; (this.form === 1 ? draw1 : draw2)(this.pose); HLATE = false; const hp = HPASTE; if (HAND) { const px = Math.round(this.x + jx), py = GY; this.hand = { x: px + (HAND.x - px) * SPRK, y: py - this.alt + (HAND.y - py) * SPRK }; } g.setTransform(1, 0, 0, 1, 0, 0);
+    HAND = null; HLATE = true; HPASTE = null; NREC = []; (this.form === 1 ? draw1 : draw2)(this.pose); HLATE = false; const hp = HPASTE, rec = NREC; NREC = null; if (HAND) { const px = Math.round(this.x + jx), py = GY; this.hand = { x: px + (HAND.x - px) * SPRK, y: py - this.alt + (HAND.y - py) * SPRK }; } g.setTransform(1, 0, 0, 1, 0, 0);
     if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
     g = dst; if (alpha !== undefined) g.globalAlpha = alpha;
     if (this.form === 1 && this.an === 'idle' && alpha === undefined && FULL.complete && FULL.naturalWidth) { // đứng yên: dán nguyên ảnh mẫu, đúng từng pixel
@@ -59,6 +59,14 @@ class Actor {
       g.drawImage(fcv, -FULL_AX, -FULL_AY); g.restore(); g.imageSmoothingEnabled = sm; g.globalAlpha = 1; return;
     }
     blit(Math.round(this.x + jx), GY, SPRK, Math.round(this.alt));
+    if (rec && rec.length) { // mảnh thân ảnh mẫu: dán 1:1 theo đúng khớp, không qua thu nhỏ
+      const px = Math.round(this.x + jx), py = GY - Math.round(this.alt);
+      pcx.setTransform(1, 0, 0, 1, 0, 0); pcx.clearRect(0, 0, 800, 450); pcx.imageSmoothingEnabled = false;
+      for (const { q, m } of rec) { pcx.setTransform(m.a, m.b, m.c, m.d, Math.round(px + (m.e - px) * SPRK), Math.round(py + (m.f - GY) * SPRK)); pcx.drawImage(q[2], -q[0], -q[1]); }
+      pcx.setTransform(1, 0, 0, 1, 0, 0);
+      if (tint) { pcx.globalCompositeOperation = 'source-atop'; pcx.fillStyle = tint; pcx.fillRect(0, 0, 800, 450); pcx.globalCompositeOperation = 'source-over'; }
+      const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.drawImage(pcv, 0, 0); g.imageSmoothingEnabled = sm;
+    }
     if (hp && HP.complete && HP.naturalWidth) { // đầu chép từng pixel: dán 1:1 sau bước chốt pixel
       const px = Math.round(this.x + jx), sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.save();
       g.translate(Math.round(px + (hp.x - px) * SPRK), Math.round(GY - Math.round(this.alt) + (hp.y - GY) * SPRK)); g.scale(this.face, 1); if (Math.abs(hp.a) > .2) g.rotate(hp.a);
