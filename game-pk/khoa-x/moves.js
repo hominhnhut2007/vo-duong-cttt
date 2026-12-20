@@ -28,7 +28,7 @@ const SW_LOW = { torso: 20, aF: 50, fF: 40, aB: -30, fB: 10, x: 16, sa: 70 }; //
 
 const BASE = {
   ...HURT, jump: JUMP, guard: GUARD,
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 14); return { torso: 6 + s, head: -2 + s * .5, aF: 48 + s * 2, fF: 100 + s * 3, aB: -14 - s * 2, fB: 12 + s * 2, tL: -10, kL: -12 + s, tR: 20, kR: 6 - s, y: Math.abs(s) * 1.5 }; } }, // nhún nhảy như võ sĩ
+  idle: { loop: 1, f: t => { const s = Math.sin(t / 14); return { torso: 6 + s, head: -2 + s * .5, aF: 48 + s * 2, fF: 100 + s * 3, aB: -38 - s * 2, fB: -20 + s * 2, tL: -10, kL: -12 + s, tR: 20, kR: 6 - s, y: Math.abs(s) * 1.5 }; } }, // nhún nhảy như võ sĩ
   run: { loop: 1, f: t => runPose(t, 24) },
   // Đánh thường J: móc trái, móc phải, đá quét, đấm thẳng xung kích
   j1: { n: 'Đấm Móc', k: [[2, { ...HOOK0 }], [3, { ...HOOK1, x: 14 }, { hit: [30, 150, 1], gust: 1 }], [5, { ...HOOK1, torso: 14, x: 14 }]] },
