@@ -19,6 +19,7 @@
 /game-pk/anh-khoa/src/
 !/game-pk/khoa-x/
 /game-pk/khoa-x/src/
+!/game-pk/nhiem/
 !/game-pk/shared/
 *.py
 *.md
