@@ -17,6 +17,8 @@
 /game-pk/gia-tuan/src/
 !/game-pk/anh-khoa/
 /game-pk/anh-khoa/src/
+!/game-pk/khoa-x/
+/game-pk/khoa-x/src/
 !/game-pk/shared/
 *.py
 *.md
