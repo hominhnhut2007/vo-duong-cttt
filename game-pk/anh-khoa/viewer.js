@@ -35,17 +35,45 @@ class Actor {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
     const s = pixelBody(this.pose, vform(this), tint), F = FULL[vform(this)];
-    if (this.an === 'idle' && alpha === undefined && !cut && F && F[0].complete && F[0].naturalWidth) { // đứng yên: dán nguyên ảnh mẫu, đúng từng pixel
-      const im = F[0], fl = vform(this) === 2 ? Math.round(Math.sin(T / 14) * 2) : 0; fcv.width = im.width; fcv.height = im.height; fcx.imageSmoothingEnabled = false; fcx.drawImage(im, 0, 0);
+    const two = vform(this) === 2, still = this.an === 'idle' && alpha === undefined && (!cut || two);
+    if (still && F && F[0].complete && F[0].naturalWidth) { // đứng yên: dán nguyên ảnh mẫu, đúng từng pixel; dạng 2 hào quang tách riêng, chập chờn bốc lên
+      const im = F[0], fl = two ? Math.round(Math.sin(T / 14) * 2) : 0, X = Math.round(this.x + jx), Y = Math.round(GY - this.alt) + fl;
+      if (two && AURA2.complete && AURA2.naturalWidth) auraFlow(AURA2, X, Y, this.face, F[1], F[2], al);
+      fcv.width = im.width; fcv.height = im.height; fcx.imageSmoothingEnabled = false; fcx.drawImage(im, 0, 0);
       if (tint) { fcx.globalCompositeOperation = 'source-atop'; fcx.fillStyle = tint; fcx.fillRect(0, 0, im.width, im.height); fcx.globalCompositeOperation = 'source-over'; }
-      const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.save(); g.globalAlpha = al; g.translate(Math.round(this.x + jx), Math.round(GY - this.alt) + fl); g.scale(this.face, 1); g.drawImage(fcv, -F[1], -F[2]); g.restore(); g.globalAlpha = 1; g.imageSmoothingEnabled = sm; return;
+      const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.save(); g.globalAlpha = al; g.translate(X, Y); g.scale(this.face, 1); g.drawImage(fcv, -F[1], -F[2]); g.restore(); g.globalAlpha = 1; g.imageSmoothingEnabled = sm; return;
     }
     octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); octx.scale(this.face, 1); octx.drawImage(s, -SX, -SY); octx.restore();
+    if (two && alpha === undefined) glowFlow(off, al); // ra đòn: viền sét vàng ôm theo dáng, chập chờn
     const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1); STYLE.draw(g, off); g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
   }
 }
 
 const fcv = document.createElement('canvas'), fcx = fcv.getContext('2d');
+
+// hào quang dạng 2: lớp gốc chập chờn sáng tối, hai lớp sao chép trôi dần lên rồi tan (luồng lửa bốc), thỉnh thoảng loé sét
+const acv = document.createElement('canvas'), acx = acv.getContext('2d');
+let auraSeed = 0;
+function auraFlow(img, X, Y, face, ax, ay, al) {
+  if (T % 3 === 0) auraSeed = Math.random();
+  const base = .55 + .25 * Math.sin(T / 4.3) + .2 * auraSeed, sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false;
+  g.save(); g.translate(X, Y); g.scale(face, 1);
+  for (let k = 0; k < 2; k++) { const q = ((T * .5 + k * 9) % 18) / 18, up = Math.round(q * 14), sx = 1 + q * .06; // luồng bốc lên
+    g.save(); g.globalAlpha = al * .45 * (1 - q) * (.7 + .3 * auraSeed); g.translate(0, -ay * (sx - 1) - up); g.scale(sx, sx); g.drawImage(img, -ax, -ay); g.restore(); }
+  g.globalAlpha = al * clamp(base, .2, 1); g.drawImage(img, -ax, -ay);
+  if (auraSeed > .8) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * .35; g.drawImage(img, -ax + (auraSeed > .9 ? 1 : -1), -ay); g.globalCompositeOperation = 'source-over'; } // loé sét
+  g.restore(); g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
+}
+function glowFlow(src, al) { // dáng ráp mảnh: viền vàng ôm sát bóng người, chập chờn và bốc lên
+  if (acv.width !== src.width || acv.height !== src.height) { acv.width = src.width; acv.height = src.height; }
+  acx.clearRect(0, 0, acv.width, acv.height); acx.globalCompositeOperation = 'source-over'; acx.drawImage(src, 0, 0);
+  acx.globalCompositeOperation = 'source-in'; acx.fillStyle = auraSeed > .8 ? '#fff6c0' : '#ffd24a'; acx.fillRect(0, 0, acv.width, acv.height); acx.globalCompositeOperation = 'source-over';
+  if (T % 3 === 0) auraSeed = Math.random();
+  const a = .4 + .2 * Math.sin(T / 4.3) + .2 * auraSeed, sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false;
+  for (const [dx, dy] of [[-3, 0], [3, 0], [0, -3], [0, 2], [-2, -2], [2, -2]]) { g.globalAlpha = al * a * .75; g.drawImage(acv, dx, dy); }
+  for (let k = 0; k < 2; k++) { const q = ((T * .5 + k * 9) % 18) / 18; g.globalAlpha = al * .28 * (1 - q); g.drawImage(acv, 0, -Math.round(2 + q * 10)); }
+  g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
+}
 let T = 0, me, dm, fx = [], dark = 0, flash = 0, shake = 0, combo = 0, comboT = 0, cut = null, stop = 0, slow = false, acc = 0, sayT = 0, buf = null, bot = false, botCd = 60, over = 0, warned = '';
 const GAP = { 1: 140, 2: 160 };
 function reset(form = 1) { theme(form); ult = null; cam.t = 0; over = 0; warned = ''; fx = []; dark = flash = shake = stop = combo = 0; buf = null; cut = null; me = new Actor(220, 1, form); dm = new Actor(me.x + GAP[form], -1, 1); say(''); $('name').textContent = ''; buttons(); }
