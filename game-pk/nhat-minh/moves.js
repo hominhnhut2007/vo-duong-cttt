@@ -2,7 +2,7 @@
 const runPose = t => {
   const a = t / 5.6, l = q => { const h = 10 + 42 * Math.sin(q); return [h, h - 20 - 55 * Math.max(0, Math.cos(q))]; };
   const [tR, kR] = l(a), [tL, kL] = l(a + Math.PI);
-  return { torso: 20, head: -12, y: -Math.abs(Math.cos(a)) * 4, tR, kR, tL, kL, aB: -50 + Math.sin(a) * 25, fB: -10, aF: 10 - Math.sin(a) * 25, fF: 60 };
+  return { torso: 20, head: -12, y: -Math.abs(Math.cos(a)) * 4, tR, kR, tL, kL, aB: -14 + Math.sin(a) * 38, fB: 52 + Math.sin(a) * 32, aF: 10 - Math.sin(a) * 25, fF: 60 };
 };
 const LOW = { tL: -55, kL: -25, tR: 68, kR: -10 };
 const STANCE = { tL: -44, kL: -14, tR: 52, kR: -4 };

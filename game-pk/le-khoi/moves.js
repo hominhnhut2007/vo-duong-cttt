@@ -4,7 +4,7 @@
 const runPose = (t, lean) => { // bước nặng, rìu vác vai
   const a = t / 6, l = q => { const h = 6 + 34 * Math.sin(q); return [h, h - 16 - 42 * Math.max(0, Math.cos(q))]; };
   const [tR, kR] = l(a), [tL, kL] = l(a + Math.PI);
-  return { torso: lean, head: -lean * .4, y: -Math.abs(Math.cos(a)) * 3, tR, kR, tL, kL, fR: -kR * .3, fL: -kL * .3, aB: -26 + Math.sin(a) * 16, fB: -8, aF: 40, fF: 120, axA: 230 };
+  return { torso: lean, head: -lean * .4, y: -Math.abs(Math.cos(a)) * 3, tR, kR, tL, kL, fR: -kR * .3, fL: -kL * .3, aB: -10 + Math.sin(a) * 34, fB: 40 + Math.sin(a) * 28, aF: 40 - Math.sin(a) * 4, fF: 120 - Math.sin(a) * 5, axA: 230 + Math.cos(a * 2) * 3 };
 };
 const HURT = {
   hit: { n: 'Trúng đòn', k: [[4, { torso: -18, head: -14, aB: 20, fB: 60, aF: 40, fF: 80, axA: 120, x: -8, tL: -30, kL: -4 }], [12, { torso: -12, head: -8, aF: 34, fF: 76, x: -10 }]] },

@@ -43,8 +43,8 @@ const OUT = '#1c1520';
 const C = { skin: '#edb586', skinD: '#d49a72', skinS: '#9a5e44' };
 // bảng màu quần áo theo dạng vẽ: 1 = Gia Tuấn thường, 2 = Anh Hùng Trái Đất, 3 = Adam
 const PL = {
-  1: { sl: '#1e2744', slD: '#30415e', jkS: '#14192d', cuff: '#1e2744', pant: '#825033', pantD: '#653527', pcuff: '#4c261d', sole: '#b5b0aa', shoe: '#f3f3e7', shoeD: '#e0d1c6', lace: '#6a5757' },
-  2: { sl: '#253149', slD: '#374b65', jkS: '#1a242e', cuff: '#1a242e', pant: '#835433', pantD: '#5f3b22', pcuff: '#5f3b22', sole: '#b0a7a0', shoe: '#f5f3e6', shoeD: '#d8cfc8', lace: '#9e664b' }
+  1: { sl: '#1e2744', slD: '#30415e', jkS: '#14192d', cuff: '#1e2744', pant: '#8b5435', pantM: '#74452f', pantB: '#7c4a30', pantD: '#653527', pcuff: '#4c261d', sole: '#b5b0aa', shoe: '#f3f3e7', shoeD: '#e0d1c6', lace: '#6a5757' },
+  2: { sl: '#253149', slD: '#374b65', jkS: '#1a242e', cuff: '#1a242e', pant: '#8a5735', pantM: '#74472c', pantB: '#7b4c2e', pantD: '#5f3b22', pcuff: '#5f3b22', sole: '#b0a7a0', shoe: '#f5f3e6', shoeD: '#d8cfc8', lace: '#9e664b' }
 };
 // khối rubik 3x3 nhìn chéo: mặt trước s×s, mặt trên và mặt phải lùi chéo. o.al: độ mờ, o.tw: hàng giữa trượt ngang (0..1, cảnh xoay tầng), o.seed: đổi màu ô
 const RC = ['#d8342b', '#ff8a2a', '#2f6fe0', '#3cae4a', '#f4d03a', '#f4f4f0'], RK = '#14141a';
@@ -68,9 +68,43 @@ function limb(x0, y0, x1, y1, w0, w1, col, dark) {
   g.strokeStyle = OUT; g.lineWidth = 2.6; g.stroke(); g.fillStyle = col; g.fill();
   g.save(); g.clip(); const s = nx > 0 ? -1 : 1; g.fillStyle = dark; g.beginPath(); g.moveTo(x0 + nx * w0 * .1 * s, y0 + ny * w0 * .1 * s); g.lineTo(x1 + nx * w1 * .1 * s, y1 + ny * w1 * .1 * s); g.lineTo(x1 + nx * w1 * s, y1 + ny * w1 * s); g.lineTo(x0 + nx * w0 * s, y0 + ny * w0 * s); g.fill(); g.restore();
 }
+// ảnh cắt nền bị thủng lỗ (tóc, kính, ống quần dạng 2) nên nhìn xuyên ra sau lưng: vá một lần rồi dùng lại
+// zone: [x0, y0, x1, y1, màu, mép trên lởm chởm mấy điểm]; có màu: lấp giữa hai mép của từng hàng; không màu: chỉ lấp lỗ bị vây bốn phía, lấy màu điểm gần nhất
+const MENDED = new Map();
+function mend(im, zones) {
+  if (MENDED.has(im)) return MENDED.get(im);
+  if (!im.complete || !im.naturalWidth) return im;
+  const w = im.naturalWidth, h = im.naturalHeight, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const x = cv.getContext('2d'); x.drawImage(im, 0, 0); const D = x.getImageData(0, 0, w, h), d = D.data, src = d.slice(), R = 7;
+  const solid = (i, j) => i >= 0 && j >= 0 && i < w && j < h && src[(j * w + i) * 4 + 3] > 120;
+  const put = (i, j, c) => { const o = (j * w + i) * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255; };
+  for (const [x0, y0, x1, y1, col, jag] of zones) for (let j = y0; j < y1; j++) {
+    if (col) { let a = x0, b = x1 - 1; while (a < x1 && !solid(a, j)) a++; while (b > a && !solid(b, j)) b--; for (let i = a; i < b; i++) if (!solid(i, j) && !(jag && j < y0 + i * 7 % jag)) put(i, j, col[(i * 3 + j) % 11 < 3 || i > b - 4 ? 1 : 0]); continue; }
+    for (let i = x0; i < x1; i++) { if (solid(i, j)) continue;
+      let near = null, best = 99, sides = 0;
+      for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let r = 1; r <= R; r++) if (solid(i + u * r, j + v * r)) { sides++; const o = ((j + v * r) * w + i + u * r) * 4; if (r < best && src[o + 2] < 150) { best = r; near = [src[o], src[o + 1], src[o + 2]]; } break; }
+      if (sides === 4 && near) put(i, j, near); }
+  }
+  x.putImageData(D, 0, 0); MENDED.set(im, cv); return cv;
+}
+const PANT_FILL = [[139, 84, 53], [111, 64, 43]], HAIR_FILL = [[38, 28, 30], [66, 49, 46]];
+const fullImg = form => form === 2 ? mend(FULL[2][0], [[34, 16, 70, 46], [40, 19, 68, 35, HAIR_FILL, 6], [29, 112, 48, 134, PANT_FILL], [54, 112, 70, 134, PANT_FILL]]) : FULL[1][0];
+const sheet = () => mend(IMG, [[PARTS.head2[0], 0, PARTS.head2[0] + PARTS.head2[2], PARTS.head2[3]]]);
+// ống quần liền từ hông tới lai, bó dần xuống cổ chân, có nếp gối và nếp hông (màu lấy từ ảnh đứng yên)
+function pantLeg(hx, kx, ky, ax, ay, Q, back) {
+  const col = back ? Q.pantB : Q.pant, dk = back ? Q.pantD : Q.pantM, w0 = back ? 32 : 34, w1 = 29, ex = lerp(kx, ax, .86), ey = lerp(ky, ay, .86);
+  const seg = (x0, y0, x1, y1, a, b) => { const t = Math.atan2(y1 - y0, x1 - x0), nx = -Math.sin(t), ny = Math.cos(t), p = new Path2D(); p.moveTo(x0 + nx * a / 2, y0 + ny * a / 2); p.lineTo(x1 + nx * b / 2, y1 + ny * b / 2); p.arc(x1, y1, b / 2, t + Math.PI / 2, t - Math.PI / 2, true); p.lineTo(x0 - nx * a / 2, y0 - ny * a / 2); p.arc(x0, y0, a / 2, t - Math.PI / 2, t + Math.PI / 2, true); p.closePath(); p.n = [nx, ny]; return p; };
+  const A = seg(hx, 0, kx, ky, w0, w1), B = seg(kx, ky, ex, ey, w1, 21);
+  g.strokeStyle = OUT; g.lineWidth = 2.6; g.lineJoin = 'round'; g.stroke(A); g.stroke(B); g.fillStyle = col; g.fill(A); g.fill(B); // viền cả ống trước, tô sau: gối không có vòng viền
+  const shade = (P, x0, y0, x1, y1, a, b) => { const s = P.n[0] > 0 ? 1 : -1, [nx, ny] = P.n; g.save(); g.clip(P); g.fillStyle = dk; g.beginPath(); g.moveTo(x0 + nx * a * .24 * s, y0 + ny * a * .24 * s); g.lineTo(x1 + nx * b * .2 * s, y1 + ny * b * .2 * s); g.lineTo(x1 + nx * b * s, y1 + ny * b * s); g.lineTo(x0 + nx * a * s, y0 + ny * a * s); g.fill(); g.restore(); };
+  shade(A, hx, 0, kx, ky, w0, w1); shade(B, kx, ky, ex, ey, w1, 21);
+  const nA = A.n, nB = B.n, f = (P, x, y, n, a, b, up) => { g.save(); g.clip(P); g.strokeStyle = Q.pantD; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + n[0] * a, y + n[1] * a); g.lineTo(x + n[0] * b + n[1] * up, y + n[1] * b - n[0] * up); g.stroke(); g.restore(); };
+  f(A, lerp(hx, kx, .3), ky * .3, nA, -13, 3, 5); f(A, lerp(hx, kx, .86), ky * .86, nA, 13, -3, 4); f(B, lerp(kx, ex, .22), lerp(ky, ey, .22), nB, 12, -4, -4); f(B, lerp(kx, ex, .7), lerp(ky, ey, .7), nB, -10, 4, 4);
+  limb(lerp(kx, ax, .8), lerp(ky, ay, .8), ax, ay, 22, 20, back ? Q.pantD : Q.pantM, Q.pantD); // lai bo gọn ở cổ chân
+}
 // vẽ một mảnh pixel từ sheet: điểm xoay đặt tại (x,y), mỗi pixel gốc = 2 đơn vị, lấy mẫu gần nhất để giữ nét pixel
 function part(k, x, y, rot = 0) {
-  const [px, py, w, h, ax, ay] = PARTS[k]; g.save(); g.translate(x, y); g.rotate(rot); g.scale(2, 2); g.imageSmoothingEnabled = false; g.drawImage(IMG, px, py, w, h, -ax, -ay, w, h); g.restore();
+  const [px, py, w, h, ax, ay] = PARTS[k]; g.save(); g.translate(x, y); g.rotate(rot); g.scale(2, 2); g.imageSmoothingEnabled = false; g.drawImage(sheet(), px, py, w, h, -ax, -ay, w, h); g.restore();
 }
 // đầu chép từng pixel; gốc ở cằm–cổ, mặt quay phải. p.blink nhắm mắt, p.shout há miệng (vẽ đè lên mảnh pixel bằng đúng màu da)
 function headDraw(p, form) { // gốc ở cằm–cổ, mặt quay phải. Dạng 2: tóc dựng, mắt rực sáng xanh
@@ -101,9 +135,8 @@ function drawBody(p, form) { // gốc toạ độ: điểm chạm đất. form 1
     if (!back && (p.rock ?? 1) > .5) part(form === 2 ? 'brick' : 'rock', hx + Math.cos(ang) * 10, hy + Math.sin(ang) * 10 - 4, 0); // dạng 1 cầm đá, dạng 2 cầm gạch
   };
   const leg = (hx, th, k, f, back) => {
-    const K = dir(th, LEG), A = dir(k, SHIN), kx = hx + K[0], ky = 2 + K[1], ax = kx + A[0], ay = ky + A[1], col = back ? Q.pantD : Q.pant;
-    limb(hx, 0, kx, ky, back ? 28 : 30, 25, col, Q.pantD); limb(kx, ky, lerp(kx, ax, .84), lerp(ky, ay, .84), 25, 22, col, Q.pantD); // đùi liền hông–gối–cổ chân
-    limb(lerp(kx, ax, .8), lerp(ky, ay, .8), ax, ay, 22, 21, back ? Q.pantD : Q.pcuff, Q.pantD); // lai quần
+    const K = dir(th, LEG), A = dir(k, SHIN), kx = hx + K[0], ky = 2 + K[1], ax = kx + A[0], ay = ky + A[1];
+    pantLeg(hx, kx, ky, ax, ay, Q, back);
     shoe(ax, ay + 2, f, form);
   };
   if (!(p.aB > 10 || p.fB > 35)) arm(-36, p.aB, p.fB, true);

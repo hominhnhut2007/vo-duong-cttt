@@ -37,7 +37,7 @@ class Actor {
     const s = pixelBody(this.pose, vform(this), tint), F = FULL[vform(this)];
     const two = vform(this) === 2, still = this.an === 'idle' && alpha === undefined && (!cut || two) && !(!two && window.MOTION && MOTION.busy(this));
     if (still && F && F[0].complete && F[0].naturalWidth) { // đứng yên: dán nguyên ảnh mẫu, đúng từng pixel; dạng 2 hào quang tách riêng, chập chờn bốc lên
-      const im = F[0], fl = two ? Math.round(Math.sin(T / 14) * 2) : 0, X = Math.round(this.x + jx), Y = Math.round(GY - this.alt) + fl;
+      const im = fullImg(vform(this)), fl = two ? Math.round(Math.sin(T / 14) * 2) : 0, X = Math.round(this.x + jx), Y = Math.round(GY - this.alt) + fl;
       if (two && AURA2.complete && AURA2.naturalWidth) auraFlow(AURA2, X, Y, this.face, F[1], F[2], al);
       fcv.width = im.width; fcv.height = im.height; fcx.imageSmoothingEnabled = false; fcx.drawImage(im, 0, 0);
       if (tint) { fcx.globalCompositeOperation = 'source-atop'; fcx.fillStyle = tint; fcx.fillRect(0, 0, im.width, im.height); fcx.globalCompositeOperation = 'source-over'; }

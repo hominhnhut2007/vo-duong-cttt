@@ -2,7 +2,7 @@
 const runPose = t => { // chạy nước rút: thân đổ trước, gối nâng cao, tay đánh mạnh
   const a = t / 4.4, l = q => { const h = 14 + 50 * Math.sin(q); return [h, h - 24 - 70 * Math.max(0, Math.cos(q))]; };
   const [tR, kR] = l(a), [tL, kL] = l(a + Math.PI);
-  return { torso: 26, head: -16, y: -Math.abs(Math.cos(a)) * 5, tR, kR, tL, kL, aB: -40 + Math.sin(a) * 50, fB: -100, aF: 20 - Math.sin(a) * 50, fF: 110 };
+  return { torso: 26, head: -16, y: -Math.abs(Math.cos(a)) * 5, tR, kR, tL, kL, aB: -8 + Math.sin(a) * 54, fB: 78 + Math.sin(a) * 40, aF: 16 - Math.sin(a) * 54, fF: 98 - Math.sin(a) * 40 };
 };
 const LOW = { tL: -55, kL: -25, tR: 68, kR: -10 };
 const STANCE = { tL: -40, kL: -20, tR: 46, kR: 0 };

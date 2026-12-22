@@ -3,7 +3,7 @@
 const runPose = (t, lean) => {
   const a = t / 5.6, l = q => { const h = 12 + 44 * Math.sin(q); return [h, h - 22 - 58 * Math.max(0, Math.cos(q))]; };
   const [tR, kR] = l(a), [tL, kL] = l(a + Math.PI);
-  return { flip: 0, torso: lean, head: -lean * .6, y: -Math.abs(Math.cos(a)) * 5, tR, kR, tL, kL, fR: -kR * .55, fL: -kL * .55, aB: -62 + Math.sin(a) * 8, fB: -78, aF: -46 - Math.sin(a) * 8, fF: -66 };
+  return { flip: 0, torso: lean, head: -lean * .6, y: -Math.abs(Math.cos(a)) * 5, tR, kR, tL, kL, fR: -kR * .55, fL: -kL * .55, aB: -8 + Math.sin(a) * 42, fB: 62 + Math.sin(a) * 36, aF: 14 - Math.sin(a) * 42, fF: 86 - Math.sin(a) * 36 }; // tay đánh ngược pha với chân, khuỷu gập như chạy thật
 };
 const HURT = {
   hit: { n: 'Trúng đòn', k: [[4, { torso: -20, head: -14, aB: 20, fB: 60, aF: 60, fF: 140, x: -8, tL: -30, kL: -4 }], [12, { torso: -13, head: -9, aF: 44, fF: 126, x: -10 }]] },
@@ -48,7 +48,7 @@ const CMD = { torso: 1, head: -2, aF: 74, fF: 96, aB: -16, fB: -4 }; // nâng đ
 const A2 = {
   ...HURT, jump: JUMP, guard: { k: [[1e9, { ...F, y: -18, torso: -3, aF: 50, fF: 140, aB: 20, fB: 120 }]] },
   idle: { loop: 1, f: t => { const s = Math.sin(t / 34), c = Math.sin(t / 34 - .9); return { ...F, y: -6 + s * 3, torso: 3 + c, head: -2, aF: 22 + c * 2, fF: 66 + c * 3, aB: -10 - c * 2, fB: 6 + c * 3, tL: -7 + c, kL: -13 + c, tR: 9 - c, kR: 3 - c, fL: 22, fR: 18 }; } },
-  run: { loop: 1, f: t => { const s = Math.sin(t / 10); return { ...F, y: -20 + s * 3, torso: 12, head: -8, tL: -16, kL: -30, tR: -2, kR: -22, aF: 30, fF: 84, aB: -34, fB: -26 }; } },
+  run: { loop: 1, f: t => { const s = Math.sin(t / 10), c = Math.sin(t / 10 - .9); return { ...F, y: -20 + s * 3, torso: 13 + s * 2, head: -8 - s, tL: -14 - s * 7, kL: -32 - c * 10, tR: 4 + s * 7, kR: -22 + c * 9, aF: 28 + s * 7, fF: 80 + c * 11, aB: -32 - s * 9, fB: -14 - c * 10 }; } }, // lướt: tay chân đong đưa trễ theo thân
   j1: { n: 'Điểm Xạ', k: [[4, { ...F, y: -24, torso: -4, aF: 40, fF: 140 }], [4, { ...F, y: -24, torso: 8, aF: 92, fF: 92, aB: -40, fB: -20, x: 8 }, { combo: 1, hit2: 0 }], [10, { ...F, y: -24, torso: 4, aF: 84, fF: 96, x: 8 }]] },
   j2: { n: 'Chéo Hoả', k: [[4, { ...F, y: -30, torso: -6, aF: -20, fF: 30, aB: 120, fB: 170, x: 8 }], [5, { ...F, y: -30, torso: 14, aF: 130, fF: 150, aB: 40, fB: 60, tL: -20, kL: -40, x: 16 }, { combo: 2 }], [12, { ...F, y: -28, torso: 8, aF: 110, fF: 130, x: 16 }]] },
   j3: { n: 'Đầu Chùy', k: [[7, { ...F, y: -34, torso: -20, head: -8, aF: -70, fF: -40, aB: 60, fB: 90, tR: 40, kR: 0, x: 16 }], [5, { ...F, y: -30, torso: 24, aF: 80, fF: 76, aB: -60, fB: -40, tL: -30, kL: -60, x: 30 }, { combo: 3 }], [13, { ...F, y: -30, torso: 12, aF: 70, fF: 80, x: 30 }]] },

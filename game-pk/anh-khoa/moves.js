@@ -5,7 +5,7 @@
 const runPose = (t, lean) => {
   const a = t / 5, l = q => { const h = 10 + 44 * Math.sin(q); return [h, h - 20 - 52 * Math.max(0, Math.cos(q))]; };
   const [tR, kR] = l(a), [tL, kL] = l(a + Math.PI);
-  return { torso: lean, head: -lean * .5, y: -Math.abs(Math.cos(a)) * 4, tR, kR, tL, kL, fR: -kR * .3, fL: -kL * .3, aB: -30 + Math.sin(a) * 40, fB: 25 + Math.max(0, Math.sin(a)) * 45, aF: 40 - Math.sin(a) * 40, fF: 110, fist: 1 }; // chạy: tay sau đánh lỏng, khuỷu gập theo nhịp
+  return { torso: lean, head: -lean * .5, y: -Math.abs(Math.cos(a)) * 4, tR, kR, tL, kL, fR: -kR * .3, fL: -kL * .3, aB: -8 + Math.sin(a) * 44, fB: 66 + Math.sin(a) * 40, aF: 24 - Math.sin(a) * 44, fF: 96 - Math.sin(a) * 38, fist: 1 }; // chạy: hai tay đánh ngược pha với chân, khuỷu gập khi đưa tới, mở khi đưa lui
 };
 const HURT = {
   hit: { n: 'Trúng đòn', k: [[4, { torso: -20, head: -14, aB: 20, fB: 60, aF: 60, fF: 140, x: -8, tL: -30, kL: -4, fist: 0, sa: -120 }], [12, { torso: -13, head: -9, aF: 44, fF: 126, x: -10, fist: 0, sa: -120 }]] },
@@ -69,7 +69,7 @@ const SLAP = { torso: 24, aF: 110, fF: 60, aB: -30, fB: 10, x: 14, rock: 0 }; //
 const BASE_K = {
   ...BASE,
   idle: { loop: 1, f: t => { const s = Math.sin(t / 16); return { torso: 8 + s, head: -4 + s * .5, aF: 58 + s * 2, fF: 150 + s * 3, aB: -34 - s * 2, fB: -58 + s * 2, tL: -40, kL: -4 + s, tR: 42, kR: 26 - s, y: Math.abs(s) * 1.2, rock: 1 }; } },
-  run: { loop: 1, f: t => ({ ...runPose(t, 18), rock: 1, aF: 60, fF: 150 }) }
+  run: { loop: 1, f: t => ({ ...runPose(t, 18), rock: 1, aF: 52 - Math.sin(t / 5) * 13, fF: 136 - Math.sin(t / 5) * 15 }) }
 };
 
 /* ---------- dạng 1: Anh Khoa, áo khoác chống nắng, tay cầm đá ---------- */

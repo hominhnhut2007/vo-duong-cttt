@@ -3,7 +3,7 @@
 const runPose = (t, lean) => {
   const a = t / 5.6, l = q => { const h = 12 + 44 * Math.sin(q); return [h, h - 22 - 58 * Math.max(0, Math.cos(q))]; };
   const [tR, kR] = l(a), [tL, kL] = l(a + Math.PI);
-  return { flip: 0, torso: lean, head: -lean * .6, y: -Math.abs(Math.cos(a)) * 5, tR, kR, tL, kL, fR: -kR * .55, fL: -kL * .55, aB: -62 + Math.sin(a) * 8, fB: -78, aF: -46 - Math.sin(a) * 8, fF: -66 };
+  return { flip: 0, torso: lean, head: -lean * .6, y: -Math.abs(Math.cos(a)) * 5, tR, kR, tL, kL, fR: -kR * .55, fL: -kL * .55, aB: -8 + Math.sin(a) * 36, fB: 62 + Math.sin(a) * 30, aF: 6 - Math.sin(a) * 34, fF: 98 - Math.sin(a) * 34 }; // tay đánh ngược pha với chân, khuỷu gập như chạy thật
 };
 const HURT = {
   hit: { n: 'Trúng đòn', k: [[4, { torso: -20, head: -14, aB: 20, fB: 60, aF: 60, fF: 140, x: -8, tL: -30, kL: -4 }], [12, { torso: -13, head: -9, aF: 44, fF: 126, x: -10 }]] },

@@ -5,7 +5,7 @@
 const runPose = (t, lean) => {
   const a = t / 5, l = q => { const h = 10 + 44 * Math.sin(q); return [h, h - 20 - 52 * Math.max(0, Math.cos(q))]; };
   const [tR, kR] = l(a), [tL, kL] = l(a + Math.PI);
-  return { torso: lean, head: -lean * .5, y: -Math.abs(Math.cos(a)) * 4, tR, kR, tL, kL, fR: -kR * .3, fL: -kL * .3, aB: -30 + Math.sin(a) * 40, fB: 25 + Math.max(0, Math.sin(a)) * 45, aF: 40 - Math.sin(a) * 40, fF: 110, fist: 1 }; // chạy: tay sau đánh lỏng, khuỷu gập theo nhịp
+  return { torso: lean, head: -lean * .5, y: -Math.abs(Math.cos(a)) * 4, tR, kR, tL, kL, fR: -kR * .3, fL: -kL * .3, aB: -8 + Math.sin(a) * 44, fB: 66 + Math.sin(a) * 40, aF: 24 - Math.sin(a) * 44, fF: 96 - Math.sin(a) * 38, fist: 1 }; // chạy: hai tay đánh ngược pha với chân, khuỷu gập khi đưa tới, mở khi đưa lui
 };
 const HURT = {
   hit: { n: 'Trúng đòn', k: [[4, { torso: -20, head: -14, aB: 20, fB: 60, aF: 60, fF: 140, x: -8, tL: -30, kL: -38, fist: 0, sa: -120 }], [12, { torso: -13, head: -9, aF: 44, fF: 126, x: -10, fist: 0, sa: -120 }]] },
@@ -76,7 +76,7 @@ const A1 = {
 const A2 = {
   ...named(BASE, { wj: 'Thăng Thiên Chưởng', dash: 'Bóng Tối Bước' }),
   idle: { loop: 1, f: t => { const s = Math.sin(t / 22); return { ...GOD, torso: 2 + s * .6, y: -16 - Math.abs(s) * 4, aF: 24 + s * 3, fF: 70 + s * 4, kL: -18 + s * 2, kR: -10 - s * 2 }; } },
-  run: { loop: 1, f: t => ({ ...GOD, torso: 12, y: -16 - Math.sin(t / 6) * 2, aF: 36, fF: 90, aB: -30, fB: 40, tL: 40, kL: -30, tR: -10, kR: -40 }) },
+  run: { loop: 1, f: t => { const s = Math.sin(t / 9), c = Math.sin(t / 9 - .9); return { ...GOD, torso: 14 + s * 2, y: -16 - Math.sin(t / 6) * 2, aF: 32 + s * 9, fF: 84 + c * 13, aB: -34 - s * 9, fB: 30 - c * 13, tL: 36 + s * 8, kL: -32 + c * 11, tR: -12 - s * 8, kR: -44 - c * 11 }; } }, // lướt: tay chân đong đưa trễ theo thân
   j1: { n: 'Chưởng Tối', k: [[3, { torso: -8, aF: 60, fF: 150 }], [4, { ...PALM }, { hit: [36, 175, 2], gust: 2, dots: 2 }], [7, { ...PALM, torso: 14 }]] },
   j2: { n: 'Vuốt Tối', k: [[3, { torso: -10, aF: 30, fF: 140, aB: 70, fB: 100 }], [4, { ...SLASH }, { hit: [38, 180, 2], gust: 2, dots: 2 }], [7, { ...SLASH, torso: 16 }]] },
   j3: { n: 'Cước Bóng Tối', k: [[4, { torso: -12, tR: 40, kR: -40, aF: 40, fF: 120 }], [4, { ...KICK, x: 28 }, { hit: [44, 190, 3, 'stun'], streak: 1, gust: 3, dots: 2 }], [8, { torso: -8, tR: 40, kR: 20, x: 28 }]] },
