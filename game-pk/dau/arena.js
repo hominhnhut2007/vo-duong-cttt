@@ -62,7 +62,10 @@ return {
     else if (me.skCd > 0) me.skCd--;
   },
   sets: () => me.set(), setOver: v => { over = v; }, setStop: v => { stop = v; },
-  spawn(x, face, foe) { reset(1); me.x = x; me.face = face; me.pose = { ...me.pose, x: 0 }; dm = foe; fx = []; },
+  spawn(x, face, foe, keep) { // keep: qua hiệp, chỉ hồi đầy máu; dạng, năng lượng, thanh biến hình của hiệp trước giữ nguyên
+    const old = keep ? me : null; reset(old ? old.form : 1);
+    if (old) for (const k of ['en', 'ctx', 'ap', 'oc', 'codex3', 'holes', 'lost', 'lostSum']) if (old[k] !== undefined) me[k] = old[k]; // holes, lost: các lỗ hư không của Côn
+    me.x = x; me.face = face; me.pose = { ...me.pose, x: 0 }; dm = foe; fx = []; },
   gain(tag) { if (me.form === 1) GAIN(me, tag); },
   freeze() { if (ult) return (ult.k3 ? ult3Step : ultStep)(); if (cut) { T++; (cut.k3 ? cut3Step : cutStep)(); me.step(); tickFx(); } },
   idleTimers() { if (dark) dark--; if (flash) flash--; if (shake) shake--; if (comboT && !--comboT) combo = 0; if (sayT && !--sayT) say(''); if (me.an === 'idle' && !cut) $('name').textContent = ''; },
@@ -269,15 +272,20 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
 }
 
 /* ---------- hiệp đấu ---------- */
-function spawn() {
-  SIDES[0].spawn(220, 1, proxy(() => SIDES[1])); SIDES[1].spawn(580, -1, proxy(() => SIDES[0]));
+let round = 1; const WIN_AT = 2; // thắng bấy nhiêu hiệp là thắng trận
+const matchOver = () => Math.max(...wins) >= WIN_AT;
+/* spawn(): trận mới, mọi thứ từ đầu. spawn(true): hiệp kế trong cùng trận, chỉ hồi máu, giữ dạng */
+function spawn(keep) {
+  keep = keep === true; if (keep) round++; else { round = 1; wins = [0, 0]; } const bgOf = lastForm2;
+  SIDES[0].spawn(220, 1, proxy(() => SIDES[1]), keep); SIDES[1].spawn(580, -1, proxy(() => SIDES[0]), keep);
   for (const s of SIDES) { s.setOver(0); s.ai = { cool: 20 + Math.random() * 30 | 0, guard: 0, dx: 0 }; }
-  over = 0; stopT = 0; ended = ''; clock = fullClock(); lastForm2 = null;
+  over = 0; stopT = 0; ended = ''; clock = fullClock(); lastForm2 = keep ? bgOf : null;
 }
+const nextRound = () => spawn(!matchOver());
 function endRound(winner, why) {
   if (over) return;
   if (mode === 'train') { for (const s of SIDES) if (s.me().hp <= 0) s.me().hp = 1000; return; } // luyện tập: không ai thua
-  over = 180; if (winner >= 0) { wins[winner]++; ended = `${why} ${SIDES[winner].label} thắng`; } else ended = 'Hòa';
+  over = 180; if (winner >= 0) { wins[winner]++; ended = `${why} ${SIDES[winner].label} thắng ${matchOver() ? 'trận' : 'hiệp ' + round}`; } else ended = `Hiệp ${round} hòa`;
   for (const s of SIDES) s.setOver(1);
 }
 
@@ -390,7 +398,7 @@ function tick() {
   if (over) {
     for (const s of SIDES) s.settleStep();
     const w = SIDES.find(s => s.me().hp > 0 && s.FREE.includes(s.me().an) && !s.me().alt); if (w && over === 120 && SIDES.some(s => s.me().hp <= 0)) w.me().play('win');
-    if (!--over) spawn(); return;
+    if (!--over) nextRound(); return;
   }
   if (stopT > 0) { stopT--; return; }
   if (mode === 'train') { clock = fullClock(); const d = SIDES[1].me(), p = SIDES[0].me(); p.en = Math.max(p.en, 300); if (!SIDES[0].combo && d.hp < 1000 && !['hit', 'launch', 'down'].includes(d.an)) d.hp = Math.min(1000, d.hp + 8); if (d.hp < 60) d.hp = 60; }
@@ -810,7 +818,7 @@ function netKey(code, down) { // phím của khách, chạy trên máy chủ ph�
   if (held[c]) return; held[c] = 1;
   if (scene === 'select') { if (pick && pick.step === 1) uiKey(code, 'net'); return; }
   if (scene !== 'fight' || !ready || !SIDES[1]) return;
-  if (code === 'KeyR' && over) { spawn(); return; }
+  if (code === 'KeyR' && over) { nextRound(); return; }
   if (over || SIDES.some(s => s.cut() || s.ult())) return;
   press(1, c);
 }
@@ -837,7 +845,7 @@ function buttons() {
   const reload = () => { ready = false; start().then(() => { ready = true; }); };
   mk(`P1: ${CHARS[p1].name} ⟳`, () => { p1 = next(p1, p2); reload(); });
   mk(`P2: ${CHARS[p2].name} ⟳`, () => { p2 = next(p2, p1); reload(); });
-  mk('Về menu (Esc)', toMenu); mk('Đấu lại (R)', spawn); mk('Nạp đầy cả hai (3)', () => dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit3' })) && (held.Digit3 = 0)); mk('Xem chậm (T)', () => { slowMo = !slowMo; buttons(); }, slowMo);
+  mk('Về menu (Esc)', toMenu); mk('Đấu lại (R)', () => spawn()); mk('Nạp đầy cả hai (3)', () => dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit3' })) && (held.Digit3 = 0)); mk('Xem chậm (T)', () => { slowMo = !slowMo; buttons(); }, slowMo);
 }
 /* đấu nhanh không vẽ, dùng để cân bằng: simulate(100) trong console */
 function simulate(n) {
