@@ -233,16 +233,18 @@ function snap(cv, ctx2, x, y, w, h) {
   }
   ctx2.putImageData(im, x, y);
 }
-const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
-const [spr, sctx] = mk(560, 380), [spr2, sctx2] = mk(560, 380), SX = 280, SY = 330;
+const mk = (w, h, cpu) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: !!cpu })]; };
+const BODY_CPU = [...mk(560, 380, 1), ...mk(560, 380, 1)], BODY_GPU = [...mk(560, 380), ...mk(560, 380)]; // cảnh cận (full) cần đọc điểm ảnh để chốt bảng màu; trong sân vẽ thẳng trên card đồ hoạ, STYLE chốt pixel sau, nhanh hơn nhiều
+const SX = 280, SY = 330;
 const SPRK = .66; // chuẩn chung: người cao khoảng 120 px, đầu cao khoảng 33 px
 function pixelBody(pose, form, tint, full) { // trả về khung pixel của một tư thế, gốc chân ở (SX, SY), mặt quay phải
+  const [spr, sctx, spr2, sctx2] = full ? BODY_CPU : BODY_GPU;
   const keep = g; g = sctx; sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.imageSmoothingEnabled = false; sctx.clearRect(0, 0, 560, 380);
   HDEFER = !full; HPOS = null; HPASTE = null; sctx.save(); sctx.translate(SX, SY); drawBody(pose, form); sctx.restore(); HDEFER = false;
-  if (!(window.STYLE && STYLE.fast)) snap(spr, sctx, 0, 0, 560, 380);
+  if (full && !(window.STYLE && STYLE.fast)) snap(spr, sctx, 0, 0, 560, 380);
   if (tint) { sctx.globalCompositeOperation = 'source-atop'; sctx.fillStyle = tint; sctx.fillRect(0, 0, 560, 380); sctx.globalCompositeOperation = 'source-over'; }
   g = keep; if (full) return spr;
-  sctx2.setTransform(1, 0, 0, 1, 0, 0); sctx2.clearRect(0, 0, 560, 380); sctx2.imageSmoothingEnabled = true; sctx2.imageSmoothingQuality = 'high';
+  sctx2.setTransform(1, 0, 0, 1, 0, 0); sctx2.clearRect(0, 0, 560, 380); sctx2.imageSmoothingEnabled = true; sctx2.imageSmoothingQuality = 'low';
   sctx2.translate(SX, SY); sctx2.scale(SPRK, SPRK); sctx2.drawImage(spr, -SX, -SY); sctx2.setTransform(1, 0, 0, 1, 0, 0);
   if (HPOS && HIMG.complete && HIMG.naturalWidth) { // đầu ảnh mẫu dán đúng cỡ sân, không qua thu nhỏ
     hcx.setTransform(1, 0, 0, 1, 0, 0); hcx.clearRect(0, 0, 64, 64); hcx.imageSmoothingEnabled = false; hcx.drawImage(HIMG, 0, 0);

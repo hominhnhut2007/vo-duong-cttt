@@ -74,7 +74,7 @@
   function gpu(g, paint) {
     if (gl === null) {
       gc = document.createElement('canvas'); tc = document.createElement('canvas'); gc.width = tc.width = W; gc.height = tc.height = H; tx = tc.getContext('2d');
-      gl = gc.getContext('webgl', { failIfMajorPerformanceCaveat: true }) || false;
+      gl = gc.getContext('webgl', { failIfMajorPerformanceCaveat: true, antialias: false, depth: false, stencil: false }) || false;
       if (gl) {
         const p = gl.createProgram(), sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(p, x); };
         sh(gl.VERTEX_SHADER, 'attribute vec2 p; void main() { gl_Position = vec4(p, 0, 1); }');
@@ -106,7 +106,7 @@
 
   /* off: lớp vẽ nhân vật cỡ đầy đủ. Thu về cỡ trong sân (k) rồi chốt pixel, vẽ lên g tại (px, py) là chân nhân vật */
   function blit(g, off, px, py, k, dy = 0) { /* dy: nhấc cả hình lên sau khi thu nhỏ, để nhảy cao không bị mép lớp nháp cắt đầu */
-    const paint = q => { q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.translate(px, py - dy); q.scale(k, k); q.translate(-px, -py); q.drawImage(off, 0, 0); };
+    const paint = q => { q.imageSmoothingEnabled = true; q.imageSmoothingQuality = k < .5 ? 'high' : 'low'; /* từ nửa cỡ trở lên thì 'low' ra hình như nhau mà nhanh gấp đôi */ q.translate(px, py - dy); q.scale(k, k); q.translate(-px, -py); q.drawImage(off, 0, 0); };
     if (g.globalAlpha < .7) { g.save(); paint(g); g.restore(); return; } // bóng mờ khi ra đòn: không cần chốt pixel
     if (gpu(g, paint)) return;
     if (window.STYLE.fast) return quick(g, q => { q.imageSmoothingEnabled = false; q.translate(px, py - dy); q.scale(k, k); q.translate(-px, -py); q.drawImage(off, 0, 0); });

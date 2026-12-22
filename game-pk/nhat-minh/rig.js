@@ -29,15 +29,21 @@ function pline(P, w, c) { // đường khối vuông cho hiệu ứng
 
 /* ---------- tô điểm ảnh ---------- */
 const OUT = '#140f1a';
-function scan(c, P, col, dx = 0, dy = 0) {
-  c.fillStyle = col;
-  const ys = P.map(p => p[1]), top = Math.floor(Math.min(...ys)), bot = Math.ceil(Math.max(...ys));
-  for (let y = top; y <= bot; y++) {
-    const q = y + .5, xs = [];
-    for (let i = 0; i < P.length; i++) { const [x0, y0] = P[i], [x1, y1] = P[(i + 1) % P.length]; if ((y0 <= q) !== (y1 <= q)) xs.push(x0 + (q - y0) * (x1 - x0) / (y1 - y0)); }
-    xs.sort((a, b) => a - b);
-    for (let i = 0; i + 1 < xs.length; i += 2) { const a = Math.round(xs[i]), b = Math.round(xs[i + 1]); if (b > a) c.fillRect(a + dx, y + dy, b - a, 1); }
+function spans(P) { // quét đa giác thành các đoạn ngang [x, y, rộng, ...]
+  const n = P.length, out = [], xs = []; let lo = 1e9, hi = -1e9; for (const p of P) { if (p[1] < lo) lo = p[1]; if (p[1] > hi) hi = p[1]; }
+  for (let y = Math.floor(lo), bot = Math.ceil(hi); y <= bot; y++) {
+    const q = y + .5; xs.length = 0;
+    for (let i = 0; i < n; i++) { const a = P[i], b = P[i + 1 === n ? 0 : i + 1], y0 = a[1], y1 = b[1]; if ((y0 <= q) !== (y1 <= q)) xs.push(a[0] + (q - y0) * (b[0] - a[0]) / (y1 - y0)); }
+    if (xs.length > 2) xs.sort((a, b) => a - b); else if (xs.length === 2 && xs[0] > xs[1]) { const z = xs[0]; xs[0] = xs[1]; xs[1] = z; }
+    for (let i = 0; i + 1 < xs.length; i += 2) { const a = Math.round(xs[i]), b = Math.round(xs[i + 1]); if (b > a) out.push(a, y, b - a); }
   }
+  return out;
+}
+function scan(c, P, col, dx = 0, dy = 0) { c.fillStyle = col; const s = spans(P); for (let i = 0; i < s.length; i += 3) c.fillRect(s[i] + dx, s[i + 1] + dy, s[i + 2], 1); }
+function edged(c, P, col, out) { // tô kèm viền 1 điểm ảnh bốn phía: quét một lần rồi dùng lại
+  const s = spans(P); c.fillStyle = out;
+  for (let i = 0; i < s.length; i += 3) { c.fillRect(s[i] - 1, s[i + 1], s[i + 2] + 2, 1); c.fillRect(s[i], s[i + 1] - 1, s[i + 2], 3); }
+  c.fillStyle = col; for (let i = 0; i < s.length; i += 3) c.fillRect(s[i], s[i + 1], s[i + 2], 1);
 }
 const RING = [[-2, 0], [2, 0], [0, -2], [0, 2], [-1, -1], [1, -1], [-1, 1], [1, 1]];
 function shapeP(c, P, col, edge = true) { if (edge) for (const [x, y] of RING) scan(c, P, OUT, x, y); scan(c, P, col); }
@@ -87,11 +93,11 @@ function bit(n, x, y, rot = 0) { const q = NP[n]; sctx.save(); sctx.translate(Ma
 const IDLE = { x: 0, y: 0, rot: 0, torso: 6, head: 0, aB: -72, fB: -30, aF: 46, fF: 80, tL: -24, kL: -34, tR: 33, kR: 5, al: 1, sw: 0, eye: 0, n: 52, m: 8, g: 0 };
 const LOW_W = 360, LOW_H = 460, SX = 180, SY = 432; // gốc chân trong khung
 const spr = document.createElement('canvas'); spr.width = LOW_W; spr.height = LOW_H;
-const sctx = spr.getContext('2d');
+const sctx = spr.getContext('2d', { willReadFrequently: true }); // hàng nghìn nét 1 điểm ảnh: vẽ bằng CPU nhanh hơn đẩy từng nét sang card đồ hoạ
 const PANT = '#24202e', PANT_D = '#16131c', PANT_H = '#433d55', SHIRT = '#f6f2ea', SHIRT_D = '#cbc4c6', SHIRT_DD = '#a39caa', INK = '#17101f', VIO = '#8b4fe0', VIO_H = '#d2adff';
 let SPOTS = [];
 
-const fillP = (P, col, edge = true) => { if (edge) for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) scan(sctx, P, OUT, x, y); scan(sctx, P, col); };
+const fillP = (P, col, edge = true) => { if (edge) edged(sctx, P, col, OUT); else scan(sctx, P, col); };
 // chi tô ba sắc độ: nền, dải tối phía sau, vệt sáng phía trước
 function limb(a, b, wa, wb, base, dark, light, edge = true) {
   fillP(bar(a, b, wa, wb), base, edge);

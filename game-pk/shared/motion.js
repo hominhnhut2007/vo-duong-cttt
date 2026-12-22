@@ -4,6 +4,7 @@
  *   2. Sức nặng: nhún gối khi tiếp đất, khi hãm chạy, khi đổi hướng, khi tung đòn đứng.
  *   3. Phản ứng: bật đầu và thân khi trúng đòn, dội lại khi đỡ đòn.
  *   4. Cử chỉ riêng khi đứng yên lâu (GESTURE).
+ *   5. Mềm khớp: khuỷu và gối gập thêm khi tay, chân đang vung; ống chân trễ theo đùi; giữ dáng nào cũng còn thở và đổi trọng tâm (không đứng hình).
  * Luật khớp (CLAUDE.md): chỉ cộng góc vào khớp có sẵn, không kéo giãn đoạn nào; khuỷu và gối không bị đẩy qua chiều ngược.
  * Chỉnh từng người ở PROFILE. Tắt thử để so: MOTION.on = false trong console. */
 (() => {
@@ -11,7 +12,7 @@
   const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 
   // góc tối đa được lệch thêm (độ) và hệ số quán tính của từng khớp
-  const JOINT = { torso: [5, .5], head: [8, .55], aF: [8, .45], aB: [9, .5], fF: [13, .6], fB: [15, .65], aL: [8, .5], aR: [8, .5], axA: [12, .5], sa: [14, .6], tail: [20, .7] };
+  const JOINT = { torso: [7, .5], head: [10, .6], aF: [14, .55], aB: [16, .6], fF: [25, .85], fB: [28, .9], aL: [14, .6], aR: [14, .6], kL: [9, .5], kR: [9, .5], axA: [12, .5], sa: [14, .6], tail: [20, .7] };
   /* k: độ cứng (lớn = giật nhanh, đứng lại nhanh), d: độ hãm; arm/head/torso: nhân biên độ; heavy: nhún sâu cỡ nào khi tiếp đất, hãm người */
   const PROFILE = {
     khuong: { k: .15, d: .34, arm: .9, head: 1, torso: 1, heavy: .45 },
@@ -28,6 +29,8 @@
 
   /* cử chỉ lúc đứng yên: GESTURE[id][dạng - 1] = [số khung, t => góc cần đưa tới]; vào ra êm tự động */
   const S = Math.sin;
+  /* thở và đổi trọng tâm, luôn chạy: [biên độ (độ), nhịp, lệch pha]; mỗi khớp một pha nên sóng chuyền từ thân ra vai, khuỷu */
+  const LIVE = { torso: [1.3, 1, 0], head: [1.6, 1, -1.1], aF: [3, 1, -.7], fF: [5.5, 1, -1.5], aB: [3.4, 1, -1], fB: [6, 1, -1.9], aL: [3, 1, -.7], aR: [3, 1, -1] };
   const GESTURE = {
     thac: [[70, t => ({ aF: 56, fF: 148 + S(t / 4) * 5, head: 5, glow: t % 18 < 7 && t > 16 && t < 56 ? '#37e39a' : undefined })], // giơ chìa khoá bấm tìm xe
       [80, t => ({ tail: 6 + S(t / 5) * 24, head: -2 + S(t / 9) * 6 })]],
@@ -47,7 +50,7 @@
   const WAIT = 170, REPEAT = 330; // đứng yên bấy nhiêu khung thì làm cử chỉ, rồi lặp lại
   const GROUNDED = n => /^(idle|run|guard|hit|j\d)$/.test(n);
 
-  const state = a => a._mo || (a._mo = { o: {}, v: {}, d: {}, prev: null, form: a.form, an: a.an, face: a.face, alt: 0, hp: a.hp, sq: null, idle: 0, seed: (a.x || 0) % 97 });
+  const state = a => a._mo || (a._mo = { o: {}, v: {}, d: {}, prev: null, form: a.form, an: a.an, face: a.face, alt: 0, hp: a.hp, sq: null, idle: 0, seed: (a.x || 0) % 97, ph: (a.x || 0) % 6, bend: { aF: 0, aB: 0 }, knee: { tL: 0, tR: 0 }, live: 0 });
   function dip(m, amt, dur) { if (!m.sq || amt >= sink(m)) m.sq = { t: 0, amt, dur }; }
   function sink(m) { const q = m.sq; if (!q) return 0; return q.amt * (q.t < 3 ? smooth(q.t / 3) : 1 - smooth((q.t - 3) / q.dur)); }
   const kick = (m, k, v) => { m.v[k] = (m.v[k] || 0) + v; };
@@ -80,6 +83,10 @@
       const T = m.t || (m.t = p.t.map(() => [0, 0, 0, 0, 0, 0]));
       p.t.forEach((q, i) => { const s = T[i], b = m.prev && Array.isArray(m.prev.t) && m.prev.t[i]; if (!s) return; for (let c = 0; c < 2; c++) { let d = b ? q[c] - b[c] : 0; if (Math.abs(d) > 160) d = 0; s[2 + c] = (s[2 + c] + (s[4 + c] - d) * (Math.abs(d) > Math.abs(s[4 + c]) ? .15 : .4) - .13 * s[c]) * .7; s[c] += s[2 + c]; s[4 + c] = d; } });
     }
+    /* tay, chân đang vung nhanh thì khuỷu, gối gập thêm; dừng thì duỗi ra từ từ */
+    for (const [B, f] of [[m.bend, .8], [m.knee, .5]]) for (const k in B) { const v = m.prev && num(p[k]) && num(m.prev[k]) ? Math.abs(p[k] - m.prev[k]) : 0, to = v > 75 ? 0 : v * f; B[k] += (to - B[k]) * (to > B[k] ? .3 : .16); }
+    /* nhịp thở: đứng yên thì chậm, đang đánh thì nhanh hơn; ngã, bay thì tắt dần */
+    const calm = GROUNDED(a.an) || a.an === 'guard'; m.ph += a.an === 'idle' ? .062 : .1; m.live += ((/^(down|launch|lose)$/.test(a.an) ? 0 : a.an === 'run' ? .3 : calm ? 1 : .6) - m.live) * .08;
     if (m.sq && ++m.sq.t > m.sq.dur + 3) m.sq = null;
     m.idle = a.an === 'idle' ? m.idle + 1 : 0;
     m.prev = p; m.an = a.an; m.face = a.face; m.alt = a.alt || 0; m.hp = a.hp;
@@ -98,12 +105,22 @@
       const u = a.an === 'run' ? c * .35 : c; for (const k of ['tL', 'kL', 'tR', 'kR']) q[k] += (crouch[k] - q[k]) * u;
       q.torso += 8 * u; q.head = (q.head || 0) - 5 * u; if (num(q.aB)) q.aB -= 8 * u;
     }
+    /* sống động: thở, tay đung đưa, dồn trọng tâm qua lại giữa hai chân (gối nhún theo, bàn chân đứng yên) */
+    const lv = m.live * (gt >= 0 && G && gt % REPEAT < G[0] ? .4 : 1);
+    if (lv > .01) {
+      for (const k in LIVE) if (num(q[k])) q[k] += LIVE[k][0] * lv * S(m.ph * LIVE[k][1] + LIVE[k][2]) * (/^[af]/.test(k) ? P.arm : 1);
+      if (stand && crouch && a.an !== 'run') { const u = lv * (.09 + .09 * S(m.ph - .4)); for (const k of ['tL', 'kL', 'tR', 'kR']) q[k] += (crouch[k] - q[k]) * u; }
+    }
+    /* khuỷu gập theo đà vung tay */
+    for (const [A, F] of [['aF', 'fF'], ['aB', 'fB']]) if (num(q[F]) && m.bend[A] > .3) q[F] += soft(m.bend[A], 20) * P.arm;
     /* quán tính */
-    for (const k in JOINT) if (num(q[k]) && m.o[k]) q[k] += soft(m.o[k], JOINT[k][0]) * (k === 'torso' ? P.torso : k === 'head' ? P.head : /^[af][FBLR]$/.test(k) ? P.arm : 1);
+    for (const k in JOINT) if (num(q[k]) && m.o[k]) q[k] += soft(m.o[k], JOINT[k][0]) * (k === 'torso' ? P.torso : k === 'head' ? P.head : /^[af][FBLR]$/.test(k) ? P.arm : /^k/.test(k) ? (stand && a.an !== 'run' ? .25 : 1) : 1);
     /* cổ chỉ ngả tới mức người ngả được (trừ dáng gốc đã ngả hơn, như bơi, lướt) */
     if (num(q.head)) { const lim = Math.max(20, Math.abs(p.head || 0)); q.head = clamp(q.head, -lim, lim); }
     /* khuỷu chỉ gập về trước: không để quán tính đẩy ngược quá dáng gốc */
     for (const s of ['F', 'B']) { const A = 'a' + s, F = 'f' + s; if (num(q[A]) && num(q[F])) q[F] = Math.max(q[F], q[A] + Math.min(0, p[F] - p[A])); }
+    /* gối: đùi đang vung thì ống chân gập thêm ra sau; quán tính không được bẻ ống chân sang phía kia của đùi */
+    for (const s of ['L', 'R']) { const T = 't' + s, K = 'k' + s; if (!num(p[T]) || !num(p[K]) || !num(q[K])) continue; const b = p[K] - p[T]; if (b < 0) q[K] = Math.min(q[K] - soft(m.knee[T], 14), q[T]); else q[K] = Math.max(q[K], q[T] + Math.min(b, 0)); }
     if (Array.isArray(p.t) && m.t) q.t = p.t.map((z, i) => m.t[i] ? [z[0] + soft(m.t[i][0], 16), z[1] + soft(m.t[i][1], 14), z[2], z[3]] : z);
     return q;
   }
@@ -120,11 +137,18 @@
     };
   }
 
-  /* người dán nguyên ảnh mẫu khi đứng yên: vẫn đúng từng pixel, chỉ nửa người trên hạ 1 px theo nhịp thở */
-  function paste(g, img, x, y, a, waist = .5) {
+  /* người dán nguyên ảnh mẫu khi đứng yên: ảnh vẫn là ảnh đó, chỉ xê dịch từng dải 1-2 px cho sống:
+   * hông nhún thì ống chân ngắn lại vài hàng (gối chùng), bàn chân đứng yên; hai tay ở hai mép ảnh lên xuống trễ hơn thân; vai và đầu lắc nhẹ. */
+  function paste(g, img, x, y, a, waist = .5, w = img.width, h = img.height) {
     const m = a._mo; if (!MOTION.on || !m) return g.drawImage(img, x, y);
-    const w = img.width, h = img.height, cut = Math.round(h * waist), dy = S((m.idle + m.seed) / 15) > .15 ? 1 : 0;
-    g.drawImage(img, 0, cut, w, h - cut, x, y + cut, w, h - cut); g.drawImage(img, 0, 0, w, cut, x, y + dy, w, cut);
+    const cut = Math.round(h * waist), foot = Math.round(h * .88), e = smooth(m.idle / 24), ph = m.ph;
+    const drop = Math.round((1 + S(ph)) * 1.25 * e); // 0..2 px: hông hạ
+    // chân: từ hông tới cổ chân rút bớt drop hàng, rải đều
+    const n = drop + 1, L = foot - cut; let sy = cut, dy = y + cut + drop;
+    for (let i = 0; i < n; i++) { const hh = Math.round(L * (i + 1) / n) - Math.round(L * i / n), keep = i < n - 1 ? hh - 1 : hh; g.drawImage(img, 0, sy, w, keep, x, dy, w, keep); sy += hh; dy += keep; }
+    g.drawImage(img, 0, foot, w, h - foot, x, y + foot, w, h - foot);
+    // thân trên: từng cột 3 px, càng ra mép càng trễ và lên xuống nhiều hơn
+    const mid = w / 2; for (let c = 0; c < w; c += 3) { const cw = Math.min(3, w - c), far = clamp((Math.abs(c + 1 - mid) / mid - .34) / .5, 0, 1), up = Math.round(far * S(ph - .9 - far * .8 + (c > mid ? .5 : 0)) * 1.9 * e); g.drawImage(img, c, 0, cw, cut + 1, x + c, y + drop + up, cw, cut + 1); }
   }
   const busy = a => { const m = a._mo; return !!(MOTION.on && m && (sink(m) > .04 || m.idle < 9 && Math.abs(m.o.torso || 0) > 1.5)); }; // còn đang nhún, hãm: vẽ bằng khung xương, chưa dán ảnh
 

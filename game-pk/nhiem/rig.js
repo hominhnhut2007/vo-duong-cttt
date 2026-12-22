@@ -29,15 +29,35 @@ function pline(P, w, c) { // đường khối vuông cho hiệu ứng
 
 /* ---------- tô điểm ảnh ---------- */
 const OUT = '#140f1a';
-function scan(c, P, col, dx = 0, dy = 0) {
-  c.fillStyle = col;
-  const ys = P.map(p => p[1]), top = Math.floor(Math.min(...ys)), bot = Math.ceil(Math.max(...ys));
-  for (let y = top; y <= bot; y++) {
-    const q = y + .5, xs = [];
-    for (let i = 0; i < P.length; i++) { const [x0, y0] = P[i], [x1, y1] = P[(i + 1) % P.length]; if ((y0 <= q) !== (y1 <= q)) xs.push(x0 + (q - y0) * (x1 - x0) / (y1 - y0)); }
-    xs.sort((a, b) => a - b);
-    for (let i = 0; i + 1 < xs.length; i += 2) { const a = Math.round(xs[i]), b = Math.round(xs[i + 1]); if (b > a) c.fillRect(a + dx, y + dy, b - a, 1); }
+/* tô thẳng vào bộ nhớ: thân ghép từ mấy nghìn nét 1 điểm ảnh, gọi fillRect từng nét tốn hơn 10 ms mỗi khung.
+ * SOFT.on: scan, edged, dots của khung thân ghi màu vào mảng, softFlush() đẩy cả lớp ra canvas một lần. */
+const SOFT = { on: false, im: null, u: null, w: 0, h: 0, x0: 0, y0: 0, x1: 0, y1: 0 }, RGBA = new Map();
+const rgba = c => { let v = RGBA.get(c); if (v === undefined) { const h = c.length === 4 ? [...c.slice(1)].map(q => q + q).join('') : c.slice(1); v = (0xff000000 | parseInt(h.slice(4, 6), 16) << 16 | parseInt(h.slice(2, 4), 16) << 8 | parseInt(h.slice(0, 2), 16)) >>> 0; RGBA.set(c, v); } return v; };
+function softRect(x, y, w, h, v) {
+  const a = Math.max(0, x), b = Math.min(SOFT.w, x + w), q = Math.min(SOFT.h, y + h); if (a >= b) return;
+  for (let j = Math.max(0, y); j < q; j++) SOFT.u.fill(v, j * SOFT.w + a, j * SOFT.w + b);
+  if (a < SOFT.x0) SOFT.x0 = a; if (b > SOFT.x1) SOFT.x1 = b; if (y < SOFT.y0) SOFT.y0 = Math.max(0, y); if (q > SOFT.y1) SOFT.y1 = q;
+}
+function softClear() { SOFT.u.fill(0); SOFT.x0 = SOFT.w; SOFT.y0 = SOFT.h; SOFT.x1 = SOFT.y1 = 0; }
+function softFlush(c) { if (SOFT.x1 > SOFT.x0 && SOFT.y1 > SOFT.y0) c.putImageData(SOFT.im, 0, 0, SOFT.x0, SOFT.y0, SOFT.x1 - SOFT.x0, SOFT.y1 - SOFT.y0); }
+const soft = c => SOFT.on && c === sctx;
+function spans(P) { // quét đa giác thành các đoạn ngang [x, y, rộng, ...]
+  const n = P.length, out = [], xs = []; let lo = 1e9, hi = -1e9; for (const p of P) { if (p[1] < lo) lo = p[1]; if (p[1] > hi) hi = p[1]; }
+  for (let y = Math.floor(lo), bot = Math.ceil(hi); y <= bot; y++) {
+    const q = y + .5; xs.length = 0;
+    for (let i = 0; i < n; i++) { const a = P[i], b = P[i + 1 === n ? 0 : i + 1], y0 = a[1], y1 = b[1]; if ((y0 <= q) !== (y1 <= q)) xs.push(a[0] + (q - y0) * (b[0] - a[0]) / (y1 - y0)); }
+    if (xs.length > 2) xs.sort((a, b) => a - b); else if (xs.length === 2 && xs[0] > xs[1]) { const z = xs[0]; xs[0] = xs[1]; xs[1] = z; }
+    for (let i = 0; i + 1 < xs.length; i += 2) { const a = Math.round(xs[i]), b = Math.round(xs[i + 1]); if (b > a) out.push(a, y, b - a); }
   }
+  return out;
+}
+function scan(c, P, col, dx = 0, dy = 0) { const s = spans(P); if (soft(c)) { const v = rgba(col); for (let i = 0; i < s.length; i += 3) softRect(s[i] + dx, s[i + 1] + dy, s[i + 2], 1, v); return; } c.fillStyle = col; for (let i = 0; i < s.length; i += 3) c.fillRect(s[i] + dx, s[i + 1] + dy, s[i + 2], 1); }
+function edged(c, P, col, out) { // tô kèm viền 1 điểm ảnh bốn phía: quét một lần rồi dùng lại
+  const s = spans(P);
+  if (soft(c)) { const o = rgba(out), v = rgba(col); for (let i = 0; i < s.length; i += 3) { softRect(s[i] - 1, s[i + 1], s[i + 2] + 2, 1, o); softRect(s[i], s[i + 1] - 1, s[i + 2], 3, o); } for (let i = 0; i < s.length; i += 3) softRect(s[i], s[i + 1], s[i + 2], 1, v); return; }
+  c.fillStyle = out;
+  for (let i = 0; i < s.length; i += 3) { c.fillRect(s[i] - 1, s[i + 1], s[i + 2] + 2, 1); c.fillRect(s[i], s[i + 1] - 1, s[i + 2], 3); }
+  c.fillStyle = col; for (let i = 0; i < s.length; i += 3) c.fillRect(s[i], s[i + 1], s[i + 2], 1);
 }
 const oval = (x, y, rx, ry = rx, n = 20) => Array.from({ length: n }, (_, i) => [x + Math.cos(i / n * 6.283) * rx, y + Math.sin(i / n * 6.283) * ry]);
 function bar(a, b, wa, wb = wa) { // thanh thuôn, đầu tròn
@@ -46,7 +66,7 @@ function bar(a, b, wa, wb = wa) { // thanh thuôn, đầu tròn
   for (let i = 0; i <= 6; i++) { const q = an - Math.PI / 2 + i / 6 * Math.PI; P.push([b[0] + Math.cos(q) * wb / 2, b[1] + Math.sin(q) * wb / 2]); }
   return P;
 }
-function dots(c, pts, w, col) { c.fillStyle = col; for (let i = 0; i + 1 < pts.length; i++) { const [a, b] = [pts[i], pts[i + 1]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])) || 1; for (let k = 0; k <= n; k++) c.fillRect(Math.round(lerp(a[0], b[0], k / n) - w / 2), Math.round(lerp(a[1], b[1], k / n) - w / 2), w, w); } }
+function dots(c, pts, w, col) { const on = soft(c), v = on ? rgba(col) : 0; if (!on) c.fillStyle = col; for (let i = 0; i + 1 < pts.length; i++) { const [a, b] = [pts[i], pts[i + 1]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])) || 1; for (let k = 0; k <= n; k++) { const x = Math.round(lerp(a[0], b[0], k / n) - w / 2), y = Math.round(lerp(a[1], b[1], k / n) - w / 2); if (on) softRect(x, y, w, w, v); else c.fillRect(x, y, w, w); } } }
 
 /* ---------- đầu: vẽ từng điểm ảnh ở cỡ thật, nhìn 3/4 sang phải ---------- */
 // tóc bạc khói ánh tím (sáng → tối), da, gọng kính browline, dây tai nghe
@@ -142,8 +162,9 @@ for (const f of [1, 2]) for (const e of [0, 1, 2]) { const cv = Object.assign(do
 const IDLE = { x: 0, y: 0, rot: 0, torso: 8, head: 0, aB: -16, fB: 96, aF: 26, fF: 148, tL: -30, kL: -30, tR: 34, kR: 6, al: 1, eye: 0 };
 const LOW_W = 360, LOW_H = 460, SX = 180, SY = 432; // gốc chân trong khung
 const spr = document.createElement('canvas'); spr.width = LOW_W; spr.height = LOW_H;
-const sctx = spr.getContext('2d');
-const fillP = (P, col, edge = true) => { if (edge) for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) scan(sctx, P, OUT, x, y); scan(sctx, P, col); };
+const sctx = spr.getContext('2d'); SOFT.w = LOW_W; SOFT.h = LOW_H; SOFT.im = sctx.createImageData(LOW_W, LOW_H); SOFT.u = new Uint32Array(SOFT.im.data.buffer);
+const armCv = document.createElement('canvas'); armCv.width = LOW_W; armCv.height = LOW_H; const armC = armCv.getContext('2d'); // tay trước nằm trên đầu nên là lớp riêng
+const fillP = (P, col, edge = true) => { if (edge) edged(sctx, P, col, OUT); else scan(sctx, P, col); };
 
 const TEE = ['#121118', '#1b1a22', '#2a2833', '#3d3a4a'];                 // áo thun đen ôm: tối → sáng
 const RED = ['#5a0f16', '#8e1a22', '#c8282e', '#e0464a'], BLUE = ['#0f2456', '#183a86', '#2552b8', '#3a72e0'], WEB = '#1a0f14'; // quần đùi người nhện
@@ -212,6 +233,7 @@ function pixelBody(p, form, tint, t = 0, opt = {}) {
   const drop = Math.max(Math.cos(p.tL * R) * 35 + Math.cos(p.kL * R) * 34, Math.cos(p.tR * R) * 35 + Math.cos(p.kR * R) * 34);
   const hip = [SX + p.x, SY - 8 - (p.rot ? 66 : drop) + p.y];
   if (p.rot) { sctx.translate(...hip); sctx.rotate(p.rot * R); sctx.translate(-hip[0], -hip[1]); }
+  SOFT.on = !p.rot; if (SOFT.on) softClear(); // người đang xoay (bị hất, nằm) thì vẽ kiểu cũ
   const u = [Math.sin(p.torso * R), -Math.cos(p.torso * R)], n = [-u[1], u[0]];
   const at = (h, side) => [hip[0] + u[0] * h * 1.1 + n[0] * side, hip[1] + u[1] * h * 1.1 + n[1] * side];
   const neck = at(54, 2), shB = at(44, -3), shF = at(43, -9);
@@ -230,9 +252,12 @@ function pixelBody(p, form, tint, t = 0, opt = {}) {
     fillP([at(34, 0), at(34, 10), at(22, 10), at(22, 0)], TAG.card); scan(sctx, [at(34, 0), at(34, 10), at(31, 10), at(31, 0)], TAG.red);
     for (const h of [28, 25]) dots(sctx, [at(h, 2), at(h, 8)], 1, '#9aa3b8');
   }
+  if (SOFT.on) softFlush(sctx);
   sctx.save(); sctx.translate(Math.round(neck[0]), Math.round(neck[1])); sctx.rotate((p.torso * .35 + p.head) * R);
   sctx.drawImage(HEADS[form === 2 ? 2 : 1][clamp(Math.round(p.eye || 0), 0, 2)], -HAX, -HAY + 4); sctx.restore();
+  if (SOFT.on) softClear();
   arm(shF, p.aF, p.fF, form, true);
+  if (SOFT.on) { armC.clearRect(0, 0, LOW_W, LOW_H); softFlush(armC); SOFT.on = false; sctx.drawImage(armCv, 0, 0); }
   sctx.setTransform(1, 0, 0, 1, 0, 0);
   if (tint) { sctx.globalCompositeOperation = 'source-atop'; sctx.fillStyle = tint; sctx.fillRect(0, 0, LOW_W, LOW_H); sctx.globalCompositeOperation = 'source-over'; }
   return spr;

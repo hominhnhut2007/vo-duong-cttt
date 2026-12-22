@@ -223,16 +223,18 @@ function snap(cv, ctx2, x, y, w, h) {
   }
   ctx2.putImageData(im, x, y);
 }
-const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
-const [spr, sctx] = mk(600, 420), [spr2, sctx2] = mk(600, 420), SX = 300, SY = 370;
+const mk = (w, h, cpu) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: !!cpu })]; };
+const BODY_CPU = [...mk(600, 420, 1), ...mk(600, 420, 1)], BODY_GPU = [...mk(600, 420), ...mk(600, 420)]; // cảnh cận (full) cần đọc điểm ảnh để chốt bảng màu; trong sân vẽ thẳng trên card đồ hoạ, STYLE chốt pixel sau, nhanh hơn nhiều
+const SX = 300, SY = 370;
 const SPRK = .63, HS = 1.05, LX = -2, LY = -19; // cùng Duy Khương: vẽ đủ cỡ (cao ~190 px, đầu 54×50) rồi thu về sân
 function pixelBody(pose, form, tint, full) { // trả về khung pixel của một tư thế, gốc chân ở (SX, SY), mặt quay phải
+  const [spr, sctx, spr2, sctx2] = full ? BODY_CPU : BODY_GPU;
   const keep = g; g = sctx; sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.imageSmoothingEnabled = false; sctx.clearRect(0, 0, 600, 420);
   HDEFER = !full; HPOS = null; HPASTE = null; sctx.save(); sctx.translate(SX, SY); drawBody(pose, form); sctx.restore(); HDEFER = false;
   if (full && !(window.STYLE && STYLE.fast)) snap(spr, sctx, 0, 0, 600, 420); // trong sân: không chốt màu ở cỡ lớn, để STYLE thu nhỏ rồi chốt pixel y như Duy Khương
   if (tint) { sctx.globalCompositeOperation = 'source-atop'; sctx.fillStyle = tint; sctx.fillRect(0, 0, 600, 420); sctx.globalCompositeOperation = 'source-over'; }
   g = keep; if (full) return spr;
-  sctx2.setTransform(1, 0, 0, 1, 0, 0); sctx2.clearRect(0, 0, 600, 420); sctx2.imageSmoothingEnabled = true; sctx2.imageSmoothingQuality = 'high';
+  sctx2.setTransform(1, 0, 0, 1, 0, 0); sctx2.clearRect(0, 0, 600, 420); sctx2.imageSmoothingEnabled = true; sctx2.imageSmoothingQuality = 'low';
   sctx2.translate(SX, SY); sctx2.scale(SPRK, SPRK); sctx2.drawImage(spr, -SX, -SY); sctx2.setTransform(1, 0, 0, 1, 0, 0);
   if (HPOS && HP[HPOS.F].complete && HP[HPOS.F].naturalWidth) { const F = HPOS.F; // đầu ảnh mẫu dán đúng cỡ sân, không qua thu nhỏ
     hcx.setTransform(1, 0, 0, 1, 0, 0); hcx.clearRect(0, 0, 64, 64); hcx.imageSmoothingEnabled = false; hcx.drawImage(HP[F], 0, 0);

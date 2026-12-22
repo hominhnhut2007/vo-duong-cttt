@@ -56,7 +56,7 @@ class Actor {
       const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.save(); g.translate(Math.round(this.x + jx), GY - Math.round(this.alt)); g.scale(this.face, 1);
       fcx.setTransform(1, 0, 0, 1, 0, 0); fcx.clearRect(0, 0, 128, 160); fcx.drawImage(FULL, 0, 0);
       if (tint) { fcx.globalCompositeOperation = 'source-atop'; fcx.fillStyle = tint; fcx.fillRect(0, 0, 128, 160); fcx.globalCompositeOperation = 'source-over'; }
-      if (window.MOTION) MOTION.paste(g, fcv, -FULL_AX, -FULL_AY, this, .37); else g.drawImage(fcv, -FULL_AX, -FULL_AY); g.restore(); g.imageSmoothingEnabled = sm; g.globalAlpha = 1; return;
+      if (window.MOTION) MOTION.paste(g, fcv, -FULL_AX, -FULL_AY, this, .5, FULL.naturalWidth, FULL.naturalHeight); else g.drawImage(fcv, -FULL_AX, -FULL_AY); g.restore(); g.imageSmoothingEnabled = sm; g.globalAlpha = 1; return;
     }
     blit(Math.round(this.x + jx), GY, SPRK, Math.round(this.alt));
     if (rec && rec.length) { // mảnh thân ảnh mẫu: dán 1:1 theo đúng khớp, không qua thu nhỏ
