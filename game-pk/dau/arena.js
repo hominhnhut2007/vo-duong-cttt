@@ -134,6 +134,8 @@ TRAITS.nhiem = `const AURA = ['#7fd8ff', '#ffffff']; const SPEED = [4.6, 5.8], D
   const HELPER = () => { if (me.cd) me.cd--; track(); };
   const EXTRA = () => aiTag();`;
 
+// lớp chuyển động chung (shared/motion.js): quán tính, nhún gối, cử chỉ; chỉ đổi lúc vẽ
+const MOTION_GLUE = "\n;if (window.MOTION) MOTION.install(Actor, '$ID', { crouch: typeof CROUCH !== 'undefined' ? CROUCH : typeof LOW !== 'undefined' ? LOW : null, busy: () => !!(cut || ult) });";
 const FROM_FILE = location.protocol === 'file:'; // mở trực tiếp: đọc từ bundle.js (tạo bằng build.py)
 async function readSource(path) {
   if (FROM_FILE) { if (!window.BUNDLE) throw new Error('Thiếu bundle.js, chạy: python build.py'); return window.BUNDLE[path]; }
@@ -153,7 +155,7 @@ async function loadChar(id, slot) {
   els.psi = el('psi' + slot) || document.createElement('i'); els.dlg.style.display = 'none';
   const ROUTE = id === 'khuong' ? "\n;route = (a = me) => a.form === 1 && a.ctx >= 100 && a.en >= 100 ? { id: 'ctx', cost: 100 } : null;" // Khương: đủ thanh biến hình của 3 AI và 1 vạch
     : "\n;route = (a = me) => a.form === 1 && a.en >= 300 ? { id: 'ap', cost: 300 } : null;"; // người khác: đầy 3 vạch năng lượng mới biến hình, tốn cả 3
-  const make = new Function('document', 'addEventListener', 'requestAnimationFrame', 'REF', 'HUD', 'SIDE', src + '\n' + TRAITS[id] + ROUTE + GLUE);
+  const make = new Function('document', 'addEventListener', 'requestAnimationFrame', 'REF', 'HUD', 'SIDE', src + '\n' + TRAITS[id] + ROUTE + MOTION_GLUE.replace('$ID', id) + GLUE);
   const api = make(fakeDoc, () => { }, () => { }, referee, hud, slot);
   api.id = id; api.label = c.name; api.slot = slot; api.ai = { cool: 30, guard: 0, dx: 0 };
   await api.ready();
