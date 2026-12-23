@@ -485,4 +485,47 @@ function render() {
 }
 let last = 0;
 function loop(ts) { if (!window.DBG_HOLD) { acc += Math.min(60, ts - last) * (slow ? .25 : 1); while (acc >= 16.66) { acc -= 16.66; tick(); } render(); } last = ts; requestAnimationFrame(loop); }
+/* ---------- cảnh vào sân: lái xe chữ V tới, xe nổ, nhảy xuống đánh (sân đấu gọi, 150 khung) ---------- */
+const INTRO = (() => {
+  const BOOM = 74, LAND = 112, LEAP = { air: true, torso: -8, head: -10, tL: -30, kL: -66, tR: 52, kR: -12, aB: -60, fB: -30, aF: 112, fF: 160 }, CROUCH = { torso: 22, head: -12, tL: -58, kL: 14, tR: 66, kR: 4, aF: 46, fF: 74, aB: -44, fB: 0 };
+  let home = 0, bits = [];
+  const carX = t => home - me.face * 540 * (1 - ease(clamp(t / 54, 0, 1)));
+  function car(x, y, t) {
+    const f = me.face; vehicle('car', x, y, f);
+    g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(f, 1); // Thác ngồi lái, nhìn qua cửa sổ trước
+    g.beginPath(); g.moveTo(-1, -71); g.lineTo(29, -71); g.lineTo(45, -51); g.lineTo(-1, -51); g.clip();
+    g.fillStyle = '#78b584'; g.fillRect(4, -55, 26, 6);
+    if (HP.complete && HP.naturalWidth) g.drawImage(HP, 17 - HP_AX, -52 - HP_AY);
+    g.restore();
+    if (t > 56 && t % 10 < 5) { disc(x + 82 * f, y - 30, 4, '#ff5a4f'); disc(x - 84 * f, y - 30, 4, '#ff5a4f'); }
+  }
+  return {
+    step(t) {
+      if (t === 1) { home = me.x; bits = []; sfx('rev'); say('Xe chữ V, bao êm.', 48); }
+      if (t < 54 && t % 4 === 0) dust(carX(t) - 80 * me.face, GY, 3, -me.face, 6);
+      if (t >= 54 && t < BOOM && t % 4 === 0) { dust(home + 62 * me.face, GY - 46, 3, 0, 8); if (t > 62) sparks(home + rnd(-60, 60), GY - rnd(20, 60), '#ffd23f', 5); }
+      if (t === 56) say('Ủa… sao khói?', 30);
+      if (t === BOOM) {
+        flash = 14; shake = 24; sfx('bonkBig'); debris(home, GY - 30, 22, '#70b8a8'); dust(home, GY, 22, 0, 13); say('XE NỔ!!!', 40);
+        const [sx, sy, w, h] = ATLAS.car; for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) bits.push({ sx: sx + i * w / 4, sy: sy + j * h / 2, w: w / 4, h: h / 2, x: home + (i - 1.5) * w / 4 * me.face, y: GY + 3 - (j ? h / 4 : h * 3 / 4), vx: (i - 1.5) * 5 * me.face + rnd(-2, 2), vy: rnd(-13, -6) - (j ? 0 : 3), a: 0, va: rnd(-.3, .3) });
+      }
+      for (const b of bits) { b.vy += .62; b.x += b.vx; b.y += b.vy; b.a += b.va; if (b.y > GY - 6) { b.y = GY - 6; b.vy *= -.35; b.vx *= .7; b.va *= .6; } }
+      if (t === LAND) { shake = 10; dust(home, GY, 14, 0, 9); crack(home, 0); say('Thôi đánh luôn.', 36); }
+      me.pose = t < LAND ? { ...IDLE, ...LEAP } : t < 126 ? mix({ ...IDLE, ...LEAP }, { ...IDLE, ...CROUCH }, ease((t - LAND) / 8)) : mix({ ...IDLE, ...CROUCH }, IDLE, ease(clamp((t - 126) / 20, 0, 1)));
+      me.pose.air = t < LAND;
+      if (t === 149) me.pose = { ...IDLE };
+    },
+    draw(t) {
+      if (t < BOOM) return car(carX(t), GY + 3 + (t % 6 < 3 && t < 54 ? 1 : 0), t);
+      if (t < BOOM + 14) { const k = (t - BOOM) / 14, r = 26 + 90 * ease(k); disc(home, GY - 46, Math.round(r * .8), 'rgba(255,140,50,' + (.85 * (1 - k)) + ')'); disc(home, GY - 46, Math.round(r * .5), 'rgba(255,230,130,' + (1 - k) + ')'); ring(home, GY - 46, r * 1.3, 4, '#fff6e0'); }
+      g.save(); g.imageSmoothingEnabled = false; g.globalAlpha = clamp((140 - t) / 18, 0, 1);
+      for (const b of bits) { g.save(); g.translate(Math.round(b.x), Math.round(b.y)); g.rotate(b.a); g.scale(me.face, 1); g.filter = 'brightness(.6)'; g.drawImage(IMG, b.sx, b.sy, b.w, b.h, -b.w / 2, -b.h / 2, b.w, b.h); g.restore(); }
+      g.restore();
+      const u = clamp((t - BOOM) / (LAND - BOOM), 0, 1), x0 = me.x, a0 = me.alt;
+      me.x = home + 20 * me.face * (1 - u); me.alt = u < 1 ? 26 * (1 - u) + Math.sin(u * Math.PI) * 140 : 0;
+      me.draw(); me.x = x0; me.alt = a0;
+    }
+  };
+})();
+
 IMG.decode().then(() => { stage(); reset(1); requestAnimationFrame(t => { last = t; loop(t); }); });

@@ -588,4 +588,32 @@ function render() {
 }
 let last = 0;
 function loop(ts) { if (!window.DBG_HOLD) { acc += Math.min(60, ts - last) * (slow ? .25 : 1); while (acc >= 16.66) { acc -= 16.66; tick(); } render(); } last = ts; requestAnimationFrame(loop); }
+/* ---------- cảnh vào sân: tay không bước ra, rồi cụ thể hoá sợi xích (sân đấu gọi, 150 khung) ---------- */
+const INTRO = (() => {
+  const RELAX = { torso: 0, head: 0, aF: 10, fF: 24, aB: -12, fB: 4, tL: -16, kL: -4, tR: 18, kR: 6 }, CALL = { torso: -3, head: -6, aF: 76, fF: 122, aB: -30, fB: 10 };
+  let motes = [];
+  return {
+    step(t) {
+      if (t === 1) { me.ropes = null; motes = Array.from({ length: 26 }, (_, i) => ({ a: i * 2.4, r: rnd(36, 90), at: rnd(0, 18) })); }
+      if (t < 40) me.pose = { ...IDLE, ...RELAX };
+      else if (t < 66) me.pose = mix({ ...IDLE, ...RELAX }, { ...IDLE, ...CALL }, ease((t - 40) / 26));
+      else if (t < 112) me.pose = { ...IDLE, ...CALL, fF: 122 + Math.sin(t / 3) * 2 };
+      else me.pose = mix({ ...IDLE, ...CALL }, IDLE, ease(clamp((t - 112) / 30, 0, 1)));
+      if (t === 44) say('Ra đây.', 50);
+      if (t === 68) { const [x, y] = handOf(me); sparks(x, y, '#fff1b0', 14); shake = 8; }
+      if (t === 108) { const [x, y] = handOf(me); sparks(x, Math.min(GY - 4, y + 34), '#eef1f7', 9); }
+      if (t === 149) { me.pose = { ...IDLE }; me.ropes = null; }
+    },
+    draw(t) {
+      me.draw(); const [x, y] = handOf(me);
+      if (t >= 40 && t < 80) for (const m of motes) { const k = clamp((t - 40 - m.at) / 22, 0, 1); if (k <= 0 || k >= 1) continue; const a = m.a + k * 4, r = m.r * (1 - ease(k)); disc(x + Math.cos(a) * r, y + Math.sin(a) * r * .7, 3 - k * 1.5, k < .5 ? '#8f74e8' : '#fff1b0'); }
+      if (t >= 66 && t < 84) { disc(x, y, 4 + Math.sin(t) * 2, 'rgba(255,241,176,.8)'); ring(x, y, (t - 66) * 3, 2, '#fff1b0'); }
+      if (t >= 68 && t < 134) { // hai sợi xích mọc dần từng mắt từ nắm tay
+        const k = ease(clamp((t - 68) / 40, 0, 1));
+        for (let i = 0; i < 2; i++) { const bx = x + i * 4 - 2, len = (26 + i * 8) * k, sway = Math.sin(t / 7 + i * 2) * 3 * k; if (len > 3) links([[bx, y], [bx + sway, Math.min(GY - 3, y + len)]], .62, k > .95 ? (i ? 'blade' : 'ring') : null, t < 112); }
+      } else if (t >= 134) orbit(me, true);
+    }
+  };
+})();
+
 IMG.decode().then(() => { stage(); reset(1); requestAnimationFrame(t => { last = t; loop(t); }); });
