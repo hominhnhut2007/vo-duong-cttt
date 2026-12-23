@@ -5,6 +5,7 @@
  *   3. Phản ứng: bật đầu và thân khi trúng đòn, dội lại khi đỡ đòn.
  *   4. Cử chỉ riêng khi đứng yên lâu (GESTURE).
  *   5. Mềm khớp: khuỷu và gối gập thêm khi tay, chân đang vung; ống chân trễ theo đùi; giữ dáng nào cũng còn thở và đổi trọng tâm (không đứng hình).
+ *   6. Không khớp nào nhảy cóc: khớp đang vẽ xoay tối đa TURN độ mỗi khung, phần còn lại trả ở khung sau, nên cú đấm cú đá luôn có dáng ở giữa.
  * Luật khớp (CLAUDE.md): chỉ cộng góc vào khớp có sẵn, không kéo giãn đoạn nào; khuỷu và gối không bị đẩy qua chiều ngược.
  * Chỉnh từng người ở PROFILE. Tắt thử để so: MOTION.on = false trong console. */
 (() => {
@@ -18,7 +19,7 @@
     khuong: { k: .15, d: .34, arm: .9, head: 1, torso: 1, heavy: .45 },
     thac: { k: .10, d: .26, arm: 1.1, head: 1, torso: 1.2, heavy: .75 },   // to con: nặng, rung lâu
     nhut: { k: .14, d: .34, arm: .9, head: 1, torso: 1, heavy: .5 },
-    long: { k: .17, d: .40, arm: .35, head: 1, torso: .7, heavy: .4 },     // côn có vật lý riêng, tay phải khớp với vệt mực
+    long: { turn: 0, k: .17, d: .40, arm: .35, head: 1, torso: .7, heavy: .4 },     // côn có vật lý riêng, tay phải khớp với vệt mực
     rage: { k: .08, d: .25, arm: 1.3, head: 1.3, torso: 1, heavy: .4 },    // lờ đờ, tay chân lỏng
     khoi: { k: .09, d: .27, arm: .8, head: .9, torso: 1.2, heavy: .7 },    // rìu nặng kéo người theo
     tuan: { k: .20, d: .42, arm: 1, head: .9, torso: 1, heavy: .4 },       // võ sĩ: gọn, bật nhanh
@@ -50,6 +51,7 @@
   const WAIT = 170, REPEAT = 330; // đứng yên bấy nhiêu khung thì làm cử chỉ, rồi lặp lại
   const GROUNDED = n => /^(idle|run|guard|hit|j\d)$/.test(n);
 
+  const TURN = 44, TURNED = ['torso', 'aF', 'aB', 'fF', 'fB', 'tL', 'tR', 'kL', 'kR'];
   const state = a => a._mo || (a._mo = { o: {}, v: {}, d: {}, prev: null, form: a.form, an: a.an, face: a.face, alt: 0, hp: a.hp, sq: null, idle: 0, seed: (a.x || 0) % 97, ph: (a.x || 0) % 6, bend: { aF: 0, aB: 0 }, knee: { tL: 0, tR: 0 }, live: 0 });
   function dip(m, amt, dur) { if (!m.sq || amt >= sink(m)) m.sq = { t: 0, amt, dur }; }
   function sink(m) { const q = m.sq; if (!q) return 0; return q.amt * (q.t < 3 ? smooth(q.t / 3) : 1 - smooth((q.t - 3) / q.dur)); }
@@ -88,6 +90,9 @@
     /* nhịp thở: đứng yên thì chậm, đang đánh thì nhanh hơn; ngã, bay thì tắt dần */
     const calm = GROUNDED(a.an) || a.an === 'guard'; m.ph += a.an === 'idle' ? .062 : .1; m.live += ((/^(down|launch|lose)$/.test(a.an) ? 0 : a.an === 'run' ? .3 : calm ? 1 : .6) - m.live) * .08;
     if (m.sq && ++m.sq.t > m.sq.dur + 3) m.sq = null;
+    /* giới hạn tốc độ xoay của dáng vẽ ra; đang lộn, đang ẩn hoặc vừa đổi dạng thì theo ngay dáng thật */
+    const S0 = m.prev && !p.rot && !m.prev.rot && (p.al ?? 1) > .3 && (m.prev.al ?? 1) > .3 && P.turn !== 0 ? m.shown : null; m.shown = {};
+    for (const k of TURNED) if (num(p[k])) m.shown[k] = S0 && num(S0[k]) ? S0[k] + clamp(p[k] - S0[k], -TURN, TURN) : p[k];
     m.idle = a.an === 'idle' ? m.idle + 1 : 0;
     m.prev = p; m.an = a.an; m.face = a.face; m.alt = a.alt || 0; m.hp = a.hp;
   }
@@ -95,6 +100,7 @@
   const soft = (o, cap) => cap * Math.tanh(o / cap);
   function shape(a, P, crouch, id) { // dáng để vẽ, không đụng vào dáng thật
     const m = a._mo, p = a.pose, q = { ...p }; if (!m) return q;
+    if (m.shown && m.prev === p) Object.assign(q, m.shown);
     const flat = !p.rot && !p.turn && !p.ride;
     /* cử chỉ lúc đứng yên */
     const G = GESTURE[id] && GESTURE[id][a.form - 1], gt = m.idle - WAIT;

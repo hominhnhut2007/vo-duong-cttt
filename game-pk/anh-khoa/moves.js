@@ -5,7 +5,7 @@
 const runPose = (t, lean) => {
   const a = t / 5, l = q => { const h = 10 + 44 * Math.sin(q); return [h, h - 20 - 52 * Math.max(0, Math.cos(q))]; };
   const [tR, kR] = l(a), [tL, kL] = l(a + Math.PI);
-  return { torso: lean, head: -lean * .5, y: -Math.abs(Math.cos(a)) * 4, tR, kR, tL, kL, fR: -kR * .3, fL: -kL * .3, aB: -8 + Math.sin(a) * 44, fB: 66 + Math.sin(a) * 40, aF: 24 - Math.sin(a) * 44, fF: 96 - Math.sin(a) * 38, fist: 1 }; // chạy: hai tay đánh ngược pha với chân, khuỷu gập khi đưa tới, mở khi đưa lui
+  return { torso: lean, head: -lean * .5, y: -Math.abs(Math.cos(a)) * 4, tR, kR, tL, kL, fR: -kR * .3, fL: -kL * .3, aB: -14 + Math.sin(a) * 40, fB: 42 + Math.sin(a) * 34, aF: 8 - Math.sin(a) * 40, fF: 72 - Math.sin(a) * 34, fist: 1 }; // chạy: hai tay đánh ngược pha với chân, khuỷu gập khi đưa tới, mở khi đưa lui
 };
 const HURT = {
   hit: { n: 'Trúng đòn', k: [[4, { torso: -20, head: -14, aB: 20, fB: 60, aF: 60, fF: 140, x: -8, tL: -30, kL: -4, fist: 0, sa: -120 }], [12, { torso: -13, head: -9, aF: 44, fF: 126, x: -10, fist: 0, sa: -120 }]] },

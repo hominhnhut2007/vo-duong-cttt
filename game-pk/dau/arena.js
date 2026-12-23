@@ -438,7 +438,7 @@ function outlined(s, x, y, size, col, align = 'left') { ctx.font = `800 ${size}p
 function face(id, dx, dy, sx, sy, sw, sh, dw, dh, flip) { // vẽ một phần ảnh võ sinh, lật khi cần cho mặt nhìn vào giữa
   const im = art(vsName(id)); if (!im.complete || !im.naturalWidth) return;
   ctx.save(); ctx.imageSmoothingEnabled = false;
-  if (flip) { ctx.translate(dx + dw, dy); ctx.scale(-1, 1); ctx.drawImage(im, im.naturalWidth - sx - sw, sy, sw, sh, 0, 0, dw, dh); }
+  if (flip) { ctx.translate(dx + dw, dy); ctx.scale(-1, 1); ctx.drawImage(im, sx, sy, sw, sh, 0, 0, dw, dh); }
   else ctx.drawImage(im, sx, sy, sw, sh, dx, dy, dw, dh);
   ctx.restore();
 }
@@ -575,8 +575,9 @@ function liveBg() {
   heat = over ? Math.max(heat, .9) : heat * .988; if (T0 % 2 || liveCv.old !== mapIdx) { SAN.draw(liveCtx, heat); liveCv.old = mapIdx; } return liveCv; // nền chạy 30 hình/giây, nhường sức máy cho hai người đấu
 }
 function mapBg() { const m = MAPS[mapIdx]; return m.img && okImg(art(m.img)) ? art(m.img) : null; }
-// tâm đầu (theo trục ngang) trong ảnh assets/vs-*.png và hướng mặt của ảnh đó; thêm võ sinh mới thì thêm một dòng
-const HEAD = { khuong: 49, thac: 42, thac3: 42, nhut: 53, long: 46, rage: 30, khoi: 45, tuan: 40, khoa: 45, khoax: 32, nhiem: 42 }, HEADY = { khuong: 5, nhut: 6, rage: 10, long: 7, khoi: 8 }, FACE = { khuong: 1, thac: 1, thac3: 1, nhut: -1, long: -1, rage: 1, khoi: 1, tuan: 1, khoa: 1, khoax: 1, nhiem: 1 };
+// tâm đầu (theo trục ngang) trong ảnh assets/vs-*.png (tính trên ảnh gốc, chưa lật) và hướng mặt của ảnh đó; thêm võ sinh mới thì thêm một dòng
+const HEAD = { khuong: 44, thac: 42, thac3: 42, nhut: 42, long: 35, rage: 31, khoi: 44, tuan: 40, khoa: 46, khoax: 48, nhiem: 44 }, HEADY = { khuong: 5, nhut: 6, rage: 10, long: 7, khoi: 8 }, FACE = { khuong: 1, thac: 1, thac3: 1, nhut: -1, long: -1, rage: 1, khoi: 1, tuan: 1, khoa: 1, khoax: 1, nhiem: 1 };
+const THUMBY = { nhiem: 14, khoax: 15, tuan: 8, khoa: 9 }; // ô chọn nhỏ: hạ khung xuống cho thấy mặt, không chỉ thấy tóc
 const VS_ALIAS = { thac3: 'thac' }, vsName = id => 'vs-' + (VS_ALIAS[id] || id); // dạng khác của cùng một người dùng chung ảnh
 HEAD.thac3 = HEAD.thac; FACE.thac3 = FACE.thac;
 const MENU = [['cpu'], ['2p'], ['net'], ['watch'], ['train'], ['keys'], ['opts']];
@@ -669,7 +670,7 @@ function drawSelect() {
     const x = gx + (i % COLS) * (T + G), y = gy + Math.floor(i / COLS) * (T + G);
     if (i >= n) { ctx.strokeStyle = '#3a3350'; ctx.setLineDash([3, 3]); ctx.strokeRect(x + .5, y + .5, T - 1, T - 1); ctx.setLineDash([]); continue; }
     ctx.fillStyle = '#231d33'; ctx.fillRect(x, y, T, T);
-    if (i < IDS.length) { const id = IDS[i]; ctx.save(); ctx.beginPath(); ctx.rect(x, y, T, T); ctx.clip(); face(id, x + 1, y + 1, HEAD[id] - 11, 1 + (HEADY[id] || 0), 22, 22, 44, 44, FACE[id] < 0); ctx.restore(); ctx.fillStyle = COLORS[id]; ctx.fillRect(x, y + T - 3, T, 3); }
+    if (i < IDS.length) { const id = IDS[i]; ctx.save(); ctx.beginPath(); ctx.rect(x, y, T, T); ctx.clip(); face(id, x + 1, y + 1, HEAD[id] - 11, 1 + (THUMBY[id] ?? HEADY[id] ?? 0), 22, 22, 44, 44, FACE[id] < 0); ctx.restore(); ctx.fillStyle = COLORS[id]; ctx.fillRect(x, y + T - 3, T, 3); }
     else outlined('?', x + T / 2, y + 32, 24, '#ffe04a', 'center');
     for (const sl of [0, 1]) if ((pick.step === sl && pick.cur[sl] === i) || (pick.chosen[sl] && IDS[i] === pick.chosen[sl])) {
       const c = sl ? '#9fb3d6' : '#ff4a3a', blink = pick.step === sl && uiT % 30 < 15; ctx.strokeStyle = blink ? '#ffffff' : c; ctx.lineWidth = 3; ctx.strokeRect(x - 1.5, y - 1.5, T + 3, T + 3); ctx.lineWidth = 1;

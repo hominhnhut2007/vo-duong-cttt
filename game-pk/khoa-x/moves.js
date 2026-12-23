@@ -5,7 +5,7 @@
 const runPose = (t, lean) => {
   const a = t / 5, l = q => { const h = 10 + 44 * Math.sin(q); return [h, h - 20 - 52 * Math.max(0, Math.cos(q))]; };
   const [tR, kR] = l(a), [tL, kL] = l(a + Math.PI);
-  return { torso: lean, head: -lean * .5, y: -Math.abs(Math.cos(a)) * 4, tR, kR, tL, kL, fR: -kR * .3, fL: -kL * .3, aB: -8 + Math.sin(a) * 44, fB: 66 + Math.sin(a) * 40, aF: 24 - Math.sin(a) * 44, fF: 96 - Math.sin(a) * 38, fist: 1 }; // chạy: hai tay đánh ngược pha với chân, khuỷu gập khi đưa tới, mở khi đưa lui
+  return { torso: lean, head: -lean * .5, y: -Math.abs(Math.cos(a)) * 4, tR, kR, tL, kL, fR: -kR * .3, fL: -kL * .3, aB: -14 + Math.sin(a) * 40, fB: 42 + Math.sin(a) * 34, aF: 8 - Math.sin(a) * 40, fF: 72 - Math.sin(a) * 34, fist: 1 }; // chạy: hai tay đánh ngược pha với chân, khuỷu gập khi đưa tới, mở khi đưa lui
 };
 const HURT = {
   hit: { n: 'Trúng đòn', k: [[4, { torso: -20, head: -14, aB: 20, fB: 60, aF: 60, fF: 140, x: -8, tL: -30, kL: -38, fist: 0, sa: -120 }], [12, { torso: -13, head: -9, aF: 44, fF: 126, x: -10, fist: 0, sa: -120 }]] },
@@ -16,8 +16,9 @@ const HURT = {
 const JUMP = { air: 1, k: [[8, { tL: -10, kL: -62, tR: 58, kR: -12, fL: 30, fR: 8, aB: -58, fB: -30, torso: 4 }], [18, { tL: 22, kL: -58, tR: 62, kR: -20, fL: 30, fR: 10, aB: -72, fB: -50 }], [14, { tL: -18, kL: -34, tR: 32, kR: 12, fL: 14, fR: 0, aB: -96, fB: -110 }]] };
 const GUARD = { k: [[1e9, { torso: -6, head: 4, aF: 70, fF: 160, aB: 50, fB: 150, tL: -22, kL: -34, tR: 34, kR: 10, sa: -70 }]] };
 const CROUCH = { tL: -38, kL: -60, tR: 66, kR: -8 }; // thế thấp: đùi sau lùi, gối trước chùng; hai chân cùng chạm đất
-const JAB = { torso: 14, aF: 92, fF: 90, x: 14 }, CROSS = { torso: 20, aF: 96, fF: 94, aB: -30, fB: 20, x: 22, tL: -22, kL: -34, tR: 30, kR: 6 };
-const HOOK0 = { torso: -10, aF: 40, fF: 150 }, HOOK1 = { torso: 22, aF: 100, fF: 160, x: 24 };
+// góc tay cộng thêm độ nghiêng thân khi vẽ: đấm thẳng phải trừ phần nghiêng đó thì nắm đấm mới đi ngang
+const JAB = { torso: 14, aF: 76, fF: 78, x: 14 }, CROSS = { torso: 20, aF: 70, fF: 72, aB: -30, fB: 20, x: 22, tL: -22, kL: -34, tR: 30, kR: 6 };
+const HOOK0 = { torso: -10, aF: 40, fF: 150 }, HOOK1 = { torso: 22, aF: 66, fF: 92, x: 24 };
 const UPPER0 = { torso: 10, ...CROUCH, aF: 10, fF: 150 }, UPPER1 = { torso: -10, aF: 170, fF: 180, x: 18, tL: -20, kL: 0, tR: 30, kR: 10 };
 const KICK = { torso: -24, tR: 96, kR: 92, fR: 10, tL: -16, kL: -6, aF: -40, fF: 20, aB: -50, fB: -20 }; // đá ngang thẳng chân
 const RAISE = { torso: -4, head: -10, aF: 170, fF: 175, aB: 150, fB: 160 };
@@ -32,7 +33,7 @@ const BASE = {
   run: { loop: 1, f: t => runPose(t, 24) },
   // Đánh thường J: móc trái, móc phải, đá quét, đấm thẳng xung kích
   j1: { n: 'Đấm Móc', k: [[2, { ...HOOK0 }], [3, { ...HOOK1, x: 14 }, { hit: [30, 150, 1], gust: 1 }], [5, { ...HOOK1, torso: 14, x: 14 }]] },
-  j2: { n: 'Móc Ngược', k: [[2, { torso: -6, aF: 20, fF: 120, aB: 60, fB: 100 }], [3, { ...CROSS, aF: 110, fF: 150 }, { hit: [32, 160, 1], gust: 1 }], [5, { ...CROSS, torso: 14 }]] },
+  j2: { n: 'Móc Ngược', k: [[2, { torso: -6, aF: 20, fF: 120, aB: 60, fB: 100 }], [3, { ...CROSS, aF: 82, fF: 112 }, { hit: [32, 160, 1], gust: 1 }], [5, { ...CROSS, torso: 14 }]] },
   j3: { n: 'Đá Quét', k: [[4, { torso: -10, tR: 30, kR: -40, aF: -30, fF: 0, x: 20 }], [4, { ...KICK, x: 30 }, { hit: [38, 180, 3], streak: 1, gust: 2 }], [8, { torso: -8, tR: 40, kR: 20, x: 30 }]] },
   j4: { n: 'Trực Quyền Xung Kích', k: [[5, { torso: -10, aF: -20, fF: 40, aB: 70, fB: 110, x: 26, tL: -36, kL: -10, tR: 36, kR: 20 }], [4, { ...CROSS, x: 40, torso: 28 }, { shock: [56, 1] }], [12, { ...CROSS, x: 40, torso: 20 }]] },
   sj: { n: 'Đạp Chấn', k: [[6, { torso: -20, y: -34, tR: 150, kR: 170, fR: -20, tL: -10, kL: -60, aF: 60, fF: 120, aB: -60, fB: -20, x: 16 }], [4, { torso: 24, ...CROUCH, tR: 60, kR: 10, aF: -20, fF: 20, aB: -50, fB: -30, x: 26 }, { stomp: 1 }], [14, { torso: 18, ...CROUCH, x: 26 }]] },

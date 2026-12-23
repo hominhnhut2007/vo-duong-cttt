@@ -37,8 +37,8 @@ const OUT = '#1c1520';
 const C = { skin: '#cf8e60', skinD: '#a96f4a', skinS: '#6e4332' };
 // bảng màu quần áo theo dạng vẽ: 1 = học sinh (da, tay áo ngắn đen xanh, quần đen), 2 = Doctor Doom hắc ám
 const PL = {
-  1: { sl: '#252a42', slD: '#14172a', jkS: '#0c0e1c', cuff: '#2d3354', skin: '#f5b27e', skinD: '#d49060', pant: '#0a0c18', pantD: '#05060e', pcuff: '#10122a', sole: '#e3dacb', shoe: '#23253a', shoeD: '#0c0c1c', lace: '#e3dacb' },
-  2: { sl: '#0e1218', slD: '#05070a', jkS: '#05070a', cuff: '#3d444e', skin: '#69727e', skinD: '#3d444e', pant: '#0e1a14', pantD: '#060d09', pcuff: '#1f7a4a', sole: '#1f7a4a', shoe: '#1b2330', shoeD: '#0a0e14', lace: '#54ff9a', cape: '#080b10', capeD: '#030405', capeT: '#1f7a4a' }
+  1: { slL: '#343b5c', pantL: '#1b1f33', sl: '#252a42', slD: '#14172a', jkS: '#0c0e1c', cuff: '#2d3354', skin: '#f5b27e', skinD: '#d49060', pant: '#0a0c18', pantD: '#05060e', pcuff: '#10122a', sole: '#e3dacb', shoe: '#23253a', shoeD: '#0c0c1c', lace: '#e3dacb' },
+  2: { slL: '#232b36', pantL: '#1b3024', sl: '#0e1218', slD: '#05070a', jkS: '#05070a', cuff: '#3d444e', skin: '#69727e', skinD: '#3d444e', pant: '#0e1a14', pantD: '#060d09', pcuff: '#1f7a4a', sole: '#1f7a4a', shoe: '#1b2330', shoeD: '#0a0e14', lace: '#54ff9a', cape: '#080b10', capeD: '#030405', capeT: '#1f7a4a' }
 };
 // khối rubik 3x3 nhìn chéo: mặt trước s×s, mặt trên và mặt phải lùi chéo. o.al: độ mờ, o.tw: hàng giữa trượt ngang (0..1, cảnh xoay tầng), o.seed: đổi màu ô
 const RC = ['#d8342b', '#ff8a2a', '#2f6fe0', '#3cae4a', '#f4d03a', '#f4f4f0'], RK = '#14141a';
@@ -89,15 +89,13 @@ function drawBody(p0, form) {
     const x0 = sx * Math.cos(t) + SH * Math.sin(t), y0 = sx * Math.sin(t) - SH * Math.cos(t);
     const E = dir(a + p.torso, 38), H_ = dir(f + p.torso, 32), ex = x0 + E[0], ey = y0 + E[1], hx = ex + H_[0], hy = ey + H_[1], ang = Math.atan2(H_[1], H_[0]);
     const col = back ? Q.slD : Q.sl, dk = back ? Q.jkS : Q.slD;
-    if (false) {
-    } else { limb(ex, ey, lerp(ex, hx, .9), lerp(ey, hy, .9), 21, 18, col, dk); limb(x0, y0, ex, ey, 24, 21, col, dk); disc(ex, ey, 10, col); limb(lerp(ex, hx, .82), lerp(ey, hy, .82), hx, hy, 18, 17, Q.cuff, Q.cuff); } // tay áo dài tới cổ tay (dạng 1 áo khoác, dạng 2 áo choàng), bo cổ tay
+    STYLE.limb(g, [[x0, y0], [ex, ey], [hx, hy]], [25, 21, 17], col, dk, { out: OUT, open: !back, folds: dk, light: back ? null : Q.slL, cuff: [.74, Q.cuff, form === 2 ? '#262c35' : Q.slD] }); // tay áo liền một dải vai–khuỷu–cổ tay, bo cổ tay
     const pt = g.getTransform().transformPoint(new DOMPoint(hx, hy)); if (!back) p0.hand = [pt.x - SX, pt.y - SY]; else p0.hand2 = [pt.x - SX, pt.y - SY];
     if (back) g.filter = 'brightness(.82)'; part(form === 2 ? 'fist2' : back ? 'fistW' : 'fist', hx, hy, ang); g.filter = 'none'; // nắm tay (tay sau đeo đồng hồ)
   };
   const leg = (hx, th, k, f, back) => {
     const K = dir(th, LEG), A = dir(k, SHIN), kx = hx + K[0], ky = 2 + K[1], ax = kx + A[0], ay = ky + A[1], col = back ? Q.pantD : Q.pant;
-    limb(hx, 0, kx, ky, back ? 28 : 30, 25, col, Q.pantD); limb(kx, ky, lerp(kx, ax, .84), lerp(ky, ay, .84), 25, 22, col, Q.pantD); // đùi liền hông–gối–cổ chân
-    limb(lerp(kx, ax, .8), lerp(ky, ay, .8), ax, ay, 22, 21, back ? Q.pantD : Q.pcuff, Q.pantD); // lai quần
+    STYLE.limb(g, [[hx, 0], [kx, ky], [ax, ay]], [back ? 28 : 30, 25, 21], col, Q.pantD, { out: OUT, light: back ? null : Q.pantL, cuff: [.84, back ? Q.pantD : Q.pcuff, Q.pantD] }); // ống quần liền một dải hông–gối–cổ chân, lai quần
     if (form === 1) part('shoe', ax, ay + 4, f * R); else shoe(ax, ay + 2, f, form); // giày chép từ ảnh model (dạng 2 vẽ vector)
   };
   if (!(p.aB > 10 || p.fB > 35)) arm(-36, p.aB, p.fB, true);

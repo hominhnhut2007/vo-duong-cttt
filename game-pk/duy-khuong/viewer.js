@@ -41,6 +41,7 @@ class Actor {
     }
     this.armor = !!(a.armor && this.i < a.armor); if (this.armorHit) this.armorHit--;
     this.pose = mix(this.from, q, q.flurry ? .6 : a.smooth && this.i > 0 ? easeIO(clamp(this.ft / k[0], 0, 1)) : ease(clamp(this.ft / Math.min(k[0], k[0] > 30 ? 14 : this.form === 2 && k[0] < 9 ? 4 : 7), 0, 1)));
+    if (this.form === 1 && !q.flurry && !(a.smooth && this.i > 0)) this.pose = STYLE.tween(mix, this.from, q, this.ft, k[0], k[2]); // đường đi giữa hai dáng: shared/style.js
     if (this.form === 1 && k[0] > 14 && this.ft > 6 && !HOLDSTILL.includes(this.an)) { const w = Math.min(1, (this.ft - 6) / 8), s1 = Math.sin(this.t / 7), s2 = Math.sin(this.t / 5 + 1); this.pose = { ...this.pose, torso: this.pose.torso + s1 * 1.6 * w, head: (this.pose.head || 0) + s2 * 2 * w, aB: this.pose.aB + s2 * 4 * w, fB: this.pose.fB + s1 * 5 * w, y: (this.pose.y || 0) + Math.abs(s1) * -1.5 * w }; } // giữ dáng lâu thì vẫn thở, không đứng đơ
     this.pose.air = this.form === 1 && !!a.air;
   }

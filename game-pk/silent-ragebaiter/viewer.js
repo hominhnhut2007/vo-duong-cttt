@@ -25,7 +25,7 @@ class Actor {
       this.from = this.pose; if (a.k[this.i][2]) fire(this, a.k[this.i][2]);
     }
     const k = a.k[this.i]; this.ft++;
-    this.pose = mix(this.from, { ...this.base(), ...k[1] }, ease(clamp(this.ft / Math.min(k[0], k[0] > 30 ? 14 : 7), 0, 1)));
+    this.pose = STYLE.tween(mix, this.from, { ...this.base(), ...k[1] }, this.ft, k[0], k[2]); // đường đi giữa hai dáng: shared/style.js
     if (a.air) this.pose.air = true;
   }
   draw(tint, alpha) {

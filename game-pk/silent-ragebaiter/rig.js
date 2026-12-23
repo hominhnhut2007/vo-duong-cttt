@@ -145,32 +145,37 @@ function headImg(p) { // đầu ảnh mẫu: gốc ở cổ như headDraw
   if (p.glint) { g.globalAlpha = Math.min(1, p.glint); g.fillStyle = '#ffffff'; g.fillRect(4, -22, 18, 4); g.globalAlpha = 1; }
   g.restore(); g.imageSmoothingEnabled = sm;
 }
-function drawBody(p, form) { // gốc toạ độ: điểm chạm đất
+function drawBody(p0, form) { // gốc toạ độ: điểm chạm đất
+  const p = { ...p0 }; p.kL = Math.min(p.kL, p.tL); p.kR = Math.min(p.kR, p.tR); p.fB = Math.max(p.fB, p.aB); p.fF = Math.max(p.fF, p.aF); // gối chỉ gập ra sau, khuỷu chỉ gập vào trước
   const reach = Math.max(depth(p.tL, p.kL), depth(p.tR, p.kR)), hip = p.air ? -78 : -(reach + 12);
-  const bare = form === 2 || p.bare, zipped = !bare && p.zip; // dạng 2: cởi trần, đeo dây chuyền bạc (như ảnh chủ nhân)
+  const bare = form === 2 || p.bare, sho = bare ? 17 : 20, zipped = !bare && p.zip; // dạng 2: cởi trần, đeo dây chuyền bạc (như ảnh chủ nhân)
   g.save(); g.translate(Math.round(p.x), Math.round(p.y + hip)); g.rotate((p.rot || 0) * R);
   const t = p.torso * R;
   const arm = (sx, a, f, back) => {
     const x0 = sx * Math.cos(t) + 47 * Math.sin(t), y0 = sx * Math.sin(t) - 47 * Math.cos(t);
     const E = dir(a + p.torso, 26), H_ = dir(f + p.torso, 24), ex = x0 + E[0], ey = y0 + E[1], hx = ex + H_[0], hy = ey + H_[1];
     const col = bare ? (back ? C.skinD : C.skin) : back ? C.oliD : C.oli, dk = bare ? (back ? C.skinS : C.skinD) : back ? C.oliS : C.oliD;
-    limb(x0, y0, ex, ey, bare ? 12 : 14, bare ? 10 : 13, col, dk); disc(ex, ey, bare ? 5 : 6, col);
-    limb(ex, ey, hx - H_[0] * .1, hy - H_[1] * .1, bare ? 10 : 13, bare ? 8 : 11, col, dk);
-    if (!bare) stroke(`M${hx - H_[0] * .22},${hy - H_[1] * .22} L${hx - H_[0] * .12},${hy - H_[1] * .12}`, back ? C.oliS : C.oliD, 11); // bo tay áo
+    const wx = hx - H_[0] * .04, wy = hy - H_[1] * .04; // cổ tay
+    if (bare) STYLE.limb(g, [[x0, y0], [lerp(x0, ex, .5), lerp(y0, ey, .5)], [ex, ey], [lerp(ex, wx, .35), lerp(ey, wy, .35)], [wx, wy]], [14, 13, 10.5, 11.5, 8], col, dk, { out: OUT, open: !back }); // bắp tay, khuỷu, cẳng tay liền một dải
+    else STYLE.limb(g, [[x0, y0], [ex, ey], [wx, wy]], [16, 14, 11], col, dk, { out: OUT, open: !back, folds: dk, light: back ? null : C.oliL, cuff: [.78, dk, back ? C.oliS : C.oliS] }); // ống tay áo liền, bo tay
     const fx_ = hx + H_[0] * .1, fy = hy + H_[1] * .1, sk = back ? C.skinD : C.skin;
-    const pt = g.getTransform().transformPoint(new DOMPoint(fx_, fy)); if (!back) p.hand = [pt.x - SX, pt.y - SY];
+    const pt = g.getTransform().transformPoint(new DOMPoint(fx_, fy)); if (!back) p0.hand = [pt.x - SX, pt.y - SY];
     if (!back && p.palm) { // xoè bàn tay
       const ang = Math.atan2(H_[1], H_[0]);
       for (let i = -1.5; i <= 1.5; i++) { const q = ang + i * .28; line(fx_, fy, fx_ + Math.cos(q) * 10, fy + Math.sin(q) * 10, 3.6, OUT); line(fx_, fy, fx_ + Math.cos(q) * 9, fy + Math.sin(q) * 9, 2.2, sk); }
     }
     if (!back && p.point) { const ang = Math.atan2(H_[1], H_[0]) + (p.point === 2 ? -.6 : 0); line(fx_, fy, fx_ + Math.cos(ang) * 11, fy + Math.sin(ang) * 11, 3.6, OUT); line(fx_, fy, fx_ + Math.cos(ang) * 10, fy + Math.sin(ang) * 10, 2.2, sk); }
-    disc(fx_, fy, 5.6, OUT); disc(fx_, fy, 4.4, sk);
+    if (!p.palm || back) at(fx_, fy, Math.atan2(H_[1], H_[0]) / R, () => { // nắm tay: mu bàn tay, bốn đốt ngón, ngón cái (thay cho viên bi tròn)
+      shape('M-4,-4.5 L3,-5.6 Q7.4,-5.4 7.6,-2 L7.4,2.6 Q7,5.4 3,5.4 L-3,4.4 Q-5.4,0 -4,-4.5 Z', sk, OUT, 2.2);
+      shape('M-3,4.2 L3,5 Q7,5 7.2,2.4 L1,1.4 Z', back ? C.skinS : C.skinD, null); stroke('M4.4,-3.4 L4.6,2 M1.6,1.6 L6.6,1', C.skinS, 1);
+    });
+    else { disc(fx_, fy, 5.6, OUT); disc(fx_, fy, 4.4, sk); }
     if (!back && p.slip) heldSlipper(fx_, fy, Math.atan2(H_[1], H_[0]));
     if (!back && p.glassesHand) glassesShape(fx_ - 6, fy - 4, .9, p.glint || 0);
   };
   const leg = (hx, th, k, f, back) => { // quần dài đen, dép lê
     const K = dir(th, LEG), A = dir(k, SHIN), kx = hx + K[0], ky = 2 + K[1], ax = kx + A[0], ay = ky + A[1], col = back ? C.pantD : C.pant;
-    limb(hx, 0, kx, ky, back ? 16 : 18, 14, col, C.pantD); limb(kx, ky, ax, ay, 14, 13, col, C.pantD);
+    STYLE.limb(g, [[hx, 0], [kx, ky], [ax, ay]], [back ? 17 : 19, 15, 13], col, C.pantD, { out: OUT }); // ống quần liền một dải
     if (!back) { stroke(`M${hx + 4},6 L${kx + 3},${ky - 4}`, C.pantL, 2.2); stroke(`M${kx - 5},${ky + 4} q5,4 10,-1`, C.pantD, 1.6); }
     slipper(ax, ay + 2, f, !back && p.barefoot);
   };
@@ -180,14 +185,14 @@ function drawBody(p, form) { // gốc toạ độ: điểm chạm đất
     shape('M-31,-50 L-31,-22 L-28,-22 L-28,-50 Z', C.packL, null); stroke('M-30,-60 Q-24,-66 -18,-60', C.pack, 3);
     g.restore();
   };
-  if (p.aB <= 10) arm(-20, p.aB, p.fB, true);
+  if (p.aB <= 10) arm(-sho, p.aB, p.fB, true);
   if (!bare) pack();
   leg(-9, p.tL, p.kL, p.fL, true);
   leg(9, p.tR, p.kR, p.fR, false);
   g.save(); g.rotate(t);
   if (bare) { // thân trần: vai, ngực, bụng thon, cạp quần đen
-    shape('M-17,-54 Q-21,-30 -16,0 L17,0 Q21,-30 18,-54 Q2,-60 -17,-54 Z', C.skin, OUT, 2.4);
-    shape('M-17,-54 Q-21,-30 -16,0 L-8,0 Q-11,-28 -9,-56 Z', C.skinD, null); // mảng tối phía sau
+    shape('M-7,-59 Q-13,-55 -19,-53 Q-24,-48 -20,-38 Q-17,-20 -15,0 L16,0 Q18,-20 21,-38 Q25,-48 20,-53 Q14,-55 9,-59 Z', C.skin, OUT, 2.4); // cơ thang xuôi xuống vai, ngực nở, eo thon
+    shape('M-7,-58 Q-13,-55 -18,-52 Q-22,-48 -19,-38 Q-16,-20 -14,0 L-7,0 Q-10,-24 -10,-40 Z', C.skinD, null); // mảng tối phía sau
     stroke('M-3,-40 Q4,-35 13,-38', C.skinD, 1.4); stroke('M4,-35 L4,-12', C.skinD, 1.1); stroke('M-1,-24 Q4,-22 9,-24 M-1,-15 Q4,-13 9,-15', C.skinD, 1); // ngực, bụng
     disc(4.5, -7, 1, C.skinS); disc(13, -40, 1, C.skinS); // rốn, núm
     shape('M-17,-3 L17,-3 L18,6 L-17,6 Z', C.pant, OUT, 2); stroke('M-15,-1 L16,-1', C.pantL, 1.2); // cạp quần
@@ -215,8 +220,8 @@ function drawBody(p, form) { // gốc toạ độ: điểm chạm đất
     shape('M3.5,-40 L6.5,-40 L6.5,-31 L3.5,-31 Z', '#d7dbe2', OUT, 1.2); // mặt dây thanh dài
   }
   g.restore();
-  if (p.aB > 10) arm(-20, p.aB, p.fB, true);
-  arm(20, p.aF, p.fF, false);
+  if (p.aB > 10) arm(-sho, p.aB, p.fB, true);
+  arm(sho, p.aF, p.fF, false);
   g.restore();
 }
 

@@ -38,11 +38,11 @@ const C = { skin: '#edb586', skinD: '#d49a72', skinS: '#9a5e44' };
 // bảng màu quần áo theo dạng vẽ: 1 = Gia Tuấn thường, 2 = Anh Hùng Trái Đất, 3 = Adam
 const PL = {
   1: { jk: '#cd3234', jkD: '#9d1f2c', jkS: '#6e1620', jkL: '#e0494b', sl: '#cd3234', slD: '#9d1f2c', cuff: '#8a1c28', tee: '#22223a', zip: '#a4a4ae', collar: '#22223a',
-       pant: '#bcc0d0', pantD: '#9a9eb2', pcuff: '#d6d9e2', sole: '#2f2b36', strap: '#5b5860', cape: '#0a0b0e', capeD: '#0a0b0e', gold: '#a4a4ae', leaf: '#0a0b0e', leafD: '#0a0b0e', leafL: '#0a0b0e' },
+       pant: '#bcc0d0', pantD: '#9a9eb2', pantS: '#7f8399', pcuff: '#d6d9e2', sole: '#2f2b36', strap: '#5b5860', cape: '#0a0b0e', capeD: '#0a0b0e', gold: '#a4a4ae', leaf: '#0a0b0e', leafD: '#0a0b0e', leafL: '#0a0b0e' },
   2: { jk: '#2a5ad8', jkD: '#1d3fa6', jkS: '#12286e', jkL: '#5a8af0', sl: '#2a5ad8', slD: '#1d3fa6', cuff: '#e8c040', tee: '#f6f7fb', zip: '#e8c040', collar: '#e8c040',
-       pant: '#2a5ad8', pantD: '#1d3fa6', pcuff: '#e8c040', sole: '#7a1019', strap: '#c8222c', cape: '#d8222c', capeD: '#8e1420', gold: '#e8c040', leaf: '#0a0b0e', leafD: '#0a0b0e', leafL: '#0a0b0e' },
+       pant: '#2a5ad8', pantD: '#1d3fa6', pantS: '#16307e', pcuff: '#e8c040', sole: '#7a1019', strap: '#c8222c', cape: '#d8222c', capeD: '#8e1420', gold: '#e8c040', leaf: '#0a0b0e', leafD: '#0a0b0e', leafL: '#0a0b0e' },
   3: { jk: '#edb586', jkD: '#d49a72', jkS: '#9a5e44', jkL: '#f6c8a0', sl: '#edb586', slD: '#d49a72', cuff: '#edb586', tee: '#edb586', zip: '#edb586', collar: '#edb586',
-       pant: '#edb586', pantD: '#d49a72', pcuff: '#edb586', sole: '#9a5e44', strap: '#9a5e44', cape: '#0a0b0e', capeD: '#0a0b0e', gold: '#edb586', leaf: '#3cae4a', leafD: '#2a7a30', leafL: '#7ad86a' }
+       pant: '#edb586', pantD: '#d49a72', pantS: '#b97f5a', pcuff: '#edb586', sole: '#9a5e44', strap: '#9a5e44', cape: '#0a0b0e', capeD: '#0a0b0e', gold: '#edb586', leaf: '#3cae4a', leafD: '#2a7a30', leafL: '#7ad86a' }
 };
 // khối rubik 3x3 nhìn chéo: mặt trước s×s, mặt trên và mặt phải lùi chéo. o.al: độ mờ, o.tw: hàng giữa trượt ngang (0..1, cảnh xoay tầng), o.seed: đổi màu ô
 const RC = ['#d8342b', '#ff8a2a', '#2f6fe0', '#3cae4a', '#f4d03a', '#f4f4f0'], RK = '#14141a';
@@ -91,7 +91,9 @@ function shoe(x, y, rot, form) { // 1: dép đen quai ngang, chân trần; 2: �
     if (form === 1) { shape('M-10,3 L25,3 L24,7 L-10,7 Z', Q.sole, OUT, 1.4); shape('M2,-7 L13,-6 L16,3 L1,3 Z', Q.strap, OUT, 1.2); }
   });
 }
-function drawBody(p, form) { // gốc toạ độ: điểm chạm đất. form 1 thường, 2 Anh Hùng Trái Đất, 3 Adam
+function drawBody(p0, form) {
+  const p = { ...p0 }; p.kL = Math.min(p.kL, p.tL); p.kR = Math.min(p.kR, p.tR); p.fB = Math.max(p.fB, p.aB); p.fF = Math.max(p.fF, p.aF); // gối chỉ gập ra sau, khuỷu chỉ gập vào trước
+  // gốc toạ độ: điểm chạm đất. form 1 thường, 2 Anh Hùng Trái Đất, 3 Adam
   const Q = PL[form], reach = Math.max(depth(p.tL, p.kL), depth(p.tR, p.kR)), hip = p.air ? -108 : -(reach + 14);
   g.save(); g.translate(Math.round(p.x / 2) * 2, Math.round((p.y + hip) / 2) * 2); g.rotate((p.rot || 0) * R);
   const t = p.torso * R;
@@ -100,16 +102,17 @@ function drawBody(p, form) { // gốc toạ độ: điểm chạm đất. form 1
     const x0 = sx * Math.cos(t) + SH * Math.sin(t), y0 = sx * Math.sin(t) - SH * Math.cos(t);
     const E = dir(a + p.torso, 38), H_ = dir(f + p.torso, 32), ex = x0 + E[0], ey = y0 + E[1], hx = ex + H_[0], hy = ey + H_[1], ang = Math.atan2(H_[1], H_[0]);
     const col = back ? Q.slD : Q.sl, dk = back ? Q.jkS : Q.slD;
-    limb(ex, ey, lerp(ex, hx, .9), lerp(ey, hy, .9), 17, 15, col, dk); limb(x0, y0, ex, ey, 19, 17, col, dk); disc(ex, ey, 8, col); // ống tay liền vai–khuỷu–cổ tay
-    if (form !== 3) limb(lerp(ex, hx, .82), lerp(ey, hy, .82), hx, hy, 15, 14, Q.cuff, Q.cuff); // bo tay
-    const pt = g.getTransform().transformPoint(new DOMPoint(hx, hy)); if (!back) p.hand = [pt.x - SX, pt.y - SY]; else p.hand2 = [pt.x - SX, pt.y - SY];
+    if (form === 3) STYLE.limb(g, [[x0, y0], [lerp(x0, ex, .5), lerp(y0, ey, .5)], [ex, ey], [lerp(ex, hx, .35), lerp(ey, hy, .35)], [hx, hy]], [19, 18, 15, 16.5, 12], col, dk, { out: OUT, open: !back });
+    else STYLE.limb(g, [[x0, y0], [ex, ey], [hx, hy]], [21, 18, 15], col, dk, { out: OUT, open: !back, folds: dk, light: back ? null : Q.jkL, cuff: [.72, Q.cuff, form === 1 ? Q.jkS : Q.cuff] }); // ống tay liền một dải vai–khuỷu–cổ tay
+    const pt = g.getTransform().transformPoint(new DOMPoint(hx, hy)); if (!back) p0.hand = [pt.x - SX, pt.y - SY]; else p0.hand2 = [pt.x - SX, pt.y - SY];
     if (back) g.filter = 'brightness(.82)'; part('fist', hx, hy, ang); g.filter = 'none'; // nắm tay chép từng pixel
     if (!back && form === 1 && (p.cube ?? 1) > .5) rubik(hx + Math.cos(ang) * 8, hy + Math.sin(ang) * 8 - 16, 18, { seed: 3 }); // khối rubik trên tay
   };
   const leg = (hx, th, k, f, back) => {
     const K = dir(th, LEG), A = dir(k, SHIN), kx = hx + K[0], ky = 2 + K[1], ax = kx + A[0], ay = ky + A[1], col = back ? Q.pantD : Q.pant;
-    limb(hx, 0, kx, ky, back ? 21 : 24, 19, col, Q.pantD); limb(kx, ky, lerp(kx, ax, .84), lerp(ky, ay, .84), 19, 16, col, Q.pantD); // đùi liền hông–gối–cổ chân
-    if (form !== 3) limb(lerp(kx, ax, .82), lerp(ky, ay, .82), ax, ay, 16, 16, back ? Q.pantD : Q.pcuff, Q.pantD); // lai quần
+    const dk = back ? Q.pantS : Q.pantD;
+    if (form === 3) STYLE.limb(g, [[hx, 0], [kx, ky], [lerp(kx, ax, .35), lerp(ky, ay, .35)], [ax, ay]], [back ? 23 : 25, 18, 18.5, 12], col, dk, { out: OUT });
+    else STYLE.limb(g, [[hx, 0], [kx, ky], [ax, ay]], [back ? 23 : 25, 20, 16], col, dk, { out: OUT, folds: dk, cuff: [.82, back ? Q.pantD : Q.pcuff, dk] }); // ống quần liền một dải hông–gối–cổ chân
     shoe(ax, ay + 2, f, form);
   };
   if (!(p.aB > 10 || p.fB > 35)) arm(-31, p.aB, p.fB, true);

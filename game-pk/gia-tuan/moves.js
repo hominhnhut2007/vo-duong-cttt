@@ -5,7 +5,7 @@
 const runPose = (t, lean) => {
   const a = t / 5, l = q => { const h = 10 + 44 * Math.sin(q); return [h, h - 20 - 52 * Math.max(0, Math.cos(q))]; };
   const [tR, kR] = l(a), [tL, kL] = l(a + Math.PI);
-  return { torso: lean, head: -lean * .5, y: -Math.abs(Math.cos(a)) * 4, tR, kR, tL, kL, fR: -kR * .3, fL: -kL * .3, aB: -8 + Math.sin(a) * 44, fB: 66 + Math.sin(a) * 40, aF: 24 - Math.sin(a) * 44, fF: 96 - Math.sin(a) * 38, fist: 1 }; // chạy: hai tay đánh ngược pha với chân, khuỷu gập khi đưa tới, mở khi đưa lui
+  return { torso: lean, head: -lean * .5, y: -Math.abs(Math.cos(a)) * 4, tR, kR, tL, kL, fR: -kR * .3, fL: -kL * .3, aB: -14 + Math.sin(a) * 40, fB: 42 + Math.sin(a) * 34, aF: 8 - Math.sin(a) * 40, fF: 72 - Math.sin(a) * 34, fist: 1 }; // chạy: hai tay đánh ngược pha với chân, khuỷu gập khi đưa tới, mở khi đưa lui
 };
 const HURT = {
   hit: { n: 'Trúng đòn', k: [[4, { torso: -20, head: -14, aB: 20, fB: 60, aF: 60, fF: 140, x: -8, tL: -30, kL: -4, fist: 0, sa: -120 }], [12, { torso: -13, head: -9, aF: 44, fF: 126, x: -10, fist: 0, sa: -120 }]] },
@@ -16,8 +16,9 @@ const HURT = {
 const JUMP = { air: 1, k: [[8, { tL: -10, kL: -62, tR: 58, kR: -12, fL: 30, fR: 8, aB: -58, fB: -30, torso: 4 }], [18, { tL: 22, kL: -58, tR: 62, kR: -20, fL: 30, fR: 10, aB: -72, fB: -50 }], [14, { tL: -18, kL: -34, tR: 32, kR: 12, fL: 14, fR: 0, aB: -96, fB: -110 }]] };
 const GUARD = { k: [[1e9, { torso: -6, head: 4, aF: 70, fF: 160, aB: 50, fB: 150, tL: -30, kL: -2, tR: 40, kR: 14, sa: -70 }]] };
 const CROUCH = { tL: -62, kL: -20, tR: 68, kR: -14 };
-const JAB = { torso: 14, aF: 92, fF: 90, x: 14 }, CROSS = { torso: 20, aF: 96, fF: 94, aB: -30, fB: 20, x: 22, tL: -30, kL: -6, tR: 30, kR: 16 };
-const HOOK0 = { torso: -10, aF: 40, fF: 150 }, HOOK1 = { torso: 22, aF: 100, fF: 160, x: 24 };
+// góc tay cộng thêm độ nghiêng thân khi vẽ: đấm thẳng phải trừ phần nghiêng đó thì nắm đấm mới đi ngang
+const JAB = { torso: 14, aF: 76, fF: 78, x: 14 }, CROSS = { torso: 20, aF: 70, fF: 72, aB: -30, fB: 20, x: 22, tL: -30, kL: -6, tR: 30, kR: 16 };
+const HOOK0 = { torso: -10, aF: 40, fF: 150 }, HOOK1 = { torso: 22, aF: 66, fF: 92, x: 24 };
 const UPPER0 = { torso: 10, ...CROUCH, aF: 10, fF: 150 }, UPPER1 = { torso: -10, aF: 170, fF: 180, x: 18, tL: -20, kL: 0, tR: 30, kR: 10 };
 const KICK = { torso: -24, tR: 96, kR: 92, fR: 10, tL: -16, kL: -6, aF: -40, fF: 20, aB: -50, fB: -20 }; // đá ngang thẳng chân
 const RAISE = { torso: -4, head: -10, aF: 170, fF: 175, aB: 150, fB: 160 };
@@ -32,7 +33,7 @@ const BASE = {
   run: { loop: 1, f: t => runPose(t, 24) },
   // Đánh thường J: móc trái, móc phải, đá quét, đấm thẳng xung kích
   j1: { n: 'Đấm Móc', k: [[2, { ...HOOK0 }], [3, { ...HOOK1, x: 14 }, { hit: [30, 150, 1], gust: 1 }], [5, { ...HOOK1, torso: 14, x: 14 }]] },
-  j2: { n: 'Móc Ngược', k: [[2, { torso: -6, aF: 20, fF: 120, aB: 60, fB: 100 }], [3, { ...CROSS, aF: 110, fF: 150 }, { hit: [32, 160, 1], gust: 1 }], [5, { ...CROSS, torso: 14 }]] },
+  j2: { n: 'Móc Ngược', k: [[2, { torso: -6, aF: 20, fF: 120, aB: 60, fB: 100 }], [3, { ...CROSS, aF: 82, fF: 112 }, { hit: [32, 160, 1], gust: 1 }], [5, { ...CROSS, torso: 14 }]] },
   j3: { n: 'Đá Quét', k: [[4, { torso: -10, tR: 30, kR: -40, aF: -30, fF: 0, x: 20 }], [4, { ...KICK, x: 30 }, { hit: [38, 180, 3], streak: 1, gust: 2 }], [8, { torso: -8, tR: 40, kR: 20, x: 30 }]] },
   j4: { n: 'Trực Quyền Xung Kích', k: [[5, { torso: -10, aF: -20, fF: 40, aB: 70, fB: 110, x: 26, tL: -36, kL: -10, tR: 36, kR: 20 }], [4, { ...CROSS, x: 40, torso: 28 }, { shock: [56, 1] }], [12, { ...CROSS, x: 40, torso: 20 }]] },
   sj: { n: 'Đạp Chấn', k: [[6, { torso: -20, y: -34, tR: 150, kR: 170, fR: -20, tL: -10, kL: -60, aF: 60, fF: 120, aB: -60, fB: -20, x: 16 }], [4, { torso: 24, ...CROUCH, tR: 60, kR: 10, aF: -20, fF: 20, aB: -50, fB: -30, x: 26 }, { stomp: 1 }], [14, { torso: 18, ...CROUCH, x: 26 }]] },
@@ -98,13 +99,13 @@ const HERO_ARMS = { torso: -14, aF: 170, fF: 175, aB: 150, fB: 160 };
 A1.sj = { n: 'Cột Rubik', k: [[8, { torso: -6, aF: 150, fF: 170, aB: 120, fB: 150, cube: 0 }, { say: 'Xếp tầng!' }], [5, { torso: 24, aF: 50, fF: 40, ...CROUCH, x: 12, cube: 0 }, { cubes: 1 }], [16, { torso: 22, aF: 50, fF: 40, ...CROUCH, x: 12, cube: 0 }]] };
 A2 = { ...A2,
   j1: { n: 'Đấm Vệ Quốc', k: [[2, { torso: -6, aF: 20, fF: 120, aB: 60, fB: 100, cube: 0 }], [3, { ...JAB, x: 16 }, { hit: [28, 150, 1], sp: 1 }], [5, { ...JAB, x: 16, torso: 18 }]] },
-  j2: { n: 'Cùi Chỏ Thiên Hà', k: [[3, { torso: -12, aF: 130, fF: 20, aB: 20, fB: 60 }], [3, { torso: 22, aF: 96, fF: 10, aB: -30, fB: 20, x: 20 }, { hit: [32, 140, 2], sp: 1 }], [5, { torso: 18, aF: 96, fF: 10, x: 20 }]] },
+  j2: { n: 'Cùi Chỏ Thiên Hà', k: [[3, { torso: -12, aF: 30, fF: 160, aB: 20, fB: 60 }], [3, { torso: 22, aF: 62, fF: 226, aB: -30, fB: 20, x: 20 }, { hit: [32, 140, 2], sp: 1 }], [5, { torso: 18, aF: 58, fF: 218, x: 20 }]] },
   j3: { n: 'Gót Sao Chổi', k: [[4, { torso: -14, tR: 130, kR: 80, aF: 30, fF: 90, x: 10 }], [4, { torso: 10, tR: 60, kR: 10, fR: -10, aF: 30, fF: 80, x: 24, tL: -14, kL: 6 }, { hit: [40, 170, 3, 'down'], sp: 1 }], [8, { torso: 6, tR: 30, kR: 10, x: 24 }]] },
-  j4: { n: 'Quyền Siêu Nhân', k: [[6, { torso: 30, aF: 150, fF: 160, aB: 40, fB: 100, x: 20, ...CROUCH }], [4, { torso: 36, aF: 96, fF: 94, aB: 70, fB: 100, x: 60, tL: -40, kL: -4, tR: 50, kR: 30 }, { hit: [60, 200, 10, 'launch'], sp: 1, flyby: 1 }], [14, { torso: 30, aF: 96, fF: 94, x: 60 }]] },
+  j4: { n: 'Quyền Siêu Nhân', k: [[6, { torso: 30, aF: 150, fF: 160, aB: 40, fB: 100, x: 20, ...CROUCH }], [4, { torso: 36, aF: 56, fF: 56, aB: 10, fB: 60, x: 60, tL: -40, kL: -4, tR: 50, kR: 30 }, { hit: [60, 200, 10, 'launch'], sp: 1, flyby: 1 }], [14, { torso: 30, aF: 58, fF: 60, x: 60 }]] },
   sj: { n: 'Rung Chấn Địa Cầu', k: [[8, { ...HERO_ARMS }], [5, { torso: 34, aF: 30, fF: 30, aB: 20, fB: 40, x: 16, ...CROUCH }, { quake: 1 }], [16, { torso: 30, aF: 30, fF: 30, x: 16, ...CROUCH }]] },
   wj: { n: 'Vút Lên Bầu Trời', air: 1, k: [[4, { torso: 14, ...CROUCH, aF: 40, fF: 60 }], [4, { ...UPPER1, x: 18, torso: -16, tL: 10, kL: -50, tR: 40, kR: -10 }, { hit: [14, 160, 0, 'soft'] }], [4, { ...HERO_ARMS, tL: 10, kL: -50, tR: 40, kR: -10 }, { hit: [14, 160, 0, 'soft'] }], [4, { ...HERO_ARMS, tL: 10, kL: -50, tR: 40, kR: -10 }, { hit: [34, 170, 6, 'down'], sp: 1 }], [14, { ...HERO_ARMS, tL: 10, kL: -60, tR: 50, kR: -20 }]] },
   kj: { n: 'Cước Siêu Âm', air: 1, k: [[5, { torso: -10, tL: 10, kL: -70, tR: 60, kR: -40, aF: 60, fF: 130 }], [8, { torso: 30, tR: 100, kR: 90, tL: -30, kL: -10, aF: -30, fF: 10, x: 30 }, { hit: [54, 190, 7, 'down'], sp: 1, streak: 1 }], [9, { torso: 20, tR: 40, kR: 10, x: 30 }]] },
-  dash: { n: 'Bay Lướt', k: [[2, { torso: 30, tL: -20, kL: -10, tR: 20, kR: 0, aF: 160, fF: 170, aB: 150, fB: 160 }], [8, { torso: 70, head: -20, tL: -10, kL: -10, tR: 10, kR: 0, aF: 170, fF: 175, aB: 160, fB: 170, y: -10 }, { flyby: 1 }], [4, { torso: 10 }]] } };
+  dash: { n: 'Bay Lướt', k: [[2, { torso: 30, ...CROUCH, aF: 40, fF: 90, aB: -10, fB: 40 }], [8, { torso: 62, head: -34, tL: -58, kL: -66, tR: -34, kR: -62, fL: 50, fR: 45, aF: 40, fF: 40, aB: -60, fB: -40, y: -26 }, { flyby: 1 }], [4, { torso: 10 }]] } };
 A3 = { ...A3,
   j1: { n: 'Tát Lá', k: [[3, { torso: -14, aF: 60, fF: 20, aB: 10, fB: 30, fist: 0 }], [3, { torso: 20, aF: 100, fF: 96, aB: 10, fB: 30, x: 14, fist: 0 }, { hit: [26, 150, 1], sp: 1 }], [5, { torso: 16, aF: 100, fF: 96, x: 14, fist: 0 }]] },
   j2: { n: 'Tát Ngược', k: [[3, { torso: -8, aF: 20, fF: 40, aB: 120, fB: 100, fist: 0 }], [3, { torso: 22, aF: 30, fF: 40, aB: 96, fB: 94, x: 16, fist: 0 }, { hit: [28, 150, 1], sp: 1 }], [5, { torso: 18, aF: 30, fF: 40, aB: 96, fB: 94, x: 16, fist: 0 }]] },

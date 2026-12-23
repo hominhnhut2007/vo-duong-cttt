@@ -3,6 +3,7 @@ const FREE = ['idle', 'run', 'guard'];
 const mix = (a, b, t) => { const o = { ...b }; for (const k in b) if (typeof a[k] === 'number') o[k] = lerp(a[k], b[k], t); return o; };
 const inOut = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 
+const headCv = document.createElement('canvas'); headCv.width = headCv.height = 80; const headCx = headCv.getContext('2d'); headCx.imageSmoothingEnabled = false;
 const rimCv = document.createElement('canvas'); rimCv.width = LOW_W; rimCv.height = LOW_H;
 function rim(s, px, py, face, col) { // viền ngoài cả người cho nét tách khỏi nền; đổi màu theo dạng và lúc ra đòn
   const c = rimCv.getContext('2d'); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, LOW_W, LOW_H); c.drawImage(s, 0, 0);
@@ -30,17 +31,23 @@ class Actor {
       this.from = this.pose; if (a.k[this.i][2]) fire(this, a.k[this.i][2]);
     }
     const k = a.k[this.i]; this.ft++;
-    const e = k[2] || {}, strike = e.hit || e.strike; // đòn bung nhanh, lấy đà và thu về thì êm
-    const u = clamp(this.ft / Math.min(k[0], strike ? 5 : 14), 0, 1);
-    this.pose = mix(this.from, { ...IDLE, ...k[1] }, strike ? ease(u) : inOut(u));
+    this.pose = STYLE.tween(mix, this.from, { ...IDLE, ...k[1] }, this.ft, k[0], k[2]); // đường đi giữa hai dáng: shared/style.js
   }
   draw(tint, alpha) {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
-    const s = pixelBody(this.pose, this.form, tint, this.life);
+    const s = pixelBody(this.pose, this.form, tint, this.life), hp = HPASTE;
     octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(Math.round(this.x + jx), GY); octx.scale(this.face, 1); octx.drawImage(s, -SX, -SY); octx.restore();
     if (!tint) rim(s, Math.round(this.x + jx), GY, this.face, this.form === 2 ? '#b8222a' : FREE.includes(this.an) ? '#0b0710' : '#3aa8d8');
-    const sm = g.imageSmoothingEnabled; g.globalAlpha = al * (alpha ?? 1); blit(Math.round(this.x + jx), GY, SPRK, Math.round(this.alt)); g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
+    const sm = g.imageSmoothingEnabled; g.globalAlpha = al * (alpha ?? 1); const X0 = Math.round(this.x + jx), Y0 = GY - Math.round(this.alt); blit(X0, GY, SPRK, Math.round(this.alt));
+    if (hp) { // đầu ảnh mẫu dán 1:1 sau bước chốt pixel nên giữ đúng từng pixel, từng màu
+      g.imageSmoothingEnabled = false; g.save(); g.translate(X0, Y0); g.scale(this.face, 1); g.translate(Math.round((hp.x - SX) * SPRK), Math.round((hp.y - SY) * SPRK));
+      headCx.setTransform(1, 0, 0, 1, 0, 0); headCx.globalCompositeOperation = 'source-over'; headCx.clearRect(0, 0, 80, 80); headCx.translate(40, 60); headCx.save(); headCx.rotate(hp.ca); headCx.drawImage(CPX, -CAX, -CAY); headCx.restore(); headCx.rotate(hp.a); headCx.drawImage(hp.cv, -HAX, -HAY);
+      if (hp.tint) { headCx.setTransform(1, 0, 0, 1, 0, 0); headCx.globalCompositeOperation = 'source-atop'; headCx.fillStyle = hp.tint; headCx.fillRect(0, 0, 80, 80); }
+      g.drawImage(headCv, -40, -60); g.restore();
+      if (hp.arm) { octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.save(); octx.translate(X0, GY); octx.scale(this.face, 1); octx.drawImage(armCv, -SX, -SY); octx.restore(); blit(X0, GY, SPRK, Math.round(this.alt)); }
+    }
+    g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
   }
 }
 
@@ -112,7 +119,7 @@ function cutDraw() {
     g.fillStyle = TAG.strap; g.fillRect(cx + 86, top - 4, 14, cy - top + 10);
     g.fillStyle = OUT; g.fillRect(cx - 4, cy - 4, 248, 148); g.fillStyle = TAG.card; g.fillRect(cx, cy, 240, 140);
     g.fillStyle = TAG.red; g.fillRect(cx, cy, 240, 26); g.fillStyle = '#ffffff'; g.font = '900 15px "Segoe UI",sans-serif'; g.textAlign = 'left'; g.fillText('THẺ NGHIỆP VỤ', cx + 10, cy + 19);
-    g.drawImage(HEADS[2][0], cx + 10, cy + 34, 76, 80);
+    g.drawImage(HEADS[2][0], cx + 8, cy + 36, HW, HH);
     g.fillStyle = '#1b1a22'; g.font = '900 24px "Segoe UI",sans-serif'; g.fillText('THANH TRA', cx + 96, cy + 66, 134); g.fillText('AI', cx + 96, cy + 94);
     g.font = '700 13px "Segoe UI",sans-serif'; g.fillStyle = '#2a6fd6'; g.fillText('Nhiệm · TT-AI-01', cx + 96, cy + 120);
     if (t >= C_FORM && t < C_FORM + 6) { g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(cx, cy, 240, 140); }

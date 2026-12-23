@@ -167,5 +167,49 @@
     for (let i = -9; i < 10; i++) for (let y = GY - 18; y < H; y++) rect(gd[2], 400 + i * 44 + (y - GY + 18) / (H - GY + 18) * i * 48, y, 1, 1); // đường phối cảnh, từng pixel một
   }
 
-  window.STYLE = { W, H, GY, OUT, THEMES, blit, draw, stage };
+  /* ---------- tay chân liền một dải ----------
+   * limb(g, P, w, col, dark, o): một chi qua các điểm P (vai, khuỷu, cổ tay...), bề rộng w ở từng điểm.
+   * Kẻ viền cho cả dải trước rồi mới tô, nên khuỷu, gối không còn vạch viền cắt ngang như khớp búp bê.
+   * o: out (màu viền), lw (nét viền), light (vệt sáng), folds (nếp vải ở khớp giữa), open (gốc chi hoà vào thân, không kẻ viền quanh vai),
+   *    cuff: [từ đâu (0..1) trên đoạn cuối, màu, màu tối] cho bo tay, lai quần. */
+  function limb(g, P, w, col, dark, o = {}) {
+    const n = P.length, N = [];
+    for (let i = 0; i + 1 < n; i++) { const a = Math.atan2(P[i + 1][1] - P[i][1], P[i + 1][0] - P[i][0]); N.push([-Math.sin(a), Math.cos(a), a]); }
+    const body = () => { g.beginPath(); for (let i = 0; i + 1 < n; i++) { const [x0, y0] = P[i], [x1, y1] = P[i + 1], [nx, ny, a] = N[i], r0 = w[i] / 2, r1 = w[i + 1] / 2;
+      g.moveTo(x0 + nx * r0, y0 + ny * r0); g.lineTo(x1 + nx * r1, y1 + ny * r1); g.arc(x1, y1, r1, a + Math.PI / 2, a - Math.PI / 2, true); g.lineTo(x0 - nx * r0, y0 - ny * r0); g.arc(x0, y0, r0, a - Math.PI / 2, a - Math.PI * 1.5, true); g.closePath(); } };
+    // pháp tuyến trung bình ở mỗi khớp: dải bóng chạy liền qua khuỷu, gối
+    const M = P.map((p, i) => { const a = N[Math.max(0, i - 1)], b = N[Math.min(n - 2, i)], x = a[0] + b[0], y = a[1] + b[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; });
+    const s = N[0][0] > 0 ? -1 : 1, at = (i, k) => [P[i][0] + M[i][0] * w[i] * k * s, P[i][1] + M[i][1] * w[i] * k * s];
+    g.save(); g.lineJoin = g.lineCap = 'round';
+    g.save(); if (o.open) { g.beginPath(); g.rect(-4000, -4000, 8000, 8000); g.arc(P[0][0], P[0][1], w[0] * .62, 0, 6.284, true); g.clip('evenodd'); }
+    body(); g.strokeStyle = o.out || 'rgb(' + OUT + ')'; g.lineWidth = o.lw || 2.6; g.stroke(); g.restore();
+    body(); g.fillStyle = col; g.fill(); g.clip();
+    g.fillStyle = dark; g.beginPath(); P.forEach((p, i) => g.lineTo(...at(i, .12))); for (let i = n - 1; i >= 0; i--) g.lineTo(...at(i, 1.2)); g.fill();
+    if (o.light) { g.strokeStyle = o.light; g.lineWidth = Math.max(1.6, w[0] * .1); g.beginPath(); P.forEach((p, i) => g.lineTo(...at(i, -.27))); g.stroke(); }
+    if (o.folds) { const j = n >> 1, [x, y] = P[j], r = w[j] / 2, u = N[j], v = N[j - 1]; g.strokeStyle = o.folds; g.lineWidth = 1.8; for (const [d, k] of [[u, .35], [v, -.45]]) { g.beginPath(); g.moveTo(x + d[0] * r * s + Math.cos(d[2]) * r * k, y + d[1] * r * s + Math.sin(d[2]) * r * k); g.lineTo(x - d[0] * r * .15 * s + Math.cos(d[2]) * r * k * 1.7, y - d[1] * r * .15 * s + Math.sin(d[2]) * r * k * 1.7); g.stroke(); } }
+    if (o.cuff) { const [t, c, cd] = o.cuff, a = P[n - 2], b = P[n - 1], q = N[n - 2]; g.beginPath(); for (const [p, k] of [[a, 1], [b, 1], [b, -1], [a, -1]]) g.lineTo(p[0] + q[0] * w[n - 1] * .56 * k + (p === b ? Math.cos(q[2]) * w[n - 1] : 0), p[1] + q[1] * w[n - 1] * .56 * k + (p === b ? Math.sin(q[2]) * w[n - 1] : 0)); g.clip(); // bo tay chỉ nằm trên cẳng tay, không lem sang bắp tay khi gập khuỷu
+      const x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t, W = w[n - 1] * 1.3, ex = b[0] + Math.cos(q[2]) * W, ey = b[1] + Math.sin(q[2]) * W;
+      const band = (k0, k1, f) => { g.fillStyle = f; g.beginPath(); g.moveTo(x + q[0] * W * k0, y + q[1] * W * k0); g.lineTo(ex + q[0] * W * k0, ey + q[1] * W * k0); g.lineTo(ex + q[0] * W * k1, ey + q[1] * W * k1); g.lineTo(x + q[0] * W * k1, y + q[1] * W * k1); g.fill(); };
+      band(-1, 1, c); band(.1 * s, s, cd); g.strokeStyle = dark; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x + q[0] * W, y + q[1] * W); g.lineTo(x - q[0] * W, y - q[1] * W); g.stroke(); }
+    g.restore();
+  }
+
+  /* ---------- nội suy dáng dùng chung ----------
+   * tween(mix, từ, tới, khung thứ mấy, dài mấy khung, sự kiện): lấy đà và thu đòn đi êm hết cả đoạn (không chạy vội rồi đứng khựng),
+   * ra đòn bung nhanh; lực truyền từ hông, thân ra vai rồi mới tới khuỷu, gối, nên cú đấm, cú đá quất ra thành một đường liền.
+   * Chỉ đổi đường đi giữa hai dáng: cuối đoạn vẫn đúng dáng cũ, khung trúng đòn và sát thương giữ nguyên. */
+  const LATE = { aF: .45, aB: .45, tL: .15, tR: .15, fF: 1, fB: 1, kL: 1, kR: 1, axA: 1, sa: 1 }, num = v => typeof v === 'number';
+  function tween(mix, from, to, ft, dur, ev) {
+    const strike = !!ev && Object.keys(ev).some(k => k !== 'say' && k !== 'charge'), span = Math.min(dur, strike ? 6 : 16), u = Math.max(0, Math.min(1, ft / span));
+    const f = strike ? v => 1 - (1 - v) ** 1.9 : v => v * v * (3 - 2 * v), old = v => 1 - (1 - v) ** 3, L = strike ? .22 : .28;
+    const q = mix(from, to, f(u));
+    for (const k in LATE) if (num(from[k]) && num(to[k])) q[k] = from[k] + (to[k] - from[k]) * f(Math.max(0, Math.min(1, u * (1 + L) - L * LATE[k])));
+    if (num(from.al) && num(to.al)) q.al = from.al + (to.al - from.al) * old(Math.min(1, ft / Math.min(dur, 7))); // độ hiện hình quyết định có đánh trúng được không: giữ nhịp cũ
+    // khúc ngoài đi trễ không được bẻ khuỷu, gối sang chiều ngược
+    for (const s of ['F', 'B']) { const a = 'a' + s, b = 'f' + s; if (num(q[a]) && num(q[b]) && from[b] >= from[a] - 2 && to[b] >= to[a] - 2) q[b] = Math.max(q[b], q[a]); }
+    for (const s of ['L', 'R']) { const a = 't' + s, b = 'k' + s; if (num(q[a]) && num(q[b]) && from[b] <= from[a] + 2 && to[b] <= to[a] + 2) q[b] = Math.min(q[b], q[a]); }
+    return q;
+  }
+
+  window.STYLE = { W, H, GY, OUT, THEMES, blit, draw, stage, limb, tween };
 })();
