@@ -22,10 +22,12 @@ class Actor {
         else { this.x = clamp(this.x + this.pose.x * this.face, 70, W - 70); this.pose = { ...this.pose, x: 0, y: 0 }; this.play('idle'); }
         return this.step();
       }
-      this.from = this.pose; if (a.k[this.i][2]) fire(this, a.k[this.i][2]);
+      this.from = this.pose; const ev = a.k[this.i][2]; this.blow = 0; HITDIR = null;
+      if (ev) { if (ev.hit || ev.cleave) { const to = { ...this.base(), ...a.k[this.i][1] }; this.blow = contact(this.from, to); trailFx(this, this.from, to); } fire(this, ev); HITDIR = null; }
     }
     const k = a.k[this.i]; this.ft++;
     this.pose = STYLE.tween(mix, this.from, { ...this.base(), ...k[1] }, this.ft, k[0], k[2]); // đường đi giữa hai dáng: shared/style.js
+    if (this.blow) this.pose = mix(this.from, { ...this.base(), ...k[1] }, this.ft === 1 ? this.blow : this.ft === 2 ? (this.blow + 2) / 3 : 1); // khung trúng đòn: lưỡi rìu đang nằm trên người địch (hình khựng ở đúng khung này), rồi mới vung nốt
     if (a.air || k[1].air) this.pose.air = true;
   }
   still() { // dạng 2 đã về dáng đứng: vẽ đúng ảnh mẫu từng điểm ảnh
@@ -109,36 +111,27 @@ function zapSfx(power = .5) { // tiếng sét: răng cưa rít xuống kèm ti�
 function whoosh() { if (!audioCtx()) return; const t = ac.currentTime, n = ac.createBufferSource(); n.buffer = noise; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(300, t); bp.frequency.exponentialRampToValueAtTime(1800, t + .22); n.connect(bp); env(bp, t, .4, .24); n.start(t); n.stop(t + .25); }
 
 /* ---------- hình hiệu ứng ---------- */
-function burstFx(x, y, r, c = '#ffffff') { add(14, t => { const q = ease(t / 14); ring(x, y, r * q, Math.max(1, 9 - t * .7), c); for (let i = 0; i < 14; i++) { const a = i * .449; line(x + Math.cos(a) * r * q * .6, y + Math.sin(a) * r * q * .6, x + Math.cos(a) * r * (q * 1.25 + .1), y + Math.sin(a) * r * (q * 1.25 + .1), Math.max(1, 5 - t / 3), c); } }); }
-// vệt chém hình lưỡi liềm có tia sét chạy dọc mép
-function slashFx(a, kind) {
-  const x = a.x + 40 * a.face, y = GY - a.alt - 110, f = a.face, gold = a.form === 2;
-  const [a0, a1, r] = kind === -1 ? [60, -80, 110] : kind === 2 ? [-120, 40, 120] : [-80, 60, 110];
-  add(10, t => { g.save(); g.translate(x, y); g.scale(f, 1); g.globalAlpha = 1 - t / 10;
-    arc(0, 0, r - 26, r, a0, a1, gold ? 'rgba(255,224,138,.85)' : 'rgba(143,224,255,.85)'); arc(0, 0, r - 10, r, a0, a1, '#ffffff');
-    if (t < 6) for (let i = 0; i < 3; i++) { const u = (i + 1) / 4, q = (a0 + (a1 - a0) * u) * R; bolt(Math.cos(q) * (r - 6), Math.sin(q) * (r - 6), Math.cos(q) * (r + 22), Math.sin(q) * (r + 22), 2, gold ? '#ffe08a' : '#8fe0ff', 3, 6); }
-    g.restore(); });
-}
-// cột lôi phạt bổ từ trời xuống, rộng w
-function pillar(x, w, life, k = 1) {
-  add(life, t => { const u = t / life, al = u < .15 ? u / .15 : 1 - (u - .15) / .85;
-    g.save(); g.globalAlpha = al * .55; g.fillStyle = '#5fc8ff'; g.fillRect(x - w * .8, -20, w * 1.6, GY + 20); g.globalAlpha = al; g.fillStyle = '#d8f6ff'; g.fillRect(x - w / 2, -20, w, GY + 20); g.fillStyle = '#ffffff'; g.fillRect(x - w / 5, -20, w / 2.5, GY + 20);
-    for (let i = 0; i < 3 * k; i++) bolt(x + rnd(-w, w), -10, x + rnd(-w * .4, w * .4), GY - 10, 2 + k, '#8fe0ff', 9, 22);
-    g.restore(); ring(x, GY, w * (1 + u * 3), Math.max(1, 8 - t / 3), '#bfefff'); });
-}
+function burstFx(x, y) { hitSam(x, y, x < W / 2 ? 0 : 3.14, 130, me.form, 'launch'); } // đập vào tường sân
 // ném rìu: bay ra, xuyên qua địch, rồi sét kéo về tay
 function throwAxe(a, power) {
-  const f = a.face, tg = foeOf(a), x0 = a.x + 40 * f, y = GY - a.alt - 112, far = power === 2 ? 470 : 420, out_ = power === 2 ? 14 : 18, back = power === 2 ? 12 : 16;
-  let hitOut = 0, hitBack = 0, px = x0; a.axeOut = 1; whoosh();
+  const f = a.face, tg = foeOf(a), y = GY - a.alt - 70, x0 = a.x + 36 * f, far = power === 2 ? 470 : 420, out_ = power === 2 ? 14 : 18, back = power === 2 ? 12 : 16, c = VOLT[a.form], seed = rnd(0, 99), old = [];
+  let hitOut = 0, hitBack = 0, px = x0; a.axeOut = 1; whoosh(); dust(a.x, GY, 7, -f, 8);
+  const axe = (x, spin, al) => { g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(spin * f); if (a.form === 2) { g.scale(f, 1); BODY2.prop(g, 2, 'axe', 'spin', 90); BODY2.prop(g, 2, 'rune', 'spin', 90); } else { g.scale(f * 1.04, 1.04); g.translate(-46, 0); axeDraw(1, 3, 1); } g.restore(); };
   add(out_ + back + 6, t => {
-    const spin = t * .7; g.save(); g.translate(px, y); g.rotate(spin * f); if (a.form === 2) { g.scale(f, 1); BODY2.prop(g, 2, 'axe', 'spin', 90); BODY2.prop(g, 2, 'rune', 'spin', 90); } else { g.scale(f * 1.3, 1.3); axeDraw(1, 3, 1); } g.restore();
-    if (t > out_) bolt(a.x + 30 * f, GY - a.alt - 112, px, y, 3, a.form === 2 ? '#ffe08a' : '#8fe0ff', 8, 10); // sét kéo về
+    if (!a.axeOut) return; const rr = a.form === 2 ? 74 : 56, sp_ = t * .95, home = [a.x + 28 * f, y], ret = t > out_;
+    if (ret) for (let i = 0; i < 3; i++) sam(home[0], home[1] + (i - 1) * 3, px, y + (i - 1) * 9, { w: i === 1 ? 4 : 2, c: i === 1 ? c : VOLT[1], amp: i === 1 ? 13 : 24, seed: seed + i * 31 + (t >> 1), fork: i === 1 ? .22 : 0 }); // dây sét ghì rìu về
+    g.save(); g.translate(px, y); for (const [w, col, al] of [[11, c.d, .55], [6, c.m, .9], [2, '#ffffff', 1]]) for (const s of [0, Math.PI]) { g.globalAlpha = al; g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.arc(0, 0, rr - 4, (sp_ + s) * f - (f > 0 ? 1.7 : 0), (sp_ + s) * f + (f > 0 ? 0 : 1.7)); g.stroke(); } g.restore(); // vành quay
+    old.slice(-3).forEach((q, i) => axe(q, (t - (3 - i)) * .95, .14 + i * .1)); axe(px, sp_, 1); g.globalAlpha = 1;
+    for (let i = 0; i < 3; i++) { const q = px - (ret ? -1 : 1) * f * (18 + i * 26); sam(q, y + rr * .7, q - (ret ? -1 : 1) * f * 14, GY, { w: 2, c, amp: 9, seed: seed + i * 7 + (t >> 1) }); } // điện quất xuống sàn, cày rãnh theo sau
   }, t => {
-    if (t <= out_) px = x0 + far * f * ease(t / out_); else px = lerp(x0 + far * f, a.x + 30 * f, ease(clamp((t - out_) / back, 0, 1)));
+    old.push(px); if (t % 3 === 0) dust(px, GY, 2, t > out_ ? f : -f, 6);
+    if (t <= out_) px = x0 + far * f * ease(t / out_); else px = lerp(x0 + far * f, a.x + 30 * f, clamp((t - out_) / back, 0, 1) ** 1.7);
     const near = Math.abs(tg.x - px) < 56 && (tg.alt || 0) < 150;
-    if (near && t <= out_ && hitOut < power) { hitOut++; strike(a, [power === 2 ? 26 : 30, 9999, 2, 0, 1], 'recall'); }
-    if (near && t > out_ && hitBack < power) { hitBack++; zapSfx(.4); if (strike(a, [power === 2 ? 28 : 32, 9999, 0, 0, 1], 'recall')) tg.x = clamp(tg.x - 26 * f, 70, W - 70); } // lúc về kéo địch lại gần
-    if (t === out_ + back) { a.axeOut = 0; sparks(a.x + 30 * f, y, '#bfefff', 8); zapSfx(.3); }
+    if (near && t <= out_ && hitOut < power) { hitOut++; HITDIR = { a: f > 0 ? -.15 : 3.29, y }; strike(a, [power === 2 ? 26 : 30, 9999, 2, 0, 1], 'recall'); }
+    if (near && t > out_ && hitBack < power) { hitBack++; zapSfx(.4); HITDIR = { a: f > 0 ? 3.29 : -.15, y }; if (strike(a, [power === 2 ? 28 : 32, 9999, 0, 0, 1], 'recall')) tg.x = clamp(tg.x - 26 * f, 70, W - 70); } // lúc về kéo địch lại gần
+    HITDIR = null;
+    if (t === out_ + 1) { sparks(px, y, c.l, 14); zapSfx(.5); }
+    if (t === out_ + back) { a.axeOut = 0; const [hx, hy] = [a.x + 30 * f, y]; hitSam(hx, hy, f > 0 ? 3.14 : 0, 60, a.form); dust(a.x, GY, 9, -f, 8); zapSfx(.3); thud(.3); }
   });
 }
 
@@ -148,24 +141,17 @@ function strike(a, spec, tag = 'j') {
   if (a.oc >= 3 && tag !== 'after' && tag !== 'ult') { s = [spec[0] + 12, spec[1], spec[2], spec[3] && spec[3] !== 'soft' ? spec[3] : 'stun', spec[4]]; charged = true; }
   hurt(a, s, tag); if (tg.hp >= hp) return false;
   const hard = tg.an !== 'guard';
-  if (charged) { a.oc = 0; const [x, y] = chest(tg); zapSfx(.8); add(40, t => { chip('TÊ LIỆT', x, y - 70 - t * .4, 13, '#1c3c6a', '#bfefff', pop(t, 40)); if (t % 4 < 2) for (let i = 0; i < 3; i++) bolt(x + rnd(-30, 30), y - 50 + rnd(-20, 20), x + rnd(-30, 30), y + 30, 2, '#8fe0ff', 4, 8); }); }
+  if (charged) { a.oc = 0; const [x, y] = chest(tg); zapSfx(.8); add(40, t => { chip('TÊ LIỆT', x, y - 70 - t * .4, 13, '#1c3c6a', '#bfefff', pop(t, 40)); if (t % 4 < 2) for (let i = 0; i < 3; i++) bolt(x + rnd(-26, 26), y - 34 + rnd(-10, 10), x + rnd(-26, 26), y + 40, 2, '#8fe0ff', 4, 8); }); }
   else if (tag !== 'after' && tag !== 'ult') a.oc = Math.min(3, (a.oc || 0) + 1);
-  if (spec[3] !== 'soft') power(tg.x - 12 * a.face, GY - 104 - (tg.alt || 0), hard ? s[0] : 10, a.form);
+  if (spec[3] !== 'soft') power(tg.x - 12 * a.face, GY - 66 - (tg.alt || 0), hard ? s[0] : 10, a.form);
   if (a.form === 2 && tag !== 'after' && tag !== 'ult' && hard) aftershock(a, s[0]); // dạng 2: dư chấn sét
   return hard;
 }
 function aftershock(a, dmg) { // một tia sét nhỏ giáng xuống chỗ địch ngay sau nhát chém
   const tg = foeOf(a);
-  add(16, t => { if (t >= 9 && t < 14) bolt(tg.x + rnd(-6, 6), GY - 280, tg.x, GY - 60 - (tg.alt || 0), 3, '#ffe08a', 7, 14); }, t => { if (t === 10) strike(a, [Math.max(6, Math.round(dmg * .3)), 9999, 0, 'soft', 1], 'after'); });
+  add(16, t => { if (t >= 9 && t < 15) sam(tg.x + 26 * a.face, -10, tg.x, GY - 60 - (tg.alt || 0), { w: t < 12 ? 4 : 2, c: VOLT[2], amp: 20, seed: tg.x + (t >> 1), fork: .3 }); }, t => { if (t === 10) strike(a, [Math.max(6, Math.round(dmg * .3)), 9999, 0, 'soft', 1], 'after'); });
 }
-function power(x, y, dmg, form) {
-  const heavy = dmg >= 40, col = form === 2 ? '#ffe08a' : '#8fe0ff', size = clamp(40 + dmg, 52, 150), rot = rnd(-.5, .5);
-  thud(clamp(dmg / 110, .1, 1)); shake = Math.max(shake, clamp(dmg / 4, 4, 22) | 0); punch(clamp(dmg / 600, .03, .14), heavy ? 16 : 9, x, y);
-  add(12, t => { const k = ease(Math.min(1, (t + 2) / 4)), w = Math.max(.5, 1 - t / 12);
-    for (const [a, len] of [[rot - .75, 1.5], [rot + .75, 1.1]]) { const dx = Math.cos(a) * size * len * k, dy = Math.sin(a) * size * len * k; for (const [s, c] of [[9, col], [4, '#ffffff']]) { g.fillStyle = c; g.beginPath(); g.moveTo(x - dx, y - dy); g.lineTo(x - Math.sin(a) * s * w, y + Math.cos(a) * s * w); g.lineTo(x + dx, y + dy); g.lineTo(x + Math.sin(a) * s * w, y - Math.cos(a) * s * w); g.fill(); } }
-    ring(x, y, size * (.3 + t * .09), Math.max(.6, 4 - t * .35), '#ffffff'); });
-  if (heavy && y > GY - 190) dust(x, GY, 10, 0, 9);
-}
+function power(x, y, dmg) { thud(clamp(dmg / 110, .1, 1)); shake = Math.max(shake, clamp(dmg / 4, 4, 22) | 0); if (dmg >= 40 && y > GY - 190) dust(x, GY, 10, 0, 9); } // hình chớp: hitSam trong power.js
 function fling(tg, vx, vy, { bounces = 2 } = {}) {
   let alt = tg.alt || 1, n = 0, walls = 0, done = false; const id = tg.flingId = (tg.flingId || 0) + 1;
   add(120, () => { }, () => {
@@ -177,42 +163,53 @@ function fling(tg, vx, vy, { bounces = 2 } = {}) {
 }
 
 /* ---------- sự kiện của chiêu ---------- */
-const chest = tg => [tg.x, GY - 110 - (tg.alt || 0)];
+const chest = tg => [tg.x, GY - 66 - (tg.alt || 0)];
 function fire(a, e) {
   const tg = foeOf(a), f = a.face;
   if (e.say) { say(e.say); thud(.15); } if (e.dark) dark = e.dark; if (e.flash) flash = e.flash; if (e.shake) shake = e.shake;
   if (e.hit) { const ok = strike(a, e.hit, 'j'); if (ok && e.hit[3] === 'launch' && e.uplift) fling(tg, 3 * f, 10, { bounces: 1 }); }
-  if (e.slash) slashFx(a, e.slash);
-  if (e.chop) { dust(a.x + 90 * f, GY, 8, 0, 8); crack(a.x + 90 * f, false); add(8, t => bolt(a.x + 90 * f, GY - 120, a.x + 90 * f + rnd(-10, 10), GY, 3, '#8fe0ff', 5, 8)); }
-  if (e.uplift) { const x = a.x + 70 * f; add(12, t => bolt(x, GY, x + rnd(-14, 14), GY - 200 - t * 6, 3, a.form === 2 ? '#ffe08a' : '#8fe0ff', 7, 12)); zapSfx(.4); }
-  if (e.sweep) { for (let i = 1; i <= 4; i++) dust(a.x + (20 + i * 36) * f, GY, 4, f, 7); add(9, t => { for (let i = 0; i < 2; i++) bolt(a.x + 30 * f, GY - 12, a.x + (180 - t * 4) * f, GY - 8 - i * 10, 2, '#8fe0ff', 6, 5); }); }
+  if (e.slash === 2) cutX(tg.x, chest(tg)[1], a.form, a.form === 2 ? 3 : 2);
+  const F_ = a.form, C_ = VOLT[F_];
+  if (e.chop) { const x = clamp(HITDIR ? HITDIR.x : a.x + 70 * f, 40, W - 40); dust(x, GY, 9, f, 9); crack(x, false); crackle(x, F_ === 2 ? 95 : 70, F_); spikes(x, [f], F_ === 2 ? 4 : 3, 26, F_ === 2 ? 62 : 46, F_); zapSfx(.3); }
+  if (e.uplift) { const x = a.x + 62 * f, sd = rnd(0, 99); zapSfx(.4); debris(x, GY - 4, 9); crackle(x, 70, F_); // sét dựng ngược từ đất lên, hất người theo
+    add(15, t => { const k = ease(Math.min(1, (t + 1) / 6)), al = t < 8 ? 1 : 1 - (t - 8) / 7; g.globalAlpha = al; for (let i = 0; i < 4; i++) sam(x + (i - 1.5) * 17, GY - Math.max(0, t - 6) * 18, x + (i - 1.5) * 27 + 16 * f, GY - 235 * k, { w: i % 3 ? 4 : 2, c: i % 2 ? C_ : VOLT[1], amp: 13, seed: sd + i * 9 + (t >> 1), fork: .25 }); g.globalAlpha = 1; }); }
+  if (e.sweep) { for (let i = 1; i <= 5; i++) dust(a.x + (20 + i * 26) * f, GY, 4, f, 7); const x = a.x, sd = rnd(0, 99); // quét sát sàn: nửa vành elip điện
+    add(13, t => { const k = ease(Math.min(1, (t + 2) / 6)), al = t < 6 ? 1 : 1 - (t - 6) / 7; g.globalAlpha = al; const P = (r, h) => Array.from({ length: 19 }, (_, i) => { const q = -1.5 + 3 * i / 18; return [x + Math.cos(q) * r * k * f, GY - 7 + Math.sin(q) * h + (hash(sd + i + (t >> 1) * 5) - .5) * 5]; }); pxl(P(140, 15), 7, C_.d); pxl(P(140, 15), 4, C_.m); pxl(P(138, 14), 2, '#ffffff'); pxl(P(98, 10), 2, C_.m); g.globalAlpha = 1; }); }
   if (e.throwAxe) throwAxe(a, e.throwAxe);
-  if (e.leap) { whoosh(); dust(a.x, GY, 10, 0, 9); add(18, t => { for (let i = 0; i < 4; i++) line(a.x - 20 + i * 14, GY - 20 - t * 8, a.x - 20 + i * 14, GY - 80 - t * 8, 2, 'rgba(191,239,255,.6)'); }); }
-  if (e.cleave) { // sóng xung kích hai bên mặt đất
-    const x = a.x + 30 * f, big = e.cleave === 2; thud(1); zapSfx(.8); shake = big ? 24 : 18; flash = Math.max(flash, 6); crack(x, true); dust(x, GY, 18, 0, 12); punch(.12, 16, x, GY - 60);
-    add(28, t => { const r = t * (big ? 15 : 12); for (const s of [-1, 1]) { const px = x + s * r; g.fillStyle = big ? 'rgba(255,224,138,.8)' : 'rgba(143,224,255,.8)'; g.fillRect(px - 10, GY - 30 + t, 20, 30 - t); bolt(px, GY, px + s * 10, GY - 50 + t, 2, big ? '#ffe08a' : '#8fe0ff', 4, 8); } ring(x, GY, r, Math.max(1, 6 - t / 5), '#ffffff'); });
+  if (e.leap) { whoosh(); dust(a.x, GY, 14, 0, 10); crackle(a.x, 60, F_, 30); const x0 = a.x, sd = rnd(0, 99); // bật lên, trời giáng sét vào lưỡi rìu: rìu hút sấm trước khi bổ
+    add(18, t => { for (let i = 0; i < 6; i++) { const y = GY - 14 - t * 9 - i * 9; g.globalAlpha = 1 - t / 18; g.fillStyle = i % 2 ? C_.l : C_.m; g.fillRect(Math.round(x0 - 26 + i * 10), Math.round(y), 2, 34); } g.globalAlpha = 1; });
+    add(F_ === 2 ? 13 : 17, t => { if (t < 5 || a.an !== 'wu') return; const [x, y] = axeNow(a).mid, r = 10 + t * 1.6; sam(x + 40 * Math.sin(sd), -14, x, y, { w: t % 4 < 2 ? 6 : 4, c: VOLT[1], amp: 20, seed: sd + (t >> 1), fork: .4 }); disc(x, y, r + 5, 'rgba(127,216,255,.35)'); disc(x, y, r * .55, '#ffffff'); for (let i = 0; i < 5; i++) { const q = i * 1.256 + t * .7; sam(x, y, x + Math.cos(q) * (r + 26), y + Math.sin(q) * (r + 26), { w: 2, c: C_, amp: 7, seed: sd + i * 3 + t }); } }); }
+  if (e.cleave) { // bổ xuống: sàn nứt, gai sét chạy hai bên, vòng sóng dẹt trên đất
+    const x = a.x + 30 * f, big = e.cleave === 2, bx = HITDIR ? clamp(HITDIR.x, 30, W - 30) : x; thud(1); zapSfx(.8); shake = big ? 24 : 18; flash = Math.max(flash, 4); crack(bx, true); crackle(bx, big ? 190 : 150, F_, 64); dust(bx, GY, 20, 0, 13); debris(bx, GY - 6, big ? 20 : 13); punch(.12, 16, x, GY - 60);
+    spikes(bx, [-1, 1], big ? 9 : 7, big ? 31 : 32, big ? 128 : 96, F_); if (big) beam(bx, 24, 20, 2); else { const sd = rnd(0, 99); add(9, t => sam(bx + 20, -10, bx, GY, { w: 7 - (t >> 1), c: VOLT[1], amp: 24, seed: sd + (t >> 1), fork: .4 })); }
+    add(20, t => { const k = ease((t + 1) / 20), al = 1 - t / 20; for (const [m, w, c] of [[1, 9, C_.d], [1, 5, C_.m], [.98, 2, '#ffffff'], [.66, 3, C_.m]]) { g.globalAlpha = al; g.strokeStyle = c; g.lineWidth = Math.max(1, w * al); g.beginPath(); g.ellipse(bx, GY, (big ? 300 : 250) * k * m, 44 * k * m, 0, 0, 6.284); g.stroke(); } g.globalAlpha = 1; });
     if (strike(a, [big ? 64 : 52, big ? 300 : 260, 10, 'launch', 1], 'cleave')) fling(tg, 6 * (tg.x > x ? 1 : -1), 11, { bounces: 1 });
   }
   if (e.step) { // Flash Step: hoá tia sét lướt ra sau lưng địch
-    const from = a.x, side = tg.x + e.step * f > W - 70 || tg.x + e.step * f < 70 ? -1 : 1; a.x = clamp(tg.x + e.step * f * side, 70, W - 70); a.face = tg.x > a.x ? 1 : -1; const to = a.x; zapSfx(.5);
-    add(12, t => { if (t < 8) bolt(from, GY - 100, to, GY - 100, 4 - t * .4, '#8fe0ff', 9, 18); for (let i = 0; i < 2; i++) line(from, GY - 40 - i * 60, to, GY - 40 - i * 60, Math.max(.5, 3 - t / 3), 'rgba(191,239,255,.5)'); }); dust(to, GY, 6, 0, 7);
+    const from = a.x, side = tg.x + e.step * f > W - 70 || tg.x + e.step * f < 70 ? -1 : 1; a.x = clamp(tg.x + e.step * f * side, 70, W - 70); a.face = tg.x > a.x ? 1 : -1; const to = a.x, sd = rnd(0, 99), y = GY - 62; zapSfx(.5);
+    add(15, t => { const z = ease(Math.min(1, t / 13)), x0 = lerp(from, to, z * .9), al = 1 - t / 15; g.globalAlpha = al; for (let i = 0; i < 4; i++) sam(x0, y + (i - 1.5) * 24, to, y + (i - 1.5) * 13, { w: i === 1 ? 6 : 3, c: i % 2 ? VOLT[1] : C_, amp: 17, seed: sd + i * 13 + (t >> 1), fork: i === 1 ? .35 : 0 }); g.globalAlpha = 1; pxl(zig(from, GY - 1, to, GY - 1, 2, sd), 2, C_.m); }); // cả người thành luồng sét, đuôi rút dần về chỗ hiện ra
+    dust(from, GY, 7, f, 8); dust(to, GY, 8, -a.face, 8); hitSam(to, y, a.x > from ? 0 : 3.14, 30, F_);
   }
-  if (e.glintOn) { const x0 = a.x - 6 * f, y0 = GY - a.alt - 160; add(14, t => star(x0, y0, 20 - t, '#ffffff')); }
-  if (e.blackout) { // Ragnarok Blackout: màn tối đen, vòng ngắm dưới chân địch, cột lôi phạt bổ xuống
-    const n = e.blackout === 2 ? 3 : 1, xs = [tg.x]; if (n === 3) xs.push(tg.x - 120, tg.x + 120); zapSfx(.2);
-    add(70, t => { // màn tối
-      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgba(2,3,8,${t < 8 ? t / 8 * .9 : t > 56 ? (70 - t) / 14 * .9 : .9})`; g.fillRect(0, 0, W, H); g.restore();
-      if (t < 28) for (const x of xs) { ring(x, GY, 70 - t * 1.5, 3, t % 4 < 2 ? '#8fe0ff' : '#ffffff'); line(x, GY - 6, x, GY - 260, 1, 'rgba(143,224,255,.4)'); }
-    }, t => { if (t === 28) { thud(1); zapSfx(1); flash = 10; shake = 26;
-      for (const x of xs) { pillar(x, n === 3 ? 46 : 64, 30, n === 3 ? 1 : 2); crack(x, true); if (Math.abs(tg.x - x) < (n === 3 ? 70 : 90) && strike(a, [n === 3 ? 70 : 96, 9999, 10, 'launch', 1], 'blackout')) fling(tg, 3 * (tg.x > x ? 1 : -1), 12, { bounces: 1 }); } } });
+  if (e.glintOn) { const x0 = a.x + 8 * f, y0 = GY - a.alt - (F_ === 2 ? 102 : 96); add(18, t => { const r = Math.sin(Math.min(1, t / 17) * Math.PI) * 26; star(x0, y0, r, '#ffffff'); g.fillStyle = '#ffffff'; g.fillRect(x0 - r * 2.4, y0 - 1, r * 4.8, 2); }); }
+  if (e.blackout) { // Ragnarok Blackout: tắt đèn cả sân, chỉ còn tròng kính và vòng ngắm; rồi trời bổ xuống
+    const n = e.blackout === 2 ? 3 : 1, xs = [tg.x]; if (n === 3) xs.push(tg.x - 120, tg.x + 120); zapSfx(.2); const sd = rnd(0, 99);
+    add(74, t => {
+      const al = t < 6 ? t / 6 * .93 : t > 58 ? (74 - t) / 16 * .8 : t > 28 ? .8 : .93; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgba(2,3,9,${al})`; g.fillRect(0, 0, W, H); g.restore();
+      if (t < 28) {
+        const gx = a.x + (a.pose.x || 0) * SPRK * a.face + 9 * a.face, gy_ = GY - (F_ === 2 ? 103 : 97), b = .7 + .3 * Math.sin(t); g.globalAlpha = b * Math.min(1, t / 5); for (const q of [-7, 4]) { g.fillStyle = '#7fd8ff'; g.fillRect(Math.round(gx + q * a.face) - 4, Math.round(gy_) - 3, 8, 6); g.fillStyle = '#ffffff'; g.fillRect(Math.round(gx + q * a.face) - 3, Math.round(gy_) - 2, 6, 4); } g.globalAlpha = 1; // tròng kính sáng trong bóng tối
+        const [ax, ay] = axeNow(a).mid; if (t > 6) for (let i = 0; i < 4; i++) sam(ax, ay, ax + Math.cos(i * 1.57 + t * .5) * (14 + t), ay + Math.sin(i * 1.57 + t * .5) * (14 + t), { w: 2, c: C_, amp: 6, seed: sd + i + t });
+        for (const x of xs) { const k = 1 - ease(t / 28), r = 46 + k * 90; for (const [m, w] of [[1, 3], [.7, 1]]) { g.strokeStyle = t > 22 && t % 2 ? '#ffffff' : C_.m; g.lineWidth = w; g.setLineDash([14, 8]); g.lineDashOffset = t * 3 * (m > .8 ? 1 : -1); g.beginPath(); g.ellipse(x, GY, r * m, r * m * .24, 0, 0, 6.284); g.stroke(); } g.setLineDash([]); g.globalAlpha = .25 + t / 40; g.fillStyle = C_.m; g.fillRect(x - 1, 0, 2, GY); g.globalAlpha = 1; } // vòng ngắm khép dần
+        if (t % 11 < 3 && t > 4) { const x = 90 + hash(sd + (t / 11 | 0)) * 620; sam(x, -10, x + 50, 70 + hash(sd + t) * 40, { w: 2, c: VOLT[1], amp: 18, seed: sd + (t >> 1), fork: .5 }); } // chớp xa trong mây
+      }
+    }, t => { if (t === 28) { thud(1); zapSfx(1); flash = 8; shake = 26;
+      for (const x of xs) { beam(x, n === 3 ? 34 : 52, 32, F_); crack(x, true); crackle(x, n === 3 ? 90 : 150, F_, 60); debris(x, GY - 6, n === 3 ? 9 : 18); HITDIR = { a: -1.57, y: GY - 60 }; if (Math.abs(tg.x - x) < (n === 3 ? 70 : 90) && strike(a, [n === 3 ? 70 : 96, 9999, 10, 'launch', 1], 'blackout')) fling(tg, 3 * (tg.x > x ? 1 : -1), 12, { bounces: 1 }); HITDIR = null; } if (n === 1) spikes(xs[0], [-1, 1], 5, 30, 84, 1); } });
   }
-  if (e.discharge) { // xả hết nấc sét: nổ tròn, càng nhiều nấc càng đau
-    const k = a.oc || 0, x = a.x, y = GY - 100; a.oc = 0; zapSfx(.9); thud(.8); flash = 6; shake = 16;
-    add(22, t => { ring(x, y, 30 + t * 9, Math.max(1, 10 - t / 2), '#bfefff'); for (let i = 0; i < 8; i++) { const q = i * .785 + t / 8; bolt(x, y, x + Math.cos(q) * (40 + t * 8), y + Math.sin(q) * (30 + t * 6), 2, '#8fe0ff', 5, 10); } });
-    const ok = strike(a, [36 + k * 18, 210, 10, k >= 2 ? 'stun' : 'launch', 1], 'discharge'); if (ok && k < 2) fling(tg, 7 * (tg.x > x ? 1 : -1), 8);
+  if (e.discharge) { // xả hết nấc sét: vòm sét nổ quanh người, càng nhiều nấc càng to
+    const k = a.oc || 0, x = a.x; a.oc = 0; zapSfx(.9); thud(.8); flash = 5; shake = 16; dome(x, 130 + k * 26, 24, F_); crackle(x, 120 + k * 25, F_, 54); crack(x, k > 1); debris(x, GY - 6, 8 + k * 4); dust(x, GY, 16, 0, 11);
+    HITDIR = { a: tg.x > x ? -.5 : 3.64, y: GY - 66 }; const ok = strike(a, [36 + k * 18, 210, 10, k >= 2 ? 'stun' : 'launch', 1], 'discharge'); if (ok && k < 2) fling(tg, 7 * (tg.x > x ? 1 : -1), 8);
     a.oc = 0;
   }
-  if (e.zap) { const from = a.x; add(10, t => bolt(from, GY - 90, a.x, GY - 90, Math.max(1, 3 - t / 4), '#8fe0ff', 6, 10)); zapSfx(.25); }
+  if (e.zap) { const from = a.x, sd = rnd(0, 99); dust(from, GY, 8, -f, 8); add(13, t => { const x0 = lerp(from, a.x, ease(t / 13) * .9); g.globalAlpha = 1 - t / 13; for (let i = 0; i < 3; i++) sam(x0, GY - 34 - i * 30, a.x, GY - 40 - i * 22, { w: i === 1 ? 4 : 2, c: i === 1 ? C_ : VOLT[1], amp: 11, seed: sd + i * 9 + (t >> 1) }); g.globalAlpha = 1; }); zapSfx(.25); }
   if (e.execute) startUlt(a);
 }
 function star(x, y, r, c) { if (r <= 0) return; g.fillStyle = c; g.beginPath(); for (let i = 0; i < 8; i++) { const q = i * .785, k = i % 2 ? r * .25 : r; g.lineTo(x + Math.cos(q) * k, y + Math.sin(q) * k); } g.fill(); }
@@ -266,9 +263,11 @@ function cutDraw() {
     if (t > 30 && t < 44) { const q = (t - 30) / 14; g.globalAlpha = Math.sin(q * Math.PI); star(470, 215, 60, '#ffffff'); star(548, 215, 50, '#ffffff'); g.globalAlpha = 1; }
     cineText('…', 400, 420, 34, '#bfefff', clamp((t - 6) / 8, 0, 1));
   } else if (t < CUT.armor) { // sét giáng xuống người, áo bung hoá giáp
-    const k = 2.6; stamp(t > CUT.armor - 34 ? { ...OVER, ...UP2, torso: -8, head: -4, shout: 1, hot: 1 } : { ...me.pose, x: 0, y: 0, air: false }, t > CUT.armor - 34 ? 2 : 1, 400, 120 + 210 * k, 1, k);
-    if (t >= CUT.strike && t < CUT.strike + 22) for (let i = 0; i < 3; i++) bolt(400 + rnd(-40, 40), -10, 400 + rnd(-20, 20), 260, 6, '#bfefff', 10, 30);
-    if (t > CUT.strike) for (let i = 0; i < 5; i++) { const q = i * 1.256 + t / 6; bolt(400, 230, 400 + Math.cos(q) * 260, 230 + Math.sin(q) * 180, 2, i % 2 ? '#ffe08a' : '#8fe0ff', 7, 18); }
+    const k = 2.6, sd = t >> 1; if (t > CUT.strike) { // sét toả sau lưng, không cắt ngang mặt
+      g.fillStyle = t % 8 < 2 ? 'rgba(40,80,140,.5)' : 'rgba(20,36,70,.45)'; g.fillRect(0, 0, W, H); for (let i = 0; i < 9; i++) { const q = i * .698 + t / 16; sam(400 + Math.cos(q) * 70, 230 + Math.sin(q) * 60, 400 + Math.cos(q) * 330, 230 + Math.sin(q) * 230, { w: 4, c: VOLT[i % 2 + 1], amp: 20, seed: i * 9 + sd, fork: .35 }); } }
+    if (t >= CUT.strike && t < CUT.strike + 26) for (let i = 0; i < 3; i++) sam(330 + i * 90, -20, 400 + (i - 1) * 60, 470, { w: 9 - i * 2, c: VOLT[1], amp: 34, seed: i * 5 + sd, fork: .4 });
+    stamp(t > CUT.armor - 34 ? { ...OVER, ...UP2, torso: -8, head: -4, shout: 1, hot: 1 } : { ...me.pose, x: 0, y: 0, air: false }, t > CUT.armor - 34 ? 2 : 1, 400, 120 + 210 * k, 1, k);
+    if (t > CUT.armor - 40 && t < CUT.armor - 26) { const q = 1 - Math.abs(t - CUT.armor + 34) / 7; g.fillStyle = `rgba(230,246,255,${clamp(q, 0, .9)})`; g.fillRect(0, 0, W, H); } // loé trắng đúng lúc áo hoá giáp
     cineText(t < CUT.strike ? 'Trời tối dần…' : 'ASGARD!', 400, 420, t < CUT.strike ? 18 : 30, t < CUT.strike ? '#bfefff' : '#ffe08a', clamp((t - CUT.glass) / 8, 0, 1));
   } else { // rìu hoá Gungnir-Mjolnir Arc
     const k = 2.4; stamp({ ...me.pose, x: 0, y: 0, air: false }, 2, 400, 130 + 210 * k, 1, k);
