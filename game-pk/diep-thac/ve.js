@@ -34,7 +34,7 @@ function plant(M, form, p) {
 function place(M, form, p, G, top) { // dời gốc toạ độ về hông; ngã, nằm thì nhấc lên cho không chỗ nào lún đất
   let y = p.y * U + (p.ride ? -46 : p.air ? (form === 3 ? -80 : -54.6) : -G.d);
   if (p.rot && !p.air) { const t = p.rot * R, low = (v, r) => v[0] * Math.sin(t) + v[1] * Math.cos(t) + r, u = (p.torso - REST[form]) * R, sag = y + Math.max(low(G.L.A, 9), low(G.R.A, 9), low([0, 0], form === 3 ? 20 : 15), low(turn([-14, -top * .6], u), form === 3 ? 18 : 11), low(turn([4, -top], u), form === 3 ? 26 : 16)); if (sag > 0) y -= sag; }
-  if (!p.air && !p.ride && p.rot <= 0 && !cut) { g.beginPath(); g.rect(-900, -900, 1800, 908); g.clip(); } // đuôi, áo choàng không chọc xuống dưới mặt đất
+  if ((!p.air || p.prone) && !p.ride && p.rot <= 0 && !cut) { g.beginPath(); g.rect(-900, -900, 1800, 908); g.clip(); } // đuôi, áo choàng không chọc xuống dưới mặt đất
   g.translate(Math.round(p.x * U), Math.round(y)); if (p.rot) g.rotate(p.rot * R);
 }
 const rest = { 2: { L: -4.4, R: 16.6 }, 3: { L: -28.9, R: -7.1 } };
@@ -88,7 +88,7 @@ function flames(x, y, a, hot, t) { // gươm bốc lửa khi đã thức tỉnh
   for (let i = 0; i < 12; i++) { const yy = 34 + i * 7, fl = (Math.sin(t / 2.6 + i * 1.9) + 1) / 2; for (const s of [-1, 1]) for (const [q, c] of [[1, '#c84a2a'], [.6, '#ffb04a'], [.3, '#fff0a0']]) { g.fillStyle = c; g.beginPath(); g.ellipse(s * (9 + fl * 2), yy, (2.5 + fl * 4) * k * q, (5 + fl * 6) * k * q, 0, 0, 6.284); g.fill(); } }
   g.restore();
 }
-const lie = (p, a) => p.rot < -4 && !p.air ? Math.max(a, 118 + p.rot) * clamp((-4 - p.rot) / 16, 0, 1) : 0; // nằm ngửa thì đuôi duỗi theo chân, không chọc xuống đất
+const lie = (p, a) => p.rot < -4 && p.rot > -130 && (!p.air || p.prone) ? Math.max(a, 118 + p.rot) * clamp((-4 - p.rot) / 16, 0, 1) : 0; // nằm ngửa thì đuôi duỗi theo chân, không chọc xuống đất
 const fig = (p, form) => form === 3 ? fig3(p) : fig2(p);
 // đứng yên: ảnh mẫu nguyên vẹn; hông nhún 0-2 px (gối chùng, bàn chân đứng im), hai tay ở mép trễ theo nhịp thở, đuôi đung đưa
 function still(a, form) {
@@ -104,6 +104,6 @@ const gesturing = (m, form) => !!(m && form === 2 && window.MOTION && MOTION.on 
 const calm = a => a.an === 'idle' && !gesturing(a._mo, a.form) && !(a._mo && a._mo.idle < 3) && !a.silver3; // thức tỉnh rồi thì có áo choàng, lửa: vẽ bằng khung xương
 function paint(a) { calm(a) ? still(a, a.form) : fig(a.pose, a.form); }
 function hdHead(c, z, a) { // lớp phủ nét cao của sân đấu (arena.js): vẽ lại cả người ở độ phân giải màn hình, rồi hào quang phía trước
-  const h = a.hd, keep = g; g = c; HK = 2; c.save(); c.setTransform(z, 0, 0, z, 0, 0); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
-  try { c.save(); c.translate(h.x, h.y); c.scale(h.face, 1); if (h.clip) { c.beginPath(); c.rect(-400, -500, 800, 501 + a.alt); c.clip(); } paint(a); c.restore(); auraDraw(a, true); } finally { c.restore(); g = keep; HK = 1; }
+  const h = a.hd, keep = g, real = a.pose; a.pose = h.pose || real; g = c; HK = 2; c.save(); c.setTransform(z, 0, 0, z, 0, 0); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  try { c.save(); c.translate(h.x, h.y); c.scale(h.face, 1); if (h.clip) { c.beginPath(); c.rect(-400, -500, 800, 501 + a.alt); c.clip(); } paint(a); c.restore(); auraDraw(a, true); } finally { c.restore(); g = keep; HK = 1; a.pose = real; }
 }
