@@ -24,31 +24,21 @@ function embers(x, y, n, dirX, c = GOLD) {
   const p = Array.from({ length: n }, () => [rnd(-.6, .6) + dirX * rnd(.6, 1.6), rnd(-1.4, .4), rnd(5, 11)]);
   add(18, t => { for (const [vx, vy, sp] of p) { const px = x + vx * sp * t, py = y + vy * sp * t + .25 * t * t; line(px, py, px - vx * 6, py - vy * 6, Math.max(1, 3 - t / 7), t < 9 ? '#fff3b0' : c); } });
 }
-// chớp hình gai nhọn, to theo sát thương
-function impactStar(x, y, r, dirX, col, two) {
-  const spikes = Array.from({ length: 11 }, (_, i) => [i / 11 * 6.283 + rnd(-.2, .2), rnd(.55, 1.35)]);
-  add(13, t => {
-    const k = ease(Math.min(1, (t + 2) / 4)), fade = t > 5 ? 1 - (t - 5) / 8 : 1;
-    for (const [w, c, m] of [[11, two ? BLK : '#0d2a40', 1.12], [7, col, 1], [3, two ? '#ffd0c0' : WHITE, .72]]) for (const [a, len] of spikes) {
-      const R1 = r * len * k * m * (Math.cos(a) * dirX > .4 ? 1.7 : 1), i0 = t > 4 ? R1 * (t - 4) / 9 : 0;
-      line(x + Math.cos(a) * i0, y + Math.sin(a) * i0, x + Math.cos(a) * R1, y + Math.sin(a) * R1, Math.max(1, Math.round(w * fade)), c);
-    }
-    if (t < 5 && r >= 66) disc(x, y, Math.round(r * .2 * (1 - t / 6)), '#ffffff');
-    ring(x, y, r * .6 + t * r * .14, Math.max(1, 6 - t / 2), two ? VIOLET : WHITE);
-  });
-}
 // gọi mỗi khi có đòn trúng
 function impact(v, a, dmg, kind, soft) {
   const d = v.x >= a.x ? 1 : -1, y = GY - (v.alt || 0) - rnd(56, 84), big = !!kind || dmg >= 40, two = a.form === 2;
   v.heavy = !soft && dmg >= 80; v.hurtT = soft ? 3 : 8;
-  if (soft) { impactStar(v.x - 14 * d, y, 18, d, two ? RED : WIND, two); return 0; }
-  impactStar(v.x - 14 * d, y, clamp(22 + dmg * .45, 26, 92), d, two ? RED : WIND, two);
+  if (!ult && (soft || !BIG.includes(a.an))) { // đòn thường và nhịp nhỏ: gọn, chỉ một vệt chém
+    hitMark(v.x - 14 * d, y, soft ? 34 : clamp(40 + dmg * .12, 44, 66), d, PNOW()); if (soft) return 0; v.slide = kind ? d * clamp(3 + dmg * .07, 3, 11) : 0; dust(v.x, GY, big ? 8 : 4, d, big ? 8 : 6); punch(clamp(dmg / 1400, .02, .07), 9, v.x, y); shake = Math.max(shake, clamp(dmg / 9, 3, 12) | 0); if (kind === 'down' || kind === 'launch') crack(v.x, false, two ? RED : WIND); return clamp(4 + dmg / 16, 4, 11) | 0;
+  }
+  if (soft) { hitMark(v.x - 14 * d, y, 60, d, PNOW()); return 0; }
+  hitMark(v.x - 14 * d, y, 96, d, PNOW());
   embers(v.x - 10 * d, y, big ? 10 : 5, d, two ? EMBER : GOLD);
   v.slide = kind ? d * clamp(3 + dmg * .07, 3, 11) : 0;
   dust(v.x, GY, big ? 12 : 5, d, big ? 9 : 6);
   punch(clamp(dmg / 900, .025, .14), big ? 16 : 9, v.x, y);
   shake = Math.max(shake, clamp(dmg / 6, 4, 22) | 0);
-  if (dmg >= 80) { debris(v.x, GY - 6, 7); add(5, t => { g.fillStyle = two ? `rgba(20,2,6,${.5 - t * .09})` : `rgba(4,10,20,${.5 - t * .09})`; g.fillRect(-60, -60, W + 120, H + 120); for (let i = 0; i < 18; i++) { const n = i * .349 + .1, r0 = 130 + (i * 37 % 90); line(v.x + Math.cos(n) * r0, y + Math.sin(n) * r0, v.x + Math.cos(n) * 620, y + Math.sin(n) * 620, i % 3 ? 2 : 5, two ? (i % 2 ? RED : '#ffe0d8') : (i % 2 ? WIND : WHITE)); } }, null, 1); }
+  if (dmg >= 80) debris(v.x, GY - 6, 7);
   if (kind === 'down' || kind === 'launch') crack(v.x, dmg >= 60, two ? RED : WIND);
   return clamp(4 + dmg / 14, 4, 13) | 0;
 }
@@ -78,7 +68,7 @@ function handWisps(a) {
     g.globalAlpha = 1; }
   if (!busy && !two) return;
   for (const [h, s] of [[a.pose.hand, 0], [a.pose.hand2, 9]]) { if (!h) continue; const [x, y] = toStage(a, h);
-    if (two) { for (let i = 0; i < 3; i++) { const q = (T * 1.4 + i * 13 + s) % 24; g.globalAlpha = 1 - q / 24; disc(x + Math.sin(T / 5 + i * 2 + s) * 4, y - q, 3 - q * .1, i % 2 ? PURP : RED); } }
+    if (two) { for (let i = 0; i < 3; i++) { const q = ((T * 1.1 + i * 8 + s) % 24) / 24, z = 4 - q * 2 | 0; g.globalAlpha = 1 - q; g.fillStyle = q < .35 ? WHITE : i % 2 ? PURP : RED; g.fillRect(x + Math.sin(T / 9 + i * 2 + s) * 4 - z / 2 | 0, y - q * 26 | 0, z, z); } }
     else { g.globalAlpha = .8; windArc(x, y, 9 + (T % 6), T / 3 + s, T / 3 + s + 2.2, 1.6, WIND, .7); windArc(x, y, 6, -T / 3 + s, -T / 3 + s + 1.8, 1.2, WHITE, .7); }
   }
   g.globalAlpha = 1;

@@ -25,6 +25,7 @@ const KICK = { torso: -16, head: 0, tL: 3, kL: 2.5, tR: 126.9, kR: 113.2, aB: 74
 const CHAMBER = { ...KICK, tR: 104, kR: 22 };                       // co gối lên trước khi bung
 const HIGH = { ...KICK, torso: -30, tR: 146, kR: 142 };             // đá cao quá đầu
 const CURL = { air: 1, torso: 60, head: 20, tL: 70, kL: -40, tR: 90, kR: -30, aB: 60, fB: 120, aF: 60, fF: 130, y: 30 };          // cuộn tròn như nhím
+const SPRINT_ = { air: 1, torso: 34, head: -14, tL: -50, kL: -78, tR: 66, kR: 10, aB: -58, fB: -40, aF: -78, fF: -60, eye: 1 }; // lao người, tay hất ra sau
 const A1 = {
   ...BASE,
   j1: { n: 'Đá Nhanh', k: [[4, CHAMBER], [4, { ...KICK, x: 10 }, { hit: [30, 150, 2], lunge: 6 }], [4, { ...KICK, x: 10 }], [4, { ...CHAMBER, tR: 70, kR: 0, x: 10 }]] },
@@ -55,15 +56,18 @@ const A1 = {
   dash: { n: 'Lướt', k: [[2, { air: 1, torso: 12, tL: -32, kL: -66, tR: 50, kR: 6, aF: -50, fF: -20 }], [8, { air: 1, torso: 22, head: -10, tL: -44, kL: -74, tR: 58, kR: 14, aB: 34, fB: 104, aF: -64, fF: -46 }, { streak: 1 }], [4, { torso: -4 }]] }
 };
 
-// dạng 2 Thanh tra AI: cùng người, cùng thế đứng, ba cú đá; còn lại là nghiệp vụ thanh tra (tay sau ra lệnh, tay trước vẫn thủ)
-const DESK = { ...STANCE };
+/* ---------- dạng 2: Nhím Bạc Siêu Thanh. Cùng bộ xương, cùng cú đá gốc nhưng nhanh hơn một phần tư; chiêu lấy hình từ gio.js ---------- */
+const fast = (mv, k = .76) => ({ ...mv, k: mv.k.map(([n, p, e]) => e ? [Math.max(3, Math.round(n * k)), { eye: 1, ...p }, e] : [Math.max(2, Math.round(n * k)), { eye: 1, ...p }]) });
 const A2 = {
-  ...BASE, j1: A1.j1, j2: A1.j2, sj: A1.sj, kj: A1.kj, dash: A1.dash,
-  j3: { ...A1.j3, k: A1.j3.k.map((f, i) => i === 1 ? [f[0], f[1], { hit: [44, 160, 5, 'down'], lunge: 8 }] : f) },
-  u: { n: 'Đóng Dấu Vi Phạm', k: [[6, { torso: -22, ...LOW, aB: 136, fB: 190 }, { dash2: 200 }], // lao tới, giơ con dấu
-    [10, { torso: 6, ...LOW, aB: 78, fB: 68 }, { hit: [70, 150, 6, 'down'], stamp: 1, shake: 12 }], [14, DESK]] },
-  wu: { n: 'Tua Lại', k: [[8, { ...DESK, aB: 100, fB: 170, eye: 1 }], [10, { ...DESK, aB: 60, fB: 80, eye: 1 }, { rewind: 1 }], [14, DESK]] },
-  su: { n: 'Quét AI', k: [[6, { ...DESK, aB: 84, fB: 130, eye: 1 }], [30, { ...DESK, aB: 90, fB: 92, eye: 1 }, { scan: 1 }], [10, DESK]] },
-  si: { n: 'Thu Hồi Quyền Truy Cập', k: [[6, { ...DESK, aB: 120, fB: 165, eye: 1 }, { revoke: 1 }], [20, DESK]] },
-  i: { n: 'Lập Biên Bản', k: [[10, { ...DESK, aB: 128, fB: 176, eye: 1 }, { say: 'Lập biên bản.', dark: 40 }], [64, { ...DESK, aB: 88, fB: 100, eye: 1 }, { report: 1 }], [14, DESK]] }
+  ...BASE, run: { loop: 1, f: t => ({ ...runPose(t * 1.25), torso: 26, head: -14, aB: -62 + Math.sin(t / 3.5) * 5, fB: -46, aF: -74 - Math.sin(t / 3.5) * 5, fF: -58 }) }, // chạy kiểu nhím: đổ người, hai tay hất ra sau
+  j1: { ...fast(A1.j1), n: 'Siêu Thanh Cước 1' }, j2: { ...fast(A1.j2), n: 'Siêu Thanh Cước 2' }, j3: { ...fast(A1.j3), n: 'Siêu Thanh Cước 3' },
+  j4: { n: 'Nguyệt Nha', k: [[4, { torso: 14, ...LOW, aF: -50, fF: 0, eye: 1 }], [5, { ...HIGH, air: 1, torso: -40, tR: 168, kR: 164, tL: -6, kL: -20, y: -26, x: 8, eye: 1 }, { hit: [46, 170, 6, 'launch'], lunge: 10, rise: 1 }], [7, { ...HIGH, air: 1, torso: -44, tR: 176, kR: 172, tL: 20, kL: -40, y: -34, x: 8, eye: 1 }], [9, { ...LOW, torso: 8, x: 4, eye: 1 }]] },
+  sj: { ...fast(A1.sj), n: 'Xoạc Điện' }, kj: { ...fast(A1.kj, .85), n: 'Cước Trên Không' },
+  // U: lao xuyên qua địch ba lần. W+U: gai đất hất tung rồi hiện ra trên đầu giậm xuống. S+U: bắn gai tóc, cắm vào người rồi nổ
+  u: { n: 'Âm Bạo Bộ', k: [[4, { torso: 22, ...LOW, aB: -30, fB: 0, aF: -60, fF: -30, eye: 1 }], [27, { ...SPRINT_ }, { zigzag: 1 }], [9, { torso: -8, ...STANCE, eye: 1 }]] },
+  wu: { n: 'Gai Thăng Thiên', k: [[5, { torso: 12, ...LOW, aF: -50, fF: 0, eye: 1 }], [6, { ...HIGH, air: 1, y: -40, tL: -4, kL: -20, torso: -34, tR: 164, kR: 160, eye: 1 }, { hit: [30, 160, 1, 'launch'], rise: 1 }], [3, { ...CHAMBER, air: 1, y: -170, tR: 150, kR: 130, torso: -20, al: .5, eye: 1 }, { above: 1 }], [5, { ...CHAMBER, air: 1, y: -176, tR: 158, kR: 150, torso: -26, eye: 1 }], [5, { torso: 26, tR: 58, kR: 52, tL: 20, kL: -76, aB: -40, fB: 0, aF: -70, fF: -40, air: 1, y: -6, eye: 1 }, { hit: [46, 170, 4, 'down', 1], stomp: 1 }], [11, { torso: 16, ...LOW, eye: 1 }]] },
+  su: { n: 'Vạn Gai', k: [[8, { torso: 34, head: 16, ...LOW, aB: 30, fB: 110, aF: 0, fF: 110, eye: 1 }], [6, { torso: -20, head: -14, ...LOW, aB: 60, fB: 80, aF: -60, fF: -30, eye: 1 }, { spines: 1 }], [13, { ...STANCE, eye: 1 }]] },
+  i: { n: 'Thất Ảnh', k: [[9, { torso: 16, ...LOW, aB: 96, fB: 150, aF: 40, fF: 150, eye: 1 }, { say: 'Bắt được không?', dark: 58 }], [54, { torso: 10, ...LOW, al: 0, eye: 1 }, { clones: 1 }], [12, { ...LOW, torso: 14, al: 1, eye: 1 }]] },
+  si: { n: 'Tuyệt Đối Vận Tốc', k: [[2, { ...STANCE, eye: 1 }, { mach: 1 }], [10, STANCE]] },
+  dash: { n: 'Thuấn Bộ', k: [[2, { air: 1, torso: 16, tL: -32, kL: -66, tR: 50, kR: 6, aF: -50, fF: -20, eye: 1 }], [7, { ...SPRINT_ }, { warp: 1 }], [3, { torso: -4 }]] }
 };
