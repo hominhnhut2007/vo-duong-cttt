@@ -40,7 +40,7 @@ function dkPose(p) { // tính chỗ đứng của thân và góc hai tay sao cho
 }
 /* vẽ DEEKAY theo dáng p lên ngữ cảnh q. part: undefined cả người, 'front' chỉ hai tay che trước mặt chủ (khi thủ) */
 function spiritPaint(q, p, x, y, al = 1, a, part) {
-  if ((p.grow ?? 1) <= .02 || !PIX.dbody) return; const t = ST(), K = dkPose(p), cyc = t % 460, idle = a && a.an === 'idle' && a.t > 60, roar = p.roar ?? (p.rage ? 1 : idle && cyc < 70 ? Math.sin(cyc / 70 * Math.PI) : K.hit ? .7 : 0), bob = p.still ? 0 : Math.sin(t / 24) * 1.6 * (1 - K.lunge), A = al * Math.min(1, K.show * 1.4), sx = roar > .6 ? Math.sin(t * 1.9) * .8 : 0;
+  if ((p.grow ?? 1) <= .02 || !PIX.dbody) return; if (!p.t) p = { ...p, t: HOV.t }; const t = ST(), K = dkPose(p), cyc = t % 460, idle = a && a.an === 'idle' && a.t > 60, roar = p.roar ?? (p.rage ? 1 : idle && cyc < 70 ? Math.sin(cyc / 70 * Math.PI) : K.hit ? .7 : 0), bob = p.still ? 0 : Math.sin(t / 24) * 1.6 * (1 - K.lunge), A = al * Math.min(1, K.show * 1.4), sx = roar > .6 ? Math.sin(t * 1.9) * .8 : 0;
   OUT = q; const [rx, ry] = K.root, hx = K.neck[0] + sx, hy = K.neck[1] + bob;
   const arms = names => { for (const i of [0, 1]) { const z = K.arm[i], n = i ? 'R' : 'L'; if (names.includes('u')) place('du' + n, z.s[0] - rx, z.s[1] - ry + bob, z.du); if (names.includes('f')) place('df' + n, z.e[0] - rx, z.e[1] - ry + bob, z.df); } }, body = () => { BD.q.putImageData(BD.im, 0, 0); q.save(); q.imageSmoothingEnabled = false; q.globalAlpha *= A; q.drawImage(BD.c, Math.round(x + rx - BD.ox), Math.round(y + ry - BD.oy)); q.restore(); };
   BD.u.fill(0); if (part === 'front') { arms('f'); return body(); }

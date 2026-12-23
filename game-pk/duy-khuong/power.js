@@ -46,7 +46,7 @@ function impact(v, a, dmg, kind, soft) {
   shake = Math.max(shake, clamp(dmg / 6, 4, 22) | 0);
   if (dmg >= 80) { debris(v.x, GY - 6, 7); add(5, t => { g.fillStyle = `rgba(10,6,16,${.45 - t * .08})`; g.fillRect(-60, -60, W + 120, H + 120); for (let i = 0; i < 18; i++) { const n = i * .349 + .1, r0 = 130 + (i * 37 % 90); line(v.x + Math.cos(n) * r0, y + Math.sin(n) * r0, v.x + Math.cos(n) * 620, y + Math.sin(n) * 620, i % 3 ? 2 : 5, '#fff6e0'); } }, null, 1); }
   if (kind === 'down' || kind === 'launch') crack(v.x, dmg >= 60);
-  return dmg < 16 ? 1 : dmg < 30 ? 3 : clamp(4 + dmg / 14, 4, 13) | 0; // đòn nhỏ chỉ khựng 1 khung, chiêu nhiều hit không bị giật cục
+  return dmg < 16 ? 1 : dmg < 30 ? 3 : clamp(4 + dmg / 12, 4, 16) | 0; // đòn nhỏ chỉ khựng 1 khung, chiêu nhiều hit không bị giật cục
 }
 function stepPower() {
   for (const a of [me, dm]) {
@@ -150,7 +150,7 @@ KIT.gcGrab = a => {
     const [tx, ty] = tip(); v.x = clamp(tx, 60, W - 60); v.alt = Math.max(0, GY - ty - 40); if (v.an !== 'hit') v.play('hit');
     if (st >= 6) { st = 0; step++;
       if (Math.abs(to) > 1) { bump++; const last = step >= SW.length - 1; shake = last ? 22 : 12; crack(v.x, last ? 1 : 0); dust(v.x, GY, 12, 0, 9); debris(v.x, GY - 6, 8, '#8f8474');
-        if (last) { fling = 1; out = 1; v.alt = 0; flash = 5; hitFrom(a, [48, 900, 16, 'launch'], 0, bx); impactStar(v.x, GY - 40, 70, f, '#9455db'); if (a.an === 'sj') { a.i = 2; a.ft = 1e9; } }
+        if (last) { fling = 1; out = 1; v.alt = 0; flash = 5; hitFrom(a, [48, 900, 16, 'launch'], 0, bx); blast(v.x, GY - 40, 130); if (a.an === 'sj') { a.i = 2; a.ft = 1e9; } }
         else { hitFrom(a, [18, 900, 0], 0, bx); sparks(v.x, GY - 30, '#b47ff0', 10); } } }
   });
 };
@@ -169,13 +169,11 @@ KIT.cocoon = a => { // khói nguyền cuộn kín quanh người, xoay tròn nh�
 KIT.deploy = a => {
   if (a.from) a.from = { ...a.from, rot: 0 }; a.pose = { ...a.pose, rot: 0 }; // hết xoay, đứng thẳng lại không quay ngược
   const v = foe(a), f = a.face, cx = clamp(a.x + f * (a.pose.x + 180) * SPRK, 30, W - 30); let col = 0, hitC = 0, wave = [0, 0];
-  shake = 28; flash = 4; punch(.14, 22, cx, GY - 60); crack(cx, 1); debris(cx, GY - 6, 18, '#9455db'); dust(cx, GY, 20, 0, 12); impactStar(cx, GY - 24, 90, f, '#983ffd');
+  shake = 28; flash = 4; punch(.14, 22, cx, GY - 60); crack(cx, 1); debris(cx, GY - 6, 18, '#9455db'); dust(cx, GY, 20, 0, 12); blast(cx, GY - 50, 170, PAL.chu, { up: 1 });
   if (Math.abs(v.x - cx) < 130 && v.alt < 100 && v.an !== 'down') { hitC = 1; hitFrom(a, [70, 900, 10, 'launch'], 0, cx - 30 * f); }
   const rocks = Array.from({ length: 12 }, () => ({ x: cx + rnd(-30, 30), y: GY - 10, vx: rnd(-6, 6), vy: rnd(-14, -7) }));
   add(70, t => { g.fillStyle = `rgba(15,9,21,${.6 * (1 - t / 70)})`; g.fillRect(Math.round(cx - 90), GY - 2, 180, 8); }, null, 1); // hố
   add(56, t => {
-    const k = t < 40 ? 1 : 1 - (t - 40) / 16;
-    for (let i = 0; i < 22; i++) { const h = ((t * 10 + i * 23) % 260), w = (1 - h / 260) * 34 * k; if (w > 1) disc(cx + Math.sin(i * 2.1 + t / 3) * 18, GY - h, w, ['#e7c9fe', '#a960fd', '#983ffd', '#9455db', '#481b7b'][Math.min(4, h / 56 | 0)]); } // cột lửa
     for (const s0 of [-1, 1]) { const r = t * 16; if (r < 420) { g.save(); g.globalAlpha = Math.max(0, 1 - r / 420); arc(cx + s0 * r, GY, 26, 34, s0 > 0 ? -90 : 90, s0 > 0 ? 0 : 180, '#983ffd'); g.restore(); } } // sóng xung kích
     for (const p of rocks) { const q = Math.min(t, 40); disc(p.x + p.vx * q, Math.min(GY - 4, p.y + p.vy * q + .5 * .7 * q * q), 5, '#47325e'); }
   }, t => {
@@ -234,74 +232,7 @@ KIT.subs = a => {
 };
 
 
-/* I dạng 2: DEEKAY: Cầu Nguyền. DEEKAY khổng lồ trồi lên sau lưng, xoáy năng lượng hút vào miệng thành quả cầu, nén lại, bắn thẳng vào địch, nổ thành vòm lửa và cột khói */
 function bolt(x0, y0, x1, y1, c, w) { let px = x0, py = y0; const n = 6; for (let i = 1; i <= n; i++) { const u = i / n, x = lerp(x0, x1, u) + (i < n ? rnd(-12, 12) : 0), y = lerp(y0, y1, u) + (i < n ? rnd(-12, 12) : 0); line(px, py, x, y, w, c); px = x; py = y; } }
-KIT.kbomb = a => {
-  const v = foe(a), f = a.face, kx = clamp(a.x - f * 150, 80, W - 80); let rise = 0, sink = 0, out = 0, R0 = 0, ball = null, boom = 0, bxp = 0, byp = 0, fizz = 0, spin = 0, fired = 0;
-  const motes = [], rocks = [], smoke = [], chunks = [], mouth = () => [kx + f * 26, GY + 40 - 200 * rise + 34 + sink * 9 + (fired && !boom ? -6 : 0)];
-  add(200, t => { // thân DEEKAY, dưới hai võ sĩ
-    if (out || rise <= 0) { if (t >= 4 && t < 12) for (let i = 0; i < 4; i++) disc(kx + rnd(-60, 60), GY - 2, rnd(3, 7), '#8f8474'); return; }
-    const by = GY + 40 - 200 * rise + sink * 9 - (fired && t - fired < 8 ? (8 - (t - fired)) * 2 : 0), charging = t >= 28 && !ball && !fizz;
-    giantDeekay(kx, by, f * 4, charging || (ball && !boom), charging ? .9 + Math.sin(t / 2) * .1 : fired && t - fired < 10 ? 1 : .2);
-  }, t => {
-    if (t === 4) { shake = 10; crack(kx, 1); dust(kx, GY, 14, 0, 9); }
-    if (t >= 6 && !sink) rise = Math.min(1, rise + .07);
-    if (!ball && !fizz && t >= 28 && a.an !== 'i') { fizz = t; sink = 1; sparks(...mouth(), '#b47ff0', 16); }
-    if (!sink && boom && t - boom > 30) sink = 1;
-    if (sink) { sink++; rise = Math.max(0, rise - .05); if (rise <= 0) out = 1; }
-  }, 1);
-  add(130, t => { if (!boom) return; const q = t - boom; g.fillStyle = `rgba(18,8,30,${Math.max(0, .7 - q / 180)})`; g.fillRect(Math.round(bxp - 150), GY - 3, 300, 9); if (q < 60) { g.fillStyle = `rgba(151,62,253,${.5 * (1 - q / 60)})`; g.fillRect(Math.round(bxp - 90), GY - 2, 180, 4); } }, null, 1); // hố cháy
-  add(200, t => {
-    const [mx, my] = mouth();
-    for (const r of rocks) disc(r.x, r.y, r.s, '#6b5a4a');
-    if (!ball && !fizz && t >= 28) {
-      for (let arm = 0; arm < 3; arm++) for (let i = 0; i < 22; i++) { const u = i / 22, an = spin + arm * 2.094 + u * 4.2, rr = R0 + 18 + u * 150; disc(mx + Math.cos(an) * rr, my + Math.sin(an) * rr * .7, Math.max(1, 9 - u * 8), i % 3 ? (arm === 1 ? '#7b3fb8' : '#9455db') : '#f2e0ff'); } // ba nhánh xoáy
-      for (const m of motes) { const x = mx + Math.cos(m.a) * m.r, y = my + Math.sin(m.a) * m.r * .8, x2 = mx + Math.cos(m.a) * (m.r + 22), y2 = my + Math.sin(m.a) * (m.r + 22) * .8; line(x, y, x2, y2, m.w, m.c); }
-      if (R0 > 6 && t % 2 === 0) for (let i = 0; i < 2; i++) { const an = rnd(0, 6.283), L = R0 + rnd(30, 70); bolt(mx, my, mx + Math.cos(an) * L, my + Math.sin(an) * L, i ? '#f2e0ff' : '#b47ff0', 2); }
-      if (R0 > 1) { const hot = t > 76;
-        burst(mx, my, R0 + 14, t / 3, '#1c0f2b', 16, 6); burst(mx, my, R0 + 8, -t / 4, hot ? '#f2e0ff' : '#9455db', 12, 3);
-        disc(mx, my, R0 + 3, '#1c0f2b'); disc(mx, my, R0, hot ? '#b47ff0' : '#44137b'); disc(mx, my, R0 * .78, hot ? '#f2e0ff' : '#9455db'); disc(mx - R0 * .15, my - R0 * .15, R0 * .45, hot ? '#ffffff' : '#ce9af6'); disc(mx - R0 * .2, my - R0 * .2, R0 * .2, '#ffffff');
-        if (t > 68) { const q = (t - 68) / 14; for (let k = 0; k < 3; k++) ring(mx, my, R0 + (90 - k * 26) * (1 - q), 3 - k, k % 2 ? '#9455db' : '#f2e0ff'); } }
-    }
-    if (fired && t - fired < 10) { const q = t - fired; ring(mx, my, 30 + q * 14, Math.max(1, 8 - q), '#f2e0ff'); ring(mx, my, 18 + q * 9, 3, '#9455db'); }
-    if (ball && !boom) {
-      for (let i = 1; i <= 8; i++) disc(ball.x - ball.vx * i * .8, ball.y - ball.vy * i * .8, 30 - i * 3, i % 2 ? 'rgba(148,85,219,.5)' : 'rgba(28,15,43,.45)');
-      for (let k = 0; k < 2; k++) { g.save(); g.translate(ball.x, ball.y); g.rotate(t / 3 + k * 1.57); g.scale(1, .35); ring(0, 0, 44 + k * 8, 3, k ? '#f2e0ff' : '#b47ff0'); g.restore(); }
-      burst(ball.x, ball.y, 42, t / 2, '#1c0f2b', 14, 5); disc(ball.x, ball.y, 31, '#1c0f2b'); disc(ball.x, ball.y, 28, '#b47ff0'); disc(ball.x, ball.y, 21, '#f2e0ff'); disc(ball.x - 5, ball.y - 5, 10, '#ffffff');
-    }
-    if (boom) { const q = t - boom;
-      if (q < 4) { disc(bxp, byp, 20 + q * 40, '#ffffff'); } // lóe trắng trước khi nở
-      else { const Rr = 250 * ease(Math.min(1, (q - 4) / 12)), al = q < 22 ? 1 : Math.max(0, 1 - (q - 22) / 20);
-        g.save(); g.globalAlpha = al; g.beginPath(); g.rect(-60, -200, W + 120, GY + 204); g.clip();
-        for (const [k, c] of [[1, '#1c0f2b'], [.95, '#44137b'], [.82, '#9455db'], [.64, '#b47ff0'], [.42, '#f2e0ff'], [.22, '#ffffff']]) disc(bxp, byp, Rr * k * (1 + Math.sin(q / 2 + k * 9) * .02), c);
-        g.restore(); g.globalAlpha = 1; }
-      for (const p of smoke) { const k = q - p.t0; if (k < 0 || k > p.life) continue; const u = k / p.life, r = p.r * (1 + u * 1.6); g.save(); g.globalAlpha = (1 - u) * .85; disc(p.x + p.vx * k, p.y + p.vy * k, r, u < .25 ? '#b47ff0' : u < .5 ? '#58367e' : '#3a2e34'); g.restore(); } // cột khói nấm
-      for (const c of chunks) disc(c.x, c.y, c.s, '#4a3a30');
-      if (q < 24) for (const s0 of [-1, 1]) { const r = q * 22; g.save(); g.globalAlpha = Math.max(0, 1 - r / 520); arc(bxp + s0 * r, GY, 22, 32, s0 > 0 ? -90 : 90, s0 > 0 ? 0 : 180, '#f2e0ff'); g.restore(); } // sóng xung kích dọc mặt đất
-    }
-  }, t => {
-    const [mx, my] = mouth();
-    for (const r of rocks) { if (ball || fizz) { r.vy += .6; r.y += r.vy; r.x += r.vx; } else { r.x += (mx - r.x) * .03; r.y += (my - r.y) * .03 - .4; } }
-    for (let i = rocks.length - 1; i >= 0; i--) if (rocks[i].y > GY + 10 || Math.hypot(rocks[i].x - mx, rocks[i].y - my) < R0) rocks.splice(i, 1);
-    for (const c of chunks) { c.vy += .55; c.x += c.vx; c.y = Math.min(GY - 3, c.y + c.vy); }
-    if (fizz) return;
-    if (t >= 28 && !ball) {
-      dark = Math.max(dark, 20); spin += .14;
-      if (t < 78) for (let i = 0; i < 3; i++) motes.push({ a: rnd(0, 6.283), r: rnd(170, 280), sp: rnd(8, 13), w: rnd(2, 5) | 0, c: ['#9455db', '#f2e0ff', '#7b3fb8', '#b47ff0', '#1c0f2b'][(i + t) % 5] });
-      if (t % 5 === 0 && t < 74) rocks.push({ x: mx + rnd(-260, 260), y: GY - 4, s: rnd(3, 7), vx: 0, vy: 0 });
-      for (const m of motes) { m.r -= m.sp; m.a += .04; } for (let i = motes.length - 1; i >= 0; i--) if (motes[i].r < R0) motes.splice(i, 1);
-      R0 = t < 68 ? lerp(0, 58, (t - 28) / 40) : lerp(58, 18, ease(Math.min(1, (t - 68) / 14))); if (t % 4 === 0) shake = Math.max(shake, t > 60 ? 6 : 3);
-      if (t === 70) punch(.07, 18, mx, my);
-      if (t === 84) { fired = t; const tx = clamp(v.x, 40, W - 40), ty = Math.min(GY - 30, GY - v.alt - 60), d = Math.hypot(tx - mx, ty - my), n = Math.max(5, Math.round(d / 26)); ball = { x: mx, y: my, vx: (tx - mx) / n, vy: (ty - my) / n, n, tx, ty }; flash = 5; shake = 16; motes.length = 0; }
-      return;
-    }
-    if (ball && !boom) { ball.x += ball.vx; ball.y += ball.vy; if (--ball.n <= 0) {
-      boom = t; bxp = ball.tx; byp = Math.max(ball.ty, GY - 70); flash = 14; shake = 34; punch(.14, 24, bxp, byp); crack(bxp, 1); dust(bxp, GY, 26, 0, 14);
-      for (let i = 0; i < 26; i++) smoke.push({ t0: 6 + (i / 26) * 18, life: 40 + rnd(0, 30), x: bxp + rnd(-40, 40), y: byp - 40 - i * 6, vx: rnd(-.6, .6), vy: -rnd(1.5, 3.5) - i * .05, r: 22 + (i > 18 ? 18 : 0) + rnd(0, 10) });
-      for (let i = 0; i < 18; i++) chunks.push({ x: bxp + rnd(-30, 30), y: GY - 10, vx: rnd(-9, 9), vy: rnd(-16, -6), s: rnd(3, 7) });
-      if (Math.abs(v.x - bxp) < 170 && v.alt < 260) hitFrom(a, [100, 900, 18, 'launch'], 0, bxp - f * 40); } }
-  });
-};
 
 /* U dạng 2: DEEKAY: Mũi Khoan Nguyền. Khói DEEKAY quấn quanh Khương thành mũi khoan nằm ngang, lao cày qua sân, ghim địch vào mũi khoan, cú thúc cuối nổ văng địch */
 const DRL = {};
@@ -347,7 +278,7 @@ KIT.kdrill = a => {
       if (pin) { a.hold = 3; v.x = clamp(v.x + (tx - v.x) * .5 + f * 6, 40, W - 40); v.alt = Math.max(0, GY - ty - 64); if (v.an !== 'hit') v.play('hit'); }
       ink.push({ x: tx + rnd(-16, 16), y: ty + rnd(-16, 16), t, s: rnd(6, 13) });
       if (a.ft >= 2 && !launched) { launched = 1; shake = 26; flash = 7; punch(.12, 22, tx, ty);
-        if (pin || (Math.hypot(v.x - tx, GY - v.alt - 64 - ty) < 110 && v.an !== 'down')) { hitFrom(a, [50, 900, 14, 'launch'], 0, a.x - f * 20); impactStar(tx, ty, 96, f, '#983ffd'); }
+        if (pin || (Math.hypot(v.x - tx, GY - v.alt - 64 - ty) < 110 && v.an !== 'down')) { hitFrom(a, [50, 900, 14, 'launch'], 0, a.x - f * 20); blast(tx, ty, 140, PAL.chu, { air: 1 }); }
         pin = 0; endT = t; for (let i = 0; i < 18; i++) ink.push({ x: tx, y: ty, t, s: rnd(8, 16), vx: rnd(-6, 6), vy: rnd(-10, -2) }); }
     }
   }, 1);
@@ -360,10 +291,3 @@ KIT.kdrill = a => {
       if (a.i >= 2 && a.i <= 3) { const [tx, ty] = tip(); for (let i = 0; i < 4; i++) { const an = rnd(0, 6.283); line(tx, ty, tx + Math.cos(an) * rnd(10, 30), ty + Math.sin(an) * rnd(10, 30), 2, '#a960fd'); } } }
   });
 };
-
-/* DEEKAY khổng lồ hiện sau lưng, hai tay ôm lấy quả cầu ở miệng hố khói. by: càng nhỏ thì trồi càng cao */
-function giantDeekay(kx, by, look, rage, maw) {
-  const up = clamp((GY + 40 - by) / 200, 0, 1), S = 1.9, f = Math.sign(look) || 1; if (up <= .03) return;
-  g.save(); g.beginPath(); g.rect(-60, -300, W + 120, GY + 304); g.clip(); g.translate(Math.round(kx), GY + Math.round((1 - up) * 210)); g.scale(f * S, S);
-  spiritPaint(g, { ...HOV, t: [[-20 - maw * 4, -132 - maw * 8, 1, -.5], [64 + maw * 4, -132 - maw * 8, 1, Math.PI + .5]], open: [.75, .75], rage: rage ? 1 : 0, glow: 1 }, 0, 0, 1); g.restore();
-}

@@ -1,4 +1,4 @@
-// Cảnh biến hình sang dạng 2 (cắm kiếm, sóng xung kích, lốc xoáy đổi áo, giải phóng) và tuyệt kỹ S+I dạng 2 (chắp tay, DEEKAY dồn cầu nguyền rồi bắn).
+// Cảnh biến hình sang dạng 2: cắm kiếm, sóng xung kích, lốc xoáy đổi áo, DEEKAY gầm, giải phóng. Tuyệt kỹ S+I nằm ở luc.js.
 const LILA = ['#ffffff', '#e2c8ff', '#b57bff', '#7d45d8', '#43207f', '#1c0d38'];
 /* tia chớp gãy khúc, vẽ bằng nét pixel; s: số để đổi hình */
 function zap(q, x0, y0, x1, y1, s, w = 4, amp = 16) {
@@ -50,7 +50,7 @@ function transform() {
   if (!r) return say(me.full || me.ctx >= 100 ? 'Cần thêm 1 vạch năng lượng' : 'Chưa mở khoá dạng 2', 60);
   me.en -= r.cost; if (r.id === 'low') { me.rescue = 0; }
   me.alt = me.vy = 0; me.pose = { ...me.pose, x: 0 }; me.play('idle'); cut = { t: seenCut ? CT.slam : 0 }; seenCut = true; fx = []; buf = null; stop = 0; say('');
-  if (Math.abs(dm.x - me.x) < 190) dm.x = clamp(me.x + 210 * me.face, 70, W - 70); $('name').textContent = 'Gọi DEEKAY';
+  if (Math.abs(dm.x - me.x) < 190) dm.x = clamp(me.x + 210 * me.face, 70, W - 70); $('name').textContent = 'Nhập';
 }
 function cutStep() {
   const t = ++cut.t; dark = 12; if (flash) flash--; if (shake) shake--; // sân đấu dừng trong cảnh, phải tự tắt chớp
@@ -100,65 +100,16 @@ function cutDraw() {
     if (q0 > 16) { g.save(); g.translate(X, Y); g.scale(f * Z * .96, Z * .96); spiritPaint(g, { ...HOV, grow: ease(clamp((q0 - 16) / 54, 0, 1)), t: [[-84, -150, 1], [82, -150, 1]] }, 0, 0, .45 + u * .5); g.restore(); }
     lowres(q => vortex(q, X, Y, 270, t, k, false)); morph(pose, X, Y, f, Z, u, t); lowres(q => { vortex(q, X, Y, 270, t, k, true); for (let i = 0; i < 9; i++) { const y = 70 + noise(i + (t >> 1)) * 300, L = 60 + noise(i) * 120, x = noise(i * 3 + (t >> 1)) * W; cutLine(q, x, y, L, 2.4, 0, LILA[1 + i % 3]); } ember(q, X, Y, t * 1.6, 46, 420, 360); });
     bars(1); if (q0 > 10) cineText(q0 < 44 ? 'Cho t mượn sức…' : '…cho tới khi hết trận.', 400, 424, 20, '#e2c8ff');
-  } else if (t < CT.free) { roarShot(t - CT.roar, f); bars(1); if (t - CT.roar > 24) cineText('GRAAAAH!!', 400, 424, 26, t % 4 < 2 ? '#ffffff' : '#b57bff'); // 04: DEEKAY gầm
+  } else if (t < CT.free) { roarShot(t - CT.roar, f); bars(1); // 04: DEEKAY gầm
   } else { // 05: giải phóng, ngay tại sân đấu
     const q0 = t - CT.free, x = clamp(me.x, 190, 610), a = ease(clamp(q0 / 26, 0, 1)), k = lerp(1.68, 1.3, ease(clamp((q0 - 50) / 28, 0, 1))), bk = 1 - clamp((q0 - 50) / 22, 0, 1); g.drawImage(bgc2, 0, 0);
     lowres(q => { if (bk > 0) { q.globalAlpha = bk; scenery(q, t, 1, x, 190, 150); beams(q, x, 230, t * 2, 22, 'rgba(74,34,140,.6)', .08); beams(q, x, 230, -t * 3, 14, 'rgba(190,140,255,.28)', .04); q.globalAlpha = 1; } for (let i = 0; i < 3; i++) { const r = (q0 - i * 5) * 22; if (r > 0 && r < 760) { q.strokeStyle = LILA[1 + i]; q.lineWidth = Math.max(2, 16 - q0 / 2); q.beginPath(); q.ellipse(x, 390, r, r * .24, 0, 0, 6.284); q.stroke(); } } });
     figure({ ...HOV, torso: lerp(-12, 0, a), aF: lerp(96, BIND.aF, a), fF: lerp(120, BIND.fF, a), sa: lerp(200, BIND.sa, a), aB: lerp(-90, BIND.aB, a), fB: lerp(-30, BIND.fB, a), rage: q0 < 44 ? 1 : 0, roar: q0 < 44 ? 1 : Math.max(0, 1 - (q0 - 44) / 10), glow: 1, t: [[lerp(-128, -92, a), lerp(-226, -178, a), 1], [lerp(128, 88, a), lerp(-226, -172, a), 1]] }, 2, x, 408, f, k);
     lowres(q => { for (let i = 0; i < 12; i++) { const s = i < 6 ? -1 : 1, h = 14 + noise(i + (t >> 2)) * 26, px = x + s * (34 + (i % 6) * 13) * k * .8; poly(q, [[px - 6, 410], [px + 6, 410], [px + s * 8, 410 - h]], LILA[2 + i % 2]); } ember(q, x, 408, t, 40, 330, 300); if (q0 < 20) for (let i = 0; i < 5; i++) zap(q, x, 250, x + (noise(i + (t >> 1)) - .5) * 700, noise(i + 9 + (t >> 1)) * 400, i + (t >> 1), 4, 22); });
-    const v = ease(clamp((q0 - 14) / 10, 0, 1)), px = lerp(x < 400 ? 900 : -420, x < 400 ? 424 : 22, v); box(px, 262, 354, 92, '#140d24', '#8a4be8'); g.fillStyle = '#b57bff'; g.fillRect(px, 262, 8, 92);
-    cineText('DUY KHƯƠNG', px + 28, 290, 17, '#e2c8ff', 1, 'left'); cineText('LINH HỒN GIẢI PHÓNG', px + 28, 324, 27, '#ffffff', 1, 'left'); cineText('[ DEEKAY NHẬP TRẬN ]', px + 28, 345, 13, '#b57bff', 1, 'left'); bars(clamp((CT.hit - t) / 8, 0, 1));
+    const v = ease(clamp((q0 - 14) / 10, 0, 1)), px = lerp(x < 400 ? 900 : -420, x < 400 ? 424 : 22, v); box(px + 24, 226, 312, 128, '#140d24', '#8a4be8'); g.fillStyle = '#b57bff'; g.fillRect(px + 24, 226, 8, 128); const h0 = clamp((q0 - 20) / 6, 0, 1); if (h0) han(g, '入', px + 104, 290 + (q0 > 26 && q0 < 31 ? (q0 % 2 ? 3 : -3) : 0), lerp(6, 2.3, ease(h0)), h0);
+    cineText('DKDZ', px + 188, 270, 22, '#e2c8ff', 1, 'left'); cineText('NHẬP', px + 186, 322, 42, '#ffffff', 1, 'left'); bars(clamp((CT.hit - t) / 8, 0, 1));
   }
   g.restore();
 }
 
-/* ---------- tuyệt kỹ dạng 2: Đại Pháo Nguyền Lực. Mốc nổ (214) và lúc hết (272) giữ như cũ vì trọng tài sân đấu dựa vào đó ---------- */
-const UT = { call: 44, orbit: 104, press: 170, boom: 214, end: 272 };
-function startUlt(a) {
-  ult = { t: 0, a }; fx = []; dark = flash = shake = stop = 0; cam.t = 0; buf = null; say(''); $('name').textContent = 'Đại Pháo Nguyền Lực';
-  me.alt = me.vy = 0; me.x = clamp(me.x, 110, W - 110); if (Math.abs(dm.x - me.x) > 20) me.face = dm.x > me.x ? 1 : -1; dm.hurtT = 0;
-}
-function ultStep() {
-  if (ult.kind === 'void') return voidStep(); // Lĩnh Vực: Trảm Không (kiem.js)
-  const u = ult, t = ++u.t; if (t < UT.boom) { if (shake) shake--; if (flash) flash--; }
-  if (t === UT.call) { shake = 16; flash = 6; } if (t > UT.orbit && t < UT.boom && t % 6 === 0) shake = 4 + (t - UT.orbit) / 12 | 0;
-  if (t === UT.boom) { flash = 12; shake = 34; dm.an = 'idle'; dm.alt = 0; hurt(u.a, [380, 900, 16, 'launch', 1]); stop = 0; fx = fx.filter(f => !f.under); }
-  if (t > UT.boom) { if (shake) shake--; if (flash) flash--; dm.step(); stepPower(); for (const f of [...fx]) { f.t++; if (f.tick) f.tick(f.t); } fx = fx.filter(f => f.t < f.life); }
-  if (t >= UT.end) { ult = null; punch(0, 1, 400, 225); me.play('idle'); }
-}
-/* quả cầu nguyền: lõi trắng, vỏ tím sôi, chớp quấn quanh, đá vụn bay vòng */
-function orb(q, x, y, r, t, hot) {
-  if (r < 2) return; const n = 20, blob = (k, amp, sp) => { const P = []; for (let i = 0; i < n; i++) { const a = i / n * 6.284, z = r * k * (1 + Math.sin(a * 3 + t * sp) * amp + (noise(i + (t >> 1)) - .5) * amp); P.push([x + Math.cos(a) * z, y + Math.sin(a) * z]); } return P; };
-  poly(q, blob(1.24, .1, .2), LILA[5]); poly(q, blob(1.1, .1, -.24), LILA[4]); poly(q, blob(.96, .07, .3), LILA[3]); poly(q, blob(.74, .07, -.35), LILA[2]); poly(q, blob(.5, .06, .4), LILA[1]); poly(q, blob(hot ? .4 : .28, .05, .5), '#ffffff');
-  for (let i = 0; i < 4; i++) { const a = noise(i + (t >> 1)) * 6.284; zap(q, x + Math.cos(a) * r * .5, y + Math.sin(a) * r * .5, x + Math.cos(a + .5) * r * (1.5 + noise(i + t) * .7), y + Math.sin(a + .5) * r * (1.5 + noise(i + t) * .7), i * 5 + (t >> 1), 3, 12); }
-}
 const debrisRing = (q, x, y, r, t, front) => { for (let i = 0; i < 16; i++) { const a = t * .07 + i * .393 * (1 + noise(i) * .1), s = Math.sin(a); if (s > 0 !== front) continue; rockAt(q, x + Math.cos(a) * r * (1.5 + noise(i) * .5), y + s * r * .5 + (noise(i + 4) - .5) * 26, 3 + noise(i + 8) * 7, a * 2); } };
-function ultDraw() {
-  if (ult.kind === 'void') return voidDraw();
-  const t = ult.t, f = me.face, mx = me.x, C = [mx + f * 82, 214]; g = main; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; if (shake) g.translate(rnd(-shake, shake) / 2 | 0, rnd(-shake, shake) / 3 | 0);
-  if (t < UT.call) { // cận: chắp tay trước ngực, điện tím chạy qua khớp ngón tay
-    g.fillStyle = '#120c20'; g.fillRect(-40, -40, W + 80, H + 80); rays(400, 260, '#2f1a5c', t * 1.5, 170); const k = 3.4 + t * .012, y = 286 + 60 * k, x = 400 - 4 * k * f, u = ease(clamp(t / 12, 0, 1)), p = { ...LOW, torso: 3, head: 6 }, A = twoHands(p, 4, 60, 1), S = { ...HOV, ...A, aF: lerp(A.aF + 40, A.aF, u), fF: lerp(A.fF + 70, A.fF, u), aB: lerp(A.aB - 40, A.aB, u), fB: lerp(A.fB - 70, A.fB, u), noSword: 1, grow: 0 };
-    g.save(); g.translate(400, 560); g.scale(f * 2.5, 2.5); spiritPaint(g, { ...HOV, grow: clamp(t / 34, 0, 1), rage: 0 }, 0, 0, .35); g.restore(); figure(S, 2, x, y, f, k); const hx = x + 4 * k * f, hy = y - 60 * k;
-    lowres(q => { if (u >= 1) { for (let i = 0; i < 6; i++) { const a = noise(i + (t >> 1)) * 6.284, L = 36 + noise(i + 6 + (t >> 1)) * 70; zap(q, hx, hy, hx + Math.cos(a) * L, hy + Math.sin(a) * L, i * 9 + (t >> 1), 4, 13); } if (t < 22) { const v = (t - 12) / 10; q.strokeStyle = LILA[1]; q.lineWidth = 12 * (1 - v) + 1; q.beginPath(); q.arc(hx, hy, 20 + v * 330, 0, 6.284); q.stroke(); } } ember(q, 400, 470, t, 40, 820, 440); });
-    bars(clamp(t / 8, 0, 1)); if (t > 14) cineText('DEEKAY, dồn hết vào đây.', 400, 424, 22, '#e2c8ff');
-  } else {
-    const q0 = t - UT.call, dim = t < UT.boom ? clamp(q0 / 20, 0, 1) * .62 : Math.max(0, .62 - (t - UT.boom) / 60), grow = ease(clamp(q0 / 26, 0, 1)), v = clamp((t - UT.call - 12) / 100, 0, 1), sq = clamp((t - UT.press) / 40, 0, 1), after = t - UT.boom, r = t < UT.boom ? lerp(8 + ease(v) * 76, 34, ease(sq)) + Math.sin(t) * 2 : Math.max(0, 60 - after * 1.5);
-    g.drawImage(bgc2, 0, 0); g.fillStyle = `rgba(8,4,18,${dim})`; g.fillRect(-40, -40, W + 80, H + 80);
-    lowres(q => { if (t < UT.boom) for (let i = 0; i < 26; i++) { const a = noise(i) * 6.284, d = 60 + ((noise(i + 3) * 420 - t * 11) % 420 + 420) % 420; cutLine(q, C[0] + Math.cos(a) * d, C[1] + Math.sin(a) * d, 18 + d * .07, 2.6, a, LILA[1 + i % 4]); } });
-    dm.draw(); // hai tay DEEKAY khổng lồ ôm quả cầu
-    const S = 1.75, hop = after > 0 ? Math.max(0, 1 - after / 40) : 1, spread = r / S + 16; g.save(); g.translate(mx - f * 26, GY + (1 - grow) * 200); g.scale(f * S, S); const lx = (C[0] - mx + f * 26) * f / S / SPRK, ly = (C[1] - GY) / S / SPRK;
-    spiritPaint(g, { ...HOV, t: [[lx - spread / SPRK, ly + 6, 1, -.35], [lx + spread / SPRK, ly + 6, 1, after > 0 ? -.2 : Math.PI + .35]], open: [.8, .8], rage: t > UT.orbit ? 1 : 0, glow: 1 }, 0, 0, .55 + .45 * hop); g.restore();
-    const seal = twoHands({ ...LOW, torso: 3 }, 4, 60, 1); me.pose = after > 0 ? { ...HOV, ...LUNGE, torso: 16, aF: 84, fF: 90, aB: -60, fB: -36, noSword: 1, grow: 0, x: 0 } : { ...HOV, ...seal, noSword: 1, grow: 0, x: 0 };
-    lowres(q => debrisRing(q, C[0], C[1], r + 20, t, false));
-    if (after >= 0) { // tia bắn ngang cả sân
-      const w = Math.max(0, after < 5 ? after * 16 : 80 - Math.max(0, after - 22) * 2.6), dx = dm.x - C[0], ang = Math.atan2(GY - 74 - C[1], Math.max(90, Math.abs(dx))) * .8;
-      if (w > 1) { g.save(); g.translate(0, 0); lowres(q => { q.save(); q.translate(C[0], C[1]); q.scale(f, 1); q.rotate(ang); const L = 1000 * ease(clamp(after / 5, 0, 1)); for (const [k, c] of [[1.3, LILA[5]], [1.12, LILA[4]], [.95, LILA[3]], [.72, LILA[2]], [.5, LILA[1]], [.3, '#ffffff']]) { const P = [[0, -w * k * .25]]; for (let i = 1; i <= 22; i++) P.push([i / 22 * L, -w * k * (.62 + noise(i + (t >> 1) + k * 9) * .3)]); for (let i = 22; i >= 1; i--) P.push([i / 22 * L, w * k * (.62 + noise(i + 50 + (t >> 1) + k * 9) * .3)]); P.push([0, w * k * .25]); poly(q, P, c); }
-        for (let i = 0; i < 16; i++) { const a = (noise(i) * 1000 + t * 46) % 1000, y = (noise(i + 5) - .5) * w * 2.2; if (a < L) cutLine(q, a, y, 40, 3, 0, i % 2 ? '#ffffff' : LILA[2]); } for (let i = 0; i < 3; i++) zap(q, 0, (i - 1) * 10, L, (noise(i + (t >> 1)) - .5) * w * 3, i * 7 + (t >> 1), 5, 40); q.restore(); }); g.restore(); }
-    }
-    lowres(q => { orb(q, C[0], C[1], r, t, sq > .5); debrisRing(q, C[0], C[1], r + 20, t, true); if (after < 0) { for (let i = 0; i < 3; i++) if ((t + i) % 5 < 3) zap(q, C[0], C[1], C[0] + (noise(i + (t >> 1)) - .5) * 520, GY, i + (t >> 1), 4, 30); } ember(q, mx, GY, t, 50, 520, 380); });
-    me.draw(); if (after < 0) lowres(q => { const hx = mx + 4 * f, hy = GY - 58; for (let i = 0; i < 3; i++) { const a = noise(i + t) * 6.284; zap(q, hx, hy, hx + Math.cos(a) * 26, hy + Math.sin(a) * 26, i + t, 2, 6); } });
-    for (const x of fx) x.draw(x.t);
-    if (t > UT.press && after < 0) cineText('ĐẠI PHÁO NGUYỀN LỰC', 400, 78, 34, t % 6 < 3 ? '#ffffff' : '#b57bff'); if (t >= UT.boom - 5 && after < 0) { g.fillStyle = '#07030f'; g.fillRect(-40, -40, W + 80, H + 80); lowres(q => orb(q, C[0], C[1], 6 + (UT.boom - t) * 5, t, 1)); }
-  }
-  g.setTransform(1, 0, 0, 1, 0, 0); hud(); if (flash) { g.fillStyle = `rgba(240,228,255,${Math.min(.95, flash / 8)})`; g.fillRect(0, 0, W, H); }
-}

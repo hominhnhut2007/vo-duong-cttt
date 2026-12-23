@@ -17,7 +17,8 @@ class Actor {
   base() { return this.form === 1 ? IDLE : HOV; }
   set() { return this.form === 1 ? A1 : A2; }
   play(n) { if (this.armor && this.hp > 0 && ['hit', 'launch', 'down'].includes(n)) { this.armorHit = 10; return; } // giáp: đang gồng chiêu thì vẫn mất máu nhưng không bị ngắt
-    this.an = n; this.landed = 0; if (FREE.includes(n)) this.chain = []; this.t = 0; this.i = -1; this.ft = 0; this.from = this.pose; }
+    this.an = n; this.landed = 0; if (FREE.includes(n)) this.chain = []; this.t = 0; this.i = -1; this.ft = 0; this.from = this.pose;
+    const h = this === me && HAN[this.form][n]; if (h && !ult && !cut) stamp1(this, h, this.set()[n].n); } // con dấu chữ Hán (luc.js)
   step() {
     const a = this.set()[this.an]; this.t++;
     if (this === me) passive(this);
@@ -202,9 +203,10 @@ function fire(a, e) {
   if (e.pull && (dm.x - a.x) * f > 0 && Math.abs(dm.x - a.x) < 400) { const tx = a.x + 150 * f, x0 = dm.x; add(21, () => { }, t => { if (t > 6 && Math.abs(x0 - a.x) > 150) dm.x = lerp(x0, tx, ease((t - 6) / 15)); if (dm.an === 'idle') dm.play('hit'); }); }
   if (e.think) {
     const px = X(6);
-    add(e.think, t => { for (let i = 0; i < 14; i++) { const an = i * 2.4 + t / 14, r = 120 * (1 - ((t * 2 + i * 9) % 54) / 54) + 16; disc(px + Math.cos(an) * r, GY - 170 * SPRK + Math.sin(an) * r * .8, 2, i % 2 ? '#d8b0f6' : '#9455db'); } burst(px + 4, GY - 306, 12 + t * .45, t / 14, '#b47ff0', 12, 3); });
+    add(e.think, t => { for (let i = 0; i < 14; i++) { const an = i * 2.4 + t / 14, r = 120 * (1 - ((t * 2 + i * 9) % 54) / 54) + 16; disc(px + Math.cos(an) * r, GY - 170 * SPRK + Math.sin(an) * r * .8, 2, i % 2 ? '#d8b0f6' : '#9455db'); } lowres(q => { const y = GY - 206; for (let i = 0; i < 7; i++) stream(q, px + (noise(i + 3) - .5) * 560, i % 2 ? GY : 60, px + 4, y, 4 + t * .12, t * 1.6, i * 4.7); darkOrb(q, px + 4, y, 8 + t * .75, t, t > 24 ? 1 : 0); }); if (t % 4 === 0) shake = Math.max(shake, 4 + t / 5 | 0); });
   }
-  if (e.nova) { const px = X(6), y = GY - 150 * SPRK; add(20, t => { const r = ease(t / 20) * e.nova; burst(px, y, r, t / 30, '#9455db', 24, t < 10 ? 7 : 4); burst(px, y, r * .7, -t / 30, '#e5c5fe', 16, t < 10 ? 5 : 2); }); }
+  if (e.nova) blast(X(6), GY - 90, 230, PAL.chu, { up: 1 });
+  if (e.boom2) blast(X(e.boom2[0]), Y(e.boom2[1]), e.boom2[2], PAL.chu, { air: 1 });
   if (e.shield) { const px = X(76); add(e.shield, t => { for (let i = 0; i < 6; i++) { const b = i * 60 + t * 3; arc(px, GY - 132 * SPRK, 52, 58, b - 18, b + 18, i % 2 ? '#d8b0f6' : '#b47ff0'); } }); }
   if (e.term) {
     const cx = dm.x;
@@ -225,8 +227,8 @@ function stamp(pose, form, x, y, face, k) { g.save(); g.translate(Math.round(x),
 function rays(x, y, col, t, r0) { g.strokeStyle = col; g.lineCap = 'butt'; for (let i = 0; i < 26; i++) { const a = i * .2417 + t / 90, r = r0 + (i * 53 + t * 9) % 150; g.lineWidth = i % 3 ? 2 : 5; g.beginPath(); g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); g.lineTo(x + Math.cos(a) * 640, y + Math.sin(a) * 640); g.stroke(); } }
 /* ---------- phím bấm ---------- */
 const key = {};
-const M1 = [['J', 'j', 'Kiếm liên trảm (bấm 4 lần)'], ['S+J', 'sj', 'Tảo Địa Trảm: quét chân'], ['K J', 'kj', 'Thiên Giáng Trảm'], ['U', 'u', 'ChatGPT: Tam Liên Kiếm Khí'], ['W+U', 'wu', 'Gemini: Song Long Thăng Thiên'], ['S+U', 'su', 'Claude: Cư Hợp Nhất Thiểm'], ['I', 'i', 'Vạn Kiếm Quy Tông'], ['W+I', 'wi', 'Lĩnh Vực: Trảm Không'], ['', 'cs', 'Gạt kiếm phản trảm (thủ đúng lúc)'], ['S+I', 'tf', 'Biến hình'], ['L', 'dash', 'Thuấn Bộ (lướt)'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'win', 'Thắng']];
-const M2 = [['J', 'j', 'Chú Trảm (bấm liên tục)'], ['S+U', 'sj', 'Quỷ Thủ Trồi Đất: tóm đập'], ['K J', 'kj', 'Nguyền Ấn Giáng Thế'], ['U', 'u', 'DEEKAY: Mũi Khoan Nguyền'], ['W+U', 'wu', 'Giải Phóng Chú Lực'], ['S+J', 'su', 'Phản Chú: Bách Quyền'], ['I', 'i', 'DEEKAY: Cầu Nguyền'], ['S+I', 'si', 'DEEKAY: Đại Pháo Nguyền Lực'], ['L', 'dash', 'Thuấn Bộ (lướt)'], ['', 'hit', 'Trúng đòn'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
+const M1 = [['J', 'j', 'Trảm (bấm 4 lần)'], ['S+J', 'sj', 'Tảo: quét chân'], ['K J', 'kj', 'Giáng: chém từ trên không'], ['U', 'u', 'Khí: ba lưỡi kiếm khí'], ['W+U', 'wu', 'Long: hai rồng'], ['S+U', 'su', 'Thiểm: rút kiếm lướt chém'], ['I', 'i', 'Kiếm: mưa kiếm'], ['W+I', 'wi', 'Không: chém khắp sân'], ['', 'cs', 'Phản (thủ đúng lúc)'], ['S+I', 'tf', 'Nhập (biến hình)'], ['L', 'dash', 'Bộ (lướt)'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'win', 'Thắng']];
+const M2 = [['J', 'j', 'Trảm (bấm liên tục)'], ['S+U', 'sj', 'Nã: tóm đập'], ['K J', 'kj', 'Trụy: lao từ trời xuống'], ['U', 'u', 'Toản: mũi khoan'], ['W+U', 'wu', 'Bạo: gồng rồi nổ'], ['S+J', 'su', 'Phản: đỡ rồi đấm trăm quyền'], ['I', 'i', 'Diệt: quả cầu hố đen'], ['S+I', 'si', 'Vực: khai triển lãnh địa'], ['L', 'dash', 'Bộ (lướt)'], ['', 'hit', 'Trúng đòn'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
 const AI = ['u', 'wu', 'su'], COST = { 1: { i: 100, wi: 200 }, 2: { i: 100, si: 300 } };
 function go(n) { buf = null; me.play(n); $('name').textContent = me.set()[n].n || ''; }
 function canCancel(n) { // nối đòn đang đánh sang chiêu khác
