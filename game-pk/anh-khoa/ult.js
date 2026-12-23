@@ -57,8 +57,8 @@ function ultDraw() {
     const k = 3.4 + t * .01; g.fillStyle = '#0c0818'; g.fillRect(-40, -40, W + 80, H + 80);
     for (let i = 0; i < 6; i++) disc(400, 210, 300 - i * 40, `rgba(177,76,255,${.03 + i * .016})`);
     stamp({ ...me.base(), head: 4, rock: 0, glow: 0, shout: t > 30 }, 1, 400, 330 + 180 * k, f, k);
-    cineText(t < 26 ? 'Câu hỏi nè…' : 'Khoá màn hình!', 400, 416, t < 26 ? 28 : 36, '#ffffff', clamp(t / 6, 0, 1) * clamp((UT.intro - t) / 6, 0, 1));
-    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, W, 40); g.fillRect(0, H - 40, W, 40); if (t > UT.intro - 4) { g.fillStyle = `rgba(255,255,255,${(t - UT.intro + 4) / 4})`; g.fillRect(0, 0, W, H); } return;
+    g.setTransform(1, 0, 0, 1, 0, 0); bars(1); cineText(t < 26 ? 'Câu hỏi nè…' : 'Khoá màn hình!', 400, 432, t < 26 ? 28 : 36, '#ffffff', clamp(t / 6, 0, 1) * clamp((UT.intro - t) / 6, 0, 1)); // phụ đề vẽ sau, nằm gọn trong viền đen dưới
+    if (t > UT.intro - 4) { g.fillStyle = `rgba(255,255,255,${(t - UT.intro + 4) / 4})`; g.fillRect(0, 0, W, H); } return;
   }
   g.drawImage(bgc, 0, 0); g.fillStyle = `rgba(4,4,12,${t < UT.q ? .62 : .4})`; g.fillRect(-40, -40, W + 80, H + 80);
   if (t < UT.q) for (let i = 0; i < 18; i++) { g.globalAlpha = .25; g.fillStyle = PXC[i % 3]; g.fillRect((i * 97 + t * 3) % W, (i * 53) % H, 40, 2); g.globalAlpha = 1; } // màn hình rung nhiễu

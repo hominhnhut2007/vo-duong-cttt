@@ -13,7 +13,7 @@ function startUlt(a) {
 function ultStep() {
   const u = ult, t = ++u.t, f = u.f, alive = dm.hp > 0 && !over;
   me.face = t >= UT.turn ? -f : f; // cuối trận quay lưng, búng tay
-  me.pose = t < UT.open ? { ...F, y: -22 - ease(clamp(t / 34, 0, 1)) * 34, torso: 0, head: t < UT.snap ? 6 : -3, aF: 62, fF: 172, aB: -16, fB: 40, noBlade: 1 }
+  me.pose = t < UT.open ? { ...IDLE, ...F, /* phải có IDLE: F không có x, rot, thiếu là cả người tụt xuống sàn */ y: -22 - ease(clamp(t / 34, 0, 1)) * 34, torso: 0, head: t < UT.snap ? 6 : -3, aF: 62, fF: 172, aB: -16, fB: 40, noBlade: 1 }
     : t < UT.turn ? { ...AGILE, torso: -2, head: -4, aF: 34, fF: 44, aB: -20, fB: 44, tL: -12, kL: -4, tR: 14, kR: 8 }
       : { ...AGILE, torso: 0, head: t < UT.boom ? 4 : -4, aF: t < UT.boom ? 70 : 40, fF: t < UT.boom ? 176 : 150, aB: -18, fB: 46, tL: -10, kL: -4, tR: 12, kR: 6, noBlade: 1 };
   if (t > UT.open && t < UT.boom) { dm.alt = 26 + Math.sin(t / 8) * 5; if (alive && dm.an !== 'hit') dm.play('hit'); }
@@ -54,7 +54,7 @@ function prologue(k) { // k: 0 → PRO
   bars(1);
   if (k < 8) { g.fillStyle = `rgba(0,0,0,${1 - k / 8})`; g.fillRect(0, 0, W, H); }
   if (k > PRO - 8) { g.fillStyle = `rgba(210,250,255,${(k - PRO + 8) / 8})`; g.fillRect(0, 0, W, H); }
-  if (k > 46 && k < PRO - 10) hudText('QUỸ ĐẠO ĐÃ KHOÁ', 400, 392, 15, '#bfefff', clamp((k - 46) / 8, 0, 1), 'center');
+  if (k > 46 && k < PRO - 10) hudText('QUỸ ĐẠO ĐÃ KHOÁ', 400, 428, 15, '#bfefff', clamp((k - 46) / 8, 0, 1), 'center');
 }
 function auraColumn(a, t, power = 1) { // cột khí cao vút sau lưng, hạt khí xoáy quanh
   const cx = a.x + a.pose.x * a.face, top = -20;

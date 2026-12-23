@@ -38,8 +38,8 @@ function ultDraw() {
     stamp({ ...TYPE, head: 6, aF: 20, fF: 40, aB: -10, fB: 10, glint: t > 28 && t < 34 ? 1 : 0 }, 2, 400, 226 + 148 * k, u.f, k);
     g.fillStyle = 'rgba(70,130,255,.16)'; g.fillRect(0, 0, W, H);
     g.font = '900 13px Consolas,monospace'; for (let i = 0; i < 9; i++) { g.globalAlpha = .35; g.fillStyle = '#9cc4ff'; g.fillText('?? ez gg report ??? lol '.repeat(3).slice((t + i * 5) % 20, (t + i * 5) % 20 + 60), 20, 80 + i * 34 - (t * 2 % 34)); } g.globalAlpha = 1;
-    cineText(t < 24 ? '…' : '*lạch cạch*', 400, 416, t < 24 ? 34 : 20, '#e8eaf0', clamp(t / 6, 0, 1) * clamp((UT.intro - t) / 6, 0, 1));
-    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, W, 40); g.fillRect(0, H - 40, W, 40); if (t > UT.intro - 4) { g.fillStyle = `rgba(245,246,250,${(t - UT.intro + 4) / 4})`; g.fillRect(0, 0, W, H); } return;
+    g.setTransform(1, 0, 0, 1, 0, 0); bars(1); cineText(t < 24 ? '…' : '*lạch cạch*', 400, 432, t < 24 ? 34 : 20, '#e8eaf0', clamp(t / 6, 0, 1) * clamp((UT.intro - t) / 6, 0, 1)); // phụ đề vẽ sau, nằm gọn trong viền đen dưới
+    if (t > UT.intro - 4) { g.fillStyle = `rgba(245,246,250,${(t - UT.intro + 4) / 4})`; g.fillRect(0, 0, W, H); } return;
   }
   g.drawImage(bgc2, 0, 0); g.fillStyle = `rgba(8,8,14,${clamp((t - UT.intro) / 14, 0, .82)})`; g.fillRect(-40, -40, W + 80, H + 80);
   // mưa phím: chữ cái và dấu ? rơi khắp màn hình
