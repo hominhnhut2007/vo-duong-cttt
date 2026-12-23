@@ -10,7 +10,7 @@ function rim(s, px, py, face, col) { // viền ngoài cả người cho nét tá
   const c = rimCv.getContext('2d'); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, LOW_W, LOW_H); c.drawImage(s, 0, 0);
   c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(0, 0, LOW_W, LOW_H);
   octx.save(); octx.globalCompositeOperation = 'destination-over'; octx.imageSmoothingEnabled = false;
-  for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) { octx.setTransform(face, 0, 0, 1, px + dx, py + dy); octx.drawImage(rimCv, -SX, -SY); }
+  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { octx.setTransform(face, 0, 0, 1, px + dx, py + dy); octx.drawImage(rimCv, -SX, -SY); }
   octx.restore();
 }
 class Actor {
@@ -54,42 +54,47 @@ class Actor {
     this.pose = { ...p, m: this.m, ch: this.rope(p) };
     // vệt mực: lấy 4 mẫu giữa hai khung cho đường cong liền
     const fast = speed > 9 && !(this.pose.ua > .5) && !['hit', 'launch', 'down', 'lose'].includes(this.an);
-    if (fast) for (let i = 1; i <= 4; i++) { const q = mix(before, this.pose, i / 4); q.m = before.m + wrap(this.m - before.m) * i / 4; const h_ = handPos(q, this.form), c_ = this.pose.ch.pts[5], tip = [h_[0] + c_[0], h_[1] + c_[1]]; this.tips.push({ x: this.x + tip[0] * SPRK * this.face, y: GY - this.alt + tip[1] * SPRK, age: (4 - i) / 4 }); }
+    { const h_ = handPos(this.pose, this.form), c_ = this.pose.ch.pts[5], z = [this.x + (h_[0] + c_[0]) * SPRK * this.face, GY - this.alt + (h_[1] + c_[1]) * SPRK], N = this.nib = (this.nib || []).slice(-3); N.push(z);
+      if (fast && N.length === 4) { const [a, b, c, d] = N; // đường cong Catmull-Rom qua mũi côn ở từng khung nên vệt mực liền, không gãy khúc
+        for (let i = 1; i <= 5; i++) { const u = i / 5, f = k => .5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u ** 3); this.tips.push({ x: f(0), y: f(1), age: (5 - i) / 5 }); } } }
     for (const t of this.tips) t.age++;
     this.tips = this.tips.filter(t => t.age < 9);
   }
   countered() { this.counter = 0; this.riposte = 1; }
   // côn nhị khúc: 4 mắt xích mềm + thanh sau cứng, mô phỏng Verlet nên có trọng lực và quán tính
   rope(p) {
-    const h = handPos(p, this.form), ox = this.x * this.face / SPRK, oy = -this.alt / SPRK, e = dir(p.n, 21), a = [h[0] + e[0] + ox, h[1] + e[1] + oy], L = [7, 7, 7, 7, 29]; // xích dài hơn
+    const h = handPos(p, this.form), ox = this.x * this.face / SPRK, oy = -this.alt / SPRK, e = dir(p.n + HOLDA, HOLD), a = [h[0] + e[0] + ox, h[1] + e[1] + oy], L = ROPE; // xích và thanh treo dài đúng như ảnh mẫu
     let r = this.chainSim;
     if (!r || r.face !== this.face || Math.hypot(a[0] - r.p[0][0], a[1] - r.p[0][1]) > 140) { let y = a[1]; const pts = [a, ...L.map(l => [a[0], y += l])]; r = this.chainSim = { face: this.face, p: pts.map(q => [...q]), o: pts.map(q => [...q]) }; }
     const from = [...r.p[0]], N = 3;
     for (let s = 1; s <= N; s++) {
       for (let i = 1; i < 6; i++) { const q = r.p[i], o = r.o[i], vx = (q[0] - o[0]) * .965, vy = (q[1] - o[1]) * .965; r.o[i] = [q[0], q[1]]; q[0] += vx; q[1] += vy + .34; }
       r.p[0][0] = lerp(from[0], a[0], s / N); r.p[0][1] = lerp(from[1], a[1], s / N);
-      if (p.g > .2) { const d = dir(p.n, 57), k = p.g * .07, q = r.p[5]; q[0] += (r.p[0][0] + d[0] - q[0]) * k; q[1] += (r.p[0][1] + d[1] - q[1]) * k; } // ra đòn: thanh sau quất theo hướng đánh
+      if (p.g > .2) { const d = dir(p.n, 48), k = p.g * .07, q = r.p[5]; q[0] += (r.p[0][0] + d[0] - q[0]) * k; q[1] += (r.p[0][1] + d[1] - q[1]) * k; } // ra đòn: thanh sau quất theo hướng đánh
       for (let it = 0; it < 10; it++) for (let i = 0; i < 5; i++) {
         const u = r.p[i], v = r.p[i + 1], dx = v[0] - u[0], dy = v[1] - u[1], d = Math.hypot(dx, dy) || 1, k = (d - L[i]) / d, w = i ? .5 : 0;
         u[0] += dx * k * w; u[1] += dy * k * w; v[0] -= dx * k * (1 - w); v[1] -= dy * k * (1 - w);
       }
     }
+    if (this.an === 'idle' && this.t > 4) { const k = Math.min(.3, (this.t - 4) * .02); for (let i = 0; i < 6; i++) { const q = r.p[i], z = CHAIN[i]; q[0] += (h[0] + ox + z[0] / SPRK - q[0]) * k; q[1] += (h[1] + oy + z[1] / SPRK - q[1]) * k; } } // đứng yên: côn về đúng chỗ như ảnh mẫu
     return { pts: r.p.map(([x, y]) => [x - ox - h[0], y - oy - h[1]]) };
   }
   warpHit(height) { this.passT = 16; this.passY = height === 'high' ? 150 : height === 'low' ? 50 : 105; }
   twist(x, y, k) { // vặn không gian: các vành tròn đồng tâm xoay lệch nhau như bị hút vào một điểm
-    const R0 = 46, src = document.createElement('canvas'); src.width = src.height = R0 * 2; src.getContext('2d').drawImage(off, x - R0, y - R0, R0 * 2, R0 * 2, 0, 0, R0 * 2, R0 * 2);
+    const R0 = 32, src = document.createElement('canvas'); src.width = src.height = R0 * 2; src.getContext('2d').drawImage(off, x - R0, y - R0, R0 * 2, R0 * 2, 0, 0, R0 * 2, R0 * 2);
     octx.save(); octx.setTransform(1, 0, 0, 1, 0, 0); octx.imageSmoothingEnabled = false; octx.beginPath(); octx.arc(x, y, R0, 0, 6.284); octx.clip(); octx.clearRect(x - R0, y - R0, R0 * 2, R0 * 2);
     for (let i = 7; i >= 1; i--) { const r = R0 * i / 7; octx.save(); octx.beginPath(); octx.arc(x, y, r, 0, 6.284); octx.clip(); octx.translate(x, y); octx.rotate(k * (8 - i) * .55 * this.face); octx.scale(1 - k * (7 - i) * .06, 1 - k * (7 - i) * .06); octx.drawImage(src, -R0, -R0); octx.restore(); }
     octx.restore();
   }
   ink() {
+    const T_ = this.tips, z = T_.length && T_[T_.length - 1].age <= 1.01 && this.nib && this.nib[3]; if (z) { T_.push({ x: z[0], y: z[1], age: .5 }); } // vệt chạm tới tận đầu côn
     for (let i = 1; i < this.tips.length; i++) {
       const a = this.tips[i - 1], b = this.tips[i]; if (Math.hypot(b.x - a.x, b.y - a.y) > 60) continue;
       const k = 1 - b.age / 9; if (k <= 0) continue;
       pline([[a.x, a.y], [b.x, b.y]], Math.max(2, Math.round(k * 6) * 2), this.form === 2 ? '#5a2ba6' : '#161020');
       if (k > .7) pline([[a.x, a.y], [b.x, b.y]], 2, this.form === 2 ? '#e4ccff' : '#f4f2ff');
     }
+    if (z) T_.pop();
   }
   aura() { // khí quanh người: hắc khí đỏ ở dạng 1 khi ra đòn hoặc đủ Long Khí, khí tím thường trực ở dạng 2
     const busy = !FREE.includes(this.an) && !['hit', 'launch', 'down', 'lose'].includes(this.an), two = this.form === 2;
@@ -99,23 +104,24 @@ class Actor {
       if (s < 2) continue; g.globalAlpha = (1 - u) * .75; g.fillStyle = C[i % 3]; g.fillRect(Math.round(x / 2) * 2, Math.round(y / 2) * 2, s, s * 2); }
     g.globalAlpha = 1;
   }
+  still() { // đã về dáng đứng: vẽ đúng ảnh mẫu từng điểm ảnh
+    const p = this.pose, own = (((window.CHINH || {}).long || {})[this.form] || {}).idle; if (own || this.an !== 'idle' || p.rot || p.ua > .5 || Math.abs(p.y) > 2) return false;
+    for (const [k, m] of [['torso', 6], ['head', 7], ['aF', 9], ['fF', 11], ['aB', 9], ['fB', 11], ['tL', 9], ['kL', 13], ['tR', 9], ['kR', 9]]) if (Math.abs(p[k] - IDLE[k]) > m) return false;
+    return Math.abs(wrap(p.n - IDLE.n)) < 10 && (!p.ch || p.ch.pts.every(([x, y], i) => Math.hypot(x * SPRK - CHAIN[i][0], y * SPRK - CHAIN[i][1]) < (i < 5 ? 3 : 5)));
+  }
   draw(tint, alpha) {
     if (alpha !== undefined) return; // bỏ bóng mờ lặp sau lưng: côn đã có vệt mực riêng
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
     if (alpha === undefined && !tint) { this.aura(); this.ink(); }
-    HLATE = true; HPASTE = null; const s = pixelBody(this.pose, this.form, tint, this.holes, this.life, { unarmed: this.pose.ua > .5 }); HLATE = false; const hp = HPASTE;
-    octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(Math.round(this.x + jx), GY); octx.scale(this.face, 1); octx.drawImage(s, -SX, -SY); octx.restore();
-    if (!tint) rim(s, Math.round(this.x + jx), Math.round(GY - this.alt), this.face, this.form === 2 ? '#7a3fe0' : FREE.includes(this.an) ? '#0b0710' : '#a8231c');
-    const cy = Math.round(GY - this.alt - (this.passT ? this.passY : 105));
+    const st = this.still(), ph = st && this._mo ? this._mo.ph : 0, w = v => Math.sin(v) > .25 ? 1 : 0; // nhịp thở: thân, đầu, côn nhích 1 điểm ảnh, lệch pha nhau
+    const s = pixelBody(st ? { ...IDLE, x: this.pose.x } : this.pose, this.form, tint, this.holes, this.life, { unarmed: this.pose.ua > .5, still: st, bob: w(ph), nod: w(ph - .7), sway: Math.round(Math.sin(ph * .8 - 1) * .9) });
+    const px = Math.round(this.x + jx), py = Math.round(GY - this.alt);
+    octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(px, py); octx.scale(this.face, 1); octx.drawImage(s, -SX, -SY); octx.restore();
+    if (!tint && (this.form === 2 || !FREE.includes(this.an))) rim(s, px, py, this.face, this.form === 2 ? '#7a3fe0' : '#a8231c');
+    const cy = Math.round(GY - this.alt - (this.passT ? this.passY : 105) * SPRK);
     if (this.passT) this.twist(Math.round(this.x), cy, Math.sin(this.passT / 16 * Math.PI));
-    const sm = g.imageSmoothingEnabled; g.globalAlpha = al * (alpha ?? 1) * (this.phase ? (this.phase < 24 && this.phase % 6 < 3 ? .95 : .55) : 1); blit(Math.round(this.x + jx), GY, SPRK, Math.round(this.alt));
-    const hI = hp && headImg(); if (hI) { // đầu ảnh mẫu: dán sau bước chốt pixel, đúng từng pixel
-      g.imageSmoothingEnabled = false; g.save(); g.translate(Math.round(this.x + jx + (hp.x - SX) * SPRK * this.face), Math.round(GY - this.alt + (hp.y - SY) * SPRK)); g.scale(this.face, 1); if (Math.abs(hp.a) > .2) g.rotate(hp.a);
-      hcx.setTransform(1, 0, 0, 1, 0, 0); hcx.clearRect(0, 0, 64, 64); hcx.drawImage(hI[0], 0, 0);
-      if (tint) { hcx.globalCompositeOperation = 'source-atop'; hcx.fillStyle = tint; hcx.fillRect(0, 0, 64, 64); hcx.globalCompositeOperation = 'source-over'; }
-      g.drawImage(hcv, -hI[1], -hI[2]);
-      g.restore(); }
+    const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1) * (this.phase ? (this.phase < 24 && this.phase % 6 < 3 ? .95 : .55) : 1); g.drawImage(off, 0, 0); // dán 1:1, không thu phóng
     g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
     if (this.phase || this.passT) { // xoắn ốc quanh tâm hư không
       const k = this.passT ? 1 : .45, x = this.x, y = this.passT ? cy : GY - this.alt - 132;
@@ -201,7 +207,7 @@ function serpent(P, w) { // thân rồng: viền tím, vảy bụng, gai lưng n
 function speed(cx, cy, col, t, r0) { for (let i = 0; i < 46; i++) { const a = i * .137 + (t % 5) * .02 * (i % 3), r = r0 + (i * 61 + t * 23) % 120; line(cx + Math.cos(a) * r, cy + Math.sin(a) * r, cx + Math.cos(a) * 620, cy + Math.sin(a) * 620, 1 + i % 3, col); } }
 function figure(k, footY, opt, holes, t, form) { // dựng nhân vật phóng to giữa màn hình
   const s = pixelBody({ ...IDLE, torso: -4, aF: -48, fF: -12, aB: 50, fB: 100, tL: -20, tR: 22 }, form, null, holes, t, { unarmed: 1, ...opt });
-  g.drawImage(s, 400 - SX * k, footY - SY * k, LOW_W * k, LOW_H * k);
+  k = Math.round(k / SPRK); g.drawImage(s, 400 - SX * k, footY - SY * k, LOW_W * k, LOW_H * k);
   return SPOTS.map(q => ({ type: q.type, r: q.r * k, x: 400 + (q.x - SX) * k, y: footY + (q.y - SY) * k }));
 }
 function fightDraw(u) { // né, quật côn, ghì đầu rồng, rồi hút nó vào ngực; rồng đỏ hoá hắc long
@@ -231,7 +237,7 @@ function fightDraw(u) { // né, quật côn, ghì đầu rồng, rồi hút nó 
     dragonHead(h[0], h[1], d, 1.5);
   }
   const body = pixelBody({ ...IDLE, ...pose, m: pose.n }, 1, null, {}, u, {});
-  g.drawImage(body, mx - SX * k, foot - SY * k, LOW_W * k, LOW_H * k);
+  g.drawImage(body, mx - SX * 2, foot - SY * 2, LOW_W * 2, LOW_H * 2);
   if (u >= 64 && u < 78) { const q = u - 64; for (let i = 0; i < 14; i++) { const an = i * .45, r0 = 20 + q * 14; line(415 + Math.cos(an) * r0, 275 + Math.sin(an) * r0, 415 + Math.cos(an) * (r0 + 90 - q * 5), 275 + Math.sin(an) * (r0 + 90 - q * 5), 6, i % 2 ? '#fff6e0' : '#ff5a3d'); } disc(415, 275, Math.max(1, 70 - q * 6), 'rgba(255,240,220,.7)'); }
   if (u >= 94 && u < 104) for (let i = 0; i < 10; i++) { const an = i * .628 + u, r = 30 + (u * 9 + i * 17) % 90; g.fillStyle = i % 2 ? '#ffb199' : '#fff6e0'; g.fillRect(mx + 90 + Math.cos(an) * r, 275 + Math.sin(an) * r, 7, 7); }
   if (u >= 104) { // hút vào ngực: thân rồng cuộn xoắn quanh người, ngắn và nhỏ dần
@@ -257,7 +263,7 @@ function cutDraw() {
   const fill = c => { g.fillStyle = c; g.fillRect(0, 0, W, H); };
   if (t <= 34) { // 1. cận mặt, kính lóe
     fill('#06030a'); speed(400, 225, '#2a1d45', t, 260);
-    const k = 7 + t * .035; g.drawImage(HEADS[1][0], 400 - 34 * k, 235 - 34 * k, HW * k, HH * k);
+    const k = 7 + t * .035; g.drawImage(HEADS[1][0], 400 - 34 * k, 235 - 45 * k, HW * k, HH * k);
     if (t > 16) { const q = (t - 16) / 18, x = lerp(250, 640, q); g.globalAlpha = 1 - q * .6; line(x - 30, 300, x + 30, 160, 16, '#ffffff'); line(x - 90, 228, x + 90, 228, 3, '#ffffff'); g.globalAlpha = 1; }
     g.fillStyle = '#000'; g.fillRect(0, 0, W, 66); g.fillRect(0, 384, W, 66);
   } else if (t <= 78) { // 2. áo nứt ra theo vết thương
@@ -341,7 +347,7 @@ function ultStep() {
   if (t >= U_END) { ult = null; fx = []; a.pose = { ...a.pose, x: 0 }; a.play('idle'); $('name').textContent = ''; }
 }
 const bez = (p0, p1, p2, p3, q) => { const r = 1 - q; return [r * r * r * p0[0] + 3 * r * r * q * p1[0] + 3 * r * q * q * p2[0] + q * q * q * p3[0], r * r * r * p0[1] + 3 * r * r * q * p1[1] + 3 * r * q * q * p2[1] + q * q * q * p3[1]]; };
-function holeSpots(a) { return SPOTS.slice(0, 6).map(s => [a.x + (s.x - SX) * SPRK * a.face, GY - a.alt + (s.y - SY) * SPRK]); }
+function holeSpots(a) { return SPOTS.slice(0, 6).map(s => [a.x + (s.x - SX) * a.face, GY - a.alt + s.y - SY]); }
 function ultDraw() {
   const u = ult, t = u.t, a = me, f = u.f;
   g = main; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
@@ -677,7 +683,7 @@ function fire(a, e) {
     g.beginPath(); g.moveTo(0, y0 + 16); g.lineTo(W, y0); g.lineTo(W, y0 + h); g.lineTo(0, y0 + h + 16); g.closePath();
     g.fillStyle = '#0a0203'; g.fill(); g.clip();
     for (let i = 0; i < 16; i++) { const yy = y0 + (i * 29) % (h + 16), xx = W - (t * (22 + i % 4 * 9) + i * 97) % (W + 260); g.fillStyle = i % 3 ? 'rgba(214,51,42,.45)' : 'rgba(255,246,230,.55)'; g.fillRect(xx, yy, 120 + i % 3 * 70, 3); }
-    g.imageSmoothingEnabled = false; const k = 4.4; g.drawImage(HEADS[1][0], 90 + t * .5, y0 + h / 2 + 8 - 42 * k, HW * k, HH * k);
+    g.imageSmoothingEnabled = false; const k = 4.4; g.drawImage(HEADS[1][0], 90 + t * .5, y0 + h / 2 + 8 - 47 * k, HW * k, HH * k);
     const hx = lerp(470, 640, t / n);
     serpent(Array.from({ length: 22 }, (_, i) => [hx - (21 - i) * 24, y0 + h / 2 + 8 + Math.sin(i * .6 - t / 3) * 24]), 30); dragonHead(hx + 8, y0 + h / 2 + 4, 1, 1);
     if (t > 22 && t < 36) { const q = (t - 22) / 14, gx = lerp(140, 400, q); g.globalAlpha = Math.sin(q * Math.PI); line(gx - 24, y0 + h + 10, gx + 24, y0, 16, '#ffffff'); line(gx - 110, y0 + h / 2, gx + 110, y0 + h / 2, 3, '#ffffff'); g.globalAlpha = 1; }

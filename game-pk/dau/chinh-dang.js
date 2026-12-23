@@ -18,9 +18,9 @@ const RIG = {
   khoa: () => tube({ hx: 16, R: [54, 40], L: [54, 40], up: 14, air: -108, sF: [30, -56, 38, 38], sB: [-36, -56, 38, 38] }), khoax: () => tube({ hx: 16, R: [54, 40], L: [54, 40], up: 14, air: -108, sF: [30, -56, 38, 38], sB: [-36, -56, 38, 38] }),
   rage: f => tube({ k: .66, hx: 9, R: [35, 34], L: [35, 34], up: 12, air: -78, hd: [1, -60, 26], sF: [f === 2 ? 17 : 20, -47, 26, 27], sB: [f === 2 ? -17 : -20, -47, 26, 27] }),
   nhiem: () => ({ k: .63, tw: 0, hx: 5, hy: 0, R: [35, 34], L: [35, 34], sF: [-7, -48, 23, 24], sB: [5, -48, 23, 24], hd: [2, -59, 32], hip: p => -8 - (p.rot ? 66 : cut4(p, 35, 34, 35, 34)) }),
-  long: f => ({ k: .7, tw: 0, hx: 6, hy: 0, R: [35, 34], L: [35, 34], sF: [f === 2 ? 14 : 9, -46, 23, 22], sB: [f === 2 ? -15 : -13, -46, 23, 22], hd: [2, -51, 34], hip: p => -7 - (p.rot ? 66 : cut4(p, 35, 34, 35, 34)) })
+  long: () => ({ k: .7, tw: 0, hx: 7.1, hy: 0, R: [33, 29.4], L: [32.3, 32], sF: [18.3, -45.0, 19.2, 19.2], sB: [-20.3, -42.4, 19.9, 17], hd: [1.0, -59.0, 30], hip: p => p.rot ? -71.4 : -Math.max(vec(p.tL, 32.3)[1] + vec(p.kL, 32)[1] + 12.9, vec(p.tR, 33)[1] + vec(p.kR, 29.4)[1] + 12.1) })
 };
-const LIMIT = { tuan: 3, khoa: 0, khoax: 3, rage: 3, nhiem: 1, long: 1 }; // 1: rig tự chặn khuỷu gập ngược, 2: tự chặn gối gập ngược (cùng luật với drawBody của nhân vật đó)
+const LIMIT = { tuan: 3, khoa: 0, khoax: 3, rage: 3, nhiem: 1, long: 3 }; // 1: rig tự chặn khuỷu gập ngược, 2: tự chặn gối gập ngược (cùng luật với drawBody của nhân vật đó)
 const seen = p => { const L = LIMIT[id] || 0, q = { ...p }; if (L & 1) { q.fF = Math.max(q.fF, q.aF); q.fB = Math.max(q.fB, q.aB); } if (L & 2) { q.kL = Math.min(q.kL, q.tL); q.kR = Math.min(q.kR, q.tR); } if (id === 'nhiem' && q.tR > 60) q.kR = Math.min(q.kR, q.tR + 4); return q; };
 const CX = 400, CY = 412, VX = 262, VY = 252, Z = 3;
 function points(c, p) { // toạ độ các khớp trên sân

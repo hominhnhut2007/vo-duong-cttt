@@ -7,9 +7,9 @@ const runPose = t => {
 const LOW = { tL: -38, kL: -62, tR: 68, kR: -10 }; // gối chỉ gập ra sau: góc ống chân luôn nhỏ hơn góc đùi
 const STANCE = { tL: -28, kL: -50, tR: 52, kR: -4 };
 const AIR = { tL: -10, kL: -65, tR: 55, kR: -20 };
-const FALL = { rot: -88, x: -70, y: 74, tL: 6, kL: -8, tR: 22, kR: 6, aB: 70, fB: 100, aF: 60, fF: 100 };
+const FALL = { rot: -88, x: -70, y: 60, tL: 6, kL: -8, tR: 22, kR: 6, aB: 70, fB: 100, aF: 60, fF: 100 };
 const BASE = {
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 22); return { torso: 6 + s * 1.5, y: s, aF: 46 + s * 3, fF: 80 + s * 4 }; } },
+  idle: { loop: 1, f: () => ({}) }, // dáng đứng là IDLE trong rig.js, đúng ảnh mẫu; nhịp thở do shared/motion.js và Actor.draw lo
   run: { loop: 1, f: runPose },
   guard: { k: [[1e9, { n: 160, g: .6, torso: -6, head: 5, aF: 55, fF: 150, aB: 40, fB: 140, ...LOW }]] },
   jump: { air: 1, k: [[8, AIR], [22, { ...AIR, aF: 120, fF: 160 }], [14, { tL: -18, kL: -34, tR: 32, kR: 12 }]] },
@@ -17,19 +17,19 @@ const BASE = {
   launch: { n: 'Văng', next: 'down', k: [[10, { rot: -40, x: -24, y: -60, tL: 40, kL: -10, tR: 66, kR: 20, aF: 90, fF: 110 }], [12, { rot: -72, x: -50, y: -40, tL: 30, kL: -14, tR: 52, kR: 20 }], [10, FALL]] },
   down: { n: 'Ngã', k: [[8, FALL], [34, FALL], [14, { rot: -25, x: -50, y: 16, ...LOW }], [8, { x: -40, torso: 10 }]] },
   lose: { n: 'Thua', k: [[14, { torso: -20, head: -14, aF: 70, fF: 130, x: -8 }], [14, { rot: -55, x: -40, y: 40 }], [90, FALL]] },
-  win: { n: 'Thắng', k: [[16, { eye: 1, torso: -3, aF: 150, fF: 175 }], [90, { eye: 1, torso: -4, head: -6, aF: 110, fF: 180, sw: 1 }], [16, { eye: 1 }]] }
+  win: { n: 'Thắng', k: [[16, { eye: 1, torso: -3, aF: 122, fF: 146 }], [90, { eye: 1, torso: -2, head: -4, aF: 84, fF: 132, sw: 1 }], [16, { eye: 1 }]] }
 };
 
 const A1 = {
   ...BASE,
-  j1: { n: 'Điểm Côn', k: [[5, { torso: -8, aF: -30, fF: 50, n: -40 }], [4, { torso: 18, aF: 88, fF: 92, x: 16, n: 94, g: 1 }, { hit: [30, 140, 2] }], [9, { torso: 12, aF: 62, fF: 100, x: 16, n: 70 }]] },
-  j2: { n: 'Quét Côn', k: [[8, { torso: -12, aF: 150, fF: 195, x: 16, n: 230 }], [4, { torso: 22, aF: 66, fF: 60, x: 36, n: 55, g: 1, ...STANCE }, { hit: [55, 150, 3] }], [14, { torso: 16, aF: 36, fF: 60, x: 36, n: -20, ...STANCE }]] },
-  j3: { n: 'Giáng Côn', k: [[14, { torso: -16, aF: 170, fF: 215, y: -30, ...AIR, x: 36, n: 260 }], [5, { torso: 34, aF: 48, fF: 30, x: 52, n: 30, g: 1, ...LOW }, { hit: [95, 165, 8, 'down'], seal: 1, shake: 8 }], [22, { torso: 26, aF: 34, fF: 34, x: 52, n: 20, ...LOW }]] },
-  sj: { n: 'Quét Đất', k: [[8, { torso: 24, ...LOW, aF: -60, fF: -30, n: -100 }], [6, { torso: 38, ...LOW, aF: 55, fF: 74, x: 18, n: 82, g: 1 }, { hit: [40, 150, 4, 'down'] }], [14, { torso: 30, ...LOW, x: 18, n: 130 }]] },
-  kj: { n: 'Không Côn', air: 1, k: [[8, { ...AIR, aF: 150, fF: 200, n: 220 }], [12, { ...AIR, torso: 22, aF: 60, fF: 44, n: 40, g: 1 }, { hit: [50, 125, 6, 'down'] }], [10, { ...AIR, n: 0 }]] },
+  j1: { n: 'Điểm Côn', k: [[5, { torso: -8, aF: -30, fF: 50, n: -40 }], [4, { torso: 18, aB: -58, fB: 4, aF: 88, fF: 92, x: 16, n: 94, g: 1 }, { hit: [30, 140, 2] }], [9, { torso: 12, aF: 62, fF: 100, x: 16, n: 70 }]] },
+  j2: { n: 'Quét Côn', k: [[8, { torso: -12, aF: 126, fF: 164, x: 16, n: 230 }], [4, { torso: 22, aB: -66, fB: -20, aF: 66, fF: 60, x: 36, n: 55, g: 1, ...STANCE }, { hit: [55, 150, 3] }], [14, { torso: 16, aF: 36, fF: 60, x: 36, n: -20, ...STANCE }]] },
+  j3: { n: 'Giáng Côn', k: [[14, { torso: -16, aF: 134, fF: 172, aB: -20, fB: 40, y: -30, ...AIR, x: 36, n: 260 }], [5, { torso: 34, aB: -84, fB: -46, aF: 48, fF: 30, x: 52, n: 30, g: 1, ...LOW }, { hit: [95, 165, 8, 'down'], seal: 1, shake: 8 }], [22, { torso: 26, aF: 34, fF: 34, x: 52, n: 20, ...LOW }]] },
+  sj: { n: 'Quét Đất', k: [[8, { torso: 24, ...LOW, aF: -60, fF: -30, n: -100 }], [6, { torso: 38, ...LOW, aB: -86, fB: -50, aF: 55, fF: 74, x: 18, n: 82, g: 1 }, { hit: [40, 150, 4, 'down'] }], [14, { torso: 30, ...LOW, x: 18, n: 130 }]] },
+  kj: { n: 'Không Côn', air: 1, k: [[8, { ...AIR, aF: 126, fF: 166, n: 220 }], [12, { ...AIR, torso: 22, aB: -70, fB: -26, aF: 60, fF: 44, n: 40, g: 1 }, { hit: [50, 125, 6, 'down'] }], [10, { ...AIR, n: 0 }]] },
   u: { n: 'Phi Côn', k: [[12, { torso: -18, aF: -110, fF: -60, n: -130, ...STANCE }], [6, { torso: 28, aF: 96, fF: 92, n: 92, g: 1, x: 18, ...LOW }, { boomerang: 1, say: 'Đi!' }], [52, { torso: 12, aF: 70, fF: 110, x: 18, ua: 1, ...STANCE }], [14, { torso: 6, aF: 40, fF: 80, x: 18, n: 66, ...STANCE }]] },
-  wu: { n: 'Thăng Long', k: [[12, { torso: 34, ...LOW, aF: -30, fF: 0, n: -100 }, { charge: 12 }], [48, { torso: -16, head: -16, y: -170, aF: 172, fF: 190, n: 900, g: 1, ...AIR }, { ride: 1, say: 'Thăng!' }], [12, { torso: 30, y: -30, aF: 50, fF: 30, n: 1150, g: 1, ...AIR }], [20, { torso: 20, n: 1146, ...LOW }]] },
-  su: { n: 'Long Tiên', k: [[12, { torso: -20, aF: 160, fF: 210, n: 230, ...STANCE }], [16, { torso: 30, aF: 92, fF: 88, n: 88, g: 1, ua: 1, ...LOW }, { whip: 1, say: 'Lại đây.' }], [28, { torso: -24, head: -14, aF: 168, fF: 205, ua: 1, ...STANCE }], [30, { torso: 36, aF: 40, fF: 16, ua: 1, ...LOW }], [18, { torso: 12, aF: 40, fF: 80, n: 66, ...STANCE }]] },
+  wu: { n: 'Thăng Long', k: [[12, { torso: 34, ...LOW, aF: -30, fF: 0, n: -100 }, { charge: 12 }], [48, { torso: -16, head: -16, y: -170, aF: 146, fF: 168, n: 900, g: 1, ...AIR }, { ride: 1, say: 'Thăng!' }], [12, { torso: 30, y: -30, aF: 50, fF: 30, n: 1150, g: 1, ...AIR }], [20, { torso: 20, n: 1146, ...LOW }]] },
+  su: { n: 'Long Tiên', k: [[12, { torso: -20, aF: 130, fF: 168, n: 230, ...STANCE }], [16, { torso: 30, aF: 92, fF: 88, n: 88, g: 1, ua: 1, ...LOW }, { whip: 1, say: 'Lại đây.' }], [28, { torso: -24, head: -14, aF: 134, fF: 170, ua: 1, ...STANCE }], [30, { torso: 36, aF: 40, fF: 16, ua: 1, ...LOW }], [18, { torso: 12, aF: 40, fF: 80, n: 66, ...STANCE }]] },
   i: { n: 'Nhất Thiểm Cửu Long', k: [[48, { torso: 36, head: -10, ...LOW, aF: -50, fF: -20, n: -110 }, { dark: 165, say: 'Nhất thiểm.', charge: 48, iai: 48 }], [72, { torso: 30, al: 0, ...LOW }, { flicker: 1 }], [36, { torso: -6, head: 8, aF: 20, fF: 150, n: 200, al: 1, ...STANCE }], [20, { torso: 6, n: 66, al: 1, ...STANCE }]] },
   wi: { n: 'Điểm Nhãn', k: [[46, { torso: -8, aF: 120, fF: 150, n: 800, g: .8, ...STANCE }, { dark: 60, paint: 1, say: 'Vẽ rồng…' }], [10, { torso: 26, aF: 92, fF: 92, n: 812, g: 1, ...LOW }, { say: '…điểm mắt.', flash: 6, shake: 14 }], [14, { torso: 8, n: 786, ...STANCE }]] },
   dash: { n: 'Lướt', k: [[2, { n: -70, torso: 26, tL: -40, kL: -75, tR: 55, kR: 10 }], [8, { n: -90, torso: 34, head: -20, tL: -55, kL: -80, tR: 62, kR: 24, aF: -60, fF: -50 }, { streak: 1 }], [4, { torso: 10 }]] }
@@ -37,15 +37,14 @@ const A1 = {
 
 const A2 = {
   ...BASE,
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 14); return { torso: 12 + s * 1.5, y: -Math.abs(s) * 2, aF: 58 + s * 4, fF: 96 + s * 5, aB: -70, fB: -10, tL: -28, kL: -42, tR: 39, kR: 3, n: 58 }; } },
-  j1: { n: 'Hư Côn 1', k: [[4, { torso: -4, aF: -30, fF: 60, n: -40 }], [4, { torso: 20, aF: 90, fF: 92, x: 20, n: 94, g: 1 }, { hit: [35, 140, 2], brush: [-60, 60, 66] }], [7, { torso: 16, aF: 80, fF: 100, x: 20 }]] },
-  j2: { n: 'Hư Côn 2', k: [[5, { torso: -10, aF: 150, fF: 200, x: 20, n: 230 }], [4, { torso: 24, aF: 60, fF: 40, x: 40, n: 55, g: 1, ...LOW }, { hit: [45, 150, 3], brush: [-130, 40, 82] }], [9, { torso: 18, x: 40 }]] },
+  j1: { n: 'Hư Côn 1', k: [[4, { torso: -4, aF: -30, fF: 60, n: -40 }], [4, { torso: 20, aB: -58, fB: 4, aF: 90, fF: 92, x: 20, n: 94, g: 1 }, { hit: [35, 140, 2], brush: [-60, 60, 66] }], [7, { torso: 16, aF: 80, fF: 100, x: 20 }]] },
+  j2: { n: 'Hư Côn 2', k: [[5, { torso: -10, aF: 126, fF: 166, x: 20, n: 230 }], [4, { torso: 24, aB: -66, fB: -20, aF: 60, fF: 40, x: 40, n: 55, g: 1, ...LOW }, { hit: [45, 150, 3], brush: [-130, 40, 82] }], [9, { torso: 18, x: 40 }]] },
   j3: { n: 'Long Vĩ', k: [[12, { torso: -20, ...LOW, x: 40 }], [6, { torso: 14, aF: 60, fF: 120, x: 48 }, { tail: 1 }], [22, { torso: 8, x: 48 }]] },
   sj: A1.sj, kj: A1.kj,
-  u: { n: 'Song Long Giáp Kích', k: [[14, { torso: -14, aF: 150, fF: 200, aB: 140, fB: 190, n: 220, ...STANCE }, { charge: 14 }], [44, { torso: 20, aF: 88, fF: 92, aB: 70, fB: 100, ua: 1, ...LOW }, { pincer: 1, say: 'Kẹp!' }], [20, { torso: 8, aF: 30, fF: 80, n: 66, ...STANCE }]] },
+  u: { n: 'Song Long Giáp Kích', k: [[14, { torso: -14, aF: 126, fF: 164, aB: 118, fB: 160, n: 220, ...STANCE }, { charge: 14 }], [44, { torso: 20, aF: 88, fF: 92, aB: 70, fB: 100, ua: 1, ...LOW }, { pincer: 1, say: 'Kẹp!' }], [20, { torso: 8, aF: 30, fF: 80, n: 66, ...STANCE }]] },
   wu: { n: 'Thôn Thiên', k: [[16, { torso: 38, ...LOW, aF: 30, fF: 6, n: 10, g: 1 }, { swallow: 1, say: 'Nuốt.' }], [86, { torso: 16, aF: 100, fF: 140, n: 160, ...LOW }], [20, { torso: 6, n: 66, ...STANCE }]] },
   su: { n: 'Phản Long', k: [[4, { torso: -10, head: 6, aF: 70, fF: 150, n: 170, g: .7, ...STANCE }, { counter: 48 }], [48, { torso: -12, head: 8, aF: 74, fF: 156, n: 176, g: .7, ...STANCE }], [24, { torso: 4, n: 66, ...STANCE }]] },
-  phan: { n: 'Phản Long: trả đòn', k: [[8, { al: 0, torso: 10 }, { riposte: 1 }], [10, { al: 1, torso: -16, aF: 165, fF: 210, n: 240, ...STANCE }], [8, { torso: 38, aF: 46, fF: 22, n: 30, g: 1, ...LOW }, { claw: 1, hit: [95, 220, 10, 'launch', 1], seal: 1, shake: 20, flash: 5 }], [26, { torso: 20, n: 40, ...LOW }]] },
+  phan: { n: 'Phản Long: trả đòn', k: [[8, { al: 0, torso: 10 }, { riposte: 1 }], [10, { al: 1, torso: -16, aF: 134, fF: 172, n: 240, ...STANCE }], [8, { torso: 38, aB: -84, fB: -46, aF: 46, fF: 22, n: 30, g: 1, ...LOW }, { claw: 1, hit: [95, 220, 10, 'launch', 1], seal: 1, shake: 20, flash: 5 }], [26, { torso: 20, n: 40, ...LOW }]] },
   i: { n: 'Hư Hóa', k: [[4, { torso: -8, head: -6 }, { phase: 100, say: 'Hư Hóa' }], [6, { torso: -4, aF: 40, fF: 140 }]] },
   hut: { n: 'Hút Không Gian', k: [[14, { torso: -12, head: -8, aF: 70, fF: 160, ...LOW }, { suck: 1, say: 'Vào đi.', dark: 40 }], [10, { torso: 24, aF: 92, fF: 92, ...LOW }], [20, { torso: 8 }]] },
   si: { n: 'Vạn Long Quy Nhất', k: [[6, { torso: -10, head: -10, aF: 60, fF: 150, n: 180, g: 1, ...LOW }, { voidult: 1 }], [30, { torso: 8, n: 66, ...STANCE }]] },
