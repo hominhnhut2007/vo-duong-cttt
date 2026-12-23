@@ -31,7 +31,15 @@ class Actor {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
     if (alpha === undefined) auraDraw(this, false);
-    const c = this.form === 3 ? .7 : 1; // dạng 3 giơ gươm cao hơn lớp nháp 450 px: vẽ nhỏ lại rồi blit bù, kẻo mất mũi gươm
+    this.hd = null;
+    if (this.form >= 2) { // dạng 2, 3: mảnh ảnh mẫu, vẽ thẳng đúng cỡ sân (ve.js)
+      const X = Math.round(this.x + jx), Y = Math.round(GY - this.alt), clip = this.pose.y > 20 && !this.pose.rot, dst = g, sm = g.imageSmoothingEnabled; g = octx; HK = 1; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = false;
+      g.save(); g.beginPath(); g.rect(0, 0, W, clip ? GY + 1 : H); g.clip(); g.translate(X, Y); g.scale(this.face, 1); paint(this); g.restore(); // lặn xuống đất thì cắt ở mặt đất
+      if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
+      g = dst; g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1); g.drawImage(off, 0, 0); g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
+      if (alpha === undefined) { auraDraw(this, true); if (!tint && al === 1) this.hd = { x: X, y: Y, face: this.face, clip }; } return;
+    }
+    const c = 1;
     const dst = g; g = octx; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = false;
     g.save(); g.beginPath(); g.rect(0, 0, W, this.pose.y > 20 && !this.pose.rot ? GY + (2 + this.alt) * c / SPRK : H); g.clip(); // lặn xuống đất thì cắt ở mặt đất
     g.translate(Math.round(this.x + jx), GY); g.scale(this.face * c, c);
