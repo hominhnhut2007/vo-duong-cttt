@@ -2,7 +2,7 @@
 // Đối thủ trong hộp này là bản đại diện (proxy) trỏ sang nhân vật thật ở hộp kia, còn trúng đòn do trọng tài ở đây xử.
 // vao: câu nói lúc vào sân của người chưa có cảnh INTRO riêng
 const CHARS = {
-  khuong: { name: 'DKDZ', dir: '../duy-khuong/', files: ['rig', 'moves', 'power', 'kiem', 'viewer'] },
+  khuong: { name: 'DKDZ', dir: '../duy-khuong/', files: ['rig', 'moves', 'power', 'kiem', 'linh', 'canh', 'luc', 'viewer'] },
   thac: { name: 'Thác Lác', dir: '../diep-thac/', files: ['atlas', 'rig', 'mau', 've', 'moves', 'power', 'ult', 'voice', 'audio', 'viewer'] },
   nhut: { name: 'Hồ Bố', dir: '../minh-nhut/', files: ['rig', 'moves', 'power', 'ult', 'viewer'] },
   long: { name: 'Côn', vao: 'Tới rồi đây.', dir: '../nhat-minh/', files: ['rig', 'moves', 'power', 'viewer'] },
@@ -116,10 +116,10 @@ function readyAura() { // đủ điều kiện biến hình: lửa khí bốc l�
 function tickFx() { for (const f of [...fx]) { f.t++; if (f.tick) f.tick(f.t); } fx = fx.filter(f => f.t < f.life); }`;
 
 const TRAITS = {
-  khuong: `const AURA = ['#d97757', '#f6dfb0']; const SPEED = [4, 5.4], DASH = [24, 30], GAIN = gainContext, CUTBACK = null;
+  khuong: `const AURA = ['#8a4be8', '#d9b8ff']; const SPEED = [4, 5.4], DASH = [24, 30], GAIN = gainContext, CUTBACK = null;
     const HELPER = () => { if (me.form !== 2) return; if (me.auto > 0) me.auto--; if (me.auto <= 0 && Math.abs(dm.x - me.x) < 340 && dm.an !== 'down' && !['hit', 'lose', 'win', 'i', 'si', 'down', 'launch'].includes(me.an)) { me.auto = 80; autoHit(Math.sign(dm.x - me.x) || 1); } };
     const EXTRA = () => {
-      if (me.form === 2) { if (me.an !== 'lose') for (let i = 0; i < 12; i++) { const u = (T * 2 + i * 23) % 130; disc(me.x + me.pose.x * me.face + Math.sin(i * 2.3 + T / 16) * (58 - u * .25), GY + me.pose.y - 12 - u * 1.7, u < 60 ? 4 : u < 100 ? 3 : 1, i % 3 ? '#d97757' : '#f6dfb0'); } return; }
+      if (me.form === 2) { if (me.an !== 'lose') for (let i = 0; i < 12; i++) { const u = (T * 2 + i * 23) % 130; disc(me.x + me.pose.x * me.face + Math.sin(i * 2.3 + T / 16) * (58 - u * .25), GY + me.pose.y - 12 - u * 1.7, u < 60 ? 4 : u < 100 ? 3 : 1, i % 3 ? '#8a4be8' : '#d9b8ff'); } return; }
       if (me.pose.glow && !cut) bladeGlow(me);
     };
     const HOOKS = { parry: (a, spec) => parryK(me, a, spec), shield: (d, k) => [d, k], atk: () => 1 }; // dạng 1: thủ đúng lúc thì gạt kiếm, chém trả`,
@@ -184,7 +184,7 @@ async function loadChar(id, slot) {
   src = src.replace("IMG.src = 'atlas.png'", `IMG.src = '${FROM_FILE ? window.BUNDLE[c.dir + 'atlas.png'] : c.dir + 'atlas.png'}'`);
   const els = { c: cv, say: el('say' + slot), name: el('name' + slot), dlg: el('dlg' + slot), psi: el('psi' + slot), btns: document.createElement('div'), ttl: document.createElement('div'), paths: document.createElement('div'), p2: document.createElement('div') };
   const fakeDoc = { getElementById: k => els[k] || document.createElement('div'), createElement: k => document.createElement(k) };
-  els.dlg.innerHTML = id === 'thac' ? `<b>Cục áp xê: <i id="psi${slot}">100</i>%</b><span>Vui lòng không ngồi</span>` : id === 'khuong' ? '<b>Claude muốn truy cập toàn bộ cơ thể</b><span>Cho phép</span>' : '';
+  els.dlg.innerHTML = id === 'thac' ? `<b>Cục áp xê: <i id="psi${slot}">100</i>%</b><span>Vui lòng không ngồi</span>` : '';
   els.psi = el('psi' + slot) || document.createElement('i'); els.dlg.style.display = 'none';
   const ROUTE = id === 'khuong' ? "\n;route = (a = me) => a.form === 1 && a.ctx >= 100 && a.en >= 100 ? { id: 'ctx', cost: 100 } : null;" // Khương: đủ thanh biến hình của 3 AI và 1 vạch
     : "\n;route = (a = me) => a.form === 1 && a.en >= 300 ? { id: 'ap', cost: 300 } : null;"; // người khác: đầy 3 vạch năng lượng mới biến hình, tốn cả 3
@@ -224,7 +224,7 @@ const EN_GAIN = [6, .4], EN_TAKE = 3, CTX_GAIN = .24, RAGE_DRAIN = { feint: 25, 
 function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   const A = SIDES[slot], D = SIDES[1 - slot], me = A.me(), v = D.me();
   const d = (v.x - a.x) * a.face; if ((all ? Math.abs(d) : d) < (all ? 0 : -40) || Math.abs(d) > range || over) return;
-  if (A.ult() && A.id === 'khuong' && !A.ult().kind && A.ult().t < 214) return; // ultimate của Khương chỉ tính đòn nổ
+  if (A.ult() && A.id === 'khuong' && !A.ult().kind && A.ult().t < A.ult().boom) return; // ultimate của Khương chỉ tính đòn nổ
   otg = otg || all; const soft = kind === 'soft'; if (soft) kind = 0;
   const lying = v.an === 'down' || v.an === 'launch' && !kind;
   if (v.an === 'down' && !otg && !(A.id === 'thac' && kind)) return;
