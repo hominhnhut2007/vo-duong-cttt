@@ -97,7 +97,7 @@ function num(n, x, y, s) {
 
 /* ---------- hình hiệu ứng ---------- */
 const fwd = (f, a) => f > 0 ? a : Math.PI - a; // lật góc theo hướng mặt
-function burstFx(x, y, r, two) { add(14, t => { const q = ease(t / 14); ring(x, y, r * q, Math.max(1, 9 - t * .7), two ? RED : WIND); ring(x, y, r * q * .7, Math.max(1, 5 - t * .4), two ? VIOLET : WHITE); for (let i = 0; i < 14; i++) { const a = i * .449; line(x + Math.cos(a) * r * q * .6, y + Math.sin(a) * r * q * .6, x + Math.cos(a) * r * (q * 1.25 + .1), y + Math.sin(a) * r * (q * 1.25 + .1), Math.max(1, 5 - t / 3), i % 2 ? (two ? RED : WIND) : (two ? EMBER : GOLD)); } }); }
+function burstFx(x, y, r) { hitMark(x, y, clamp(r * .8, 34, 90), 1, PNOW()); sparks(x, y, WIND, 6); }
 function streaks(a) { const x = a.x, f = a.face; add(9, t => { g.globalAlpha = .7; for (let i = 0; i < 6; i++) line(x - f * (20 + i * 9 + t * 6), GY - a.alt - 14 - i * 16, x - f * (110 + i * 13), GY - a.alt - 14 - i * 16, Math.max(.6, 3 - t / 3), i % 2 ? WIND : WHITE); g.globalAlpha = 1; }); }
 function bubble(a, text, col = '#eaf8ff') { const x = a.x + 30 * a.face, y = GY - 140; add(60, t => { const al = pop(t, 60); g.globalAlpha = al; g.font = '800 15px "Segoe UI",sans-serif'; const w = g.measureText(text).width + 20; g.fillStyle = OUT; g.fillRect(x - w / 2 - 2, y - 22, w + 4, 30); g.fillStyle = col; g.fillRect(x - w / 2, y - 20, w, 26); g.fillStyle = OUT; g.textAlign = 'center'; g.fillText(text, x, y - 1); g.textAlign = 'left'; g.globalAlpha = 1; }); }
 const handAt = a => { const h = a.pose.hand || [30, -110]; return [a.x + h[0] * SPRK * a.face, GY - a.alt + h[1] * SPRK]; };
@@ -125,6 +125,7 @@ function zapSfx() { if (!audioCtx()) return; const t = ac.currentTime, o = ac.cr
 function hum() { if (!audioCtx()) return; const t = ac.currentTime, o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(70 + Math.random() * 10, t); env(o, t, .09, .1); o.start(t); o.stop(t + .11); }
 // cú va chạm: đường chém chữ thập, vòng sóng
 function power(x, y, dmg, form) {
+  if (!BIG.includes(me.an) && !ult) { thud(clamp(dmg / 110, .1, .7)); shake = Math.max(shake, clamp(dmg / 7, 3, 9) | 0); punch(clamp(dmg / 900, .02, .07), 9, x, y); return; } // đòn thường: vệt chém nhỏ do impact() vẽ là đủ
   const heavy = dmg >= 40, two = form === 2, col = two ? RED : WIND, size = clamp(40 + dmg * .8, 52, 150), rot = rnd(-.5, .5);
   thud(clamp(dmg / 110, .1, 1)); shake = Math.max(shake, clamp(dmg / 4, 4, 22) | 0); punch(clamp(dmg / 600, .03, .14), heavy ? 16 : 9, x, y);
   add(12, t => { const k = ease(Math.min(1, (t + 2) / 4)), w = Math.max(.5, 1 - t / 12);
@@ -205,10 +206,6 @@ function fire(a, e) {
   if (e.quake) { const sx = a.x + 40 * f; thud(.9); shake = Math.max(shake, 14); crack(sx, true, GOLD); dust(sx, GY, 12, 0, 9);
     add(26, t => { const k = ease(t / 26); g.globalAlpha = 1 - k; for (const d of [-1, 1]) { line(sx + d * (20 + 170 * k), GY - 2, sx + d * (20 + 170 * k), GY - 46 * (1 - k) - 8, 7, GOLD); line(sx + d * (20 + 170 * k), GY - 2, sx + d * (20 + 170 * k), GY - 30 * (1 - k) - 6, 3, WHITE); } g.globalAlpha = 1; }, null, 1);
     strike(a, [46, 200, 8, 'down', 1], 'burst'); }
-  // Cột Rubik (dạng 1, S+J): ba khối rubik trồi lên từ đất trước mặt, húc địch văng
-  if (e.cubes) { const cx = a.x + 92 * f; thud(.7); shake = Math.max(shake, 10); dust(cx, GY, 8, 0, 7);
-    add(30, t => { const u = ease(Math.min(1, t / 10)), fade = clamp((30 - t) / 8, 0, 1); g.globalAlpha = fade; for (let i = 0; i < 3; i++) rubik(cx + (i - 1) * 4, GY - 24 - u * (22 + i * 34), 34, { seed: i + 5 }); g.globalAlpha = 1; }, null, 1);
-    if (strike(a, [44, 220, 6, 'launch'], 'burst')) fling(tg, 3 * f, 11, { bounces: 1 }); }
   // Cỏ Mọc (Adam, S+J): giậm chân, cỏ sắc mọc cắt ba lần rồi để lại một bãi cỏ gai 5 giây, địch đứng trong bãi bị cắt liên tục
   if (e.grass) { const x0 = a.x + 20 * f; thud(.5);
     add(34, t => { const len = Math.min(240, t * 16); g.globalAlpha = clamp((34 - t) / 8, 0, 1); for (let i = 0; i < len; i += 12) { const h = 14 + 16 * Math.abs(Math.sin(i * .7 + t / 4)); g.fillStyle = i % 24 ? '#2a7a30' : '#7ad86a'; g.beginPath(); g.moveTo(x0 + f * i, GY); g.lineTo(x0 + f * (i + 4), GY - h); g.lineTo(x0 + f * (i + 8), GY); g.fill(); } g.globalAlpha = 1; }, t => { if (t === 6 || t === 14) strike(a, [12, 240, 0, 'soft'], 'burst'); if (t === 22) { thud(.6); strike(a, [28, 240, 5, 0], 'burst'); } }, 1);
@@ -220,88 +217,7 @@ function fire(a, e) {
     add(18, t => { g.globalAlpha = 1 - t / 18; g.strokeStyle = '#2a7a30'; g.lineWidth = 5; g.beginPath(); g.moveTo(lerp(from, to, .5), -10); g.quadraticCurveTo(lerp(from, to, .5), GY - 220, to, GY - 90); g.stroke(); g.globalAlpha = 1; });
     if (strike(a, [44, 170, 8, 'launch'], 'burst')) fling(tg, 8 * a.face, 8, { bounces: 1 }); }
   /* ----- giấc mơ Anh Hùng Trái Đất ----- */
-  // Vệ Tinh Hộ Thể: dựng hai vệ tinh trực chiến 5,5 giây, cứ nửa giây một vệ tinh tự bắn tia vào địch (dựng lại thì thay bộ cũ)
-  if (e.sats) { const id = a.satId = (a.satId || 0) + 1, bolts = []; let shots = 0; whoosh();
-    add(340, () => { for (let i = 0; i < 2; i++) { const an = T / 14 + i * Math.PI; sat(a.x + Math.cos(an) * 50, GY - a.alt - 122 + Math.sin(an) * 18, f); } for (const q of bolts) { line(q.x - 12 * q.d, q.y, q.x, q.y, 4, GOLD); line(q.x - 8 * q.d, q.y, q.x, q.y, 2, WHITE); } },
-      t => { if (a.satId !== id || a.hp <= 0) { bolts.length = 0; return; }
-        if (t % 50 === 30 && shots < 6 && tg.hp > 0 && Math.abs(tg.x - a.x) < 520) { const an = T / 14 + (shots % 2) * Math.PI; bolts.push({ x: a.x + Math.cos(an) * 50, y: GY - a.alt - 122, d: tg.x > a.x ? 1 : -1, hit: false }); shots++; zapSfx(); }
-        for (const q of bolts) { if (q.hit) continue; q.x += q.d * 14; q.y = lerp(q.y, GY - 76 - (tg.alt || 0), .1);
-          if (Math.abs(tg.x - q.x) < 30 && (tg.alt || 0) < 130 && tg.an !== 'dash' && tg.hp > 0) { q.hit = true; strike(ghostAt(a, q.x - 40 * q.d), [shots >= 6 ? 30 : 14, 120, 1, shots >= 6 ? 0 : 'soft'], 'shot'); burstFx(q.x, q.y, 28); } else if (q.x < -30 || q.x > W + 30) q.hit = true; }
-        for (let i = bolts.length - 1; i >= 0; i--) if (bolts[i].hit) bolts.splice(i, 1); }); }
-  // Sao Băng Giáng: lao chéo từ trên xuống như sao băng, đáp cú đá vào địch
-  if (e.meteor) { const from = a.x, d = Math.abs(tg.x - a.x), to = clamp(d < 460 && tg.hp > 0 ? tg.x - 78 * Math.sign(tg.x - a.x || f) : a.x + 280 * f, 70, W - 70);
-    a.face = to >= from ? 1 : -1; a.x = to; whoosh(); afterImage(a, 18);
-    add(16, t => { g.globalAlpha = 1 - t / 16; line(from - f * 60, GY - 320, to, GY - 60, 16, GOLD); line(from - f * 60, GY - 320, to, GY - 60, 7, WHITE); disc(to, GY - 60, 24 - t, EMBER); g.globalAlpha = 1; });
-    crack(to, true, GOLD); dust(to, GY, 10, 0, 9); shake = Math.max(shake, 12);
-    if (strike(a, [70, 170, 10, 'launch'], 'burst')) fling(tg, 9 * a.face, 8, { bounces: 1 }); }
-  // Khiên Trái Đất: vòm miễn đòn 0,9 giây; mỗi đòn của địch đánh vào vòm được tích lại, hết vòm thì phản một cú nổ mạnh theo số đòn đã đỡ
-  if (e.dome) { a.brk = 55; thud(.8); shake = Math.max(shake, 10); let absorbed = 0, prev = '';
-    add(60, t => { const x = a.x, y = GY - a.alt, k = ease(Math.min(1, t / 8)), fade = clamp((60 - t) / 8, 0, 1); g.globalAlpha = .28 * fade; g.fillStyle = WIND; g.beginPath(); g.ellipse(x, y, 82 * k, 112 * k, 0, Math.PI, 0); g.fill(); g.globalAlpha = fade; g.strokeStyle = WHITE; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y, 82 * k, 112 * k, 0, Math.PI, 0); g.stroke(); for (let i = 0; i < 5; i++) { const an = Math.PI + (i + .5) * Math.PI / 5 + t / 30; disc(x + Math.cos(an) * 82 * k, y + Math.sin(an) * 112 * k, 2, GOLD); } for (let i = 0; i < absorbed; i++) disc(x - 30 + i * 15, y - 128, 5, GOLD); g.globalAlpha = 1; },
-      t => { if (t < 54 && tg.hp > 0) { const atk = !FREE.includes(tg.an) && !['hit', 'launch', 'down', 'stun', 'lose', 'win', 'dash'].includes(tg.an) && Math.abs(tg.x - a.x) < 190; if (atk && tg.an !== prev) { absorbed++; sparks(a.x + 40 * (tg.x > a.x ? 1 : -1), GY - 80, GOLD, 8); thud(.4); } prev = atk ? tg.an : ''; }
-        if (t === 56) { thud(1); shake = Math.max(shake, 12 + absorbed * 4); flash = 4; burstFx(a.x, GY - 60, 80 + absorbed * 20); if (absorbed) bubble(a, 'PHẢN x' + absorbed, GOLD);
-          if (strike(a, [24 + 36 * absorbed, 200, 14, 'launch', 1], 'burst')) fling(tg, 8 * (tg.x > a.x ? 1 : -1), 6 + absorbed, { bounces: 1 }); } }); }
-  // Đĩa Bay Sập Xuống: đĩa bay Sao Hỏa bị đập xuống đầu địch, quét tia rồi rơi nổ
-  if (e.ufo) { const cx = tg.x, id = 0; thud(.4);
-    add(76, t => { const y = t < 56 ? GY - 300 + Math.sin(t / 5) * 4 : lerp(GY - 300, GY - 50, ease((t - 56) / 12));
-      if (t < 56 && t > 14) { g.globalAlpha = .35 + .15 * Math.sin(t); g.fillStyle = '#9bff9b'; g.beginPath(); g.moveTo(cx - 14, y + 8); g.lineTo(cx + 14, y + 8); g.lineTo(cx + 56, GY); g.lineTo(cx - 56, GY); g.fill(); g.globalAlpha = 1; }
-      if (t < 70) ufoDraw(cx, y); },
-      t => { if (t > 14 && t < 56 && t % 14 === 0 && Math.abs(tg.x - cx) < 70 && tg.hp > 0) { strike(ghostAt(a, cx - 40 * f), [14, 9999, 0, 'soft', 1], 'burst'); zapSfx(); }
-        if (t === 68) { thud(1); shake = Math.max(shake, 24); flash = 6; burstFx(cx, GY - 40, 110); crack(cx, true, GOLD); debris(cx, GY - 6, 12);
-          if (Math.abs(tg.x - cx) < 100 && (tg.alt || 0) < 100 && strike(ghostAt(a, cx - 40 * f), [96, 9999, 14, 'launch', 1], 'burst')) fling(tg, 10 * (tg.x > cx ? 1 : -1), 9); } }); }
-  /* ----- giấc mơ Adam ----- */
-  // Ném Táo: táo ném vòng cung; trúng thì nổ ngay, rơi hụt thì nằm lại làm mìn 7 giây, địch bước vào là nổ
-  if (e.apple) { const [x0, y0] = handAt(a); let x = x0 + 12 * f, y = y0, vy = -8.5, done = false; whoosh();
-    const boom = (bx, by) => { thud(.6); burstFx(bx, Math.min(by, GY - 20), 60); sparks(bx, by, '#d8342b', 10); dust(bx, GY, 6, 0, 6); if (Math.abs(tg.x - bx) < 70 && (tg.alt || 0) < 100) strike(ghostAt(a, bx - 40 * f), [54, 120, 7, 0], 'shot'); };
-    add(90, () => { if (!done) apple(x, y, 11); }, () => { if (done) return; x += 7 * f; vy += .42; y += vy; const hitT = Math.abs(tg.x - x) < 36 && Math.abs(GY - 76 - (tg.alt || 0) - y) < 60 && tg.hp > 0 && tg.an !== 'dash';
-      if (hitT) { done = true; boom(x, y); } else if (y > GY - 14 || x < -30 || x > W + 30) { done = true; if (x < 20 || x > W - 20) return; const mx = x; let armed = true;
-        add(420, t => { if (!armed) return; const blink = t % 30 < 15; apple(mx, GY - 8, 9); if (blink) disc(mx, GY - 24, 3, '#ffd24a'); }, () => { if (armed && tg.hp > 0 && Math.abs(tg.x - mx) < 42 && (tg.alt || 0) < 50 && tg.an !== 'dash') { armed = false; boom(mx, GY - 8); } }, 1); } }); }
-  // Trườn Như Rắn: con rắn lướt sát đất tới địch, quấn ba vòng rồi hất tung
-  if (e.snake) { let x = a.x + 30 * f, n = 0, hold = 0; const sx = x; whoosh();
-    add(90, t => { for (let i = 0; i < 12; i++) { const px = x - f * i * 9, py = GY - 8 + Math.sin(t / 3 + i * .8) * 5; disc(px, py, 6.5 - i * .25, OUT); disc(px, py, 5 - i * .25, i % 2 ? '#2a7a30' : '#3cae4a'); }
-        disc(x + f * 4, GY - 12, 7, OUT); disc(x + f * 4, GY - 12, 5.5, '#3cae4a'); disc(x + f * 6, GY - 14, 1.5, '#fff'); line(x + f * 11, GY - 10, x + f * 17, GY - 10, 1.5, '#d8342b');
-        if (hold) for (let i = 0; i < 3; i++) { g.strokeStyle = '#3cae4a'; g.lineWidth = 4; g.beginPath(); g.ellipse(tg.x, GY - 30 - i * 22 - (tg.alt || 0), 24, 7, 0, 0, 6.3); g.stroke(); } },
-      t => { if (hold) { hold++; tg.x = clamp(tg.x, x - 30, x + 30); if (hold === 10 || hold === 22) strike(a, [14, 9999, 0, 'soft', 1], 'burst'); if (hold === 34) { hold = 0; x = 9999; shake = Math.max(shake, 14); thud(.8); if (strike(a, [44, 9999, 10, 'launch', 1], 'burst')) fling(tg, 10 * f, 9); } return; }
-        if (x > 9000) return; x += 10 * f; if (Math.abs(tg.x - x) < 44 && (tg.alt || 0) < 70 && tg.hp > 0 && tg.an !== 'dash') { hold = 1; x = tg.x; } else if (Math.abs(x - sx) > 520 || x < -40 || x > W + 40) x = 9999; }); }
-  // Cám Dỗ: dây leo mọc lên quanh địch kéo về phía Adam
-  if (e.vines) { const near = Math.abs(tg.x - a.x) < 420 && tg.hp > 0 && tg.an !== 'dash' && (tg.alt || 0) < 100; const vx = near ? tg.x : a.x + 200 * f;
-    add(50, t => { const k = ease(Math.min(1, t / 14)), fade = clamp((50 - t) / 8, 0, 1); g.globalAlpha = fade; for (let i = -2; i <= 2; i++) { g.strokeStyle = i % 2 ? '#2a7a30' : '#3cae4a'; g.lineWidth = 5; g.beginPath(); g.moveTo(vx + i * 18, GY); for (let j = 1; j <= 8; j++) g.lineTo(vx + i * 18 + Math.sin(j * .9 + t / 6 + i) * 12 * j / 4, GY - j * 14 * k); g.stroke(); disc(vx + i * 18, GY - 8 * 14 * k, 4, '#7ad86a'); } g.globalAlpha = 1; },
-      t => { if (!near) return; if (t < 30 && tg.hp > 0) tg.x = clamp(lerp(tg.x, a.x + 80 * f, .06), 70, W - 70);
-        if (t === 12 || t === 22) strike(a, [12, 9999, 0, 'soft', 1], 'burst');
-        if (t === 32) { thud(.6); shake = Math.max(shake, 10); strike(a, [34, 9999, 4, 'stun', 1], 'burst'); } }); }
-  // Bão Lá Cấm: cột lá xoáy tiến lên, cuốn và cắt địch rồi hất tung
-  if (e.leaves) { let x = a.x + 40 * f, hits = 0; whoosh();
-    add(80, t => { for (let i = 0; i < 40; i++) { const u = i / 40, an = u * 12 + t / 3, yy = GY - 8 - u * 130, r = 14 + u * 40; g.fillStyle = i % 3 ? '#3cae4a' : i % 3 === 1 ? '#7ad86a' : '#2a7a30'; g.fillRect((x + Math.cos(an) * r) | 0, yy | 0, 6, 3); } },
-      t => { if (t > 64) return; x += 3.4 * f; if (t % 9 === 0 && Math.abs(tg.x - x) < 64 && tg.hp > 0 && (tg.alt || 0) < 130) { hits++; strike(ghostAt(a, x - 40 * f), [12, 9999, 0, 'soft', 1], 'burst'); }
-        if (t === 64) { thud(.8); shake = Math.max(shake, 14); if (hits && Math.abs(tg.x - x) < 90 && strike(ghostAt(a, x - 40 * f), [40, 9999, 10, 'launch', 1], 'burst')) fling(tg, 9 * f, 10); } }); }
-  /* ----- rubik (dạng 1) ----- */
-  // Tách Khối: khối vỡ thành mảnh bay ra hình quạt rồi dồn về ngực địch, mỗi mảnh trúng một lần
-  if (e.split) { const n = e.split, [x0, y0] = handAt(a); whoosh();
-    const ps = Array.from({ length: n }, (_, i) => ({ x: x0 + 14 * f, y: y0 + (i - (n - 1) / 2) * 9, sp: 9 + (i % 2) * 2, done: false, seed: i + 1, i }));
-    add(80, t => { for (const q of ps) if (!q.done) { line(q.x - f * 8, q.y, q.x - f * 34, q.y, 2, 'rgba(190,215,255,.5)'); rubik(q.x, q.y, 15, { seed: q.seed }); } },
-      () => { for (const q of ps) { if (q.done) continue; q.x += q.sp * f; q.y = lerp(q.y, GY - 76 - (tg.alt || 0), .07);
-        if (Math.abs(tg.x - q.x) < 30 && (tg.alt || 0) < 110 && tg.an !== 'dash' && tg.hp > 0) { q.done = true; if (strike(ghostAt(a, q.x - 40 * f), [11, 120, q.i === n - 1 ? 3 : 1, q.i === n - 1 ? 0 : 'soft'], 'shot')) { a.marks = Math.min(6, marksOf(a) + 1); a.markAt = T; } sparks(q.x, q.y, RC[q.i % 6], 6); }
-        else if (Math.abs(q.x - x0) > 560 || q.x < -40 || q.x > W + 40) q.done = true; } }); }
-  // Xoay Tầng: vòng mảnh rubik xoay quanh người, hất văng kẻ áp sát
-  if (e.spin) { const cx = a.x, cy = GY - 70 - a.alt; thud(.6); shake = Math.max(shake, 8); whoosh();
-    add(26, t => { const k = ease(Math.min(1, t / 14)); g.globalAlpha = clamp((26 - t) / 8, 0, 1); for (let i = 0; i < 8; i++) { const an = i * .785 + t * .35, r = 30 + 100 * k; rubik(cx + Math.cos(an) * r, cy + Math.sin(an) * r * .5, 17, { seed: i + 3, tw: (t / 7) % 1 }); } ring(cx, cy, 30 + 100 * k, 2, WIND); g.globalAlpha = 1; });
-    const mk = marksOf(a); a.marks = 0; // Xoay Tầng kích nổ mọi dấu rubik trên địch: mỗi dấu +10 sát thương
-    if (mk) { const [cx2, cy2] = chest(tg); burstFx(cx2, cy2, 40 + mk * 12); bubble(a, 'NỔ x' + mk, '#ffd24a'); }
-    if (strike(a, [44 + mk * 10, 150, 12, 'launch', 1], 'burst')) fling(tg, 9 * (tg.x > a.x ? 1 : -1), 8, { bounces: 1 }); }
-  // Lồng Rubik / Giải Rubik: tám mảnh bay tới ráp thành khối bự quanh địch (địch không ra khỏi lồng được), xoay tầng, rồi hai tấm kẹp lại
-  if (e.cage) { const lv = e.cage, near = Math.abs(tg.x - a.x) < (lv > 1 ? 440 : 360) && tg.hp > 0 && tg.an !== 'dash' && (tg.alt || 0) < 120;
-    const T0 = 22, TW = 14, NT = lv > 1 ? 3 : 0, sq0 = T0 + 12 + NT * TW, sq1 = sq0 + 16, S = lv > 1 ? 150 : 124, from = [a.x + 20 * f, GY - 110], cx = near ? tg.x : a.x + 230 * f, cy = GY - 74; whoosh();
-    const half = t => (S * (1 - .42 * ease(clamp((t - sq0) / 16, 0, 1)))) / 2;
-    add(sq1 + 28, t => {
-      if (t < T0) { const u = ease(t / T0); for (let i = 0; i < 8; i++) rubik(lerp(from[0], cx + (i & 1 ? 1 : -1) * S / 2, u), lerp(from[1], cy + (i & 2 ? 1 : -1) * S / 2, u), 18, { seed: i }); return; }
-      if (t < sq1) { const h = half(t), k = (t - T0 - 12) / TW, td = k < 0 ? 0 : Math.min(NT, Math.floor(k)), tw = k < 0 || k >= NT ? 0 : ease(k - Math.floor(k));
-        rubik(cx, cy, h * 2, { al: .5, seed: 11 + td, tw }); g.strokeStyle = RK; g.lineWidth = 3; g.strokeRect(cx - h, cy - h, h * 2, h * 2);
-        if (t > sq0) { const o = lerp(26, 0, ease((t - sq0) / 16)); for (const sd of [-1, 1]) box(cx + sd * (h + 6 + o) - 8, cy - h - 8, 16, h * 2 + 16, '#cfd6e2'); } return; }
-      const q = t - sq1; g.globalAlpha = clamp(1 - q / 26, 0, 1); for (let i = 0; i < 14; i++) { const an = i * .449; rubik(cx + Math.cos(an) * q * 6, cy + Math.sin(an) * q * 5 + q * q * .12, 14, { seed: i }); } g.globalAlpha = 1; },
-      t => { if (near && t < sq1 && tg.hp > 0) { const h = half(t); tg.x = clamp(tg.x, cx - h + 26, cx + h - 26); }
-        for (let i = 0; i < NT; i++) if (t === T0 + 12 + (i + 1) * TW) { thud(.4); shake = Math.max(shake, 6); if (near) strike(a, [16, 9999, 0, 'soft', 1], 'burst'); }
-        if (t === sq1) { thud(1); shake = Math.max(shake, 22); flash = 6; burstFx(cx, cy, 100); crack(cx, true, WIND);
-          const mk = marksOf(a), dm_ = Math.round((lv > 1 ? 120 : 76) * (1 + .25 * mk)); if (near) a.marks = 0; // mỗi dấu rubik làm cú kẹp mạnh thêm 25%
-          if (near && strike(ghostAt(a, cx - 40 * f), [dm_, 9999, 14, 'launch', 1], 'burst')) fling(tg, 12 * (tg.x > a.x ? 1 : -1), 9); } }); }
+  for (const k in KIT) if (e[k]) KIT[k](a, e); // chiêu lớn: luc.js
   if (e.ultStart) startUlt(a);
 }
 
@@ -410,9 +326,9 @@ function cutDraw() {
 
 /* ---------- phím bấm ---------- */
 const key = {};
-const M1 = [['J', 'j', 'Đánh thường (bấm liên tục)'], ['W+J', 'wj', 'Thượng Quyền Khối'], ['S+J', 'sj', 'Cột Rubik'], ['K J', 'kj', 'Liên Cước Trên Không'], ['U', 'u', 'Tách Khối'], ['W+U', 'wu', 'Xoay Tầng'], ['S+U', 'su', 'Lồng Rubik'], ['I', 'i', 'Giải Rubik'], ['J+K', 'tf', 'Biến hình: ngủ mơ'], ['L', 'dash', 'Trượt Dép'], ['', 'hit', 'Trúng đòn'], ['', 'stun', 'Choáng'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
-const M2 = [['J', 'j', 'Đánh thường (bấm liên tục)'], ['W+J', 'wj', 'Vút Lên Bầu Trời'], ['S+J', 'sj', 'Rung Chấn Địa Cầu'], ['K J', 'kj', 'Cước Siêu Âm'], ['U', 'u', 'Vệ Tinh Hộ Thể'], ['W+U', 'wu', 'Sao Băng Giáng'], ['S+U', 'su', 'Khiên Trái Đất'], ['I', 'i', 'Đĩa Bay Sập Xuống'], ['S+I', 'si', 'Pháo Quỹ Đạo'], ['L', 'dash', 'Bay Lướt'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
-const M3 = [['J', 'j', 'Đánh thường (bấm liên tục)'], ['W+J', 'wj', 'Đu Dây Leo'], ['S+J', 'sj', 'Cỏ Mọc'], ['K J', 'kj', 'Đá Chim Én'], ['U', 'u', 'Ném Táo'], ['W+U', 'wu', 'Trườn Như Rắn'], ['S+U', 'su', 'Cám Dỗ'], ['I', 'i', 'Bão Lá Cấm'], ['S+I', 'si', 'Vườn Địa Đàng'], ['L', 'dash', 'Chạy Tung Tăng'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
+const M1 = [['J', 'j', 'Đánh thường (bấm liên tục)'], ['W+J', 'wj', 'Thượng Quyền Khối'], ['S+J', 'sj', 'Cột Rubik'], ['K J', 'kj', 'Liên Cước Trên Không'], ['U', 'u', 'Lục Diện Quang'], ['W+U', 'wu', 'Bão Khối'], ['S+U', 'su', 'Lồng Rubik'], ['I', 'i', 'Giải Rubik'], ['J+K', 'tf', 'Biến hình: ngủ mơ'], ['L', 'dash', 'Trượt Dép'], ['', 'hit', 'Trúng đòn'], ['', 'stun', 'Choáng'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
+const M2 = [['J', 'j', 'Đánh thường (bấm liên tục)'], ['W+J', 'wj', 'Vút Lên Bầu Trời'], ['S+J', 'sj', 'Rung Chấn Địa Cầu'], ['K J', 'kj', 'Cước Siêu Âm'], ['U', 'u', 'Vệ Tinh Hộ Thể'], ['W+U', 'wu', 'Sao Băng Giáng'], ['S+U', 'su', 'Khiên Trái Đất'], ['I', 'i', 'Hạ Tàu Mẹ'], ['S+I', 'si', 'Pháo Quỹ Đạo'], ['L', 'dash', 'Bay Lướt'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
+const M3 = [['J', 'j', 'Đánh thường (bấm liên tục)'], ['W+J', 'wj', 'Đu Dây Leo'], ['S+J', 'sj', 'Cỏ Mọc'], ['K J', 'kj', 'Đá Chim Én'], ['U', 'u', 'Ném Táo'], ['W+U', 'wu', 'Mãng Xà'], ['S+U', 'su', 'Hoa Ăn Thịt'], ['I', 'i', 'Bão Lá Cấm'], ['S+I', 'si', 'Vườn Địa Đàng'], ['L', 'dash', 'Chạy Tung Tăng'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
 const SP = ['u', 'wu', 'su'], COST = { 1: { i: 100 }, 2: { i: 100, si: 300 } };
 function go(n) { buf = null; me.play(n); $('name').textContent = me.set()[n].n || ''; }
 function canCancel(n) { // nối đòn đang đánh sang chiêu khác

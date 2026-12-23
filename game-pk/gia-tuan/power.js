@@ -41,8 +41,10 @@ function impactStar(x, y, r, dirX, col, two) {
 function impact(v, a, dmg, kind, soft) {
   const d = v.x >= a.x ? 1 : -1, y = GY - (v.alt || 0) - rnd(56, 84), big = !!kind || dmg >= 40, two = a.form === 2;
   v.heavy = !soft && dmg >= 80; v.hurtT = soft ? 3 : 8;
-  if (soft) { impactStar(v.x - 14 * d, y, 18, d, two ? RED : WIND, two); return 0; }
-  impactStar(v.x - 14 * d, y, clamp(22 + dmg * .45, 26, 92), d, two ? RED : WIND, two);
+  if (!ult && (soft || !BIG.includes(a.an))) { // đòn thường và nhịp nhỏ: gọn
+    hitMark(v.x - 14 * d, y, soft ? 34 : clamp(40 + dmg * .12, 44, 66), d, PNOW()); if (soft) return 0; v.slide = kind ? d * clamp(3 + dmg * .07, 3, 11) : 0; dust(v.x, GY, big ? 8 : 4, d, big ? 8 : 6); punch(clamp(dmg / 1400, .02, .07), 9, v.x, y); shake = Math.max(shake, clamp(dmg / 9, 3, 12) | 0); if (kind === 'down' || kind === 'launch') crack(v.x, false, two ? RED : WIND); return clamp(4 + dmg / 16, 4, 11) | 0;
+  }
+  hitMark(v.x - 14 * d, y, soft ? 60 : 96, d, PNOW()); if (soft) return 0;
   embers(v.x - 10 * d, y, big ? 10 : 5, d, two ? EMBER : GOLD);
   v.slide = kind ? d * clamp(3 + dmg * .07, 3, 11) : 0;
   dust(v.x, GY, big ? 12 : 5, d, big ? 9 : 6);
