@@ -274,6 +274,7 @@ const NHUT_BAL = [1.53, 1.8];
 const NHIEM_BAL = [2.3, 1.75]; // Nhiệm: nhân sát thương theo dạng, ngoài cảnh ultimate
 const STUN_MAX = 18; // luật: không ai bị choáng quá 0,3 giây (18 khung ở 60 fps), kể cả nhân vật có dáng choáng riêng
 const EN_GAIN = [6, .4], EN_TAKE = 3, CTX_GAIN = .24, RAGE_DRAIN = { feint: 25, glint: 20, dust: 8 }, THAC_FULL = 80, THAC_XE = 60, THAC_EN = 1.15, KHOI_BAL = [2.8, 2.6]; // THAC_EN: Thác đánh trúng được nhiều năng lượng hơn người khác 15% // RAGE_DRAIN: năng lượng Khang hút mỗi đòn chọc tức trúng // năng lượng mỗi đòn trúng: k0 + sát thương × k1. Khương: thanh biến hình += sát thương AI × CTX_GAIN
+const heard = (A, D, o) => { if (!stats && window.AM) AM.hit(A, D, o); }; // tiếng va chạm (shared/am.js); đấu nhanh để cân bằng thì im
 function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   const A = SIDES[slot], D = SIDES[1 - slot], me = A.me(), v = D.me();
   const d = (v.x - a.x) * a.face; if ((all ? Math.abs(d) : d) < (all ? 0 : -40) || Math.abs(d) > range || over) return;
@@ -288,8 +289,8 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   // độ cao của đòn, dùng cho Nhật Minh
   const height = me.alt > 30 || ['kj', 'j4', 'j5', 'wu'].includes(me.an) ? 'high' : me.an === 'sj' ? 'low' : 'mid';
   if (D.id === 'long' && v.phase > 0 && !A.ult()) { v.warpHit(height); D.say('Xuyên qua!', 30); return; } // Hư Hóa: xuyên mọi đòn, trừ cảnh ultimate
-  if (D.id === 'long' && v.counter > 0 && !A.ult()) { v.countered(); D.sparks(v.x, 340, '#d2adff', 16); stopT = 8; return; } // Phản Long: đỡ đòn rồi trả
-  if (D.hooks && D.hooks.parry(a, [dmg, range, kb, kind, all])) return; // Thác dạng 3: Thế Thủ gạt đòn; Ragebaiter dạng 2: né, phản đòn
+  if (D.id === 'long' && v.counter > 0 && !A.ult()) { v.countered(); D.sparks(v.x, 340, '#d2adff', 16); stopT = 8; return heard(A, D, { parry: 1, x: v.x }); } // Phản Long: đỡ đòn rồi trả
+  if (D.hooks && D.hooks.parry(a, [dmg, range, kb, kind, all])) return heard(A, D, { parry: 1, x: v.x }); // Thác dạng 3: Thế Thủ gạt đòn; Ragebaiter dạng 2: né, phản đòn
   me.landed = 1;
   const block = (v.an === 'guard' || D.id === 'khuong' && v.form === 2 && v.an === 'su') && v.face === -a.face;
   if (A.id === 'khuong') { if (otg) dmg *= me.ult || 1; else if (me.form === 1) { if (A.combo >= 16) dmg *= .6; else if (A.combo >= 9) dmg *= .8; } }
@@ -326,18 +327,18 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   const X = v.x + (Math.random() * 28 - 14); A.add(34, t => A.num(dmg, X, 412 - 136 - t * .7, kind ? 3 : 2));
   if (block && D.id === 'khuong' && v.form === 2 && v.an === 'su') v.parry = 1;
   if (block && D.id === 'khoi') v.oc = Math.min(3, (v.oc || 0) + 1); // Lê Khôi đỡ đòn cũng tích Overcharge
-  if (block && v.hp > 0) { A.punch(.03, 8, v.x, 340); A.shake = Math.max(A.shake, 5); A.sparks(v.x + 34 * v.face, 333, '#9fd0ff', 7); v.x = Math.max(70 + FRAME, Math.min(730 + FRAME, v.x + 6 * a.face)); stopT = 3; return; }
+  if (block && v.hp > 0) { A.punch(.03, 8, v.x, 340); A.shake = Math.max(A.shake, 5); A.sparks(v.x + 34 * v.face, 333, '#9fd0ff', 7); v.x = Math.max(70 + FRAME, Math.min(730 + FRAME, v.x + 6 * a.face)); stopT = 3; return heard(A, D, { block: 1, x: v.x }); }
   const dead = v.hp <= 0;
   if (dead) kind = v.form === 1 ? 'launch' : 'lose';
   const armor = !stun && !pierce && (v.form >= 2 || D.id === 'long' && ['u', 'wu', 'su', 'i', 'wi'].includes(v.an)) && !kind; // Nhật Minh không bị đòn nhẹ cắt ngang khi đang ra chiêu; // cả ba dạng 2 đều có giáp
-  if (armor) { A.sparks(v.x + 30 * v.face, 326, '#f6dfb0', 9); stopT = 3; return; }
+  if (armor) { A.sparks(v.x + 30 * v.face, 326, '#f6dfb0', 9); stopT = 3; return heard(A, D, { armor: 1, x: v.x }); }
   v.face = all ? (v.x > a.x ? -1 : 1) : -a.face;
   v.x = Math.max(80 + FRAME, Math.min(730 + FRAME, v.x - kb * 1.6 * v.face));
   D.me().hurtBy = { h: height, tag: me.an, heavy: !!kind || dmg > 90 }; // trúng cao, giữa hay thấp: shared/trung-don.js chọn dáng (chỉ để vẽ)
   const name = dead ? kind : (D.id === 'khuong' && v.form === 2 ? 'hit' : kind || 'hit');
   if ((!soft || D.FREE.includes(v.an)) && !(lying && !kind)) v.play(v.set()[name] ? name : 'hit');
   if (stun) { v.stun3 = STUN_MAX; v.stunImm = 330; }
-  const heavy = A.impact(v, a, dmg, kind, soft); stopT = soft ? 0 : heavy; A.combo = A.combo + 1;
+  const heavy = A.impact(v, a, dmg, kind, soft); stopT = soft ? 0 : heavy; A.combo = A.combo + 1; heard(A, D, { dmg, kind, dead: dead && mode !== 'train', x: v.x });
   if (dead) endRound(slot, 'K.O.');
 }
 
@@ -468,6 +469,7 @@ function press(slot, code) {
 }
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code === 'KeyM' && !e.repeat && window.AM && overlay !== 'join') { const off = AM.mute(), v = el('net'); if (v) v.muted = !!off; toast(off ? 'Đã tắt tiếng (M để mở)' : 'Đã mở tiếng'); return; }
   if (NET.role === 'guest') { e.preventDefault(); if (e.code === 'Escape') netFail('Bạn đã rời phòng'); else if (!e.repeat) netSend({ t: 'k', c: e.code, d: 1 }); return; }
   if (scene !== 'fight') { if (uiKey(e.code)) e.preventDefault(); return; }
   if (e.code === 'Escape') { toMenu(); return; }
@@ -482,6 +484,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { held[e.code] = 0; if (NET.role === 'guest') netSend({ t: 'k', c: e.code, d: 0 }); });
 addEventListener('blur', () => { for (const k in held) held[k] = 0; });
 addEventListener('pointerdown', () => audio());
+let toastT = 0; function toast(s) { let b = el('tieng'); if (!b) { b = document.createElement('div'); b.id = 'tieng'; b.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:6px 16px;background:rgba(12,10,22,.85);color:#ffe04a;font:700 clamp(12px,1.7vw,20px) "Segoe UI",system-ui,sans-serif;pointer-events:none;z-index:4'; el('stage').appendChild(b); } b.textContent = s; b.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { b.hidden = true; }, 1100); }
 let thacAudio = null;
 function audio() { if (thacAudio) thacAudio(); }
 
@@ -716,12 +719,17 @@ HEAD.thac3 = HEAD.thac; FACE.thac3 = FACE.thac;
 const MENU = [['cpu'], ['2p'], ['net'], ['watch'], ['train'], ['keys'], ['opts']];
 const MODE_NAME = { cpu: 'ĐẤU VỚI MÁY', '2p': 'HAI NGƯỜI', watch: 'MÁY ĐẤU MÁY', train: 'LUYỆN TẬP' };
 function hushDom() { for (const k of ['say0', 'say1', 'name0', 'name1']) if (el(k)) el(k).textContent = ''; for (const k of ['dlg0', 'dlg1']) if (el(k)) el(k).style.display = 'none'; } // chữ nói/tên chiêu của trận trước không đè lên menu
-function toMenu() { if (NET.role) netLeave(); hushDom(); scene = 'menu'; overlay = null; pick = null; for (const k in held) held[k] = 0; }
+function toMenu() { if (NET.role) netLeave(); hushDom(); if (window.AM) AM.leave(); scene = 'menu'; overlay = null; pick = null; for (const k in held) held[k] = 0; }
 function launch() { // chốt chọn: nạp hai võ sinh rồi vào trận
   p1 = pick.chosen[0]; p2 = pick.chosen[1]; mapIdx = pick.map; scene = 'load'; ready = false;
   start().then(() => { ready = true; scene = 'fight'; }).catch(e => { el('err').textContent = 'Không mở được sân đấu: ' + e.message; console.error(e); toMenu(); });
 }
-function uiKey(code, who = 'local') {
+function uiKey(code, who = 'local') { // tiếng bấm: so trước và sau, có đổi gì mới kêu
+  const look = () => [scene, overlay, menuSel, optSel, pick && [pick.step, pick.map, pick.row, pick.cur.join(), pick.chosen.join()].join('|'), RULES.hp.join() + RULES.sec, slowMo, !!STYLE.fast], a = look(), done = uiKey0(code, who), b = look(), diff = i => a[i] !== b[i];
+  if (window.AM && done) { const step = q => q && +q.split('|')[0], back = ['KeyK', 'Escape', 'Backspace', 'Numpad2', 'Period'].includes(code); if (a.some((_, i) => diff(i))) AM.play(back && !diff(2) ? 'lui' : diff(0) || diff(1) || step(a[4]) !== step(b[4]) ? 'chot' : 'chon', { v: .7 }); if (b[0] === 'load' && diff(0)) AM.play('trong', { v: .9 }); }
+  return done;
+}
+function uiKey0(code, who) {
   if (who === 'local' && overlay === 'join' && !NET.role) return joinKey(code);
   const up = ['KeyW', 'ArrowUp'].includes(code), dn = ['KeyS', 'ArrowDown'].includes(code), lf = ['KeyA', 'ArrowLeft'].includes(code), rt = ['KeyD', 'ArrowRight'].includes(code);
   const ok = ['KeyJ', 'Enter', 'Space', 'Numpad1', 'Comma'].includes(code), back = ['KeyK', 'Escape', 'Backspace', 'Numpad2', 'Period'].includes(code);
@@ -760,7 +768,7 @@ function uiKey(code, who = 'local') {
   return false;
 }
 let optSel = 0;
-const OPTS = [...RULE_ROWS.map(([n, f, get]) => [n + (n === 'Thời gian' ? ' mỗi hiệp' : ''), d => { f(d); saveRules(); }, get, 1]), ['Xem chậm', () => { slowMo = !slowMo; }, () => slowMo], ['Vẽ nhanh cho máy yếu', () => { STYLE.fast = !STYLE.fast; }, () => !!STYLE.fast],
+const OPTS = [...RULE_ROWS.map(([n, f, get]) => [n + (n === 'Thời gian' ? ' mỗi hiệp' : ''), d => { f(d); saveRules(); }, get, 1]), ['Xem chậm', () => { slowMo = !slowMo; }, () => slowMo], ['Âm lượng', d => window.AM && AM.step(d), () => window.AM ? AM.volume : '—', 1], ['Tiếng khán giả', () => window.AM && AM.fans(), () => window.AM && !!AM.cfg.crowd], ['Vẽ nhanh cho máy yếu', () => { STYLE.fast = !STYLE.fast; }, () => !!STYLE.fast],
   ['Trả máu và thời gian về mặc định', () => { RULES.hp = [100, 100]; RULES.sec = 99; saveRules(); }, () => 'J', 2]];
 function vignette(a = .5) { const g = ctx.createRadialGradient(400, 230, 160, 400, 230, 520); g.addColorStop(0, 'rgba(10,8,24,0)'); g.addColorStop(1, `rgba(10,8,24,${a})`); ctx.fillStyle = g; ctx.fillRect(0, 0, 800, 450); }
 function drawUI(ts) {
@@ -854,15 +862,15 @@ function drawOverlay() {
   if (overlay === 'netmsg') { outlined('ĐẤU ONLINE', 400, y + 34, 18, '#ffe04a', 'center'); outlined(NET.msg, 400, y + 160, 15, '#fff6e0', 'center'); outlined('J hoặc K để đóng', 400, y + h - 16, 11, '#a3a3ad', 'center'); return; }
   if (overlay === 'keys') {
     outlined('PHÍM ĐIỀU KHIỂN', 400, y + 34, 18, '#ffe04a', 'center');
-    const L = [['Người 1', 'A/D chạy · S thủ · J đánh · K nhảy · L lướt'], ['', 'U · W+U · S+U chiêu · I · W+I tuyệt kỹ'], ['', 'S+I biến hình hoặc ultimate · O phá combo'], ['Trên không', 'Giữ K để bay · K lần nữa nhảy tiếp · L lướt · J đá'], ['Người 2', 'Mũi tên · , . / ; \' (hoặc numpad 1–5)'], ['', 'tương ứng J K L U I · / phá combo'], ['Trong trận', 'Esc về menu · R đấu lại · T xem chậm']];
+    const L = [['Người 1', 'A/D chạy · S thủ · J đánh · K nhảy · L lướt'], ['', 'U · W+U · S+U chiêu · I · W+I tuyệt kỹ'], ['', 'S+I biến hình hoặc ultimate · O phá combo'], ['Trên không', 'Giữ K để bay · K lần nữa nhảy tiếp · L lướt · J đá'], ['Người 2', 'Mũi tên · , . / ; \' (hoặc numpad 1–5)'], ['', 'tương ứng J K L U I · / phá combo'], ['Trong trận', 'Esc về menu · R đấu lại · T xem chậm · M tắt tiếng']];
     L.forEach(([a, b], i) => { outlined(a, x + 24, y + 74 + i * 32, 12, '#ffb36a'); outlined(b, x + 120, y + 74 + i * 32, 12, '#fff6e0'); });
     outlined('K quay lại', 400, y + h - 16, 11, '#a3a3ad', 'center');
   } else {
     outlined('CÀI ĐẶT', 400, y + 34, 18, '#ffe04a', 'center');
-    OPTS.forEach(([n, , get, kind], i) => { const yy = y + 80 + i * 40, on = i === optSel; if (on) { ctx.fillStyle = 'rgba(255,200,74,.15)'; ctx.fillRect(x + 20, yy - 21, w - 40, 31); }
+    OPTS.forEach(([n, , get, kind], i) => { const yy = y + 72 + i * 31, on = i === optSel; if (on) { ctx.fillStyle = 'rgba(255,200,74,.15)'; ctx.fillRect(x + 20, yy - 19, w - 40, 27); }
       outlined(n, x + 36, yy, 14, on ? '#ffe04a' : '#fff6e0'); const v = get();
       if (kind) outlined(kind === 1 && on ? '◀ ' + v + ' ▶' : v, x + w - 36, yy, 14, on ? '#ffe04a' : '#9fe8ff', 'right'); else outlined(v ? 'BẬT' : 'TẮT', x + w - 36, yy, 14, v ? '#7cff9a' : '#a3a3ad', 'right'); });
-    outlined('W/S chọn · A/D hoặc J đổi · K quay lại', 400, y + h - 16, 11, '#a3a3ad', 'center');
+    outlined('W/S chọn · A/D hoặc J đổi · K quay lại · M tắt, mở tiếng', 400, y + h - 16, 11, '#a3a3ad', 'center');
   }
 }
 
@@ -886,10 +894,10 @@ function netSend(d) { try { if (NET.conn && NET.conn.open) NET.conn.send(d); } c
 function netLeave() {
   netSend({ t: 'bye' }); const p = NET.peer; NET.role = null; NET.conn = null; NET.peer = null; NET.copied = 0;
   setTimeout(() => { try { p && p.destroy(); } catch (e) {} }, 200);
-  const v = el('net'); if (v) { v.srcObject = null; v.remove(); } badge(-1);
+  const v = el('net'); if (v) { v.srcObject = null; v.remove(); } badge(-1); if (window.AM) AM.untrack();
   for (const k in held) if (k.startsWith('R:')) held[k] = 0;
 }
-function netFail(msg) { const was = NET.role; netLeave(); hushDom(); scene = 'menu'; pick = null; NET.msg = msg; NET.bad = 1; overlay = was === 'guest-wait' ? 'join' : 'netmsg'; }
+function netFail(msg) { const was = NET.role; netLeave(); hushDom(); if (window.AM) AM.leave(); scene = 'menu'; pick = null; NET.msg = msg; NET.bad = 1; overlay = was === 'guest-wait' ? 'join' : 'netmsg'; }
 function netHost() {
   NET.role = 'host-wait'; NET.code = Array.from({ length: 4 }, () => CODE_CH[Math.random() * CODE_CH.length | 0]).join(''); NET.msg = 'Đang mở phòng…'; NET.copied = 0;
   setTimeout(() => { if (NET.role === 'host-wait' && !(NET.peer && NET.peer.open)) NET.msg = 'Chưa kết nối được máy chủ ghép phòng, tải lại trang rồi tạo lại'; }, 12000);
@@ -905,6 +913,7 @@ function netHost() {
         NET.role = 'host'; NET.sent = ''; overlay = null; mode = '2p'; scene = 'select';
         pick = { step: 0, cur: [IDS.indexOf(p1), Math.max(0, IDS.indexOf(p2))], chosen: [null, null], map: mapIdx };
         const st = el('c').captureStream(60); for (const t of st.getVideoTracks()) try { t.contentHint = 'detail'; } catch (e) {} // giữ đủ 800x450 cho nét pixel
+        try { const am = window.AM && AM.track(); if (am) st.addTrack(am); } catch (e) {} // tiếng đi kèm hình
         const call = p.call(c.peer, st), tune = (n = 0) => {
           const pc = call && call.peerConnection; if (!pc || pc.connectionState !== 'connected') { if (n < 100) setTimeout(() => tune(n + 1), 200); return; }
           for (const sd of pc.getSenders()) if (sd.track && sd.track.kind === 'video') { const q = sd.getParameters(); q.degradationPreference = 'maintain-resolution'; if (!q.encodings || !q.encodings.length) q.encodings = [{}]; q.encodings[0].maxBitrate = 6e6; q.encodings[0].maxFramerate = 60; q.encodings[0].scaleResolutionDownBy = 1; sd.setParameters(q).catch(() => {}); }
@@ -936,7 +945,7 @@ function netJoin(code) {
 function showVideo(st) {
   let v = el('net');
   if (!v) { v = document.createElement('video'); v.id = 'net'; v.autoplay = v.playsInline = v.muted = true; v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;background:#000;z-index:3'; el('stage').appendChild(v); }
-  v.srcObject = st; v.play().catch(() => {}); NET.role = 'guest'; overlay = null; hushDom();
+  v.srcObject = st; v.volume = window.AM ? Math.max(.05, AM.cfg.vol / 100) : 1; v.muted = !!(window.AM && AM.cfg.mute); v.play().catch(() => { v.muted = true; v.play().catch(() => {}); addEventListener('keydown', () => { v.muted = !!(window.AM && AM.cfg.mute); }, { once: true }); }); // trình duyệt chưa cho phát tiếng thì phát câm trước, bấm phím là có tiếng NET.role = 'guest'; overlay = null; hushDom();
 }
 function joinKey(code) {
   const m = /^(Key|Digit|Numpad)([A-Z0-9])$/.exec(code);
@@ -1001,11 +1010,14 @@ function perf(ms, gap) {
   slowFrames = Math.max(0, slowFrames + (ms > 12 || (gap > 28 && gap < 500) ? 1 : -1));
   if (slowFrames > 45) STYLE.fast = true;
 }
+/* khán giả theo sàn: võ đường, cổng trường đông; hẻm, cầu Rồng vừa; sân thượng ít; trên mây, giữa vịnh, ngoài vũ trụ thì không có ai */
+const FANS = { vo: 1, truong: .8, hem: .6, rong: .7, ktx: .4, pho: .3 };
+const hear = () => { if (window.AM && SIDES[1]) AM.watch(SIDES, { intro: introT, introLen: INTRO_LEN, seg: INTRO_SEG, over, round, train: mode === 'train', fans: FANS[MAPS[mapIdx].id] || 0 }); };
 function loop(ts) {
   if (NET.role === 'host' && NET.sent !== scene) { NET.sent = scene; netSend({ t: 's', s: scene }); badge(scene === 'fight' ? 0 : -1); }
   if (NET.role === 'guest') {} // khách chỉ xem hình từ chủ phòng
   else if (scene !== 'fight' && !window.DBG_HOLD) { hdHeads(false); drawUI(ts); }
-  else if (ready && !window.DBG_HOLD) { const dt = Math.min(34, ts - last); acc += dt * (slowMo ? .25 : 1); if (!slowMo && dt > 14.5 && acc > 13.5 && acc < 16.66) acc = 16.66; /* màn hình 60Hz: mỗi khung đúng một nhịp */ let n = 0; while (acc >= 16.66) { acc -= 16.66; tick(); n++; } if (n) { const t0 = performance.now(); render(); perf(performance.now() - t0, ts - last); } /* màn 120/144 Hz: chưa sang khung mới thì khỏi vẽ lại */ }
+  else if (ready && !window.DBG_HOLD) { const dt = Math.min(34, ts - last); acc += dt * (slowMo ? .25 : 1); if (!slowMo && dt > 14.5 && acc > 13.5 && acc < 16.66) acc = 16.66; /* màn hình 60Hz: mỗi khung đúng một nhịp */ let n = 0; while (acc >= 16.66) { acc -= 16.66; tick(); hear(); n++; } if (n) { const t0 = performance.now(); render(); perf(performance.now() - t0, ts - last); } /* màn 120/144 Hz: chưa sang khung mới thì khỏi vẽ lại */ }
   last = ts; requestAnimationFrame(loop);
 }
 for (const n of ['menu-nen', 'logo', 'menu-chu', 'menu-khung', 'so', ...MAPS.filter(m => m.img).map(m => m.img), ...IDS.map(vsName)]) art(n); // tải trước ảnh giao diện
