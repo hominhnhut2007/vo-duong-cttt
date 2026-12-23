@@ -10,7 +10,7 @@ FILES = {'duy-khuong': ['rig', 'moves', 'power', 'kiem', 'linh', 'canh', 'luc', 
          'silent-ragebaiter': ['rig', 'moves', 'power', 'ult', 'viewer'],
          'nhat-minh': ['rig', 'moves', 'power', 'ult', 'viewer'],
          'le-khoi': ['rig', 'moves', 'power', 'sam', 'ult', 'viewer'],
-         'anh-khoa': ['rig', 'moves', 'power', 'ult', 'viewer'],
+         'anh-khoa': ['rig', 'moves', 'luc', 'power', 'ult', 'viewer'],
          'khoa-x': ['rig', 'moves', 'power', 'ult', 'viewer'],
          'nhiem': ['rig', 'moves', 'power', 'viewer'],
          'gia-tuan': ['rig', 'moves', 'power', 'luc', 'ult', 'viewer']}

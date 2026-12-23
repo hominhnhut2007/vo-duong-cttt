@@ -58,14 +58,14 @@ const BASE = {
 const named = (o, names) => { const r = { ...o }; for (const k in names) r[k] = { ...o[k], n: names[k] }; return r; };
 // dạng 2 nhanh gấp 1,5: mọi khung ngắn lại còn 2/3 (giữ ít nhất 1 frame)
 const fast = o => { const r = {}; for (const k in o) { const v = o[k]; r[k] = v.k ? { ...v, k: v.k.map(f => [Math.max(1, Math.round(f[0] / 1.5)), f[1], f[2]]) } : v; } return r; };
-const ROCKUP = { torso: -10, aF: 150, fF: 175, aB: 120, fB: 160, rock: 1 }; // hai tay giơ đá qua đầu
-const THROW = { torso: 22, aF: 96, fF: 90, aB: 80, fB: 80, x: 16, rock: 0, tL: -34, kL: -6, tR: 38, kR: 22 };
+const ROCKUP = { torso: -10, aF: 150, fF: 175, aB: 166, fB: 184, rock: 1 }; // hai tay giơ đá qua đầu
+const THROW = { torso: 22, aF: 92, fF: 98, aB: -34, fB: 6, x: 16, rock: 0, tL: -34, kL: -6, tR: 38, kR: 22 };
 const SCREAM = { torso: -14, head: -16, shout: 1, aF: 40, fF: 120, aB: 40, fB: 120, tL: -40, kL: -8, tR: 42, kR: 24, rock: 0 };
-const SUMMON = { torso: -10, head: -10, aF: 160, fF: 170, aB: 150, fB: 165, rock: 0, shout: 1 };
+const SUMMON = { torso: -10, head: -10, aF: 156, fF: 172, aB: 170, fB: 188, rock: 0, shout: 1 };
 const KICK_R = { torso: -22, tR: 100, kR: 94, fR: 10, tL: -18, kL: -6, aF: 40, fF: 140, aB: -40, fB: -20 }; // đá chân trước (phải)
 const KICK_L = { torso: -18, tL: 96, kL: 92, fL: 10, tR: 18, kR: 22, aF: 30, fF: 130, aB: -50, fB: -30, flip: 1 }; // đá chân sau (trái) vòng lên
 const HOOK = { torso: 26, aF: 62, fF: 92, x: 24, aB: -30, fB: 20, rock: 0 }; // móc vòng tay trước
-const SLAP = { torso: 24, aF: 110, fF: 60, aB: -30, fB: 10, x: 14, rock: 0 }; // tát ngang
+const SLAP = { torso: 24, aF: 74, fF: 92, aB: -30, fB: 10, x: 14, rock: 0 }; // tát ngang
 const BASE_K = {
   ...BASE,
   idle: { loop: 1, f: t => { const s = Math.sin(t / 16); return { torso: 8 + s, head: -4 + s * .5, aF: 58 + s * 2, fF: 150 + s * 3, aB: -34 - s * 2, fB: -58 + s * 2, tL: -40, kL: -4 + s, tR: 42, kR: 26 - s, y: Math.abs(s) * 1.2, rock: 1 }; } },
@@ -79,18 +79,18 @@ const A1 = {
   j1: { n: 'Đá Phải', k: [[3, { torso: -10, tR: 50, kR: -30, aF: 50, fF: 150 }], [4, { ...KICK_R, x: 16 }, { hit: [30, 165, 2], gust: 1, px: 1 }], [6, { torso: -8, tR: 40, kR: 20, x: 16 }]] },
   j2: { n: 'Đá Trái', k: [[3, { torso: -6, tL: 40, kL: -40, aF: 50, fF: 140 }], [4, { ...KICK_L, x: 22 }, { hit: [32, 165, 2], gust: 1, px: 1 }], [6, { torso: -6, tL: 30, kL: 10, x: 22 }]] },
   j3: { n: 'Móc Vòng', k: [[3, { torso: -12, aF: 40, fF: 150, rock: 0 }], [4, { ...HOOK }, { hit: [40, 165, 3, 'stun'], gust: 2, px: 2 }], [10, { ...HOOK, torso: 18 }]] },
-  j4: { n: 'Ném Đá Hai Tay', k: [[8, { ...ROCKUP }], [4, { ...THROW }, { rocks: [1, 0] }], [6, { ...ROCKUP, torso: -4 }], [4, { ...THROW, aB: 96, fB: 90 }, { rocks: [1, 1] }], [12, { ...THROW, torso: 14 }]] },
-  jr: { n: 'Ném Đá Hai Tay', k: [[8, { ...ROCKUP }], [4, { ...THROW }, { rocks: [1, 0] }], [6, { ...ROCKUP, torso: -4 }], [4, { ...THROW, aB: 96, fB: 90 }, { rocks: [1, 1] }], [12, { ...THROW, torso: 14 }]] },
+  j4: { n: 'Ném Đá Hai Tay', k: [[8, { ...ROCKUP }], [4, { ...THROW }, { rocks: [1, 0] }], [6, { ...ROCKUP, torso: -4 }], [4, { ...THROW, aB: 62, fB: 78, aF: 20, fF: 70 }, { rocks: [1, 1] }], [12, { ...THROW, torso: 14 }]] },
+  jr: { n: 'Ném Đá Hai Tay', k: [[8, { ...ROCKUP }], [4, { ...THROW }, { rocks: [1, 0] }], [6, { ...ROCKUP, torso: -4 }], [4, { ...THROW, aB: 62, fB: 78, aF: 20, fF: 70 }, { rocks: [1, 1] }], [12, { ...THROW, torso: 14 }]] },
   // S+J: Chèn Nhiễu, xé hòn đá thành mảnh pixel bắn ra hình quạt
   sj: { n: 'Chèn Nhiễu', k: [[6, { torso: -6, aF: 120, fF: 160, rock: 1 }, { glitch: 6 }], [4, { ...THROW, torso: 18, rock: 0 }, { shards: [7, 1] }], [14, { ...THROW, torso: 12 }]] },
   // K J: Đập Đá Từ Trên, rơi thẳng xuống nện đá
-  kj: { n: 'Đập Đá Từ Trên', air: 1, k: [[6, { torso: -10, tL: 10, kL: -70, tR: 60, kR: -40, ...ROCKUP }], [6, { torso: 30, aF: 60, fF: 40, aB: 60, fB: 40, tL: -20, kL: -60, tR: 50, kR: -30, x: 18, rock: 1 }, { slam: 1 }], [10, { torso: 20, x: 18 }]] },
+  kj: { n: 'Đập Đá Từ Trên', air: 1, k: [[6, { torso: -10, tL: 10, kL: -70, tR: 60, kR: -40, ...ROCKUP }], [6, { torso: 30, aF: 46, fF: 62, aB: 30, fB: 52, tL: -20, kL: -60, tR: 50, kR: -30, x: 18, rock: 1 }, { slam: 1 }], [10, { torso: 20, x: 18 }]] },
   // U: Tát Gáy, chớp ra sau lưng địch tát vào gáy
-  u: { n: 'Tát Gáy', k: [[4, { torso: 14, ...CROUCH, rock: 0 }, { behind: 70, glitch: 4 }], [3, { torso: -12, aF: 150, fF: 120, rock: 0 }], [4, { ...SLAP }, { hit: [52, 160, 2, 'stun'], slap: 1 }], [14, { ...SLAP, torso: 14 }]] },
+  u: { n: 'Tát Gáy', k: [[4, { torso: 14, ...CROUCH, rock: 0 }, { behind: 70, glitch: 4, palm: 1 }], [3, { torso: -12, aF: 128, fF: 150, rock: 0 }], [4, { ...SLAP }, { slap: [52, 160, 2, 'stun'] }], [14, { ...SLAP, torso: 14 }]] },
   // W+U: Mưa Mảnh Pixel, mảnh nhiễu rơi như mưa trên đầu địch
   wu: { n: 'Mưa Mảnh Pixel', k: [[8, { ...SUMMON, shout: 0 }, { glitch: 8 }], [40, { ...SUMMON, shout: 0, torso: -4 }, { pxrain: 1 }], [10, { ...IDLE }]] },
   // S+U: Quét Chân Nhiễu, lướt sát đất quét chân làm ngã
-  su: { n: 'Quét Chân Nhiễu', k: [[4, { torso: 20, ...CROUCH, rock: 0 }, { glitch: 4 }], [4, { torso: -6, tL: -60, kL: -20, tR: 90, kR: 80, fR: 20, aF: 20, fF: 60, aB: -60, fB: -20, x: 40, y: 18, rock: 0 }, { hit: [42, 180, 4, 'down'], streak: 1, px: 2 }], [12, { torso: 10, ...CROUCH, x: 40 }]] },
+  su: { n: 'Quét Chân Nhiễu', k: [[4, { torso: 20, ...CROUCH, rock: 0 }, { glitch: 4 }], [4, { torso: -6, tL: -60, kL: -20, tR: 90, kR: 80, fR: 20, aF: 20, fF: 60, aB: -60, fB: -20, x: 40, y: 18, rock: 0 }, { sweep: [42, 180, 4, 'down'] }], [12, { torso: 10, ...CROUCH, x: 40 }]] },
   // I: Hét Siêu Thanh, sóng xung kích nhiều vòng
   i: { n: 'Hét Siêu Thanh', k: [[10, { ...SCREAM, shout: 0, head: -6 }, { say: 'AAAAAA!!!', charge: 10 }], [40, { ...SCREAM }, { scream: 1 }], [12, { ...IDLE }]] },
   // W+I: Xe Lửa Ủi, gọi đoàn tàu từ sau lưng ủi tới, miễn choáng lúc gọi
@@ -110,13 +110,13 @@ let A2 = {
   j2: { n: 'Thần Cước Trái', k: [[3, { torso: -6, tL: 40, kL: -40, rock: 0 }], [3, { ...KICK_L, x: 24, rock: 0 }, { hit: [36, 175, 2], gust: 2, px: 1 }], [5, { torso: -6, tL: 30, kL: 10, x: 24 }]] },
   j3: { n: 'Thần Móc Vòng', k: [[3, { torso: -12, aF: 40, fF: 150, rock: 0 }], [3, { ...HOOK }, { hit: [44, 175, 3, 'stun'], gust: 3, px: 2 }], [8, { ...HOOK, torso: 18 }]] },
   j4: { n: 'Thần Phạt Cước', k: [[5, { torso: -14, tR: 130, kR: 80, rock: 0 }], [4, { ...KICK_R, tR: 110, x: 30, rock: 0 }, { hit: [56, 190, 10, 'launch'], gust: 3, px: 3 }], [10, { torso: -6, tR: 40, kR: 20, x: 30 }]] },
-  jr: { n: 'Thần Ném Đá', k: [[6, { ...ROCKUP }], [3, { ...THROW }, { rocks: [2, 0] }], [4, { ...ROCKUP, torso: -4 }], [3, { ...THROW, aB: 96, fB: 90 }, { rocks: [2, 1] }], [10, { ...THROW, torso: 14 }]] },
+  jr: { n: 'Thần Ném Đá', k: [[6, { ...ROCKUP }], [3, { ...THROW }, { rocks: [2, 0] }], [4, { ...ROCKUP, torso: -4 }], [3, { ...THROW, aB: 62, fB: 78, aF: 20, fF: 70 }, { rocks: [2, 1] }], [10, { ...THROW, torso: 14 }]] },
   sj: { n: 'Nhiễu Thần', k: [[5, { torso: -6, aF: 120, fF: 160, rock: 0 }, { glitch: 6 }], [3, { ...THROW, torso: 18 }, { shards: [11, 2] }], [12, { ...THROW, torso: 12 }]] },
-  kj: { n: 'Thần Giáng', air: 1, k: [[5, { torso: -10, tL: 10, kL: -70, tR: 60, kR: -40, aF: 150, fF: 170, aB: 150, fB: 170, rock: 0 }], [5, { torso: 34, aF: 60, fF: 40, aB: 60, fB: 40, tL: -20, kL: -60, tR: 50, kR: -30, x: 18, rock: 0 }, { slam: 2 }], [8, { torso: 20, x: 18 }]] },
+  kj: { n: 'Thần Giáng', air: 1, k: [[5, { torso: -10, tL: 10, kL: -70, tR: 60, kR: -40, aF: 150, fF: 172, aB: 166, fB: 184, rock: 0 }], [5, { torso: 34, aF: 46, fF: 62, aB: 30, fB: 52, tL: -20, kL: -60, tR: 50, kR: -30, x: 18, rock: 0 }, { slam: 2 }], [8, { torso: 20, x: 18 }]] },
   // U: vẫn dịch chuyển, nhưng là đứng trên chiếc xe siêu to ném đá xuống địch
   u: { n: 'Xe Siêu To Ném Đá', k: [[4, { torso: 14, ...CROUCH, rock: 0 }, { behind: 120, glitch: 5 }], [10, { ...ROCKUP, torso: -6 }, { truck: 1 }], [30, { ...THROW, torso: 10 }], [10, { ...GOD }]] },
   wu: { n: 'Mưa Đá Trời', k: [[6, { ...SUMMON, shout: 0 }, { glitch: 6 }], [34, { ...SUMMON, shout: 0, torso: -4 }, { pxrain: 2 }], [8, { ...GOD }]] },
-  su: { n: 'Thần Bộ Xuyên Ảnh', k: [[3, { torso: 20, ...CROUCH, rock: 0 }, { behind: 70, glitch: 4 }], [3, { ...KICK_R, rock: 0, x: 10 }, { hit: [48, 175, 6, 'down'], streak: 1, px: 2 }], [10, { torso: -6, tR: 40, kR: 20, x: 10 }]] },
+  su: { n: 'Thần Bộ Xuyên Ảnh', k: [[3, { torso: 20, ...CROUCH, rock: 0 }, { behind: 70, glitch: 4 }], [3, { ...KICK_R, rock: 0, x: 10 }, { godstep: [48, 175, 6, 'down'] }], [10, { torso: -6, tR: 40, kR: 20, x: 10 }]] },
   // I: Ấn Thần, kích ấn dưới chân địch: choáng, hất tung, phân thân đấm đá rồi sút xuống đất
   i: { n: 'Ấn Thần', k: [[8, { ...SUMMON, shout: 0 }, { say: 'Ấn!', charge: 8 }], [70, { ...SUMMON, shout: 0, torso: -6 }, { seal: 1 }], [10, { ...GOD }]] },
   wi: { n: 'Xe Lửa Ủi', k: [[6, { ...SUMMON }, { say: 'Tàu thần tới!!', armor: 60 }], [44, { ...SUMMON, torso: -14 }, { train: 2 }], [10, { ...GOD }]] },
@@ -128,4 +128,8 @@ let A2 = {
 A2 = { ...fast(A2), idle: A2.idle, run: A2.run };
 // viên gạch luôn nằm trong tay khi đánh thường và lướt: trước đây mỗi đòn gạch biến mất rồi hiện lại nên nhìn bị chớp
 for (const n of ['j1', 'j2', 'j3', 'j4', 'su', 'dash', 'jump', 'guard']) if (A2[n]) A2[n] = { ...A2[n], k: A2[n].k.map(f => [f[0], { ...f[1], rock: 1 }, f[2]]) };
+// chuẩn khớp cho mọi dáng của cả hai dạng: khuỷu chỉ gập về trước (tối đa 150 độ), ống chân không vượt quá đùi ra phía trước.
+// Chân sau của thế tấn đứng (đùi choãi ra sau, bàn chân chạm đất) thì gối xoè ngang nên được chừa ra.
+const joint = p => { if (!p) return; for (const [a, f] of [['aF', 'fF'], ['aB', 'fB']]) if (p[a] !== undefined && p[f] !== undefined) p[f] = clamp(p[f], p[a] + 4, p[a] + 150); for (const [t, k] of [['tR', 'kR'], ['tL', 'kL']]) if (p[t] !== undefined && p[k] !== undefined && p[t] > -5 && p[k] > p[t]) p[k] = p[t]; };
+for (const S of [A1, A2]) for (const n in S) if (S[n].k) S[n] = { ...S[n], k: S[n].k.map(([d, p, e]) => { p = { ...p }; joint(p); return e ? [d, p, e] : [d, p]; }) };
 const A3 = A2; // (không dùng giấc mơ thứ hai)
