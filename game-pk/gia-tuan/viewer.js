@@ -16,7 +16,7 @@ class Actor {
   play(n) { this.an = n; this.landed = 0; if (FREE.includes(n)) this.chain = []; this.t = 0; this.i = -1; this.ft = 0; this.from = this.pose; }
   step() {
     const a = this.set()[this.an] || this.set().hit; this.t++;
-    if (this === me && cut && cut.t < CUT.wear && this.form === 1) { this.pose = cutPose(cut.t); return; } // cảnh biến hình tự điều khiển dáng
+    if (this === me && cut) { this.pose = cutPose(cut.t); return; } // cảnh biến hình tự điều khiển dáng
     if (a.f) { const q = { ...this.base(), ...a.f(this.t) }; this.pose = this.t < 8 ? mix(this.pose, q, .35) : q; return; }
     if (this.i < 0 || this.ft >= a.k[this.i][0]) {
       this.i++; this.ft = 0;
@@ -219,109 +219,6 @@ function fire(a, e) {
   /* ----- giấc mơ Anh Hùng Trái Đất ----- */
   for (const k in KIT) if (e[k]) KIT[k](a, e); // chiêu lớn: luc.js
   if (e.ultStart) startUlt(a);
-}
-
-/* ---------- cảnh biến hình: nằm ngủ, bong bóng giấc mơ phóng to, luân phiên hai giấc mơ, rồi Gia Tuấn trong giấc mơ trúng nhảy ra đánh tiếp ---------- */
-const CUT = { bubble: 50, zoom: 96, roll: 136, back: 296, out: 324, wear: 352, end: 410 };
-const DREAM_NAME = { hero: 'Anh Hùng Trái Đất', adam: 'Adam' };
-let seenCut = false;
-function transform() {
-  if (cut || me.form === 2 || over) return; const r = route();
-  if (!r) return say('Cần đủ 3 vạch năng lượng', 60);
-  me.en -= r.cost;
-  me.alt = me.vy = 0; me.pose = { ...me.pose, x: 0 }; me.play('idle'); cut = { t: seenCut ? CUT.bubble - 30 : 0, dream: Math.random() < .5 ? 'hero' : 'adam', scene: '' }; seenCut = true; fx = []; buf = null; stop = 0;
-  if (Math.abs(dm.x - me.x) < 190) dm.x = clamp(me.x + 210 * me.face, 70, W - 70); $('name').textContent = 'Ngủ Mơ';
-}
-function goForm2() { me.form = 2; me.ap = 0; theme(2, DREAM); dreamStage(); me.pose = { ...IDLES[vform(me)] }; me.play('idle'); }
-const LIE = { ...IDLE, rot: -90, x: -88, y: 81, torso: 0, head: 0, tL: 4, kL: -4, tR: 16, kR: 8, aB: 78, fB: 104, aF: 66, fF: 104, fist: 0, blink: 1, cube: 0 };
-function cutPose(t) { return t >= CUT.out ? { ...LIE, al: 0 } : { ...LIE, y: 62 + Math.sin(t / 14) }; }
-const bub = () => [clamp(me.x - 105 * me.face, 100, 700), GY - 110];
-function bubbleAt(t) { // [tâm x, tâm y, bán kính] của bong bóng giấc mơ
-  const [bx, by] = bub(), BR = 62, py = by - 20;
-  if (t < CUT.bubble || t >= CUT.out) return null;
-  if (t < CUT.zoom) return [bx, py, BR * ease((t - CUT.bubble) / (CUT.zoom - CUT.bubble))];
-  if (t < CUT.roll) { const u = ease((t - CUT.zoom) / (CUT.roll - CUT.zoom)); return [lerp(bx, 400, u), lerp(py, 225, u), lerp(BR, 600, u)]; }
-  if (t < CUT.back) return [400, 225, 600];
-  const u = ease((t - CUT.back) / (CUT.out - CUT.back)); return [lerp(400, bx, u), lerp(225, py, u), lerp(600, BR, u)];
-}
-function sceneAt(t) { // hai giấc mơ đổi qua lại, đổi càng lúc càng thưa rồi dừng ở giấc mơ đã chọn
-  const r = t - CUT.roll, S = [0, 10, 22, 36, 52, 72, 96, 124]; let i = 0; while (i + 1 < S.length && r >= S[i + 1]) i++;
-  return Math.min(i, cut.dream === 'hero' ? 6 : 7) % 2 ? 'adam' : 'hero';
-}
-function cutStep() {
-  const t = ++cut.t; dark = 14; if (flash) flash--; if (shake) shake--; // sân đấu dừng đồng hồ trong cảnh, phải tự tắt chớp
-  if (t % 44 === 20 && t < CUT.zoom) hum();
-  if (t === CUT.bubble) thud(.2); if (t === CUT.zoom || t === CUT.back) whoosh();
-  if (t >= CUT.roll && t < CUT.back) { const sc = sceneAt(t); if (sc !== cut.scene) { cut.scene = sc; flash = 3; shake = 6; thud(.25); } }
-  if (t === CUT.out) { flash = 8; shake = 10; thud(.6); const [bx, by] = bub(); burstFx(bx, by - 20, 80, cut.dream === 'adam'); }
-  if (t === CUT.wear) { flash = 14; shake = 16; DREAM = cut.dream; goForm2(); me.hp = Math.min(1000, me.hp + 80); me.en = Math.max(me.en, 100); hurt(me, [40, 800, 20, 'launch', 1]); stop = 0; say(DREAM === 'hero' ? 'Vì Trái Đất!' : 'Giấc mơ này… hơi lạnh nhỉ.', 100); buttons(); dust(me.x, GY, 14, 0, 9); crack(me.x, false, WIND); }
-  if (t >= CUT.end) { cut = null; $('name').textContent = ''; }
-}
-function cutBack() { // chữ Z bay lên khi đang ngủ
-  if (!cut || cut.t >= CUT.zoom && cut.t < CUT.back || cut.t >= CUT.out) return; const [bx, by] = bub();
-  for (let i = 0; i < 3; i++) { const q = (cut.t * 1.2 + i * 24) % 72; g.globalAlpha = Math.min(1, q / 10) * (1 - q / 72); g.font = `800 ${12 + i * 3}px "Segoe UI",sans-serif`; g.fillStyle = '#eaf2ff'; g.fillText('Z', bx + 24 + Math.sin(q / 9 + i) * 8, by + 70 - q); } g.globalAlpha = 1;
-}
-function cineText(s, x, y, size, col, al = 1, align = 'center') { g.globalAlpha = al; g.font = `italic 800 ${size}px "Segoe UI",Georgia,serif`; g.textAlign = align; g.fillStyle = '#020302'; g.fillText(s, x + 2, y + 2); g.fillStyle = col; g.fillText(s, x, y); g.textAlign = 'left'; g.globalAlpha = 1; }
-function bars(k) { g.fillStyle = '#000'; g.fillRect(0, 0, W, 56 * k); g.fillRect(0, H - 56 * k, W, 56 * k); }
-
-/* ---- hai giấc mơ, vẽ trong khung vuông 560×560 tâm ở gốc (bong bóng bán kính 280) ---- */
-const bands = (cols, y0, y1) => cols.forEach((c, i) => { g.fillStyle = c; g.fillRect(-300, y0 + (y1 - y0) * i / cols.length, 600, (y1 - y0) / cols.length + 1); });
-function apple(x, y, r) { disc(x, y + 1, r + 2, OUT); disc(x, y + 1, r, '#d8342b'); disc(x - r * .35, y - r * .1, r * .26, '#ff9a8a'); line(x, y - r + 2, x + 2, y - r - 5, 2, '#5a3a20'); disc(x + 5, y - r - 3, 3, '#3cae4a'); }
-function earth(x, y, r) { disc(x, y, r + 2, OUT); disc(x, y, r, '#2f6fe0'); disc(x - r * .3, y - r * .2, r * .45, '#3cae4a'); disc(x + r * .4, y + r * .35, r * .3, '#3cae4a'); disc(x + r * .1, y - r * .62, r * .22, '#f4f4f0'); }
-function sat(x, y, f) { box(x - 7, y - 4, 14, 8, '#cfd6e2'); box(x - 17, y - 3, 8, 6, '#2f6fe0'); box(x + 9, y - 3, 8, 6, '#2f6fe0'); disc(x + f * 9, y, 2.5, '#ffd24a'); }
-function ufoDraw(x, y) { g.fillStyle = OUT; g.beginPath(); g.ellipse(x, y, 44, 14, 0, 0, 6.3); g.fill(); g.fillStyle = '#9aa3b8'; g.beginPath(); g.ellipse(x, y, 41, 11, 0, 0, 6.3); g.fill(); g.fillStyle = '#7ad8ff'; g.beginPath(); g.ellipse(x, y - 8, 18, 12, 0, Math.PI, 0); g.fill(); disc(x - 24, y + 2, 3, '#ffd24a'); disc(x, y + 5, 3, '#ffd24a'); disc(x + 24, y + 2, 3, '#ffd24a'); }
-function martian(x, y, s, t, hit) { // người Sao Hỏa: da đỏ cam, đầu to, hai râu
-  g.save(); g.translate(x + (hit ? 14 : 0), y + Math.sin(t / 5) * 2); g.scale(s, s);
-  box(-14, -28, 9, 28, '#9a3a24'); box(5, -28, 9, 28, '#9a3a24'); box(-20, -66, 40, 42, '#c85a34'); box(-34, -62, 14, 8, '#b84a2a'); box(20, -64, 20, 8, '#b84a2a');
-  box(30, -72, 14, 14, '#333a48'); // súng tia
-  disc(0, -96, 34, OUT); disc(0, -96, 32, '#d86a3c'); disc(-12, -98, 9, '#06060a'); disc(12, -98, 9, '#06060a'); disc(-10, -101, 2.5, '#fff'); disc(14, -101, 2.5, '#fff'); box(-8, -82, 16, 3, '#6a2414');
-  line(-16, -124, -26, -146, 3, OUT); disc(-26, -148, 5, '#ffd24a'); line(16, -124, 26, -146, 3, OUT); disc(26, -148, 5, '#ffd24a');
-  g.restore();
-}
-function sceneDraw(kind, t) {
-  const GRY = 70; let r = 11; const q = () => (r = r * 16807 % 2147483647) / 2147483647;
-  if (kind === 'hero') {
-    bands(['#0c0e2a', '#14173c', '#241a4a', '#3a1c48', '#5a2040', '#7a2a3a'], -300, GRY); for (let i = 0; i < 40; i++) { const x = q() * 560 - 280, y = q() * 220 - 280; g.fillStyle = '#ffe9c0'; g.fillRect(x | 0, y | 0, 2, 2); }
-    earth(-170, -150, 46); ring(-170, -150, 56, 2, 'rgba(143,216,255,.5)');
-    g.fillStyle = '#8a3a24'; g.fillRect(-300, GRY, 600, 160); for (let i = 0; i < 7; i++) { g.fillStyle = '#5a2216'; g.beginPath(); g.ellipse(-250 + i * 85, GRY + 18 + (i % 3) * 22, 30, 7, 0, 0, 6.3); g.fill(); }
-    const c = t % 80, punch = c > 34 && c < 46, rec = c > 38 && c < 54;
-    const pose = punch ? { ...IDLES[2], ...CROSS, x: 20, torso: 24, cube: 0 } : c > 24 && c <= 34 ? { ...IDLES[2], torso: -8, aF: -10, fF: 80, aB: 60, fB: 110, cube: 0 } : { ...IDLES[2], y: -Math.round(Math.abs(Math.sin(t / 10)) * 1.4) * 2, cube: 0 };
-    stamp(pose, 2, -60 + (punch ? 10 : 0), GRY, 1, .55); martian(100, GRY, .65, t, rec);
-    if (c > 56 && c < 76) line(100, GRY - 80, 100 - (c - 56) * 14, GRY - 80 + Math.sin(c) * 4, 4, '#ff5a5a'); // tia súng bị chặn
-    if (rec) { ring(60, GRY - 80, (c - 38) * 2.4, 3, '#fff'); line(40, GRY - 100, 80, GRY - 60, 4, '#ffd24a'); line(80, GRY - 100, 40, GRY - 60, 4, '#ffd24a'); }
-  } else {
-    bands(['#6fb8f0', '#8cc8f4', '#a6d6f6', '#c0e2f8', '#d4ecf8', '#e4f4fa'], -300, GRY); disc(150, -160, 36, '#fff2a8'); disc(150, -160, 26, '#fffbd0');
-    for (const [cx, cy, rr] of [[-150, -170, 24], [-60, -190, 18], [50, -140, 20]]) { disc(cx, cy, rr, '#fff'); disc(cx + rr * .8, cy + 4, rr * .8, '#fff'); disc(cx - rr * .8, cy + 5, rr * .7, '#fff'); }
-    g.fillStyle = '#5ab04a'; g.fillRect(-300, GRY, 600, 160); for (let i = 0; i < 9; i++) { g.fillStyle = i % 2 ? '#4a9a3c' : '#6ac05a'; g.fillRect(-300, GRY + 4 + i * 16, 600, 6); }
-    box(-210, GRY - 150, 26, 150, '#6a4a2a'); for (const [cx, cy, rr] of [[-198, GRY - 190, 62], [-150, GRY - 160, 46], [-246, GRY - 160, 46], [-198, GRY - 230, 40]]) { disc(cx, cy, rr + 2, OUT); disc(cx, cy, rr, '#3cae4a'); disc(cx - 10, cy - 10, rr * .5, '#5acc5a'); }
-    disc(-120, GRY - 100, 6, '#d8342b'); disc(-248, GRY - 120, 6, '#d8342b');
-    const bx = 40, seat = GRY - 35; box(bx - 74, seat, 148, 10, '#8a5a30'); box(bx - 64, seat + 10, 10, 31, '#5a3a20'); box(bx + 54, seat + 10, 10, 31, '#5a3a20'); box(bx - 74, seat - 44, 148, 8, '#8a5a30'); box(bx - 64, seat - 36, 8, 36, '#5a3a20'); box(bx + 56, seat - 36, 8, 36, '#5a3a20');
-    stamp({ ...IDLES[3], torso: 0, head: Math.sin(t / 30) * 3, tL: 90, kL: 0, tR: 90, kR: 0, aF: 14, fF: 30, aB: 8, fB: 24, fist: 0, cube: 0 }, 3, bx, GRY, 1, .55);
-    const lf = (t * .8) % 120; g.fillStyle = '#3cae4a'; g.fillRect(-200 + lf * 1.4 + Math.sin(lf / 8) * 14, -10 + lf * 1.1, 6, 4); // lá rơi
-    const bd = (t * 1.5) % 360; g.fillStyle = '#222'; g.fillRect(-300 + bd, -80 + Math.sin(bd / 12) * 10, 6, 2); g.fillRect(-296 + bd, -83 + Math.sin(bd / 12 + 1) * 10, 4, 2); // chim bay
-  }
-}
-function drawBubble(cx, cy, r, kind, t) {
-  if (r < 2) return; g.save(); g.beginPath(); g.arc(cx, cy, r, 0, 6.284); g.clip(); g.translate(cx, cy); g.scale(r / 280, r / 280); sceneDraw(kind, t); g.restore();
-  g.strokeStyle = '#ffffff'; g.lineWidth = Math.min(6, 2 + r / 60); g.beginPath(); g.arc(cx, cy, r, 0, 6.284); g.stroke(); g.globalAlpha = .6; g.strokeStyle = '#bfe0ff'; g.beginPath(); g.arc(cx, cy, r + 3, -2.6, -1.4); g.stroke(); g.globalAlpha = 1;
-}
-function cutDraw() {
-  const t = cut.t, B = bubbleAt(t), face = me.face; g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
-  if (B) {
-    const kind = t < CUT.roll ? 'hero' : t < CUT.back ? sceneAt(t) : cut.dream;
-    if (t < CUT.zoom) { const [bx, by] = bub(); for (let i = 0; i < 3; i++) { const u = clamp((t - CUT.bubble) / 10 - i * .25, 0, 1); disc(lerp(bx + 22, bx + 4, i / 3) + 2, lerp(by + 58, by + 20, i / 3) + 2, 3 + i * 2, '#0a0b0e'); disc(lerp(bx + 22, bx + 4, i / 3), lerp(by + 58, by + 20, i / 3), (3 + i * 2) * u, '#ffffff'); } }
-    drawBubble(B[0], B[1], B[2], kind, t);
-    if (t >= CUT.roll && t < CUT.back) cineText('Giấc mơ: ' + DREAM_NAME[kind], 400, 382, 26, '#ffffff', clamp((t - CUT.roll) / 8, 0, 1) * clamp((CUT.back - t) / 10, 0, 1));
-  }
-  if (t >= CUT.out) { // nhảy ra khỏi bong bóng, đáp xuống chỗ đang nằm
-    const [bx, by] = bub(), u = clamp((t - CUT.out) / (CUT.wear - CUT.out), 0, 1), x = lerp(bx, me.x, u), y = lerp(by - 20, GY, u) - Math.sin(u * Math.PI) * 70;
-    if (u < 1) stamp(u < .85 ? { ...IDLES[cut.dream === 'adam' ? 3 : 2], ...JUMP.k[1][1], air: true, cube: 0 } : { ...IDLES[cut.dream === 'adam' ? 3 : 2], cube: 0 }, cut.dream === 'adam' ? 3 : 2, x, y + (u < .85 ? 100 : 0) * lerp(.2, SPRK, u), face, lerp(.2, SPRK, u));
-    if (t < CUT.out + 16) ring(bx, by - 20, (t - CUT.out) * 6, Math.max(1, 6 - (t - CUT.out) / 3), '#ffffff');
-  }
-  if (t >= CUT.wear) { const u = clamp((t - CUT.wear) / 14, 0, 1), out_ = clamp((CUT.end - t) / 12, 0, 1), x = me.x < 400 ? 590 : 210; bars(out_ * .8); line(x - 150 * u, 205, x + 150 * u, 205, 2, RED); cineText(DREAM_NAME[DREAM], x, 192, 32, '#ffffff', u * out_); cineText('Gia Tuấn · dạng 2', x, 230, 16, GOLD, u * out_); }
-  else bars(clamp(t / 20, 0, 1));
-  if (t < CUT.bubble) cineText('Zzz…', 400, 400, 24, '#d8e8f6', clamp((t - 10) / 10, 0, 1));
-  g.restore();
 }
 
 /* ---------- phím bấm ---------- */
