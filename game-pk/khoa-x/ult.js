@@ -11,7 +11,7 @@ function startUlt(a) {
   fx = []; dark = flash = shake = stop = 0; cam.t = 0; buf = null; say(''); $('name').textContent = 'Tia Beam Quét Màn';
   me.alt = me.vy = 0; me.x = clamp(400 - 230 * f, 90, W - 90); me.face = f; dm.face = -f; dm.x = clamp(400 + 200 * f, 110, W - 110); if (dm.hp > 0) dm.play('hit');
 }
-const beamOrigin = () => [me.x + 34 * ult.f, GY - 118];
+const beamOrigin = () => [me.x + 34 * SHRINK * ult.f, GY - 118 * SHRINK];
 function ultStep() {
   const u = ult, t = ++u.t, f = u.f, alive = dm.hp > 0 && !over;
   if (t === 2) thud(.3); if (t === UT.intro) { shake = 10; thud(.7); zapSfx(); }
