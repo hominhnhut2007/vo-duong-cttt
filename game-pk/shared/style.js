@@ -132,7 +132,7 @@
   const THEMES = {
     // Duy Khương: thành phố hoàng hôn, dạng 2 cháy cam (màu của Claude)
     khuong1: { sky: SKY_NIGHT, sun: [610, 212, 46, '#f3c58e'], far: '#4a3f5f', near: '#2c2a42', win: ['#e9b872', '#5e5a7c'], lit: .36, ground: GROUND_CITY },
-    khuong2: { sky: ['#1c0d0c', '#2c1411', '#471f17', '#6b2f20', '#96452c', '#bf6040'], sun: [610, 96, 34, '#f6dfb0'], far: '#3a1a14', near: '#170b0c', win: ['#d97757', '#54261b'], lit: .7, ground: ['#1d0f10', '#d97757', '#6b2f20'] },
+    khuong2: { sky: ['#0f0a1e', '#1a1033', '#2a1850', '#3f2372', '#5a3296', '#7d4bbd'], sun: [610, 96, 34, '#e6d2ff'], far: '#271846', near: '#0f0a1c', win: ['#a87bf0', '#39235f'], lit: .5, ground: ['#140d24', '#8a4be8', '#3f2372'] },
     // Diệp Thác: cùng hoàng hôn ở dạng 1, dạng 2 chìm xuống nước xanh sâu
     thac1: { sky: SKY_NIGHT, sun: [610, 212, 46, '#f3c58e'], far: '#4a3f5f', near: '#2c2a42', win: ['#e9b872', '#5e5a7c'], lit: .36, ground: GROUND_CITY },
     thac2: { sky: ['#040d12', '#07181f', '#0b252e', '#11363f', '#1a4c54', '#276368'], sun: [610, 96, 34, '#cfeee8'], far: '#0e2c36', near: '#061319', win: ['#3f8f96', '#14333c'], lit: .5, ground: ['#0c252d', '#3f7685', '#1b424c'], star: '#9fd6d8' },

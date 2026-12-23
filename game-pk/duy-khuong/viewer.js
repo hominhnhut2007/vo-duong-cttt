@@ -17,7 +17,8 @@ class Actor {
   base() { return this.form === 1 ? IDLE : HOV; }
   set() { return this.form === 1 ? A1 : A2; }
   play(n) { if (this.armor && this.hp > 0 && ['hit', 'launch', 'down'].includes(n)) { this.armorHit = 10; return; } // giáp: đang gồng chiêu thì vẫn mất máu nhưng không bị ngắt
-    this.an = n; this.landed = 0; if (FREE.includes(n)) this.chain = []; this.t = 0; this.i = -1; this.ft = 0; this.from = this.pose; }
+    this.an = n; this.landed = 0; if (FREE.includes(n)) this.chain = []; this.t = 0; this.i = -1; this.ft = 0; this.from = this.pose;
+    const h = this === me && HAN[this.form][n]; if (h && !ult && !cut) stamp1(this, h, this.set()[n].n); } // con dấu chữ Hán (luc.js)
   step() {
     const a = this.set()[this.an]; this.t++;
     if (this === me) passive(this);
@@ -41,9 +42,9 @@ class Actor {
     }
     this.armor = !!(a.armor && this.i < a.armor); if (this.armorHit) this.armorHit--;
     this.pose = mix(this.from, q, q.flurry ? .6 : a.smooth && this.i > 0 ? easeIO(clamp(this.ft / k[0], 0, 1)) : ease(clamp(this.ft / Math.min(k[0], k[0] > 30 ? 14 : this.form === 2 && k[0] < 9 ? 4 : 7), 0, 1)));
-    if (this.form === 1 && !q.flurry && !(a.smooth && this.i > 0)) this.pose = STYLE.tween(mix, this.from, q, this.ft, k[0], k[2]); // đường đi giữa hai dáng: shared/style.js
+    if (!q.flurry && !(a.smooth && this.i > 0)) this.pose = STYLE.tween(mix, this.from, q, this.ft, k[0], k[2]); // đường đi giữa hai dáng: shared/style.js
     if (this.form === 1 && k[0] > 14 && this.ft > 6 && !HOLDSTILL.includes(this.an)) { const w = Math.min(1, (this.ft - 6) / 8), s1 = Math.sin(this.t / 7), s2 = Math.sin(this.t / 5 + 1); this.pose = { ...this.pose, torso: this.pose.torso + s1 * 1.6 * w, head: (this.pose.head || 0) + s2 * 2 * w, aB: this.pose.aB + s2 * 4 * w, fB: this.pose.fB + s1 * 5 * w, y: (this.pose.y || 0) + Math.abs(s1) * -1.5 * w }; } // giữ dáng lâu thì vẫn thở, không đứng đơ
-    this.pose.air = this.form === 1 && (!!a.air || this.alt > 2);
+    this.pose.air = !!a.air || this.alt > 2;
   }
   draw(tint, alpha) {
     if (this.armorHit && alpha === undefined && !tint) tint = this.armorHit % 4 < 2 ? 'rgba(255,214,102,.55)' : undefined; // nháy vàng: đòn trúng vào giáp
@@ -53,11 +54,13 @@ class Actor {
     KREC = {}; const rec = KREC; try { (this.form === 1 ? draw1 : draw2)(pose); } finally { KREC = null; } g.setTransform(1, 0, 0, 1, 0, 0);
     if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
     g = dst; if (alpha !== undefined) g.globalAlpha = alpha;
-    if (this.form === 2) blit(X0, GY, SPRK, A0); // chỉ xúc tu đi qua bước chốt pixel chung
+    if (this.form === 2) { const ghost = alpha !== undefined; if (!ghost) { if (this.an !== 'lose') floorCurse(this); g.save(); g.translate(X0, GY - A0); g.scale(this.face, 1); spiritPaint(g, pose, 0, 0, tint ? .6 : 1, this); g.restore(); } } // DEEKAY sau lưng, vẽ đúng cỡ pixel sân
     // người: dán 1:1 nên từng pixel là pixel của ảnh mẫu
     let s = spr; if (tint) { s = tcv; tcx.globalCompositeOperation = 'copy'; tcx.drawImage(spr, 0, 0); tcx.globalCompositeOperation = 'source-atop'; tcx.fillStyle = tint; tcx.fillRect(0, 0, BW, BH); }
     const px = X0 + this.face * Math.round(rec.x * SPRK), py = GY - A0 + Math.round(rec.y * SPRK), k = 1 / SPRK, sm = g.imageSmoothingEnabled;
     g.imageSmoothingEnabled = false; g.save(); g.translate(px, py); g.scale(this.face, 1); g.drawImage(s, -CX, -CY); g.restore(); g.imageSmoothingEnabled = sm; g.globalAlpha = 1;
+    if (this.form === 2 && alpha === undefined && pose.cover > .5) { g.save(); g.translate(X0, GY - A0); g.scale(this.face, 1); spiritPaint(g, pose, 0, 0, .96, this, 'front'); g.restore(); }
+    if (this.form === 2 && alpha === undefined && !pose.noSword && !pose.rot) bladeFire(this);
     // lớp nháp chung giữ bản phóng to như mọi nhân vật khác: cảnh tuyệt kỹ chép hình từ đây
     octx.save(); octx.imageSmoothingEnabled = false; octx.translate(X0 + this.face * rec.x, GY + rec.y); octx.scale(this.face * k, k); octx.drawImage(s, -CX, -CY); octx.restore();
   }
@@ -161,13 +164,14 @@ const inBox = (v, x, w, h = 130) => Math.abs(v.x - x) < w && (v.alt || 0) < h;
 function fire(a, e) {
   const f = a.face, X = o => a.x + (a.pose.x + o) * f, Y = o => GY + o - a.alt;
   if (e.say) say(e.say); if (e.dark) dark = e.dark; if (e.flash) flash = e.flash; if (e.shake) shake = e.shake; if (e.hit) hurt(a, e.hit, 0, e.hit[1] >= 700);
-  if (e.arc) { const [x, y, r, a0, a1] = e.arc, px = X(x), py = Y(y); add(9, t => { g.save(); g.translate(Math.round(px), Math.round(py)); g.scale(f, 1); const k = 1 - t / 9, R1 = r * (1.12 + t * .02); const th = m => R1 - Math.min(R1 * m, 34 * m * 2); arc(0, 0, th(.55), R1 + 3, a0 - 6, a1 + 6, '#1a1024', k); arc(0, 0, th(.48), R1, a0, a1, a.form === 2 ? '#ff8a4c' : '#7fd4ff', k); arc(0, 0, th(.26), R1 - 3, a0, a1, '#fffaf0', k); g.restore(); }); }
+  if (e.arc) { const [x, y, r, a0, a1] = e.arc, px = X(x), py = Y(y); add(9, t => { g.save(); g.translate(Math.round(px), Math.round(py)); g.scale(f, 1); const k = 1 - t / 9, R1 = r * (1.12 + t * .02); const th = m => R1 - Math.min(R1 * m, 34 * m * 2); arc(0, 0, th(.55), R1 + 3, a0 - 6, a1 + 6, '#1a1024', k); arc(0, 0, th(.48), R1, a0, a1, a.form === 2 ? '#8a4be8' : '#7fd4ff', k); arc(0, 0, th(.26), R1 - 3, a0, a1, '#fffaf0', k); g.restore(); }); }
   if (e.line) { const [x, y, l] = e.line, px = X(x), py = Y(y); add(7, t => { for (let i = -2; i < 3; i++) line(px + f * i * i * 3, py + i * 7, px + f * (l + 20 - i * i * 8), py + i * 7, t < 4 ? 2 : 1, '#fffaf0'); }); }
   if (e.blink) { // lướt: chỉ vài vệt gió, không dựng lại tàn ảnh nhân vật (rất nặng)
-    const col = a.form === 2 ? '#d97757' : '#50c8ff'; add(9, t => { for (let i = 0; i < 3; i++) { const x = a.x - a.face * (24 + i * 8 + t * 5); line(x, GY - a.alt - 34 - i * 30, x - a.face * (58 - t * 5), GY - a.alt - 34 - i * 30, 2, col); } });
+    const col = a.form === 2 ? '#9d63f5' : '#50c8ff'; add(9, t => { for (let i = 0; i < 3; i++) { const x = a.x - a.face * (24 + i * 8 + t * 5); line(x, GY - a.alt - 34 - i * 30, x - a.face * (58 - t * 5), GY - a.alt - 34 - i * 30, 2, col); } });
   }
   if (e.boom) sparks(X(e.boom[1]), Y(e.boom[2]), e.boom[0], 12);
-  if (e.spark) sparks(X(e.spark[0]), Y(e.spark[1]), '#ffcfa8', 7);
+  if (e.spark) sparks(X(e.spark[0]), Y(e.spark[1]), a.form === 2 ? '#d9b8ff' : '#ffcfa8', a.form === 2 ? 4 : 5);
+  if (e.trail) bladeTrail(a, NGUYEN, 9);
   if (e.kit) KIT[e.kit](a, e);
   if (e.agents) {
     const C = [['#eafff8', '#10a37f'], ['#eef2ff', '#4285f4'], ['#fdf0e6', '#d97757']], cx = dm.x, P = [[-112, -256], [-30, -294], [52, -256]];
@@ -189,19 +193,21 @@ function fire(a, e) {
     const px = X(e.slam[0]);
     add(18, t => { for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const h = 26 - t * 1.5 - i * 3; if (h > 3) disc(px + s * (t * 5 + i * 14), GY - h / 2, Math.round(h / 3), i % 2 ? '#cbb9a2' : '#8f8474'); } line(px - 60 - t * 3, GY + 2, px + 60 + t * 3, GY + 2, 3, '#ffd9bd'); });
   }
-  if (e.rip) { const px = X(e.rip[0]), py = Y(e.rip[1]); add(10, t => { for (const [o, c] of [[0, '#d97757'], [9, '#fff0cf']]) { const q = 10 + t * 7 - o; if (q > 4) ring(px, py, q, Math.max(1, 8 - t), c); } }); }
-  if (e.quake) { const px = X(e.quake[0]); add(30, t => { for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const q = t * 13 - i * 34; if (q < 0) continue; const h = Math.max(0, 74 - q * .16 - i * 3) * Math.sin(Math.min(1, (t - i * 2.6) / 8) * Math.PI / 2) * (t > 20 ? (30 - t) / 10 : 1); if (h > 4) { line(px + s * q, GY, px + s * (q + 10), GY - h, 10, '#2a1210'); line(px + s * q, GY, px + s * (q + 10), GY - h, 6, '#d97757'); line(px + s * q, GY, px + s * (q + 8), GY - h * .7, 2, '#fff0cf'); } } }); }
+  if (e.cut) curseCut(a, ...e.cut);
+  if (e.rip && a.form === 2) clawMark(X(e.rip[0]), Y(e.rip[1]), f, 1); else if (e.rip) { const px = X(e.rip[0]), py = Y(e.rip[1]); add(10, t => { for (const [o, c] of [[0, '#9455db'], [9, '#eacfff']]) { const q = 10 + t * 7 - o; if (q > 4) ring(px, py, q, Math.max(1, 8 - t), c); } }); }
+  if (e.quake) { const px = X(e.quake[0]); add(30, t => { for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const q = t * 13 - i * 34; if (q < 0) continue; const h = Math.max(0, 74 - q * .16 - i * 3) * Math.sin(Math.min(1, (t - i * 2.6) / 8) * Math.PI / 2) * (t > 20 ? (30 - t) / 10 : 1); if (h > 4) { line(px + s * q, GY, px + s * (q + 10), GY - h, 10, '#1c0f2b'); line(px + s * q, GY, px + s * (q + 10), GY - h, 6, '#9455db'); line(px + s * q, GY, px + s * (q + 8), GY - h * .7, 2, '#eacfff'); } } }); }
   if (e.grab) { const x0 = dm.x, tx = clamp(a.x + e.grab[0] * f, 80, W - 70); a.held = dm.an !== 'idle' || Math.abs(dm.x - a.x) < 720; add(13, () => { }, t => { if (!a.held || over) return; if (dm.an !== 'hit') dm.play('hit'); const u = ease(t / 13); dm.x = lerp(x0, tx, u); dm.alt = e.grab[1] * u; dm.vy = 0; }); }
   if (e.drop) { dm.alt = 0; dm.vy = 0; }
-  if (e.barrage) { a.boost = a.parry ? 2 : 1; a.parry = 0; if (a.boost > 1) { flash = 8; say('Bạn nói QUÁ đúng! Đòn x2', 80); } add(30, () => { }, t => { if (t % 5 === 0) { hurt(a, [14 * a.boost, 420, 0]); sparks(X(rnd(180, 260)), Y(-rnd(80, 160)), '#ffcfa8', 6); } }); }
+  if (e.barrage) { a.boost = a.parry ? 2 : 1; a.parry = 0; if (a.boost > 1) { flash = 8; say('Bạn nói QUÁ đúng! Đòn x2', 80); } add(30, () => { }, t => { if (t % 5 === 0) { hurt(a, [14 * a.boost, 420, 0]); sparks(X(rnd(180, 260)), Y(-rnd(80, 160)), '#d9a9fe', 6); } }); }
   if (e.counter) hurt(a, [50 * a.boost, 460, 14, 'launch', 1]);
   if (e.pull && (dm.x - a.x) * f > 0 && Math.abs(dm.x - a.x) < 400) { const tx = a.x + 150 * f, x0 = dm.x; add(21, () => { }, t => { if (t > 6 && Math.abs(x0 - a.x) > 150) dm.x = lerp(x0, tx, ease((t - 6) / 15)); if (dm.an === 'idle') dm.play('hit'); }); }
   if (e.think) {
     const px = X(6);
-    add(e.think, t => { for (let i = 0; i < 14; i++) { const an = i * 2.4 + t / 14, r = 120 * (1 - ((t * 2 + i * 9) % 54) / 54) + 16; disc(px + Math.cos(an) * r, GY - 170 * SPRK + Math.sin(an) * r * .8, 2, i % 2 ? '#f6dfb0' : '#d97757'); } burst(px + 4, GY - 306, 12 + t * .45, t / 14, '#f0a37f', 12, 3); });
+    add(e.think, t => { for (let i = 0; i < 14; i++) { const an = i * 2.4 + t / 14, r = 120 * (1 - ((t * 2 + i * 9) % 54) / 54) + 16; disc(px + Math.cos(an) * r, GY - 170 * SPRK + Math.sin(an) * r * .8, 2, i % 2 ? '#d8b0f6' : '#9455db'); } lowres(q => { const y = GY - 206; for (let i = 0; i < 7; i++) stream(q, px + (noise(i + 3) - .5) * 560, i % 2 ? GY : 60, px + 4, y, 4 + t * .12, t * 1.6, i * 4.7); darkOrb(q, px + 4, y, 8 + t * .75, t, t > 24 ? 1 : 0); }); if (t % 4 === 0) shake = Math.max(shake, 4 + t / 5 | 0); });
   }
-  if (e.nova) { const px = X(6), y = GY - 150 * SPRK; add(20, t => { const r = ease(t / 20) * e.nova; burst(px, y, r, t / 30, '#d97757', 24, t < 10 ? 7 : 4); burst(px, y, r * .7, -t / 30, '#ffe2c4', 16, t < 10 ? 5 : 2); }); }
-  if (e.shield) { const px = X(76); add(e.shield, t => { for (let i = 0; i < 6; i++) { const b = i * 60 + t * 3; arc(px, GY - 132 * SPRK, 52, 58, b - 18, b + 18, i % 2 ? '#f6dfb0' : '#f0a37f'); } }); }
+  if (e.nova) blast(X(6), GY - 90, 230, PAL.chu, { up: 1 });
+  if (e.boom2) blast(X(e.boom2[0]), Y(e.boom2[1]), e.boom2[2], PAL.chu, { air: 1, lite: 1 });
+  if (e.shield) { const px = X(76); add(e.shield, t => { for (let i = 0; i < 6; i++) { const b = i * 60 + t * 3; arc(px, GY - 132 * SPRK, 52, 58, b - 18, b + 18, i % 2 ? '#d8b0f6' : '#b47ff0'); } }); }
   if (e.term) {
     const cx = dm.x;
     const L = ['> claude "đánh bại đối thủ"', '  đọc chuyển động địch…  xong', '  sửa 4 file…            xong', '  chạy test…             đạt', '  triển khai!'];
@@ -214,138 +220,15 @@ function fire(a, e) {
   if (e.compact) startUlt(a);
 }
 
-/* ---------- cảnh biến hình ---------- */
-let seenCut = false;
-function transform() {
-  if (cut || me.form === 2 || over) return; const r = route();
-  if (!r) return say(me.full || me.ctx >= 100 ? 'Cần thêm 1 vạch năng lượng' : 'Chưa mở khoá dạng 2', 60);
-  me.en -= r.cost; if (r.id === 'low') { me.rescue = 0; }
-  me.alt = me.vy = 0; me.pose = { ...me.pose, x: 0 }; me.play('idle'); cut = { t: seenCut ? 112 : 0 }; seenCut = true; fx = []; buf = null; stop = 0; say('');
-  if (Math.abs(dm.x - me.x) < 190) dm.x = clamp(me.x + 210 * me.face, 70, W - 70); $('name').textContent = 'Cấp Quyền Truy Cập'; }
-// Mốc khung hình: cận mặt 0, hộp xin quyền 50, Claude chui ra 112, bò lên người 178, giành quyền 246, mở mắt 292, đứng dậy 330, trả về trận 372.
-function cutStep() {
-  const t = ++cut.t; dark = 12; if (flash) flash--; if (shake) shake--; // sân đấu dừng trong cảnh, phải tự tắt chớp
-  if (t === 92) shake = 8;
-  if (t === 152 || t === 205 || t === 232) shake = 10;
-  if (t === 292 && me.form === 1) { me.form = 2; me.ctx = 0; me.full = 0; me.hp = Math.min(1000, me.hp + 150); me.en = Math.max(me.en, 100); me.auto = 30; me.pose = { ...HOV, y: -8 }; me.play('idle'); buttons(); }
-  if (t === 372) { shake = 16; fire(me, { quake: [0, 0] }); hurt(me, [60, 800, 20, 'launch', 1], 0, 1); stop = 0; $('name').textContent = ''; }
-  if (t >= 404) cut = null;
-}
-function cutBack() { }
+/* ---------- dụng cụ dựng cảnh (cảnh biến hình và tuyệt kỹ: canh.js) ---------- */
 function cineText(s, x, y, size, col, al = 1, align = 'center') { g.globalAlpha = al; g.font = `800 ${size}px "Segoe UI",system-ui,sans-serif`; g.textAlign = align; g.fillStyle = '#0d0605'; g.fillText(s, x + 2, y + 2); g.fillStyle = col; g.fillText(s, x, y); g.textAlign = 'left'; g.globalAlpha = 1; }
 function bars(k) { g.fillStyle = '#000'; g.fillRect(0, 0, W, 56 * k); g.fillRect(0, H - 56 * k, W, 56 * k); }
 function stamp(pose, form, x, y, face, k) { g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(face * k, k); (form === 1 ? draw1 : draw2)(pose); g.restore(); }
 function rays(x, y, col, t, r0) { g.strokeStyle = col; g.lineCap = 'butt'; for (let i = 0; i < 26; i++) { const a = i * .2417 + t / 90, r = r0 + (i * 53 + t * 9) % 150; g.lineWidth = i % 3 ? 2 : 5; g.beginPath(); g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); g.lineTo(x + Math.cos(a) * 640, y + Math.sin(a) * 640); g.stroke(); } }
-function codeRain(t, al) {
-  g.globalAlpha = al; g.font = '700 13px Consolas,monospace';
-  const L = ['claude.takeover()', 'grant(body)', 'const khuong = host', '> allow: true', 'await merge()', 'sudo --yes'];
-  for (let i = 0; i < 24; i++) { g.fillStyle = i % 4 ? '#8f3f28' : '#f0a37f'; g.fillText(L[(i * 5) % L.length], (i * 137) % 780, ((i * 71 + t * (3 + i % 4)) % 500) - 20); }
-  g.globalAlpha = 1;
-}
-function claudeBody(x, y, r, t) { // lõi của Claude: tia sáng cam biết bò
-  burst(x, y, r * 1.75 + Math.sin(t / 3) * r * .15, t / 17, '#2a1210', 12, Math.max(3, r * .36 | 0)); burst(x, y, r * 1.65 + Math.sin(t / 3) * r * .15, t / 17, '#d97757', 12, Math.max(2, r * .24 | 0));
-  disc(x, y, r + 2 | 0, '#2a1210'); disc(x, y, r | 0, '#d97757'); disc(x - r * .15, y - r * .15, r * .55 | 0, '#f6c79a');
-}
-function limb(x, y, k, ex, ey, up, side, open, grow) { if (grow <= .05) return; g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(k, k); tentacle(0, 0, ex, ey, up, side, open, grow); g.restore(); }
-let CUTBUF = null;
-function invaded(pose, x, y, f, k, bx, by, r, t) { // dạng 1 bị màu cam và mạch điện lan dần từ chỗ Claude bám
-  CUTBUF = CUTBUF || mkbg(); const q = CUTBUF.getContext('2d'), keep = g; q.clearRect(0, 0, W, H); q.imageSmoothingEnabled = false; g = q;
-  stamp(pose, 1, x, y, f, k);
-  if (r > 0) {
-    q.save(); q.globalCompositeOperation = 'source-atop'; disc(bx, by, r | 0, 'rgba(217,119,87,.5)');
-    for (let i = 0; i < 11; i++) { let px = bx, py = by; const a = i * .571 + .3; for (let n = 1; n <= 6; n++) { const d = r * n / 6, nx = bx + Math.cos(a + Math.sin(i * 3 + n) * .35) * d, ny = by + Math.sin(a + Math.sin(i * 5 + n) * .35) * d; line(px, py, nx, ny, 3, (n + (t >> 2)) % 5 ? '#ff8a4c' : '#fff0cf'); px = nx; py = ny; } }
-    q.restore();
-  }
-  g = keep; g.drawImage(CUTBUF, 0, 0);
-}
-function cutDraw() {
-  const t = cut.t; if (t >= 372) return;
-  const f = me.face, fill = c => { g.fillStyle = c; g.fillRect(0, 0, W, H); };
-  const base = { ...IDLE };
-  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
-  if (t < 50) { // 1. cận mặt: kiếm nóng lên
-    fill('#120808'); rays(400, 215, '#3a1a14', t, 250);
-    const k = 6.2 + t * .022, x = 400 - 4 * k * f, y = 215 + 150 * k;
-    stamp({ ...base, head: Math.sin(t / 9) * 1.5 }, 1, x, y, f, k);
-    g.globalCompositeOperation = 'lighter'; const lg = g.createLinearGradient(400 + 320 * f, 450, 400, 180); lg.addColorStop(0, `rgba(217,119,87,${.15 + t / 140})`); lg.addColorStop(1, 'rgba(217,119,87,0)'); g.fillStyle = lg; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
-    bars(clamp(t / 12, 0, 1)); cineText('Sao kiếm nóng dữ vậy…?', 400, 422, 20, '#f6dfb0', clamp((t - 10) / 10, 0, 1));
-  } else if (t < 112) { // 2. hộp xin quyền: định bấm Từ chối thì trượt tay
-    fill('#120808'); codeRain(t, .5);
-    const u = ease(clamp((t - 50) / 10, 0, 1)), w = 520 * u, h = 210 * u, x = 400 - w / 2, y = 215 - h / 2, hit = t >= 92;
-    box(x, y, w, h, '#fbf7ef', '#d97757');
-    if (u === 1) {
-      g.fillStyle = '#d97757'; g.fillRect(x, y, w, 26); burst(x + 18, y + 13, 9, t / 14, '#fff6e0', 10, 2); cineText('Yêu cầu quyền', 400, y + 18, 13, '#fff6e0');
-      g.fillStyle = '#2a211c'; g.font = '800 24px "Segoe UI",sans-serif'; g.textAlign = 'center'; g.fillText('Claude muốn truy cập toàn bộ cơ thể', 400, y + 84); g.font = '400 14px "Segoe UI",sans-serif'; g.fillText('Bao gồm: tay, chân, kính và katana.', 400, y + 112); g.textAlign = 'left';
-      box(x + 70, y + 140, 160, 42, '#e3ddd2', '#2a211c'); box(x + 290, y + 140, 160, 42, hit ? '#ffb48f' : '#d97757', '#2a211c');
-      g.fillStyle = '#2a211c'; g.font = '800 17px "Segoe UI",sans-serif'; g.textAlign = 'center'; g.fillText('Từ chối', x + 150, y + 167); g.fillText('Cho phép', x + 370, y + 167); g.textAlign = 'left';
-      const a = ease(clamp((t - 62) / 18, 0, 1)), b = clamp((t - 84) / 6, 0, 1), cx = lerp(lerp(690, x + 170, a), x + 385, b), cy = lerp(lerp(420, y + 168, a), y + 166, b);
-      for (const [w2, c] of [[9, '#0d0605'], [5, '#ffffff']]) { line(cx, cy, cx, cy + 24, w2, c); line(cx, cy, cx + 17, cy + 17, w2, c); line(cx, cy + 24, cx + 17, cy + 17, w2, c); line(cx + 7, cy + 19, cx + 14, cy + 32, w2, c); }
-      if (hit) for (let i = 0; i < 2; i++) { const rr = (t - 92) * 9 - i * 24; if (rr > 0) ring(x + 385, y + 162, rr, 3, '#fff6e0'); }
-    }
-    bars(1); if (t >= 96) cineText('Ơ, t bấm nhầm…!', 400, 422, 22, '#ffffff');
-  } else if (t < 178) { // 3. cận lưỡi kiếm: thép phồng lên, xúc tu thò ra bám lưỡi, rồi Claude chui ra
-    fill('#160a09'); codeRain(t, .45);
-    const q = t - 112, k = 5 + q * .012, x = 400 - 85 * k * f, y = 235 + 124 * k, j = q > 30 && q < 54 ? (t % 2 ? 3 : -3) : 0;
-    stamp({ ...base, torso: 0 }, 1, x + j, y, f, k);
-    const sx = 400 + j, sy = 235;
-    g.globalCompositeOperation = 'lighter'; for (const [r, a] of [[130, .1], [90, .14], [56, .2]]) disc(sx, sy, r, `rgba(217,119,87,${a * clamp(q / 16, 0, 1)})`); g.globalCompositeOperation = 'source-over';
-    for (let i = 0; i < 3; i++) { const r = (q * 2.6 + i * 26) % 78; if (q < 46) ring(sx, sy, r + 4, 3, i % 2 ? '#f6dfb0' : '#d97757'); }
-    disc(sx, sy, ease(clamp(q / 22, 0, 1)) * 34 | 0, '#2a1210'); disc(sx, sy, ease(clamp(q / 22, 0, 1)) * 28 | 0, '#8f3f28');
-    [[-88, -44, 1, -1], [92, -38, 1, 1], [-70, 62, 0, -1], [78, 66, 0, 1]].forEach(([ex, ey, up, side], i) => limb(sx, sy, 2, ex, ey, up, side, q > 34 + i * 4 ? .25 : 1, ease(clamp((q - 14 - i * 7) / 14, 0, 1))));
-    const out = ease(clamp((q - 40) / 22, 0, 1)); if (out > 0) claudeBody(sx, sy - out * 34, 12 + out * 34, t);
-    bars(1); if (q > 24) cineText(q < 46 ? 'Ủa, cái gì trong kiếm vậy?!' : 'Xin chào. Mình vào đây nhé.', 400, 422, 20, q < 46 ? '#ffffff' : '#ffb48f');
-  } else if (t < 246) { // 4. Claude bò dọc cánh tay ra sau lưng, cắm vào gáy, màu cam lan khắp người
-    fill('#1c0d0c'); codeRain(t, .35); rays(400, 230, '#3a1a14', t / 2, 210);
-    const q = t - 178, k = 2.05, x = 400 - 6 * k * f, y = 425, fight = q < 48 ? (t % 4 < 2 ? 1 : -1) : 0;
-    const pose = { ...base, torso: -8 + fight * 6, head: -10 + fight * 9, aF: 60 + fight * 26, fF: 100 + fight * 30, sa: 150 + fight * 26, aB: -40 - fight * 20, fB: 40 - fight * 26, x: fight * 3 };
-    const P = (lx, ly) => [x + lx * k * f, y + ly * k];
-    const u = ease(clamp(q / 34, 0, 1)), path = [P(85, -124), P(59, -83), P(26, -118), P(-26, -126)];
-    const seg = Math.min(2, u * 3 | 0), v = u * 3 - seg, cx = lerp(path[seg][0], path[seg + 1][0], v), cy = lerp(path[seg][1], path[seg + 1][1], v) - Math.sin(v * Math.PI) * 14;
-    const [bx, by] = P(-26, -126);
-    invaded(pose, x, y, f, k, bx, by, q > 34 ? ease(clamp((q - 34) / 30, 0, 1)) * 250 : 0, t);
-    if (u < 1) { // đang bò: chân xúc tu bước theo, để lại vệt cam
-      for (let i = 0; i < 14; i++) { const w = u * i / 14 * 3, s0 = Math.min(2, w | 0), z = w - s0; disc(lerp(path[s0][0], path[s0 + 1][0], z), lerp(path[s0][1], path[s0 + 1][1], z), 3 + i / 4 | 0, i % 2 ? '#d97757' : '#a8431f'); }
-      for (let i = 0; i < 4; i++) { const n = i * 1.571 + .785, step = Math.sin(t / 2 + i * 2) * 12; limb(cx, cy, .55, Math.cos(n) * 66 + step, Math.sin(n) * 58, Math.sin(n) < 0 ? 1 : 0, Math.cos(n) < 0 ? -1 : 1, .15, .9); }
-      claudeBody(cx, cy, 20, t);
-    } else { // đã cắm vào lưng: bốn xúc tu mọc dần từ đó
-      [[-120, -70, 1, -1], [104, -104, 1, 1], [-118, 78, 0, -1], [96, 84, 0, 1]].forEach(([ex, ey, up, side], i) => { g.save(); g.translate(Math.round(bx), Math.round(by)); g.scale(f, 1); const gr = ease(clamp((q - 36 - i * 7) / 14, 0, 1)); if (gr > .05) tentacle(0, 0, ex, ey, up, side, .7, gr); g.restore(); });
-      claudeBody(bx, by, 15, t);
-    }
-    bars(1); if (q < 48) cineText('Bỏ ra! Bỏ t ra!', 400, 422, 22, '#ffffff'); else cineText('Đang cài đặt vào: tay… chân… ' + 'gáy…'.slice(0, (q - 48) / 3 | 0), 400, 422, 18, '#ffb48f');
-  } else if (t < 292) { // 5. mất quyền điều khiển: xúc tu chống đất nhấc người lên, tay chân buông dần
-    fill('#1c0d0c'); codeRain(t, .3); rays(400, 200, '#3a1a14', t / 2, 200);
-    const q = t - 246, u = ease(clamp(q / 34, 0, 1)), k = 1.45, x = 400 - 4 * k * f, y = 420;
-    const limp = { ...base, air: true, flip: 1, torso: 14, head: 30, aF: 6, fF: 10, sa: 14, aB: -8, fB: 4, tL: -8, kL: -14, tR: 10, kR: -6, fL: 24, fR: 28 };
-    const pose = mix(base, limp, u); pose.air = u > .15; pose.y = -u * 46 + Math.sin(t / 5) * 2 * u;
-    const [bx, by] = [x - 26 * k * f, y + (-128 + pose.y) * k], floor = y - by;
-    g.save(); g.translate(Math.round(bx), Math.round(by)); g.scale(f, 1);
-    tentacle(0, 0, -120, -70 - u * 20, 1, -1, 1, 1); tentacle(0, 0, 130, -90 - u * 30, 1, 1, 1, 1); tentacle(0, 0, -100, floor, 0, -1, .8, 1); tentacle(0, 0, 124, floor, 0, 1, .8, 1); g.restore();
-    invaded(pose, x, y, f, k, bx, by, 250, t); claudeBody(bx, by, 13, t);
-    bars(1); if (q > 8) cineText(q < 30 ? 'Tay t… không nghe t nữa…' : '…', 400, 422, 20, '#d9cfc4');
-  } else if (t < 330) { // 6. cận mặt: đầu gục, rồi từ từ ngẩng lên, giọng đã là của Claude
-    const q = t - 292; fill('#120808'); codeRain(t, .25);
-    const k = 5.6 + q * .02, x = 400 - 3 * k * f, y = 215 + 205 * k;
-    stamp({ ...HOV, y: -8, head: lerp(30, -4, ease(clamp((q - 12) / 16, 0, 1))) }, 2, x, y, f, k);
-    const s1 = '> quyền điều khiển: CLAUDE ✓', n = clamp((q - 6) * 2, 0, s1.length); g.font = '700 17px Consolas,monospace'; g.fillStyle = '#ffb48f'; g.fillText(s1.slice(0, n), 30, 90);
-    bars(1); if (q > 20) cineText('Từ đây để mình lo nhé.', 400, 422, 22, '#ffffff');
-  } else { // 7. ngay tại sân: xúc tu chống xuống từng cái, trời cam lan ra từ chỗ Khương đứng
-    const q = t - 330, x = clamp(me.x, 190, 610);
-    g.drawImage(bgc, 0, 0); g.save(); g.beginPath(); g.arc(x, 290, ease(clamp(q / 34, 0, 1)) * 900, 0, 6.284); g.clip(); g.drawImage(bgc2, 0, 0); g.restore();
-    const k = lerp(1.6, 1.3, ease(clamp(q / 30, 0, 1))), a = ease(clamp(q / 10, 0, 1)), b = ease(clamp((q - 8) / 10, 0, 1));
-    stamp({ ...HOV, y: -8 - Math.sin(clamp(q / 20, 0, 1) * Math.PI) * 14, t: [[-92, -178, 1], [88, -172, 1], [lerp(-150, -82, a), lerp(-120, -4, a), 0], [lerp(146, 78, b), lerp(-120, -4, b), 0]] }, 2, x, 408, f, k);
-    for (const [at0, dx] of [[10, -82], [18, 78]]) if (q >= at0 && q < at0 + 12) for (let i = -3; i < 4; i++) disc(x + dx * k * f + i * (q - at0) * 4, 406 - Math.abs(i) - (q - at0), Math.max(1, 7 - (q - at0) / 2) | 0, '#c9bfc9');
-    const u = ease(clamp((q - 12) / 10, 0, 1)), px = lerp(x < 400 ? 900 : -420, x < 400 ? 424 : 22, u);
-    box(px, 262, 354, 92, '#1c0d0c', '#d97757'); g.fillStyle = '#d97757'; g.fillRect(px, 262, 8, 92);
-    cineText('DUY KHƯƠNG', px + 28, 290, 17, '#f6dfb0', 1, 'left'); cineText('CLAUDE CHIẾM QUYỀN', px + 28, 324, 28, '#ffffff', 1, 'left'); cineText('[ NGƯỜI DÙNG: CLAUDE ]', px + 28, 345, 13, '#f0a37f', 1, 'left');
-    bars(clamp((372 - t) / 8, 0, 1));
-  }
-  g.restore();
-}
-
 /* ---------- phím bấm ---------- */
 const key = {};
-const M1 = [['J', 'j', 'Kiếm liên trảm (bấm 4 lần)'], ['S+J', 'sj', 'Tảo Địa Trảm: quét chân'], ['K J', 'kj', 'Thiên Giáng Trảm'], ['U', 'u', 'ChatGPT: Tam Liên Kiếm Khí'], ['W+U', 'wu', 'Gemini: Song Long Thăng Thiên'], ['S+U', 'su', 'Claude: Cư Hợp Nhất Thiểm'], ['I', 'i', 'Vạn Kiếm Quy Tông'], ['W+I', 'wi', 'Lĩnh Vực: Trảm Không'], ['', 'cs', 'Gạt kiếm phản trảm (thủ đúng lúc)'], ['S+I', 'tf', 'Biến hình'], ['L', 'dash', 'Thuấn Bộ (lướt)'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'win', 'Thắng']];
-const M2 = [['J', 'j', 'Đa Luồng (bấm liên tục)'], ['S+U', 'sj', 'Garbage Collector: tóm đập'], ['K J', 'kj', 'Deploy'], ['U', 'u', 'Kraken: Mũi Khoan'], ['W+U', 'wu', 'Extended Thinking'], ['S+J', 'su', 'Bạn Nói Hoàn Toàn Đúng!'], ['I', 'i', 'Kraken: Bom Tensor'], ['S+I', 'si', 'Context Compacted'], ['L', 'dash', 'Phóng xúc tu (lướt)'], ['', 'hit', 'Trúng đòn'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
+const M1 = [['J', 'j', 'Trảm (bấm 4 lần)'], ['S+J', 'sj', 'Tảo: quét chân'], ['K J', 'kj', 'Giáng: chém từ trên không'], ['U', 'u', 'Khí: ba lưỡi kiếm khí'], ['W+U', 'wu', 'Long: hai rồng'], ['S+U', 'su', 'Thiểm: rút kiếm lướt chém'], ['I', 'i', 'Kiếm: mưa kiếm'], ['W+I', 'wi', 'Không: chém khắp sân'], ['', 'cs', 'Phản (thủ đúng lúc)'], ['S+I', 'tf', 'Nhập (biến hình)'], ['L', 'dash', 'Bộ (lướt)'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'win', 'Thắng']];
+const M2 = [['J', 'j', 'Trảm (bấm liên tục)'], ['S+U', 'sj', 'Nã: tóm đập'], ['K J', 'kj', 'Trụy: lao từ trời xuống'], ['U', 'u', 'Toản: mũi khoan'], ['W+U', 'wu', 'Bạo: gồng rồi nổ'], ['S+J', 'su', 'Phản: đỡ rồi đấm trăm quyền'], ['I', 'i', 'Diệt: quả cầu hố đen'], ['S+I', 'si', 'Vực: khai triển lãnh địa'], ['L', 'dash', 'Bộ (lướt)'], ['', 'hit', 'Trúng đòn'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
 const AI = ['u', 'wu', 'su'], COST = { 1: { i: 100, wi: 200 }, 2: { i: 100, si: 300 } };
 function go(n) { buf = null; me.play(n); $('name').textContent = me.set()[n].n || ''; }
 function canCancel(n) { // nối đòn đang đánh sang chiêu khác
@@ -380,7 +263,7 @@ function fill() { me.en = 300; if (me.form === 1) me.ctx = 100; }
 function toggleBot() { bot = !bot; botCd = 40; buttons(); }
 function toggleSlow() { slow = !slow; buttons(); }
 function buttons() {
-  const b = $('btns'); b.innerHTML = ''; $('ttl').textContent = me.form === 1 ? 'Dạng 1: DKDZ + katana AI' : 'Dạng 2: Claude chiếm quyền';
+  const b = $('btns'); b.innerHTML = ''; $('ttl').textContent = me.form === 1 ? 'Dạng 1: DKDZ + katana AI' : 'Dạng 2: DKDZ + DEEKAY';
   const mk = (k, l, f, p) => { const e = document.createElement('button'); if (k) { const q = document.createElement('kbd'); q.textContent = k; e.append(q); } e.append(l); if (p !== undefined) e.setAttribute('aria-pressed', p); e.onclick = f; b.append(e); };
   (me.form === 1 ? M1 : M2).forEach(([k, n, l]) => mk(k, l, () => act(n)));
   mk('1', 'Về dạng 1', () => reset(1)); mk('2', 'Sang thẳng dạng 2', () => reset(2)); mk('3', 'Nạp đầy', fill); mk('B', 'Bot đánh trả', toggleBot, bot); mk('T', 'Xem chậm', toggleSlow, slow);
@@ -401,7 +284,7 @@ addEventListener('blur', () => { for (const k in key) key[k] = 0; });
 /* ---------- sân đấu + vòng lặp ---------- */
 const mkbg = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }, bgc = mkbg(), bgc2 = mkbg();
 function stage() { STYLE.stage(bgc, 'khuong1'); STYLE.stage(bgc2, 'khuong2'); } // sân chung: shared/style.js
-function autoHit(f) { // hai xúc tu phụ tự săn địch, không cần bấm
+function autoHit(f) { // tay thứ ba của DEEKAY tự săn địch, không cần bấm
   const flip = Math.floor(T / 48) % 2 ? 1 : -1;
   add(20, t => {
     const u = t < 7 ? ease(t / 7) : 1 - ease((t - 7) / 13), x = me.x + me.pose.x * me.face, y = GY - 152 * SPRK + me.pose.y, D = Math.abs(dm.x - x) - 8; if (u < .06) return;
@@ -418,7 +301,7 @@ function world() { for (const a of [me, dm]) if (a.brk > 0) a.brk--;
     const d = dm.x - me.x; if (me.auto > 0) me.auto--;
     if (me.auto <= 0 && Math.abs(d) < 340 && dm.an !== 'down' && !['hit', 'lose', 'win', 'i', 'si'].includes(me.an)) { me.auto = 80; autoHit(Math.sign(d) || 1); }
   }
-  const r = route(); if (r && warned !== r.id) { warned = r.id; if (r.id !== 'full') say(r.id === 'low' ? 'Pin yếu! S+I để cầu cứu Claude' : 'Context đầy! Bấm S+I', 110); } if (!r) warned = '';
+  const r = route(); if (r && warned !== r.id) { warned = r.id; if (r.id !== 'full') say(r.id === 'low' ? 'Kiệt sức! S+I để gọi DEEKAY' : 'Context đầy! Bấm S+I', 110); } if (!r) warned = '';
   const solid = o => !['dash', 'launch', 'down'].includes(o.an) && !o.alt, gap = dm.x - me.x;
   if (solid(me) && solid(dm) && Math.abs(gap) < 64) { const s = gap < 0 ? -1 : 1; dm.x = clamp(dm.x + 3 * s, 70, W - 70); me.x = clamp(me.x - 3 * s, 70, W - 70); }
   if (!bot) { if (dm.an === 'run') dm.play('idle'); return; }
