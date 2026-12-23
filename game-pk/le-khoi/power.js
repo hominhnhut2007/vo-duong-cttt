@@ -18,31 +18,19 @@ function ring(x, y, r, w, c) {
   const n = Math.ceil(r * 1.6);
   for (let i = 0; i < n; i++) { const a = i / n * 6.283, b = (i + 1) / n * 6.283; line(x + Math.cos(a) * r, y + Math.sin(a) * r, x + Math.cos(b) * r, y + Math.sin(b) * r, Math.round(w), c); }
 }
-// chớp hình gai nhọn, to theo sát thương
-function impactStar(x, y, r, dirX, col) {
-  const spikes = Array.from({ length: 11 }, (_, i) => [i / 11 * 6.283 + rnd(-.2, .2), rnd(.55, 1.35)]);
-  add(13, t => {
-    const k = ease(Math.min(1, (t + 2) / 4)), fade = t > 5 ? 1 - (t - 5) / 8 : 1;
-    for (const [w, c, m] of [[11, '#1a1024', 1.12], [7, col, 1], [3, r < 66 ? col : '#ffffff', .72]]) for (const [a, len] of spikes) {
-      const R1 = r * len * k * m * (Math.cos(a) * dirX > .4 ? 1.7 : 1), i0 = t > 4 ? R1 * (t - 4) / 9 : 0;
-      line(x + Math.cos(a) * i0, y + Math.sin(a) * i0, x + Math.cos(a) * R1, y + Math.sin(a) * R1, Math.max(1, Math.round(w * fade)), c);
-    }
-    if (t < 5 && r >= 66) disc(x, y, Math.round(r * .2 * (1 - t / 6)), '#ffffff');
-    ring(x, y, r * .6 + t * r * .14, Math.max(1, 6 - t / 2), r < 66 ? col : '#fff6e0');
-  });
-}
 // gọi mỗi khi có đòn trúng
 function impact(v, a, dmg, kind, soft) {
-  const d = v.x >= a.x ? 1 : -1, y = GY - (v.alt || 0) - rnd(96, 128), big = !!kind || dmg >= 40;
+  const d = v.x >= a.x ? 1 : -1, H_ = HITDIR, alt = v.alt || 0, y = clamp(H_ ? H_.y : GY - alt - 66, GY - alt - 92, GY - alt - 26), x = v.x - 13 * d, big = !!kind || dmg >= 40, form = a.form === 2 ? 2 : 1;
   v.heavy = !soft && dmg >= 80; v.hurtT = soft ? 3 : 8;
-  if (soft) { impactStar(v.x - 14 * d, y, 18, d, '#d8d0ff'); return 0; }
-  impactStar(v.x - 14 * d, y, clamp(22 + dmg * .55, 26, 92), d, a.form === 2 ? '#ffe08a' : '#8fe0ff');
+  if (soft) { hitSam(x, GY - alt - 66, d > 0 ? -.4 : 3.5, 20, form); return 0; }
+  hitSam(x, y, H_ ? H_.a : d > 0 ? -.2 : 3.34, dmg, form, kind);
   v.slide = kind ? d * clamp(3 + dmg * .09, 3, 11) : 0;
   dust(v.x, GY, big ? 12 : 5, d, big ? 9 : 6);
   punch(clamp(dmg / 900, .025, .14), big ? 16 : 9, v.x, y);
   shake = Math.max(shake, clamp(dmg / 6, 4, 22) | 0);
-  if (dmg >= 80) { debris(v.x, GY - 6, 7); add(5, t => { g.fillStyle = `rgba(10,6,16,${.45 - t * .08})`; g.fillRect(-60, -60, W + 120, H + 120); for (let i = 0; i < 18; i++) { const n = i * .349 + .1, r0 = 130 + (i * 37 % 90); line(v.x + Math.cos(n) * r0, y + Math.sin(n) * r0, v.x + Math.cos(n) * 620, y + Math.sin(n) * 620, i % 3 ? 2 : 5, '#fff6e0'); } }, null, 1); }
-  if (kind === 'down' || kind === 'launch') crack(v.x, dmg >= 60);
+  if (dmg >= 80) debris(v.x, GY - 6, 7);
+  if (dmg >= 140) { add(5, t => { g.fillStyle = `rgba(10,6,16,${.45 - t * .08})`; g.fillRect(-60, -60, W + 120, H + 120); for (let i = 0; i < 18; i++) { const n = i * .349 + .1, r0 = 130 + (i * 37 % 90); line(v.x + Math.cos(n) * r0, y + Math.sin(n) * r0, v.x + Math.cos(n) * 620, y + Math.sin(n) * 620, i % 3 ? 2 : 5, '#fff6e0'); } }, null, 1); }
+  if (kind === 'down' || kind === 'launch') { crack(v.x, dmg >= 60); crackle(v.x, dmg >= 140 ? 130 : 80, form); }
   return clamp(4 + dmg / 14, 4, 13) | 0;
 }
 function stepPower() {
@@ -53,8 +41,8 @@ function stepPower() {
   if (cam.t > 0) cam.t--;
 }
 // tàn ảnh khi ra đòn
-function ghosts(a) {
-  const h = a.trail || (a.trail = []), attacking = !FREE.includes(a.an) && !['dash', 'hit', 'launch', 'down', 'lose', 'win'].includes(a.an);
+function ghosts(a) { // vệt chém đã theo lưỡi rìu, nên tàn ảnh chỉ còn ở lúc lao người
+  const h = a.trail || (a.trail = []), attacking = a.an === 'su';
   if (attacking && a.ft < 9 && !stop) for (const [i, p] of [[0, h[h.length - 5]], [1, h[h.length - 3]]]) {
     if (!p || p.form !== a.form || Math.abs(p.x + p.pose.x - a.x - a.pose.x) + Math.abs((p.pose.aF || 0) - (a.pose.aF || 0)) / 3 + Math.abs(p.pose.torso - a.pose.torso) < 9) continue;
     const keep = [a.x, a.pose]; a.x = p.x; a.pose = p.pose; a.draw(a.form === 2 ? 'rgb(255,214,90)' : 'rgb(120,200,255)', .2 + i * .18); [a.x, a.pose] = keep;

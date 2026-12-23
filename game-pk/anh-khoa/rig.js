@@ -141,15 +141,16 @@ function drawBody(p, form) { // gốc toạ độ: điểm chạm đất. form 1
     pantLeg(hx, kx, ky, ax, ay, Q, back);
     shoe(ax, ay + 2, f, form);
   };
-  if (!(p.aB > 10 || p.fB > 35)) arm(-36, p.aB, p.fB, true);
+  const front = (p.aB > 10 || p.fB > 35) && p.aB < 76; // tay sau gập trước ngực thì đè lên thân; giơ cao qua vai thì khuất sau đầu
+  if (!front) arm(-36, p.aB, p.fB, true);
   leg(-16, p.tL, p.kL, p.fL, true);
   leg(16, p.tR, p.kR, p.fR, false);
   g.save(); g.rotate(t);
   part(form === 2 ? 'torso2' : 'torso', 0, 0); // áo khoác chép từng pixel (dạng 2: áo trắng viền vàng)
-  g.save(); g.translate(8, -66); g.rotate(p.head * R);
-  headDraw(p, form); g.restore();
   g.restore();
-  if (p.aB > 10 || p.fB > 35) arm(-36, p.aB, p.fB, true); // tay sau gập ra trước ngực thì vẽ đè lên thân
+  if (front) arm(-36, p.aB, p.fB, true); // tay sau đè lên thân nhưng luôn nằm dưới đầu, không che mặt
+  g.save(); g.rotate(t); g.translate(8, -66); g.rotate(p.head * R);
+  headDraw(p, form); g.restore();
   arm(30, p.aF, p.fF, false);
   g.restore();
 }

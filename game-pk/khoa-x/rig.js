@@ -1,5 +1,5 @@
 // Model của KhoaX. Dạng 1 cắt thẳng từ ảnh mẫu, đúng từng pixel (NGUOI, gần cuối file). Các mảnh PARTS dưới đây chỉ còn dùng cho dạng 2.
-// Mảnh pixel ghép xoay quanh khớp; tay áo, cẳng tay và ống quần là ống nối vai–khuỷu–cổ tay và hông–gối–mắt cá. Mỗi pixel gốc = 2 đơn vị vẽ, thu về sân với SPRK = .5.
+// Mảnh pixel ghép xoay quanh khớp; tay áo, cẳng tay và ống quần là ống nối vai–khuỷu–cổ tay và hông–gối–mắt cá. Mỗi pixel gốc = 2 đơn vị vẽ, thu về sân với SPRK.
 // Dạng 1: học sinh. Dạng 2: lơ lửng, vẽ bằng drawBody.
 /* <parts> do build_parts.py sinh ra, đừng sửa tay */
 const PARTS = {"head": [0, 0, 41, 49, 20, 48], "torso": [42, 0, 36, 42, 18, 40], "fist": [79, 0, 12, 15, 0, 7], "fistW": [92, 0, 12, 15, 0, 7], "shoe": [105, 0, 26, 13, 8, 3], "head2": [132, 0, 40, 46, 20, 47], "torso2": [173, 0, 48, 50, 24, 48], "fist2": [222, 0, 13, 12, 0, 6]};
@@ -134,11 +134,24 @@ function snap(cv, ctx2, x, y, w, h) {
 const mk = (w, h, cpu) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: !!cpu })]; };
 const BODY_CPU = [...mk(560, 380, 1), ...mk(560, 380, 1)], BODY_GPU = [...mk(560, 380), ...mk(560, 380)]; // cảnh cận (full) cần đọc điểm ảnh để chốt bảng màu; trong sân vẽ thẳng trên card đồ hoạ, STYLE chốt pixel sau, nhanh hơn nhiều
 const SX = 280, SY = 330;
-const SPRK = .5; // một pixel gốc của ảnh mẫu = 2 đơn vị vẽ = 1 pixel sân; người cao khoảng 120 px
+const SHRINK = .88, SPRK = .5 * SHRINK; // một pixel gốc của ảnh mẫu = 2 đơn vị vẽ. SHRINK: cỡ người trên sân so với ảnh mẫu (1 = nguyên cỡ, cao 133 px), .88 cho cao ngang các nhân vật khác
+// thu nhỏ hình ghép dạng 1 mà không nhoè: mỗi pixel mới lấy trung bình vùng nó phủ rồi chọn đúng màu gốc gần nhất trong vùng đó, nét viền tối được ưu tiên
+const SMALL = document.createElement('canvas'); let SIM = null;
+function shrink() {
+  const { BW, BH, CX, CY, BUF } = NGUOI, w = Math.ceil(BW * SHRINK), h = Math.ceil(BH * SHRINK), cx = Math.round(CX * SHRINK), cy = Math.round(CY * SHRINK), q = SMALL.getContext('2d');
+  if (!SIM) { SMALL.width = w; SMALL.height = h; SIM = q.createImageData(w, h); } const out = new Uint32Array(SIM.data.buffer), K = 1 / SHRINK, V = [0, 0, 0, 0], A = [0, 0, 0, 0];
+  for (let y = 0; y < h; y++) { const y0 = (y - cy) * K + CY, j0 = Math.floor(y0), fy = Math.max(0, y0 + K - j0 - 1), hy = K - fy;
+    for (let x = 0; x < w; x++) { const x0 = (x - cx) * K + CX, i0 = Math.floor(x0), fx = Math.max(0, x0 + K - i0 - 1), hx = K - fx; let a = 0, r = 0, gg = 0, b = 0, all = 0;
+      for (let n = 0; n < 4; n++) { const i = i0 + (n & 1), j = j0 + (n >> 1), m = (n & 1 ? fx : hx) * (n >> 1 ? fy : hy), v = i < 0 || j < 0 || i >= BW || j >= BH ? 0 : BUF[j * BW + i]; V[n] = v; A[n] = v >>> 24 ? m : 0; all += m; if (A[n]) { const e = (v & 255) + (v >>> 8 & 255) + (v >>> 16 & 255) < 110 ? m * 1.25 : m; a += m; r += (v & 255) * e; gg += (v >>> 8 & 255) * e; b += (v >>> 16 & 255) * e; A[n] = e; } }
+      if (a < all * .5) { out[y * w + x] = 0; continue; } const t = A[0] + A[1] + A[2] + A[3]; r /= t; gg /= t; b /= t; let best = 1e9, c = 0;
+      for (let n = 0; n < 4; n++) if (A[n] > .08) { const v = V[n], d = Math.abs((v & 255) - r) + Math.abs((v >>> 8 & 255) - gg) + Math.abs((v >>> 16 & 255) - b); if (d < best) { best = d; c = v; } } out[y * w + x] = c; } }
+  q.putImageData(SIM, 0, 0); return [SMALL, cx, cy];
+}
 function pixelBody(pose, form, tint, full) { // trả về khung pixel của một tư thế, gốc chân ở (SX, SY), mặt quay phải
   if (form === 1) { // dạng 1: mảnh cắt từ ảnh mẫu, ghép đúng cỡ sân; cảnh cận thì phóng to nguyên pixel
-    const [big, bc, sm1, sc1] = BODY_GPU, up = NGUOI.build(pose), c = full ? bc : sc1, cv = full ? big : sm1, k = full ? 1 / SPRK : 1; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 560, 380); c.imageSmoothingEnabled = false;
-    c.drawImage(NGUOI.spr, SX + Math.round((pose.x || 0) * SPRK) * k - NGUOI.CX * k, SY + (Math.round((pose.y || 0) * SPRK) - Math.round(up)) * k - NGUOI.CY * k, NGUOI.BW * k, NGUOI.BH * k);
+    const [big, bc, sm1, sc1] = BODY_GPU, up = NGUOI.build(pose), c = full ? bc : sc1, cv = full ? big : sm1, k = full ? 2 : 1; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 560, 380); c.imageSmoothingEnabled = false;
+if (full) c.drawImage(NGUOI.spr, SX + Math.round((pose.x || 0) * .5) * k - NGUOI.CX * k, SY + (Math.round((pose.y || 0) * .5) - Math.round(up)) * k - NGUOI.CY * k, NGUOI.BW * k, NGUOI.BH * k);
+    else { const [im, cx, cy] = shrink(); c.drawImage(im, SX + Math.round((pose.x || 0) * SPRK) - cx, SY + Math.round((pose.y || 0) * SPRK) - Math.round(up * SHRINK) - cy); }
     if (tint) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = tint; c.fillRect(0, 0, 560, 380); c.globalCompositeOperation = 'source-over'; } return cv;
   }
   const [spr, sctx, spr2, sctx2] = full ? BODY_CPU : BODY_GPU;
@@ -212,7 +225,7 @@ const go2 = (a, deg, l) => { const v = dir(deg, l); return [a[0] + v[0], a[1] + 
 const footOf = (p, s) => s === 'L' && !p.flip ? SOLE.R : SOLE[s], legDown = (p, s) => 1 + Math.cos(p['t' + s] * R) * LEN['t' + s] + Math.cos(p['k' + s] * R) * LEN['k' + s] + footOf(p, s);
 function hipUp(p) { // hông cao bao nhiêu pixel so với mặt đất (cùng công thức với shared/khung-xuong.js)
   if (p.air) return 54; const l = legDown(p, 'L'), r = legDown(p, 'R'); return !p.rot && Math.abs(l - r) < 12 ? Math.min(l, r) + .2 : Math.max(l, r); }
-const toHand = (q, up, p) => [(q[0] - CX) / SPRK + (p.x || 0), (q[1] - CY - up) / SPRK + (p.y || 0)]; // nắm tay, tính từ điểm chạm đất, đơn vị vẽ lớn: hiệu ứng đọc lại
+const toHand = (q, up, p) => [(q[0] - CX) * 2 + (p.x || 0), (q[1] - CY - up) * 2 + (p.y || 0)]; // nắm tay, tính từ điểm chạm đất, đơn vị vẽ lớn: hiệu ứng đọc lại
 function build(p0) {
   const p = { ...IDLE, ...p0 }; for (const k of ['aB', 'fB', 'aF', 'fF']) p[k] += p.torso; p.flip = p.flip >= .5 ? 1 : 0; p.fB = Math.max(p.fB, p.aB); p.fF = Math.max(p.fF, p.aF); if (!p.flip) p.kL = Math.min(p.kL, p.tL + 2); p.kR = Math.min(p.kR, p.tR + 2); // khuỷu chỉ gập ra trước, gối chỉ gập ra sau
   BUF.fill(0); GID.fill(0); BX = [BW, BH, 0, 0];
