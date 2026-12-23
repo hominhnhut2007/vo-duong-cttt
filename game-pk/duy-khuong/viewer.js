@@ -53,11 +53,12 @@ class Actor {
     KREC = {}; const rec = KREC; try { (this.form === 1 ? draw1 : draw2)(pose); } finally { KREC = null; } g.setTransform(1, 0, 0, 1, 0, 0);
     if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
     g = dst; if (alpha !== undefined) g.globalAlpha = alpha;
-    if (this.form === 2) { const ghost = alpha !== undefined; if (!ghost) { g.save(); g.translate(X0, GY - A0); g.scale(this.face, 1); spiritPaint(g, pose, 0, 0, tint ? .6 : 1, this); g.restore(); } } // DEEKAY sau lưng, vẽ đúng cỡ pixel sân
+    if (this.form === 2) { const ghost = alpha !== undefined; if (!ghost) { if (this.an !== 'lose') floorCurse(this); g.save(); g.translate(X0, GY - A0); g.scale(this.face, 1); spiritPaint(g, pose, 0, 0, tint ? .6 : 1, this); g.restore(); } } // DEEKAY sau lưng, vẽ đúng cỡ pixel sân
     // người: dán 1:1 nên từng pixel là pixel của ảnh mẫu
     let s = spr; if (tint) { s = tcv; tcx.globalCompositeOperation = 'copy'; tcx.drawImage(spr, 0, 0); tcx.globalCompositeOperation = 'source-atop'; tcx.fillStyle = tint; tcx.fillRect(0, 0, BW, BH); }
     const px = X0 + this.face * Math.round(rec.x * SPRK), py = GY - A0 + Math.round(rec.y * SPRK), k = 1 / SPRK, sm = g.imageSmoothingEnabled;
     g.imageSmoothingEnabled = false; g.save(); g.translate(px, py); g.scale(this.face, 1); g.drawImage(s, -CX, -CY); g.restore(); g.imageSmoothingEnabled = sm; g.globalAlpha = 1;
+    if (this.form === 2 && alpha === undefined && pose.cover > .5) { g.save(); g.translate(X0, GY - A0); g.scale(this.face, 1); spiritPaint(g, pose, 0, 0, .96, this, 'front'); g.restore(); }
     if (this.form === 2 && alpha === undefined && !pose.noSword && !pose.rot) bladeFire(this);
     // lớp nháp chung giữ bản phóng to như mọi nhân vật khác: cảnh tuyệt kỹ chép hình từ đây
     octx.save(); octx.imageSmoothingEnabled = false; octx.translate(X0 + this.face * rec.x, GY + rec.y); octx.scale(this.face * k, k); octx.drawImage(s, -CX, -CY); octx.restore();
@@ -162,7 +163,7 @@ const inBox = (v, x, w, h = 130) => Math.abs(v.x - x) < w && (v.alt || 0) < h;
 function fire(a, e) {
   const f = a.face, X = o => a.x + (a.pose.x + o) * f, Y = o => GY + o - a.alt;
   if (e.say) say(e.say); if (e.dark) dark = e.dark; if (e.flash) flash = e.flash; if (e.shake) shake = e.shake; if (e.hit) hurt(a, e.hit, 0, e.hit[1] >= 700);
-  if (e.arc) { const [x, y, r, a0, a1] = e.arc, px = X(x), py = Y(y); add(9, t => { g.save(); g.translate(Math.round(px), Math.round(py)); g.scale(f, 1); const k = 1 - t / 9, R1 = r * (1.12 + t * .02); const th = m => R1 - Math.min(R1 * m, 34 * m * 2); arc(0, 0, th(.55), R1 + 3, a0 - 6, a1 + 6, '#1a1024', k); arc(0, 0, th(.48), R1, a0, a1, a.form === 2 ? '#ff8a4c' : '#7fd4ff', k); arc(0, 0, th(.26), R1 - 3, a0, a1, '#fffaf0', k); g.restore(); }); }
+  if (e.arc) { const [x, y, r, a0, a1] = e.arc, px = X(x), py = Y(y); add(9, t => { g.save(); g.translate(Math.round(px), Math.round(py)); g.scale(f, 1); const k = 1 - t / 9, R1 = r * (1.12 + t * .02); const th = m => R1 - Math.min(R1 * m, 34 * m * 2); arc(0, 0, th(.55), R1 + 3, a0 - 6, a1 + 6, '#1a1024', k); arc(0, 0, th(.48), R1, a0, a1, a.form === 2 ? '#8a4be8' : '#7fd4ff', k); arc(0, 0, th(.26), R1 - 3, a0, a1, '#fffaf0', k); g.restore(); }); }
   if (e.line) { const [x, y, l] = e.line, px = X(x), py = Y(y); add(7, t => { for (let i = -2; i < 3; i++) line(px + f * i * i * 3, py + i * 7, px + f * (l + 20 - i * i * 8), py + i * 7, t < 4 ? 2 : 1, '#fffaf0'); }); }
   if (e.blink) { // lướt: chỉ vài vệt gió, không dựng lại tàn ảnh nhân vật (rất nặng)
     const col = a.form === 2 ? '#9d63f5' : '#50c8ff'; add(9, t => { for (let i = 0; i < 3; i++) { const x = a.x - a.face * (24 + i * 8 + t * 5); line(x, GY - a.alt - 34 - i * 30, x - a.face * (58 - t * 5), GY - a.alt - 34 - i * 30, 2, col); } });
@@ -191,7 +192,8 @@ function fire(a, e) {
     const px = X(e.slam[0]);
     add(18, t => { for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const h = 26 - t * 1.5 - i * 3; if (h > 3) disc(px + s * (t * 5 + i * 14), GY - h / 2, Math.round(h / 3), i % 2 ? '#cbb9a2' : '#8f8474'); } line(px - 60 - t * 3, GY + 2, px + 60 + t * 3, GY + 2, 3, '#ffd9bd'); });
   }
-  if (e.rip) { const px = X(e.rip[0]), py = Y(e.rip[1]); add(10, t => { for (const [o, c] of [[0, '#9455db'], [9, '#eacfff']]) { const q = 10 + t * 7 - o; if (q > 4) ring(px, py, q, Math.max(1, 8 - t), c); } }); }
+  if (e.cut) curseCut(a, ...e.cut);
+  if (e.rip && a.form === 2) clawMark(X(e.rip[0]), Y(e.rip[1]), f, 1); else if (e.rip) { const px = X(e.rip[0]), py = Y(e.rip[1]); add(10, t => { for (const [o, c] of [[0, '#9455db'], [9, '#eacfff']]) { const q = 10 + t * 7 - o; if (q > 4) ring(px, py, q, Math.max(1, 8 - t), c); } }); }
   if (e.quake) { const px = X(e.quake[0]); add(30, t => { for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const q = t * 13 - i * 34; if (q < 0) continue; const h = Math.max(0, 74 - q * .16 - i * 3) * Math.sin(Math.min(1, (t - i * 2.6) / 8) * Math.PI / 2) * (t > 20 ? (30 - t) / 10 : 1); if (h > 4) { line(px + s * q, GY, px + s * (q + 10), GY - h, 10, '#1c0f2b'); line(px + s * q, GY, px + s * (q + 10), GY - h, 6, '#9455db'); line(px + s * q, GY, px + s * (q + 8), GY - h * .7, 2, '#eacfff'); } } }); }
   if (e.grab) { const x0 = dm.x, tx = clamp(a.x + e.grab[0] * f, 80, W - 70); a.held = dm.an !== 'idle' || Math.abs(dm.x - a.x) < 720; add(13, () => { }, t => { if (!a.held || over) return; if (dm.an !== 'hit') dm.play('hit'); const u = ease(t / 13); dm.x = lerp(x0, tx, u); dm.alt = e.grab[1] * u; dm.vy = 0; }); }
   if (e.drop) { dm.alt = 0; dm.vy = 0; }

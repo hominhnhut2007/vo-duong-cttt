@@ -20,6 +20,7 @@ function ring(x, y, r, w, c) {
 }
 // chớp hình gai nhọn, to theo sát thương
 function impactStar(x, y, r, dirX, col) {
+  if (me.form === 2) return curseHit(x, y, r, dirX);
   const spikes = Array.from({ length: 11 }, (_, i) => [i / 11 * 6.283 + rnd(-.2, .2), rnd(.55, 1.35)]);
   add(13, t => {
     const k = ease(Math.min(1, (t + 2) / 4)), fade = t > 5 ? 1 - (t - 5) / 8 : 1;
