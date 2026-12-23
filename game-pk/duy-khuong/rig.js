@@ -110,7 +110,7 @@ function stick(name, x, y, deg, gid, flip = 1) { // đặt một mảnh: điểm
 function grow(a, b, c, d) { if (a < BX[0]) BX[0] = Math.max(1, a); if (b < BX[1]) BX[1] = Math.max(1, b); if (c > BX[2]) BX[2] = Math.min(BW - 2, c); if (d > BX[3]) BX[3] = Math.min(BH - 2, d); }
 const T_ID = 1, SW_ID = 9, light = v => (v & 255) + (v >>> 8 & 255) + (v >>> 16 & 255) > 230;
 function edge(gid) { // tay, chân, đầu đè lên mảnh sáng khác thì có nét viền ngăn
-  const E = []; for (let y = BX[1]; y <= BX[3]; y++) for (let x = BX[0]; x <= BX[2]; x++) { const i = y * BW + x, q = GID[i]; if (!q || q === gid || !light(BUF[i])) continue; for (const d of [-1, 1, -BW, BW]) if (GID[i + d] === gid && light(BUF[i + d])) { E.push(i); break; } }
+  const E = []; for (let y = BX[1]; y <= BX[3]; y++) for (let x = BX[0]; x <= BX[2]; x++) { const i = y * BW + x, q = GID[i]; if (!q || q === gid || (GID[i - 1] !== gid && GID[i + 1] !== gid && GID[i - BW] !== gid && GID[i + BW] !== gid) || !light(BUF[i])) continue; for (const d of [-1, 1, -BW, BW]) if (GID[i + d] === gid && light(BUF[i + d])) { E.push(i); break; } }
   for (const i of E) BUF[i] = INK;
 }
 const near = (a, b, t = SNAP) => { const d = ((a - b) % 360 + 540) % 360 - 180; return Math.abs(d) < t; };
@@ -175,7 +175,7 @@ function kBody(p0, form) { // ghép cả người vào spr, hông nằm ở (CX,
 function flush(whole, glow) {
   const [x0, y0, x1, y1] = BX, E = [], G = [];
   if (!whole) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * BW + x; if (GID[i] !== 5) continue; let n = 0; for (const d of [-1, 1, -BW, BW, -BW - 1, -BW + 1, BW - 1, BW + 1]) if (GID[i + d]) { n = 1; break; } if (!n) { BUF[i] = 0; GID[i] = 0; } } // sợi tóc rời một pixel khi đầu xoay
-  if (!whole) for (let y = y0 - 1; y <= y1 + 1; y++) for (let x = x0 - 1; x <= x1 + 1; x++) { const i = y * BW + x; if (BUF[i] >>> 24) continue; let on = 0, sw = 0; for (const d of [-1, 1, -BW, BW]) if (GID[i + d]) { if (GID[i + d] === SW_ID) sw = 1; if (light(BUF[i + d])) on = 1; } if (glow && sw) G.push(i); else if (on) E.push(i); } // mép đã tối sẵn thì không viền thêm
+  if (!whole) for (let y = y0 - 1; y <= y1 + 1; y++) for (let x = x0 - 1; x <= x1 + 1; x++) { const i = y * BW + x; if (BUF[i] >>> 24 || !(GID[i - 1] | GID[i + 1] | GID[i - BW] | GID[i + BW])) continue; let on = 0, sw = 0; for (const d of [-1, 1, -BW, BW]) if (GID[i + d]) { if (GID[i + d] === SW_ID) sw = 1; if (light(BUF[i + d])) on = 1; } if (glow && sw) G.push(i); else if (on) E.push(i); } // mép đã tối sẵn thì không viền thêm
   for (const i of E) BUF[i] = INK; if (glow) { const v = u32(glow); for (const i of G) BUF[i] = v; }
   sctx.putImageData(BIM, 0, 0);
 }

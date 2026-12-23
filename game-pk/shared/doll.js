@@ -22,11 +22,11 @@
       }
       s = o; w *= 2; h *= 2;
     }
-    c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(s.buffer), w, h), 0, 0); return c;
+    c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(s.buffer), w, h), 0, 0); c.px = s; return c;
   }
   function make(cfg) {
     const [W, H, SX, SY] = cfg.size || [340, 340, 170, 300], K0 = cfg.sprk, img = cfg.img, F = cfg.forms;
-    const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }, spr = mk(), lay = mk(), sc = spr.getContext('2d', { willReadFrequently: true }), lc = lay.getContext('2d', { willReadFrequently: true });
+    const sc = STYLE.soft(W, H), lc = STYLE.soft(W, H); // người và lớp nháp cho từng chi, ghép trong bộ nhớ
     for (const k in F) {
       const f = F[k], J = f.J, A = (a, b) => Math.atan2(J[b][0] - J[a][0], J[b][1] - J[a][1]) / R, L = (a, b) => Math.hypot(J[b][0] - J[a][0], J[b][1] - J[a][1]); f.big = {};
       const S = { tL: ['hipB', 'kneeB'], kL: ['kneeB', 'ankB'], tR: ['hipF', 'kneeF'], kR: ['kneeF', 'ankF'], aB: ['shB', 'elB'], fB: ['elB', 'wrB'], aF: ['shF', 'elF'], fF: ['elF', 'wrF'] }; f.ref = {}; f.len = {};
@@ -49,20 +49,13 @@
       o.elB = plus(o.shB, dir(aB, n.aB)); o.wrB = plus(o.elB, dir(fB, n.fB)); o.elF = plus(o.shF, dir(aF, n.aF)); o.wrF = plus(o.elF, dir(fF, n.fF));
       const turn = q => plus(pel, rotBy(q[0] - pel[0], q[1] - pel[1], p.rot || 0)); o.hand = turn(plus(o.wrF, dir(fF, 5))); o.hand2 = turn(plus(o.wrB, dir(fB, 5))); return o;
     }
-    // kẻ viền 1 điểm ảnh cho chỗ ruột sáng kề nền trống; viền rơi lên thân người thì chỉ là nếp bóng
-    function edge(cx, cy) {
-      const x0 = clamp(Math.round(cx) - 100, 0, W - 1), y0 = clamp(Math.round(cy) - 105, 0, H - 1), w = Math.min(200, W - x0), h = Math.min(190, H - y0), im = lc.getImageData(x0, y0, w, h), d = im.data, A = [];
-      const lit = i => d[i + 3] > 127 && d[i] * 3 + d[i + 1] * 6 + d[i + 2] > 520;
-      for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = (y * w + x) * 4; if (d[i + 3] <= 127 && (lit(i - 4) || lit(i + 4) || lit(i - w * 4) || lit(i + w * 4))) A.push(i); }
-      const u = sc.getImageData(x0, y0, w, h).data; for (const i of A) { const on = u[i + 3] > 127 && u[i] + u[i + 1] + u[i + 2] > 130; for (let k = 0; k < 3; k++) d[i + k] = on ? u[i + k] * .5 : INK[k]; d[i + 3] = 255; } lc.putImageData(im, x0, y0);
-    }
     /* opt: still (dáng đứng, đúng ảnh mẫu), bob, nod (nhịp thở 0/1 điểm ảnh), cape (độ xoay thêm của áo choàng), hide: { tên mảnh: 1 }, head: 'B' nhắm mắt | 'S' há miệng, tint */
     function body(p, form, opt = {}) {
-      const f = F[form], ref = f.ref; sc.setTransform(1, 0, 0, 1, 0, 0); sc.clearRect(0, 0, W, H); sc.imageSmoothingEnabled = lc.imageSmoothingEnabled = false;
+      const f = F[form], ref = f.ref; sc.clear();
       const still = !!opt.still, bob = still ? opt.bob || 0 : 0, hide = opt.hide || {}, K = skel(p, form), at = q => [SX + q[0], SY + q[1]], up = q => [SX + q[0], SY + q[1] + bob], hip = at(K.pel), pc = (c, n, j, q, da) => hide[n] || piece(c, f, n, j, q[0], q[1], da);
-      const turn = c => { if (p.rot) { c.translate(...hip); c.rotate(p.rot * R); c.translate(-hip[0], -hip[1]); } }, bx = clamp(Math.round(hip[0]) - 110, 0, W - 1), by = clamp(Math.round(hip[1]) - 115, 0, H - 1), bw = Math.min(220, W - bx), bh = Math.min(210, H - by);
+      const turn = c => { if (p.rot) { c.translate(...hip); c.rotate(p.rot * R); c.translate(-hip[0], -hip[1]); } }, ex = clamp(Math.round(hip[0]) - 100, 0, W - 1), ey = clamp(Math.round(hip[1]) - 105, 0, H - 1);
       const layer = (fn, rim) => { if (!rim) { sc.save(); turn(sc); fn(sc); sc.restore(); return; } // không cần kẻ viền thì vẽ thẳng
-        lc.setTransform(1, 0, 0, 1, 0, 0); lc.clearRect(bx, by, bw, bh); lc.save(); turn(lc); fn(lc); lc.restore(); edge(...hip); sc.drawImage(lay, bx, by, bw, bh, bx, by, bw, bh); };
+        lc.clear(); lc.save(); turn(lc); fn(lc); lc.restore(); lc.edge(sc, ex, ey, Math.min(200, W - ex), Math.min(190, H - ey), 520, 130, .5, INK); sc.over(lc); };
       const air = Math.max(0, -p.y * K0 - 2) / 8 + (p.air ? 1 : 0);
       // chi đang cử động thì vẽ bằng bộ mảnh đuôi m (hai khúc chung hình tròn ở khớp, không hở, không lòi góc); sát dáng mẫu thì dùng mảnh cắt từ ảnh
       const leg = s => { const B = s === 'B', T = B ? p.tL : p.tR, k_ = B ? K.kL : K.kR, dT = T - ref[B ? 'tL' : 'tR'], dK = k_ - ref[B ? 'kL' : 'kR'], h = at(K['hip' + s]), k = at(K['knee' + s]), a = at(K['ank' + s]), mv = !still, free = p.rot ? 1 : clamp((K.drop - (B ? K.dB : K.dF)) / 7 + air, 0, 1); // chân nhấc khỏi đất thì bàn chân theo ống chân, chân trụ thì bàn chân nằm bằng
@@ -88,8 +81,7 @@
       if (front) arm('B'); // tay xa giơ cao thì khuất sau đầu
       { const q = at(K.neck), n = 'head' + (f.tab['head' + opt.head] ? opt.head : ''); layer(c => pc(c, n, 'neck', [q[0], q[1] + (still ? opt.nod || 0 : 0)], -(K.dT * .5 + p.head)), false); }
       arm('F');
-      if (opt.tint) { sc.globalCompositeOperation = 'source-atop'; sc.fillStyle = opt.tint; sc.fillRect(0, 0, W, H); sc.globalCompositeOperation = 'source-over'; }
-      return spr;
+      return sc.flush(opt.tint);
     }
     // đang đứng yên, mọi khớp đã sát dáng mẫu: được phép dán đúng ảnh mẫu
     const near = (p, form) => { const b = F[form].base; if (p.rot || p.air || Math.abs(p.y) > 3) return false; for (const [k, m] of [['torso', 6], ['head', 7], ['aF', 11], ['fF', 14], ['aB', 11], ['fB', 14], ['tL', 9], ['kL', 13], ['tR', 9], ['kR', 9], ['axA', 12]]) if (b[k] != null && Math.abs((p[k] || 0) - b[k]) > m) return false; return true; };

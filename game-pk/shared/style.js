@@ -211,5 +211,45 @@
     return q;
   }
 
-  window.STYLE = { W, H, GY, OUT, THEMES, blit, draw, stage, limb, tween };
+  /* mặt vẽ trong bộ nhớ cho việc ghép người từ mảnh (doll.js, Côn): kẻ viền phải đọc điểm ảnh, mà getImageData mỗi chi một lần là chỗ rớt khung.
+     Gọi như ngữ cảnh canvas (drawImage lấy điểm gần nhất, fillRect, translate, rotate, save, clip); điểm nằm ở px, flush() đưa lên canvas một lần.
+     shortcut: không trộn điểm nửa trong, chỉ nhận màu #rrggbb; mảnh có điểm nửa trong thì phải thêm bước trộn */
+  const pixels = img => { if (img.px) return img.px; const c = document.createElement('canvas'); c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0); return img.px = new Uint32Array(x.getImageData(0, 0, c.width, c.height).data.buffer); };
+  function soft(w, h) {
+    const px = new Uint32Array(w * h), rgba = new Uint8ClampedArray(px.buffer), im = new ImageData(rgba, w, h), canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h; const cx = canvas.getContext('2d');
+    let m = [1, 0, 0, 1, 0, 0], clip = [0, 0, w, h], rect = clip, ink = 0; const st = [], none = () => [w, h, 0, 0];
+    // chạy qua các điểm có tâm nằm trong hình chữ nhật (x, y, rw, rh) của hệ toạ độ hiện tại; put(điểm, u, v): u, v là chỗ tương ứng trong hình
+    const each = (x, y, rw, rh, put) => {
+      const [a, b, c, d, e, f] = m, X = [x, x + rw, x, x + rw].map((q, i) => a * q + c * (i < 2 ? y : y + rh) + e), Y = [x, x + rw, x, x + rw].map((q, i) => b * q + d * (i < 2 ? y : y + rh) + f), D = a * d - b * c;
+      const x0 = Math.max(clip[0], Math.floor(Math.min(...X))), x1 = Math.min(clip[2], Math.ceil(Math.max(...X))), y0 = Math.max(clip[1], Math.floor(Math.min(...Y))), y1 = Math.min(clip[3], Math.ceil(Math.max(...Y))); if (x0 >= x1 || y0 >= y1) return;
+      const o = S.box; o[0] = Math.min(o[0], x0); o[1] = Math.min(o[1], y0); o[2] = Math.max(o[2], x1); o[3] = Math.max(o[3], y1);
+      for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) { const p = i + .5 - e, q = j + .5 - f, u = (d * p - c * q) / D - x, v = (a * q - b * p) / D - y; if (u >= 0 && v >= 0 && u < rw && v < rh) put(j * w + i, u, v); }
+    };
+    const S = {
+      px, rgba, canvas, cx, box: none(), shown: none(),
+      set fillStyle(c) { const n = parseInt(c.slice(1), 16); ink = (0xff000000 | (n & 255) << 16 | n & 0xff00 | n >> 16) >>> 0; },
+      save() { st.push([m, clip]); }, restore() { [m, clip] = st.pop(); },
+      translate(x, y) { const [a, b, c, d, e, f] = m; m = [a, b, c, d, a * x + c * y + e, b * x + d * y + f]; },
+      rotate(r) { const [a, b, c, d, e, f] = m, k = Math.cos(r), s = Math.sin(r); m = [a * k + c * s, b * k + d * s, c * k - a * s, d * k - b * s, e, f]; },
+      beginPath() { }, rect(x, y, rw, rh) { rect = [x, y, x + rw, y + rh]; }, clip() { clip = [Math.max(clip[0], rect[0]), Math.max(clip[1], rect[1]), Math.min(clip[2], rect[2]), Math.min(clip[3], rect[3])]; },
+      clear() { for (let y = S.box[1]; y < S.box[3]; y++) px.fill(0, y * w + S.box[0], y * w + S.box[2]); S.box = none(); },
+      fillRect(x, y, rw, rh) { each(x, y, rw, rh, i => { px[i] = ink; }); },
+      drawImage(img, ...q) { const s = pixels(img), W = img.naturalWidth || img.width; if (q.length < 8) q.unshift(0, 0, W, img.naturalHeight || img.height); const [sx, sy, sw, sh, x, y, rw = sw, rh = sh] = q, kx = sw / rw, ky = sh / rh; each(x, y, rw, rh, (i, u, v) => { const c = s[(sy + v * ky | 0) * W + (sx + u * kx | 0)]; if (c >>> 24) px[i] = c; }); },
+      over(L) { const [x0, y0, x1, y1] = L.box, o = S.box; for (let y = y0; y < y1; y++) for (let i = y * w + x0, z = y * w + x1; i < z; i++) if (L.px[i]) px[i] = L.px[i]; S.box = [Math.min(o[0], x0), Math.min(o[1], y0), Math.max(o[2], x1), Math.max(o[3], y1)]; }, // chồng lớp cùng cỡ lên
+      /* kẻ viền 1 điểm ảnh quanh ruột sáng (hơn lit) kề nền trống, trong khung (x0, y0, rw, rh); viền rơi lên thân người (under, sáng hơn fold) thì chỉ là nếp bóng dim */
+      edge(under, x0, y0, rw, rh, lit, fold, dim, ink) {
+        const A = [], bare = (i, x, y) => { if (x > x0 && y > y0 && x < x0 + rw - 1 && y < y0 + rh - 1 && !px[i]) A.push(i); }, [bx, by, ex, ey] = S.box, u = under.rgba;
+        for (let y = Math.max(y0, by); y < Math.min(y0 + rh, ey); y++) for (let x = Math.max(x0, bx); x < Math.min(x0 + rw, ex); x++) { const i = y * w + x, j = i * 4; if (px[i] && rgba[j] * 3 + rgba[j + 1] * 6 + rgba[j + 2] > lit) { bare(i - 1, x - 1, y); bare(i + 1, x + 1, y); bare(i - w, x, y - 1); bare(i + w, x, y + 1); } }
+        for (const i of A) { const j = i * 4, on = u[j] + u[j + 1] + u[j + 2] > fold; for (let k = 0; k < 3; k++) rgba[j + k] = on ? u[j + k] * dim : ink[k]; rgba[j + 3] = 255; }
+        if (bx < ex) S.box = [Math.max(0, bx - 1), Math.max(0, by - 1), Math.min(w, ex + 1), Math.min(h, ey + 1)];
+      },
+      flush(tint) { // chỉ cập nhật phần có hình (kể cả chỗ hình cũ vừa xoá)
+        const [a, b, c, d] = S.shown, [x0, y0, x1, y1] = S.box; if (a < c) cx.clearRect(a, b, c - a, d - b); if (x0 < x1) cx.putImageData(im, 0, 0, x0, y0, x1 - x0, y1 - y0); S.shown = [...S.box];
+        if (tint) { cx.globalCompositeOperation = 'source-atop'; cx.fillStyle = tint; cx.fillRect(0, 0, w, h); cx.globalCompositeOperation = 'source-over'; } return canvas;
+      }
+    };
+    return S;
+  }
+
+  window.STYLE = { soft, W, H, GY, OUT, THEMES, blit, draw, stage, limb, tween };
 })();
