@@ -279,8 +279,21 @@ const matchOver = () => Math.max(...wins) >= WIN_AT;
 function spawn(keep) {
   keep = keep === true; if (keep) round++; else { round = 1; wins = [0, 0]; } const bgOf = lastForm2;
   SIDES[0].spawn(220, 1, proxy(() => SIDES[1]), keep); SIDES[1].spawn(580, -1, proxy(() => SIDES[0]), keep);
+  SIDES.forEach(tune);
   for (const s of SIDES) { s.setOver(0); s.ai = { cool: 20 + Math.random() * 30 | 0, guard: 0, dx: 0 }; }
   over = 0; stopT = 0; ended = ''; clock = fullClock(); lastForm2 = keep ? bgOf : null;
+}
+/* chỉnh tay từ trang dau/chinh-dang.html: shared/chinh.js đặt window.CHINH = { nhân vật: { dạng: { đòn: { k: [khung chính] } hoặc { d: { khớp: độ lệch } } } } }.
+ * k thay cả bộ khung của một đòn; d cộng thêm góc vào động tác lặp (đứng, chạy). File trống thì game chạy y như code gốc. */
+function tunedMove(mv, ov, base) {
+  if (ov.k) return { ...mv, k: ov.k };
+  if (ov.d && mv.f) { const f0 = mv.f; return { ...mv, f: t => { const q = { ...f0(t) }; for (const k in ov.d) q[k] = (q[k] ?? base[k] ?? 0) + ov.d[k]; return q; } }; }
+  return mv;
+}
+function tune(s) {
+  if (s.orig) return; const m = s.me(), f0 = m.form, all = (window.CHINH || {})[s.id] || {}, pose0 = { ...m.pose }; s.orig = {};
+  for (const f of s.id === 'thac' ? [1, 2, 3] : [1, 2]) { m.form = f; const set = m.set(); s.orig[f] = { ...set }; for (const an in all[f] || {}) if (set[an]) set[an] = tunedMove(set[an], all[f][an], m.base ? m.base() : pose0); }
+  m.form = f0;
 }
 const nextRound = () => spawn(!matchOver());
 function endRound(winner, why) {
@@ -591,8 +604,8 @@ function liveBg() {
 }
 function mapBg() { const m = MAPS[mapIdx]; return m.img && okImg(art(m.img)) ? art(m.img) : null; }
 // tâm đầu (theo trục ngang) trong ảnh assets/vs-*.png (tính trên ảnh gốc, chưa lật) và hướng mặt của ảnh đó; thêm võ sinh mới thì thêm một dòng
-const HEAD = { khuong: 44, thac: 42, thac3: 42, nhut: 42, long: 35, rage: 27, khoi: 44, tuan: 40, khoa: 46, khoax: 48, nhiem: 44 }, HEADY = { khuong: 5, nhut: 6, rage: 0, long: 7, khoi: 8 }, FACE = { khuong: 1, thac: 1, thac3: 1, nhut: -1, long: -1, rage: 1, khoi: 1, tuan: 1, khoa: 1, khoax: 1, nhiem: 1 };
-const THUMBY = { rage: 9, nhiem: 14, khoax: 15, tuan: 8, khoa: 9 }; // ô chọn nhỏ: hạ khung xuống cho thấy mặt, không chỉ thấy tóc
+const HEAD = { khuong: 44, thac: 42, thac3: 42, nhut: 42, long: 46, rage: 27, khoi: 44, tuan: 40, khoa: 46, khoax: 48, nhiem: 44 }, HEADY = { khuong: 5, nhut: 6, rage: 0, long: 6, khoi: 8 }, FACE = { khuong: 1, thac: 1, thac3: 1, nhut: -1, long: 1, rage: 1, khoi: 1, tuan: 1, khoa: 1, khoax: 1, nhiem: 1 };
+const THUMBY = { long: 10, rage: 9, nhiem: 14, khoax: 15, tuan: 8, khoa: 9 }; // ô chọn nhỏ: hạ khung xuống cho thấy mặt, không chỉ thấy tóc
 const VS_ALIAS = { thac3: 'thac' }, vsName = id => 'vs-' + (VS_ALIAS[id] || id); // dạng khác của cùng một người dùng chung ảnh
 HEAD.thac3 = HEAD.thac; FACE.thac3 = FACE.thac;
 const MENU = [['cpu'], ['2p'], ['net'], ['watch'], ['train'], ['keys'], ['opts']];

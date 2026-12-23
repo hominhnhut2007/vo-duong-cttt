@@ -15,6 +15,7 @@ class Actor {
   set() { return this.form === 1 ? A1 : A2; }
   play(n) { this.an = n; this.landed = 0; if (FREE.includes(n)) this.chain = []; this.t = 0; this.i = -1; this.ft = 0; this.from = this.pose; }
   step() {
+    if (this.form === 2) { const to = /^(down|launch|lose)$/.test(this.an) ? .25 : this.an === 'hit' ? .55 : this.an === 'idle' ? 1 : .85; this.auraK = (this.auraK || 0) + (to - (this.auraK || 0)) * .1; } // độ mạnh hào quang đổi từ từ
     const a = this.set()[this.an] || this.set().hit; this.t++;
     if (this === me && cut && cut.t < CUT.wear && this.form === 1) { this.pose = cutPose(cut.t); return; } // cảnh biến hình tự điều khiển dáng
     if (a.f) { const q = { ...this.base(), ...a.f(this.t) }; this.pose = this.t < 8 ? mix(this.pose, q, .35) : q; return; }
@@ -35,44 +36,43 @@ class Actor {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
     const s = pixelBody(this.pose, vform(this), tint), F = FULL[vform(this)];
-    const two = vform(this) === 2, still = this.an === 'idle' && alpha === undefined && (!cut || two) && !(!two && window.MOTION && MOTION.busy(this));
+    const two = vform(this) === 2, still = !two && this.an === 'idle' && alpha === undefined && !cut && !(window.MOTION && MOTION.busy(this)); // dạng 2 vẽ bằng khung xương ở mọi động tác, không đổi qua lại với ảnh dán
     if (still && F && F[0].complete && F[0].naturalWidth) { // đứng yên: dán nguyên ảnh mẫu, đúng từng pixel; dạng 2 hào quang tách riêng, chập chờn bốc lên
-      const im = fullImg(vform(this)), fl = two ? Math.round(Math.sin(T / 14) * 2) : 0, X = Math.round(this.x + jx), Y = Math.round(GY - this.alt) + fl;
-      if (two && AURA2.complete && AURA2.naturalWidth) auraFlow(AURA2, X, Y, this.face, F[1], F[2], al);
+      const im = fullImg(vform(this)), X = Math.round(this.x + jx), Y = Math.round(GY - this.alt);
       fcv.width = im.width; fcv.height = im.height; fcx.imageSmoothingEnabled = false; fcx.drawImage(im, 0, 0);
       if (tint) { fcx.globalCompositeOperation = 'source-atop'; fcx.fillStyle = tint; fcx.fillRect(0, 0, im.width, im.height); fcx.globalCompositeOperation = 'source-over'; }
       const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.save(); g.globalAlpha = al; g.translate(X, Y); g.scale(this.face, 1); if (window.MOTION) MOTION.paste(g, fcv, -F[1], -F[2], this); else g.drawImage(fcv, -F[1], -F[2]); g.restore(); g.globalAlpha = 1; g.imageSmoothingEnabled = sm; return;
     }
     octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); octx.scale(this.face, 1); octx.drawImage(s, -SX, -SY); octx.restore();
-    if (two && alpha === undefined) glowFlow(off, al); // ra đòn: viền sét vàng ôm theo dáng, chập chờn
-    const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1); STYLE.draw(g, off); g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
+    if (two && alpha === undefined) { // hào quang mạnh yếu đổi từ từ theo động tác
+      const px = Math.round(this.x + jx + (this.pose.x || 0) * SPRK * this.face), py = Math.round(GY - this.alt); g.globalAlpha = al; flameAura(off, px, py, this.auraK || 0); g.globalAlpha = 1;
+      this.auraP = [px, py]; }
+    const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1); STYLE.draw(g, off); if (two && alpha === undefined) auraSparks(this, ...this.auraP, (this.auraK || 0) * al); g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
   }
 }
 
 const fcv = document.createElement('canvas'), fcx = fcv.getContext('2d');
 
-// hào quang dạng 2: lớp gốc chập chờn sáng tối, hai lớp sao chép trôi dần lên rồi tan (luồng lửa bốc), thỉnh thoảng loé sét
-const acv = document.createElement('canvas'), acx = acv.getContext('2d');
-let auraSeed = 0;
-function auraFlow(img, X, Y, face, ax, ay, al) {
-  if (T % 3 === 0) auraSeed = Math.random();
-  const base = .55 + .25 * Math.sin(T / 4.3) + .2 * auraSeed, sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false;
-  g.save(); g.translate(X, Y); g.scale(face, 1);
-  for (let k = 0; k < 2; k++) { const q = ((T * .5 + k * 9) % 18) / 18, up = Math.round(q * 14), sx = 1 + q * .06; // luồng bốc lên
-    g.save(); g.globalAlpha = al * .45 * (1 - q) * (.7 + .3 * auraSeed); g.translate(0, -ay * (sx - 1) - up); g.scale(sx, sx); g.drawImage(img, -ax, -ay); g.restore(); }
-  g.globalAlpha = al * clamp(base, .2, 1); g.drawImage(img, -ax, -ay);
-  if (auraSeed > .8) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * .35; g.drawImage(img, -ax + (auraSeed > .9 ? 1 : -1), -ay); g.globalCompositeOperation = 'source-over'; } // loé sét
-  g.restore(); g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
+// hào quang dạng 2: dựng từ chính bóng người của khung đang vẽ, nên đứng, chạy, đánh, nhảy đều liền một ngọn lửa, không tắt bật theo động tác.
+// Bốn lớp màu của ảnh mẫu (nâu tím, cam, vàng, trắng vàng), mép lửa nhấp nhô, luồng khí bốc lên, tia sét chạy dọc người.
+const AW = 280, AH = 260, acv = document.createElement('canvas'); acv.width = AW; acv.height = AH; const acx = acv.getContext('2d');
+const AURA_L = [['#6e4650', 11, .5], ['#b07a38', 8, .7], ['#f0c04a', 5, .9], ['#fff0a8', 2, 1]];
+function flameAura(src, X, Y, k) { // k: độ mạnh 0..1
+  if (k < .03) return;
+  const ox = Math.round(X - AW / 2), oy = Math.round(Y - AH + 22), sm = g.imageSmoothingEnabled, A0 = g.globalAlpha; g.imageSmoothingEnabled = false;
+  const paint = c => { acx.globalCompositeOperation = 'source-over'; acx.clearRect(0, 0, AW, AH); acx.drawImage(src, -ox, -oy); acx.globalCompositeOperation = 'source-in'; acx.fillStyle = c; acx.fillRect(0, 0, AW, AH); };
+  const f = Math.floor(T / 3), beat = .86 + .1 * Math.sin(T / 9) + .04 * Math.sin(T / 3.7);
+  for (const [c, r, a] of AURA_L) { paint(c); g.globalAlpha = A0 * a * k * beat;
+    for (let i = 0; i < 12; i++) { const q = i / 12 * 6.283, up = Math.max(0, -Math.sin(q)), w = r * (.72 + .28 * Math.sin(i * 2.3 + T / 7) + .18 * hash(i * 7 + f)) * (.55 + .45 * k); g.drawImage(acv, ox + Math.round(Math.cos(q) * w), oy + Math.round(Math.sin(q) * w * (1 + up * 1.1))); } }
+  paint('#f0c04a'); for (let i = 0; i < 3; i++) { const q = (T / 34 + i / 3) % 1; g.globalAlpha = A0 * .3 * k * (1 - q); g.drawImage(acv, ox + Math.round(Math.sin(T / 11 + i * 2) * 2), oy - Math.round(6 + q * 20)); } // luồng khí bốc lên
+  g.globalAlpha = A0; g.imageSmoothingEnabled = sm;
 }
-function glowFlow(src, al) { // dáng ráp mảnh: viền vàng ôm sát bóng người, chập chờn và bốc lên
-  if (acv.width !== src.width || acv.height !== src.height) { acv.width = src.width; acv.height = src.height; }
-  acx.clearRect(0, 0, acv.width, acv.height); acx.globalCompositeOperation = 'source-over'; acx.drawImage(src, 0, 0);
-  acx.globalCompositeOperation = 'source-in'; acx.fillStyle = auraSeed > .8 ? '#fff6c0' : '#ffd24a'; acx.fillRect(0, 0, acv.width, acv.height); acx.globalCompositeOperation = 'source-over';
-  if (T % 3 === 0) auraSeed = Math.random();
-  const a = .4 + .2 * Math.sin(T / 4.3) + .2 * auraSeed, sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false;
-  for (const [dx, dy] of [[-3, 0], [3, 0], [0, -3], [0, 2], [-2, -2], [2, -2]]) { g.globalAlpha = al * a * .75; g.drawImage(acv, dx, dy); }
-  for (let k = 0; k < 2; k++) { const q = ((T * .5 + k * 9) % 18) / 18; g.globalAlpha = al * .28 * (1 - q); g.drawImage(acv, 0, -Math.round(2 + q * 10)); }
-  g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
+function auraSparks(a, X, Y, k) { // tia sét ngắn trước người và tàn lửa bay lên
+  if (k < .3) return; const A0 = g.globalAlpha, f = Math.floor(T / 4);
+  for (let i = 0; i < 3; i++) { if (hash(f * 3.1 + i) < .45) continue; let x = X + (hash(f + i * 9) - .5) * 62, y = Y - 14 - hash(f * 1.7 + i * 5) * 96; g.globalAlpha = A0 * k * .9; g.fillStyle = '#fff6c0';
+    for (let j = 0; j < 7; j++) { g.fillRect(Math.round(x), Math.round(y), 1, 2); x += (hash(f + i * 13 + j) - .5) * 5; y += 2; } }
+  for (let i = 0; i < 9; i++) { const q = (T / 46 + hash(i * 3.3)) % 1; g.globalAlpha = A0 * k * (1 - q); g.fillStyle = i % 3 ? '#ffd95a' : '#fff6c0'; g.fillRect(Math.round(X + (hash(i * 5.1) - .5) * 74 + Math.sin(T / 9 + i) * 3), Math.round(Y - 6 - q * 128), i % 2 ? 1 : 2, 2); }
+  g.globalAlpha = A0;
 }
 let T = 0, me, dm, fx = [], dark = 0, flash = 0, shake = 0, combo = 0, comboT = 0, cut = null, stop = 0, slow = false, acc = 0, sayT = 0, buf = null, bot = false, botCd = 60, over = 0, warned = '';
 const GAP = { 1: 140, 2: 160 };

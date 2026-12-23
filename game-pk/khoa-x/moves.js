@@ -76,7 +76,7 @@ const A1 = {
 /* ---------- dạng 2: Doctor Doom hắc ám, lơ lửng, uy lực và tầm xa hơn ---------- */
 const A2 = {
   ...named(BASE, { wj: 'Thăng Thiên Chưởng', dash: 'Bóng Tối Bước' }),
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 22); return { ...GOD, torso: 2 + s * .6, y: -16 - Math.abs(s) * 4, aF: 24 + s * 3, fF: 70 + s * 4, kL: -18 + s * 2, kR: -10 - s * 2 }; } },
+  idle: { loop: 1, f: t => { const s = Math.sin(t / 22); return { ...GOD, torso: 2 + s * .6, y: -18 - s * 3, aF: 24 + s * 3, fF: 70 + s * 4, kL: -18 + s * 2, kR: -10 - s * 2 }; } },
   run: { loop: 1, f: t => { const s = Math.sin(t / 9), c = Math.sin(t / 9 - .9); return { ...GOD, torso: 14 + s * 2, y: -16 - Math.sin(t / 6) * 2, aF: 32 + s * 9, fF: 84 + c * 13, aB: -34 - s * 9, fB: 30 - c * 13, tL: 36 + s * 8, kL: -32 + c * 11, tR: -12 - s * 8, kR: -44 - c * 11 }; } }, // lướt: tay chân đong đưa trễ theo thân
   j1: { n: 'Chưởng Tối', k: [[3, { torso: -8, aF: 60, fF: 150 }], [4, { ...PALM }, { hit: [36, 175, 2], gust: 2, dots: 2 }], [7, { ...PALM, torso: 14 }]] },
   j2: { n: 'Vuốt Tối', k: [[3, { torso: -10, aF: 30, fF: 140, aB: 70, fB: 100 }], [4, { ...SLASH }, { hit: [38, 180, 2], gust: 2, dots: 2 }], [7, { ...SLASH, torso: 16 }]] },
