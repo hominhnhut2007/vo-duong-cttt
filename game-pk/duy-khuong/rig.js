@@ -96,8 +96,8 @@ function stick(name, x, y, deg, gid, flip = 1) { // đặt một mảnh: điểm
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const v = s.d[j * w + i]; if (!(v >>> 24)) continue; const X = ox + (i - px) * flip, Y = oy + j - py; if (X < 1 || Y < 1 || X >= BW - 1 || Y >= BH - 1) continue; BUF[Y * BW + X] = v; GID[Y * BW + X] = gid; }
     grow(ox - w, oy - h, ox + w, oy + h); return;
   }
-  const c = Math.cos(deg * R), n = Math.sin(deg * R), r = Math.ceil(Math.max(Math.hypot(px, py), Math.hypot(w - px, py), Math.hypot(px, h - py), Math.hypot(w - px, h - py))) + 1;
-  const X0 = Math.max(1, Math.floor(x - r)), X1 = Math.min(BW - 2, Math.ceil(x + r)), Y0 = Math.max(1, Math.floor(y - r)), Y1 = Math.min(BH - 2, Math.ceil(y + r)), W4 = w * 4, H4 = h * 4;
+  const c = Math.cos(deg * R), n = Math.sin(deg * R), U = [-px - 1, w - px], V = [-py - 1, h - py], xs = U.flatMap(u => V.map(v => u * flip * c - v * n)), ys = U.flatMap(u => V.map(v => u * flip * n + v * c)); // bốn góc mảnh sau khi xoay
+  const X0 = Math.max(1, Math.floor(x + Math.min(...xs))), X1 = Math.min(BW - 2, Math.ceil(x + Math.max(...xs))), Y0 = Math.max(1, Math.floor(y + Math.min(...ys))), Y1 = Math.min(BH - 2, Math.ceil(y + Math.max(...ys))), W4 = w * 4, H4 = h * 4;
   const ca = Math.round(c * 4), na = Math.round(n * 4), has = (a, b) => a >= 0 && b >= 0 && a < W4 && b < H4 && s.u[b * W4 + a] >>> 24 ? 1 : 0;
   const solid = (a, b) => has(a + ca * flip, b - na) + has(a - ca * flip, b + na) + has(a + na * flip, b + ca) + has(a - na * flip, b - ca); // bỏ pixel lẻ chìa ra ở mép khi xoay
   for (let Y = Y0; Y <= Y1; Y++) for (let X = X0; X <= X1; X++) {
