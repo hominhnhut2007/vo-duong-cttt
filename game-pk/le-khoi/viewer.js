@@ -28,9 +28,18 @@ class Actor {
     this.pose = STYLE.tween(mix, this.from, { ...this.base(), ...k[1] }, this.ft, k[0], k[2]); // đường đi giữa hai dáng: shared/style.js
     if (a.air || k[1].air) this.pose.air = true;
   }
+  still() { // dạng 2 đã về dáng đứng: vẽ đúng ảnh mẫu từng điểm ảnh
+    const own = (((window.CHINH || {}).khoi || {})[2] || {}).idle; return this.form === 2 && !own && this.an === 'idle' && !this.axeOut && !this.pose.noAxe && BODY2.near(this.pose, 2);
+  }
   draw(tint, alpha) {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
+    if (this.form === 2) {
+      const st = this.still(), ph = st && this._mo ? this._mo.ph : 0, w = v => Math.sin(v) > .25 ? 1 : 0, q = { ...(st ? { ...OVER, x: this.pose.x } : this.pose), oc: this.oc || 0, noAxe: this.axeOut || this.pose.noAxe }; // nhịp thở: thân và đầu nhích 1 điểm ảnh, lệch pha nhau
+      const s = body2(q, tint, { still: st, bob: w(ph), nod: w(ph - .7) }), sm = g.imageSmoothingEnabled; this.pose.hand = q.hand;
+      octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); octx.scale(this.face, 1); octx.drawImage(s, -BODY2.SX, -BODY2.SY); octx.restore();
+      g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1); g.drawImage(off, 0, 0); /* dán 1:1, không thu phóng */ g.globalAlpha = 1; g.imageSmoothingEnabled = sm; return;
+    }
     HLATE = true; const s = pixelBody({ ...this.pose, oc: this.oc || 0, noAxe: this.axeOut || this.pose.noAxe }, this.form, tint); HLATE = false; const hp = HPASTE;
     octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); octx.scale(this.face, 1); octx.drawImage(s, -SX, -SY); octx.restore();
     const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1); STYLE.draw(g, off);
@@ -122,7 +131,7 @@ function throwAxe(a, power) {
   const f = a.face, tg = foeOf(a), x0 = a.x + 40 * f, y = GY - a.alt - 112, far = power === 2 ? 470 : 420, out_ = power === 2 ? 14 : 18, back = power === 2 ? 12 : 16;
   let hitOut = 0, hitBack = 0, px = x0; a.axeOut = 1; whoosh();
   add(out_ + back + 6, t => {
-    const spin = t * .7; g.save(); g.translate(px, y); g.rotate(spin * f); g.scale(f * 1.3, 1.3); axeDraw(a.form, 3, 1); g.restore();
+    const spin = t * .7; g.save(); g.translate(px, y); g.rotate(spin * f); if (a.form === 2) { g.scale(f, 1); BODY2.prop(g, 2, 'axe', 'spin', 90); BODY2.prop(g, 2, 'rune', 'spin', 90); } else { g.scale(f * 1.3, 1.3); axeDraw(1, 3, 1); } g.restore();
     if (t > out_) bolt(a.x + 30 * f, GY - a.alt - 112, px, y, 3, a.form === 2 ? '#ffe08a' : '#8fe0ff', 8, 10); // sét kéo về
   }, t => {
     if (t <= out_) px = x0 + far * f * ease(t / out_); else px = lerp(x0 + far * f, a.x + 30 * f, ease(clamp((t - out_) / back, 0, 1)));
@@ -221,10 +230,10 @@ function transform() {
 }
 function goForm2() { me.form = 2; me.pose = { ...OVER }; me.play('idle'); }
 function cutPose(t) {
-  if (t < CUT.glass) return { ...IDLE, ...GLASS, glint: t > 30 ? 1 : 0 };
+  if (t < CUT.glass) return { ...IDLE, head: t > 26 ? -3 : 4, glint: t > 30 ? 1 : 0 }; // cúi rồi ngẩng, kính loé; tay để xuôi cho thấy rõ mặt
   if (t < CUT.strike) return { ...IDLE, ...UP, head: -14, shout: t > CUT.strike - 30 ? 1 : 0 };
-  if (t < CUT.armor) { const u = (t - CUT.strike) / (CUT.armor - CUT.strike); return { ...IDLE, ...UP, head: -10, shout: 1, armor: u > .45 ? 1 : 0, hairUp: u > .3 ? 1 : 0, hot: 1, glint: 1 }; }
-  return { ...IDLE, ...UP, armor: 1, hairUp: 1, hot: 1 };
+  if (t < CUT.armor) { const u = (t - CUT.strike) / (CUT.armor - CUT.strike); return { ...IDLE, ...UP, head: -10, shout: 1, hot: 1 }; }
+  return { ...IDLE, ...UP, hot: 1 };
 }
 function cutStep() {
   const t = ++cut.t; dark = 14; if (flash) flash--; if (shake) shake--;
@@ -252,12 +261,12 @@ function cutDraw() {
   }
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = `rgba(4,6,14,${clamp(t / 10, 0, .96)})`; g.fillRect(0, 0, W, H);
-  if (t < CUT.glass) { // cận mặt, tay đẩy gọng kính, tròng loé
+  if (t < CUT.glass) { // cận mặt, tròng kính loé
     const k = 5.6; stamp({ ...me.pose, x: 0, y: 0, air: false }, 1, 400, 225 + 155 * k, 1, k);
     if (t > 30 && t < 44) { const q = (t - 30) / 14; g.globalAlpha = Math.sin(q * Math.PI); star(470, 215, 60, '#ffffff'); star(548, 215, 50, '#ffffff'); g.globalAlpha = 1; }
     cineText('…', 400, 420, 34, '#bfefff', clamp((t - 6) / 8, 0, 1));
   } else if (t < CUT.armor) { // sét giáng xuống người, áo bung hoá giáp
-    const k = 2.6; stamp({ ...me.pose, x: 0, y: 0, air: false }, t > CUT.armor - 30 ? 2 : 1, 400, 120 + 210 * k, 1, k);
+    const k = 2.6; stamp(t > CUT.armor - 34 ? { ...OVER, ...UP2, torso: -8, head: -4, shout: 1, hot: 1 } : { ...me.pose, x: 0, y: 0, air: false }, t > CUT.armor - 34 ? 2 : 1, 400, 120 + 210 * k, 1, k);
     if (t >= CUT.strike && t < CUT.strike + 22) for (let i = 0; i < 3; i++) bolt(400 + rnd(-40, 40), -10, 400 + rnd(-20, 20), 260, 6, '#bfefff', 10, 30);
     if (t > CUT.strike) for (let i = 0; i < 5; i++) { const q = i * 1.256 + t / 6; bolt(400, 230, 400 + Math.cos(q) * 260, 230 + Math.sin(q) * 180, 2, i % 2 ? '#ffe08a' : '#8fe0ff', 7, 18); }
     cineText(t < CUT.strike ? 'Trời tối dần…' : 'ASGARD!', 400, 420, t < CUT.strike ? 18 : 30, t < CUT.strike ? '#bfefff' : '#ffe08a', clamp((t - CUT.glass) / 8, 0, 1));

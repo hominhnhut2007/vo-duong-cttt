@@ -11,9 +11,9 @@ function startUlt(a) {
 function ultStep() {
   const u = ult, t = ++u.t, f = u.f, alive = dm.hp > 0 && !over;
   if (t === 2) zapSfx(.3); if (t === UT.intro) { flash = 14; shake = 16; zapSfx(1); thud(.6); }
-  if (t < UT.rise) me.pose = { ...OVER, ...UP, hot: 1, glint: 1, head: -8 };
-  else if (t < UT.slam) { const k = ease((t - UT.rise) / (UT.slam - UT.rise)); me.x = lerp(u.x0, dm.x - 60 * f, k); me.alt = Math.sin(k * Math.PI) * 170; me.pose = { ...OVER, ...UP, hot: 1, tL: -10, kL: -70, tR: 50, kR: -40, air: true }; }
-  else { me.alt = 0; me.pose = { ...OVER, ...LOW, ...CROUCH, torso: 30, hot: 1 }; }
+  if (t < UT.rise) me.pose = { ...OVER, ...UP2, torso: -6, hot: 1, glint: 1, head: -4 };
+  else if (t < UT.slam) { const k = ease((t - UT.rise) / (UT.slam - UT.rise)); me.x = lerp(u.x0, dm.x - 60 * f, k); me.alt = Math.sin(k * Math.PI) * 170; me.pose = { ...OVER, ...UP2, hot: 1, tL: -10, kL: -70, tR: 50, kR: -40, air: true }; }
+  else { me.alt = 0; me.pose = { ...OVER, ...fit2(LOW), ...CROUCH, torso: 30, hot: 1 }; }
   me.face = f;
   if (t > UT.tear - 6 && t < UT.slam) { dm.alt = 20 + Math.sin(t / 5) * 5; if (alive && dm.an !== 'hit') dm.play('hit'); } // bị lưới sét treo lơ lửng
   for (let i = 0; i < HITS; i++) if (t === UT.tear + 4 + i * 8) { shake = 6; u.a.landed = 1; hurt(u.a, [HIT, 900, 0, 'soft', 1], 'ult'); zapSfx(.3); }
@@ -28,7 +28,7 @@ function ultDraw() {
   if (shake) g.translate(rnd(-shake, shake) / 2, rnd(-shake, shake) / 3);
   if (t < UT.intro) { // cận mặt: kính rực trắng, điện xẹt trên tóc dựng
     g.fillStyle = '#04060c'; g.fillRect(-40, -40, W + 80, H + 80); const k = 6 + t * .02;
-    stamp({ ...OVER, head: -4, hot: 1 }, 2, 400, 225 + 155 * k, u.f, k);
+    stamp({ ...OVER, glint: t > 14 ? 1 : 0, hot: 1 }, 2, 400, 225 + 155 * k, u.f, k);
     for (let i = 0; i < 3; i++) if ((t + i * 5) % 9 < 3) bolt(rnd(200, 600), rnd(0, 80), rnd(250, 550), rnd(100, 200), 2, '#8fe0ff', 6, 14);
     cineText(t < 22 ? '…' : 'Hết giờ rồi.', 400, 416, t < 22 ? 34 : 22, '#ffe08a', clamp(t / 6, 0, 1) * clamp((UT.intro - t) / 6, 0, 1));
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, W, 40); g.fillRect(0, H - 40, W, 40); return;
