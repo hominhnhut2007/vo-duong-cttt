@@ -20,7 +20,7 @@ function ring(x, y, r, w, c) {
 }
 // chớp hình gai nhọn, to theo sát thương
 function impactStar(x, y, r, dirX, col) {
-  if (me.form === 2) return curseHit(x, y, r, dirX);
+  if (me.form === 2 || !ult && !BIG[1].includes(me.an)) return curseHit(x, y, r, dirX);
   const spikes = Array.from({ length: 11 }, (_, i) => [i / 11 * 6.283 + rnd(-.2, .2), rnd(.55, 1.35)]);
   add(13, t => {
     const k = ease(Math.min(1, (t + 2) / 4)), fade = t > 5 ? 1 - (t - 5) / 8 : 1;
@@ -44,7 +44,7 @@ function impact(v, a, dmg, kind, soft) {
   dust(v.x, GY, big ? 12 : 5, d, big ? 9 : 6);
   punch(clamp(dmg / 900, .025, .14), big ? 16 : 9, v.x, y);
   shake = Math.max(shake, clamp(dmg / 6, 4, 22) | 0);
-  if (dmg >= 80) { debris(v.x, GY - 6, 7); add(5, t => { g.fillStyle = `rgba(10,6,16,${.45 - t * .08})`; g.fillRect(-60, -60, W + 120, H + 120); for (let i = 0; i < 18; i++) { const n = i * .349 + .1, r0 = 130 + (i * 37 % 90); line(v.x + Math.cos(n) * r0, y + Math.sin(n) * r0, v.x + Math.cos(n) * 620, y + Math.sin(n) * 620, i % 3 ? 2 : 5, '#fff6e0'); } }, null, 1); }
+  if (dmg >= 80 && BIG[a.form].includes(a.an)) { debris(v.x, GY - 6, 7); add(5, t => { g.fillStyle = `rgba(10,6,16,${.45 - t * .08})`; g.fillRect(-60, -60, W + 120, H + 120); for (let i = 0; i < 18; i++) { const n = i * .349 + .1, r0 = 130 + (i * 37 % 90); line(v.x + Math.cos(n) * r0, y + Math.sin(n) * r0, v.x + Math.cos(n) * 620, y + Math.sin(n) * 620, i % 3 ? 2 : 5, '#fff6e0'); } }, null, 1); }
   if (kind === 'down' || kind === 'launch') crack(v.x, dmg >= 60);
   return dmg < 16 ? 1 : dmg < 30 ? 3 : clamp(4 + dmg / 12, 4, 16) | 0; // đòn nhỏ chỉ khựng 1 khung, chiêu nhiều hit không bị giật cục
 }
@@ -60,7 +60,7 @@ function ghosts(a) {
   const h = a.trail || (a.trail = []), attacking = !FREE.includes(a.an) && !['dash', 'hit', 'launch', 'down', 'lose', 'win'].includes(a.an);
   if (attacking && a.ft < 9 && !stop) for (const [i, p] of [[0, h[h.length - 5]], [1, h[h.length - 3]]]) {
     if (!p || p.form !== a.form || Math.abs(p.x + p.pose.x - a.x - a.pose.x) + Math.abs((p.pose.aF || 0) - (a.pose.aF || 0)) / 3 + Math.abs(p.pose.torso - a.pose.torso) < 9) continue;
-    const keep = [a.x, a.pose]; a.x = p.x; a.pose = p.pose; a.draw(a.form === 2 ? 'rgb(150,92,240)' : 'rgb(120,215,255)', .2 + i * .18); [a.x, a.pose] = keep;
+    const keep = [a.x, a.pose]; a.x = p.x; a.pose = p.pose; a.draw(a.form === 2 ? 'rgb(150,92,240)' : 'rgb(120,215,255)', .1 + i * .1); [a.x, a.pose] = keep;
   }
   h.push({ x: a.x, pose: a.pose, form: a.form }); if (h.length > 7) h.shift();
 }
@@ -149,8 +149,8 @@ KIT.gcGrab = a => {
     st++; const from = SW[step], to = SW[Math.min(SW.length - 1, step + 1)], u = ease(Math.min(1, st / 6)); th = lerp(from, to, u);
     const [tx, ty] = tip(); v.x = clamp(tx, 60, W - 60); v.alt = Math.max(0, GY - ty - 40); if (v.an !== 'hit') v.play('hit');
     if (st >= 6) { st = 0; step++;
-      if (Math.abs(to) > 1) { bump++; const last = step >= SW.length - 1; shake = last ? 22 : 12; crack(v.x, last ? 1 : 0); dust(v.x, GY, 12, 0, 9); debris(v.x, GY - 6, 8, '#8f8474');
-        if (last) { fling = 1; out = 1; v.alt = 0; flash = 5; hitFrom(a, [48, 900, 16, 'launch'], 0, bx); blast(v.x, GY - 40, 130); if (a.an === 'sj') { a.i = 2; a.ft = 1e9; } }
+      if (Math.abs(to) > 1) { bump++; const last = step >= SW.length - 1; shake = last ? 14 : 7; crack(v.x, 0); dust(v.x, GY, 12, 0, 9); debris(v.x, GY - 6, 8, '#8f8474');
+        if (last) { fling = 1; out = 1; v.alt = 0; hitFrom(a, [48, 900, 16, 'launch'], 0, bx); blast(v.x, GY - 40, 80, PAL.chu, { lite: 1 }); if (a.an === 'sj') { a.i = 2; a.ft = 1e9; } }
         else { hitFrom(a, [18, 900, 0], 0, bx); sparks(v.x, GY - 30, '#b47ff0', 10); } } }
   });
 };
@@ -169,7 +169,7 @@ KIT.cocoon = a => { // khói nguyền cuộn kín quanh người, xoay tròn nh�
 KIT.deploy = a => {
   if (a.from) a.from = { ...a.from, rot: 0 }; a.pose = { ...a.pose, rot: 0 }; // hết xoay, đứng thẳng lại không quay ngược
   const v = foe(a), f = a.face, cx = clamp(a.x + f * (a.pose.x + 180) * SPRK, 30, W - 30); let col = 0, hitC = 0, wave = [0, 0];
-  shake = 28; flash = 4; punch(.14, 22, cx, GY - 60); crack(cx, 1); debris(cx, GY - 6, 18, '#9455db'); dust(cx, GY, 20, 0, 12); blast(cx, GY - 50, 170, PAL.chu, { up: 1 });
+  shake = 16; punch(.07, 14, cx, GY - 60); crack(cx, 1); debris(cx, GY - 6, 7, '#4a3f5e'); blast(cx, GY - 30, 105, PAL.chu, { lite: 1 });
   if (Math.abs(v.x - cx) < 130 && v.alt < 100 && v.an !== 'down') { hitC = 1; hitFrom(a, [70, 900, 10, 'launch'], 0, cx - 30 * f); }
   const rocks = Array.from({ length: 12 }, () => ({ x: cx + rnd(-30, 30), y: GY - 10, vx: rnd(-6, 6), vy: rnd(-14, -7) }));
   add(70, t => { g.fillStyle = `rgba(15,9,21,${.6 * (1 - t / 70)})`; g.fillRect(Math.round(cx - 90), GY - 2, 180, 8); }, null, 1); // hố
@@ -277,8 +277,8 @@ KIT.kdrill = a => {
     if (a.i === 3) { // cú thúc cuối: mũi khoan nổ, địch văng ra
       if (pin) { a.hold = 3; v.x = clamp(v.x + (tx - v.x) * .5 + f * 6, 40, W - 40); v.alt = Math.max(0, GY - ty - 64); if (v.an !== 'hit') v.play('hit'); }
       ink.push({ x: tx + rnd(-16, 16), y: ty + rnd(-16, 16), t, s: rnd(6, 13) });
-      if (a.ft >= 2 && !launched) { launched = 1; shake = 26; flash = 7; punch(.12, 22, tx, ty);
-        if (pin || (Math.hypot(v.x - tx, GY - v.alt - 64 - ty) < 110 && v.an !== 'down')) { hitFrom(a, [50, 900, 14, 'launch'], 0, a.x - f * 20); blast(tx, ty, 140, PAL.chu, { air: 1 }); }
+      if (a.ft >= 2 && !launched) { launched = 1; shake = 15; punch(.07, 14, tx, ty);
+        if (pin || (Math.hypot(v.x - tx, GY - v.alt - 64 - ty) < 110 && v.an !== 'down')) { hitFrom(a, [50, 900, 14, 'launch'], 0, a.x - f * 20); blast(tx, ty, 90, PAL.chu, { air: 1, lite: 1 }); }
         pin = 0; endT = t; for (let i = 0; i < 18; i++) ink.push({ x: tx, y: ty, t, s: rnd(8, 16), vx: rnd(-6, 6), vy: rnd(-10, -2) }); }
     }
   }, 1);

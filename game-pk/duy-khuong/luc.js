@@ -9,8 +9,10 @@ const HANC = {}; function hanCv(c) { // ảnh chữ: thân trắng ngả tím �
   for (let y = -3; y < N + 3; y++) for (let x = -3; x < N + 3; x++) { if (on(x, y)) { q.fillStyle = y < 16 ? '#ffffff' : y < 29 ? '#efe0ff' : '#cda4ff'; q.fillRect(x + 4, y + 4, 1, 1); continue; } let e = 0; for (let j = -2; j <= 2 && !e; j++) for (let i = -2; i <= 2; i++) if (i * i + j * j < 6 && on(x + i, y + j)) { e = 1; break; } if (e) { q.fillStyle = '#160a2c'; q.fillRect(x + 4, y + 4, 1, 1); } } return HANC[c] = k;
 }
 function han(q, c, x, y, s, al = 1, rot = 0) { const k = hanCv(c); q.save(); q.imageSmoothingEnabled = false; q.globalAlpha *= al; q.translate(x, y); q.rotate(rot); q.drawImage(k, -26 * s, -26 * s, 52 * s, 52 * s); q.restore(); }
+const BIG = { 1: ['u', 'wu', 'i'], 2: ['wu', 'i'] }; // chiêu chưởng: được dùng hiệu ứng lớn. Chiêu tay chân, kiếm thì tiết chế
 /* con dấu: chữ rơi từ to xuống đúng cỡ trên đầu người ra chiêu, dập mạnh, vệt mực toé, rồi tan thành vụn */
 function stamp1(a, c, name) {
+  if (!BIG[a.form].includes(a.an)) { const x = clamp(a.x - a.face * (a.form === 2 ? 78 : 0), 40, W - 40), y = Math.max(90, GY - a.alt - (a.form === 2 ? 200 : 158)); return add(30, t => { const al = t < 20 ? Math.min(1, t / 3) : 1 - (t - 20) / 10; han(g, c, x, y, .8, al * .9); cineText(name, x, y + 30, 11, a.form === 2 ? '#d9b8ff' : '#fff6e0', al * .9); }); } // chữ nhỏ, hiện rồi tắt
   const wide = a.form === 2 && a.an === 'i', x = clamp(a.x + a.face * (wide ? 215 : a.form === 2 ? -92 : 8), 60, W - 60), y = wide ? 120 : Math.max(96, GY - a.alt - (a.form === 2 ? 232 : 176)), D = Array.from({ length: 14 }, (_, i) => [i / 14 * 6.284 + rnd(-.2, .2), rnd(34, 60), rnd(3, 7)]);
   add(46, t => { const u = Math.min(1, t / 6), s = lerp(3.4, 1.35, ease(u)), al = t < 34 ? Math.min(1, .25 + u) : 1 - (t - 34) / 12, j = t > 5 && t < 11 ? (t % 2 ? 2 : -2) : 0;
     if (t > 5) for (const [n, r, z] of D) { const k = Math.min(1, (t - 5) / 7), v = Math.max(0, 1 - (t - 5) / 20); g.fillStyle = t < 9 ? '#d9b8ff' : a.form === 2 ? '#7d45d8' : '#1a1024'; g.fillRect(Math.round(x + Math.cos(n) * r * (.5 + k * .6)), Math.round(y + Math.sin(n) * r * (.4 + k * .5)), Math.round(z * v), Math.round(z * v)); }
@@ -22,6 +24,7 @@ function invert() { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalComposit
 let invAt = 0; function inv(n = 3) { const now = performance.now(); if (now - invAt < 700) return; invAt = now; let c = 0; add(6, () => { if (c++ < n) invert(); }); } // đếm theo lần vẽ nên không kẹt lúc khựng đòn; cách nhau ít nhất 0,7 giây để không nhấp nháy
 /* vụ nổ nặng. R: bán kính; o.up: có cột sáng dựng lên trời; o.air: nổ trên không, không có sóng đất */
 function blast(x, y, R, P = PAL.chu, o = {}) {
+  if (o.lite) return thud(x, y, R, P, o);
   const L = o.up ? 52 : 38, sd = rnd(0, 99), S = Array.from({ length: 22 }, (_, i) => [i / 22 * 6.284 + rnd(-.13, .13), rnd(.7, 1.7), rnd(.05, .13)]), C = Array.from({ length: R / 6 | 0 }, () => [rnd(-1, 1) * R * .11, -rnd(.05, .15) * R - 3, rnd(4, 11), rnd(0, 6)]), M = Array.from({ length: 16 }, () => [rnd(-1, 1), rnd(-.2, 1), rnd(.18, .4), rnd(0, 8)]);
   const blob = (r, amp, s, sq = 1) => { const p = []; for (let i = 0; i < 40; i++) { const a = i / 40 * 6.284, z = r * (1 + Math.sin(a * 5 + s) * amp * .5 + (noise(i * 1.7 + s) - .5) * amp * 1.5); p.push([x + Math.cos(a) * z, y + Math.sin(a) * z * sq]); } return p; };
   if (!o.air) { crack(x, 1); dust(x, GY, 20, 0, 13); add(80, t => { const k = Math.min(1, t / 6), v = t > 50 ? 1 - (t - 50) / 30 : 1; g.fillStyle = `rgba(14,6,26,${.75 * v})`; g.beginPath(); g.ellipse(x, GY + 4, R * .9 * k, 11, 0, 0, 6.284); g.fill(); if (t < 44) { g.fillStyle = P[2]; g.globalAlpha = 1 - t / 44; g.fillRect(Math.round(x - R * .62 * k), GY + 2, Math.round(R * 1.24 * k), 3); g.globalAlpha = 1; } }, null, 1); }
@@ -36,6 +39,12 @@ function blast(x, y, R, P = PAL.chu, o = {}) {
     if (t < 8) { const w = 1 - t / 8; for (const [c, k] of [[P[2], 1], [P[0], .5]]) { poly(q, [[x - 700, y], [x, y - 17 * w * k], [x + 700, y], [x, y + 17 * w * k]], c); poly(q, [[x, y - 420], [x + 12 * w * k, y], [x, y + 300], [x - 12 * w * k, y]], c); } }
   }));
   if (R > 90) { debris(x, GY - 8, 12, '#4a3f5e'); shake = Math.max(shake, clamp(R / 5, 16, 44) | 0); punch(clamp(R / 1200, .08, .2), 22, x, y); inv(3); }
+}
+/* cú va gọn cho đòn tay chân: chớp nhỏ, vài mảnh, một vòng bụi; không cột sáng, không âm bản, không loé cả màn hình */
+function thud(x, y, R, P, o) {
+  const S = Array.from({ length: 8 }, (_, i) => [i / 8 * 6.284 + rnd(-.25, .25), rnd(.7, 1.2)]); if (!o.air) { crack(x, 0); dust(x, GY, 9, 0, 8); } shake = Math.max(shake, 9);
+  add(13, t => lowres(q => { const u = ease(Math.min(1, (t + 1) / 4)), v = 1 - t / 13; for (const [a, l] of S) { const ca = Math.cos(a), sa = Math.sin(a) * (o.air ? 1 : .75), r0 = R * .7 * (t / 13), r1 = R * l * u, h = R * .075 * v; if (r1 <= r0) continue; for (const [c, k] of [[P[4], 1.6], [P[1], .8]]) poly(q, [[x + ca * r0 - sa * h * k, y + sa * r0 + ca * h * k], [x + ca * r1, y + sa * r1], [x + ca * r0 + sa * h * k, y + sa * r0 - ca * h * k]], c); } if (t < 5) { q.fillStyle = P[0]; q.beginPath(); q.arc(x, y, R * .2 * (1 - t / 6), 0, 6.284); q.fill(); }
+    if (!o.air) { q.strokeStyle = P[2]; q.lineWidth = 5 * v + .5; q.beginPath(); q.ellipse(x, GY + 1, R * (.4 + t * .08), R * (.05 + t * .008), 0, 0, 6.284); q.stroke(); } }));
 }
 /* quả cầu nén: lõi đen, vành trắng, vỏ tím sôi, đĩa vật chất quay nghiêng. k: 0 còn loãng (tím sáng), 1 nén thành hố đen */
 function darkOrb(q, x, y, r, t, k = 1) {

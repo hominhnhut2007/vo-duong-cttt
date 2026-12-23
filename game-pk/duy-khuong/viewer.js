@@ -170,7 +170,7 @@ function fire(a, e) {
     const col = a.form === 2 ? '#9d63f5' : '#50c8ff'; add(9, t => { for (let i = 0; i < 3; i++) { const x = a.x - a.face * (24 + i * 8 + t * 5); line(x, GY - a.alt - 34 - i * 30, x - a.face * (58 - t * 5), GY - a.alt - 34 - i * 30, 2, col); } });
   }
   if (e.boom) sparks(X(e.boom[1]), Y(e.boom[2]), e.boom[0], 12);
-  if (e.spark) sparks(X(e.spark[0]), Y(e.spark[1]), '#ffcfa8', 7);
+  if (e.spark) sparks(X(e.spark[0]), Y(e.spark[1]), a.form === 2 ? '#d9b8ff' : '#ffcfa8', a.form === 2 ? 4 : 5);
   if (e.trail) bladeTrail(a, NGUYEN, 9);
   if (e.kit) KIT[e.kit](a, e);
   if (e.agents) {
@@ -206,7 +206,7 @@ function fire(a, e) {
     add(e.think, t => { for (let i = 0; i < 14; i++) { const an = i * 2.4 + t / 14, r = 120 * (1 - ((t * 2 + i * 9) % 54) / 54) + 16; disc(px + Math.cos(an) * r, GY - 170 * SPRK + Math.sin(an) * r * .8, 2, i % 2 ? '#d8b0f6' : '#9455db'); } lowres(q => { const y = GY - 206; for (let i = 0; i < 7; i++) stream(q, px + (noise(i + 3) - .5) * 560, i % 2 ? GY : 60, px + 4, y, 4 + t * .12, t * 1.6, i * 4.7); darkOrb(q, px + 4, y, 8 + t * .75, t, t > 24 ? 1 : 0); }); if (t % 4 === 0) shake = Math.max(shake, 4 + t / 5 | 0); });
   }
   if (e.nova) blast(X(6), GY - 90, 230, PAL.chu, { up: 1 });
-  if (e.boom2) blast(X(e.boom2[0]), Y(e.boom2[1]), e.boom2[2], PAL.chu, { air: 1 });
+  if (e.boom2) blast(X(e.boom2[0]), Y(e.boom2[1]), e.boom2[2], PAL.chu, { air: 1, lite: 1 });
   if (e.shield) { const px = X(76); add(e.shield, t => { for (let i = 0; i < 6; i++) { const b = i * 60 + t * 3; arc(px, GY - 132 * SPRK, 52, 58, b - 18, b + 18, i % 2 ? '#d8b0f6' : '#b47ff0'); } }); }
   if (e.term) {
     const cx = dm.x;
