@@ -83,7 +83,8 @@ const spr = document.createElement('canvas'); spr.width = BW; spr.height = BH;
 const sctx = spr.getContext('2d'), BIM = sctx.createImageData(BW, BH), BUF = new Uint32Array(BIM.data.buffer), GID = new Uint8Array(BW * BH), INK = u32(OUT);
 let BX = [0, 0, 0, 0];
 function stick(name, x, y, deg, gid, flip = 1) { // đặt một mảnh: điểm xoay của mảnh nằm ở (x, y), xoay deg độ (dương: xuôi kim đồng hồ)
-  const s = PIX[name], { w, h, px, py } = s;
+  const s = PIX[name]; if (!s) return; // ảnh chưa tải xong thì chưa vẽ
+  const { w, h, px, py } = s;
   if (Math.abs(deg) < .01) { // không xoay: chép thẳng
     const ox = Math.round(x), oy = Math.round(y);
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const v = s.d[j * w + i]; if (!(v >>> 24)) continue; const X = ox + (i - px) * flip, Y = oy + j - py; if (X < 1 || Y < 1 || X >= BW - 1 || Y >= BH - 1) continue; BUF[Y * BW + X] = v; GID[Y * BW + X] = gid; }
