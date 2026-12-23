@@ -13,7 +13,7 @@ FILES = {'duy-khuong': ['rig', 'moves', 'power', 'kiem', 'linh', 'canh', 'luc', 
          'anh-khoa': ['rig', 'moves', 'power', 'ult', 'viewer'],
          'khoa-x': ['rig', 'moves', 'power', 'ult', 'viewer'],
          'nhiem': ['rig', 'moves', 'power', 'gio', 'viewer'],
-         'gia-tuan': ['rig', 'moves', 'power', 'ult', 'viewer']}
+         'gia-tuan': ['rig', 'moves', 'power', 'luc', 'ult', 'viewer']}
 out = {}
 for folder, names in FILES.items():
     d = os.path.join(HERE, '..', folder)

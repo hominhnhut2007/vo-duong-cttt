@@ -64,13 +64,13 @@ const HOLD = { torso: 12, aF: 60, fF: 60, aB: -30, fB: 20, ...CROUCH, x: 10, cub
 const A1 = {
   ...named(BASE, { j1: 'Quật Khối', j2: 'Giáng Khối', j3: 'Đá Quét', j4: 'Ném Khối Xung Kích', sj: 'Đạp Chấn', wj: 'Thượng Quyền Khối', kj: 'Liên Cước Trên Không', dash: 'Trượt Dép' }),
   // U: Tách Khối, khối rubik vỡ thành 6 mảnh bay ra theo hình quạt
-  u: { n: 'Tách Khối', k: [[6, { torso: -8, aF: 20, fF: 110, aB: 40, fB: 90 }, { say: 'Tách!' }], [4, { ...CROSS, x: 18, cube: 0 }, { split: 6 }], [14, { ...CROSS, x: 18, torso: 14, cube: 0 }]] },
+  u: { n: 'Lục Diện Quang', k: [[6, { torso: -8, aF: 20, fF: 110, aB: 40, fB: 90 }, { say: 'Tách!' }], [4, { ...CROSS, x: 18, cube: 0 }, { split: 6 }], [18, { torso: 4, aF: 100, fF: 120, aB: 60, fB: 110, x: 18, cube: 0, ...CROUCH }]] },
   // W+U: Xoay Tầng, vòng mảnh rubik xoay quanh người hất văng mọi kẻ áp sát
-  wu: { n: 'Xoay Tầng', k: [[6, { torso: 10, ...CROUCH, aF: 40, fF: 120, aB: -30, fB: 20 }], [4, { ...CROSS, x: 10, torso: 6, cube: 0 }, { spin: 1 }], [18, { ...CROSS, x: 10, torso: 6, cube: 0 }]] },
+  wu: { n: 'Bão Khối', k: [[6, { torso: 10, ...CROUCH, aF: 40, fF: 120, aB: -30, fB: 20 }], [4, { ...CROSS, x: 10, torso: 6, cube: 0 }, { spin: 1 }], [24, { ...CROSS, x: 10, torso: 6, cube: 0 }]] },
   // S+U: Lồng Rubik, ráp mảnh thành khối lập phương bự giam địch rồi kẹp lại
-  su: { n: 'Lồng Rubik', k: [[8, { torso: -6, aF: 150, fF: 170, aB: 120, fB: 150, cube: 0 }, { say: 'Ráp lại!', charge: 8 }], [6, HOLD, { cage: 1 }], [50, HOLD], [12, {}]] },
+  su: { n: 'Lồng Rubik', k: [[8, { torso: -6, aF: 150, fF: 170, aB: 120, fB: 150, cube: 0 }, { say: 'Ráp lại!', charge: 8 }], [6, HOLD, { cage: 1 }], [44, HOLD], [12, {}]] },
   // I (1 vạch): Giải Rubik, lồng xoay ba tầng rồi kẹp mạnh
-  i: { n: 'Giải Rubik', k: [[10, { torso: -6, aF: 150, fF: 170, aB: 120, fB: 150, cube: 0 }, { say: 'Giải Rubik!', charge: 10 }], [6, HOLD, { cage: 2 }], [78, HOLD], [14, {}]] },
+  i: { n: 'Giải Rubik', k: [[10, { torso: -6, aF: 150, fF: 170, aB: 120, fB: 150, cube: 0 }, { say: 'Giải Rubik!', charge: 10 }], [6, HOLD, { cage: 2 }], [82, HOLD], [14, {}]] },
   win: winning('Giải xong rồi.')
 };
 
@@ -79,17 +79,17 @@ let A2 = named(BASE, { j1: 'Đấm Trái Đất', j2: 'Móc Sao Hỏa', j3: 'Đ�
 const RAISED = { torso: -6, aF: 150, fF: 170, aB: 100, fB: 150, cube: 0 };
 A2 = { ...A2,
   u: { n: 'Vệ Tinh Hộ Thể', k: [[8, { ...RAISED }, { say: 'Vệ tinh, xuất kích!' }], [50, { ...RAISED }, { sats: 1 }], [14, {}]] },
-  wu: { n: 'Sao Băng Giáng', k: [[10, { torso: 14, ...CROUCH, aF: 150, fF: 170, aB: 100, fB: 150 }], [4, { ...KICK, x: 10, rot: -20, torso: -30 }, { meteor: 1 }], [18, { ...KICK, x: 10, rot: -10, torso: -20 }]] },
+  wu: { n: 'Sao Băng Giáng', k: [[8, { torso: 14, ...CROUCH, aF: 20, fF: 60, aB: 10, fB: 60, cube: 0 }], [18, { torso: -4, aF: 170, fF: 175, aB: 20, fB: 30, al: 0, cube: 0 }, { meteor: 1 }], [18, { torso: 30, ...CROUCH, aF: 30, fF: 20, aB: -60, fB: -20, al: 1, cube: 0 }]] },
   su: { n: 'Khiên Trái Đất', k: [[6, { torso: 0, head: -6, aF: 120, fF: 80, aB: 110, fB: 70, shout: 1 }, { dome: 1 }], [46, { torso: 0, head: -8, aF: 130, fF: 90, aB: 120, fB: 80, shout: 1 }], [10, {}]] },
-  i: { n: 'Đĩa Bay Sập Xuống', k: [[10, { ...RAISED }, { say: 'Đĩa bay… sập!', charge: 10 }], [74, { ...RAISED }, { ufo: 1 }], [14, {}]] } };
+  i: { n: 'Hạ Tàu Mẹ', k: [[10, { ...RAISED }, { say: 'Bắn hạ nó!', charge: 10 }], [80, { ...RAISED }, { ufo: 1 }], [14, {}]] } };
 A2 = { ...A2, si: { n: 'Pháo Quỹ Đạo', k: [[2, {}, { ultStart: 1 }], [10, {}]] }, win: winning('Người Sao Hỏa, về nhà đi!') };
 
 /* ---------- dạng 2B: giấc mơ Adam (công viên, chỉ có một chiếc lá) ---------- */
 let A3 = named(BASE, { j1: 'Tát Lá', j2: 'Quăng Táo', j3: 'Đá Quét Công Viên', j4: 'Húc Đầu', sj: 'Đạp Cỏ', wj: 'Leo Cây', kj: 'Đá Chim Én', u: 'Ném Táo', wu: 'Trườn Như Rắn', su: 'Cám Dỗ', i: 'Trái Cấm', dash: 'Chạy Tung Tăng' });
 A3 = { ...A3,
   u: { n: 'Ném Táo', k: [[8, { torso: -10, aF: 150, fF: 90, aB: 20, fB: 60, cube: 0 }], [4, { ...CROSS, x: 12, cube: 0 }, { apple: 1 }], [18, { ...CROSS, x: 12, torso: 10, cube: 0 }]] },
-  wu: { n: 'Trườn Như Rắn', k: [[6, { torso: 16, ...CROUCH, aF: 40, fF: 120 }, { say: 'Xì…' }], [4, { ...CROSS, x: 12, torso: 20, ...CROUCH }, { snake: 1 }], [50, { torso: 18, ...CROUCH }]] },
-  su: { n: 'Cám Dỗ', k: [[8, { torso: 0, aF: 110, fF: 100, aB: 110, fB: 100 }, { say: 'Cắn thử đi nào…' }], [48, { torso: 0, aF: 120, fF: 110, aB: 120, fB: 110 }, { vines: 1 }], [10, {}]] },
+  wu: { n: 'Mãng Xà', k: [[6, { torso: 16, ...CROUCH, aF: 40, fF: 120 }, { say: 'Xì…' }], [4, { ...CROSS, x: 12, torso: 20, ...CROUCH }, { snake: 1 }], [56, { torso: 18, ...CROUCH }]] },
+  su: { n: 'Hoa Ăn Thịt', k: [[8, { torso: 0, aF: 110, fF: 100, aB: 110, fB: 100 }, { say: 'Cắn thử đi nào…' }], [48, { torso: 0, aF: 120, fF: 110, aB: 120, fB: 110 }, { vines: 1 }], [10, {}]] },
   i: { n: 'Bão Lá Cấm', k: [[10, { ...RAISED }, { say: 'Đừng ăn táo!', charge: 10 }], [6, { ...CROSS, x: 16, cube: 0 }, { leaves: 1 }], [64, { ...CROSS, x: 16, cube: 0 }], [12, {}]] } };
 A3 = { ...A3, si: { n: 'Vườn Địa Đàng', k: [[2, {}, { ultStart: 1 }], [10, {}]] }, win: winning('Công viên này… hơi lạnh nhỉ.') };
 
