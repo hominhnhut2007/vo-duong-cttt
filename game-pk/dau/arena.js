@@ -8,7 +8,7 @@ const CHARS = {
   long: { name: 'Côn', vao: 'Tới rồi đây.', dir: '../nhat-minh/', files: ['rig', 'moves', 'power', 'viewer'] },
   rage: { name: 'Nha Trang', vao: 'Ủa, đánh thiệt hả?', dir: '../silent-ragebaiter/', files: ['rig', 'moves', 'power', 'ult', 'viewer'] },
   khoi: { name: 'Lê Khôi', vao: 'Sấm tới rồi.', dir: '../le-khoi/', files: ['rig', 'moves', 'power', 'ult', 'viewer'] },
-  tuan: { name: 'Gia Tuấn', vao: 'Để ta lo.', dir: '../gia-tuan/', files: ['rig', 'moves', 'power', 'ult', 'viewer'] },
+  tuan: { name: 'Gia Tuấn', vao: 'Để ta lo.', dir: '../gia-tuan/', files: ['rig', 'moves', 'power', 'luc', 'ult', 'viewer'] },
   khoa: { name: 'Anh Khoa', vao: 'Bắt đầu được chưa?', dir: '../anh-khoa/', files: ['rig', 'moves', 'power', 'ult', 'viewer'] },
   khoax: { name: 'KhoaX', vao: 'Khởi động chút nào.', dir: '../khoa-x/', files: ['rig', 'moves', 'power', 'ult', 'viewer'] },
   nhiem: { name: 'Nhiệm', vao: 'Tới giờ thanh tra.', dir: '../nhiem/', files: ['rig', 'moves', 'power', 'viewer'] }
@@ -250,7 +250,7 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   if (D.id === 'nhiem' && v.form === 2 && AI_CHARS.includes(A.id) && (['gpt', 'gem', 'cla'].includes(tag) || me.form === 2)) dmg *= .5; // Thanh tra AI: đòn AI chỉ còn một nửa
   if (A.id === 'khuong') dmg *= me.form === 1 && !A.ult() ? 1.22 : 1.1; // Duy Khương: sát thương 110%, bộ kiếm dạng 1 122% (theo đấu thử)
   const pierce = A.id === 'khoi' && me.form === 2; // Lê Khôi dạng 2: xuyên giáp
-  if (A.id === 'tuan' && !A.ult()) dmg *= (window.TUAN_BAL || [2.25, 2.15])[me.form - 1]; // cân bằng theo đấu thử
+  if (A.id === 'tuan' && !A.ult()) dmg *= (window.TUAN_BAL || [2.5, 2.4])[me.form - 1]; // cân bằng theo đấu thử
   if (A.id === 'khoa' && !A.ult()) dmg *= (window.KHOA_BAL || [2.3, 2.2])[me.form - 1]; // cân bằng theo đấu thử
   if (A.id === 'khoax' && !A.ult()) dmg *= (window.KHOAX_BAL || [1.9, 1.8])[me.form - 1]; // cân bằng theo đấu thử
   if (A.id === 'khoi' && !A.ult()) dmg *= (window.KHOI_BAL || KHOI_BAL)[me.form - 1]; // cân bằng theo đấu thử
