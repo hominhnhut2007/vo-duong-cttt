@@ -151,8 +151,8 @@ function build(p0) {
   };
   leg('R', 4); edge(4); leg('L', 3); edge(3);
   put('torso', O, td, T_ID); put('bag', on(-9, -16), clamp(td * .4 + (p.bag || 0), -50, 50), 7);
-  const ha = clamp(td * .35 + p.head, -36, 44); put(p.eye === 2 ? 'headH' : p.shout ? 'headS' : 'head', [neck[0], neck[1] + p.hd], Math.abs(ha) < 6 ? 0 : ha, 5);
   put('foreB', elB, BIND.fB - p.fB, 2); put('sleeveB', shB, BIND.aB - p.aB, 2); edge(2);
+  const ha = clamp(td * .35 + p.head, -36, 44); put(p.eye === 2 ? 'headH' : p.shout ? 'headS' : 'head', [neck[0], neck[1] + p.hd], Math.abs(ha) < 6 ? 0 : ha, 5); edge(5); // đầu nằm trên tay sau, không bị che mặt
   put('foreF', elF, BIND.fF - p.fF, 6); put('phone', elF, BIND.fF - p.fF, SW_ID); put('sleeveF', shF, BIND.aF - p.aF, 6); edge(6);
   flush(0, p.glow || 0); return up;
 }

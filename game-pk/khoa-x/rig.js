@@ -80,7 +80,7 @@ function shoe(x, y, rot, form) { // giày thể thao trắng, đế dày (dạng
     shape('M-10,2 L24,2 L24,6 L-10,6 Z', Q.sole, OUT, 1.3); });
 }
 function drawBody(p0, form) {
-  const p = { ...p0 }; p.kL = Math.min(p.kL, p.tL); p.kR = Math.min(p.kR, p.tR); p.fB = Math.max(p.fB, p.aB); p.fF = Math.max(p.fF, p.aF); // gối chỉ gập ra sau đùi, khuỷu chỉ gập vào trước: không ưỡn ngược  // gốc toạ độ: điểm chạm đất. form 1 thường, 2 Anh Hùng Trái Đất, 3 Adam
+  const p = { ...p0 }; p.kL = Math.min(p.kL, p.tL); p.kR = Math.min(p.kR, p.tR); for (const [a, f] of [['aF', 'fF'], ['aB', 'fB']]) if (p[f] < p[a]) p[a] = p[f] = (p[a] + p[f]) / 2; // gối chỉ gập ra sau đùi, khuỷu chỉ gập vào trước: không ưỡn ngược  // gốc toạ độ: điểm chạm đất. form 1 thường, 2 Anh Hùng Trái Đất, 3 Adam
   const Q = PL[form], reach = Math.max(depth(p.tL, p.kL), depth(p.tR, p.kR)), hip = p.air ? -108 : -(reach + 14);
   g.save(); g.translate(Math.round(p.x / 2) * 2, Math.round((p.y + hip) / 2) * 2); g.rotate((p.rot || 0) * R);
   const t = p.torso * R;
@@ -103,10 +103,10 @@ function drawBody(p0, form) {
   leg(16, p.tR, p.kR, p.fR, false);
   g.save(); g.rotate(t);
   part(form === 2 ? 'torso2' : 'torso', 0, 0); // áo khoác chép từng pixel (dạng 2: áo trắng viền vàng)
-  g.save(); g.translate(8, -66); g.rotate(p.head * R);
-  headDraw(p, form); g.restore();
   g.restore();
-  if (p.aB > 10 || p.fB > 35) arm(-36, p.aB, p.fB, true); // tay sau gập ra trước ngực thì vẽ đè lên thân
+  if (p.aB > 10 || p.fB > 35) arm(-36, p.aB, p.fB, true); // tay sau gập ra trước ngực thì vẽ đè lên thân nhưng nằm dưới đầu, không che mặt
+  g.save(); g.rotate(t); g.translate(8, -66); g.rotate(p.head * R);
+  headDraw(p, form); g.restore();
   arm(30, p.aF, p.fF, false);
   g.restore();
 }
@@ -224,7 +224,8 @@ function plant(h, foot, l1, l2) { // giữ bàn chân đúng chỗ, tính lại 
 const go2 = (a, deg, l) => { const v = dir(deg, l); return [a[0] + v[0], a[1] + v[1]]; };
 const footOf = (p, s) => s === 'L' && !p.flip ? SOLE.R : SOLE[s], legDown = (p, s) => 1 + Math.cos(p['t' + s] * R) * LEN['t' + s] + Math.cos(p['k' + s] * R) * LEN['k' + s] + footOf(p, s);
 function hipUp(p) { // hông cao bao nhiêu pixel so với mặt đất (cùng công thức với shared/khung-xuong.js)
-  if (p.air) return 54; const l = legDown(p, 'L'), r = legDown(p, 'R'); return !p.rot && Math.abs(l - r) < 12 ? Math.min(l, r) + .2 : Math.max(l, r); }
+  if (p.air) return 54; const l = legDown(p, 'L'), r = legDown(p, 'R'); if (p.rot && Math.abs(p.rot) < 45) { const s = Math.sin(p.rot * R), c = Math.cos(p.rot * R); return Math.max(...[['L', -9], ['R', 9]].map(([k, h]) => { const a = dir(p['t' + k], LEN['t' + k]), b = dir(p['k' + k], LEN['k' + k]); return (h + a[0] + b[0]) * s + (1 + a[1] + b[1] + footOf(p, k)) * c + Math.abs(s) * 7; })); } // thân nghiêng nhẹ: bàn chân phía thấp quyết định độ cao hông
+  return !p.rot && Math.abs(l - r) < 12 ? Math.min(l, r) + .2 : Math.max(l, r); }
 const toHand = (q, up, p) => [(q[0] - CX) * 2 + (p.x || 0), (q[1] - CY - up) * 2 + (p.y || 0)]; // nắm tay, tính từ điểm chạm đất, đơn vị vẽ lớn: hiệu ứng đọc lại
 function build(p0) {
   const p = { ...IDLE, ...p0 }; for (const k of ['aB', 'fB', 'aF', 'fF']) p[k] += p.torso; p.flip = p.flip >= .5 ? 1 : 0; p.fB = Math.max(p.fB, p.aB); p.fF = Math.max(p.fF, p.aF); if (!p.flip) p.kL = Math.min(p.kL, p.tL + 2); p.kR = Math.min(p.kR, p.tR + 2); // khuỷu chỉ gập ra trước, gối chỉ gập ra sau

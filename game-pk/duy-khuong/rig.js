@@ -149,7 +149,7 @@ function kBody(p0, form) { // ghép cả người vào spr, hông nằm ở (CX,
     if (still) { knee = s === 'L' ? [h[0] - 14, h[1] + 14] : [h[0] + 17, h[1] + 16]; ank = s === 'L' ? [knee[0] + 3, knee[1] + 20] : [knee[0] + 12, knee[1] + 18]; down = true; }
     else {
       knee = go2(h, t, l1); ank = go2(knee, k, l2);
-      if (!p.rot && !p.air) { const gy = CY + up - sole; if (Math.abs(ank[1] - sink - gy) < 11 || Math.abs(ank[1] - gy) < 11) { const L2 = s === 'L' && p.flip && t < 0; if (Math.abs(ank[1] - gy) > .5) { const x0 = ank[0]; if (L2) { const m = plant([-h[0], h[1]], [-x0, gy], l1, l2); t = -m[0]; k = -m[1]; } else [t, k] = plant(h, [x0, gy], l1, l2); knee = go2(h, t, l1); ank = go2(knee, k, l2); } down = true; } } // chân sau xoay ra ngoài thì gối gập ra ngoài như ảnh mẫu
+      if (!p.rot && !p.air) { const gy = CY + up - sole; if (Math.abs(ank[1] - sink - gy) < 13 || Math.abs(ank[1] - gy) < 13) { const L2 = s === 'L' && p.flip && t < 0; if (Math.abs(ank[1] - gy) > .5) { const x0 = ank[0]; if (L2) { const m = plant([-h[0], h[1]], [-x0, gy], l1, l2); t = -m[0]; k = -m[1]; } else [t, k] = plant(h, [x0, gy], l1, l2); knee = go2(h, t, l1); ank = go2(knee, k, l2); } down = true; } } // chân sau xoay ra ngoài thì gối gập ra ngoài như ảnh mẫu
     }
     const f = p.rot ? 0 : p['f' + s] || 0, dn = clamp(CY + up - sole - ank[1], 0, 30), rot = down ? 0 : clamp(f, -60, clamp(dn * 6, 0, 70)); // mũi dép không chúc xuyên sàn
     if (s === 'L' && !p.flip) put('ftR', ank, rot, gid); else put('ft' + s, ank, rot, gid);
@@ -157,8 +157,6 @@ function kBody(p0, form) { // ghép cả người vào spr, hông nằm ở (CX,
   };
   leg('R', 4); edge(4); leg('L', 3); edge(3);
   put('torso' + S2, O, td, T_ID);
-  const ha = clamp(td * .35 + p.head, -36, 44);
-  put((p.eye === 2 ? 'headH' : 'head') + (p.curse ? '3' : S2), [neck[0], neck[1] + p.hd], Math.abs(ha) < 8 ? 0 : ha, 5); if (form === 2) put('collar3', O, td, T_ID);
   // tay sau
   const joint = (e, a, f, n, gid, ba, bf) => { if (near(f - a, bf - ba, 16)) put('fore' + n + S2, e, bf - f, gid); else { put('up' + n + S2, n === 'B' ? shB : shF, ba - a, gid); put('fore' + n + 'x' + S2, e, bf - f, gid); } };
   const armB = () => { joint(elB, p.aB, p.fB, 'B', 2, BIND.aB, BIND.fB); put('sleeveB' + S2, shB, BIND.aB - p.aB, 2); edge(2); };
@@ -167,7 +165,10 @@ function kBody(p0, form) { // ghép cả người vào spr, hông nằm ở (CX,
     joint(elF, p.aF, p.fF, 'F', 6, BIND.aF, BIND.fF);
     put('sleeveF' + S2, shF, BIND.aF - p.aF, 6); edge(6);
   };
-  armB(); armF(); flush(0, typeof p.glow === 'string' ? p.glow : form === 2 && !p.noSword ? '#7d45d8' : 0);
+  armB(); // tay sau nằm dưới đầu, không che mặt
+  const ha = clamp(td * .35 + p.head, -36, 44);
+  put((p.eye === 2 ? 'headH' : 'head') + (p.curse ? '3' : S2), [neck[0], neck[1] + p.hd], Math.abs(ha) < 8 ? 0 : ha, 5); if (form === 2) put('collar3', O, td, T_ID); edge(5);
+  armF(); flush(0, typeof p.glow === 'string' ? p.glow : form === 2 && !p.noSword ? '#7d45d8' : 0);
   return up;
 }
 function flush(whole, glow) {
