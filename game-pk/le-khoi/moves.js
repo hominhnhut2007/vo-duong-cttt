@@ -18,6 +18,15 @@ const CROUCH = { tL: -62, kL: -20, tR: 68, kR: -14 };
 const UP = { aF: 160, fF: 192, axA: 205 }; // giơ rìu qua đầu
 const MID = { aF: 96, fF: 96, axA: 92 }; // rìu ngang trước mặt
 const LOW = { aF: 40, fF: 36, axA: 30 }; // rìu chúc xuống sau cú bổ
+/* dạng 2 cầm rìu lưỡi đôi to và dài hơn: giơ lên thì nắm tay ở trước trán chứ không che mặt, bổ xuống thì lưỡi cắm một phần vào đất, vác chạy thì dựng rìu.
+ * fit2 nắn mọi dáng lấy từ dạng 1 theo các giới hạn đó. */
+const UP2 = { aF: 126, fF: 150, axA: 198 };
+const fit2 = p => {
+  const q = { ...p }; if (q.aF > 126) q.aF = 126; if (q.fF > 152) q.fF = 152;
+  if (q.axA < 0) { q.aF = 66; q.fF = 128; q.axA = 198; } // lấy đà quét: vung rìu lên cao chứ không kéo lê sau lưng
+  if (q.axA !== undefined) q.axA = clamp(q.axA, 80 + (q.torso ?? 4), 200); return q;
+};
+const fitSet = S => { for (const n in S) { const a = S[n]; S[n] = a.f ? { ...a, f: t => fit2(a.f(t)) } : { ...a, k: a.k.map(([d, p, e]) => e ? [d, fit2(p), e] : [d, fit2(p)]) }; } return S; };
 const GLASS = { aB: 150, fB: 115, glint: 1 }; // tay sau đưa lên đẩy gọng kính
 
 /* ---------- dạng 1: chậm, nặng ---------- */
@@ -48,9 +57,9 @@ const A1 = {
 
 /* ---------- dạng 2: Asgardian Overdrive. Nhanh, xuyên giáp, mỗi nhát để lại dư chấn sét ---------- */
 const sp = (mv, k = .65) => ({ ...mv, k: mv.k.map(([n, p, e]) => e ? [Math.max(2, Math.round(n * k)), p, e] : [Math.max(2, Math.round(n * k)), p]) }); // tăng tốc độ một đòn
-const A2 = {
+const A2 = fitSet({
   ...HURT, jump: JUMP, guard: GUARD,
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 14); return { torso: 7 + s, head: -2, aF: 30 + s * 3, fF: 96, axA: 172, aB: -30 - s, fB: -34, tL: -42 - s * 1.5, kL: 8, tR: 43 + s * 1.5, kR: 31, hot: .5 + .5 * Math.sin(t / 5) }; } },
+  idle: { loop: 1, f: () => ({}) }, // đứng yên = đúng ảnh mẫu, nhịp thở do Actor.draw lo
   run: { loop: 1, f: t => ({ ...runPose(t * 1.3, 16), hot: 1 }) },
   j1: { n: 'Lôi Trảm 1', k: sp(A1.j1).k.map(([n, p, e]) => [n, p, e && { ...e, hit: [26, 180, 3] }]) },
   j2: { n: 'Lôi Trảm 2', k: sp(A1.j2).k.map(([n, p, e]) => [n, p, e && { ...e, hit: [28, 180, 4] }]) },
@@ -66,4 +75,4 @@ const A2 = {
   dash: { n: 'Lôi Bộ', k: [[2, { torso: 18, tL: -30, kL: -70, tR: 50, kR: 10, aB: -70, fB: -60, aF: 40, fF: 120, axA: 230 }], [7, { torso: 26, head: -14, tL: -58, kL: -80, tR: 62, kR: 24, fL: 40, aB: -86, fB: -80, al: .45 }, { zap: 1 }], [3, { torso: 8 }]] },
   lose: A1.lose,
   win: { n: 'Thắng', k: [[14, { ...UP }], [90, { ...UP, grin: 1, head: -6, hot: 1 }, { say: 'Sấm đã tắt.' }], [16, {}]] }
-};
+});
