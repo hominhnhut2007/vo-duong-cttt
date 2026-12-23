@@ -25,7 +25,7 @@
     tuan: { k: .20, d: .42, arm: 1, head: .9, torso: 1, heavy: .4 },       // võ sĩ: gọn, bật nhanh
     khoa: { k: .15, d: .35, arm: .9, head: .9, torso: 1, heavy: .5 },
     khoax: { k: .14, d: .34, arm: .9, head: 1, torso: 1, heavy: .5 },
-    nhiem: { k: .22, d: .42, arm: .9, head: 1, torso: 1.1, heavy: .35 }    // nhanh nhất
+    nhiem: { turn: 0, k: .22, d: .42, arm: .9, head: 1, torso: 1.1, heavy: .35 }    // nhanh nhất
   };
 
   /* cử chỉ lúc đứng yên: GESTURE[id][dạng - 1] = [số khung, t => góc cần đưa tới]; vào ra êm tự động */
