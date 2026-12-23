@@ -45,8 +45,8 @@
       [70, t => ({ torso: 3, head: S(t / 7) * 8 })]],
     tuan: [[56, t => { const q = t % 28 < 14; return q ? { aF: 84, fF: 90, torso: 10 } : { aF: 30, fF: 128, torso: 4 }; }], // đấm gió khởi động
       [60, t => ({ sa: 40 + S(t / 5) * 16, head: S(t / 10) * 5 })]],
-    nhiem: [[60, t => ({ y: -Math.abs(S(t / 5)) * 7, aF: 44 + S(t / 5) * 9, aB: -20 - S(t / 5) * 9 })], // nhún tại chỗ
-      [60, t => ({ aB: 48, fB: 158, head: 5 })]] // chỉnh kính
+    nhiem: [[60, t => ({ y: -Math.abs(S(t / 5)) * 7 })], // nhún tại chỗ, tay vẫn thủ như ảnh mẫu
+      [60, t => ({ aF: 108, fF: 168 + S(t / 6) * 3 })]] // tay trước đẩy gọng kính
   };
   const WAIT = 170, REPEAT = 330; // đứng yên bấy nhiêu khung thì làm cử chỉ, rồi lặp lại
   const GROUNDED = n => /^(idle|run|guard|hit|j\d)$/.test(n);

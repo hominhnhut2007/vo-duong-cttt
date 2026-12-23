@@ -3,14 +3,10 @@ const FREE = ['idle', 'run', 'guard'];
 const mix = (a, b, t) => { const o = { ...b }; for (const k in b) if (typeof a[k] === 'number') o[k] = lerp(a[k], b[k], t); return o; };
 const inOut = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 
-const headCv = document.createElement('canvas'); headCv.width = headCv.height = 80; const headCx = headCv.getContext('2d'); headCx.imageSmoothingEnabled = false;
-const rimCv = document.createElement('canvas'); rimCv.width = LOW_W; rimCv.height = LOW_H;
-function rim(s, px, py, face, col) { // viền ngoài cả người cho nét tách khỏi nền; đổi màu theo dạng và lúc ra đòn
-  const c = rimCv.getContext('2d'); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, LOW_W, LOW_H); c.drawImage(s, 0, 0);
-  c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(0, 0, LOW_W, LOW_H);
-  octx.save(); octx.globalCompositeOperation = 'destination-over'; octx.imageSmoothingEnabled = false;
-  for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) { octx.setTransform(face, 0, 0, 1, px + dx, py + dy); octx.drawImage(rimCv, -SX, -SY); }
-  octx.restore();
+const rimCv = document.createElement('canvas'); rimCv.width = BW; rimCv.height = BH; const rimCx = rimCv.getContext('2d');
+function rim(s, x, y, face, col) { // dạng 2: quầng 1 pixel màu đỏ thanh tra bao ngoài nét viền
+  rimCx.globalCompositeOperation = 'source-over'; rimCx.clearRect(0, 0, BW, BH); rimCx.drawImage(s, 0, 0); rimCx.globalCompositeOperation = 'source-in'; rimCx.fillStyle = col; rimCx.fillRect(0, 0, BW, BH);
+  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { g.save(); g.translate(x + dx, y + dy); g.scale(face, 1); g.drawImage(rimCv, -SX, -SY); g.restore(); }
 }
 class Actor {
   constructor(x, face, form) { this.x = x; this.face = face; this.form = form; this.vy = 0; this.alt = 0; this.hp = 1000; this.en = 100; this.ap = 0; this.chain = []; this.landed = 0; this.ult = 1; this.cd = 0; this.rescue = 1; this.life = 0; this.hist = []; this.pose = { ...IDLE }; this.play('idle'); }
@@ -36,17 +32,13 @@ class Actor {
   draw(tint, alpha) {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
-    const s = pixelBody(this.pose, this.form, tint, this.life), hp = HPASTE;
-    octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(Math.round(this.x + jx), GY); octx.scale(this.face, 1); octx.drawImage(s, -SX, -SY); octx.restore();
-    if (!tint) rim(s, Math.round(this.x + jx), GY, this.face, this.form === 2 ? '#b8222a' : FREE.includes(this.an) ? '#0b0710' : '#3aa8d8');
-    const sm = g.imageSmoothingEnabled; g.globalAlpha = al * (alpha ?? 1); const X0 = Math.round(this.x + jx), Y0 = GY - Math.round(this.alt); blit(X0, GY, SPRK, Math.round(this.alt));
-    if (hp) { // đầu ảnh mẫu dán 1:1 sau bước chốt pixel nên giữ đúng từng pixel, từng màu
-      g.imageSmoothingEnabled = false; g.save(); g.translate(X0, Y0); g.scale(this.face, 1); g.translate(Math.round((hp.x - SX) * SPRK), Math.round((hp.y - SY) * SPRK));
-      headCx.setTransform(1, 0, 0, 1, 0, 0); headCx.globalCompositeOperation = 'source-over'; headCx.clearRect(0, 0, 80, 80); headCx.translate(40, 60); headCx.save(); headCx.rotate(hp.ca); headCx.drawImage(CPX, -CAX, -CAY); headCx.restore(); headCx.rotate(hp.a); headCx.drawImage(hp.cv, -HAX, -HAY);
-      if (hp.tint) { headCx.setTransform(1, 0, 0, 1, 0, 0); headCx.globalCompositeOperation = 'source-atop'; headCx.fillStyle = hp.tint; headCx.fillRect(0, 0, 80, 80); }
-      g.drawImage(headCv, -40, -60); g.restore();
-      if (hp.arm) { octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.save(); octx.translate(X0, GY); octx.scale(this.face, 1); octx.drawImage(armCv, -SX, -SY); octx.restore(); blit(X0, GY, SPRK, Math.round(this.alt)); }
-    }
+    const s = pixelBody(this.pose, this.form, tint), X0 = Math.round(this.x + jx), Y0 = GY - Math.round(this.alt) - s.lift, k = 1 / SPRK;
+    // lớp nháp chung giữ bản phóng to như mọi nhân vật khác: cảnh tuyệt kỹ của đối thủ chép hình từ đây
+    octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(X0, GY); octx.scale(this.face, 1); octx.drawImage(s, -SX * k, -SY * k, BW * k, BH * k); octx.restore();
+    // trên sân dán 1:1, không qua bước thu nhỏ và gom màu, nên từng pixel là pixel của ảnh mẫu
+    const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1);
+    if (!tint && this.form === 2) rim(s, X0, Y0, this.face, '#b8222a');
+    g.save(); g.translate(X0, Y0); g.scale(this.face, 1); g.drawImage(s, -SX, -SY); g.restore();
     g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
   }
 }
@@ -140,8 +132,8 @@ function cutDraw() {
 const S_BLINK = 60, S_BACK = 300, S_WAVE = 330, S_BOOM = 360, S_END = 420;
 const SPOTS = Array.from({ length: 8 }, (_, i) => ({ side: i % 2 ? 1 : -1, d: 66 + (i * 37) % 60, alt: [0, 70, 130, 20, 100, 0, 150, 40][i], kick: i % 4 }));
 const SOUND_KICKS = [
-  { ...KICK, tR: 94, kR: 96 }, { ...KICK, torso: -32, head: 16, tR: 132, kR: 152 },
-  { ...KICK, rot: -16, torso: -20, tR: 104, kR: 112, tL: -70, kL: -100 }, { ...KICK, torso: -8, tR: 70, kR: 40, tL: -40, kL: -80 }];
+  { ...KICK }, { ...KICK, torso: -30, tR: 146, kR: 142 },
+  { ...KICK, torso: -22, tR: 118, kR: 104, tL: 20, kL: -60, air: 1 }, { ...KICK, torso: -8, tR: 100, kR: 92, tL: -12, kL: -50, air: 1 }];
 function startSound(a) {
   const f = dm.x >= a.x ? 1 : -1; a.face = f; dm.face = -f;
   a.alt = dm.alt = a.vy = dm.vy = 0; fx = []; dark = flash = shake = 0; buf = null;
@@ -151,7 +143,7 @@ function startSound(a) {
 function soundStep() {
   const u = ult, t = ++u.t, a = me; a.life++;
   if (t === 2) say('Phá rào âm thanh.', 70);
-  if (t < S_BLINK) { a.pose = mix(a.pose, { ...IDLE, torso: 36, head: -18, ...LOW, aB: -70, aF: -70, fF: -40, eye: 1 }, .2); if (t === 40) { shake = 14; flash = 6; } }
+  if (t < S_BLINK) { a.pose = mix(a.pose, { ...IDLE, torso: 20, head: -8, ...LOW, aB: 30, fB: 100, aF: -70, fF: -40, eye: 1 }, .2); if (t === 40) { shake = 14; flash = 6; } }
   if (t >= S_BLINK && t < S_BACK) { // mỗi 30 khung chớp tới một chỗ quanh địch, đá một cú rồi để vệt đá treo lại
     const i = (t - S_BLINK) / 30 | 0, k = (t - S_BLINK) % 30, s = SPOTS[i];
     if (k === 0) {
@@ -161,8 +153,8 @@ function soundStep() {
       u.marks.push({ x: u.cx - a.face * 14, y: GY - 76 - s.alt * .55, f: a.face, r: 34 + s.kick * 6, born: t, hit: 0 });
     }
   }
-  if (t === S_BACK) { a.x = u.x0; a.alt = 0; a.face = u.f; a.pose = { ...IDLE, torso: -6, head: 10, aF: 20, fF: 60, aB: -10, fB: 40, eye: 1 }; say('Giờ mới nghe thấy.', 70); }
-  if (t > S_BACK) a.pose = mix(a.pose, { ...IDLE, torso: -6, head: 10, aF: 20, fF: 60, aB: -10, fB: 40, eye: 1 }, .1);
+  if (t === S_BACK) { a.x = u.x0; a.alt = 0; a.face = u.f; a.pose = { ...IDLE, ...STANCE, eye: 1 }; say('Giờ mới nghe thấy.', 70); }
+  if (t > S_BACK) a.pose = mix(a.pose, { ...IDLE, ...STANCE, eye: 1 }, .1);
   if (t >= S_WAVE && t < S_WAVE + 24 && (t - S_WAVE) % 2 === 0) { // 12 nhát trong 24 khung: mỗi vệt đá treo nổ một lần
     const m = u.marks[((t - S_WAVE) / 2 | 0) % u.marks.length]; m.hit = t;
     hurt(a, [12, 9999, 0, 0, 1]); sparks(m.x, m.y, '#e9f8ff', 10); shake = 10; dm.x = clamp(u.cx + Math.sin(t) * 6, 70, W - 70);
@@ -219,7 +211,7 @@ function startRevoke(a) {
 function revokeStep() {
   const u = ult, t = ++u.t, a = me, f = u.f; a.life++;
   if (t === 2) say('Thu hồi quyền truy cập.', 70);
-  if (t < R_KICKS) a.pose = mix(a.pose, { ...IDLE, ...DESK, aF: 150, fF: 200, eye: 1 }, .15);
+  if (t < R_KICKS) a.pose = mix(a.pose, { ...IDLE, ...DESK, aB: 120, fB: 165, eye: 1 }, .15);
   if (t === R_CLICK) { flash = 4; shake = 6; }
   if (t >= R_KICKS && t < R_PULL) { // năm cú đá chớp hai bên địch
     const k = t - R_KICKS - 6;
@@ -227,8 +219,8 @@ function revokeStep() {
       a.x = clamp(u.cx + side * 74, 70, W - 70); a.face = side > 0 ? -1 : 1; a.pose = { ...IDLE, ...SOUND_KICKS[i % 4], eye: 1 };
       hurt(a, [20, 9999, 0, 0, 1]); sparks(dm.x, GY - 80, '#e8323a', 9); shake = 10; }
   }
-  if (t === R_PULL) { a.x = clamp(u.cx - 120 * f, 70, W - 70); a.face = f; a.pose = { ...IDLE, ...DESK, aF: 100, fF: 100, eye: 1 }; if (!u.claude) say(dm.aiUser ? 'Không còn AI nào chiếm quyền.' : 'Đối tượng không dùng AI. Vẫn khoá.', 70); }
-  if (t > R_PULL) a.pose = mix(a.pose, { ...IDLE, ...DESK, aF: 96, fF: 90, eye: 1 }, .12);
+  if (t === R_PULL) { a.x = clamp(u.cx - 120 * f, 70, W - 70); a.face = f; a.pose = { ...IDLE, ...DESK, aB: 92, fB: 96, eye: 1 }; if (!u.claude) say(dm.aiUser ? 'Không còn AI nào chiếm quyền.' : 'Đối tượng không dùng AI. Vẫn khoá.', 70); }
+  if (t > R_PULL) a.pose = mix(a.pose, { ...IDLE, ...DESK, aB: 88, fB: 90, eye: 1 }, .12);
   if (u.claude && t === R_PULL + 70) { u.out = t; dm.form = 1; dm.play('idle'); flash = 8; shake = 16; say('Đã thu hồi Claude.', 70); }
   if (t === R_BOOM) { flash = 18; shake = 34; hurt(a, [110, 9999, 12, 'launch', 1]); dm.lock = { ...(dm.lock || {}), u: 180, wu: 180, su: 180 }; stampMark(dm, 'ĐÃ KHOÁ', 60); }
   if (dm.hurtT) dm.hurtT--;

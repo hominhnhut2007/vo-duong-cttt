@@ -576,7 +576,7 @@ function liveBg() {
 }
 function mapBg() { const m = MAPS[mapIdx]; return m.img && okImg(art(m.img)) ? art(m.img) : null; }
 // tâm đầu (theo trục ngang) trong ảnh assets/vs-*.png (tính trên ảnh gốc, chưa lật) và hướng mặt của ảnh đó; thêm võ sinh mới thì thêm một dòng
-const HEAD = { khuong: 44, thac: 42, thac3: 42, nhut: 42, long: 35, rage: 31, khoi: 44, tuan: 40, khoa: 46, khoax: 48, nhiem: 44 }, HEADY = { khuong: 5, nhut: 6, rage: 10, long: 7, khoi: 8 }, FACE = { khuong: 1, thac: 1, thac3: 1, nhut: -1, long: -1, rage: 1, khoi: 1, tuan: 1, khoa: 1, khoax: 1, nhiem: 1 };
+const HEAD = { khuong: 44, thac: 42, thac3: 42, nhut: 42, long: 35, rage: 31, khoi: 44, tuan: 40, khoa: 46, khoax: 48, nhiem: 30 }, HEADY = { khuong: 5, nhut: 6, rage: 10, long: 7, khoi: 8 }, FACE = { khuong: 1, thac: 1, thac3: 1, nhut: -1, long: -1, rage: 1, khoi: 1, tuan: 1, khoa: 1, khoax: 1, nhiem: 1 };
 const THUMBY = { nhiem: 14, khoax: 15, tuan: 8, khoa: 9 }; // ô chọn nhỏ: hạ khung xuống cho thấy mặt, không chỉ thấy tóc
 const VS_ALIAS = { thac3: 'thac' }, vsName = id => 'vs-' + (VS_ALIAS[id] || id); // dạng khác của cùng một người dùng chung ảnh
 HEAD.thac3 = HEAD.thac; FACE.thac3 = FACE.thac;
