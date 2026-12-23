@@ -21,7 +21,7 @@
     nhut: { k: .14, d: .34, arm: .9, head: 1, torso: 1, heavy: .5 },
     long: { turn: 0, k: .17, d: .40, arm: .35, head: 1, torso: .7, heavy: .4 },     // côn có vật lý riêng, tay phải khớp với vệt mực
     rage: { k: .08, d: .25, arm: 1.3, head: 1.3, torso: 1, heavy: .4 },    // lờ đờ, tay chân lỏng
-    khoi: { k: .09, d: .27, arm: .8, head: .9, torso: 1.2, heavy: .7 },    // rìu nặng kéo người theo
+    khoi: { turn: 0, k: .09, d: .27, arm: .8, head: .9, torso: 1.2, heavy: .7 },    // rìu nặng kéo người theo
     tuan: { k: .20, d: .42, arm: 1, head: .9, torso: 1, heavy: .4 },       // võ sĩ: gọn, bật nhanh
     khoa: { k: .15, d: .35, arm: .9, head: .9, torso: 1, heavy: .5 },
     khoax: { k: .14, d: .34, arm: .9, head: 1, torso: 1, heavy: .5 },
