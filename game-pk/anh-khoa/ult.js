@@ -16,6 +16,7 @@ function startUlt(a, kind = 'qz') {
 }
 function ultStep() {
   const u = ult, t = ++u.t, f = u.f, alive = dm.hp > 0 && !over, god = u.kind === 'si';
+  if (T === u.T0) T++; u.T0 = T; // sân đấu không đếm nhịp lúc chiếu tuyệt kỹ: tự đếm để hào quang vẫn cháy
   if (t === 2) thud(.3); if (t === UT.intro) { shake = 10; thud(.7); zapSfx(); }
   me.face = f; me.alt = 0;
   if (t > UT.intro && alive && !['hit', 'launch', 'down'].includes(dm.an)) dm.play('hit');
@@ -29,8 +30,9 @@ function ultStep() {
     if (alive) dm.alt = 0;
     if (t > UT.q && t < SLAM && t % 7 === 0) { u.bubbles = u.bubbles || []; u.bubbles.push({ s: NAG[(t / 7 | 0) % NAG.length], x: me.x + 40 * f, y: GY - 150 - rnd(0, 40), born: t }); }
   }
+  for (let i = 0; i < HITS; i++) if (t === H0 + i * HG - 8) { whoosh(); wordHit(god ? NAG[i % NAG.length].toUpperCase() : ['SAI!', 'x²', '404', '∫2x', 'LỖI', '???', 'HẾT GIỜ', 'SAI!'][i], i % 2 ? 1 : -1, god); }
   for (let i = 0; i < HITS; i++) if (t === H0 + i * HG) { u.a.landed = 1; hurt(u.a, [HIT, 900, 0, 'soft', 1], 'ult'); thud(.3); shake = Math.max(shake, 10); zapSfx(); }
-  if (t === SLAM) { flash = 22; shake = 30; thud(1); whoosh(); dm.alt = 0; crack(dm.x, true, god ? '#ffd24a' : '#b14cff'); debris(dm.x, GY - 6, 14, '#8a8478'); hurt(u.a, [FINAL, 900, 26, 'launch', 1], 'ult'); stop = 0; fling(dm, 12 * f, 10); }
+  if (t === SLAM) { flash = 7; shake = 30; thud(1); whoosh(); dm.alt = 0; blast(dm.x, GY - 60, 235, god ? FXP.god : FXP.gl, { up: 1, bits: god ? null : PXC }); if (!god) tear(26, 70); hurt(u.a, [FINAL, 900, 26, 'launch', 1], 'ult'); stop = 0; fling(dm, 12 * f, 10); }
   if (shake) shake--; if (flash) flash--; if (sayT && !--sayT) say(''); dm.step(); stepPower();
   for (const q of [...fx]) { q.t++; if (q.tick) q.tick(q.t); } fx = fx.filter(q => q.t < q.life);
   if (t >= UT.end) { ult = null; me.alt = 0; dm.alt = 0; me.face = f; punch(0, 1, 400, 225); me.play('idle'); }
@@ -67,13 +69,11 @@ function ultDraw() {
   me.draw(); dm.draw(t >= H0 && t < SLAM && (t - H0) % HG < 4 ? (god ? 'rgba(255,240,180,.9)' : 'rgba(220,180,255,.9)') : t < UT.q ? 'rgba(90,110,160,.45)' : undefined);
   const hx = dm.x, hy = GY - (dm.alt || 0) - 150;
   if (t >= UT.q && t < SLAM) brainFx(hx, hy, t, god);
-  if (!god && t >= UT.q && t < SLAM) { const [ax, ay] = [me.x + 30 * f, GY - 160]; for (let i = 0; i < 3; i++) { g.globalAlpha = .6; line(ax, ay - i * 8, hx, hy + 20 - i * 8, 3, i % 2 ? '#38e8ff' : '#b14cff'); } g.globalAlpha = 1; } // tay nhấc, dây nhiễu nối não
+  if (!god && t >= UT.q && t < SLAM) { const [ax, ay] = [me.x + 30 * f, GY - 160]; lowres(q => { for (let i = 0; i < 3; i++) zig(q, ax, ay, hx, hy + 26, i * 3 + (t >> 2), 5 - i, FXP.gl, 16 + i * 10); }); } // tay nhấc, dây nhiễu nối não
   if (god && u.bubbles) for (const b of u.bubbles) { const q = clamp((t - b.born) / 16, 0, 1); if (q >= 1) continue; const x = lerp(b.x, hx, q), y = lerp(b.y, hy, q) - Math.sin(q * Math.PI) * 30;
     g.font = '800 15px "Segoe UI",sans-serif'; const w = g.measureText(b.s).width + 14; g.fillStyle = '#fff6d0'; g.fillRect(x - w / 2, y - 14, w, 22); g.strokeStyle = '#2a1a08'; g.lineWidth = 2; g.strokeRect(x - w / 2, y - 14, w, 22); g.fillStyle = '#2a1a08'; g.fillText(b.s, x - w / 2 + 7, y + 2); }
   quizPanel(u.kind, t, u.pick);
   if (t >= SLAM) { const q = t - SLAM, k = ease(clamp(q / 20, 0, 1)), fade = clamp((UT.end - t) / 30, 0, 1); // não nổ tung
-    g.globalAlpha = fade; for (let i = 0; i < 22; i++) { const an = i * .285, r = 160 * k * (.6 + (i % 4) * .15); g.fillStyle = god ? (i % 2 ? '#ffd24a' : '#ffffff') : PXC[i % PXC.length]; g.fillRect(hx + Math.cos(an) * r - 5 | 0, hy + 40 + Math.sin(an) * r * .7 - 5 | 0, 10, 10); }
-    if (q < 12) { g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(hx, hy + 40, 60 + q * 14, 40 + q * 8, 0, 0, 6.3); g.fill(); } ring(hx, hy + 40, 220 * k, Math.max(1, 8 - q / 5), god ? '#ffd24a' : '#ff4fd8'); g.globalAlpha = 1;
     if (q > 30) cineText(god ? '…não nổ tung vì lải nhải.' : 'SÁT THƯƠNG NÃO.', 400, 200, 28, '#ffffff', clamp((q - 30) / 10, 0, 1) * fade); }
   for (const q of fx) q.draw(q.t);
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, W, 14); g.fillRect(0, H - 14, W, 14);
