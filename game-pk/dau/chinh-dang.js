@@ -17,11 +17,11 @@ const RIG = {
   tuan: f => f === 1 ? { k: .5, tw: 1, hx: 12, hxB: -16, hy: 0, R: [45.2, 42.6], L: [44.3, 42.0], sF: [32.1, -57.7, 33.9, 28.4], sB: [-31.9, -55.0, 29.1, 21.9], hd: [2.6, -70.7, 40], hip: p => p.air ? -110 : -Math.max(vec(p.tL, 44.3)[1] + vec(p.kL, 42.0)[1] + 26, vec(p.tR, 45.2)[1] + vec(p.kR, 42.6)[1] + 24) } : { k: .5, tw: 1, hx: 12, hxB: -13.0, hy: 0, R: [46.5, 38.1], L: [46.8, 38.6], sF: [30.2, -57.5, 31.2, 24.1], sB: [-34.5, -50.7, 29.1, 18.4], hd: [-0.6, -72.3, 40], hip: p => p.air ? -110 : -Math.max(vec(p.tL, 46.8)[1] + vec(p.kL, 38.6)[1] + 26, vec(p.tR, 46.5)[1] + vec(p.kR, 38.1)[1] + 25.0) },
   khoa: () => tube({ hx: 16, R: [54, 40], L: [54, 40], up: 14, air: -108, sF: [30, -56, 38, 38], sB: [-36, -56, 38, 38] }), khoax: () => tube({ hx: 16, R: [54, 40], L: [54, 40], up: 14, air: -108, sF: [30, -56, 38, 38], sB: [-36, -56, 38, 38] }),
   rage: () => tube({ k: .66, hx: 9.8, R: [27.9, 24.7], L: [27.9, 24.7], up: 17.4, air: -67, hd: [1.5, -60.6, 29], sF: [19.7, -50, 22.7, 23.5], sB: [-19.7, -50, 22.7, 23.5] }), // đo theo rig cắt từ ảnh mẫu
-  nhiem: () => ({ k: .63, tw: 0, hx: 5, hy: 0, R: [35, 34], L: [35, 34], sF: [-7, -48, 23, 24], sB: [5, -48, 23, 24], hd: [2, -59, 32], hip: p => -8 - (p.rot ? 66 : cut4(p, 35, 34, 35, 34)) }),
+  nhiem: () => ({ k: .63, tw: 0, hx: 7.9, hy: 0, R: [31, 36.5], L: [31, 36.5], sF: [-19.6, -38, 20.1, 23.8], sB: [20.1, -36.7, 20.1, 23.8], hd: [-1.8, -43.1, 32], hip: p => p.rot ? -76 : -9.5 - cut4(p, 31, 36.5, 31, 36.5) }), // đo theo rig cắt từ ảnh dáng đứng
   long: () => ({ k: .7, tw: 0, hx: 7.1, hy: 0, R: [33, 29.4], L: [32.3, 32], sF: [18.3, -45.0, 19.2, 19.2], sB: [-20.3, -42.4, 19.9, 17], hd: [1.0, -59.0, 30], hip: p => p.rot ? -71.4 : -Math.max(vec(p.tL, 32.3)[1] + vec(p.kL, 32)[1] + 12.9, vec(p.tR, 33)[1] + vec(p.kR, 29.4)[1] + 12.1) })
 };
-const LIMIT = { tuan: 3, khoa: 0, khoax: 3, rage: 3, nhiem: 1, long: 3 }; // 1: rig tự chặn khuỷu gập ngược, 2: tự chặn gối gập ngược (cùng luật với drawBody của nhân vật đó)
-const seen = p => { const L = LIMIT[id] || 0, q = { ...p }; if (L & 1) { q.fF = Math.max(q.fF, q.aF); q.fB = Math.max(q.fB, q.aB); } if (L & 2) { q.kL = Math.min(q.kL, q.tL); q.kR = Math.min(q.kR, q.tR); } if (id === 'nhiem' && q.tR > 60) q.kR = Math.min(q.kR, q.tR + 4); return q; };
+const LIMIT = { tuan: 3, khoa: 0, khoax: 3, rage: 3, nhiem: 3, long: 3 }; // 1: rig tự chặn khuỷu gập ngược, 2: tự chặn gối gập ngược (cùng luật với drawBody của nhân vật đó)
+const seen = p => { const L = LIMIT[id] || 0, q = { ...p }; if (L & 1) { q.fF = Math.max(q.fF, q.aF); q.fB = Math.max(q.fB, q.aB); } if (L & 2) { q.kL = Math.min(q.kL, q.tL); q.kR = Math.min(q.kR, q.tR); } return q; };
 const CX = 400, CY = 412, VX = 262, VY = 252, Z = 3;
 function points(c, p) { // toạ độ các khớp trên sân
   p = seen(p);
