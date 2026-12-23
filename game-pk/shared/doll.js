@@ -97,5 +97,5 @@
     const prop = (c, form, n, j, axA) => { const f = F[form]; c.save(); c.imageSmoothingEnabled = false; c.translate(-.5, -.5); piece(c, f, n, j, 0, 0, axA - f.axA); c.restore(); };
     return { body, skel, near, prop, base: form => F[form].base, W, H, SX, SY, F };
   }
-  window.DOLL = { make };
+  window.DOLL = { make, enlarge };
 })();
