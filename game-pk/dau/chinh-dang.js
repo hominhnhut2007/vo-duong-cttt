@@ -13,7 +13,8 @@ const cut4 = (p, a, b, c, d) => Math.max(vec(p.tL, a)[1] + vec(p.kL, b)[1], vec(
 const patch = (o = {}) => ({ k: .63, tw: -1, hx: 13, hy: 2, R: [38, 37], L: [30, 35], sF: [23, -47, 28, 23], sB: [-23, -47, 26, 23], hd: [1, -62, 26], hip: p => p.air ? -88 : -(cut4(p, 30, 35, 38, 37) + 20), ...o });
 const tube = o => ({ k: .5, tw: 1, hy: 2, hd: [8, -66, 34], ...o, hip: p => p.air ? o.air : -(cut4(p, ...o.L, ...o.R) + o.up) });
 const RIG = {
-  khuong: f => f === 1 ? patch() : null, thac: f => f === 1 ? patch({ k: .62, hx: 14, R: [39, 38], L: [31, 35], sF: [30, -47, 30, 24], sB: [-30, -47, 28, 24] }) // dạng 2, 3 đo theo rig cắt từ ảnh mẫu (diep-thac/ve.js)
+  khuong: f => f === 1 ? { k: .63, tw: 0, hx: 12.7, hy: 0, R: [37.1, 34.3], L: [31.4, 32.1], sF: [25.4, -46, 27, 24.2], sB: [-27, -52.4, 25.6, 21.3], hd: [0, -54, 26], hip: p => p.rot ? -63.5 : -Math.max(vec(p.tL, 31.4)[1] + vec(p.kL, 32.1)[1] + 19, vec(p.tR, 37.1)[1] + vec(p.kR, 34.3)[1] + 20.6) } : null, // đo theo rig cắt từ ảnh mẫu
+  thac: f => f === 1 ? patch({ k: .62, hx: 14, R: [39, 38], L: [31, 35], sF: [30, -47, 30, 24], sB: [-30, -47, 28, 24] }) // dạng 2, 3 đo theo rig cắt từ ảnh mẫu (diep-thac/ve.js)
     : f === 2 ? patch({ k: .62, hx: 14.1, hy: 0, R: [37.7, 39.5], L: [33.9, 31.6], sF: [28.3, -52.9, 30.8, 26.8], sB: [-28, -49.8, 26.3, 22.6], hd: [4.2, -57.2, 26], hip: p => p.air ? -88 : -(cut4(p, 33.9, 31.6, 37.7, 39.5) + 21.8) })
       : patch({ k: .62, hx: 29.8, hy: 11, R: [43.3, 52], L: [48.5, 53.4], sF: [-33.9, -69.4, 49.2, 62.1], sB: [32.3, -75.8, 49.2, 62.1], hd: [-1.6, -90, 35], hip: p => p.air ? -129 : -(cut4(p, 48.5, 53.4, 43.3, 52) + 34.7) }), nhut: () => patch(), khoi: () => patch(),
   tuan: f => f === 1 ? { k: .5, tw: 1, hx: 12, hxB: -16, hy: 0, R: [45.2, 42.6], L: [44.3, 42.0], sF: [32.1, -57.7, 33.9, 28.4], sB: [-31.9, -55.0, 29.1, 21.9], hd: [2.6, -70.7, 40], hip: p => p.air ? -110 : -Math.max(vec(p.tL, 44.3)[1] + vec(p.kL, 42.0)[1] + 26, vec(p.tR, 45.2)[1] + vec(p.kR, 42.6)[1] + 24) } : { k: .5, tw: 1, hx: 12, hxB: -13.0, hy: 0, R: [46.5, 38.1], L: [46.8, 38.6], sF: [30.2, -57.5, 31.2, 24.1], sB: [-34.5, -50.7, 29.1, 18.4], hd: [-0.6, -72.3, 40], hip: p => p.air ? -110 : -Math.max(vec(p.tL, 46.8)[1] + vec(p.kL, 38.6)[1] + 26, vec(p.tR, 46.5)[1] + vec(p.kR, 38.1)[1] + 25.0) },
@@ -22,7 +23,7 @@ const RIG = {
   nhiem: () => ({ k: .63, tw: 0, hx: 7.9, hy: 0, R: [31, 36.5], L: [31, 36.5], sF: [-19.6, -38, 20.1, 23.8], sB: [20.1, -36.7, 20.1, 23.8], hd: [-1.8, -43.1, 32], hip: p => p.rot ? -76 : -9.5 - cut4(p, 31, 36.5, 31, 36.5) }), // đo theo rig cắt từ ảnh dáng đứng
   long: () => ({ k: .7, tw: 0, hx: 7.1, hy: 0, R: [33, 29.4], L: [32.3, 32], sF: [18.3, -45.0, 19.2, 19.2], sB: [-20.3, -42.4, 19.9, 17], hd: [1.0, -59.0, 30], hip: p => p.rot ? -71.4 : -Math.max(vec(p.tL, 32.3)[1] + vec(p.kL, 32)[1] + 12.9, vec(p.tR, 33)[1] + vec(p.kR, 29.4)[1] + 12.1) })
 };
-const LIMIT = { tuan: 3, khoa: 0, khoax: 3, rage: 3, nhiem: 3, long: 3 }; // 1: rig tự chặn khuỷu gập ngược, 2: tự chặn gối gập ngược (cùng luật với drawBody của nhân vật đó)
+const LIMIT = { khuong: 1, tuan: 3, khoa: 0, khoax: 3, rage: 3, nhiem: 3, long: 3 }; // 1: rig tự chặn khuỷu gập ngược, 2: tự chặn gối gập ngược (cùng luật với drawBody của nhân vật đó)
 const seen = p => { const L = LIMIT[id] || 0, q = { ...p }; if (L & 1) { q.fF = Math.max(q.fF, q.aF); q.fB = Math.max(q.fB, q.aB); } if (L & 2) { q.kL = Math.min(q.kL, q.tL); q.kR = Math.min(q.kR, q.tR); } return q; };
 const CX = 400, CY = 412, VX = 262, VY = 252, Z = 3;
 function points(c, p) { // toạ độ các khớp trên sân

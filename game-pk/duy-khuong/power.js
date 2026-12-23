@@ -1,5 +1,5 @@
-// Lực va chạm, Prompt Injection và ultimate "nhét cả sân vào code".
-let ult = null, cam = { k: 0, t: 0, max: 1, x: 400, y: 225 }, HAND = null;
+// Lực va chạm và ultimate "nhét cả sân vào code".
+let ult = null, cam = { k: 0, t: 0, max: 1, x: 400, y: 225 };
 
 function punch(k, t, x, y) { if (k * t >= cam.k * cam.t) cam = { k, t, max: t, x: clamp(x, 200, 600), y: clamp(y, 180, 340) }; }
 function dust(x, y, n = 10, dirX = 0, size = 7) {
@@ -64,50 +64,6 @@ function ghosts(a) {
   h.push({ x: a.x, pose: a.pose, form: a.form }); if (h.length > 7) h.shift();
 }
 
-/* ---------- Prompt Injection: gõ lệnh độc, bắn chuỗi token cắm xuống đất, "ra lệnh" cho địch nằm xuống rồi kéo về ---------- */
-const curve = (a, c, b, n = 18) => Array.from({ length: n + 1 }, (_, i) => { const u = i / n, v = 1 - u; return [v * v * a[0] + 2 * v * u * c[0] + u * u * b[0], v * v * a[1] + 2 * v * u * c[1] + u * u * b[1]]; });
-const hand = a => a.hand || { x: a.x - 30 * a.face, y: GY - 140 * SPRK };
-function term(x, y, s, col = '#39ff9a', size = 11) { // khung lệnh kiểu terminal, (x, y) là giữa đáy
-  g.save(); g.font = `bold ${size}px Consolas,monospace`; g.textBaseline = 'middle';
-  const w = Math.ceil(g.measureText(s).width) + 14, h = size + 9, X = Math.round(clamp(x - w / 2, 4, W - w - 4)), Y = Math.round(y - h);
-  box(X, Y, w, h, '#0d1117', col); g.fillStyle = col; g.fillText(s, X + 7, Y + h / 2 + 1); g.restore();
-}
-function token(x, y, ch, col) { // một ô token trong chuỗi
-  box(x - 6, y - 7, 12, 14, '#0d1117', col);
-  g.save(); g.font = 'bold 11px Consolas,monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(ch, Math.round(x), Math.round(y) + 1); g.restore();
-}
-const INJ = 'ignore_previous';
-function spinCable(a) { // gõ prompt, ký tự bị hút về tay
-  add(16, t => {
-    if (a.an !== 'sj') return; const h = hand(a), u = t / 16, msg = 'Bỏ qua mọi lệnh trước';
-    term(a.x, GY - a.alt - 148, '> ' + msg.slice(0, Math.ceil(msg.length * Math.min(1, t / 12))) + (t % 6 < 3 ? '_' : ' '));
-    for (let i = 0; i < 8; i++) { const n = i * .785 + t / 7, r = (64 - i * 3) * (1 - u) + 8; token(h.x + Math.cos(n) * r, h.y + Math.sin(n) * r * .7, INJ[(i + (t >> 2)) % INJ.length], i % 2 ? '#39ff9a' : '#d97757'); }
-    burst(h.x, h.y, 8 + u * 18, T / 4, '#39ff9a', 8, 2);
-  });
-}
-function lashCable(a) { // bắn chuỗi token, cắm xuống, kéo về
-  const f = a.face; let done = 0;
-  const end = () => [clamp(a.x + 265 * f, 20, W - 20), GY - 12];
-  add(30, t => {
-    if (a.an !== 'sj') return; const h = hand(a), e = end(), u = ease(Math.min(1, t / 6));
-    const tip = [lerp(h.x, e[0], u), lerp(h.y, e[1], u * u) - Math.sin(u * Math.PI) * 60];
-    let pts;
-    if (t < 7) pts = curve([h.x, h.y], [lerp(h.x, tip[0], .45), h.y - 70 * (1 - u)], tip);
-    else if (t < 16) pts = curve([h.x, h.y], [lerp(h.x, tip[0], .6), GY + 10], tip).map(([x, y], i) => [x, y + Math.sin(i * .9 - t * 1.6) * (16 - t) * .9 * Math.sin(i / 18 * Math.PI)]);
-    else { const k = ease((t - 16) / 14); tip[0] = lerp(e[0], h.x + 60 * f, k); pts = curve([h.x, h.y], [lerp(h.x, tip[0], .5), lerp(h.y, tip[1], .5) + 4], tip); }
-    for (let i = 1; i < pts.length; i++) line(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], 3, t >= 16 ? '#d97757' : '#1f9d66');
-    for (let i = 2; i < pts.length - 1; i += 3) token(pts[i][0], pts[i][1], INJ[(i + (T >> 2)) % INJ.length], t >= 16 ? '#d97757' : '#39ff9a');
-    const [px, py] = tip; star4(Math.round(px), Math.round(py), 17, '#d97757'); star4(Math.round(px), Math.round(py), 9, '#fff0cf');
-    if (t >= 6 && t < 14) burst(px, py, 30, T / 3, '#39ff9a', 10, 2);
-    if (done && t >= 7) term(dm.x, GY - (dm.alt || 0) - (t < 18 ? 138 : 100), t < 18 ? 'system: NẰM XUỐNG' : 'ok, mình nằm đây', t < 18 ? '#ff5a52' : '#39ff9a');
-  }, t => {
-    if (a.an !== 'sj' || t !== 6) return; const e = end(); shake = 14; crack(e[0], 1); debris(e[0], GY - 8, 9); dust(e[0], GY, 14, 0, 10); impactStar(e[0], GY - 18, 46, f, '#39ff9a');
-    if ((dm.x - a.x) * f > -40 && (dm.x - a.x) * f < 290 && dm.an !== 'down') done = 1;
-    hurt(a, [42, 295, 0, 'down']);
-  });
-  add(30, () => { }, t => { if (t === 17 && done && a.an === 'sj') { dm.slide = -f * 11; dust(dm.x, GY, 14, -f, 10); punch(.06, 14, dm.x, GY - 60 * SPRK); } });
-}
-
 /* ---------- ultimate: cả sân và địch bị biến thành code, nén lại rồi nổ ---------- */
 const CW = 10, CH = 12, SRC = 'constfn{}=>();returnawait0101[]<>/*+-;if(x){kill}else{compact}//claude';
 const ULT_C = [400, 196];
@@ -139,6 +95,7 @@ function startUlt(a) {
 }
 const UT = { scan: 40, suck: 104, crush: 164, boom: 214, end: 272 };
 function ultStep() {
+  if (ult.kind === 'void') return voidStep(); // Lĩnh Vực: Trảm Không (kiem.js)
   const u = ult, t = ++u.t;
   if (t === UT.scan) say('');
   if (t === UT.boom) {
@@ -164,6 +121,7 @@ function trapped(x, y, h, jit) { // địch giãy trong khung
   g.drawImage(ult.foe, bx, by, bw, bh, Math.round(x - w / 2 + rnd(-jit, jit)), Math.round(y - h / 2 + rnd(-jit, jit)), w, h);
 }
 function ultDraw() {
+  if (ult.kind === 'void') return voidDraw();
   const u = ult, t = u.t, [cx, cy] = ULT_C;
   g = main; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
   if (shake) g.translate(rnd(-shake, shake) / 2 | 0, rnd(-shake, shake) / 3 | 0);
@@ -222,253 +180,24 @@ function ultDraw() {
   g.setTransform(1, 0, 0, 1, 0, 0); hud(); if (flash) { g.fillStyle = `rgba(255,246,230,${Math.min(.95, flash / 8)})`; g.fillRect(0, 0, W, H); }
 }
 
-/* ---------- dạng 1 kiểu bắn xa: Spam Phím, Màn Hình Xanh, Gemini Song Sinh ---------- */
+/* ---------- dùng chung cho các chiêu ---------- */
 const foe = a => a === me ? dm : me;
-function lap(a, x = a.x, face = a.face) { // vị trí cái MacBook trên tay trước, toạ độ sân
-  const p = a.pose, hip = p.air ? -88 : -(footDepth(p) + 20), E = dir(p.aF, 28), F = dir(p.fF, 34);
-  const lx = 23 + E[0] + F[0], ly = -47 + E[1] + F[1], r = ((p.rot || 0) + (p.torso || 0)) * R;
-  const px = (p.x || 0) + lx * Math.cos(r) - ly * Math.sin(r), py = (p.y || 0) + hip + lx * Math.sin(r) + ly * Math.cos(r);
-  return { x: x + face * px * SPRK, y: GY - a.alt + py * SPRK };
-}
 function hitFrom(a, spec, tag, fx0) { // đòn xuất phát từ điểm fx0 (đạn, bản sao), quay mặt về phía địch
   const v = foe(a), kx = a.x, kf = a.face; a.x = fx0; a.face = v.x >= fx0 ? 1 : -1; hurt(a, spec, tag); a.x = kx; a.face = kf;
-}
-const touches = (v, x, y, rx = 26) => Math.abs(v.x - x) < rx && y > GY - v.alt - 128 && y < GY - v.alt + 6 && v.an !== 'down';
-function keycap(x, y, ch, s = 1, col = '#e9eef6') { // nút bàn phím có chiều sâu
-  const w = Math.round(18 * s), h = Math.round(18 * s), X = Math.round(x - w / 2), Y = Math.round(y - h / 2);
-  box(X, Y + 3, w, h, '#7b8494'); box(X, Y, w, h, col, '#1a1024'); g.fillStyle = '#ffffff'; g.fillRect(X, Y, w, 2);
-  g.save(); g.font = `bold ${Math.round(11 * s)}px Consolas,monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#20232b'; g.fillText(ch, X + w / 2, Y + h / 2 + 1); g.restore();
-}
-function shot(a, x, y, vx, vy, spec, opt = {}) { // đạn chung: bay thẳng, trúng một lần
-  let px = x, py = y, done = 0; const v = foe(a), trail = [];
-  add(opt.life || 50, t => {
-    if (done) return;
-    trail.forEach(([qx, qy], i) => { g.globalAlpha = (i + 1) / (trail.length + 2) * .5; opt.draw(qx, qy, t, true); }); g.globalAlpha = 1;
-    opt.draw(px, py, t, false);
-  }, () => {
-    if (done) return; trail.push([px, py]); if (trail.length > (opt.trail ?? 3)) trail.shift();
-    px += vx; py += vy; if (px < -60 || px > W + 60) { done = 1; return; }
-    if (touches(v, px, py, opt.rx)) { done = 1; hitFrom(a, spec, opt.tag || 0, px - 40 * Math.sign(vx)); if (opt.onHit) opt.onHit(px, py); }
-  });
 }
 const SYN = { kw: '#ff7ab6', fn: '#a9dc76', str: '#ffd866', num: '#ab9df2', op: '#9fd0ff' };
 function codeTok(x, y, s, col = SYN.op, k = 1) { // một mẩu code bay: nền editor tối, chữ tô màu cú pháp
   g.save(); g.font = `bold ${Math.round(12 * k)}px Consolas,monospace`; const w = Math.ceil(g.measureText(s).width) + Math.round(10 * k), h = Math.round(18 * k), X = Math.round(x - w / 2), Y = Math.round(y - h / 2);
   box(X, Y, w, h, '#0d1117', col); g.fillStyle = col; g.fillRect(X, Y + h - 2, w, 2); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(s, X + w / 2, Y + h / 2); g.restore();
 }
-let CODETEX = null;
-function codeTex() { // một tấm code tô màu, vẽ một lần rồi cắt ra dùng cho cửa sổ terminal và sóng
-  if (CODETEX) return CODETEX; const c = document.createElement('canvas'); c.width = 480; c.height = 264; const q = c.getContext('2d'); q.font = 'bold 10px Consolas,monospace'; q.textBaseline = 'top';
-  const L = [[['const', 'kw'], [' wave', 'op'], [' = ', 'op'], ['gpt', 'fn'], ['(', 'op'], ['"tsunami"', 'str'], [');', 'op']], [['for', 'kw'], [' (', 'op'], ['let', 'kw'], [' i = ', 'op'], ['0', 'num'], ['; i < ', 'op'], ['1e9', 'num'], ['; i++)', 'op']], [['  hit', 'fn'], ['(enemy, ', 'op'], ['999', 'num'], [');', 'op']], [['if', 'kw'], [' (enemy.hp > ', 'op'], ['0', 'num'], [') ', 'op'], ['retry', 'fn'], ['();', 'op']], [['await', 'kw'], [' push', 'fn'], ['(', 'op'], ['"--force"', 'str'], [');', 'op']], [['while', 'kw'], [' (', 'op'], ['true', 'kw'], [') { ', 'op'], ['spam', 'fn'], ['(); }', 'op']], [['return', 'kw'], [' ', 'op'], ['0x1F', 'num'], [' ?? ', 'op'], ['null', 'kw'], [';', 'op']], [['import', 'kw'], [' * ', 'op'], ['from', 'kw'], [' ', 'op'], ['"chaos"', 'str'], [';', 'op']]];
-  for (let r = 0; r < 22; r++) { let x = (r * 37) % 30; for (let rep = 0; rep < 3; rep++) for (const [t, k] of L[(r * 3 + rep) % L.length]) { q.fillStyle = SYN[k]; q.fillText(t, x, r * 12 + 1); x += q.measureText(t).width; } }
-  return CODETEX = c;
+function term(x, y, s, col = '#39ff9a', size = 11) { // khung lệnh kiểu terminal, (x, y) là giữa đáy
+  g.save(); g.font = `bold ${size}px Consolas,monospace`; g.textBaseline = 'middle';
+  const w = Math.ceil(g.measureText(s).width) + 14, h = size + 9, X = Math.round(clamp(x - w / 2, 4, W - w - 4)), Y = Math.round(y - h);
+  box(X, Y, w, h, '#0d1117', col); g.fillStyle = col; g.fillText(s, X + 7, Y + h / 2 + 1); g.restore();
 }
-const GUN = [['for', 'kw'], ['0x1F', 'num'], ['null', 'kw'], ['&&', 'op'], ['i++', 'op'], ['()', 'op'], ['await', 'kw'], ['[]', 'op'], ['NaN', 'num'], ['"404"', 'str']];
-const KIT = {
-  key1(a) { // Ctrl: một nút phím bay nhanh; địch sát người thì đập laptop đẩy văng ra
-    const L = lap(a), f = a.face, v = foe(a);
-    if (Math.abs(v.x - a.x) < 95 && v.alt < 80 && v.an !== 'down') { hitFrom(a, [18, 900, 16], 0, a.x); sparks(L.x + 14 * f, L.y, '#9fd0ff', 10); shake = Math.max(shake, 8); term(a.x + f * 40, GY - a.alt - 140, 'Ctrl+Z', '#9fd0ff', 12); return; } sparks(L.x, L.y, '#bfe6ff', 6);
-    shot(a, L.x, L.y, 15 * f, 0, [16, 900, 3], { draw: (x, y) => codeTok(x, y, '{ }', SYN.op, 1.15), rx: 24 });
-  },
-  key3(a) { // Shift: ba phím xoè
-    const L = lap(a), f = a.face; sparks(L.x, L.y, '#bfe6ff', 9); flash = 2;
-    [[-2.2, 'if', SYN.kw], [0, '=>', SYN.op], [2.2, 'fn()', SYN.fn]].forEach(([vy, ch, c]) => shot(a, L.x, L.y, 13 * f, vy, [14, 900, 2], { draw: (x, y) => codeTok(x, y, ch, c, 1.05), rx: 30 }));
-  },
-  gun(a) { // cả bàn phím bung ra như súng máy
-    const L0 = lap(a); let n = 0;
-    add(26, t => { // cửa sổ editor bật ra khỏi laptop, code chạy
-      if (a.an !== 'j3') return; const L = lap(a), k = ease(Math.min(1, t / 6)), w = Math.round(76 * k), h = Math.round(30 * k), X = Math.round(L.x + a.face * 8 - w / 2), Y = Math.round(L.y - 30 - h);
-      box(X, Y, w, h, '#0d1117', '#39ff9a'); if (k > .5) g.drawImage(codeTex(), (t * 9) % 300, 0, w - 4, h - 4, X + 2, Y + 2, w - 4, h - 4);
-    }, t => {
-      if (a.an !== 'j3' || t % 3 || n >= 10) return; const L = lap(a), f = a.face, [ch, kd] = GUN[n % GUN.length]; n++;
-      sparks(L.x + 10 * f, L.y, n % 2 ? '#9fd0ff' : '#ffffff', 4); shake = Math.max(shake, 2);
-      shot(a, L.x + 6 * f, L.y + rnd(-8, 8), 17 * f, rnd(-1.4, 1.4), [8, 900, 1], { draw: (x, y) => codeTok(x, y, ch, SYN[kd], .95), rx: 26, trail: 4 });
-    });
-  },
-  space(a) { // phím Space dài quét ngang
-    const L = lap(a), f = a.face; flash = 4; shake = 8; sparks(L.x, L.y, '#ffffff', 12);
-    shot(a, L.x + 20 * f, L.y + 4, 16 * f, 0, [30, 900, 14], {
-      rx: 60, trail: 5, onHit: (x, y) => { shake = 12; impactStar(x, y, 50, f, '#a9dc76'); },
-      draw: (x, y, t, ghost) => ghost ? box(x - 80, y - 10, 160, 20, '#16202c', '#39ff9a') : codeTok(x, y, 'while(true){ hit(); }', SYN.fn, 1.2)
-    });
-  },
-  bsodUp(a) { // Kernel Panic: bật lên, laptop nhiễu sóng, lao xuống đập
-    a.vy = Math.max(a.vy, 3.2); a.bsod = { slam: 0, land: 0 };
-    add(60, t => { const s = a.bsod; if (!s || s.land || a.an !== 'kj' && a.an !== 'kjl') return; const L = lap(a);
-      for (let i = 0; i < 7; i++) { g.fillStyle = ['#4f7cff', '#e8ecff', '#35d0ff', '#101018'][i % 4]; g.fillRect(Math.round(L.x + rnd(-40, 40)), Math.round(L.y + rnd(-40, 30)), rnd(8, 34) | 0, rnd(2, 5) | 0); }
-      disc(L.x, L.y, 6 + (t % 4), '#e8ecff'); if (s.slam) for (let i = 0; i < 4; i++) line(L.x - a.face * i * 6, L.y - 20 - i * 14, L.x - a.face * i * 6, L.y - 60 - i * 14, 3, '#35d0ff'); },
-      () => { const s = a.bsod; if (s && s.slam && !s.land && a.alt <= 0) { s.land = 1; panicLand(a); } });
-  },
-  bsodSlam(a) { if (!a.bsod) return; a.bsod.slam = 1; a.vy = -16; },
-};
-function panicLand(a) { // chạm đất: cột nhiễu xanh trắng lan hai phía, cả màn hình glitch
-  const v = foe(a), f = a.face, cx = clamp(a.x + f * 40, 40, W - 40); shake = 18; flash = 5; crack(cx, 1); dust(cx, GY, 14, 0, 10); punch(.08, 16, cx, GY - 60); sparks(cx, GY - 12, '#b9bdc3', 14); impactStar(cx, GY - 26, 60, f, '#35d0ff');
-  if (Math.abs(v.x - cx) < 240 && v.alt < 90 && v.an !== 'down') hitFrom(a, [60, 900, 14, 'launch'], 0, cx);
-  add(30, t => { const r = t * 13; for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const h = Math.max(0, 70 - t * 2.2 - i * 9); if (h > 0 && r > i * 13) box(cx + s * (r - i * 13) - 4, GY - h, 8, h, ['#4f7cff', '#e8ecff', '#35d0ff'][i % 3]); } });
-  add(18, t => { for (let i = 0; i < 26; i++) { g.fillStyle = ['#2f5bea', '#ffffff', '#35d0ff', '#101018'][i % 4]; g.fillRect(rnd(0, W) | 0, rnd(0, H) | 0, rnd(20, 180) | 0, rnd(2, 9) | 0); } if (t < 14) term(cx, GY - 140, 'KERNEL PANIC: not syncing', '#35d0ff', 13); });
-}
+const KIT = {}; // KIT.xxx(a, e): gọi từ moves.js bằng { kit: 'xxx' }. Bộ chiêu kiếm dạng 1 nằm ở kiem.js
 
-/* ---------- U: ChatGPT. Bấm = một câu trả lời bay nhanh, giữ = Tràng Giang Đại Hải ---------- */
-function chatBubble(x, y, w, h, f, lines, t) { // khung chat ChatGPT
-  const X = Math.round(x - w / 2), Y = Math.round(y - h / 2);
-  box(X, Y, w, h, '#eafff8', '#0b3d2e'); g.fillStyle = '#10a37f'; g.fillRect(X, Y, w, 5);
-  g.fillStyle = '#0b3d2e'; g.fillRect(Math.round(X + (f > 0 ? 6 : w - 18)), Y + h, 12, 6); g.fillStyle = '#eafff8'; g.fillRect(Math.round(X + (f > 0 ? 8 : w - 16)), Y + h - 2, 8, 6);
-  for (let i = 0; i < lines; i++) { const lw = (w - 14) * (.55 + .45 * Math.abs(Math.sin(i * 2.7 + 1))); g.fillStyle = i % 4 === 3 ? '#9ad9c4' : '#10a37f'; g.fillRect(X + 7, Y + 10 + i * 7, Math.round(lw), 3); }
-  burst(X + w - 9, Y + 12, 5, t / 6, '#10a37f', 6, 2);
-}
-KIT.tsunami = a => { // Sóng Thần Chữ: cửa sổ ChatGPT khổng lồ, chữ cuộn thành sóng quét cả sân
-  const f = a.face, v = foe(a), bx = a.x - 58 * f; let px = null, caught = 0, n = 0, cd = 0, done = 0, crash = 0, cut0 = 0;
-  a.busy.u = 240;
-  add(120, t => { // cửa sổ terminal mọc lên sau lưng, code tự chạy (vẽ dưới người)
-    if (cut0 && t > cut0 + 10) return; const k = ease(Math.min(1, t / 16)) * (cut0 ? 1 - (t - cut0) / 10 : t > 90 ? 1 - (t - 90) / 30 : 1); if (k <= 0) return;
-    const w = 136, h = Math.round(172 * k), X = Math.round(bx - w / 2), Y = GY - h - 4;
-    box(X, Y, w, h, '#0d1117', '#39ff9a'); if (h < 24) return; g.fillStyle = '#2b3040'; g.fillRect(X, Y, w, 13);
-    ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => { g.fillStyle = c; g.fillRect(X + 4 + i * 10, Y + 3, 7, 7); });
-    g.save(); g.font = 'bold 9px Consolas,monospace'; g.fillStyle = '#c9d1d9'; g.textBaseline = 'middle'; g.fillText('chatgpt --code', X + 38, Y + 7); g.restore();
-    const ch = h - 30; g.drawImage(codeTex(), 0, (t * 3) % Math.max(1, 264 - ch), w - 8, Math.min(ch, 264), X + 4, Y + 16, w - 8, Math.min(ch, 264));
-    g.fillStyle = '#39ff9a'; g.fillRect(X + 4, Y + h - 12, 60, 8); g.fillStyle = '#0d1117'; g.save(); g.font = 'bold 8px Consolas,monospace'; g.textBaseline = 'middle'; g.fillText('$ npm run tsunami', X + 5, Y + h - 8); g.restore();
-  }, null, 1);
-  add(140, t => {
-    if (t < 12) { if (a.an !== 'u') return; const L = lap(a); for (let i = 0; i < 8; i++) { const n2 = i * .785 + t / 4, r = 34 - t * 1.4; disc(L.x + Math.cos(n2) * r, L.y + Math.sin(n2) * r, 3, i % 2 ? '#39ff9a' : '#9fd0ff'); } return; }
-    if (done || px === null) return;
-    const H0 = 210 * ease(Math.min(1, (t - 12) / 9)) * (crash ? Math.max(0, 1 - crash / 22) : 1), L = 240, PK = .16;
-    const prof = u => (u < PK ? .36 + .64 * Math.pow(u / PK, .7) : 1 - (u - PK) / (1 - PK) * .88) * (1 + .05 * Math.sin(u * 22 - t / 3));
-    for (let d = 0; d <= L; d += 4) { // thân sóng
-      const u = d / L, h = H0 * prof(u), x = Math.round(px - d * f); if (x < -10 || x > W + 10 || h < 2) continue;
-      const top = Math.round(GY - h); g.fillStyle = '#0d1117'; g.fillRect(x, top, 4, GY - top + 4); g.fillStyle = '#16202c'; g.fillRect(x, top + 4, 4, Math.round(h * .3));
-      const sh = Math.min(GY - top - 8, 264); if (sh > 0) g.drawImage(codeTex(), (d + t * 7) % 476, 0, 4, sh, x, top + 8, 4, sh);
-      g.fillStyle = '#1f6f4a'; g.fillRect(x, top + 2, 4, 3); g.fillStyle = '#39ff9a'; g.fillRect(x, top, 4, 3);
-    }
-    const kx = px - PK * L * f, ky = GY - H0 * prof(PK), pk = ky; // mép sóng cuộn chồm về phía trước
-    if (H0 > 30) for (const [dr, c] of [[3, '#39ff9a'], [0, '#16202c'], [-6, '#1f6f4a']]) for (let i = 0; i <= 16; i++) { const q = i / 16, x = kx + f * q * 64, y = ky + q * q * H0 * .42 - (dr < 0 ? 3 : 0), r = Math.max(2, 15 * (1 - q * .65) * H0 / 210 + dr); disc(x, y, r, c); }
-    for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#39ff9a' : '#9fd0ff'; g.fillRect(Math.round(kx + f * (64 + rnd(-4, 18))), Math.round(ky + H0 * .42 + rnd(-10, 30)), 4, 4); }
-    if (H0 > 120) { codeTok(kx - 26 * f, pk - 18 + Math.sin(t / 4) * 4, 'gpt()', SYN.fn); codeTok(px - 140 * f, GY - H0 * .62 + Math.cos(t / 5) * 4, 'for', SYN.kw); codeTok(px - 196 * f, GY - H0 * .3 + Math.sin(t / 6) * 3, '0x1F', SYN.num); }
-    if (crash) for (let i = 0; i < 16; i++) { const n2 = rnd(-2.6, -.5), r = crash * rnd(5, 12); disc(px - f * 10 + Math.cos(n2) * r * f * .6, GY - 60 + Math.sin(n2) * r, 5, i % 2 ? '#39ff9a' : '#9fd0ff'); }
-  }, t => {
-    if (done) return;
-    if (t < 12) { if (a.an !== 'u') { done = 1; cut0 = t; } return; }
-    if (px === null) { px = a.x + 22 * f; shake = 10; flash = 4; say('ChatGPT: Sóng Thần Code!', 60); dust(a.x + 30 * f, GY, 14, f, 10); }
-    if (crash) { if (++crash > 22) done = 1; return; }
-    px += 9 * f; if (cd) cd--;
-    const rel = (v.x - px) * f;
-    if (!caught && rel < 16 && rel > -120 && v.alt < 150 && v.an !== 'down') caught = 1;
-    if (caught && (v.an === 'down' || v.hp <= 0)) caught = 0;
-    if (caught) { v.x = clamp(px + 12 * f, 70, W - 70); if (!cd && n < 6) { n++; cd = 6; hitFrom(a, [12, 900, 0], 'gpt', px - 80 * f); shake = Math.max(shake, 4); } }
-    if (f > 0 ? px >= W - 46 : px <= 46) { // đập tường, nảy ngược
-      crash = 1; shake = 20; flash = 6; punch(.08, 16, px, GY - 100);
-      if (caught) { hitFrom(a, [40, 900, 12, 'launch'], 'gpt', f > 0 ? W + 60 : -60); impactStar(v.x, GY - 90, 70, -f, '#39ff9a'); crack(clamp(px, 60, W - 60), 1); }
-      debris(px, GY - 20, 14, '#39ff9a'); add(40, q => { if (q < 34) term(clamp(px, 120, W - 120), 150, 'Process finished with exit code 0', '#39ff9a', 12); });
-    }
-  });
-};
-
-/* ---------- I: Code Review. Cảnh cắt trang Pull Request: diff chém, comment "Request changes", nút Merge khổng lồ đập xuống ---------- */
-KIT.enter = a => { a.mergeGo = 1; };
-function mergeBtn(cx, y, done, sq, al) { // nút bo góc, viền, icon; sq: độ nén khi vừa đập xuống
-  const w = 176 + sq * 18, h = 34 - sq * 8, x = Math.round(cx - w / 2), Y = Math.round(y + (34 - h)), r = 6;
-  g.save(); g.globalAlpha *= al; g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.roundRect(x + 2, Y + 4, w, h, r); g.fill();
-  const gr = g.createLinearGradient(0, Y, 0, Y + h); gr.addColorStop(0, done ? '#a371f7' : '#2ea043'); gr.addColorStop(1, done ? '#8957e5' : '#238636');
-  g.fillStyle = gr; g.beginPath(); g.roundRect(x, Y, w, h, r); g.fill(); g.strokeStyle = 'rgba(240,246,252,.18)'; g.lineWidth = 1; g.stroke();
-  g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(x + r, Y + 1, w - 2 * r, 1);
-  const ix = x + 18, iy = Y + h / 2; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath();
-  if (done) { g.moveTo(ix - 5, iy); g.lineTo(ix - 1, iy + 4); g.lineTo(ix + 6, iy - 4); } else { g.moveTo(ix - 3, iy - 7); g.lineTo(ix - 3, iy + 7); g.moveTo(ix - 3, iy - 3); g.quadraticCurveTo(ix - 3, iy + 1, ix + 4, iy + 1); }
-  g.stroke(); if (!done) { g.fillStyle = '#fff'; for (const [px, py] of [[ix - 3, iy - 7], [ix - 3, iy + 7], [ix + 5, iy + 1]]) { g.beginPath(); g.arc(px, py, 2.2, 0, 6.3); g.fill(); } }
-  g.font = '600 14px "Segoe UI",system-ui,sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(done ? 'Merged' : 'Merge pull request', ix + 14, iy + 1); g.restore();
-}
-KIT.review = a => { // bản tối giản: một thẻ PR quanh địch, vệt diff mảnh, comment dạng nhãn, nút Merge rơi xuống
-  const v = foe(a), CW = 400, CH = 236, cuts = [], notes = []; let merged = 0, btnY = 0, ring0 = 0; a.mergeGo = 0;
-  const RIGHT = v.x - 90 + CW <= W - 10; // chọn bên một lần, không nhảy giữa chừng
-  const card = () => { const right = RIGHT, x0 = right ? Math.max(10, v.x - 90) : Math.min(W - 10 - CW, v.x + 90 - CW), y0 = GY - CH - 14;
-    return { x0, y0, hx: v.x - 60, hy: y0 + 52, hw: 120, hh: CH - 62, col: right ? x0 + 180 : x0 + 14 }; };
-  const quiet = (spec) => { QUIET = 2; hurt(a, spec, 0, 1); QUIET = 0; };
-  add(150, t => {
-    const k = ease(clamp((t - 4) / 6, 0, 1)) * (merged && t - merged > 26 ? Math.max(0, 1 - (t - merged - 26) / 8) : 1); if (k <= 0) return;
-    const c = card(); g.save(); g.globalAlpha = k; g.beginPath(); g.rect(c.x0, c.y0, CW, CH); g.rect(c.hx, c.hy, c.hw, c.hh); g.clip('evenodd');
-    g.fillStyle = 'rgba(13,17,23,.94)'; g.fillRect(c.x0, c.y0, CW, CH); g.restore();
-    g.save(); g.globalAlpha = k; g.strokeStyle = '#30363d'; g.lineWidth = 2; g.strokeRect(c.x0 + 1, c.y0 + 1, CW - 2, CH - 2); g.strokeRect(c.hx, c.hy, c.hw, c.hh);
-    g.textBaseline = 'middle'; g.font = '600 13px "Segoe UI",system-ui,sans-serif'; g.fillStyle = '#e6edf3'; g.fillText('#1337  doi_thu.exe → main', c.x0 + 14, c.y0 + 20);
-    g.font = '600 10px "Segoe UI",system-ui,sans-serif'; g.fillStyle = merged ? '#8957e5' : '#238636'; g.fillRect(c.x0 + CW - 74, c.y0 + 12, 60, 17); g.fillStyle = '#fff'; g.fillText(merged ? 'Merged' : 'Open', c.x0 + CW - 64, c.y0 + 21);
-    g.fillStyle = '#21262d'; g.fillRect(c.x0, c.y0 + 38, CW, 1);
-    for (const n of notes) { const q = t - n.t; const y = c.hy + 6 + n.i * 30; g.globalAlpha = k * Math.min(1, q / 4); g.fillStyle = '#161b22'; g.fillRect(c.col, y, 200, 22); g.fillStyle = '#30363d'; g.fillRect(c.col, y, 2, 22);
-      g.fillStyle = '#f85149'; g.fillRect(c.col + 10, y + 8, 6, 6); g.font = '600 11px "Segoe UI",system-ui,sans-serif'; g.fillStyle = '#e6edf3'; g.fillText('Request changes', c.col + 24, y + 11); g.fillStyle = '#8b949e'; g.fillText(['GPT', 'Gemini', 'Claude', 'GPT'][n.i], c.col + 132, y + 11); }
-    g.globalAlpha = 1;
-    for (const u0 of cuts) { const q = t - u0.t; if (q > 7) continue; const u = Math.min(1, q / 3), a0 = 1 - Math.max(0, q - 3) / 4, x0 = c.hx - 16, x1 = c.hx + c.hw + 16; // vệt diff mảnh
-      g.globalAlpha = a0; line(x0, u0.y, lerp(x0, x1, u), u0.y + u0.dy * u, 3, u0.add ? '#3fb950' : '#f85149'); line(x0, u0.y, lerp(x0, x1, u), u0.y + u0.dy * u, 1, '#ffffff'); g.globalAlpha = 1; }
-    if (t >= 50 && (!merged || t - merged < 20)) { // nút Merge kiểu GitHub
-      if (!merged && btnY < GY - v.alt - 156) for (let i = 1; i <= 3; i++) mergeBtn(v.x, btnY - i * 16, 0, 0, .18 / i);
-      const q = merged ? t - merged : 99; mergeBtn(v.x, btnY, merged ? 1 : 0, q < 3 ? 1 : q < 6 ? .4 : 0, 1);
-    }
-    if (ring0) { const q = t - ring0; if (q < 14) ring(v.x, c.hy + c.hh / 2, 20 + q * 16, Math.max(1, 4 - q / 4), '#ffffff'); }
-    g.restore();
-  }, t => {
-    if (over) return; const c = card();
-    if (t >= 14 && t < 50 && t % 6 === 2) { cuts.push({ t, y: c.hy + rnd(24, c.hh - 24), dy: rnd(-26, 26), add: cuts.length % 2 === 0 }); quiet([9, 900, 0]); shake = Math.max(shake, 2); }
-    if (t >= 20 && t < 50 && t % 10 === 0 && notes.length < 4) { notes.push({ t, i: notes.length }); quiet([12, 900, 0]); }
-    const ty = GY - v.alt - 154; if (t === 50) btnY = c.y0 - 60; if (t > 50 && !merged) btnY = Math.min(ty, btnY + 12);
-    if (!merged && t > 50 && btnY >= ty && (a.mergeGo || t >= 90)) { merged = t; ring0 = t; a.mergeGo = 0; btnY = ty; flash = 4; shake = 10; QUIET = 8; hurt(a, [72, 900, 14, 'launch'], 0, 1); QUIET = 0; }
-  });
-};
-
-/* ---------- W+I: Overclock. Laptop đỏ rực bốc lửa, ném thành thiên thạch xuyên sân rồi bay về tay ---------- */
-function hotLaptop(x, y, t, f, k = 1) {
-  for (let i = 9; i >= 0; i--) { const tx = x - f * i * 11 * k + rnd(-2, 2), ty = y + Math.sin(t / 2 + i) * 3 * k; disc(tx, ty, (16 - i * 1.2) * k, ['#7a1f1a', '#b8321f', '#e8453c', '#ff8a3d', '#ffd45e', '#fff3c8'][Math.max(0, 5 - (i >> 1))]); }
-  const w = t % 6 < 3 ? 34 : 12; box(x - w / 2, y - 12, w, 24, t % 4 < 2 ? '#ff7a4d' : '#ffb38a', '#3a0f0a'); if (w > 20) { g.fillStyle = '#fff3c8'; g.fillRect(Math.round(x - 12), Math.round(y - 8), 24, 3); g.fillStyle = '#7a1f1a'; g.fillRect(Math.round(x - 12), Math.round(y - 2), 24, 9); }
-  for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? '#ffd45e' : '#ff5a3d'; g.fillRect(Math.round(x - f * rnd(10, 60)), Math.round(y + rnd(-22, 22)), 3, 3); }
-}
-KIT.oc = a => {
-  const v = foe(a), f = a.face; let ph = 0, px = 0, py = 0, hits = 0, cd = 0, turn = 0, gone = 0, boomed = 0;
-  add(140, t => {
-    if (gone) return;
-    if (ph === 0) { if (a.an !== 'wi') return; const L = lap(a); for (let i = 0; i < 6; i++) { const q = (t * 3 + i * 9) % 30; disc(L.x + rnd(-10, 10), L.y - q, 5 - q / 8, ['#ffd45e', '#ff8a3d', '#e8453c'][i % 3]); } ring(L.x, L.y, 18 + (t % 6) * 3, 2, '#ff5a3d'); term(a.x, GY - a.alt - 152, `CPU ${60 + t * 5}°C ⚠ OVERCLOCK`, '#ff5a3d', 12); return; }
-    hotLaptop(px, py, t, ph === 1 ? f : -f, ph === 1 ? 1.15 : 1);
-    if (turn && t - turn < 12) { ring(px, py, 20 + (t - turn) * 7, 4, '#ffd45e'); term(px, py - 50, 'THERMAL OVERLOAD', '#ff5a3d', 12); }
-  }, t => {
-    if (gone) return; if (cd) cd--;
-    if (ph === 0) { if (a.an !== 'wi') { gone = 1; return; } if (t === 10) { const L = lap(a); px = L.x + 10 * f; py = L.y; ph = 1; shake = 10; flash = 3; say('Overclock!', 40); dust(a.x, GY, 10, -f, 8); } return; }
-    const touch = Math.abs(v.x - px) < 48 && py > GY - v.alt - 132 && py < GY - v.alt + 6 && v.an !== 'down';
-    if (ph === 1) { px += 19 * f; py += clamp(GY - 84 - py, -2, 2);
-      if (touch && !cd && hits < 3) { hits++; cd = 3; hitFrom(a, [22, 900, 2], 0, px - 40 * f); sparks(px, py, '#ffd45e', 8); }
-      if (Math.abs(px - a.x) > 520 || px < 30 || px > W - 30) { ph = 2; turn = t; shake = 14; flash = 4; hits = 0; sparks(px, py, '#ff8a3d', 14); if (!boomed && Math.abs(v.x - px) < 90 && v.an !== 'down') { boomed = 1; hitFrom(a, [30, 900, 4], 0, px + 40 * f); } } }
-    else { const L = lap(a), d = Math.hypot(L.x - px, L.y - py), sp = Math.min(22, d); px += (L.x - px) / Math.max(1, d) * sp; py += (L.y - py) / Math.max(1, d) * sp;
-      if (touch && !cd && hits < 2) { hits++; cd = 4; const last = hits === 2; hitFrom(a, last ? [30, 900, 10, 'launch'] : [20, 900, 3], 0, px + 40 * f); sparks(px, py, '#ff8a3d', 10); }
-      if (d < 16) { gone = 1; add(30, q => { for (let i = 0; i < 4; i++) disc(a.x + rnd(-20, 20) + f * 20, GY - a.alt - 100 - q * 2 - i * 8, 6 + q / 5, 'rgba(220,220,230,.5)'); if (q < 26) term(a.x, GY - a.alt - 150, 'Thermal throttling...', '#9fd0ff', 11); }); if (a.an === 'wi' && a.i === 2) { a.ft = 1e9; } } }
-  });
-};
-
-/* ---------- I: sudo rm -rf /. Gõ lệnh, Enter, cả sân bị xoá từng mảng thành khoảng không, rồi khôi phục từ backup ---------- */
-KIT.rmrf = a => {
-  const v = foe(a), TS = 40, CMD = '$ sudo rm -rf /', FILES = ['/bin', '/usr/lib', '/etc/passwd', 'san_dau.png', '/home/doi_thu', 'mat_dat.obj', 'bau_troi.jpg', 'node_modules', '/boot', 'doi_thu.hp'];
-  let go = 0, back = 0, dead = 0, hits = 0; const tiles = [], labels = []; a.mergeGo = 0;
-  const L0 = lap(a);
-  for (let y = 0; y < H; y += TS) for (let x = 0; x < W; x += TS) tiles.push({ x, y, del: Math.hypot(x + TS / 2 - L0.x, y + TS / 2 - L0.y) / 900 * 34 + rnd(0, 6), rb: Math.abs(x + TS / 2 - v.x) / W * 8 });
-  add(220, t => { // khoảng không thay cho sân (vẽ dưới người)
-    if (!go || dead) return; const q = t - go;
-    for (const c of tiles) { if (q < c.del) continue; if (back && t - back > c.rb) continue; const fresh = q - c.del < 3;
-      g.fillStyle = '#05060a'; g.fillRect(c.x, c.y, TS, TS); g.fillStyle = fresh ? '#39ff9a' : '#111827'; g.fillRect(c.x + TS - 1, c.y, 1, TS); g.fillRect(c.x, c.y + TS - 1, TS, 1); if (fresh) { g.fillRect(c.x, c.y, TS, 1); g.fillRect(c.x, c.y, 1, TS); } }
-    if (q > 40 && !back) for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(57,255,154,.25)'; g.fillRect(rnd(0, W) | 0, rnd(0, H) | 0, rnd(20, 90) | 0, 1); }
-  }, null, 1);
-  add(220, t => {
-    if (dead) return;
-    if (!go) { if (a.an === 'i') { const s = CMD.slice(0, Math.min(CMD.length, Math.ceil(t * .7))); term(a.x, GY - a.alt - 150, s + (t % 8 < 4 ? '█' : ' '), '#39ff9a', 13); } return; }
-    const q = t - go;
-    if (q < 30) term(clamp(a.x, 150, W - 150), GY - a.alt - 150, q < 12 ? 'rm: xoá toàn bộ thế giới? [y/N] y' : `deleting... ${Math.min(100, Math.round(q / 30 * 100))}%`, q < 12 ? '#ffd866' : '#ff5a52', 13);
-    for (const l of labels) { const k = t - l.t; if (k < 0 || k > 30) continue; g.globalAlpha = 1 - k / 30; codeTok(l.x, l.y - k * 2.2, l.s, '#8b949e', .8); g.globalAlpha = 1; }
-    if (q > 10 && !back && v.an !== 'down') for (let i = 0; i < 5; i++) { g.fillStyle = i % 2 ? '#05060a' : '#39ff9a'; g.fillRect(Math.round(v.x + rnd(-26, 20)), Math.round(GY - v.alt - rnd(10, 120)), 7, 7); } // địch cũng đang bị xoá
-    if (q >= 44 && q < 60) { const k = clamp((q - 44) / 12, 0, 1), bx = 260, by = 150; box(bx, by, 280, 46, '#0d1117', '#39ff9a'); g.save(); g.font = 'bold 13px Consolas,monospace'; g.fillStyle = '#39ff9a'; g.textBaseline = 'middle'; g.fillText('Restoring from backup...', bx + 12, by + 14); g.restore();
-      g.fillStyle = '#16202c'; g.fillRect(bx + 12, by + 28, 256, 9); g.fillStyle = '#39ff9a'; g.fillRect(bx + 12, by + 28, Math.round(256 * k), 9); }
-    if (back) { const k = t - back; if (k < 14) { ring(v.x, GY - v.alt - 70, 20 + k * 26, Math.max(1, 6 - k / 2), '#ffffff'); ring(v.x, GY - v.alt - 70, 10 + k * 18, 2, '#39ff9a'); } if (k < 36) term(clamp(v.x, 130, W - 130), GY - 190, 'Restored. doi_thu.exe not found', '#39ff9a', 13); }
-  }, t => {
-    if (dead) return;
-    if (!go) { if (a.an !== 'i') { dead = 1; return; } if (a.mergeGo) { go = t; a.mergeGo = 0; flash = 6; shake = 14; punch(.06, 14, a.x, GY - 80); } return; }
-    const q = t - go;
-    if (q >= 8 && q < 44 && q % 5 === 3 && hits < 8) { hits++; QUIET = 2; hurt(a, [11, 900, 0], 0, 1); QUIET = 0; shake = Math.max(shake, 3); }
-    if (q > 2 && q < 40 && q % 3 === 0) labels.push({ t, x: rnd(40, W - 40), y: rnd(120, GY - 20), s: FILES[(q / 3) % FILES.length | 0] });
-    if (q === 58) { back = t; flash = 16; shake = 26; punch(.12, 22, v.x, GY - 80); QUIET = 9; hurt(a, [90, 900, 16, 'launch'], 0, 1); QUIET = 0; crack(v.x, 1); dust(v.x, GY, 16, 0, 10); sparks(v.x, GY - 80, '#39ff9a', 16); }
-    if (back && t - back > 40) dead = 1;
-  });
-};
-
-/* ---------- W+U: Gemini Nano Banana. Rồng pixel được vẽ ra, vút lên trời rồi bổ nhào ngoạm địch ---------- */
+/* ---------- rồng pixel: dùng cho Song Long (W+U dạng 1) ---------- */
 const DR = { N: 30, SP: 13, body: ['#3b6ff0', '#4f78ee', '#6676e8', '#7d74df', '#9372d4', '#a46fc8'], belly: '#dfe8ff', dark: '#160f3a', gold: '#ffd866' };
 function trailPts(Hs, n, sp) { // đặt các khúc thân dọc đường đầu rồng đã bay qua, cách đều nhau
   const out = [Hs[0]]; let need = sp, i = 0, px = Hs[0][0], py = Hs[0][1];
@@ -506,56 +235,12 @@ function wyrm(x, y, vx, vy, tailDx, tailDy) { // một con rồng: đầu và đ
   const Hs = []; for (let k = 0; k <= 200; k++) Hs.push([x + tailDx * k * 2.2, y + tailDy * k * 2.2]);
   return { x, y, vx, vy, Hs, fade: 1, on: 1, open: .3 };
 }
-function wyrmSteer(d, tx, ty, sp, turn) {
-  const want = Math.atan2(ty - d.y, tx - d.x), cur = Math.atan2(d.vy, d.vx); let q = want - cur; while (q > Math.PI) q -= 6.283; while (q < -Math.PI) q += 6.283;
-  const n = cur + clamp(q, -turn, turn); d.vx = Math.cos(n) * sp; d.vy = Math.sin(n) * sp;
-}
-function wyrmMove(d) { d.x += d.vx; d.y += d.vy; d.Hs.unshift([d.x, d.y]); if (d.Hs.length > 300) d.Hs.pop(); }
 function wyrmDraw(d, pal, t) {
   if (!d.on || d.fade <= 0) return; const keep = DR.body; DR.body = pal;
   g.save(); g.beginPath(); g.rect(-60, -200, W + 120, GY + 202); g.clip(); // phần dưới mặt đất bị che: rồng như chui ra / cắm xuống đất
   dragonBody(trailPts(d.Hs, DR.N, DR.SP), 1, 1, d.fade, t); dragonHead(d.x, d.y, Math.atan2(d.vy, d.vx), d.open, 1, d.fade);
   g.restore(); DR.body = keep;
 }
-KIT.banana = a => {
-  const v = foe(a), f = a.face; let bx = v.x, D1 = null, D2 = null, held = 0, slam = 0, done = 0, gone = 0, glow = 0;
-  a.busy.wu = 220; const sparkles = [];
-  const vy0 = () => GY - v.alt - 66;
-  const grab = (x, alt) => { a.hold = 3; v.x = clamp(x, 40, W - 40); v.alt = Math.max(0, alt); if (v.an !== 'hit' && v.an !== 'down') v.play('hit'); };
-  add(150, t => {
-    if (gone) return;
-    if (glow && !D1) { const q = t - glow; for (let i = 0; i < 3; i++) ring(bx, GY - 2, 18 + ((q * 3 + i * 14) % 44), 2, i % 2 ? '#4285f4' : '#c9a7ff'); g.fillStyle = 'rgba(66,133,244,.35)'; g.fillRect(bx - 34, GY - 3, 68, 5); }
-    for (const p of sparkles) { const k = t - p.t; if (k < 24) star4(p.x + p.vx * k, p.y + p.vy * k, Math.max(1, 6 - k / 4), p.c); }
-    if (D1) wyrmDraw(D1, DR.body, t);
-    if (D2) wyrmDraw(D2, DR2, t);
-    if (slam && t - slam < 16) { const q = t - slam; ring(bx, GY - 4, 20 + q * 16, Math.max(1, 8 - q / 2), '#c9a7ff'); ring(bx, GY - 4, 10 + q * 11, 2, '#ffffff'); }
-  }, t => {
-    if (gone || done) return;
-    if (t < 12 && a.an !== 'wu') { gone = 1; return; } // bị ngắt trước khi rồng ra thì thôi
-    if (t === 6) { bx = clamp(v.x, 60, W - 60); glow = t; shake = 4; }
-    if (t === 12) { // rồng 1 trồi lên ngay dưới chân địch
-      D1 = wyrm(bx, GY + 40, 0, -26, 0, 1); D1.open = 1; shake = 16; flash = 3; crack(bx, 1); dust(bx, GY, 16, 0, 10); debris(bx, GY - 6, 14, '#8f8474');
-      if (Math.abs(v.x - bx) < 70 && v.alt < 120 && v.an !== 'down') { held = 1; hitFrom(a, [30, 900, 0], 'gem', bx); impactStar(bx, vy0(), 56, f, '#4285f4'); }
-    }
-    if (D1 && D1.on) {
-      if (t < 24) { D1.vx = Math.sin(t / 3) * 3; wyrmMove(D1); if (held === 1) grab(bx, GY - D1.y - 50); }
-      else { if (held === 1) { held = 2; D1.open = .3; } wyrmSteer(D1, D1.x - f * 300, -400, 20, .14); wyrmMove(D1); D1.fade -= .03; if (D1.fade <= 0) D1.on = 0; }
-    }
-    if (held === 2 && !D2?.hit) grab(bx, 230 + Math.sin(t / 4) * 6); // địch lơ lửng chờ rồng thứ hai
-    if (t === 26) { D2 = wyrm(bx - f * 300, -70, f * 8, 18, -f * .4, -1); D2.open = 1; flash = 2; }
-    if (D2 && D2.on && !D2.hit) {
-      wyrmSteer(D2, v.x, vy0(), 27, .3); wyrmMove(D2);
-      if (Math.hypot(D2.x - v.x, D2.y - vy0()) < 54 && v.an !== 'down') { D2.hit = t; shake = 14; flash = 4; hitFrom(a, [15, 900, 0], 'gem', D2.x - 30 * f); impactStar(v.x, vy0(), 70, f, '#c66dc4'); held = 3; }
-      else if (D2.y > GY + 20) { D2.hit = t; held = 0; slam = t; shake = 14; crack(D2.x, 1); dust(D2.x, GY, 14, 0, 9); } // trượt: cắm đất
-    } else if (D2 && D2.hit) {
-      if (held === 3) { D2.vx = 0; D2.vy = 24; wyrmMove(D2); grab(D2.x, GY - D2.y - 40);
-        if (v.alt <= 0) { held = 0; slam = t; bx = v.x; v.alt = 0; shake = 26; flash = 6; punch(.1, 16, v.x, GY - 40); crack(v.x, 1); dust(v.x, GY, 20, 0, 12); debris(v.x, GY - 6, 14, '#8f8474'); hitFrom(a, [55, 900, 12, 'down'], 'gem', v.x - 40 * f); } }
-      else { D2.vy = 24; wyrmMove(D2); D2.fade -= .05; if (D2.fade <= 0) { D2.on = 0; if (!D1 || !D1.on) done = 1; } }
-    }
-    for (const d of [D1, D2]) if (d && d.on && t % 2 === 0) { const P = trailPts(d.Hs, DR.N, DR.SP), q = P[DR.N - 1]; sparkles.push({ t, x: q[0], y: q[1], vx: rnd(-1, 1), vy: rnd(-1, 1), c: rnd(0, 1) < .5 ? '#4285f4' : '#e46aa6' }); }
-  });
-};
-
 /* ================= DẠNG 2 ================= */
 /* S+J: Garbage Collector. Đất nhô lên chạy về phía địch, xúc tu khổng lồ trồi lên tóm địch đập qua đập lại rồi quăng */
 KIT.gcGrab = a => {
