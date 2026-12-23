@@ -3,7 +3,7 @@
 const runPose = (t, lean) => {
   const a = t / 5.6, l = q => { const h = 12 + 44 * Math.sin(q); return [h, h - 22 - 58 * Math.max(0, Math.cos(q))]; };
   const [tR, kR] = l(a), [tL, kL] = l(a + Math.PI);
-  return { flip: 0, torso: lean, head: -lean * .6, y: -Math.abs(Math.cos(a)) * 5, tR, kR, tL, kL, fR: -kR * .55, fL: -kL * .55, aB: -8 + Math.sin(a) * 36, fB: 62 + Math.sin(a) * 30, aF: 6 - Math.sin(a) * 34, fF: 98 - Math.sin(a) * 34 }; // tay đánh ngược pha với chân, khuỷu gập như chạy thật
+  return { flip: 0, torso: lean, head: -lean * .6, y: -Math.abs(Math.cos(a)) * 5, tR, kR, tL, kL, fR: -kR * .55, fL: -kL * .55, aB: -8 + Math.sin(a) * 36, fB: 62 + Math.sin(a) * 30, aF: 6 - Math.sin(a) * 34, fF: 98 - Math.sin(a) * 34, bag: Math.sin(a * 2 - .8) * 16 }; // tay đánh ngược pha với chân, khuỷu gập như chạy thật
 };
 const HURT = {
   hit: { n: 'Trúng đòn', k: [[4, { torso: -20, head: -14, aB: 20, fB: 60, aF: 60, fF: 140, x: -8, tL: -30, kL: -4 }], [12, { torso: -13, head: -9, aF: 44, fF: 126, x: -10 }]] },
@@ -25,13 +25,19 @@ const LINES = {
   bienhinh: ['Ui da! Đít tui!'] // cảnh biến hình
 };
 
+// dạng 1: cùng số khung với HURT, dáng đặt theo người mới (tay không che mặt, không lún sàn). Trong sân thì shared/trung-don.js lo phần này
+const HURT1 = {
+  hit: { ...HURT.hit, k: [[4, { torso: -20, head: -14, aB: -70, fB: -20, aF: 60, fF: 140, x: -8, tL: -40, kL: 0, bag: 18 }], [12, { torso: -13, head: -9, aB: -56, fB: -10, aF: 44, fF: 126, x: -10, bag: -10 }]] },
+  launch: { ...HURT.launch, k: [[10, { flip: 0, rot: -38, x: -24, y: -70, tL: 40, kL: -10, tR: 66, kR: 20, aB: -50, fB: -10, aF: 70, fF: 110, head: -16 }], [12, { flip: 0, rot: -72, x: -60, y: -84, tL: 30, kL: -14, tR: 52, kR: 20, aB: -30, fB: 10, aF: 100, fF: 130, head: -12 }], [10, { flip: 0, rot: -88, x: -86, y: 50, tL: 8, kL: -6, tR: 24, kR: 8, aB: 10, fB: 40, aF: 120, fF: 140 }]] },
+  down: { ...HURT.down, k: [[8, { flip: 0, rot: -88, x: -86, y: 50, tL: 8, kL: -6, tR: 24, kR: 8, aB: 10, fB: 40, aF: 120, fF: 140 }], [34, { flip: 0, rot: -90, x: -88, y: 48, tL: 5, kL: -2, tR: 20, kR: 6, aB: 14, fB: 44, aF: 130, fF: 150 }], [14, { flip: 0, x: -72, torso: 26, tL: 10, kL: -84, tR: 84, kR: -6, aB: -30, fB: 0, aF: 30, fF: 80 }], [8, { x: -60, torso: 8 }]] }
+};
 const A1 = {
-  ...HURT, jump: JUMP, guard: GUARD,
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 24); return { torso: s * 1.2, head: Math.sin(t / 24 + .6) * 1.4, fF: 98 + s * 4, aB: -26 + s * 2 }; } },
+  ...HURT1, jump: JUMP, guard: GUARD,
+  idle: { loop: 1, f: t => { const w = o => Math.sin(t / 19 - o) > .2 ? 1 : 0; return { by: w(0), hy: w(.7) - w(0), hd: w(.4) - w(0) }; } }, // đứng nguyên ảnh mẫu, thở bằng cách hạ thân, tay, đầu đúng 1 pixel
   run: { loop: 1, f: t => runPose(t, 20) },
   j1: { n: 'Quát 1: ra lệnh', k: [[4, { torso: -9, aF: 60, fF: 170, aB: -40 }], [4, { torso: 10, aF: 84, fF: 92, x: 6, shout: true }, { yell: [['lenh', 0, 20, 0]] }], [7, { shout: true, torso: 7, aF: 76, fF: 88, x: 6 }]] },
   j2: { n: 'Quát 2: chửi', k: [[4, { torso: 8, aB: -70, fB: -30, x: 6 }], [4, { torso: 16, aB: 80, fB: 92, aF: 10, fF: 60, x: 12, shout: true }, { yell: [['chui', 0, 20, 0]] }], [7, { shout: true, torso: 13, aB: 70, fB: 88, aF: 10, fF: 60, x: 12 }]] },
-  j3: { n: 'Quát 3: chửi to', k: [[6, { torso: -14, aF: 70, fF: 170, aB: 60, fB: 150, x: 10 }], [4, { torso: 12, aF: 96, fF: 100, aB: -70, fB: -60, x: 18, shout: true }, { yell: [['to', 0, 28, 0]], shake: 5 }], [11, { shout: true, torso: 9, aF: 86, fF: 94, aB: -60, fB: -50, x: 18 }]] },
+  j3: { n: 'Quát 3: chửi to', k: [[6, { torso: -14, aF: 70, fF: 160, aB: -50, fB: -6, x: 10 }], [4, { torso: 12, aF: 96, fF: 100, aB: -70, fB: -60, x: 18, shout: true }, { yell: [['to', 0, 28, 0]], shake: 5 }], [11, { shout: true, torso: 9, aF: 86, fF: 94, aB: -60, fB: -50, x: 18 }]] },
   j4: { n: 'Quát 4: gọi xe máy điện tông', k: [[9, { ...CALL, x: 14 }], [8, { torso: 12, aF: 88, fF: 92, aB: -60, fB: -50, x: 18, glow: '#37e39a', shout: true }, { drive: ['moto', 14, 42, 'launch'], say: 'Tông nó!' }], [16, { torso: 8, aF: 80, fF: 90, x: 16 }]] },
   sj: { n: 'Rò Điện', k: [[6, { torso: 18, ...CROUCH, aF: 60, fF: 120 }], [6, { torso: 30, ...CROUCH, aF: 24, fF: 22, glow: '#37e39a' }, { crawl: 1 }], [16, { torso: 27, ...CROUCH, aF: 22, fF: 24 }]] },
   kj: { n: 'Quát Từ Trên Trời', air: 1, k: [[8, { flip: 0, tL: 16, kL: -60, tR: 60, kR: -20, aF: 120, fF: 184, torso: -10, fL: 30 }], [12, { flip: 0, tL: -18, kL: -50, tR: 30, kR: -6, aF: 60, fF: 50, torso: 20, fL: 24, shout: true }, { yell: [['troi', .62, 13, 0], ['troi', .5, 13, 10], ['troi', .38, 13, 20]] }], [10, { shout: true, flip: 0, tL: -18, kL: -40, tR: 30, kR: 6, aF: 50, fF: 60, torso: 14 }]] },

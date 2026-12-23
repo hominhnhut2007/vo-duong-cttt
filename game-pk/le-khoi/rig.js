@@ -51,9 +51,8 @@ function shape(d, fill, stroke = OUT, w = 2.2) { const p = new Path2D(d); if (st
 function stroke(d, c, w) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(new Path2D(d)); }
 function at(x, y, rot, f) { g.save(); g.translate(x, y); g.rotate(rot * R); f(); g.restore(); }
 // tia sét gấp khúc từ (x0, y0) tới (x1, y1)
-function bolt(x0, y0, x1, y1, w = 3, c = '#8fe0ff', seg = 7, amp = 12) {
-  const pts = [[x0, y0]]; for (let i = 1; i < seg; i++) { const u = i / seg, nx = -(y1 - y0), ny = x1 - x0, L = Math.hypot(nx, ny) || 1, k = rnd(-amp, amp); pts.push([lerp(x0, x1, u) + nx / L * k, lerp(y0, y1, u) + ny / L * k]); } pts.push([x1, y1]);
-  for (const [ww, cc] of [[w + 4, 'rgba(60,150,255,.35)'], [w, c], [Math.max(1, w * .4), '#ffffff']]) { g.strokeStyle = cc; g.lineWidth = ww; g.lineJoin = 'miter'; g.lineCap = 'round'; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
+function bolt(x0, y0, x1, y1, w = 3, c = '#8fe0ff', seg = 7, amp = 12) { // cách gọi cũ; hình vẽ ở sam.js, đổi dáng mỗi 2 khung
+  sam(x0, y0, x1, y1, { w: Math.max(2, Math.round(w)), c: c === '#ffe08a' ? VOLT[2] : VOLT[1], amp, seed: Math.random() * 999 });
 }
 
 /* ---------- khung xương: 0 độ = chỉ thẳng xuống, dương = về phía trước mặt ---------- */

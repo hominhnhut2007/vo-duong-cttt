@@ -49,7 +49,7 @@ KIT.wave = (a, e) => { // ba lưỡi trăng khuyết bay hết sân, lưỡi cu�
     t => { if (dead) return; x += sp * f; if (cd) cd--; if (x < -120 || x > W + 120) { dead = 1; return; }
       if (big && t % 3 === 0) { debris(x, GY - 4, 2, '#8f8474'); bits.push({ t, x: x - f * 20, y: y0 + rnd(-60, 60), s: ['slash()', 'cut', '=>', '{ }', 'gpt'][t % 5] }); }
       if (cd || Math.abs(v.x - x) > (big ? 46 : 34) || v.alt > (big ? 175 : 120) || v.an === 'down') return;
-      if (big) { if (hit < 4) { hit++; cd = 3; hitFrom(a, hit < 4 ? [22, 900, 3] : [60, 900, 14, 'launch'], 'gpt', x - 40 * f); slashStar(v.x, GY - v.alt - 66, rnd(-1, 1), GPT, 80); if (hit < 4) x -= sp * f * .8; else { flash = 5; shake = 18; } } }
+      if (big) { if (hit < 4) { hit++; cd = 3; hitFrom(a, hit < 4 ? [22, 900, 3] : [60, 900, 14, 'launch'], 'gpt', x - 40 * f); slashStar(v.x, GY - v.alt - 66, rnd(-1, 1), GPT, 80); if (hit < 4) x -= sp * f * .8; else { flash = 5; shake = 18; blast(v.x, GY - v.alt - 66, 125, PAL.gpt, { air: 1 }); } } }
       else { dead = 1; hitFrom(a, [34, 900, 2], 'gpt', x - 40 * f); slashStar(v.x, GY - v.alt - 66, n ? -.8 : .8, GPT, 76); } });
 };
 
@@ -66,7 +66,7 @@ KIT.dragons = a => { // chém vọt lên, hai rồng cuốn xoắn quanh địch
         if (t % 2) st.push({ t, x: D[t % 4 > 1 ? 1 : 0].x, y: D[t % 4 > 1 ? 1 : 0].y, c: t % 3 ? '#8fb1ff' : '#e46aa6' }); }
       else { const q = t - 34; D.forEach((d, i) => { const tx = cx + (i ? 26 : -26), ox = d.x, oy = d.y; if (q < 8) { d.x += ((i ? 70 : -70) + cx - d.x) * .2; d.y -= 5; } else { d.x += (tx - d.x) * .3; d.y += 30; } d.vx = d.x - ox; d.vy = d.y - oy; d.open = 1; d.Hs.unshift([d.x, d.y]); });
         if (held) carry(a, v, cx, q < 8 ? v.alt + 1 : Math.min(v.alt, Math.max(0, GY - D[0].y - 30)));
-        if (q >= 8 && D[0].y >= GY - 30) { slam = off0 = t; shake = 28; flash = 8; punch(.12, 18, cx, GY - 40); crack(cx, 1); dust(cx, GY, 22, 0, 12); debris(cx, GY - 6, 16, '#8f8474'); if (held) { v.alt = 0; hitFrom(a, [95, 900, 12, 'down'], 'gem', cx - 40 * f); } else if (Math.abs(v.x - cx) < 80 && v.alt < 90) hitFrom(a, [70, 900, 12, 'launch'], 'gem', cx - 40 * f); } } });
+        if (q >= 8 && D[0].y >= GY - 30) { slam = off0 = t; blast(cx, GY - 50, 165, PAL.gem, { up: 1 }); shake = 28; flash = 8; punch(.12, 18, cx, GY - 40); crack(cx, 1); dust(cx, GY, 22, 0, 12); debris(cx, GY - 6, 16, '#8f8474'); if (held) { v.alt = 0; hitFrom(a, [95, 900, 12, 'down'], 'gem', cx - 40 * f); } else if (Math.abs(v.x - cx) < 80 && v.alt < 90) hitFrom(a, [70, 900, 12, 'launch'], 'gem', cx - 40 * f); } } });
 };
 
 /* ---------- S+U: Claude · Cư Hợp Nhất Thiểm ---------- */
@@ -100,7 +100,7 @@ KIT.swords = a => { // mười hai thanh kiếm hồn xoè sau lưng, lần lư�
     t => { if (over && !stuck) return; dark = Math.max(dark, boom ? 0 : 8);
       if (t >= 26 && (t - 26) % 3 === 0) { const s = S[(t - 26) / 3]; if (s && a.hp > 0) { const [x, y] = home(s.i, t); Object.assign(s, { st: 1, x, y }); } }
       for (const s of S) if (s.st === 1) { const tx = v.x, ty = GY - v.alt - 62 + (s.i % 4 - 1.5) * 16, dx = tx - s.x, dy = ty - s.y, L = Math.hypot(dx, dy), sp = 34; s.vx = dx / L * sp; s.vy = dy / L * sp; s.d = Math.atan2(dx, dy) / R; if (L <= sp + 6) { s.st = 2; s.ox = -s.vx * .7 + rnd(-6, 6); s.oy = (s.i % 4 - 1.5) * 16 - s.vy * .5; stuck++; const down = v.an === 'down'; QUIET = 1; hurtAt(a, [15, 900, 0], v.x - 40 * Math.sign(s.vx || 1), down); QUIET = 0; sparks(tx, ty, '#cfeaff', 7); shake = Math.max(shake, 5); } else { s.x += s.vx; s.y += s.vy; } }
-      if (!boom && t > 40 && S.every(s => s.st === 2) && t >= 78) { boom = t; flash = 14; shake = 32; punch(.14, 22, v.x, GY - 70); hurt(a, [120, 9999, 16, 'launch', 1], 0, 1); crack(v.x, 1); impactStar(v.x, GY - 70, 96, f, '#7fb4ff'); } });
+      if (!boom && t > 40 && S.every(s => s.st === 2) && t >= 78) { boom = t; flash = 14; shake = 32; punch(.14, 22, v.x, GY - 70); hurt(a, [120, 9999, 16, 'launch', 1], 0, 1); crack(v.x, 1); blast(v.x, GY - 70, 185, PAL.kiem, { up: 1 }); } });
 };
 function hurtAt(a, spec, x, otg) { const kx = a.x, kf = a.face, v = foe(a); a.x = x; a.face = v.x >= x ? 1 : -1; hurt(a, spec, 0, otg); a.x = kx; a.face = kf; }
 
@@ -118,7 +118,7 @@ const VT = { eye: 44, cut: 56, hush: 150, split: 186, boom: 226, end: 280 };
 function startVoid(a) {
   const f = dm.x >= a.x ? 1 : -1; a.face = f; a.alt = a.vy = dm.alt = dm.vy = 0; fx = []; dark = flash = shake = stop = 0; buf = null;
   const scene = mkbg(), q = scene.getContext('2d'); q.drawImage(main.canvas, 0, 0);
-  ult = { kind: 'void', t: 0, a, f, x0: a.x, scene, cuts: [], poses: [], snap: null, hits: 0 }; dm.x = clamp(dm.x, 150, W - 150); $('name').textContent = 'Lĩnh Vực: Trảm Không'; say('');
+  ult = { kind: 'void', t: 0, a, f, x0: a.x, scene, cuts: [], poses: [], snap: null, hits: 0 }; dm.x = clamp(dm.x, 150, W - 150); $('name').textContent = 'Không'; say('');
 }
 const V_POSE = [{ aF: 70, fF: 70, sa: 62, torso: 20, tR: 60, kR: 20 }, { aF: 110, fF: 140, sa: 172, torso: -8 }, { aF: 20, fF: 40, sa: 18, torso: 26 }, { aF: 88, fF: 92, sa: 92, torso: 16, tR: 62, kR: 24 }];
 function voidStep() {
@@ -157,7 +157,7 @@ function voidDraw() {
     voidWorld(t); dm.draw(t < VT.hush && t % 4 < 2 ? 'rgba(255,255,255,.55)' : undefined);
     for (const p of u.poses) { const k = t - p.t; if (k > 9) continue; const keep = [a.x, a.face, a.alt, a.pose]; a.x = p.x; a.face = p.f; a.alt = p.y; a.pose = p.p; a.draw(k < 3 ? undefined : 'rgb(224,32,58)', k < 3 ? undefined : .7 * (1 - k / 9)); [a.x, a.face, a.alt, a.pose] = keep; }
     if (t >= VT.hush) { a.draw(); } voidCuts(t);
-    if (t >= VT.hush + 4) { const k = clamp((t - VT.hush - 4) / 10, 0, 1); cineText('LĨNH VỰC', 400, 64, 18, '#ff9aa6', k); cineText('TRẢM KHÔNG', 400, 104, 40, '#ffffff', k); }
+    if (t >= VT.hush + 4) { const k = clamp((t - VT.hush - 4) / 10, 0, 1); han(g, '空', 400, 112, lerp(5, 2.6, k), k); cineText('KHÔNG', 400, 206, 24, '#ff9aa6', k); }
   } else if (t < VT.boom) { // thế giới trượt đôi theo đường chém
     if (u.grab) { u.grab = 0; g.restore(); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; voidWorld(t); dm.draw(); a.draw(); voidCuts(t); u.snap.getContext('2d').drawImage(main.canvas, 0, 0); }
     const q = t - VT.split, k = ease(clamp(q / 34, 0, 1)), s = k * 62, o = k * 9, sl = -.34, yl = 225 - sl * 860, yr = 225 + sl * 860; g.fillStyle = '#ffd7dc'; g.fillRect(-60, -60, W + 120, H + 120);
