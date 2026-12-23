@@ -32,10 +32,11 @@ class Actor {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
     const dst = g; g = octx; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = false;
-    g.translate(Math.round(this.x + jx), GY); g.scale(this.face, 1); // vẽ ở gốc mặt đất rồi nhấc lên khi thu nhỏ, nhảy cao không bị cắt đầu
-    HAND = null; drawBody(this.pose, this.form); if (HAND) { const px = Math.round(this.x + jx); this.hand = { x: px + (HAND.x - px) * SPRK, y: GY - this.alt + (HAND.y - GY) * SPRK }; } g.setTransform(1, 0, 0, 1, 0, 0);
+    const X0 = Math.round(this.x + jx), MX = X0 < 230 || X0 > W - 230 ? W / 2 : X0; // sát mép sân: lớp nháp vẽ to hơn sân nên sẽ bị cắt mất người, vẽ ở giữa rồi dời ra
+    g.translate(MX, GY); g.scale(this.face, 1); // vẽ ở gốc mặt đất rồi nhấc lên khi thu nhỏ, nhảy cao không bị cắt đầu
+    HAND = null; drawBody(this.pose, this.form); if (HAND) { this.hand = { x: X0 + (HAND.x - MX) * SPRK, y: GY - this.alt + (HAND.y - GY) * SPRK }; } g.setTransform(1, 0, 0, 1, 0, 0);
     if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
-    g = dst; g.globalAlpha = al * (alpha ?? 1); blit(Math.round(this.x + jx), GY, SPRK, Math.round(this.alt)); g.globalAlpha = 1;
+    g = dst; g.globalAlpha = al * (alpha ?? 1); if (MX === X0) blit(X0, GY, SPRK, Math.round(this.alt)); else { g.save(); g.translate(X0 - MX, 0); blit(MX, GY, SPRK, Math.round(this.alt)); g.restore(); octx.save(); octx.setTransform(1, 0, 0, 1, 0, 0); octx.globalCompositeOperation = 'copy'; octx.drawImage(off, X0 - MX, 0); octx.restore(); /* cảnh tuyệt kỹ của đối thủ chép hình từ lớp này */ } g.globalAlpha = 1;
   }
 }
 

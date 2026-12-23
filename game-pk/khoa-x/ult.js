@@ -47,8 +47,8 @@ function ultDraw() {
     const k = 3.4 + t * .01; g.fillStyle = '#020a06'; g.fillRect(-40, -40, W + 80, H + 80);
     for (let i = 0; i < 6; i++) disc(400, 210, 300 - i * 40, `rgba(57,224,138,${.03 + i * .016})`);
     stamp({ ...me.base(), head: 4, glow: 1, shout: t > 30 }, 2, 400, 330 + 180 * k, f, k);
-    cineText(t < 26 ? 'Ngươi đã chọc giận bóng tối…' : 'Tia Beam Quét Màn!', 400, 416, t < 26 ? 26 : 36, '#e6fff0', clamp(t / 6, 0, 1) * clamp((UT.intro - t) / 6, 0, 1));
-    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, W, 40); g.fillRect(0, H - 40, W, 40); if (t > UT.intro - 4) { g.fillStyle = `rgba(255,255,255,${(t - UT.intro + 4) / 4})`; g.fillRect(0, 0, W, H); } return;
+    g.setTransform(1, 0, 0, 1, 0, 0); bars(1); cineText(t < 26 ? 'Ngươi đã chọc giận bóng tối…' : 'Tia Beam Quét Màn!', 400, 432, t < 26 ? 26 : 36, '#e6fff0', clamp(t / 6, 0, 1) * clamp((UT.intro - t) / 6, 0, 1)); // phụ đề vẽ sau, nằm gọn trong viền đen dưới
+    if (t > UT.intro - 4) { g.fillStyle = `rgba(255,255,255,${(t - UT.intro + 4) / 4})`; g.fillRect(0, 0, W, H); } return;
   }
   g.drawImage(bgc2, 0, 0); g.fillStyle = `rgba(0,6,3,${t < UT.B0 ? .6 : .38})`; g.fillRect(-40, -40, W + 80, H + 80);
   me.draw(); dm.draw(t >= UT.B0 && t < SLAM && (t - UT.B0 + 4) % GAPB < 5 ? 'rgba(200,255,225,.9)' : undefined);
