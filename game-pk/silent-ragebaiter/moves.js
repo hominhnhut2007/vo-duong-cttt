@@ -9,18 +9,18 @@ const HURT = {
   hit: { n: 'Trúng đòn', k: [[4, { torso: -20, head: -14, aB: 20, fB: 60, aF: 60, fF: 140, x: -8, tL: -30, kL: -4 }], [12, { torso: -13, head: -9, aF: 44, fF: 126, x: -10 }]] },
   stun: { n: 'Ngơ Ngác', k: [[8, { torso: -12, head: 16, aF: 30, fF: 40, aB: -20, fB: 0, x: -6, blink: 1 }], [28, { torso: -4, head: -10, aF: 20, fF: 30, x: -6 }], [28, { torso: -10, head: 14, aF: 26, fF: 36, x: -6, blink: 1 }]] },
   launch: { n: 'Văng', next: 'down', k: [[10, { rot: -38, x: -24, y: -70, tL: 40, kL: -10, tR: 66, kR: 20, aB: 80, fB: 110, aF: 70, fF: 110, head: -16 }], [12, { rot: -72, x: -60, y: -84, tL: 30, kL: -14, tR: 52, kR: 20, aB: 90, fB: 120, aF: 80, fF: 110, head: -12 }], [10, { rot: -88, x: -86, y: 60, tL: 6, kL: -8, tR: 22, kR: 6, aB: 70, fB: 100, aF: 60, fF: 100 }]] },
-  down: { n: 'Ngã và dậy', k: [[8, { rot: -88, x: -86, y: 60, tL: 6, kL: -8, tR: 22, kR: 6, aB: 70, fB: 100, aF: 60, fF: 100 }], [34, { rot: -90, x: -88, y: 62, tL: 4, kL: -4, tR: 16, kR: 8, aB: 78, fB: 104, aF: 66, fF: 104 }], [14, { rot: -24, x: -72, y: 4, torso: 26, tL: 20, kL: -84, tR: 84, kR: -6, aB: -40, fB: -40, aF: 30, fF: 80 }], [8, { x: -60, torso: 8 }]] }
+  down: { n: 'Ngã và dậy', k: [[8, { rot: -88, x: -86, y: 60, tL: 6, kL: -8, tR: 22, kR: 6, aB: 70, fB: 100, aF: 60, fF: 100 }], [34, { rot: -90, x: -88, y: 62, tL: 4, kL: -4, tR: 16, kR: 8, aB: 78, fB: 104, aF: 66, fF: 104 }], [10, { rot: -14, x: -80, y: 60, torso: 20, tL: 88, kL: 4, tR: 100, kR: 16, aB: -30, fB: -14, aF: 40, fF: 96 }], [8, { x: -70, torso: 34, tL: 60, kL: -56, tR: 84, kR: -24, aB: -6, fB: 50, aF: 40, fF: 96 }], [8, { x: -60, torso: 12 }]] }
 };
 const JUMP = { air: 1, k: [[8, { tL: -10, kL: -62, tR: 58, kR: -12, fL: 30, fR: 8, aB: -58, fB: -30, torso: 4 }], [18, { tL: 22, kL: -58, tR: 62, kR: -20, fL: 30, fR: 10, aB: -72, fB: -50 }], [14, { tL: -18, kL: -34, tR: 32, kR: 12, fL: 14, fR: 0, aB: -96, fB: -110 }]] };
 const GUARD = { k: [[1e9, { torso: -6, head: 4, aF: 70, fF: 160, aB: 50, fB: 150, tL: -30, kL: -2, tR: 40, kR: 14 }]] };
 const CROUCH = { tL: -62, kL: -20, tR: 68, kR: -14 };
 const GLASS = { aF: 150, fF: 215, point: 1 }; // ngón tay đẩy gọng kính
 const SHRUG = { torso: -2, head: 6, aF: 26, fF: 118, aB: -26, fB: -118, palm: 1, smug: 1 }; // nhún vai, cười mỉm
-const SLAP0 = { torso: -8, aF: -40, fF: 40, palm: 1 }, SLAP1 = { torso: 16, aF: 96, fF: 70, palm: 1, x: 14 };
+const SLAP0 = { torso: -10, aF: 104, fF: 176, palm: 1 }, SLAP1 = { torso: 16, aF: 96, fF: 70, palm: 1, x: 14 };
 
 const A1 = {
   ...HURT, jump: JUMP, guard: GUARD,
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 26); return { torso: 3 + s, head: -2 + s, aF: 14 + s * 2, fF: 34 + s * 2, aB: -8 - s, fB: 14, tL: -9, kL: -8, tR: 9, kR: 10 }; } },
+  idle: { loop: 1, f: () => ({}) }, // đứng yên dán nguyên ảnh mẫu, nhịp thở do shared/motion.js lo
   run: { loop: 1, f: t => runPose(t, 14) },
   j1: { n: 'Chọc Vai', k: [[2, { torso: -4, aF: 20, fF: 60 }], [3, { torso: 12, aF: 86, fF: 90, x: 12, point: 1 }, { hit: [14, 155, 1], tilt: 3 }], [5, { torso: 10, aF: 80, fF: 94, x: 12, point: 1 }]] },
   j2: { n: 'Búng Trán', k: [[2, { torso: -6, aF: 60, fF: 140 }], [3, { torso: 14, aF: 100, fF: 120, x: 16, point: 2 }, { hit: [14, 160, 1], tilt: 3 }], [5, { torso: 10, aF: 96, fF: 116, x: 16 }]] },
@@ -43,11 +43,11 @@ const A1 = {
   win: { n: 'Thắng', k: [[14, { ...GLASS }], [90, { aF: 160, fF: 185, palm: 1, smug: 1, head: -4 }, { say: 'GG. EZ.' }], [16, {}]] }
 };
 
-/* ---------- dạng 2: Cực Phẩm Mặt Liệt. Dáng đứng tỉnh bơ, tay đút túi ---------- */
-const POCKET = { aF: 4, fF: -20, aB: -4, fB: 20 };
+/* ---------- dạng 2: Cực Phẩm Mặt Liệt. Đứng cùng dáng với dạng 1; lúc ra đòn thì buông thõng hai tay, tỉnh bơ ---------- */
+const POCKET = { aF: 14, fF: 34, aB: -14, fB: 12 };
 const A2 = {
   ...HURT, jump: JUMP, guard: GUARD,
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 40); return { ...POCKET, torso: 1, head: -1 + s, tL: -9, kL: -8, tR: 9, kR: 10 }; } },
+  idle: { loop: 1, f: () => ({}) },
   run: { loop: 1, f: t => ({ ...runPose(t, 8), ...POCKET }) },
   dodge: { n: 'Đánh Vào Không Khí', k: [[4, { ...POCKET, torso: -26, head: -8, x: -26, tL: -40, kL: -10, tR: 20, kR: 30 }], [10, { ...POCKET, torso: -18, x: -30 }], [6, { ...POCKET, x: -30 }]] },
   j1: { n: 'Tát Nhẹ', k: [[3, { ...SLAP0 }], [3, { ...SLAP1 }, { hit: [18, 160, 1], slap: 1 }], [6, { ...SLAP1, torso: 10 }]] },
@@ -57,8 +57,8 @@ const A2 = {
   sj: { n: 'Quét Chân', k: [[5, { ...POCKET, torso: 24, ...CROUCH }], [5, { ...POCKET, torso: 30, tL: -70, kL: -30, tR: 96, kR: 90, fR: 10, x: 20 }, { hit: [34, 185, 4, 'down'], sweep: 1 }], [10, { ...POCKET, torso: 22, ...CROUCH, x: 18 }]] },
   kj: { n: 'Dẫm Mặt', air: 1, k: [[7, { ...POCKET, torso: -6, tL: 10, kL: -70, tR: 60, kR: -40 }], [10, { ...POCKET, torso: -22, tR: 76, kR: 66, fR: 20, tL: -20, kL: -70, x: 22 }, { hit: [38, 160, 6, 'down'] }], [9, { ...POCKET, torso: -8, tR: 40, kR: 10, tL: -18, kL: -40, x: 22 }]] },
   // Skill 1: cởi dép quất liên hoàn 5 nhát, nhát cuối đánh rơi mặt địch xuống đất rồi xỏ dép lại
-  u: { n: 'Cầm Dép Vỗ Má', k: [[8, { torso: 20, aF: 20, fF: -40, tR: 60, kR: -60, fR: 40, barefoot: 1 }, { say: 'Bạch.' }], [4, { torso: 18, aF: -30, fF: 20, slip: 1, barefoot: 1, x: 10 }, { dashIn: 60 }],
-    ...[0, 1, 2, 3].map(i => [5, i % 2 ? { torso: -6, aF: -40, fF: 40, slip: 1, barefoot: 1, x: 30 } : { torso: 18, aF: 100, fF: 80, slip: 1, barefoot: 1, x: 30 }, { whack: [16, 0] }]),
+  u: { n: 'Cầm Dép Vỗ Má', k: [[8, { torso: 20, aF: 20, fF: -40, tR: 60, kR: -60, fR: 40, barefoot: 1 }, { say: 'Bạch.' }], [4, { torso: 10, aF: 96, fF: 170, slip: 1, barefoot: 1, x: 10 }, { dashIn: 60 }],
+    ...[0, 1, 2, 3].map(i => [5, i % 2 ? { torso: -8, aF: 112, fF: 176, slip: 1, barefoot: 1, x: 30 } : { torso: 18, aF: 84, fF: 62, slip: 1, barefoot: 1, x: 30 }, { whack: [16, 0] }]),
     [6, { torso: -12, aF: 160, fF: 200, slip: 1, barefoot: 1, x: 30 }], [5, { torso: 34, aF: 70, fF: 20, slip: 1, barefoot: 1, x: 40, ...CROUCH }, { whack: [44, 1] }], [16, { torso: 14, aF: 30, fF: -10, tR: 40, kR: -40, x: 40 }]] },
   // Skill 2: giơ một ngón tay ra cản: dính đòn trong 0,55s đầu thì phản lại 120% sát thương và đẩy văng đập tường; hụt thì đứng hở sườn
   wu: { n: 'Đổi Vai Trò', k: [[6, { ...POCKET, aF: 110, fF: 150, point: 1, head: -4 }, { counter: 34 }], [44, { aB: -4, fB: 20, aF: 112, fF: 152, point: 1, head: -2, lid: 1 }], [8, {}]] },

@@ -31,14 +31,26 @@ class Actor {
   draw(tint, alpha) {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
-    HLATE = true; const s = pixelBody(this.pose, this.form, tint); HLATE = false; const hp = HPASTE;
-    octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); octx.scale(this.face, 1); octx.drawImage(s, -SX, -SY); octx.restore();
-    const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1); STYLE.draw(g, off);
-    if (hp) { g.imageSmoothingEnabled = false; g.save(); g.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); g.scale(this.face, 1); g.translate(hp.x - SX, hp.y - SY); if (hp.a) g.rotate(hp.a); g.drawImage(hcv, -HAX, -HAY); g.restore(); } // đầu ảnh mẫu dán sau cùng, đúng từng pixel
-    g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
+    const X = Math.round(this.x + jx), Y = Math.round(GY - this.alt), m = this._mo, still = this.an === 'idle' && alpha === undefined && !(this === me && cut && cut.t < CUT.wear) && !gesturing(m);
+    octx.setTransform(1, 0, 0, 1, 0, 0); octx.globalAlpha = 1; octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(X, Y); octx.scale(this.face, 1);
+    let hd = null;
+    if (still) { // đứng yên: dán nguyên ảnh mẫu, đúng từng pixel; thở và nhún rất nhẹ
+      const P = PARTS['full' + this.form], kind = faceOf(this.pose, this.form), Q = PARTS['h_' + kind]; let drop = 0;
+      fcx.clearRect(0, 0, 80, 130); fcx.drawImage(IMG, P[0], P[1], P[2], P[3], 0, 0, P[2], P[3]);
+      if (window.MOTION && MOTION.on && m) { const e = clamp(m.idle / 24, 0, 1); drop = Math.round((1 + Math.sin(m.ph)) * 1.25 * e * e * (3 - 2 * e)); MOTION.paste(octx, fcv, -P[4], -P[5], this, .5, P[2], P[3]); }
+      else octx.drawImage(fcv, 0, 0, P[2], P[3], -P[4], -P[5], P[2], P[3]);
+      const hx = JOINT.neck[0], hy = JOINT.neck[1] + drop; octx.drawImage(IMG, Q[0], Q[1], Q[2], Q[3], hx - Q[4], hy - Q[5], Q[2], Q[3]);
+      hd = { m: [1, 0, 0, 1, hx, hy], k: kind, glint: 0, cover: false };
+      if (tint) { octx.globalCompositeOperation = 'source-atop'; octx.fillStyle = tint; octx.fillRect(-90, -200, 180, 230); octx.globalCompositeOperation = 'source-over'; }
+    } else { octx.drawImage(pixelBody(this.pose, this.form, tint), -SX, -SY); const h = this.pose.headAt; hd = h && { ...h, m: [h.m[0], h.m[1], h.m[2], h.m[3], h.m[4] - SX, h.m[5] - SY] }; }
+    octx.restore();
+    this.hd = hd && !hd.cover && !tint && al === 1 && alpha === undefined ? { ...hd, x: X, y: Y, face: this.face } : null; // đầu nét cao: lớp phủ của sân đấu vẽ (arena.js)
+    const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1); g.drawImage(off, 0, 0); g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
   }
 }
 
+const fcv = document.createElement('canvas'), fcx = fcv.getContext('2d'); fcv.width = 80; fcv.height = 130; fcx.imageSmoothingEnabled = false;
+const gesturing = m => !!(m && window.MOTION && MOTION.on && (m.idle < 3 || m.idle >= 168 && (m.idle - 168) % 330 < 94)); // đang gãi đầu, lắc đầu thì vẽ bằng khung xương
 let T = 0, me, dm, fx = [], dark = 0, flash = 0, shake = 0, combo = 0, comboT = 0, cut = null, stop = 0, slow = false, acc = 0, sayT = 0, buf = null, bot = false, botCd = 60, over = 0, warned = '';
 const GAP = { 1: 140, 2: 150 };
 function reset(form = 1) { ult = null; cam.t = 0; over = 0; warned = ''; fx = []; dark = flash = shake = stop = combo = 0; buf = null; cut = null; me = new Actor(220, 1, form); dm = new Actor(me.x + GAP[form], -1, 1); say(''); $('name').textContent = ''; buttons(); }
@@ -256,17 +268,17 @@ function cutDraw() {
   g.fillStyle = `rgba(6,6,10,${clamp(t / 10, 0, .96)})`; g.fillRect(0, 0, W, H);
   if (t < CUT.shock) { // cận mặt: tròn mắt há miệng, tay ôm đầu, vạch tốc độ kiểu truyện tranh
     for (let i = 0; i < 40; i++) { const a = i * .157 + (t % 4) * .02, r0 = 150 + (i * 37 % 60); line(400 + Math.cos(a) * r0, 210 + Math.sin(a) * r0, 400 + Math.cos(a) * 520, 210 + Math.sin(a) * 520, 2 + i % 3, i % 2 ? '#2a2c38' : '#e8eaf0'); }
-    const k = 5.4 + Math.min(t, 10) * .04, j = t < 14 ? rnd(-4, 4) : 0; stamp({ ...me.pose, x: 0, air: false }, 1, 400 + j, 236 + 166 * k, 1, k);
+    const k = 5.4 + Math.min(t, 10) * .04, j = t < 14 ? rnd(-4, 4) : 0; stamp({ ...me.pose, x: 0, air: false }, 1, 400 + j, 226 + 148 * k, 1, k);
     cineText(t < 26 ? 'Hả…?' : 'Cay thật luôn á?', 400, 420, 26, '#ffe08a', clamp((t - 4) / 6, 0, 1));
-  } else if (t < CUT.zip) { zoomed(t, 3.2, 238 + 120 * 3.2); // cởi áo hoodie, quăng cả balo đi
+  } else if (t < CUT.zip) { zoomed(t, 3.2, 238 + 126 * 3.2); // cởi áo hoodie, quăng cả balo đi
     const u = (t - CUT.shock) / (CUT.zip - CUT.shock); if (u > .5) hoodieFly((u - .5) / .5);
     cineText('*cởi áo*', 400, 392, 16, '#c3c9d2', clamp((t - CUT.shock - 4) / 8, 0, 1) * clamp((CUT.zip - t) / 8, 0, 1)); }
-  else if (t < CUT.sigh) zoomed(t, 4.6, 214 + 160 * 4.6); // tháo kính lau chậm rãi, lắc đầu
-  else if (t < CUT.glass) zoomed(t, 4.6, 214 + 160 * 4.6); // đeo kính lại
+  else if (t < CUT.sigh) zoomed(t, 4.6, 214 + 146 * 4.6); // tháo kính lau chậm rãi, lắc đầu
+  else if (t < CUT.glass) zoomed(t, 4.6, 214 + 146 * 4.6); // đeo kính lại
   else { // cận mặt liệt: máy dí sát dần, tròng kính loé một vệt sáng
     const u = (t - CUT.glass) / (CUT.wear - CUT.glass), k = 6 + u * 1.6; g.fillStyle = '#0c0d12'; g.fillRect(0, 0, W, H);
     for (let i = 0; i < 6; i++) disc(400, 200, 260 - i * 34, `rgba(200,206,220,${.03 + i * .012})`);
-    stamp({ ...me.pose, x: 0, air: false }, 2, 400, 250 + 166 * k, 1, k);
+    stamp({ ...me.pose, x: 0, air: false }, 2, 400, 222 + 152 * k, 1, k);
     if (t > CUT.glass + 18 && t < CUT.glass + 30) { const q = (t - CUT.glass - 18) / 12; g.save(); g.globalAlpha = .85 * Math.sin(q * Math.PI); g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(160 + q * 420, 120); g.lineTo(220 + q * 420, 120); g.lineTo(120 + q * 420, 300); g.lineTo(60 + q * 420, 300); g.fill(); g.restore(); }
     cineText('…', 400, 420, 34, '#e8eaf0', clamp((t - CUT.glass - 8) / 8, 0, 1));
   }
