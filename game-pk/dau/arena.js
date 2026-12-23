@@ -2,7 +2,7 @@
 // Đối thủ trong hộp này là bản đại diện (proxy) trỏ sang nhân vật thật ở hộp kia, còn trúng đòn do trọng tài ở đây xử.
 const CHARS = {
   khuong: { name: 'DKDZ', dir: '../duy-khuong/', files: ['atlas', 'rig', 'moves', 'power', 'viewer'] },
-  thac: { name: 'Thác Lác', dir: '../diep-thac/', files: ['atlas', 'rig', 'moves', 'power', 'ult', 'voice', 'audio', 'viewer'] },
+  thac: { name: 'Thác Lác', dir: '../diep-thac/', files: ['atlas', 'rig', 'mau', 've', 'moves', 'power', 'ult', 'voice', 'audio', 'viewer'] },
   nhut: { name: 'Hồ Bố', dir: '../minh-nhut/', files: ['rig', 'moves', 'power', 'ult', 'viewer'] },
   long: { name: 'Côn', dir: '../nhat-minh/', files: ['rig', 'moves', 'power', 'viewer'] },
   rage: { name: 'Nha Trang', dir: '../silent-ragebaiter/', files: ['rig', 'moves', 'power', 'ult', 'viewer'] },
@@ -551,7 +551,7 @@ let T0 = 0;
  * Đang có hiệu ứng, chớp sáng, hai người dính nhau hay chiếu phim thì tắt lớp này để không đè lên thứ đang vẽ phía trước. */
 let hdCv = null, hdCtx = null, hdOn = false;
 function hdHeads(show) {
-  const L = show ? SIDES.filter((s, i) => s.me().hd && s.hdHead) : [], far = SIDES.length < 2 || Math.abs(SIDES[0].me().x - SIDES[1].me().x) > 62;
+  const L = show ? SIDES.filter((s, i) => s.me().hd && s.hdHead) : [], far = SIDES.length < 2 || Math.abs(SIDES[0].me().x - SIDES[1].me().x) > (SIDES.some(s => s.id === 'thac' && s.me().form === 3) ? 105 : SIDES.some(s => s.id === 'thac' && s.me().form === 2) ? 80 : 62);
   const ok = L.length && far && !SIDES.some(s => s.cut() || s.ult() || s.flash > 8 || s.fx().some(f => !f.under));
   if (!ok) { if (hdOn) { hdCtx.setTransform(1, 0, 0, 1, 0, 0); hdCtx.clearRect(0, 0, hdCv.width, hdCv.height); hdOn = false; } return; }
   if (!hdCv) { hdCv = document.createElement('canvas'); hdCv.style.cssText = 'position:absolute;inset:0;pointer-events:none;image-rendering:auto'; cv.after(hdCv); hdCtx = hdCv.getContext('2d'); }

@@ -463,13 +463,13 @@ function drawArmor0(p) {
 // Choáng: địch lảo đảo khoảng 1,2 giây, đánh thường không làm tỉnh, sau đó miễn choáng khoảng 4 giây.
 const STUN = { n: 'Choáng', k: [[8, { torso: -14, head: -12, aF: 60, fF: 120, aB: 20, fB: 60, x: -6 }], [64, { torso: -5, head: 12, aF: 18, fF: 36, aB: -8, fB: 8, tL: -20, kL: 4, tR: 24, kR: 12 }, { dizzy: 64 }]] };
 A1.stun = A2.stun = STUN;
-const IDLE3 = { ...IDLE, torso: -2, head: -3, aB: -14, fB: 26, aF: 22, fF: 104, bl: 172, tL: -30, kL: 0, tR: 32, kR: 16, flip: 1, flow: 0, glow3: 0, muzzle: 0 };
+const IDLE3 = { ...IDLE, torso: -2, head: -3, aB: -14, fB: 26, aF: 33, fF: 86, bl: 172, tL: -21, kL: -29, tR: 27, kR: -7, flip: 1, flow: 0, glow3: 0, muzzle: 0 }; // đúng dáng trong ảnh mẫu dạng 3, hai tay cầm gươm
 const RAISE = { aF: 140, fF: 150, bl: 178, glow3: 1 }; // giơ gươm lên trời
-const SHOOT = { torso: -6, aB: 94, fB: 90, aF: 8, fF: 40, bl: 56 }; // giơ súng, hạ gươm
+const SHOOT = { gun: 1, torso: -6, aB: 94, fB: 90, aF: 8, fF: 40, bl: 56 }; // giơ súng, hạ gươm
 const A3 = {
-  ...HURT, jump: JUMP, stun: STUN,
+  ...HURT2, jump: JUMP, stun: STUN,
   guard: { k: [[1e9, { torso: -4, head: 2, aF: 62, fF: 150, bl: 96, aB: 44, fB: 140, tL: -36, kL: -2, tR: 48, kR: 14 }]] },
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 30); return { torso: -2 + s * 1, head: -3 + Math.sin(t / 30 + .6) * 1.2, fF: 104 + s * 3, bl: 172 + s * 2 }; } },
+  idle: { loop: 1, f: () => ({}) }, // đứng yên dán ảnh mẫu, nhịp thở ở ve.js
   run: { loop: 1, f: t => ({ ...runPose(t, 10), aF: 26 + Math.sin(t / 5.6) * 10, fF: 104, bl: 160, aB: -30 - Math.sin(t / 5.6) * 12, fB: 0, flow: .7 }) },
   j1: { n: 'Gươm Hoàng Đế 1', k: [[5, { torso: -8, aF: 150, fF: 172, bl: 200 }], [4, { torso: 14, aF: 84, fF: 62, bl: 40, x: 10 }, { slash: [70, -130, 110, -70, 60], hit: [30, 190, 4] }], [8, { torso: 10, aF: 74, fF: 56, bl: 30, x: 10 }]] },
   j2: { n: 'Gươm Hoàng Đế 2', k: [[4, { torso: 12, aF: 44, fF: 24, bl: -10, x: 10 }], [4, { torso: -6, aF: 140, fF: 152, bl: 168, x: 22 }, { slash: [60, -130, 110, -80, 60], hit: [30, 190, 4] }], [8, { torso: -4, aF: 132, fF: 146, bl: 160, x: 22 }]] },

@@ -65,7 +65,7 @@ function at(x, y, rot, f) { g.save(); g.translate(x, y); g.rotate(rot * R); f();
 const dir = (a, l) => [Math.sin(a * R) * l, Math.cos(a * R) * l];
 
 const IDLE = { x: 0, y: 0, rot: 0, torso: 0, head: 0, aB: -26, fB: 12, aF: 30, fF: 98, tL: -34, kL: 2, tR: 36, kR: 22, fL: 0, fR: 0, flip: 1, al: 1, tail: 0 };
-const LURK = { ...IDLE, torso: 13, head: -10, aB: -48, fB: 18, aF: 34, fF: 74, tL: -50, kL: -4, tR: 54, kR: 12, tail: 6 };
+const LURK = { ...IDLE, torso: 13, head: -10, aB: -54, fB: 15, aF: 33, fF: 82, tL: -52, kL: -4, tR: 56, kR: 17, tail: 6 }; // đúng dáng trong ảnh mẫu dạng 2
 const RIDE = { ride: 1, flip: 0, torso: 10, head: -6, tR: 104, kR: -12, tL: 98, kL: -14, aF: 8, fF: 82, aB: 64, fB: 70 };
 function footDepth(p) {
   const a = dir(p.tL, 31), b = dir(p.kL, 35), c = dir(p.tR, 39), d = dir(p.kR, 38);
@@ -79,7 +79,7 @@ function boil(x, y, k) { // cục áp xê trên đít (vẫn mặc quần), k: 0
   if (k > .7) for (let i = 0; i < 3; i++) { const a = 2.3 + i * .75; line(x + Math.cos(a) * (r + 6), y + Math.sin(a) * (r + 6), x + Math.cos(a) * (r + 15), y + Math.sin(a) * (r + 15), 2, '#ff8a6a'); } // nhức
 }
 function drawBody(p, form) { // gốc toạ độ: điểm chạm đất
-  if (form === 3 && typeof drawArmor === 'function') return drawArmor(p); // dạng 3: cuối ult.js
+  if (form >= 2) { const sm = g.imageSmoothingEnabled, hk = HK; g.save(); g.scale(1 / SPRK, 1 / SPRK); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; HK = 2; fig(p, form); HK = hk; g.restore(); g.imageSmoothingEnabled = sm; return; } // dạng 2, 3 trong cảnh cận: bản nét cao (ve.js)
   const X = form === 2 ? 'X' : '', hip = p.ride ? -74 : p.air ? -88 : -(footDepth(p) + 20);
   g.save(); g.translate(Math.round(p.x), Math.round(p.y));
   if (p.turn) g.scale(-1, 1); // quay đít xe về phía địch
