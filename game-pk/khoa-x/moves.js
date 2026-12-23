@@ -60,9 +60,25 @@ const dotted = (m, n = 1) => ({ ...m, k: m.k.map(f => f[2] && f[2].hit ? [f[0], 
 const PALM = { torso: 10, aF: 92, fF: 48, aB: -10, fB: 30, x: 18 }, CAST = { torso: -6, head: -4, aF: 118, fF: 96, aB: 104, fB: 90 }, RAISE2 = { torso: -8, head: -8, aF: 165, fF: 175, aB: 150, fB: 170 };
 const SLASH = { torso: 24, aF: 100, fF: 60, aB: -30, fB: 20, x: 22 };
 
+/* dạng 1 đứng tấn rộng như ảnh mẫu: thay góc chân của bộ khung chung cho hợp. Khung hình, đòn trúng, sát thương giữ nguyên. */
+const STEP1 = { tL: -46, kL: -16, tR: 42, kR: 4 }, LOW1 = { tL: -54, kL: 6, tR: 60, kR: 2 }; // chùng gối dồn tới; hạ tấn thấp
+const same = (q, o) => Object.keys(o).every(k => q[k] === o[k]);
+function legs1(q) { // dáng của bộ khung chung -> dáng dạng 1
+  if (q.aF === KICK.aF && q.fF === KICK.fF && q.tR === KICK.tR) q = { ...q, aF: 46, fF: 128 }; // đá: tay trước co lên thủ, không che mặt
+  if (same(q, CROUCH)) return { ...q, ...LOW1 };
+  if (q.tL === undefined && q.tR === undefined) return q;
+  if (q.tL === CROSS.tL && q.kL === CROSS.kL) return { ...q, ...STEP1 };
+  if (q.tL === -38 && q.kL === -60) return { ...q, ...LOW1, tR: q.tR, kR: q.kR }; // CROUCH nhưng chân trước đang giậm
+  return { ...q, flip: 0 }; // đá, nhảy, lướt, ngã: hai bàn chân cùng hướng
+}
+const stance1 = o => { const r = {}; for (const n in o) r[n] = o[n].k ? { ...o[n], k: o[n].k.map(f => [f[0], legs1(f[1]), ...f.slice(2)]) } : o[n]; return r; };
 /* ---------- dạng 1: học sinh bình thường, cân bằng, chưa bộc lộ hết sức ---------- */
-const A1 = {
+const A1 = stance1({
   ...named(BASE, { j1: 'Đấm Thẳng', j2: 'Móc Phải', j3: 'Đá Quét', j4: 'Trực Quyền Rò Hắc Khí', sj: 'Đạp Chấn Hắc Khí', wj: 'Thượng Quyền', kj: 'Cước Trên Không', u: 'Tia Dark Magic', wu: 'Ảnh Bộ Liên Kích', su: 'Hút Hắc Khí', i: 'Liên Hoàn Hắc Quyền', dash: 'Lướt Bóng' }),
+  idle: { loop: 1, f: t => { const w = o => Math.sin(t / 14 - o) > .2 ? 1 : 0; return { by: w(0), hy: w(.7) - w(0), hd: w(.4) - w(0) }; } }, // đứng nguyên ảnh mẫu, nhún bằng cách hạ thân, tay, đầu đúng 1 pixel
+  run: { loop: 1, f: t => ({ ...runPose(t, 20), flip: 0 }) },
+  guard: { k: [[1e9, { torso: -5, head: 4, aF: 72, fF: 158, aB: 40, fB: 138, ...STEP1 }]] },
+  hit: { ...HURT.hit, k: [[4, { torso: -18, head: -14, aB: -60, fB: -20, aF: 60, fF: 130, x: -8, blink: 1 }], [12, { torso: -12, head: -9, aB: -50, fB: -24, aF: 48, fF: 116, x: -10, blink: 1 }]] },
   j1: { ...dotted(BASE.j1), n: 'Đấm Thẳng' }, j2: { ...dotted(BASE.j2), n: 'Móc Phải' }, j3: { ...dotted(BASE.j3), n: 'Đá Quét' },
   // xa: bắn tia dark magic nhỏ
   jr: { n: 'Tia Hắc Khí Nhỏ', k: [[5, { torso: -6, aF: 20, fF: 110, aB: 40, fB: 90 }], [4, { ...CROSS, x: 14 }, { wave: { dmg: 30, sp: 12, reach: 420, kb: 3 }, dots: 1 }], [10, { ...CROSS, x: 14, torso: 14 }]] },
@@ -71,7 +87,7 @@ const A1 = {
   wi: { n: 'Bão Chấm Kirby', k: [[10, { ...RAISE, torso: -8 }, { say: 'Nổ…', charge: 10 }], [6, { torso: 14, aF: 80, fF: 80, aB: 80, fB: 80 }, { dotburst: [54, 190] }], [20, { torso: 8, aF: 60, fF: 70, aB: 60, fB: 70 }]] },
   lose: BASE.lose,
   win: { n: 'Thắng', k: [[14, { ...JAB }], [90, { torso: 0, aF: 80, fF: 60, head: -6, aB: -10, fB: 30 }, { say: 'Mới khởi động thôi.', dots: 3 }], [16, {}]] }
-};
+});
 
 /* ---------- dạng 2: Doctor Doom hắc ám, lơ lửng, uy lực và tầm xa hơn ---------- */
 const A2 = {
