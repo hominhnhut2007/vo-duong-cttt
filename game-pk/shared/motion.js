@@ -131,15 +131,29 @@
     return q;
   }
 
+  /* bị đánh văng, ngã sát mép sân: đẩy hình vào cho cả người còn trong màn hình (như dựa vào tường). Chỉ đổi chỗ vẽ, chỗ đứng thật giữ nguyên nên tầm đánh không đổi */
+  const WALL = 5, FALLING = /^(hit|stun|launch|down|lose)$/;
+  function wall(a, q, id) {
+    if (!FALLING.test(a.an) || a.x > 260 && a.x < 540 || !window.KHUNG || !KHUNG.RIG[id] || !num(q.aF) || !num(q.tL)) return 0;
+    const c = KHUNG.RIG[id](a.form); if (!c) return 0; const [u, v] = KHUNG.span(c, q), l = a.x + c.k * (a.face > 0 ? u : -v), r = a.x + c.k * (a.face > 0 ? v : -u); if (!num(l) || !num(r)) return 0;
+    return Math.round(l < WALL ? WALL - l : r > 800 - WALL ? 800 - WALL - r : 0);
+  }
+
+  /* đang đứng trên đất mà dáng bay, dáng xoay còn trộn dở: chân (hay lưng) không được xuyên qua sàn, nhấc cả người lên vừa đủ. Người cá (Thác) bơi là là nên bỏ qua */
+  function floor(a, q, id, opt) {
+    if (a.alt > 0 || !(q.air || q.rot) || q.ride || id === 'thac' || !opt.base || !window.KHUNG || !KHUNG.RIG[id] || !num(q.aF) || !num(q.tL)) return; const c = KHUNG.RIG[id](a.form); if (!c) return;
+    const B = { ...opt.base(a), y: 0, air: false, rot: 0 }, bone = { ...c, hd: [0, 0, 0], sF: [0, 0, 0, 0], sB: [0, 0, 0, 0] }, up = KHUNG.lowest(c, q, -KHUNG.lowest(bone, B, 0)); if (num(up) && up > 2) q.y = (q.y || 0) - up;
+  }
+
   /* gắn vào lớp Actor của một nhân vật. opt: { crouch, busy() } , busy: đang chiếu cảnh phim thì để nguyên dáng */
   function install(Actor, id, opt) {
     Actor.prototype.motId = id; const P = PROFILE[id] || PROFILE.khuong, step = Actor.prototype.step, draw = Actor.prototype.draw; let deep = 0;
     Actor.prototype.step = function () { deep++; try { return step.apply(this, arguments); } finally { if (!--deep) { tick(this, P); if (window.TRUNGDON) TRUNGDON.tick(this, id, opt); } } };
     Actor.prototype.draw = function (tint, alpha) {
       if (!MOTION.on || alpha !== undefined || !this._mo || opt.busy()) return draw.apply(this, arguments);
-      const real = this.pose, q = window.TRUNGDON ? TRUNGDON.shape(this, shape(this, P, opt.crouch, id), id, opt) : shape(this, P, opt.crouch, id); this.pose = q;
+      const real = this.pose, q = window.TRUNGDON ? TRUNGDON.shape(this, shape(this, P, opt.crouch, id), id, opt) : shape(this, P, opt.crouch, id); floor(this, q, id, opt); this.pose = q; const x = this.x; this.x += wall(this, q, id);
       try { return draw.apply(this, arguments); }
-      finally { for (const k of ['hand', 'hand2', 'tip']) if (q[k] !== undefined) real[k] = q[k]; this.pose = real; } // khung xương ghi chỗ bàn tay vào dáng, hiệu ứng đọc lại
+      finally { this.x = x; for (const k of ['hand', 'hand2', 'tip']) if (q[k] !== undefined) real[k] = q[k]; this.pose = real; } // khung xương ghi chỗ bàn tay vào dáng, hiệu ứng đọc lại
     };
   }
 

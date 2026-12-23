@@ -101,7 +101,7 @@ function ultDraw() {
     if (lit) full('#16284a'); uFocus(400, 210, 190, 40, t >> 2, 'rgba(60,110,190,.22)'); for (let i = 0; i < 2; i++) if ((t + i * 6) % 13 < 5) sam(140 + i * 520 + hash(t / 13 | 0) * 60, -30, 100 + i * 600, 480, { w: 5, c: VOLT[1], amp: 40, seed: u.sd + i + (t >> 1), fork: .5 });
     stamp({ ...OVER, glint: t > 22 ? 1 : 0, hot: 1 }, 2, 400 - 150 * f, 1222, f, k); // hai tròng kính nằm giữa khung hình
     if (t > 22) { const q = t - 22, r = Math.sin(Math.min(1, q / 20) * Math.PI) * 95, x = 400 + 32 * f; star(x, 196, r, '#ffffff'); g.fillStyle = '#ffffff'; g.fillRect(x - r * 4, 194, r * 8, 4); }
-    g.restore(); cineText(t < 22 ? '…' : 'Hết giờ rồi.', 400, 418, t < 22 ? 34 : 24, '#ffe08a', uq(t, 0, 6) * uq(UT.intro - t, 0, 6)); g.fillStyle = '#000'; g.fillRect(0, 0, W, 44); g.fillRect(0, H - 44 + (t < 22 ? 0 : 44), W, 44); g.restore(); return;
+    g.restore(); bars(1); cineText(t < 22 ? '…' : 'Hết giờ rồi.', 400, 432, t < 22 ? 34 : 26, '#ffe08a', uq(t, 0, 6) * uq(UT.intro - t, 0, 6)); g.restore(); return;
   }
   if (t >= UT.dark && t < UT.light) { // mất điện: chỉ còn tròng kính
     full('#000000'); const q = t - UT.dark, x = me.x + 8 * f, y = GY - 103, b = q < 3 || q > 6 && q < 8 ? 0 : 1; if (b) for (const d of [-6, 5]) { g.fillStyle = '#7fd8ff'; g.fillRect(Math.round(x + d * f) - 4, y - 3, 8, 6); g.fillStyle = '#ffffff'; g.fillRect(Math.round(x + d * f) - 3, y - 2, 6, 4); }

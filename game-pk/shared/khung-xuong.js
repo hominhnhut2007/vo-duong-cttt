@@ -9,7 +9,7 @@ const cut4 = (p, a, b, c, d) => Math.max(vec(p.tL, a)[1] + vec(p.kL, b)[1], vec(
 const patch = (o = {}) => ({ k: .63, tw: -1, hx: 13, hy: 2, R: [38, 37], L: [30, 35], sF: [23, -47, 28, 23], sB: [-23, -47, 26, 23], hd: [1, -62, 26], hip: p => p.air ? -88 : -(cut4(p, 30, 35, 38, 37) + 20), ...o });
 const tube = o => ({ k: .5, tw: 1, hy: 2, hd: [8, -66, 34], ...o, hip: o.hip || (p => p.air ? o.air : -(cut4(p, ...o.L, ...o.R) + o.up)) });
 const RIG = {
-  khuong: f => f === 1 ? { k: .63, tw: 0, hx: 12.7, hy: 0, R: [37.1, 34.3], L: [31.4, 32.1], sF: [25.4, -46, 27, 24.2], sB: [-27, -52.4, 25.6, 21.3], hd: [0, -54, 26], hip: p => p.rot ? -63.5 : -Math.max(vec(p.tL, 31.4)[1] + vec(p.kL, 32.1)[1] + 19, vec(p.tR, 37.1)[1] + vec(p.kR, 34.3)[1] + 20.6) } : null, // đo theo rig cắt từ ảnh mẫu
+  khuong: f => f === 1 ? { k: .63, tw: 0, hx: 12.7, hy: 0, R: [37.1, 34.3], L: [31.4, 32.1], sF: [25.4, -46, 27, 24.2], sB: [-27, -52.4, 25.6, 21.3], hd: [0, -54, 26], hip: p => { const h = Math.max(vec(p.tL, 31.4)[1] + vec(p.kL, 32.1)[1] + 19, vec(p.tR, 37.1)[1] + vec(p.kR, 34.3)[1] + 20.6), u = Math.min(1, Math.abs(p.rot || 0) / 45); return -h - (63.5 - h) * u; } } : null, // đo theo rig cắt từ ảnh mẫu
   thac: f => f === 1 ? patch({ k: .62, hx: 12.9, hxB: -14.5, hy: 1.6, R: [34.3, 42.3], L: [33.3, 37.2], sF: [29, -54.8, 28.2, 21.2], sB: [-37, -54.8, 22.5, 24.4], hd: [0, -61.3, 36], hip: p => { if (p.air) return -88; if (p.ride) return -74; const l = vec(p.tL, 33.3)[1] + vec(p.kL, 37.2)[1] + (p.flip === 0 ? 17.7 : 22.6), r = vec(p.tR, 34.3)[1] + vec(p.kR, 42.3)[1] + 17.7; return -(!p.rot && Math.abs(l - r) < 19 ? Math.min(l, r) + .3 : Math.max(l, r)); } }) // dạng 2, 3 đo theo rig cắt từ ảnh mẫu (diep-thac/ve.js)
     : f === 2 ? patch({ k: .62, hx: 14.1, hy: 0, R: [37.7, 39.5], L: [33.9, 31.6], sF: [28.3, -52.9, 30.8, 26.8], sB: [-28, -49.8, 26.3, 22.6], hd: [4.2, -57.2, 26], hip: p => p.air ? -88 : -(cut4(p, 33.9, 31.6, 37.7, 39.5) + 21.8) })
       : patch({ k: .62, hx: 29.8, hy: 11, R: [43.3, 52], L: [48.5, 53.4], sF: [-33.9, -69.4, 49.2, 62.1], sB: [32.3, -75.8, 49.2, 62.1], hd: [-1.6, -90, 35], hip: p => p.air ? -129 : -(cut4(p, 48.5, 53.4, 43.3, 52) + 34.7) }), nhut: () => patch(), khoi: f => f === 1 ? patch() : { k: .63, tw: -1, hx: 14.3, hxB: -15.9, hy: 1.6, R: [35.0, 32.7], L: [26.0, 28.6], sF: [26.7, -51.2, 24.4, 15.2], sB: [-21.0, -49.5, 23.4, 13.3], hd: [3.4, -65.5, 36], hip: p => p.air ? -84 : -Math.max(vec(p.tL, 26.0)[1] + vec(p.kL, 28.6)[1] + 31.7, vec(p.tR, 35.0)[1] + vec(p.kR, 32.7)[1] + 28.6) },
@@ -27,10 +27,17 @@ function lowest(c, p, foot) {
   for (const [l, x, a, f] of [[c.R, c.hx, p.tR, p.kR], [c.L, c.hxB ?? -c.hx, p.tL, p.kL]]) { const e = vec(a, l[0]), h = vec(f, l[1]); m = Math.max(m, at([x + e[0], c.hy + e[1]]) + 8 * u, at([x + e[0] + h[0], c.hy + e[1] + h[1]]) + foot); }
   const N = turn([c.hd[0], c.hd[1]], T), H = turn([0, -c.hd[2] * .55], T + (p.head || 0)); return Math.max(m, at(N) + 9 * u, at([N[0] + H[0], N[1] + H[1]]) + c.hd[2] * .52);
 }
+/* mép trái, mép phải của cơ thể (đơn vị dáng, tính từ chỗ đứng, dương = phía trước mặt) khi vẽ dáng p; không tính vũ khí */
+function span(c, p) {
+  const L = p.rot || 0, T = p.torso || 0, u = Math.hypot(c.hd[0], c.hd[1]) / 62, at = v => turn(v, L)[0] + (p.x || 0); let a = Infinity, b = -Infinity; const put = (x, r) => { a = Math.min(a, x - r); b = Math.max(b, x + r); }; put(at([0, 0]), 14 * u);
+  for (const [s, q, f] of [[c.sF, p.aF, p.fF], [c.sB, p.aB, p.fB]]) { const S = turn([s[0], s[1]], T), e = vec(q + c.tw * T, s[2]), h = vec(f + c.tw * T, s[3]); put(at(S), 10 * u); put(at([S[0] + e[0], S[1] + e[1]]), 8 * u); put(at([S[0] + e[0] + h[0], S[1] + e[1] + h[1]]), 11 * u); }
+  for (const [l, x, q, f] of [[c.R, c.hx, p.tR, p.kR], [c.L, c.hxB ?? -c.hx, p.tL, p.kL]]) { const e = vec(q, l[0]), h = vec(f, l[1]); put(at([x + e[0], c.hy + e[1]]), 9 * u); put(at([x + e[0] + h[0], c.hy + e[1] + h[1]]), 22 * u); }
+  const N = turn([c.hd[0], c.hd[1]], T), H = turn([0, -c.hd[2] * .55], T + (p.head || 0)); put(at([N[0] + H[0], N[1] + H[1]]), c.hd[2] * .75); return [a, b];
+}
 /* hai chân cùng trụ mà một bàn chân lơ lửng: xoay gối và đùi chân đó cho chạm đất, chiều dài khúc xương giữ nguyên */
 function plant(c, p) {
   const at = (l, t, k) => vec(t, l[0])[1] + vec(k, l[1])[1], dL = at(c.L, p.tL, p.kL), dR = at(c.R, p.tR, p.kR), s = dL < dR ? 'L' : 'R', l = c[s], want = Math.max(dL, dR) - 3, t0 = p['t' + s], k0 = p['k' + s]; if (Math.abs(dL - dR) < 3) return p;
   let a = 0, b = 1; for (let i = 0; i < 8; i++) { const m = (a + b) / 2; if (at(l, t0 * m, k0 * m) < want) b = m; else a = m; } const q = { ...p }; q['t' + s] = t0 * a; q['k' + s] = k0 * a; return q;
 }
-return { RIG, LIMIT, cut4, patch, tube, lowest, plant };
+return { RIG, LIMIT, cut4, patch, tube, lowest, span, plant };
 })();
