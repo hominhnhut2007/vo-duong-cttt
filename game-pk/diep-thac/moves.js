@@ -10,6 +10,8 @@ const HURT = {
   launch: { n: 'Văng', next: 'down', k: [[10, { flip: 0, rot: -38, x: -24, y: -70, tL: 40, kL: -10, tR: 66, kR: 20, aB: 80, fB: 110, aF: 70, fF: 110, head: -16 }], [12, { flip: 0, rot: -72, x: -60, y: -84, tL: 30, kL: -14, tR: 52, kR: 20, aB: 90, fB: 120, aF: 80, fF: 110, head: -12 }], [10, { flip: 0, rot: -88, x: -86, y: 60, tL: 6, kL: -8, tR: 22, kR: 6, aB: 70, fB: 100, aF: 60, fF: 100 }]] },
   down: { n: 'Ngã và dậy', k: [[8, { flip: 0, rot: -88, x: -86, y: 60, tL: 6, kL: -8, tR: 22, kR: 6, aB: 70, fB: 100, aF: 60, fF: 100 }], [34, { flip: 0, rot: -90, x: -88, y: 62, tL: 4, kL: -4, tR: 16, kR: 8, aB: 78, fB: 104, aF: 66, fF: 104 }], [14, { flip: 0, rot: -24, x: -72, y: 4, torso: 26, tL: 20, kL: -84, tR: 84, kR: -6, aB: -40, fB: -40, aF: 30, fF: 80 }], [8, { x: -60, torso: 8 }]] }
 };
+// dạng 2, 3: ngã nằm, ngồi, ngồi xổm rồi mới đứng (tổng số khung như HURT)
+const HURT2 = { ...HURT, down: { n: 'Ngã và dậy', k: [HURT.down.k[0], HURT.down.k[1], [8, { rot: -14, x: -82, y: 60, torso: 20, tL: 88, kL: 4, tR: 100, kR: 16, aB: -30, fB: -14, aF: 40, fF: 96 }], [7, { x: -72, torso: 34, tL: 60, kL: -56, tR: 84, kR: -24, aB: -6, fB: 50, aF: 40, fF: 96 }], [7, { x: -60, torso: 12 }]] } };
 const JUMP = { air: 1, k: [[8, { flip: 0, tL: -10, kL: -62, tR: 58, kR: -12, fL: 30, fR: 8, aB: -58, fB: -30, torso: 4 }], [18, { flip: 0, tL: 22, kL: -58, tR: 62, kR: -20, fL: 30, fR: 10, aB: -72, fB: -50 }], [14, { flip: 0, tL: -18, kL: -34, tR: 32, kR: 12, fL: 14, fR: 0, aB: -96, fB: -110 }]] };
 const GUARD = { k: [[1e9, { torso: -5, head: 4, aF: 52, fF: 146, aB: 34, fB: 138, tL: -36, kL: -2, tR: 48, kR: 14 }]] };
 const CROUCH = { tL: -62, kL: -20, tR: 68, kR: -14 };
@@ -44,8 +46,8 @@ const A1 = {
 };
 
 const A2 = {
-  ...HURT, jump: JUMP, guard: { k: [[1e9, { ...GUARD.k[0][1], tail: 40 }]] },
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 28); return { torso: 13 + s * 1.6, head: -10 - s, aF: 34 + s * 4, fF: 74 + s * 6, aB: -48 - s * 3, tail: 6 + Math.sin(t / 17) * 9 }; } },
+  ...HURT2, jump: JUMP, guard: { k: [[1e9, { ...GUARD.k[0][1], tail: 40 }]] },
+  idle: { loop: 1, f: () => ({}) }, // đứng yên dán ảnh mẫu, nhịp thở và đuôi ở ve.js
   run: { loop: 1, f: t => { const s = Math.sin(t / 4.5), c = Math.cos(t / 4.5); return { // bơi sải là là mặt nước
     air: true, flip: 0, y: 36 + Math.round(s * 2), rot: 74 + s * 4, torso: 6, head: -56 - s * 4, tL: 4 + s * 16, kL: -8 + s * 22, tR: 8 - s * 16, kR: -4 - s * 22, fL: 50, fR: 50,
     aF: 142 + c * 42, fF: 150 + c * 40, aB: 142 - c * 42, fB: 150 - c * 40, tail: -58 + Math.sin(t / 3) * 16, al: .72 }; } },
