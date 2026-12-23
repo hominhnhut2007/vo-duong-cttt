@@ -4,8 +4,8 @@ const runPose = t => {
   const [tR, kR] = l(a), [tL, kL] = l(a + Math.PI);
   return { torso: 20, head: -12, y: -Math.abs(Math.cos(a)) * 4, tR, kR, tL, kL, aB: -14 + Math.sin(a) * 38, fB: 52 + Math.sin(a) * 32, aF: 10 - Math.sin(a) * 25, fF: 60 };
 };
-const LOW = { tL: -55, kL: -25, tR: 68, kR: -10 };
-const STANCE = { tL: -44, kL: -14, tR: 52, kR: -4 };
+const LOW = { tL: -38, kL: -62, tR: 68, kR: -10 }; // gối chỉ gập ra sau: góc ống chân luôn nhỏ hơn góc đùi
+const STANCE = { tL: -28, kL: -50, tR: 52, kR: -4 };
 const AIR = { tL: -10, kL: -65, tR: 55, kR: -20 };
 const FALL = { rot: -88, x: -70, y: 74, tL: 6, kL: -8, tR: 22, kR: 6, aB: 70, fB: 100, aF: 60, fF: 100 };
 const BASE = {

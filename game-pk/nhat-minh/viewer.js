@@ -220,10 +220,10 @@ function fightDraw(u) { // né, quật côn, ghì đầu rồng, rồi hút nó 
   const push = u > 92 ? Math.min(46, (u - 92) * 5) : 0, mx = 245 - push, foot = 405 - jump;
   let pose;
   if (u < 48) pose = { torso: 12, tL: -20, kL: -70, tR: 60, kR: -30, aF: 140, fF: 185, n: 220 };
-  else if (u < 62) pose = { torso: -16, aF: -110, fF: -60, n: -130, tL: -44, kL: -14, tR: 52, kR: -4 };
-  else if (u < 86) pose = { torso: 30, aF: 94, fF: 90, n: 92, g: 1, tL: -55, kL: -25, tR: 68, kR: -10 };
-  else if (u < 104) pose = { torso: 26, aF: 88, fF: 104, aB: 72, fB: 96, n: 150, tL: -58, kL: -30, tR: 66, kR: -4 };
-  else pose = { torso: -20, head: -20, aF: 118, fF: 150, aB: -115, fB: -150, n: 190, tL: -40, kL: 0, tR: 46, kR: 14 };
+  else if (u < 62) pose = { torso: -16, aF: -110, fF: -60, n: -130, ...STANCE };
+  else if (u < 86) pose = { torso: 30, aF: 94, fF: 90, n: 92, g: 1, ...LOW };
+  else if (u < 104) pose = { torso: 26, aF: 88, fF: 104, aB: 72, fB: 96, n: 150, tL: -36, kL: -60, tR: 66, kR: -4 };
+  else pose = { torso: -20, head: -20, aF: 118, fF: 150, aB: -115, fB: -150, n: 190, tL: -26, kL: -44, tR: 40, kR: 4 };
   const k = 1.35, cx = mx + 14, cy = foot - 140;
   if (u < 104) {
     const P = Array.from({ length: 30 }, (_, i) => { const [x, y] = path(Math.max(u < 47 ? 0 : 47, u - (29 - i) * .75)); return [x, y + Math.sin(i * .6 - u / 4) * 22 * (1 - i / 29)]; });
