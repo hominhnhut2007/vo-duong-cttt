@@ -43,8 +43,7 @@ class Actor {
     }
     const k = a.k[this.i]; this.ft++;
     const e = k[2] || {}, strike = e.hit || e.claw || e.boomerang || e.whip; // đòn bung nhanh, lấy đà và thu về thì êm
-    const u = clamp(this.ft / Math.min(k[0], strike ? 6 : 16), 0, 1);
-    this.pose = mix(this.from, { ...IDLE, ...k[1] }, strike ? ease(u) : inOut(u));
+    this.pose = STYLE.tween(mix, this.from, { ...IDLE, ...k[1] }, this.ft, k[0], strike ? { hit: 1 } : null); // đường đi giữa hai dáng: shared/style.js
   }
   // thanh côn sau văng theo: đứng yên thì rũ xuống, quay nhanh thì duỗi thẳng theo thanh trước
   swing(before) {

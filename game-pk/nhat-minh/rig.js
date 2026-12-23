@@ -66,8 +66,8 @@ IMG.src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAACMCAYAAABS3P+YAAA
 /* <headpx> đầu chép đúng từng pixel từ ảnh mẫu, ở cỡ trong sân; trong sân dán 1:1 sau bước chốt pixel */
 const HP = [null, new Image(), new Image()]; HP[1].src = 'data:image/png;base64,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'; HP[2].src = 'data:image/png;base64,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';
 const HP_AX = [0, 12, 12], HP_AY = [0, 31, 43];
-// đầu phóng to 1,15 lần (chốt lại về đúng bảng màu của ảnh mẫu); dạng 2 dùng chung đầu và tóc của dạng 1
-const HK = 1.15, HB = document.createElement('canvas'); let HB_AX = 0, HB_AY = 0, HBok = false;
+// đầu phóng to 1,34 lần (chốt lại về đúng bảng màu của ảnh mẫu); dạng 2 dùng chung đầu và tóc của dạng 1
+const HK = 1.34, HB = document.createElement('canvas'); let HB_AX = 0, HB_AY = 0, HBok = false;
 function buildHB() {
   const im = HP[1], sw = im.naturalWidth, sh = im.naturalHeight, w = Math.round(sw * HK), h = Math.round(sh * HK); if (!sw) return;
   const t = document.createElement('canvas'); t.width = sw; t.height = sh; const tc = t.getContext('2d', { willReadFrequently: true }); tc.drawImage(im, 0, 0);
@@ -132,20 +132,32 @@ function leg(hip, t, k, side, form) {
   fillP([plus(foot, [-9, -4]), plus(foot, [5, -5]), plus(foot, [10, -1]), plus(foot, [17, 1]), plus(foot, [18, 7]), plus(foot, [-9, 7])], '#17131d');
   scan(sctx, [plus(foot, [-9, 4]), plus(foot, [18, 4]), plus(foot, [18, 6]), plus(foot, [-9, 6])], '#57505f'); dots(sctx, [plus(foot, [3, -3]), plus(foot, [12, 1])], 1, '#8a8398');
 }
-const UPARM = 23, FOREARM = 19, ARMK = .78; // dài cánh tay, cẳng tay; tỉ lệ thu nhỏ mảnh tay của Khương cho vừa thân Côn
+const UPARM = 23, FOREARM = 21, SHF = { 1: 9, 2: 14 }, SHB = { 1: -13, 2: -15 }; // dài cánh tay, cẳng tay; vai trước, vai sau lệch bao nhiêu so với trục thân (dạng 2 vai rộng hơn)
 const elbow = (a, f) => Math.max(a, f); // khuỷu chỉ gập ra trước, không ưỡn ngược
+const mixP = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
+const SLEEVE = ['#a39caa', '#c9c4d2', '#eeecf0', '#ffffff'];
+// một dải liền qua các điểm P: viền cả dải trước rồi mới tô, bóng và sáng chạy suốt qua khớp nên khuỷu không có vạch cắt
+function strip(P, w, base, dark, light) {
+  const n = P.length; for (let i = 0; i + 1 < n; i++) for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) scan(sctx, bar(P[i], P[i + 1], w[i], w[i + 1]), OUT, x, y);
+  for (let i = 0; i + 1 < n; i++) scan(sctx, bar(P[i], P[i + 1], w[i], w[i + 1]), base);
+  const N = P.slice(1).map((p, i) => { const l = Math.hypot(p[0] - P[i][0], p[1] - P[i][1]) || 1; return [-(p[1] - P[i][1]) / l, (p[0] - P[i][0]) / l]; }), s = N[0][0] > 0 ? -1 : 1;
+  const at = (i, k) => { const a = N[Math.max(0, i - 1)], b = N[Math.min(n - 2, i)], x = a[0] + b[0], y = a[1] + b[1], l = Math.hypot(x, y) || 1; return [P[i][0] + x / l * w[i] * k * s, P[i][1] + y / l * w[i] * k * s]; };
+  for (let i = 0; i + 1 < n; i++) scan(sctx, [at(i, .14), at(i + 1, .14), at(i + 1, .46), at(i, .46)], dark);
+  dots(sctx, P.map((p, i) => at(i, -.26)), 1, light);
+}
 function arm(sh, a, f, form, w, held) {
   f = elbow(a, f); const el = plus(sh, dir(a, UPARM)), hand = plus(el, dir(f, FOREARM));
-  if (form !== 1) limb(sh, el, w, w - 2, SKIN, SKIN_D, SKIN_H);
-  else { limb(sh, el, w + 1, w - 1, SHIRT_D, SHIRT_DD, SHIRT); limb(el, hand, w - 2, w - 5, SKIN, SKIN_D, SKIN_H); } // ống lót cho tay liền thân
+  strip([sh, mixP(sh, el, .5), el, mixP(el, hand, .35), hand], form === 1 ? [12, 12, 11, 11.5, 8] : [14, 14, 11.5, 12.5, 8.5], SKIN, SKIN_D, SKIN_H); // bắp tay, khuỷu, cẳng tay liền một dải
   if (held) held(hand); // côn vẽ trước để bàn tay nắm đè lên
-  bit('fore', el[0], el[1], -34 - f, ARMK);
-  if (form === 1) bit('sleeve', sh[0], sh[1], -28 - a, .86);
+  fist(hand, f);
+  if (form === 1) { const c = plus(sh, dir(a, 17)); // tay áo trắng ngắn quá nửa bắp tay
+    strip([sh, c], [16, 16], SLEEVE[2], SLEEVE[1], SLEEVE[3]); const [x, y] = dir(a, 1), e = plus(sh, dir(a, 23)); dots(sctx, [plus(e, [y * 6.5, -x * 6.5]), plus(e, [-y * 6.5, x * 6.5])], 1, SLEEVE[0]); }
   return hand;
 }
-function fist(h) {
-  fillP(oval(h[0], h[1], 6, 5.5, 12), SKIN); scan(sctx, oval(h[0] - 1.5, h[1] + 2, 3.5, 2.5, 8), SKIN_D);
-  for (const k of [-2, 1, 4]) dots(sctx, [[h[0] + k, h[1] - 1], [h[0] + k, h[1] + 2]], 1, SKIN_DD); dots(sctx, [[h[0] - 2, h[1] - 3], [h[0] + 3, h[1] - 3]], 1, SKIN_H);
+function fist(h, f) { // nắm tay xoay theo cẳng tay: mu bàn tay, đốt ngón, ngón cái
+  const [x, y] = dir(f, 1), Q = (u, v) => [h[0] + x * u + y * v, h[1] + y * u - x * v];
+  fillP([Q(-4, -5), Q(2, -6.2), Q(7, -5.2), Q(8.4, -1), Q(8, 4), Q(4, 6.4), Q(-3, 5.6), Q(-5, 0)], SKIN);
+  scan(sctx, [Q(-3, 2.2), Q(7, 2.6), Q(7, 4.6), Q(3, 6.2), Q(-3, 5.2)], SKIN_D); dots(sctx, [Q(5, -4), Q(5.4, 1.4)], 1, SKIN_DD); dots(sctx, [Q(1, 2.2), Q(7, 1.8)], 1, SKIN_DD); dots(sctx, [Q(-1, -4.4), Q(3, -4.8)], 1, SKIN_H);
 }
 // côn nhị khúc: thanh gỗ mun, bịt bạc, xích mắt
 function stick(a, b) {
@@ -167,7 +179,7 @@ function nunPoints(hand, p) {
 }
 function handPos(p, form) { // vị trí nắm tay trước, gốc ở chân (dùng cho vệt mực)
   const drop = Math.max(Math.cos(p.tL * R) * 35 + Math.cos(p.kL * R) * 34, Math.cos(p.tR * R) * 35 + Math.cos(p.kR * R) * 34);
-  const u = [Math.sin(p.torso * R), -Math.cos(p.torso * R)], n = [-u[1], u[0]], side = form === 2 ? -15 : -10;
+  const u = [Math.sin(p.torso * R), -Math.cos(p.torso * R)], n = [-u[1], u[0]], side = SHF[form === 2 ? 2 : 1];
   const sh = [p.x + u[0] * 46.2 + n[0] * side, -7 - drop + p.y + u[1] * 46.2 + n[1] * side];
   return plus(plus(sh, dir(p.aF, UPARM)), dir(elbow(p.aF, p.fF), FOREARM)); // khớp với arm()
 }
@@ -198,8 +210,7 @@ function pixelBody(p, form, tint, holes = {}, t = 0, opt = {}) {
   if (p.rot) { sctx.translate(...hip); sctx.rotate(p.rot * R); sctx.translate(-hip[0], -hip[1]); }
   const u = [Math.sin(p.torso * R), -Math.cos(p.torso * R)], n = [-u[1], u[0]];
   const at = (h, side) => [hip[0] + u[0] * h * 1.1 + n[0] * side, hip[1] + u[1] * h * 1.1 + n[1] * side];
-  const neck = at(46, 2), shB = at(43, -4), shF = at(42, form === 2 ? -15 : -10);
-  const clothed = form === 1 && !opt.bare, f = clothed ? 1 : 2;
+  const neck = at(46, 2), clothed = form === 1 && !opt.bare, f = clothed ? 1 : 2, shB = at(42, SHB[f]), shF = at(42, SHF[f]);
   if (p.aB <= 10) arm(shB, p.aB, p.fB, f, 9); // tay sau xuôi ra sau thì nằm sau thân
   leg(plus(hip, [-6, 0]), p.tL, p.kL, 'L', form);
   leg(plus(hip, [6, 0]), p.tR, p.kR, 'R', form);
