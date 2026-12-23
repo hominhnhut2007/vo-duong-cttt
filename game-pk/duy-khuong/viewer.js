@@ -494,4 +494,39 @@ function loop(ts) { // xin khung kế tiếp trước, để một lỗi vẽ kh
     while (acc >= 16.66) { acc -= 16.66; tick(); } render(); }
   catch (e) { console.error(e); ult = null; cut = null; fx = []; stop = 0; }
 }
+/* ---------- cảnh vào sân: đang gõ MacBook, MacBook hoá thành katana (sân đấu gọi, 150 khung) ---------- */
+const INTRO = (() => {
+  const TYPE = { noSword: true, torso: 8, head: 12, aF: 22, fF: 96, aB: 8, fB: 90 }, DRAW = { torso: -4, head: -6, aF: 92, fF: 128, sa: 165 };
+  function macbook(x, y, f, al = 1, hot = 0) { // bản lề ở phía xa người, màn hình ngửa về phía mặt
+    g.globalAlpha = al;
+    line(x - 9 * f, y, x + 16 * f, y, 7, '#1a1024'); line(x - 8 * f, y - 1, x + 15 * f, y - 1, 3, '#cfd3da');
+    line(x + 16 * f, y - 2, x + 23 * f, y - 24, 9, '#1a1024'); line(x + 16 * f, y - 2, x + 23 * f, y - 24, 5, hot ? '#f0a37f' : '#aeb3bc');
+    line(x + 14 * f, y - 5, x + 20 * f, y - 23, 2, hot ? '#fff6e0' : '#8fe9ff'); disc(x + 20 * f, y - 13, 2, hot ? '#ffffff' : '#d97757');
+    g.globalAlpha = 1;
+  }
+  let bits = [];
+  return {
+    step(t) {
+      if (t === 1) { bits = Array.from({ length: 34 }, (_, i) => ({ u: i / 33, dx: rnd(-26, 26), dy: rnd(-34, 14), c: ['#fff6e0', '#f0a37f', '#d97757', '#cfeaff'][i % 4] })); say('Sửa nốt cái bug này đã…', 60); }
+      if (t < 70) me.pose = { ...IDLE, ...TYPE, fF: 96 + Math.sin(t * 1.3) * 5, fB: 90 + Math.sin(t * 1.3 + 2) * 5 };
+      else if (t < 104) me.pose = mix({ ...IDLE, ...TYPE }, { ...IDLE, ...DRAW, noSword: true }, ease((t - 70) / 34));
+      else me.pose = mix({ ...IDLE, ...DRAW }, IDLE, ease(clamp((t - 116) / 30, 0, 1)));
+      me.pose.noSword = t < 104;
+      if (t === 70) say('Compile thành kiếm.', 60);
+      if (t === 104) { const s = swordAt(me); slashStar(s.mid.x, s.mid.y, -.9 * me.face, STEEL, 70); sparks(s.hand.x, s.hand.y, '#f6dfb0', 14); shake = 9; flash = 3; }
+      if (t === 149) me.pose = { ...IDLE };
+    },
+    draw(t) {
+      me.draw(); const s = swordAt(me), h = s.hand, f = me.face;
+      if (t < 92) macbook(h.x, h.y + 2, f, t < 78 ? 1 : 1 - (t - 78) / 14, t > 68);
+      if (t >= 76 && t < 112) { // mảnh sáng tách ra khỏi máy rồi xếp dọc theo lưỡi kiếm
+        const k = clamp((t - 76) / 26, 0, 1), e = ease(k);
+        for (const b of bits) { const x = lerp(h.x + 8 * f + b.dx * Math.sin(k * Math.PI), lerp(h.x, s.tip.x, b.u), e), y = lerp(h.y - 10 + b.dy * Math.sin(k * Math.PI), lerp(h.y, s.tip.y, b.u), e); g.fillStyle = b.c; g.globalAlpha = t < 104 ? 1 : 1 - (t - 104) / 8; g.fillRect(Math.round(x) - 2, Math.round(y) - 2, 4, 4); }
+        g.globalAlpha = 1;
+        if (k > .6 && t < 110) line(h.x, h.y, lerp(h.x, s.tip.x, (k - .6) / .4), lerp(h.y, s.tip.y, (k - .6) / .4), 3, '#ffffff');
+      }
+    }
+  };
+})();
+
 IMG.decode().then(() => { stage(); reset(1); requestAnimationFrame(t => { last = t; loop(t); }); });
