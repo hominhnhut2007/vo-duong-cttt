@@ -105,7 +105,7 @@ function edge(gid) { // tay hoặc chân đè lên mảnh sáng khác thì có n
   const E = []; for (let y = BX[1]; y <= BX[3]; y++) for (let x = BX[0]; x <= BX[2]; x++) { const i = y * BW + x, q = GID[i]; if (!q || q === gid || q === T_ID || !light(BUF[i])) continue; if (GID[i - 1] === gid || GID[i + 1] === gid || GID[i - BW] === gid || GID[i + BW] === gid) E.push(i); }
   for (const i of E) BUF[i] = INK;
 }
-const near = (a, b, t = SNAP) => { const d = ((a - b) % 360 + 540) % 360 - 180; return Math.abs(d) < t; }, snap = (a, b, t) => near(a, b, t) ? b : a;
+const near = (a, b, t = SNAP) => { const d = ((a - b) % 360 + 540) % 360 - 180; return Math.abs(d) < t; }, tuned = () => window.CHINH_EDIT || !!(window.CHINH || {}).nhiem, snap = (a, b, t) => near(a, b, tuned() ? .5 : t) ? b : a; // đang chỉnh tay ở trang chỉnh dáng: không hút về dáng ảnh mẫu
 /* chân đang chạm đất: giữ bàn chân đúng chỗ, tính lại gối theo độ cao hông (gối luôn gập ra trước) */
 function plant(h, foot) {
   const dx = foot[0] - h[0], dy = foot[1] - h[1], d = Math.min(Math.hypot(dx, dy), LEN.t + LEN.k - .05), base = Math.atan2(dx, dy);
@@ -116,7 +116,7 @@ function pixelBody(p0, form, tint) {
   const p = { ...p0 }; p.fB = Math.max(p.fB, p.aB); p.fF = Math.max(p.fF, p.aF); p.kL = Math.min(p.kL, p.tL); p.kR = Math.min(p.kR, p.tR); // khuỷu và gối không gập ngược
   BUF.fill(0); GID.fill(0); BX = [BW, BH, 0, 0];
   // sát dáng đá của ảnh mẫu (lớp quán tính chỉ làm lệch vài độ) thì chốt hẳn vào ảnh, để cú đá đứng rõ vài khung
-  if (!p.rot && !p.air && near(p.tR, BIND.tK, 13) && near(p.kR, BIND.kK, 16) && near(p.tL, BIND.tS, 10) && near(p.kL, BIND.kS, 14) && near(p.torso, BIND.torso, 9) && near(p.aF, BIND.aF, 18) && near(p.fF, BIND.fF, 24) && near(p.aB, BIND.aB, 18) && near(p.fB, BIND.fB, 26)) Object.assign(p, { torso: BIND.torso, head: 0, aF: BIND.aF, fF: BIND.fF, aB: BIND.aB, fB: BIND.fB, tL: BIND.tS, kL: BIND.kS, tR: BIND.tK, kR: BIND.kK, dip: 0, y: Math.min(0, p.y || 0) });
+  if (!tuned() && !p.rot && !p.air && near(p.tR, BIND.tK, 13) && near(p.kR, BIND.kK, 16) && near(p.tL, BIND.tS, 10) && near(p.kL, BIND.kS, 14) && near(p.torso, BIND.torso, 9) && near(p.aF, BIND.aF, 18) && near(p.fF, BIND.fF, 24) && near(p.aB, BIND.aB, 18) && near(p.fB, BIND.fB, 26)) Object.assign(p, { torso: BIND.torso, head: 0, aF: BIND.aF, fF: BIND.fF, aB: BIND.aB, fB: BIND.fB, tL: BIND.tS, kL: BIND.kS, tR: BIND.tK, kR: BIND.kK, dip: 0, y: Math.min(0, p.y || 0) });
   const kick = Math.max(p.tL, p.tR) > 75, U = !kick && p.torso > -11, B = U ? STAND : BIND, u = 'U' + form; // U: bộ mảnh của ảnh dáng đứng; còn lại là bộ của ảnh đá
   p.torso = snap(p.torso, B.torso, 5); p.aF = snap(p.aF, B.aF); p.fF = snap(p.fF, B.fF); p.aB = snap(p.aB, B.aB); p.fB = snap(p.fB, B.fB);
   if (kick) { p.tL = snap(p.tL, BIND.tS, 4); p.kL = snap(p.kL, BIND.kS, 4); p.tR = snap(p.tR, BIND.tK, 5); p.kR = snap(p.kR, BIND.kK, 5); }

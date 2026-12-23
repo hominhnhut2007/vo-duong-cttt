@@ -133,7 +133,7 @@
 
   /* gắn vào lớp Actor của một nhân vật. opt: { crouch, busy() } , busy: đang chiếu cảnh phim thì để nguyên dáng */
   function install(Actor, id, opt) {
-    const P = PROFILE[id] || PROFILE.khuong, step = Actor.prototype.step, draw = Actor.prototype.draw; let deep = 0;
+    Actor.prototype.motId = id; const P = PROFILE[id] || PROFILE.khuong, step = Actor.prototype.step, draw = Actor.prototype.draw; let deep = 0;
     Actor.prototype.step = function () { deep++; try { return step.apply(this, arguments); } finally { if (!--deep) tick(this, P); } };
     Actor.prototype.draw = function (tint, alpha) {
       if (!MOTION.on || alpha !== undefined || !this._mo || opt.busy()) return draw.apply(this, arguments);
@@ -156,7 +156,7 @@
     // thân trên: từng cột 3 px, càng ra mép càng trễ và lên xuống nhiều hơn
     const mid = w / 2; for (let c = 0; c < w; c += 3) { const cw = Math.min(3, w - c), far = clamp((Math.abs(c + 1 - mid) / mid - .34) / .5, 0, 1), up = Math.round(far * S(ph - .9 - far * .8 + (c > mid ? .5 : 0)) * 1.9 * e); g.drawImage(img, c, 0, cw, cut + 1, x + c, y + drop + up, cw, cut + 1); }
   }
-  const busy = a => { const m = a._mo; return !!(MOTION.on && m && (sink(m) > .04 || m.idle < 9 && Math.abs(m.o.torso || 0) > 1.5)); }; // còn đang nhún, hãm: vẽ bằng khung xương, chưa dán ảnh
+  const busy = a => { const m = a._mo; if (window.CHINH_EDIT || (((window.CHINH || {})[a.motId] || {})[a.form] || {}).idle) return true; /* dáng đứng đã chỉnh tay: vẽ bằng khung xương, không dán ảnh mẫu */ return !!(MOTION.on && m && (sink(m) > .04 || m.idle < 9 && Math.abs(m.o.torso || 0) > 1.5)); }; // còn đang nhún, hãm: vẽ bằng khung xương, chưa dán ảnh
 
   const MOTION = window.MOTION = { on: true, install, paste, busy, shape, tick, PROFILE, GESTURE };
 })();

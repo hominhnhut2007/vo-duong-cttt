@@ -64,7 +64,7 @@ const SCREAM = { torso: -14, head: -16, shout: 1, aF: 40, fF: 120, aB: 40, fB: 1
 const SUMMON = { torso: -10, head: -10, aF: 160, fF: 170, aB: 150, fB: 165, rock: 0, shout: 1 };
 const KICK_R = { torso: -22, tR: 100, kR: 94, fR: 10, tL: -18, kL: -6, aF: 40, fF: 140, aB: -40, fB: -20 }; // đá chân trước (phải)
 const KICK_L = { torso: -18, tL: 96, kL: 92, fL: 10, tR: 18, kR: 22, aF: 30, fF: 130, aB: -50, fB: -30, flip: 1 }; // đá chân sau (trái) vòng lên
-const HOOK = { torso: 26, aF: 100, fF: 160, x: 24, aB: -30, fB: 20, rock: 0 }; // móc vòng tay trước
+const HOOK = { torso: 26, aF: 62, fF: 92, x: 24, aB: -30, fB: 20, rock: 0 }; // móc vòng tay trước
 const SLAP = { torso: 24, aF: 110, fF: 60, aB: -30, fB: 10, x: 14, rock: 0 }; // tát ngang
 const BASE_K = {
   ...BASE,
@@ -104,8 +104,8 @@ const A1 = {
 /* ---------- dạng 2: God, tóc dựng, mắt sáng xanh, cầm gạch, nhanh gấp 1,5 ---------- */
 let A2 = {
   ...named(BASE_K, { wj: 'Thần Thượng Cước', dash: 'Thần Bộ' }),
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 22); return { ...GOD, torso: 2 + s * .6, y: -14 - Math.abs(s) * 3, aF: 40 + s * 2, fF: 120 + s * 3, kL: -22 + s, kR: -12 - s }; } },
-  run: { loop: 1, f: t => ({ ...runPose(t, 26), rock: 0 }) },
+  idle: { loop: 1, f: t => { const s = Math.sin(t / 22); return { ...GOD, torso: 2 + s * .6, y: -15.5 - s * 2.5, aF: 40 + s * 2, fF: 116 + s * 3, aB: -34 - s * 2, tL: -6 + s, kL: -16 + s * 3, tR: 16 - s, kR: 2 - s * 3 }; } },
+  run: { loop: 1, f: t => ({ ...runPose(t, 26), rock: 1 }) },
   j1: { n: 'Thần Cước Phải', k: [[3, { torso: -10, tR: 50, kR: -30, rock: 0 }], [3, { ...KICK_R, x: 18, rock: 0 }, { hit: [34, 175, 2], gust: 2, px: 1 }], [5, { torso: -8, tR: 40, kR: 20, x: 18 }]] },
   j2: { n: 'Thần Cước Trái', k: [[3, { torso: -6, tL: 40, kL: -40, rock: 0 }], [3, { ...KICK_L, x: 24, rock: 0 }, { hit: [36, 175, 2], gust: 2, px: 1 }], [5, { torso: -6, tL: 30, kL: 10, x: 24 }]] },
   j3: { n: 'Thần Móc Vòng', k: [[3, { torso: -12, aF: 40, fF: 150, rock: 0 }], [3, { ...HOOK }, { hit: [44, 175, 3, 'stun'], gust: 3, px: 2 }], [8, { ...HOOK, torso: 18 }]] },
@@ -126,4 +126,6 @@ let A2 = {
   win: { n: 'Thắng', k: [[14, { ...SUMMON }], [90, { ...GOD, torso: 0, aF: 150, fF: 175, head: -8, glow: 1 }, { say: 'Ta là God.' }], [16, {}]] }
 };
 A2 = { ...fast(A2), idle: A2.idle, run: A2.run };
+// viên gạch luôn nằm trong tay khi đánh thường và lướt: trước đây mỗi đòn gạch biến mất rồi hiện lại nên nhìn bị chớp
+for (const n of ['j1', 'j2', 'j3', 'j4', 'su', 'dash', 'jump', 'guard']) if (A2[n]) A2[n] = { ...A2[n], k: A2[n].k.map(f => [f[0], { ...f[1], rock: 1 }, f[2]]) };
 const A3 = A2; // (không dùng giấc mơ thứ hai)
