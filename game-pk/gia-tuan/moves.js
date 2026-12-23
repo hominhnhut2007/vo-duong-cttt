@@ -10,8 +10,8 @@ const runPose = (t, lean) => {
 const HURT = {
   hit: { n: 'Trúng đòn', k: [[4, { torso: -20, head: -14, aB: 20, fB: 60, aF: 60, fF: 140, x: -8, tL: -30, kL: -4, fist: 0, sa: -120 }], [12, { torso: -13, head: -9, aF: 44, fF: 126, x: -10, fist: 0, sa: -120 }]] },
   stun: { n: 'Choáng', k: [[8, { torso: -12, head: 16, aF: 30, fF: 40, aB: -20, fB: 0, x: -6, blink: 1, fist: 0 }], [28, { torso: -4, head: -10, aF: 20, fF: 30, x: -6, fist: 0 }], [28, { torso: -10, head: 14, aF: 26, fF: 36, x: -6, blink: 1, fist: 0 }]] },
-  launch: { n: 'Văng', next: 'down', k: [[10, { rot: -38, x: -24, y: -70, tL: 40, kL: -10, tR: 66, kR: 20, aB: 80, fB: 110, aF: 70, fF: 110, head: -16, fist: 0 }], [12, { rot: -72, x: -60, y: -84, tL: 30, kL: -14, tR: 52, kR: 20, aB: 90, fB: 120, aF: 80, fF: 110, head: -12 }], [10, { rot: -88, x: -86, y: 60, tL: 6, kL: -8, tR: 22, kR: 6, aB: 70, fB: 100, aF: 60, fF: 100 }]] },
-  down: { n: 'Ngã và dậy', k: [[8, { rot: -88, x: -86, y: 60, tL: 6, kL: -8, tR: 22, kR: 6, aB: 70, fB: 100, aF: 60, fF: 100, fist: 0 }], [34, { rot: -90, x: -88, y: 62, tL: 4, kL: -4, tR: 16, kR: 8, aB: 78, fB: 104, aF: 66, fF: 104 }], [14, { rot: -24, x: -72, y: 4, torso: 26, tL: 20, kL: -84, tR: 84, kR: -6, aB: -40, fB: -40, aF: 30, fF: 80 }], [8, { x: -60, torso: 8 }]] }
+  launch: { n: 'Văng', next: 'down', k: [[10, { rot: -38, x: -24, y: -70, tL: 40, kL: -10, tR: 66, kR: 20, aB: 80, fB: 110, aF: 70, fF: 110, head: -16, fist: 0 }], [12, { rot: -72, x: -60, y: -84, tL: 30, kL: -14, tR: 52, kR: 20, aB: 90, fB: 120, aF: 80, fF: 110, head: -12 }], [10, { rot: -88, x: -86, y: 80, tL: 6, kL: -8, tR: 22, kR: 6, aB: 70, fB: 100, aF: 60, fF: 100 }]] },
+  down: { n: 'Ngã và dậy', k: [[8, { rot: -88, x: -86, y: 80, tL: 6, kL: -8, tR: 22, kR: 6, aB: 70, fB: 100, aF: 60, fF: 100, fist: 0 }], [34, { rot: -90, x: -88, y: 81, tL: 4, kL: -4, tR: 16, kR: 8, aB: 78, fB: 104, aF: 66, fF: 104 }], [14, { rot: -24, x: -72, y: 4, torso: 26, tL: 20, kL: -84, tR: 84, kR: -6, aB: -40, fB: -40, aF: 30, fF: 80 }], [8, { x: -60, torso: 8 }]] }
 };
 const JUMP = { air: 1, k: [[8, { tL: -10, kL: -62, tR: 58, kR: -12, fL: 30, fR: 8, aB: -58, fB: -30, torso: 4 }], [18, { tL: 22, kL: -58, tR: 62, kR: -20, fL: 30, fR: 10, aB: -72, fB: -50 }], [14, { tL: -18, kL: -34, tR: 32, kR: 12, fL: 14, fR: 0, aB: -96, fB: -110 }]] };
 const GUARD = { k: [[1e9, { torso: -6, head: 4, aF: 70, fF: 160, aB: 50, fB: 150, tL: -30, kL: -2, tR: 40, kR: 14, sa: -70 }]] };
@@ -20,7 +20,7 @@ const CROUCH = { tL: -62, kL: -20, tR: 68, kR: -14 };
 const JAB = { torso: 14, aF: 76, fF: 78, x: 14 }, CROSS = { torso: 20, aF: 70, fF: 72, aB: -30, fB: 20, x: 22, tL: -30, kL: -6, tR: 30, kR: 16 };
 const HOOK0 = { torso: -10, aF: 40, fF: 150 }, HOOK1 = { torso: 22, aF: 66, fF: 92, x: 24 };
 const UPPER0 = { torso: 10, ...CROUCH, aF: 10, fF: 150 }, UPPER1 = { torso: -10, aF: 170, fF: 180, x: 18, tL: -20, kL: 0, tR: 30, kR: 10 };
-const KICK = { torso: -24, tR: 96, kR: 92, fR: 10, tL: -16, kL: -6, aF: -40, fF: 20, aB: -50, fB: -20 }; // đá ngang thẳng chân
+const KICK = { torso: -24, tR: 96, kR: 92, fR: 10, tL: -16, kL: -6, aF: 26, fF: 74, aB: -50, fB: -20 }; // tay trước thu gọn trước bụng, tay sau vung ra giữ thăng bằng; đá ngang thẳng chân
 const RAISE = { torso: -4, head: -10, aF: 170, fF: 175, aB: 150, fB: 160 };
 // dáng kiếm dạng 2
 const SW_UP = { torso: -8, aF: 160, fF: 170, aB: -30, fB: 20, sa: -60 }; // giơ kiếm sau vai
@@ -29,7 +29,7 @@ const SW_LOW = { torso: 20, aF: 50, fF: 40, aB: -30, fB: 10, x: 16, sa: 70 }; //
 
 const BASE = {
   ...HURT, jump: JUMP, guard: GUARD,
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 14); return { torso: 6 + s, head: -2 + s * .5, aF: 34 + s * 2, fF: 104 + s * 3, aB: -12 - s * 2, fB: 8 + s * 2, tL: -18, kL: 4 + s, tR: 20, kR: 14 - s, y: Math.abs(s) * 1.5 }; } }, // nhún nhảy như võ sĩ
+  idle: { loop: 1, f: () => ({}) }, // dáng đứng là IDLES trong rig.js, đúng ảnh mẫu; nhịp thở do shared/motion.js và Actor.draw lo
   run: { loop: 1, f: t => runPose(t, 24) },
   // Đánh thường J: móc trái, móc phải, đá quét, đấm thẳng xung kích
   j1: { n: 'Đấm Móc', k: [[2, { ...HOOK0 }], [3, { ...HOOK1, x: 14 }, { hit: [30, 150, 1], gust: 1 }], [5, { ...HOOK1, torso: 14, x: 14 }]] },
@@ -68,9 +68,9 @@ const A1 = {
   // W+U: Xoay Tầng, vòng mảnh rubik xoay quanh người hất văng mọi kẻ áp sát
   wu: { n: 'Xoay Tầng', k: [[6, { torso: 10, ...CROUCH, aF: 40, fF: 120, aB: -30, fB: 20 }], [4, { ...CROSS, x: 10, torso: 6, cube: 0 }, { spin: 1 }], [18, { ...CROSS, x: 10, torso: 6, cube: 0 }]] },
   // S+U: Lồng Rubik, ráp mảnh thành khối lập phương bự giam địch rồi kẹp lại
-  su: { n: 'Lồng Rubik', k: [[8, { torso: -6, aF: 150, fF: 170, aB: 120, fB: 150, cube: 0 }, { say: 'Ráp lại!', charge: 8 }], [6, HOLD, { cage: 1 }], [50, HOLD], [12, { ...IDLE }]] },
+  su: { n: 'Lồng Rubik', k: [[8, { torso: -6, aF: 150, fF: 170, aB: 120, fB: 150, cube: 0 }, { say: 'Ráp lại!', charge: 8 }], [6, HOLD, { cage: 1 }], [50, HOLD], [12, {}]] },
   // I (1 vạch): Giải Rubik, lồng xoay ba tầng rồi kẹp mạnh
-  i: { n: 'Giải Rubik', k: [[10, { torso: -6, aF: 150, fF: 170, aB: 120, fB: 150, cube: 0 }, { say: 'Giải Rubik!', charge: 10 }], [6, HOLD, { cage: 2 }], [78, HOLD], [14, { ...IDLE }]] },
+  i: { n: 'Giải Rubik', k: [[10, { torso: -6, aF: 150, fF: 170, aB: 120, fB: 150, cube: 0 }, { say: 'Giải Rubik!', charge: 10 }], [6, HOLD, { cage: 2 }], [78, HOLD], [14, {}]] },
   win: winning('Giải xong rồi.')
 };
 
@@ -78,21 +78,20 @@ const A1 = {
 let A2 = named(BASE, { j1: 'Đấm Trái Đất', j2: 'Móc Sao Hỏa', j3: 'Đá Thiên Thạch', j4: 'Trực Quyền Vệ Tinh', sj: 'Đạp Địa Chấn', wj: 'Thượng Quyền Vũ Trụ', kj: 'Cước Giáng Không', u: 'Quyền Địa Cầu', wu: 'Phi Thân Anh Hùng', su: 'Lực Hút Trái Đất', i: 'Liên Hoàn Bảo Vệ', dash: 'Bay Lướt' });
 const RAISED = { torso: -6, aF: 150, fF: 170, aB: 100, fB: 150, cube: 0 };
 A2 = { ...A2,
-  u: { n: 'Vệ Tinh Hộ Thể', k: [[8, { ...RAISED }, { say: 'Vệ tinh, xuất kích!' }], [50, { ...RAISED }, { sats: 1 }], [14, { ...IDLE }]] },
+  u: { n: 'Vệ Tinh Hộ Thể', k: [[8, { ...RAISED }, { say: 'Vệ tinh, xuất kích!' }], [50, { ...RAISED }, { sats: 1 }], [14, {}]] },
   wu: { n: 'Sao Băng Giáng', k: [[10, { torso: 14, ...CROUCH, aF: 150, fF: 170, aB: 100, fB: 150 }], [4, { ...KICK, x: 10, rot: -20, torso: -30 }, { meteor: 1 }], [18, { ...KICK, x: 10, rot: -10, torso: -20 }]] },
-  su: { n: 'Khiên Trái Đất', k: [[6, { torso: 0, head: -6, aF: 120, fF: 80, aB: 110, fB: 70, shout: 1 }, { dome: 1 }], [46, { torso: 0, head: -8, aF: 130, fF: 90, aB: 120, fB: 80, shout: 1 }], [10, { ...IDLE }]] },
-  i: { n: 'Đĩa Bay Sập Xuống', k: [[10, { ...RAISED }, { say: 'Đĩa bay… sập!', charge: 10 }], [74, { ...RAISED }, { ufo: 1 }], [14, { ...IDLE }]] } };
+  su: { n: 'Khiên Trái Đất', k: [[6, { torso: 0, head: -6, aF: 120, fF: 80, aB: 110, fB: 70, shout: 1 }, { dome: 1 }], [46, { torso: 0, head: -8, aF: 130, fF: 90, aB: 120, fB: 80, shout: 1 }], [10, {}]] },
+  i: { n: 'Đĩa Bay Sập Xuống', k: [[10, { ...RAISED }, { say: 'Đĩa bay… sập!', charge: 10 }], [74, { ...RAISED }, { ufo: 1 }], [14, {}]] } };
 A2 = { ...A2, si: { n: 'Pháo Quỹ Đạo', k: [[2, {}, { ultStart: 1 }], [10, {}]] }, win: winning('Người Sao Hỏa, về nhà đi!') };
 
 /* ---------- dạng 2B: giấc mơ Adam (công viên, chỉ có một chiếc lá) ---------- */
-const ADAM_IDLE = t => { const s = Math.sin(t / 20); return { torso: 2 + s * .6, head: -1 + s * .5, aF: 12 + s * 2, fF: 24 + s * 3, aB: -6, fB: 14, tL: -10, kL: 2, tR: 12, kR: 8, fist: 0, y: Math.abs(s) }; };
 let A3 = named(BASE, { j1: 'Tát Lá', j2: 'Quăng Táo', j3: 'Đá Quét Công Viên', j4: 'Húc Đầu', sj: 'Đạp Cỏ', wj: 'Leo Cây', kj: 'Đá Chim Én', u: 'Ném Táo', wu: 'Trườn Như Rắn', su: 'Cám Dỗ', i: 'Trái Cấm', dash: 'Chạy Tung Tăng' });
 A3 = { ...A3,
   u: { n: 'Ném Táo', k: [[8, { torso: -10, aF: 150, fF: 90, aB: 20, fB: 60, cube: 0 }], [4, { ...CROSS, x: 12, cube: 0 }, { apple: 1 }], [18, { ...CROSS, x: 12, torso: 10, cube: 0 }]] },
   wu: { n: 'Trườn Như Rắn', k: [[6, { torso: 16, ...CROUCH, aF: 40, fF: 120 }, { say: 'Xì…' }], [4, { ...CROSS, x: 12, torso: 20, ...CROUCH }, { snake: 1 }], [50, { torso: 18, ...CROUCH }]] },
-  su: { n: 'Cám Dỗ', k: [[8, { torso: 0, aF: 110, fF: 100, aB: 110, fB: 100 }, { say: 'Cắn thử đi nào…' }], [48, { torso: 0, aF: 120, fF: 110, aB: 120, fB: 110 }, { vines: 1 }], [10, { ...IDLE }]] },
-  i: { n: 'Bão Lá Cấm', k: [[10, { ...RAISED }, { say: 'Đừng ăn táo!', charge: 10 }], [6, { ...CROSS, x: 16, cube: 0 }, { leaves: 1 }], [64, { ...CROSS, x: 16, cube: 0 }], [12, { ...IDLE }]] } };
-A3 = { ...A3, idle: { loop: 1, f: ADAM_IDLE }, si: { n: 'Vườn Địa Đàng', k: [[2, {}, { ultStart: 1 }], [10, {}]] }, win: winning('Công viên này… hơi lạnh nhỉ.') };
+  su: { n: 'Cám Dỗ', k: [[8, { torso: 0, aF: 110, fF: 100, aB: 110, fB: 100 }, { say: 'Cắn thử đi nào…' }], [48, { torso: 0, aF: 120, fF: 110, aB: 120, fB: 110 }, { vines: 1 }], [10, {}]] },
+  i: { n: 'Bão Lá Cấm', k: [[10, { ...RAISED }, { say: 'Đừng ăn táo!', charge: 10 }], [6, { ...CROSS, x: 16, cube: 0 }, { leaves: 1 }], [64, { ...CROSS, x: 16, cube: 0 }], [12, {}]] } };
+A3 = { ...A3, si: { n: 'Vườn Địa Đàng', k: [[2, {}, { ultStart: 1 }], [10, {}]] }, win: winning('Công viên này… hơi lạnh nhỉ.') };
 
 /* ---------- bộ đòn riêng cho từng giấc mơ: không đòn nào trùng dạng 1 hay trùng nhau ---------- */
 const HERO_ARMS = { torso: -14, aF: 170, fF: 175, aB: 150, fB: 160 };
