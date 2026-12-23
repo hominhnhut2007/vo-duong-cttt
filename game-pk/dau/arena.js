@@ -45,6 +45,7 @@ return {
   me: () => me, cut: () => cut, ult: () => ult, fx: () => fx, clearFx: () => { fx = []; },
   get dark() { return dark; }, get flash() { return flash; }, get shake() { return shake; }, set shake(v) { shake = v; }, cam: () => cam, bg: two => me.form === 3 && typeof bg3 === 'function' ? bg3() : two ? bgc2 : bgc,
   hooks: typeof HOOKS !== 'undefined' ? HOOKS : null,
+  hdHead: typeof hdHead === 'function' ? hdHead : null, // đầu nét cao, xem hdHeads()
   codexHud: (c, x, y, r) => { if (me.form === 3 && typeof codexHud3 === 'function') codexHud3(c, x, y, r, me); }, // thanh Codex của Thác dạng 3
   get combo() { return combo; }, set combo(v) { combo = v; comboT = 90; },
   off, octx, key, FREE, audioOn: typeof audioOn === 'function' ? audioOn : null, jump() { const air = me.alt > 0; if (cut || over || ult || !(FREE.includes(me.an) || air && me.an === 'jump') || air && me.dj) return; me.dj = air; me.vy = 8.4; if (!air) return go('jump'); me.play('jump'); const px = me.x, py = GY - me.alt;
@@ -532,11 +533,24 @@ function bothBg() {
   return mixBg;
 }
 let T0 = 0;
+/* lớp phủ nét cao: ảnh mẫu của vài võ sinh (Nha Trang) vẽ mặt mịn gấp đôi thân, sân 800x450 không đủ điểm để giữ mắt, kính.
+ * Người nào ghi me().hd thì đầu được vẽ lại ở độ phân giải màn hình, đè đúng chỗ cái đầu trong sân.
+ * Đang có hiệu ứng, chớp sáng, hai người dính nhau hay chiếu phim thì tắt lớp này để không đè lên thứ đang vẽ phía trước. */
+let hdCv = null, hdCtx = null, hdOn = false;
+function hdHeads(show) {
+  const L = show ? SIDES.filter((s, i) => s.me().hd && s.hdHead) : [], far = SIDES.length < 2 || Math.abs(SIDES[0].me().x - SIDES[1].me().x) > 62;
+  const ok = L.length && far && !SIDES.some(s => s.cut() || s.ult() || s.flash > 8 || s.fx().some(f => !f.under));
+  if (!ok) { if (hdOn) { hdCtx.setTransform(1, 0, 0, 1, 0, 0); hdCtx.clearRect(0, 0, hdCv.width, hdCv.height); hdOn = false; } return; }
+  if (!hdCv) { hdCv = document.createElement('canvas'); hdCv.style.cssText = 'position:absolute;inset:0;pointer-events:none;image-rendering:auto'; cv.after(hdCv); hdCtx = hdCv.getContext('2d'); }
+  const w = Math.max(800, Math.min(2400, Math.round((cv.clientWidth || 800) * (window.devicePixelRatio || 1)))), h = Math.round(w * 9 / 16);
+  if (hdCv.width !== w || hdCv.height !== h) { hdCv.width = w; hdCv.height = h; }
+  hdCtx.setTransform(1, 0, 0, 1, 0, 0); hdCtx.clearRect(0, 0, w, h); if (w > 1000) for (const s of L) s.hdHead(hdCtx, w / 800, s.me()); hdOn = true;
+}
 function render() {
   T0++;
   const cine = SIDES.find(s => s.ult());
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
-  if (cine) { cine.ultDraw(); return; }
+  if (cine) { hdHeads(false); cine.ultDraw(); return; }
   // không rung hay zoom màn hình khi đánh thường; ultimate tự rung trong ultDraw ở trên
   const twos = SIDES.filter(s => s.me().form >= 2), bgs = twos.find(s => s.slot === lastForm2) || twos[0];
   ctx.drawImage(twos.length === 2 ? bothBg() : bgs ? bgs.bg(true) : MAPS[mapIdx].live ? liveBg() : mapBg() || SIDES[0].bg(false), 0, 0);
@@ -553,6 +567,7 @@ function render() {
   const flash = Math.max(SIDES[0].flash, SIDES[1].flash);
   if (flash > 8) { ctx.fillStyle = `rgba(255,246,230,${Math.min(.75, (flash - 8) / 8)})`; ctx.fillRect(0, 0, 800, 450); }
   if (ended) text(ended, 400, 160, 36, '#ffe08a', 'center');
+  hdHeads(true);
 }
 
 /* ---------- giao diện: menu chính, chọn võ sinh, chọn sàn (ảnh trong assets/, vẽ pixel cỡ thật 800x450) ---------- */
@@ -576,8 +591,8 @@ function liveBg() {
 }
 function mapBg() { const m = MAPS[mapIdx]; return m.img && okImg(art(m.img)) ? art(m.img) : null; }
 // tâm đầu (theo trục ngang) trong ảnh assets/vs-*.png (tính trên ảnh gốc, chưa lật) và hướng mặt của ảnh đó; thêm võ sinh mới thì thêm một dòng
-const HEAD = { khuong: 44, thac: 42, thac3: 42, nhut: 42, long: 35, rage: 31, khoi: 44, tuan: 40, khoa: 46, khoax: 48, nhiem: 44 }, HEADY = { khuong: 5, nhut: 6, rage: 10, long: 7, khoi: 8 }, FACE = { khuong: 1, thac: 1, thac3: 1, nhut: -1, long: -1, rage: 1, khoi: 1, tuan: 1, khoa: 1, khoax: 1, nhiem: 1 };
-const THUMBY = { nhiem: 14, khoax: 15, tuan: 8, khoa: 9 }; // ô chọn nhỏ: hạ khung xuống cho thấy mặt, không chỉ thấy tóc
+const HEAD = { khuong: 44, thac: 42, thac3: 42, nhut: 42, long: 35, rage: 27, khoi: 44, tuan: 40, khoa: 46, khoax: 48, nhiem: 44 }, HEADY = { khuong: 5, nhut: 6, rage: 0, long: 7, khoi: 8 }, FACE = { khuong: 1, thac: 1, thac3: 1, nhut: -1, long: -1, rage: 1, khoi: 1, tuan: 1, khoa: 1, khoax: 1, nhiem: 1 };
+const THUMBY = { rage: 9, nhiem: 14, khoax: 15, tuan: 8, khoa: 9 }; // ô chọn nhỏ: hạ khung xuống cho thấy mặt, không chỉ thấy tóc
 const VS_ALIAS = { thac3: 'thac' }, vsName = id => 'vs-' + (VS_ALIAS[id] || id); // dạng khác của cùng một người dùng chung ảnh
 HEAD.thac3 = HEAD.thac; FACE.thac3 = FACE.thac;
 const MENU = [['cpu'], ['2p'], ['net'], ['watch'], ['train'], ['keys'], ['opts']];
@@ -872,7 +887,7 @@ function perf(ms, gap) {
 function loop(ts) {
   if (NET.role === 'host' && NET.sent !== scene) { NET.sent = scene; netSend({ t: 's', s: scene }); badge(scene === 'fight' ? 0 : -1); }
   if (NET.role === 'guest') {} // khách chỉ xem hình từ chủ phòng
-  else if (scene !== 'fight' && !window.DBG_HOLD) drawUI(ts);
+  else if (scene !== 'fight' && !window.DBG_HOLD) { hdHeads(false); drawUI(ts); }
   else if (ready && !window.DBG_HOLD) { const dt = Math.min(34, ts - last); acc += dt * (slowMo ? .25 : 1); if (!slowMo && dt > 14.5 && acc > 13.5 && acc < 16.66) acc = 16.66; /* màn hình 60Hz: mỗi khung đúng một nhịp */ let n = 0; while (acc >= 16.66) { acc -= 16.66; tick(); n++; } if (n) { const t0 = performance.now(); render(); perf(performance.now() - t0, ts - last); } /* màn 120/144 Hz: chưa sang khung mới thì khỏi vẽ lại */ }
   last = ts; requestAnimationFrame(loop);
 }

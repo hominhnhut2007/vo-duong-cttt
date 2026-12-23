@@ -35,7 +35,7 @@ function ultDraw() {
   if (shake) g.translate(rnd(-shake, shake) / 2, rnd(-shake, shake) / 3);
   if (t < UT.intro) { // cận mặt: cúi nhìn màn hình, ánh xanh hắt lên, tròng kính chạy chữ
     g.fillStyle = '#06070c'; g.fillRect(-40, -40, W + 80, H + 80); const k = 6 + t * .02;
-    stamp({ ...TYPE, head: 6, aF: 20, fF: 40, aB: -10, fB: 10, glint: t > 28 && t < 34 ? 1 : 0 }, 2, 400, 262 + 166 * k, u.f, k);
+    stamp({ ...TYPE, head: 6, aF: 20, fF: 40, aB: -10, fB: 10, glint: t > 28 && t < 34 ? 1 : 0 }, 2, 400, 226 + 148 * k, u.f, k);
     g.fillStyle = 'rgba(70,130,255,.16)'; g.fillRect(0, 0, W, H);
     g.font = '900 13px Consolas,monospace'; for (let i = 0; i < 9; i++) { g.globalAlpha = .35; g.fillStyle = '#9cc4ff'; g.fillText('?? ez gg report ??? lol '.repeat(3).slice((t + i * 5) % 20, (t + i * 5) % 20 + 60), 20, 80 + i * 34 - (t * 2 % 34)); } g.globalAlpha = 1;
     cineText(t < 24 ? '…' : '*lạch cạch*', 400, 416, t < 24 ? 34 : 20, '#e8eaf0', clamp(t / 6, 0, 1) * clamp((UT.intro - t) / 6, 0, 1));
