@@ -13,7 +13,7 @@ function startUlt(a) {
   me.alt = me.vy = 0; me.x = clamp(400 - 200 * f, 100, W - 100); me.face = f; dm.face = -f; dm.x = clamp(400 + 140 * f, 110, W - 110); if (dm.hp > 0) dm.play('hit');
   ult.x0 = me.x;
 }
-const ARMS_UP = { ...IDLE, ...RAISE, cube: 0, fist: 1 };
+const ARMS_UP = { ...IDLES[2], ...RAISE, cube: 0, fist: 1 };
 function ultStep() {
   const u = ult, t = ++u.t, f = u.f, alive = dm.hp > 0 && !over;
   if (t === 2) thud(.3); if (t === UT.intro) { shake = 12; thud(.7); whoosh(); }
@@ -21,18 +21,18 @@ function ultStep() {
   if (t > UT.intro && alive && dm.an !== 'hit') dm.play('hit');
   if (!isAdam()) { // ---- Pháo Quỹ Đạo
     if (t < 130) me.pose = { ...ARMS_UP, aB: 150, fB: 160, y: Math.sin(t / 9) * 2 };
-    else if (t < T_FIRE) me.pose = { ...IDLE, torso: 4, aF: 80, fF: 100, aB: 84, fB: 104, cube: 0, fist: 1, x: 0 };
-    else if (t < T_END + 20) me.pose = { ...IDLE, torso: 14, aF: 90, fF: 90, aB: 92, fB: 92, cube: 0, fist: 1, tL: -34, kL: -6, tR: 36, kR: 20 };
-    else me.pose = { ...IDLE, torso: 8, aF: 60, fF: 80, aB: 60, fB: 80, cube: 0 };
+    else if (t < T_FIRE) me.pose = { ...IDLES[isAdam() ? 3 : 2], torso: 4, aF: 80, fF: 100, aB: 84, fB: 104, cube: 0, fist: 1, x: 0 };
+    else if (t < T_END + 20) me.pose = { ...IDLES[isAdam() ? 3 : 2], torso: 14, aF: 90, fF: 90, aB: 92, fB: 92, cube: 0, fist: 1, tL: -34, kL: -6, tR: 36, kR: 20 };
+    else me.pose = { ...IDLES[isAdam() ? 3 : 2], torso: 8, aF: 60, fF: 80, aB: 60, fB: 80, cube: 0 };
     if (t > UT.intro && t < T_END + 30) dm.alt = 0;
     if (t > 70 && t < 130 && t % 8 === 0) hum();
     if (t === T_FIRE) { flash = 14; shake = 20; thud(1); whoosh(); }
     for (let i = 0; i < HITS; i++) if (t === T_FIRE + 4 + i * T_HIT) { u.a.landed = 1; hurt(u.a, [HIT, 900, 0, 'soft', 1], 'ult'); thud(.3); shake = Math.max(shake, 14); zapSfx(); }
     if (t === T_END) { flash = 22; shake = 34; thud(1); crack(dm.x, true, GOLD); crack(dm.x + 130, true, GOLD); debris(dm.x, GY - 6, 16); hurt(u.a, [FINAL, 900, 26, 'launch', 1], 'ult'); stop = 0; fling(dm, 18 * f, 12, { bounces: 2 }); }
   } else { // ---- Vườn Địa Đàng
-    if (t < A_LIFT) me.pose = { ...IDLE, torso: -4, aF: 100, fF: 112, aB: 100, fB: 112, cube: 0, fist: 0, y: Math.sin(t / 10) * 2 };
-    else if (t < A_SLAM) me.pose = { ...IDLE, torso: 4, aF: 70, fF: 60, aB: 20, fB: 40, cube: 0, fist: 0, y: Math.sin(t / 10) * 2 };
-    else me.pose = { ...IDLE, torso: 18, aF: 50, fF: 40, aB: 30, fB: 30, cube: 0, fist: 0, tL: -30, kL: -6, tR: 36, kR: 20 };
+    if (t < A_LIFT) me.pose = { ...IDLES[isAdam() ? 3 : 2], torso: -4, aF: 100, fF: 112, aB: 100, fB: 112, cube: 0, fist: 0, y: Math.sin(t / 10) * 2 };
+    else if (t < A_SLAM) me.pose = { ...IDLES[isAdam() ? 3 : 2], torso: 4, aF: 70, fF: 60, aB: 20, fB: 40, cube: 0, fist: 0, y: Math.sin(t / 10) * 2 };
+    else me.pose = { ...IDLES[isAdam() ? 3 : 2], torso: 18, aF: 50, fF: 40, aB: 30, fB: 30, cube: 0, fist: 0, tL: -30, kL: -6, tR: 36, kR: 20 };
     if (alive && t > A_LIFT) dm.alt = t < A_SLAM ? lerp(0, 120, ease(clamp((t - A_LIFT) / 50, 0, 1))) + Math.sin(t / 7) * 4 : Math.max(0, dm.alt - 16);
     if (t > UT.intro && t < A_LIFT && t % 10 === 0) { shake = Math.max(shake, 5); thud(.15); }
     if (t === A_LIFT) { shake = 22; thud(1); whoosh(); crack(dm.x, true, '#3cae4a'); }
@@ -96,7 +96,7 @@ function ultDraw() {
     const adam = isAdam(), k = 3.6 + t * .01, gl = clamp((t - 10) / 20, 0, 1);
     g.fillStyle = adam ? '#0c2410' : '#060814'; g.fillRect(-40, -40, W + 80, H + 80);
     for (let i = 0; i < 6; i++) disc(400, 210, 300 - i * 40, adam ? `rgba(122,216,106,${.02 + i * .014 * gl})` : `rgba(143,216,255,${.02 + i * .014 * gl})`);
-    stamp({ ...IDLE, head: 4, shout: t > 34, cube: 0 }, adam ? 3 : 2, 400, 330 + 180 * k, u.f, k);
+    stamp({ ...IDLES[adam ? 3 : 2], head: 4, shout: t > 34, cube: 0 }, adam ? 3 : 2, 400, 330 + 180 * k, u.f, k);
     cineText(t < 28 ? (adam ? 'Cám dỗ…' : 'Vì Trái Đất…') : (adam ? 'Địa Đàng!' : 'Khai hỏa!'), 400, 416, t < 28 ? 30 : 36, '#ffffff', clamp(t / 6, 0, 1) * clamp((UT.intro - t) / 6, 0, 1));
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, W, 40); g.fillRect(0, H - 40, W, 40); if (t > UT.intro - 4) { g.fillStyle = `rgba(255,255,255,${(t - UT.intro + 4) / 4})`; g.fillRect(0, 0, W, H); } return;
   }

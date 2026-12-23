@@ -14,7 +14,7 @@ const patch = (o = {}) => ({ k: .63, tw: -1, hx: 13, hy: 2, R: [38, 37], L: [30,
 const tube = o => ({ k: .5, tw: 1, hy: 2, hd: [8, -66, 34], ...o, hip: p => p.air ? o.air : -(cut4(p, ...o.L, ...o.R) + o.up) });
 const RIG = {
   khuong: f => f === 1 ? patch() : null, thac: f => f < 3 ? patch({ k: .62, hx: 14, R: [39, 38], L: [31, 35], sF: [30, -47, 30, 24], sB: [-30, -47, 28, 24] }) : null, nhut: () => patch(), khoi: () => patch(),
-  tuan: () => tube({ hx: 10, R: [52, 50], L: [52, 50], up: 14, air: -108, sF: [30, -56, 38, 38], sB: [-31, -56, 38, 38] }),
+  tuan: f => f === 1 ? { k: .5, tw: 1, hx: 12, hxB: -16, hy: 0, R: [45.2, 42.6], L: [44.3, 42.0], sF: [32.1, -57.7, 33.9, 28.4], sB: [-31.9, -55.0, 29.1, 21.9], hd: [2.6, -70.7, 40], hip: p => p.air ? -110 : -Math.max(vec(p.tL, 44.3)[1] + vec(p.kL, 42.0)[1] + 26, vec(p.tR, 45.2)[1] + vec(p.kR, 42.6)[1] + 24) } : { k: .5, tw: 1, hx: 12, hxB: -13.0, hy: 0, R: [46.5, 38.1], L: [46.8, 38.6], sF: [30.2, -57.5, 31.2, 24.1], sB: [-34.5, -50.7, 29.1, 18.4], hd: [-0.6, -72.3, 40], hip: p => p.air ? -110 : -Math.max(vec(p.tL, 46.8)[1] + vec(p.kL, 38.6)[1] + 26, vec(p.tR, 46.5)[1] + vec(p.kR, 38.1)[1] + 25.0) },
   khoa: () => tube({ hx: 16, R: [54, 40], L: [54, 40], up: 14, air: -108, sF: [30, -56, 38, 38], sB: [-36, -56, 38, 38] }), khoax: () => tube({ hx: 16, R: [54, 40], L: [54, 40], up: 14, air: -108, sF: [30, -56, 38, 38], sB: [-36, -56, 38, 38] }),
   rage: f => tube({ k: .66, hx: 9, R: [35, 34], L: [35, 34], up: 12, air: -78, hd: [1, -60, 26], sF: [f === 2 ? 17 : 20, -47, 26, 27], sB: [f === 2 ? -17 : -20, -47, 26, 27] }),
   nhiem: () => ({ k: .63, tw: 0, hx: 5, hy: 0, R: [35, 34], L: [35, 34], sF: [-7, -48, 23, 24], sB: [5, -48, 23, 24], hd: [2, -59, 32], hip: p => -8 - (p.rot ? 66 : cut4(p, 35, 34, 35, 34)) }),
@@ -27,7 +27,7 @@ function points(c, p) { // toạ độ các khớp trên sân
   p = seen(p);
   const hip = [p.x || 0, (p.y || 0) + c.hip(p)], T = p.torso || 0, at = v => { const q = rot(v, p.rot || 0); return [CX + (hip[0] + q[0]) * c.k, CY + (hip[1] + q[1]) * c.k]; }, o = { hip: at([0, 0]) };
   for (const [n, s, a, f] of [['aF', c.sF, p.aF, p.fF], ['aB', c.sB, p.aB, p.fB]]) { const S = rot([s[0], s[1]], T), e = vec(a + c.tw * T, s[2]), h = vec(f + c.tw * T, s[3]), E = [S[0] + e[0], S[1] + e[1]]; o[n + 's'] = at(S); o[n + 'e'] = at(E); o[n + 'h'] = at([E[0] + h[0], E[1] + h[1]]); }
-  for (const [n, l, x, a, f] of [['tR', c.R, c.hx, p.tR, p.kR], ['tL', c.L, -c.hx, p.tL, p.kL]]) { const e = vec(a, l[0]), h = vec(f, l[1]), E = [x + e[0], c.hy + e[1]]; o[n + 's'] = at([x, c.hy]); o[n + 'e'] = at(E); o[n + 'h'] = at([E[0] + h[0], E[1] + h[1]]); }
+  for (const [n, l, x, a, f] of [['tR', c.R, c.hx, p.tR, p.kR], ['tL', c.L, c.hxB ?? -c.hx, p.tL, p.kL]]) { const e = vec(a, l[0]), h = vec(f, l[1]), E = [x + e[0], c.hy + e[1]]; o[n + 's'] = at([x, c.hy]); o[n + 'e'] = at(E); o[n + 'h'] = at([E[0] + h[0], E[1] + h[1]]); }
   const N = rot([c.hd[0], c.hd[1]], T), H = rot([0, -c.hd[2]], T + (p.head || 0)); o.torso = at(N); o.head = at([N[0] + H[0], N[1] + H[1]]); return o;
 }
 
@@ -87,7 +87,7 @@ function dragTo(k, wx, wy) {
   if (k === 'torso') { const b = deg(c.hd[0], -c.hd[1]); return setP('torso', clampN(deg(loc[0], -loc[1]) - b, -110, 110)); }
   if (k === 'head') { const N = rot([c.hd[0], c.hd[1]], T); return setP('head', clampN(near(deg(loc[0] - N[0], -(loc[1] - N[1])) - T, 0), -45, 45)); }
   const n = k.slice(0, 2), isArm = n[0] === 'a', lo = isArm ? 'f' + n[1] : 'k' + n[1], s = isArm ? (n === 'aF' ? c.sF : c.sB) : null, l1 = isArm ? s[2] : (n === 'tR' ? c.R : c.L)[0], l2 = isArm ? s[3] : (n === 'tR' ? c.R : c.L)[1];
-  const O = isArm ? rot([s[0], s[1]], T) : [n === 'tR' ? c.hx : -c.hx, c.hy], dx = loc[0] - O[0], dy = loc[1] - O[1], w = isArm ? c.tw * T : 0, d = Math.hypot(dx, dy) || 1;
+  const O = isArm ? rot([s[0], s[1]], T) : [n === 'tR' ? c.hx : c.hxB ?? -c.hx, c.hy], dx = loc[0] - O[0], dy = loc[1] - O[1], w = isArm ? c.tw * T : 0, d = Math.hypot(dx, dy) || 1;
   if (k[2] === 'e') { const was = p[n], a = near(deg(dx, dy) - w, was); setP(n, a); setP(lo, p[lo] + a - was); return; } // kéo khuỷu, gối: khúc ngoài đi theo
   const L = clampN(d, Math.abs(l1 - l2) + 1, l1 + l2 - .3), A = Math.acos(clampN((l1 * l1 + L * L - l2 * l2) / (2 * l1 * L), -1, 1)) / D2R, B = Math.acos(clampN((l2 * l2 + L * L - l1 * l1) / (2 * l2 * L), -1, 1)) / D2R, phi = deg(dx, dy);
   const lim = LIMIT[id] || 0, fwd = isArm ? lim & 1 || p[lo] >= p[n] - 2 : !(lim & 2) && p[lo] > p[n] + 2, a = near((fwd ? phi - A : phi + A) - w, p[n]), f = near((fwd ? phi + B : phi - B) - w, a); setP(n, a); setP(lo, f); // khuỷu, gối giữ đúng chiều gập đang có

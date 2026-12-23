@@ -11,7 +11,7 @@ const ghostTint = a => a.form === 1 ? 'rgb(90,150,255)' : DREAM === 'adam' ? 'rg
 
 class Actor {
   constructor(x, face, form) { this.x = x; this.face = face; this.form = form; this.vy = 0; this.alt = 0; this.hp = 1000; this.en = 100; this.ap = 0; this.chain = []; this.landed = 0; this.ult = 1; this.pose = { ...this.base() }; this.play('idle'); }
-  base() { return IDLE; }
+  base() { return IDLES[vform(this)]; }
   set() { return this.form === 1 ? A1 : DREAM === 'adam' ? A3 : A2; }
   play(n) { this.an = n; this.landed = 0; if (FREE.includes(n)) this.chain = []; this.t = 0; this.i = -1; this.ft = 0; this.from = this.pose; }
   step() {
@@ -31,12 +31,17 @@ class Actor {
     this.pose = STYLE.tween(mix, this.from, { ...this.base(), ...k[1] }, this.ft, k[0], k[2]); // đường đi giữa hai dáng: shared/style.js
     if (a.air) this.pose.air = true;
   }
+  still() { // đã về dáng đứng: vẽ đúng ảnh mẫu từng điểm ảnh
+    const own = (((window.CHINH || {}).tuan || {})[this.form] || {}).idle; return !own && this.an === 'idle' && (this.pose.cube ?? 1) > .5 && BODY.near(this.pose, vform(this));
+  }
   draw(tint, alpha) {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
-    const s = pixelBody(this.pose, vform(this), tint);
-    octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); octx.scale(this.face, 1); octx.drawImage(s, -SX, -SY); octx.restore();
-    const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1); STYLE.draw(g, off); g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
+    const f = vform(this), st = this.still(), ph = st && this._mo ? this._mo.ph : 0, w = v => Math.sin(v) > .25 ? 1 : 0; // nhịp thở: thân và đầu nhích 1 điểm ảnh, lệch pha nhau
+    if (f === 2 && this.cT !== T) { const X = this.x + (this.pose.x || 0) * SPRK * this.face, Y = this.alt || 0, v = clamp((X - (this.cX ?? X)) * this.face, -9, 9), u = clamp(Y - (this.cY ?? Y), -9, 9); this.cX = X; this.cY = Y; this.cT = T; this.cape = lerp(this.cape || 0, -v * 5 + u * 3 - (this.an === 'run' ? 8 + Math.sin(T / 4) * 7 : 0), .22); } // áo choàng bay ngược hướng đi
+    const s = pixelBody(st ? { ...IDLES[f], x: this.pose.x } : this.pose, f, tint, { still: st, bob: w(ph), nod: w(ph - .7), cape: this.cape || 0 }); if (st) { const K = BODY.skel(IDLES[f], f); this.pose.hand = K.hand.map(q => q / SPRK); this.pose.hand2 = K.hand2.map(q => q / SPRK); }
+    octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); octx.scale(this.face, 1); octx.drawImage(s, -BODY.SX, -BODY.SY); octx.restore();
+    const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1); g.drawImage(off, 0, 0); /* dán 1:1, không thu phóng */ g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
   }
 }
 
@@ -311,8 +316,8 @@ function transform() {
   me.alt = me.vy = 0; me.pose = { ...me.pose, x: 0 }; me.play('idle'); cut = { t: seenCut ? CUT.bubble - 30 : 0, dream: Math.random() < .5 ? 'hero' : 'adam', scene: '' }; seenCut = true; fx = []; buf = null; stop = 0;
   if (Math.abs(dm.x - me.x) < 190) dm.x = clamp(me.x + 210 * me.face, 70, W - 70); $('name').textContent = 'Ngủ Mơ';
 }
-function goForm2() { me.form = 2; me.ap = 0; theme(2, DREAM); dreamStage(); me.pose = { ...IDLE }; me.play('idle'); }
-const LIE = { ...IDLE, rot: -90, x: -88, y: 62, torso: 0, head: 0, tL: 4, kL: -4, tR: 16, kR: 8, aB: 78, fB: 104, aF: 66, fF: 104, fist: 0, blink: 1, cube: 0 };
+function goForm2() { me.form = 2; me.ap = 0; theme(2, DREAM); dreamStage(); me.pose = { ...IDLES[vform(me)] }; me.play('idle'); }
+const LIE = { ...IDLE, rot: -90, x: -88, y: 81, torso: 0, head: 0, tL: 4, kL: -4, tR: 16, kR: 8, aB: 78, fB: 104, aF: 66, fF: 104, fist: 0, blink: 1, cube: 0 };
 function cutPose(t) { return t >= CUT.out ? { ...LIE, al: 0 } : { ...LIE, y: 62 + Math.sin(t / 14) }; }
 const bub = () => [clamp(me.x - 105 * me.face, 100, 700), GY - 110];
 function bubbleAt(t) { // [tâm x, tâm y, bán kính] của bong bóng giấc mơ
@@ -364,7 +369,7 @@ function sceneDraw(kind, t) {
     earth(-170, -150, 46); ring(-170, -150, 56, 2, 'rgba(143,216,255,.5)');
     g.fillStyle = '#8a3a24'; g.fillRect(-300, GRY, 600, 160); for (let i = 0; i < 7; i++) { g.fillStyle = '#5a2216'; g.beginPath(); g.ellipse(-250 + i * 85, GRY + 18 + (i % 3) * 22, 30, 7, 0, 0, 6.3); g.fill(); }
     const c = t % 80, punch = c > 34 && c < 46, rec = c > 38 && c < 54;
-    const pose = punch ? { ...CROSS, x: 20, torso: 24, cube: 0 } : c > 24 && c <= 34 ? { ...IDLE, torso: -8, aF: -10, fF: 80, aB: 60, fB: 110, cube: 0 } : { ...IDLE, y: Math.abs(Math.sin(t / 10)) * 3, cube: 0 };
+    const pose = punch ? { ...IDLES[2], ...CROSS, x: 20, torso: 24, cube: 0 } : c > 24 && c <= 34 ? { ...IDLES[2], torso: -8, aF: -10, fF: 80, aB: 60, fB: 110, cube: 0 } : { ...IDLES[2], y: -Math.round(Math.abs(Math.sin(t / 10)) * 1.4) * 2, cube: 0 };
     stamp(pose, 2, -60 + (punch ? 10 : 0), GRY, 1, .55); martian(100, GRY, .65, t, rec);
     if (c > 56 && c < 76) line(100, GRY - 80, 100 - (c - 56) * 14, GRY - 80 + Math.sin(c) * 4, 4, '#ff5a5a'); // tia súng bị chặn
     if (rec) { ring(60, GRY - 80, (c - 38) * 2.4, 3, '#fff'); line(40, GRY - 100, 80, GRY - 60, 4, '#ffd24a'); line(80, GRY - 100, 40, GRY - 60, 4, '#ffd24a'); }
@@ -375,7 +380,7 @@ function sceneDraw(kind, t) {
     box(-210, GRY - 150, 26, 150, '#6a4a2a'); for (const [cx, cy, rr] of [[-198, GRY - 190, 62], [-150, GRY - 160, 46], [-246, GRY - 160, 46], [-198, GRY - 230, 40]]) { disc(cx, cy, rr + 2, OUT); disc(cx, cy, rr, '#3cae4a'); disc(cx - 10, cy - 10, rr * .5, '#5acc5a'); }
     disc(-120, GRY - 100, 6, '#d8342b'); disc(-248, GRY - 120, 6, '#d8342b');
     const bx = 40, seat = GRY - 35; box(bx - 74, seat, 148, 10, '#8a5a30'); box(bx - 64, seat + 10, 10, 31, '#5a3a20'); box(bx + 54, seat + 10, 10, 31, '#5a3a20'); box(bx - 74, seat - 44, 148, 8, '#8a5a30'); box(bx - 64, seat - 36, 8, 36, '#5a3a20'); box(bx + 56, seat - 36, 8, 36, '#5a3a20');
-    stamp({ ...IDLE, torso: 0, head: Math.sin(t / 30) * 3, tL: 90, kL: 0, tR: 90, kR: 0, aF: 14, fF: 30, aB: 8, fB: 24, fist: 0, cube: 0 }, 3, bx, GRY, 1, .55);
+    stamp({ ...IDLES[3], torso: 0, head: Math.sin(t / 30) * 3, tL: 90, kL: 0, tR: 90, kR: 0, aF: 14, fF: 30, aB: 8, fB: 24, fist: 0, cube: 0 }, 3, bx, GRY, 1, .55);
     const lf = (t * .8) % 120; g.fillStyle = '#3cae4a'; g.fillRect(-200 + lf * 1.4 + Math.sin(lf / 8) * 14, -10 + lf * 1.1, 6, 4); // lá rơi
     const bd = (t * 1.5) % 360; g.fillStyle = '#222'; g.fillRect(-300 + bd, -80 + Math.sin(bd / 12) * 10, 6, 2); g.fillRect(-296 + bd, -83 + Math.sin(bd / 12 + 1) * 10, 4, 2); // chim bay
   }
@@ -394,7 +399,7 @@ function cutDraw() {
   }
   if (t >= CUT.out) { // nhảy ra khỏi bong bóng, đáp xuống chỗ đang nằm
     const [bx, by] = bub(), u = clamp((t - CUT.out) / (CUT.wear - CUT.out), 0, 1), x = lerp(bx, me.x, u), y = lerp(by - 20, GY, u) - Math.sin(u * Math.PI) * 70;
-    if (u < 1) stamp(u < .85 ? { ...JUMP.k[1][1], air: true, cube: 0 } : { ...IDLE, cube: 0 }, cut.dream === 'adam' ? 3 : 2, x, y + (u < .85 ? 100 : 0) * lerp(.2, SPRK, u), face, lerp(.2, SPRK, u));
+    if (u < 1) stamp(u < .85 ? { ...IDLES[cut.dream === 'adam' ? 3 : 2], ...JUMP.k[1][1], air: true, cube: 0 } : { ...IDLES[cut.dream === 'adam' ? 3 : 2], cube: 0 }, cut.dream === 'adam' ? 3 : 2, x, y + (u < .85 ? 100 : 0) * lerp(.2, SPRK, u), face, lerp(.2, SPRK, u));
     if (t < CUT.out + 16) ring(bx, by - 20, (t - CUT.out) * 6, Math.max(1, 6 - (t - CUT.out) / 3), '#ffffff');
   }
   if (t >= CUT.wear) { const u = clamp((t - CUT.wear) / 14, 0, 1), out_ = clamp((CUT.end - t) / 12, 0, 1), x = me.x < 400 ? 590 : 210; bars(out_ * .8); line(x - 150 * u, 205, x + 150 * u, 205, 2, RED); cineText(DREAM_NAME[DREAM], x, 192, 32, '#ffffff', u * out_); cineText('Gia Tuấn · dạng 2', x, 230, 16, GOLD, u * out_); }
