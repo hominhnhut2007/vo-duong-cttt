@@ -2,7 +2,7 @@
  * CHỈ đổi dáng lúc vẽ: khung hình chiêu, đòn trúng, sát thương, vị trí đều giữ nguyên, nên không ảnh hưởng cân bằng.
  *   1. Quán tính: thân, đầu, tay (và rìu, kiếm, đuôi, xúc tu) trễ một nhịp rồi vung quá đà một chút trước khi đứng lại.
  *   2. Sức nặng: nhún gối khi tiếp đất, khi hãm chạy, khi đổi hướng, khi tung đòn đứng.
- *   3. Phản ứng: bật đầu và thân khi trúng đòn, dội lại khi đỡ đòn.
+ *   3. Phản ứng: dội lại khi đỡ đòn. Trúng đòn, choáng, văng, ngã, đứng dậy: xem shared/trung-don.js.
  *   4. Cử chỉ riêng khi đứng yên lâu (GESTURE).
  *   5. Mềm khớp: khuỷu và gối gập thêm khi tay, chân đang vung; ống chân trễ theo đùi; giữ dáng nào cũng còn thở và đổi trọng tâm (không đứng hình).
  *   6. Không khớp nào nhảy cóc: khớp đang vẽ xoay tối đa TURN độ mỗi khung, phần còn lại trả ở khung sau, nên cú đấm cú đá luôn có dáng ở giữa.
@@ -134,10 +134,10 @@
   /* gắn vào lớp Actor của một nhân vật. opt: { crouch, busy() } , busy: đang chiếu cảnh phim thì để nguyên dáng */
   function install(Actor, id, opt) {
     Actor.prototype.motId = id; const P = PROFILE[id] || PROFILE.khuong, step = Actor.prototype.step, draw = Actor.prototype.draw; let deep = 0;
-    Actor.prototype.step = function () { deep++; try { return step.apply(this, arguments); } finally { if (!--deep) tick(this, P); } };
+    Actor.prototype.step = function () { deep++; try { return step.apply(this, arguments); } finally { if (!--deep) { tick(this, P); if (window.TRUNGDON) TRUNGDON.tick(this, id, opt); } } };
     Actor.prototype.draw = function (tint, alpha) {
       if (!MOTION.on || alpha !== undefined || !this._mo || opt.busy()) return draw.apply(this, arguments);
-      const real = this.pose, q = shape(this, P, opt.crouch, id); this.pose = q;
+      const real = this.pose, q = window.TRUNGDON ? TRUNGDON.shape(this, shape(this, P, opt.crouch, id), id, opt) : shape(this, P, opt.crouch, id); this.pose = q;
       try { return draw.apply(this, arguments); }
       finally { for (const k of ['hand', 'hand2', 'tip']) if (q[k] !== undefined) real[k] = q[k]; this.pose = real; } // khung xương ghi chỗ bàn tay vào dáng, hiệu ứng đọc lại
     };

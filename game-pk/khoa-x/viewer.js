@@ -39,7 +39,7 @@ class Actor {
       if (tint) { fcx.globalCompositeOperation = 'source-atop'; fcx.fillStyle = tint; fcx.fillRect(0, 0, im.width, im.height); fcx.globalCompositeOperation = 'source-over'; }
       const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.save(); g.globalAlpha = al; g.translate(Math.round(this.x + jx), Math.round(GY - this.alt) + fl); g.scale(this.face, 1); if (window.MOTION) MOTION.paste(g, fcv, -F[1], -F[2], this); else g.drawImage(fcv, -F[1], -F[2]); g.restore(); g.globalAlpha = 1; g.imageSmoothingEnabled = sm; return;
     }
-    octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); octx.scale(this.face, 1); octx.drawImage(s, -SX, -SY); octx.restore();
+    octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); octx.scale(this.face, 1); octx.drawImage(s, -SX, -SY); octx.restore(); if (this.pose.prone && !(this.alt > 0)) octx.clearRect(0, GY + 3, W, H); /* nằm, lộn: áo choàng trải trên mặt đất, không chọc xuống dưới */
     const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1); STYLE.draw(g, off); g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
   }
 }

@@ -37,7 +37,7 @@ class Actor {
       g.save(); g.beginPath(); g.rect(0, 0, W, clip ? GY + 1 : H); g.clip(); g.translate(X, Y); g.scale(this.face, 1); paint(this); g.restore(); // lặn xuống đất thì cắt ở mặt đất
       if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
       g = dst; g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1); g.drawImage(off, 0, 0); g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
-      if (alpha === undefined) { auraDraw(this, true); if (!tint && al === 1) this.hd = { x: X, y: Y, face: this.face, clip }; } return;
+      if (alpha === undefined) { auraDraw(this, true); if (!tint && al === 1) this.hd = { x: X, y: Y, face: this.face, clip, pose: this.pose }; } return;
     }
     const c = 1;
     const dst = g; g = octx; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = false;
