@@ -102,7 +102,7 @@
     /* tay, chân đang vung nhanh thì khuỷu, gối gập thêm; dừng thì duỗi ra từ từ */
     for (const [B, f] of [[m.bend, .8], [m.knee, .5]]) for (const k in B) { const v = m.prev && num(p[k]) && num(m.prev[k]) ? Math.abs(p[k] - m.prev[k]) : 0, to = v > 75 ? 0 : v * f; B[k] += (to - B[k]) * (to > B[k] ? .3 : .16); }
     /* nhịp thở: đứng yên thì chậm, đang đánh thì nhanh hơn; ngã, bay thì tắt dần */
-    const calm = GROUNDED(a.an) || a.an === 'guard'; m.ph += a.an === 'idle' ? .062 : .1; m.live += ((/^(down|launch|lose)$/.test(a.an) ? 0 : a.an === 'run' ? .3 : calm ? 1 : .6) - m.live) * .08;
+    const calm = GROUNDED(a.an) || a.an === 'guard'; m.ph += a.an === 'idle' ? met(a) ? .105 : .062 : .1; m.th = clamp((m.th || 0) + (a.an === 'idle' && !(a.alt > 0) ? .04 : -.25), 0, 1); m.live += ((/^(down|launch|lose)$/.test(a.an) ? 0 : a.an === 'run' ? .3 : calm ? 1 : .6) - m.live) * .08;
     if (m.sq && ++m.sq.t > m.sq.dur + 3) m.sq = null;
     /* giới hạn tốc độ xoay của dáng vẽ ra; đang lộn, đang ẩn hoặc vừa đổi dạng thì theo ngay dáng thật */
     const S0 = m.prev && !p.rot && !m.prev.rot && (p.al ?? 1) > .3 && (m.prev.al ?? 1) > .3 && !p.snap ? m.shown : null; m.shown = {}; const Z = look(a, P, m); m.look = Z;
@@ -262,6 +262,27 @@
     c.restore();
   }
 
+  /* nhịp thở khi đứng yên (mẫu: Idle của Pixel Prototype Player): bàn chân đứng im, gối chùng, thân hạ rồi nâng 3 px, ngực và đầu theo trễ. Hít vào hết là đúng y ảnh mẫu.
+   * Không đổi dáng: lúc dán hình người lên sân thì xê từng dải hàng ngang, bớt hoặc lặp đúng một hàng ở chỗ nối, nên nét vẽ giữ nguyên.
+   * THO: số px (mặc định 3; ai đã có nhún riêng khi dán ảnh thì 2). Máu dưới 30%: thở gấp và sâu hơn. m.th: 0..1 hiện dần khi đứng yên, tan nhanh khi cử động */
+  const THO = { rage1: 2, rage2: 2, khoa2: 2, khoax2: 0, thac2: 2, thac3: 2 }, met = a => a.hp > 0 && a.hp < 300;
+  function hoi(a, id) { // bảng dải: [từ hàng nào (tọa độ sân), hạ mấy px], xếp từ trên xuống
+    const m = a._mo, c = window.KHUNG && KHUNG.RIG[id] && KHUNG.RIG[id](id === 'khuong' ? 1 : a.form), A = THO[id + a.form] ?? 3; if (!c || !A || !(m.th > .02)) return null;
+    const p = opt0(a), hip = -c.hip({ ...p, air: 0, rot: 0 }) * c.k, y = 412 + (y0(a, id) || 0) * c.k, sh = hip + -(c.sF || [0, -45])[1] * c.k * .8, neck = hip + (-c.hd[1] + c.hd[2] * .1) * c.k, am = (met(a) ? A + 1 : A) * smooth(m.th), at = lag => Math.round((1 + S(m.ph - lag)) / 2 * am);
+    const T = at(0), V = at(.45), D = at(.95), L = [[-1e4, D], [y - neck, V], [y - (hip + sh) / 2, T]]; for (let i = 1; i <= T; i++) L.push([y - hip * (1 - .8 * i / (T + 1)), T - i]); // ống chân rút dần, rải đều từ hông xuống cổ chân
+    const Q = L.map(q => [Math.round(q[0]), q[1]]); return Q.some(q => q[1]) ? Q : null;
+  }
+  const opt0 = a => { const q = a.pose || {}; return { tL: q.tL || 0, kL: q.kL || 0, tR: q.tR || 0, kR: q.kR || 0 }; };
+  function xep(c, Q, ve) { // trong lúc vẽ người: mọi hình dán lên sân đều đi theo bảng dải
+    const M0 = c.getTransform(), goc = CanvasRenderingContext2D.prototype.drawImage; if (M0.b || M0.c || !M0.d) return ve();
+    c.drawImage = function (im, ...v) {
+      const M = c.getTransform(), W = im.naturalWidth || im.width, H = im.naturalHeight || im.height; let sx = 0, sy = 0, sw = W, sh = H, x, y, w, h; if (v.length === 2) { [x, y] = v; w = W; h = H; } else if (v.length === 4) [x, y, w, h] = v; else [sx, sy, sw, sh, x, y, w, h] = v;
+      const k = M.d / M0.d, f = (M.f - M0.f) / M0.d; if (Math.abs(M.b) > 1e-6 || Math.abs(M.c) > 1e-6 || !(k > 0) || !(h > 0)) return goc.call(c, im, ...v); const Y0 = y * k + f, Y1 = (y + h) * k + f, r = sh / (Y1 - Y0); // Y: tọa độ sân
+      for (let i = 0; i < Q.length; i++) { const a = Math.max(Y0, Q[i][0]), z = Math.min(Y1, i + 1 < Q.length ? Q[i + 1][0] : 1e9); if (z <= a) continue; const o = Q[i][1], cuoi = z >= Y1, o2 = cuoi ? o : Q[i + 1][1], n = Math.min(z + o2 - o, Y1) - a; if (n <= 0) continue; goc.call(c, im, sx, sy + (a - Y0) * r, sw, n * r, x, (a + o - f) / k, w, n / k); }
+    };
+    try { return ve(); } finally { delete c.drawImage; }
+  }
+
   const CLIPPED = { khoi1: 6, khuong1: 5 }; // búa bổ xuống thì cắm vào đất, bao kiếm lúc ngã không thọc qua sàn
   /* gắn vào lớp Actor của một nhân vật. opt: { crouch, busy() } , busy: đang chiếu cảnh phim thì để nguyên dáng */
   function install(Actor, id, opt) {
@@ -271,7 +292,8 @@
       if (!MOTION.on || alpha !== undefined || !this._mo || opt.busy()) return draw.apply(this, arguments);
       const real = this.pose, q = window.TRUNGDON ? TRUNGDON.shape(this, shape(this, P(this), opt.crouch, id), id, opt) : shape(this, P(this), opt.crouch, id); legs(this, q, id); floor(this, q, id, opt); q.land = !(this.alt > 0); this._q = q; const cut = q.land && CLIPPED[id + this.form] && typeof ctx !== 'undefined'; if (cut) { ctx.save(); ctx.beginPath(); ctx.rect(-400, -400, 1600, 412 + 400 + CLIPPED[id + this.form]); ctx.clip(); } this.pose = q; const x = this.x; this.x += wall(this, q, id);
       if (this._mo.bay > .02 && typeof ctx !== 'undefined' && BAY[id + this.form] && !(this.alt > 0)) bayFx(ctx, id + this.form, this.x, 412 + Math.min(0, q.y || 0) * (KHUNG.RIG[id](this.form) || { k: .5 }).k, this.face, this._mo.bay, this._mo.bn);
-      try { return draw.apply(this, arguments); }
+      const Q = typeof ctx !== 'undefined' && !(this.alt > 0) ? hoi(this, id) : null; if (Q) for (const z of ['by', 'hy', 'hd', 'bob', 'nod']) if (num(q[z])) q[z] = 0; // nhịp thở cũ 1 px của từng người: thay bằng nhịp chung
+      try { return Q ? xep(ctx, Q, () => draw.apply(this, arguments)) : draw.apply(this, arguments); }
       finally { if (cut) ctx.restore(); this.x = x; for (const k of ['hand', 'hand2', 'tip', 'core', 'feet', 'crown']) if (q[k] !== undefined) real[k] = q[k]; this.pose = real; } // khung xương ghi chỗ bàn tay vào dáng, hiệu ứng đọc lại
     };
   }
