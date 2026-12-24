@@ -33,6 +33,7 @@ Bấm đúp `index.html` cũng chơi được, nhưng bản đó đọc code t�
 | Thư mục / file | Nội dung |
 |---|---|
 | `game-pk/dau/arena.js` | Sân đấu: điều khiển, trọng tài, sát thương, máy đánh |
+| `game-pk/dau/menu.js` | Menu chính: cảnh mở màn, tượng các chế độ chơi. Sửa tượng xong chạy `node game-pk/dau/menu.test.js` |
 | `game-pk/dau/bundle.js` | **File tự sinh, không sửa tay** |
 | `game-pk/shared/` | Nét pixel, sân và giao diện dùng chung cho mọi nhân vật |
 | `game-pk/<nhân-vật>/rig.js` | Hình nhân vật và cách ghép tay chân |
@@ -89,15 +90,9 @@ Vào trang repo, bấm **Compare & pull request**, ghi đã sửa gì (có ảnh
 
 ## 6. Quy tắc vẽ nhân vật
 
-- Tất cả là pixel art trên sân 800×450, vẽ tỉ lệ 1:1.
-- Cùng nét với **Duy Khương**: cao khoảng 185–200 px, đầu khoảng 54×50 px, chân tay dày, đổ bóng nhiều sắc độ, viền tối mảnh. Không chibi, không mắt to anime, không tô phẳng.
-- Ngoại lệ duy nhất: **Minh Nhựt** theo style Bleach vs Naruto, người nhỏ khoảng 120 px.
-- Đầu đặt đúng điểm neo của Khương, cổ ngắn, cằm chồng lên cổ áo.
-- Dáng đứng: chân dạng rộng, gối hơi gập, thân hơi nghiêng trước, tay gập gần người.
-- Vai, khuỷu, hông, gối phải liền ở mọi dáng (thủ, đấm, đá, ngã), không hở khớp.
-- Quần dài liền một ống từ hông tới giày.
-- Ảnh người thật chỉ để lấy đặc điểm (tóc, kính, đồ), không đổi nét vẽ theo ảnh.
-- Xong phải đặt cạnh Duy Khương trong sân đấu để so.
+- Tất cả là pixel art trên sân 800×450.
+- Mỗi nhân vật vẽ theo ý chủ dự án cho từng người, không bắt buộc cùng nét hay cùng tỉ lệ với Duy Khương.
+- Khớp cơ thể, quần dài và cách soi ảnh trước khi báo xong: theo [CLAUDE.md](CLAUDE.md).
 
 ## 7. Nếu dùng AI (Claude Code, Cursor...)
 

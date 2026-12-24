@@ -1,6 +1,6 @@
 /* Sàn đấu động "Võ Đường CTTT": vẽ hoàn toàn bằng canvas, không cần ảnh.
- *   SAN.draw(ctx, heat)  vẽ cả màn 800x450. heat 0..1: khán giả hào hứng cỡ nào (sân đấu tăng khi có đòn trúng, K.O.).
- *   SAN.thumb()          ảnh tĩnh cho ô chọn sàn.   SAN.menu(ctx)  đèn quét và pháo giấy cho menu chính.
+ *   SAN.draw(ctx, heat, time, quiet)  vẽ cả màn 800x450. heat 0..1: khán giả hào hứng cỡ nào (sân đấu tăng khi có đòn trúng, K.O.).
+ *   SAN.thumb()          ảnh tĩnh cho ô chọn sàn.   quiet: võ đường vắng, không môn sinh, không trống (menu chính).
  * Phần đứng yên (tường, cột, sàn gỗ) vẽ một lần rồi giữ lại, mỗi khung chỉ vẽ phần động. Mọi toạ độ chẵn 2 px cho ra nét pixel. */
 (() => {
   const W = 800, H = 450, FLOOR = 346, S = Math.sin, TAU = 6.283;
@@ -110,7 +110,7 @@
   }
   function petals(g, t, n, front) { for (let i = 0; i < n; i++) { const s = i + (front ? 60 : 0), v = .5 + rnd(s) * .7, k = (t * v + rnd(s + 5) * 900) % 560, x = ((rnd(s + 9) * 940 - t * .35 * v + S(t / 40 + s) * 16) % 860 + 860) % 860 - 30, y = 70 + k * .72, z = front ? 6 : 4, f = Math.abs(S(t / 14 + s)); if (y > 448) continue; R(g, x, y, z, 2 + f * (z - 2), i % 3 ? '#ffb4c8' : '#f58aa8'); } }
 
-  function draw(g, heat = 0, time) {
+  function draw(g, heat = 0, time, quiet) {
     if (!back) { back = buildBack(); wall = buildWall(); glow = soft(80, 'rgba(255,150,70,.6)'); shine = soft(60, 'rgba(255,180,90,.5)'); crowd = buildCrowd(); t0 = performance.now(); }
     const t = time !== undefined ? time : (performance.now() - t0) * .06, fast = window.STYLE && STYLE.fast; // t: đếm theo khung 60 fps
     g.save(); g.imageSmoothingEnabled = false; g.globalAlpha = 1;
@@ -121,9 +121,9 @@
     branch(g, t);
     g.drawImage(wall, 0, 0);
     // môn sinh và trống
-    for (const p of crowd) pupil(g, p, t, heat);
+    if (!quiet) { for (const p of crowd) pupil(g, p, t, heat);
     g.fillStyle = 'rgba(34,14,32,.34)'; g.fillRect(0, 284, W, 64); // khán giả tối hơn một nấc để hai người đấu nổi lên
-    drum(g, 128, t, heat); drum(g, 672, t, heat);
+    drum(g, 128, t, heat); drum(g, 672, t, heat); }
     // đèn lồng
     [[96, 26], [292, 48], [508, 48], [704, 26]].forEach(([x, l], i) => lantern(g, x, l, t, i, heat));
     sign(g, t);
@@ -138,16 +138,8 @@
     g.restore();
   }
 
-  /* menu chính: đèn sân khấu quét qua lại, pháo giấy rơi */
-  function menu(g) {
-    const t = performance.now() * .06; g.save(); g.globalCompositeOperation = 'lighter';
-    [100, 206, 294, 506, 594, 700].forEach((x, i) => { const a = S(t / 60 * .7 + i * 1.3) * 90, k = g.createLinearGradient(0, 30, 0, 380); k.addColorStop(0, `rgba(255,226,160,${.2 + .06 * S(t / 11 + i)})`); k.addColorStop(1, 'rgba(255,200,140,0)'); g.fillStyle = k; g.beginPath(); g.moveTo(x - 7, 30); g.lineTo(x + 7, 30); g.lineTo(x + a + 52, 380); g.lineTo(x + a - 52, 380); g.fill(); });
-    g.globalCompositeOperation = 'source-over'; const C = ['#ffd23a', '#e8352b', '#5ab4ff', '#7cff9a', '#ff9ad5'];
-    for (let i = 0; i < 46; i++) { const v = .6 + rnd(i) * .9, y = (t * v + rnd(i + 5) * 470) % 470 - 10, x = rnd(i + 9) * W + S(t / 30 + i) * 14, f = Math.abs(S(t / 9 + i)); R(g, x, y, 4, 2 + f * 4, C[i % 5]); }
-    g.restore();
-  }
   let th = null; const thumb = () => { if (!th) { th = mk(W, H); draw(th.getContext('2d'), .5, 40); } return th; };
-  window.SAN = { draw, thumb, menu };
+  window.SAN = { draw, thumb };
 })();
 
 /* ---------- sàn rộng nhiều lớp ----------

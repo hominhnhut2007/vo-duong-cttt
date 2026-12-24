@@ -4,13 +4,13 @@
 
 ### Khớp cơ thể phải đúng logic người (mọi nhân vật, mọi dạng)
 
-Ở mọi dạng (dạng 1, dạng 2, biến hình, ultimate) và mọi dáng (đứng, chạy, nhảy, đánh, đá, thủ, ngã, bị hất), thân thể phải chuyển động như khớp người thật:
+Ở mọi dạng (kể cả dạng 3, biến hình, ultimate) và mọi dáng (đứng, chạy, nhảy, đánh, đá, thủ, ngã, bị hất), thân thể phải chuyển động như khớp người thật:
 
 - Chuỗi khớp: thân → vai → khuỷu → cổ tay; thân → hông → gối → mắt cá; thân → cổ → đầu. Mỗi đoạn xoay quanh khớp của nó, không trượt, không tách rời, không lơ lửng.
-- Chiều dài từng đoạn (đùi, cẳng chân, cánh tay, cẳng tay) giữ nguyên ở mọi dáng, không co giãn để "chữa" tư thế.
-- Gối chỉ gập về một phía (ống chân gập ra sau đùi), khuỷu chỉ gập về một phía (cẳng tay gập vào trước), không ưỡn ngược. Vai và hông xoay rộng hơn nhưng không bẻ ngoặt quá khả năng người (tay không xoắn qua đầu, chân không bẻ ra sau lưng).
-- Hai bàn chân, khi đứng hay chạy, phải chạm đất hợp lý theo độ gập của gối và hông; không có chân treo trong khi thân đứng yên, không có đầu gối đi xuyên thân.
+- Chiều dài từng đoạn (đùi, cẳng chân, cánh tay, cẳng tay) giữ nguyên ở mọi dáng, không co giãn để "chữa" tư thế. Ngoại lệ: nhịp thở khi đứng yên, ống chân được rút tối đa 2 px.
+- Gối chỉ gập về một phía (ống chân gập ra sau đùi), khuỷu chỉ gập về một phía (cẳng tay gập vào trước), không ưỡn ngược. Ngoại lệ: chân sau của thế tấn, bàn chân chạm đất, gối được xoè ngang. Vai và hông xoay rộng hơn nhưng không bẻ ngoặt quá khả năng người (tay không xoắn qua đầu, chân không bẻ ra sau lưng).
+- Hai bàn chân, khi đứng hay chạy (trừ dạng lơ lửng), phải chạm đất hợp lý theo độ gập của gối và hông; không có chân treo trong khi thân đứng yên, không có đầu gối đi xuyên thân.
 - Đầu xoay quanh cổ ở mức người xoay được, cằm chồng lên cổ áo, không nhấc đầu rời cổ.
 - Dạng 2 lơ lửng hoặc có phụ kiện không phải người (xúc tu, rồng, vệ tinh, xích) vẫn phải có thân người ghép đúng khớp. Phụ kiện bám vào một khớp hợp lý (vai, lưng, cổ tay), không mọc ra từ chỗ vô lý.
 - Quần dài liền một ống từ hông tới giày, có nếp gối và lai, theo đúng khớp hông và gối.
-- Kiểm tra: soi ảnh phóng 3 lần ở các dáng thủ, đấm, đá, ngã, nhảy, biến hình, ở cả hai dạng, trước khi báo xong. Thấy đoạn nào cong sai chiều, giãn dài, hở khớp hay xuyên thân thì sửa tư thế (moves) hoặc khung xương (rig) rồi soi lại.
+- Kiểm tra: soi ảnh phóng 3 lần ở các dáng thủ, đấm, đá, ngã, nhảy, biến hình, ở mọi dạng, trước khi báo xong. Thấy đoạn nào cong sai chiều, giãn dài, hở khớp hay xuyên thân thì sửa tư thế (moves) hoặc khung xương (rig) rồi soi lại.
