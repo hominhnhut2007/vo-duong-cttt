@@ -22,8 +22,8 @@ Các nút bên dưới màn hình game:
 | Xem máy đấu máy | Cả hai bên do máy điều khiển |
 | P1 / P2 ⟳ | Bấm để đổi nhân vật của mỗi bên |
 | Đấu lại (R) | Bắt đầu lại hiệp |
-| Nạp đầy cả hai (3) | Đầy năng lượng để thử tuyệt kỹ |
-| Xem chậm (T) | Chạy chậm để xem chiêu |
+| Nạp đầy cả hai (3) | Chỉ ở luyện tập. Đầy năng lượng để thử tuyệt kỹ |
+| Xem chậm (T) | Chỉ ở luyện tập. Chạy chậm để xem chiêu |
 
 Nhân vật: **Duy Khương**, **Diệp Thác**, **Minh Nhựt**, **Nhật Minh**.
 

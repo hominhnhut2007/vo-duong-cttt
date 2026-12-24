@@ -246,7 +246,8 @@ async function loadChar(id, slot) {
     src += t + '\n;';
   }
   src = src.replace(/([\w.]*\bx) < -(\d+) \|\| \1 > W \+ \2\b/g, (_, x, n) => `${x} < -${+n + 400} || ${x} > W + ${+n + 400}`); // sân rộng: đạn bay khuất màn một đoạn mới tắt
-  src = src.replace(/\b(?:[4-8]0|72), W - (?:[4-8]0|72)\b/g, `${WALL}, W - ${WALL}`); // tường của từng nhân vật (70, 80...) dời ra sát mép màn
+  src = src.replace(/\b(?:[4-8]0|72), W - (?:[4-8]0|72)\b/g, `${WALL}, W - ${WALL}`) // tường của từng nhân vật (70, 80...) dời ra sát mép màn
+    .replace(/([<>]=? W - )7[02]\b/g, `$1${WALL}`).replace(/(\bx <= )72\b/g, `$1${WALL}`).replace(/< 70 \? -1 : 1/g, `< ${WALL} ? -1 : 1`); // chỗ xét đã chạm tường chưa: dội tường, dịch chuyển ra sau lưng
   src = src.replace("IMG.src = 'atlas.png'", `IMG.src = '${FROM_FILE ? window.BUNDLE[c.dir + 'atlas.png'] : c.dir + 'atlas.png'}'`);
   const els = { c: cv, say: el('say' + slot), name: el('name' + slot), dlg: el('dlg' + slot) || document.createElement('div'), psi: el('psi' + slot), btns: document.createElement('div'), ttl: document.createElement('div'), paths: document.createElement('div'), p2: document.createElement('div') };
   const fakeDoc = { getElementById: k => els[k] || document.createElement('div'), createElement: k => document.createElement(k) };
@@ -454,14 +455,20 @@ function supHud(s, r) { // ô nhỏ cạnh thanh năng lượng: chân dung hỗ
   if (q.cd && !q.st) outlined(String(Math.ceil(q.cd / 60)), x + 15, y + 21, 14, '#ffffff', 'center'); else if (ok) { ctx.fillStyle = '#1a0a10'; ctx.fillRect(r ? x - 6 : x + 22, y - 8, 14, 13); outlined(NET.role ? 'O' : SKEY(r), r ? x + 1 : x + 29, y + 3, 10, '#ffe04a', 'center'); }
 }
 function supCard(sl, r) { // màn chọn: ô hỗ trợ dưới tên võ sinh
-  const on = pick.step === sl && pick.ph, id = on ? IDS[pick.cs[sl]] : pick.sup[sl]; if (!on && !(pick.step > sl)) return; const x = r ? 780 - 44 : 20, y = 92, al = r ? 'right' : 'left', tx = r ? x - 8 : x + 52;
+  const on = pick.step === sl + 2, id = on ? IDS[pick.cs[sl]] : pick.sup[sl]; if (pick.step < sl + 2) return; const x = r ? 780 - 44 : 20, y = 92, al = r ? 'right' : 'left', tx = r ? x - 8 : x + 52;
   ctx.fillStyle = 'rgba(24,9,14,.85)'; ctx.fillRect(x - 2, y - 2, 48, 48); ctx.strokeStyle = on ? '#ffe04a' : '#8a6030'; ctx.strokeRect(x - 1.5, y - 1.5, 47, 47);
   if (id) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, 44, 44); ctx.clip(); face(id, x, y, HEAD[id] - 11, 1 + (THUMBY[id] ?? HEADY[id] ?? 0), 22, 22, 44, 44, (FACE[id] > 0) === r); ctx.restore(); }
   else outlined(on && pick.cs[sl] === IDS.length ? '?' : '—', x + 22, y + 30, 20, '#d8d2e4', 'center');
   outlined('HỖ TRỢ', tx, y + 14, 9, '#ffe04a', al); outlined(id ? CHARS[id].name : on && pick.cs[sl] === IDS.length ? 'Ngẫu nhiên' : 'Không', tx, y + 31, 13, id ? COLORS[id] : '#d8d2e4', al);
 }
-function supCursor(i, x, y, T) { if (pick.cs[pick.step] !== i) return; ctx.strokeStyle = uiT % 30 < 15 ? '#ffffff' : '#ffe04a'; ctx.lineWidth = 3; ctx.strokeRect(x - 1.5, y - 1.5, T + 3, T + 3); ctx.lineWidth = 1; ctx.fillStyle = '#ffe04a'; ctx.fillRect(x, y - 8, T, 8); ctx.fillStyle = '#241a08'; ctx.font = '800 7px "Segoe UI",system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('HỖ TRỢ', x + T / 2, y - 1); ctx.textAlign = 'left'; }
-const supHint = () => { const id = IDS[pick.cs[pick.step]]; return id === pick.chosen[pick.step] ? 'Đang là võ sinh chính, chọn người khác' : id ? SUP[id].note + ' · J chốt · K quay lại' : pick.cs[pick.step] === IDS.length ? 'Ngẫu nhiên · J chốt · K quay lại' : 'Đấu không có hỗ trợ · J chốt · K quay lại'; };
+function supCursor(i, x, y, T) { if (pick.cs[pick.step - 2] !== i) return; ctx.strokeStyle = uiT % 30 < 15 ? '#ffffff' : '#ffe04a'; ctx.lineWidth = 3; ctx.strokeRect(x - 1.5, y - 1.5, T + 3, T + 3); ctx.lineWidth = 1; ctx.fillStyle = '#ffe04a'; ctx.fillRect(x, y - 8, T, 8); ctx.fillStyle = '#241a08'; ctx.font = '800 7px "Segoe UI",system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('HỖ TRỢ', x + T / 2, y - 1); ctx.textAlign = 'left'; }
+const sideName = r => NET.role === 'host' ? (r ? 'KHÁCH' : 'CHỦ PHÒNG') : r ? (mode === '2p' ? 'P2' : 'MÁY') : 'P1';
+function supPanel(x, y, w) { // bước chọn hỗ trợ: bảng tả người đang chỉ vào
+  const sl = pick.step - 2, c = pick.cs[sl], id = IDS[c], own = id && id === pick.chosen[sl]; panel(x, y, w, 88, true);
+  outlined('HỖ TRỢ CHO ' + sideName(sl), x + 10, y + 20, 11, '#ffe04a'); outlined(CHARS[pick.chosen[sl]].name, x + w - 10, y + 20, 11, COLORS[pick.chosen[sl]], 'right');
+  outlined(id ? CHARS[id].name : c === IDS.length ? 'Ngẫu nhiên' : 'Không cần', x + 10, y + 46, 17, id ? COLORS[id] : '#fff6e0');
+  outlined(own ? 'Đang là võ sinh chính, chọn người khác' : id ? SUP[id].note : c === IDS.length ? 'Để máy chọn giúp một người' : 'Đấu không có người hỗ trợ', x + 10, y + 70, 11, own ? '#ff8a6a' : '#d8d2e4');
+}
 
 /* ---------- hiệp đấu ---------- */
 /* cảnh vào sân đầu trận: máy quay zoom vào người bên trái diễn, lia sang người bên phải diễn, rồi lùi ra và bắt đầu đánh */
@@ -602,8 +609,8 @@ addEventListener('keydown', e => {
   if (!SIDES[1]) return; audio();
   if (MAP.some(M => Object.values(M).flat().includes(e.code))) e.preventDefault();
   const first = !held[e.code]; held[e.code] = 1; if (!first) return;
-  if (e.code === 'KeyR') spawn(); if (e.code === 'KeyT') slowMo = !slowMo;
-  if (e.code === 'Digit3') for (const s of SIDES) { const m = s.me(); m.en = 300; if (m.form === 1 && s.id === 'khuong') m.ctx = 100; }
+  if (e.code === 'KeyR') spawn(); if (e.code === 'KeyT' && mode === 'train') slowMo = !slowMo; // xem chậm, nạp đầy: chỉ để tập và thử chiêu
+  if (e.code === 'Digit3' && mode === 'train') for (const s of SIDES) { const m = s.me(); m.en = 300; if (m.form === 1 && s.id === 'khuong') m.ctx = 100; }
   if (over || introT < INTRO_LEN || SIDES.some(s => s.cut() || s.ult())) return;
   for (const slot of [0, 1]) if (isHuman(slot)) press(slot, e.code);
 });
@@ -855,13 +862,14 @@ const MENU = DIEN.IDS, MENU_DESC = { cpu: 'Một mình đấu với máy', '2p':
 const MODE_NAME = { cpu: 'ĐẤU VỚI MÁY', '2p': 'HAI NGƯỜI', watch: 'MÁY ĐẤU MÁY', train: 'LUYỆN TẬP' };
 function hushDom() { for (const k of ['say0', 'say1', 'name0', 'name1']) if (el(k)) el(k).textContent = ''; for (const k of ['dlg0', 'dlg1']) if (el(k)) el(k).style.display = 'none'; } // chữ nói/tên chiêu của trận trước không đè lên menu
 function toMenu() { if (NET.role) netLeave(); hushDom(); if (window.AM) AM.leave(); scene = 'menu'; overlay = menuGo = null; pick = null; for (const k in held) held[k] = 0; }
-const newPick = () => ({ step: 0, cur: [IDS.indexOf(p1), Math.max(0, IDS.indexOf(p2))], ph: 0, cs: [IDS.length + 1, IDS.length + 1], sup: [null, null], chosen: [null, null], map: mapIdx });
+// step: 0, 1 võ sinh của P1, P2 · 2, 3 hỗ trợ của P1, P2 · 4 sàn đấu
+const newPick = () => ({ step: 0, cur: [IDS.indexOf(p1), Math.max(0, IDS.indexOf(p2))], cs: [IDS.length + 1, IDS.length + 1], sup: [null, null], chosen: [null, null], map: mapIdx });
 function launch() { // chốt chọn: nạp hai võ sinh rồi vào trận
   p1 = pick.chosen[0]; p2 = pick.chosen[1]; sps = [0, 1].map(i => pick.sup && pick.sup[i] || null); mapIdx = pick.map; scene = 'load'; ready = false;
   start().then(() => { ready = true; scene = 'fight'; }).catch(e => { el('err').textContent = 'Không mở được sân đấu: ' + e.message; console.error(e); toMenu(); });
 }
 function uiKey(code, who = 'local') { // tiếng bấm: so trước và sau, có đổi gì mới kêu
-  const look = () => [menuGo ? 'go' : scene, overlay, menuSel, optSel, pick && [pick.step, pick.map, pick.cur.join(), pick.chosen.join(), pick.ph, pick.cs].join('|'), RULES.hp.join() + RULES.sec, slowMo, !!STYLE.fast], a = look(), done = uiKey0(code, who), b = look(), diff = i => a[i] !== b[i];
+  const look = () => [menuGo ? 'go' : scene, overlay, menuSel, optSel, pick && [pick.step, pick.map, pick.cur.join(), pick.chosen.join(), pick.cs].join('|'), RULES.hp.join() + RULES.sec, slowMo, !!STYLE.fast], a = look(), done = uiKey0(code, who), b = look(), diff = i => a[i] !== b[i];
   if (window.AM && done) { const step = q => q && +q.split('|')[0], back = ['KeyK', 'Escape', 'Backspace', 'Numpad2', 'Period'].includes(code); if (a.some((_, i) => diff(i))) AM.play(back && !diff(2) ? 'lui' : diff(0) || diff(1) || step(a[4]) !== step(b[4]) ? 'chot' : 'chon', { v: .7 }); if (b[0] === 'load' && diff(0)) AM.play('trong', { v: .9 }); }
   return done;
 }
@@ -886,12 +894,12 @@ function uiKey0(code, who) {
   }
   if (scene === 'select') {
     const st = pick.step, n = IDS.length + 1, COLS = 6;
-    if (NET.role === 'host' && (st === 1) !== (who === 'net') && !(back && who === 'local')) return true; // online: khách chọn người 2, chủ phòng chọn người 1 và sàn
-    if (st < 2 && pick.ph) { // chọn người hỗ trợ: 10 võ sinh, ngẫu nhiên, hoặc không cần
-      const k = IDS.length + 2; let c = pick.cs[st];
-      if (lf) c = (c + k - 1) % k; if (rt) c = (c + 1) % k; if (up && c - COLS >= 0) c -= COLS; if (dn && c + COLS < k) c += COLS; pick.cs[st] = c;
-      if (ok) { const free = IDS.filter(i => i !== pick.chosen[st]), id = c === IDS.length ? free[Math.random() * free.length | 0] : c < IDS.length ? IDS[c] : null; if (id && id === pick.chosen[st]) return true; pick.sup[st] = id; pick.ph = 0; pick.step++; }
-      if (back) { pick.ph = 0; pick.chosen[st] = null; }
+    if (NET.role === 'host' && (st === 1 || st === 3) !== (who === 'net') && !(back && who === 'local')) return true; // online: khách chọn võ sinh và hỗ trợ của người 2, chủ phòng chọn phần người 1 và sàn
+    if (back) { if (!st) toMenu(); else { pick.step--; if (st < 3) pick.chosen[st - 1] = null; else if (st < 5) pick.sup[st - 3] = null; } return true; } // lùi một bước, bỏ lựa chọn của bước đó
+    if (st === 2 || st === 3) { // chọn người hỗ trợ: các võ sinh, ngẫu nhiên, hoặc không cần
+      const k = IDS.length + 2, sl = st - 2; let c = pick.cs[sl];
+      if (lf) c = (c + k - 1) % k; if (rt) c = (c + 1) % k; if (up && c - COLS >= 0) c -= COLS; if (dn && c + COLS < k) c += COLS; pick.cs[sl] = c;
+      if (ok) { const free = IDS.filter(i => i !== pick.chosen[sl]), id = c === IDS.length ? free[Math.random() * free.length | 0] : c < IDS.length ? IDS[c] : null; if (id && id === pick.chosen[sl]) return true; pick.sup[sl] = id; pick.step++; }
       return true;
     }
     if (st < 2) {
@@ -900,18 +908,17 @@ function uiKey0(code, who) {
       pick.cur[st] = c;
       if (ok) { let id = c === IDS.length ? IDS.filter(i => i !== pick.chosen[0])[Math.random() * (IDS.length - (st ? 1 : 0)) | 0] : IDS[c];
         if (st === 1 && id === pick.chosen[0]) return true; // không chọn trùng người 1
-        pick.chosen[st] = id; pick.ph = 1; }
-      if (back) { if (st === 0) toMenu(); else { pick.step = 0; pick.ph = 1; } }
+        pick.chosen[st] = id; pick.step++; }
     } else {
       const k = MAPS.length, to = pick.map + (rt ? 1 : lf ? -1 : 0) + (dn ? MAP_COLS : up ? -MAP_COLS : 0); if (lf || rt) pick.map = (to + k) % k; else if (to >= 0 && to < k) pick.map = to; // A/D qua từng sàn, W/S đổi hàng
-      if (ok) launch(); if (back) { pick.step = 1; pick.ph = 1; }
+      if (ok) launch();
     }
     return true;
   }
   return false;
 }
 let optSel = 0;
-const OPTS = [...RULE_ROWS.map(([n, f, get]) => [n + (n === 'Thời gian' ? ' mỗi hiệp' : ''), d => { f(d); saveRules(); }, get, 1]), ['Xem chậm', () => { slowMo = !slowMo; }, () => slowMo], ['Âm lượng', d => window.AM && AM.step(d), () => window.AM ? AM.volume : '—', 1], ['Tiếng khán giả', () => window.AM && AM.fans(), () => window.AM && !!AM.cfg.crowd], ['Vẽ nhanh cho máy yếu', () => { STYLE.fast = !STYLE.fast; }, () => !!STYLE.fast],
+const OPTS = [...RULE_ROWS.map(([n, f, get]) => [n + (n === 'Thời gian' ? ' mỗi hiệp' : ''), d => { f(d); saveRules(); }, get, 1]), ['Xem chậm (luyện tập)', () => { slowMo = !slowMo; }, () => slowMo], ['Âm lượng', d => window.AM && AM.step(d), () => window.AM ? AM.volume : '—', 1], ['Tiếng khán giả', () => window.AM && AM.fans(), () => window.AM && !!AM.cfg.crowd], ['Vẽ nhanh cho máy yếu', () => { STYLE.fast = !STYLE.fast; }, () => !!STYLE.fast],
   ['Trả máu và thời gian về mặc định', () => { RULES.hp = [100, 100]; RULES.sec = 99; saveRules(); }, () => 'J', 2]];
 function panel(x, y, w, h, on) { // khung gỗ sơn mài viền vàng, bốn góc đóng đinh
   ctx.fillStyle = '#14090e'; ctx.fillRect(x - 3, y - 3, w + 6, h + 6); ctx.fillStyle = on ? '#ffe04a' : '#c79a3a'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = '#2c1118'; ctx.fillRect(x + 1, y + 1, w - 2, h - 2); ctx.fillStyle = '#421a20'; ctx.fillRect(x + 1, y + 1, w - 2, 2);
@@ -942,12 +949,12 @@ function drawSelect() {
   if (m.live) SAN.draw(ctx, .35); else if (m.wide) SAN.wide(ctx, m.id, Math.sin(uiT / 260) * 300, 0, .3); else if (okImg(bg)) ctx.drawImage(bg, 0, 0); else { const g = ctx.createLinearGradient(0, 0, 0, 450); g.addColorStop(0, '#2b2347'); g.addColorStop(.6, '#7a4a62'); g.addColorStop(1, '#c97a5f'); ctx.fillStyle = g; ctx.fillRect(0, 0, 800, 450); }
   ctx.fillStyle = 'rgba(24,9,14,.5)'; ctx.fillRect(0, 0, 800, 450);
   ctx.fillStyle = '#2c1118'; ctx.fillRect(0, 0, 800, 36); ctx.fillStyle = '#c79a3a'; ctx.fillRect(0, 35, 800, 2); ctx.fillStyle = '#14090e'; ctx.fillRect(0, 37, 800, 2);
-  outlined(pick.step > 1 ? 'CHỌN SÀN' : pick.ph ? 'CHỌN HỖ TRỢ' : 'CHỌN VÕ SINH', 20, 25, 17, pick.ph && pick.step < 2 ? '#ffe04a' : '#fff6e0'); outlined(NET.role === 'host' ? 'ĐẤU ONLINE · PHÒNG ' + NET.code : MODE_NAME[mode] || '', 780, 24, 12, '#ffe04a', 'right');
+  const sup = pick.step === 2 || pick.step === 3; outlined(pick.step > 3 ? 'CHỌN SÀN' : sup ? 'CHỌN HỖ TRỢ' : 'CHỌN VÕ SINH', 20, 25, 17, sup ? '#ffe04a' : '#fff6e0'); outlined(NET.role === 'host' ? 'ĐẤU ONLINE · PHÒNG ' + NET.code : MODE_NAME[mode] || '', 780, 24, 12, '#ffe04a', 'right');
   // hai võ sinh lớn hai bên (x2, giữ nét pixel)
   for (const sl of [0, 1]) {
     const id = pick.chosen[sl] || (pick.step === sl ? (pick.cur[sl] < IDS.length ? IDS[pick.cur[sl]] : null) : null);
     const r = sl === 1, x0 = r ? 780 : 20;
-    outlined(NET.role === 'host' ? (r ? 'KHÁCH' : 'CHỦ PHÒNG') : r ? (mode === '2p' ? 'P2' : 'MÁY') : 'P1', x0, 58, 12, r ? '#9fb3d6' : '#ff6a5a', r ? 'right' : 'left');
+    outlined(sideName(r), x0, 58, 12, r ? '#9fb3d6' : '#ff6a5a', r ? 'right' : 'left');
     if (!id) { outlined(pick.step === sl && pick.cur[sl] === IDS.length ? 'NGẪU NHIÊN' : (pick.step < sl ? '…' : ''), x0, 82, 18, '#fff6e0', r ? 'right' : 'left'); continue; }
     outlined(CHARS[id].name, x0, 82, 18, COLORS[id], r ? 'right' : 'left');
     const im = art(vsName(id)); if (!okImg(im)) continue;
@@ -956,30 +963,32 @@ function drawSelect() {
     supCard(sl, r);
   }
   // lưới võ sinh: thêm người mới vào CHARS là lưới tự dài thêm
-  const COLS = 6, T = 46, G = 6, gx = 400 - (COLS * T + (COLS - 1) * G) / 2, gy = 52, n = IDS.length + 1, rows = Math.ceil(n / COLS);
-  panel(gx - 8, gy - 8, COLS * (T + G) - G + 16, rows * (T + G) - G + 16, pick.step < 2);
+  const COLS = 6, T = 46, G = 6, gx = 400 - (COLS * T + (COLS - 1) * G) / 2, gy = 52, n = IDS.length + 1, rows = Math.ceil((sup ? n + 1 : n) / COLS); // bước hỗ trợ có thêm ô KHÔNG CẦN
+  panel(gx - 8, gy - 8, COLS * (T + G) - G + 16, rows * (T + G) - G + 16, pick.step < 4);
   for (let i = 0; i < rows * COLS; i++) {
     const x = gx + (i % COLS) * (T + G), y = gy + Math.floor(i / COLS) * (T + G);
-    if (i === n && pick.ph && pick.step < 2) { ctx.fillStyle = '#2a1218'; ctx.fillRect(x, y, T, T); outlined('KHÔNG', x + T / 2, y + 22, 9, '#fff6e0', 'center'); outlined('CẦN', x + T / 2, y + 34, 9, '#fff6e0', 'center'); supCursor(i, x, y, T); continue; }
+    if (i === n && sup) { ctx.fillStyle = '#2a1218'; ctx.fillRect(x, y, T, T); outlined('KHÔNG', x + T / 2, y + 22, 9, '#fff6e0', 'center'); outlined('CẦN', x + T / 2, y + 34, 9, '#fff6e0', 'center'); supCursor(i, x, y, T); continue; }
     if (i >= n) { ctx.strokeStyle = '#6b4030'; ctx.setLineDash([3, 3]); ctx.strokeRect(x + .5, y + .5, T - 1, T - 1); ctx.setLineDash([]); continue; }
     ctx.fillStyle = '#2a1218'; ctx.fillRect(x, y, T, T);
     if (i < IDS.length) { const id = IDS[i]; ctx.save(); ctx.beginPath(); ctx.rect(x, y, T, T); ctx.clip(); face(id, x + 1, y + 1, HEAD[id] - 11, 1 + (THUMBY[id] ?? HEADY[id] ?? 0), 22, 22, 44, 44, FACE[id] < 0); ctx.restore(); ctx.fillStyle = COLORS[id]; ctx.fillRect(x, y + T - 3, T, 3); }
     else outlined('?', x + T / 2, y + 32, 24, '#ffe04a', 'center');
-    if (pick.ph && pick.step < 2) { if (IDS[i] === pick.chosen[pick.step]) { ctx.fillStyle = 'rgba(24,9,14,.7)'; ctx.fillRect(x, y, T, T); } supCursor(i, x, y, T); }
-    for (const sl of [0, 1]) if ((pick.step === sl && !pick.ph && pick.cur[sl] === i) || (pick.chosen[sl] && IDS[i] === pick.chosen[sl])) {
+    if (sup) { if (IDS[i] === pick.chosen[pick.step - 2]) { ctx.fillStyle = 'rgba(24,9,14,.7)'; ctx.fillRect(x, y, T, T); } supCursor(i, x, y, T); continue; }
+    for (const sl of [0, 1]) if ((pick.step === sl && pick.cur[sl] === i) || (pick.chosen[sl] && IDS[i] === pick.chosen[sl])) {
       const c = sl ? '#9fb3d6' : '#ff4a3a', blink = pick.step === sl && uiT % 30 < 15; ctx.strokeStyle = blink ? '#ffffff' : c; ctx.lineWidth = 3; ctx.strokeRect(x - 1.5, y - 1.5, T + 3, T + 3); ctx.lineWidth = 1;
       ctx.fillStyle = c; ctx.fillRect(sl ? x + T - 16 : x, y - 8, 16, 8); outlined(sl ? (mode === '2p' ? 'P2' : 'CPU') : 'P1', sl ? x + T - 8 : x + 8, y - 1, 7, '#fff', 'center');
     }
   }
   // chọn sàn: ảnh thật từng sàn, sàn đang chọn cũng là nền cả màn
-  const by = gy + rows * (T + G) + 14, bw = 340, bxx = 400 - bw / 2, active = pick.step === 2, MC = MAP_COLS, bh = 44 + Math.ceil(MAPS.length / MC) * 39 + 4;
+  const by = gy + rows * (T + G) + 14, bw = 340, bxx = 400 - bw / 2, active = pick.step === 4, MC = MAP_COLS, bh = 44 + Math.ceil(MAPS.length / MC) * 39 + 4;
+  if (sup) supPanel(bxx, by, bw); else {
   panel(bxx, by, bw, bh, active);
   outlined('SÀN ĐẤU', bxx + 10, by + 18, 10, '#ffe04a'); outlined(m.name, bxx + 70, by + 18, 13, '#fff6e0'); outlined((pick.map + 1) + '/' + MAPS.length, bxx + bw - 10, by + 18, 10, '#9fe8ff', 'right'); outlined(m.desc, bxx + 10, by + 34, 10, '#d8d2e4');
   const tw = Math.floor((bw - 20 - 6 * (MC - 1)) / MC), th = Math.round(tw * 9 / 16);
   MAPS.forEach((mp, i) => { const x = bxx + 10 + (i % MC) * (tw + 6), y = by + 44 + Math.floor(i / MC) * (th + 6), im = mp.live ? SAN.thumb() : mp.wide ? SAN.wideThumb(mp.id) : mp.img ? art(mp.img) : null;
     ctx.save(); ctx.imageSmoothingEnabled = true; if (mp.live || mp.wide || okImg(im)) ctx.drawImage(im, x, y, tw, th); else { const g = ctx.createLinearGradient(0, y, 0, y + th); g.addColorStop(0, '#2b2347'); g.addColorStop(1, '#c97a5f'); ctx.fillStyle = g; ctx.fillRect(x, y, tw, th); } ctx.restore();
     ctx.strokeStyle = i === pick.map ? '#ffe04a' : '#6b4030'; ctx.lineWidth = i === pick.map ? 2 : 1; ctx.strokeRect(x - .5, y - .5, tw + 1, th + 1); ctx.lineWidth = 1; });
-  const hint = NET.role === 'host' && pick.step === 1 ? 'Khách đang chọn võ sinh (A/D/W/S, J chốt)' : pick.step < 2 && pick.ph ? supHint() : pick.step < 2 ? 'A/D/W/S chọn · J chốt · K quay lại' : 'A/D/W/S chọn sàn · J vào trận · K quay lại';
+  }
+  const hint = NET.role === 'host' && (pick.step === 1 || pick.step === 3) ? `Khách đang chọn ${sup ? 'hỗ trợ' : 'võ sinh'} (A/D/W/S, J chốt)` : pick.step < 4 ? 'A/D/W/S chọn · J chốt · K quay lại' : 'A/D/W/S chọn sàn · J vào trận · K quay lại';
   ctx.fillStyle = '#2c1118'; ctx.fillRect(0, 430, 800, 20); ctx.fillStyle = '#c79a3a'; ctx.fillRect(0, 429, 800, 1); outlined(hint, 400, 444, 11, '#d8d2e4', 'center');
 }
 function drawOverlay() {
@@ -1010,8 +1019,8 @@ function drawOverlay() {
   if (overlay === 'netmsg') { outlined('ĐẤU ONLINE', 400, y + 34, 18, '#ffe04a', 'center'); outlined(NET.msg, 400, y + 160, 15, '#fff6e0', 'center'); outlined('J hoặc K để đóng', 400, y + h - 16, 11, '#a3a3ad', 'center'); return; }
   if (overlay === 'keys') {
     outlined('PHÍM ĐIỀU KHIỂN', 400, y + 34, 18, '#ffe04a', 'center');
-    const L = [['Người 1', 'A/D chạy · S thủ · J đánh · K nhảy · L lướt'], ['', 'U · W+U · S+U chiêu · I · W+I tuyệt kỹ'], ['', 'S+I biến hình hoặc ultimate · O gọi hỗ trợ (bị combo: phá combo)'], ['Trên không', 'Giữ K để bay · K lần nữa nhảy tiếp · L lướt · J đá'], ['Người 2', 'Mũi tên · , . / ; \' (hoặc numpad 1–5)'], ['', 'tương ứng J K L U I · / phá combo · [ (numpad 6) gọi hỗ trợ'], ['Trong trận', 'Esc về menu · R đấu lại · T xem chậm · M tắt tiếng']];
-    L.forEach(([a, b], i) => { outlined(a, x + 24, y + 74 + i * 32, 12, '#ffb36a'); outlined(b, x + 108, y + 74 + i * 32, 12, '#fff6e0'); });
+    const L = [['Người 1', 'A/D chạy · S thủ · J đánh · K nhảy · L lướt'], ['', 'U · W+U · S+U chiêu · I · W+I tuyệt kỹ'], ['', 'S+I biến hình hoặc ultimate · O gọi hỗ trợ (bị combo: phá combo)'], ['Trên không', 'Giữ K để bay · K lần nữa nhảy tiếp · L lướt · J đá'], ['Người 2', 'Mũi tên · , . / ; \' (hoặc numpad 1–5)'], ['', 'tương ứng J K L U I · / phá combo · [ (numpad 6) gọi hỗ trợ'], ['Trong trận', 'Esc về menu · R đấu lại · M tắt tiếng'], ['Luyện tập', '3 nạp đầy năng lượng · T xem chậm']];
+    L.forEach(([a, b], i) => { outlined(a, x + 24, y + 70 + i * 30, 12, '#ffb36a'); outlined(b, x + 108, y + 70 + i * 30, 12, '#fff6e0'); });
     outlined('K quay lại', 400, y + h - 16, 11, '#a3a3ad', 'center');
   } else {
     outlined('CÀI ĐẶT', 400, y + 34, 18, '#ffe04a', 'center');
@@ -1109,7 +1118,7 @@ function netKey(code, down) { // phím của khách, chạy trên máy chủ ph�
   const c = 'R:' + code;
   if (!down) { held[c] = 0; return; }
   if (held[c]) return; held[c] = 1;
-  if (scene === 'select') { if (pick && pick.step === 1) uiKey(code, 'net'); return; }
+  if (scene === 'select') { if (pick && (pick.step === 1 || pick.step === 3)) uiKey(code, 'net'); return; }
   if (scene !== 'fight' || !ready || !SIDES[1]) return;
   if (code === 'KeyR' && over) { nextRound(); return; }
   if (over || introT < INTRO_LEN || SIDES.some(s => s.cut() || s.ult())) return;
@@ -1139,7 +1148,7 @@ function buttons() {
   mk(`P1: ${CHARS[p1].name} ⟳`, () => { p1 = next(p1, p2); reload(); });
   mk(`P2: ${CHARS[p2].name} ⟳`, () => { p2 = next(p2, p1); reload(); });
   [0, 1].forEach(i => mk(`HT${i + 1}: ${sps[i] ? CHARS[sps[i]].name : 'không'} ⟳`, () => { const L = [null, ...IDS.filter(q => q !== [p1, p2][i])]; sps[i] = L[(L.indexOf(sps[i]) + 1) % L.length]; reload(); }));
-  mk('Về menu (Esc)', toMenu); mk('Đấu lại (R)', () => spawn()); mk('Nạp đầy cả hai (3)', () => dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit3' })) && (held.Digit3 = 0)); mk('Xem chậm (T)', () => { slowMo = !slowMo; buttons(); }, slowMo);
+  mk('Về menu (Esc)', toMenu); mk('Đấu lại (R)', () => spawn()); if (mode !== 'train') return; mk('Nạp đầy cả hai (3)', () => dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit3' })) && (held.Digit3 = 0)); mk('Xem chậm (T)', () => { slowMo = !slowMo; buttons(); }, slowMo);
 }
 /* đấu nhanh không vẽ, dùng để cân bằng: simulate(100) trong console */
 function simulate(n) {
@@ -1167,7 +1176,7 @@ function loop(ts) {
   if (NET.role === 'host' && NET.sent !== scene) { NET.sent = scene; netSend({ t: 's', s: scene }); badge(scene === 'fight' ? 0 : -1); }
   if (NET.role === 'guest') {} // khách chỉ xem hình từ chủ phòng
   else if (scene !== 'fight' && !window.DBG_HOLD) { hdHeads(false); drawUI(ts); }
-  else if (ready && !window.DBG_HOLD) { fadeOf = ''; const dt = Math.min(34, ts - last); acc += dt * (slowMo ? .25 : 1); if (!slowMo && dt > 14.5 && acc > 13.5 && acc < 16.66) acc = 16.66; /* màn hình 60Hz: mỗi khung đúng một nhịp */ let n = 0; while (acc >= 16.66) { acc -= 16.66; tick(); hear(); n++; } if (n) { const t0 = performance.now(); render(); perf(performance.now() - t0, ts - last); } /* màn 120/144 Hz: chưa sang khung mới thì khỏi vẽ lại */ }
+  else if (ready && !window.DBG_HOLD) { fadeOf = ''; const dt = Math.min(34, ts - last), slow = slowMo && mode === 'train'; acc += dt * (slow ? .25 : 1); if (!slow && dt > 14.5 && acc > 13.5 && acc < 16.66) acc = 16.66; /* màn hình 60Hz: mỗi khung đúng một nhịp */ let n = 0; while (acc >= 16.66) { acc -= 16.66; tick(); hear(); n++; } if (n) { const t0 = performance.now(); render(); perf(performance.now() - t0, ts - last); } /* màn 120/144 Hz: chưa sang khung mới thì khỏi vẽ lại */ }
   last = ts; requestAnimationFrame(loop);
 }
 for (const n of ['logo', 'menu-chu', 'so', ...MAPS.filter(m => m.img).map(m => m.img), ...IDS.map(vsName)]) art(n); // tải trước ảnh giao diện
