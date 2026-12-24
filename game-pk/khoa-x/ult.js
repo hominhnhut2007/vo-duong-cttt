@@ -1,68 +1,79 @@
-// Đại tất sát của KhoaX dạng 2 (3 vạch, S+I): "Hắc Nhật".
-// Cận mặt Hắc Vương, mắt bừng sáng; bay lên triệu mặt trời đen giữa vòng rune, tia hắc quang từ mặt trời quét qua lại, mỗi lần qua địch là một đòn;
-// cuối cùng mặt trời sụp xuống nuốt địch rồi nổ tung thành rừng tinh thể. Tổng sát thương 360 như các tuyệt kỹ khác.
-const UT = { intro: 50, B0: 120, end: 350 };
-const SWEEPS = 6, GAPB = 28, HIT = 30, FINAL = 360 - HIT * SWEEPS;
-const SLAM = UT.B0 + GAPB * SWEEPS + 8;
-const beamAngle = (t, tg, o) => { const base = Math.atan2((GY - 80 - (tg.alt || 0)) - o[1], (tg.x - o[0])), s = (tg.x - o[0]) >= 0 ? 1 : -1; return [base, .95 * Math.sin((t - UT.B0) * Math.PI / GAPB)]; };
-function startUlt(a) {
-  const f = dm.x >= me.x ? 1 : -1;
-  ult = { t: 0, a, f };
-  fx = []; dark = flash = shake = stop = 0; cam.t = 0; buf = null; say(''); $('name').textContent = 'Hắc Nhật';
-  me.alt = me.vy = 0; me.x = clamp(400 - 230 * f, 90, W - 90); me.face = f; dm.face = -f; dm.x = clamp(400 + 200 * f, 110, W - 110); if (dm.hp > 0) dm.play('hit');
+// Đại tất sát của KhoaX dạng 2 (3 vạch, S+I): "Diệt Thế Tinh Vân", dựng theo clip mẫu.
+// 0 chắp hai nắm tay, dây sáng quấn quanh · 44 bung, không gian vỡ như kính · 60 vũ trụ, áo choàng cháy hết, tóc và tay chân thành lửa · 104 hai hố đen mở hai bên, hút thiên thạch · 168 đẩy hai tay
+// 178-268 mưa thiên thạch (6 đòn) · 284 thiên thạch lớn, vòm nổ xanh · 312 các hành tinh nổ theo · 350 về sân. Tổng sát thương 360 như các tuyệt kỹ khác.
+const UT = { crack: 44, cosmos: 62, holes: 104, push: 168, rain: 182, big: 286, end: 352 }, HITS = [184, 201, 218, 235, 252, 268], HIT = 30, FINAL = 360 - HIT * HITS.length;
+let SKY_IMG = null;
+function skyImg() { // nền vũ trụ: vẽ một lần ở nửa cỡ rồi phóng đôi cho ra nét pixel
+  if (SKY_IMG) return SKY_IMG; const c = document.createElement('canvas'), w = 440, h = 250; c.width = w; c.height = h; const q = c.getContext('2d'), put = (x, y, s, col, al) => { q.globalAlpha = al; q.fillStyle = col; q.fillRect(x | 0, y | 0, s, s); }; let n = 1; const rn = () => hash(n++ * 1.37);
+  const G = q.createLinearGradient(0, 0, w, h); G.addColorStop(0, '#070612'); G.addColorStop(.5, '#0f0a24'); G.addColorStop(1, '#06101c'); q.fillStyle = G; q.fillRect(0, 0, w, h);
+  for (const [x, y, r, col] of [[120, 150, 120, '80,40,150'], [310, 80, 130, '120,50,110'], [230, 200, 110, '30,70,130'], [40, 60, 90, '40,90,120']]) { const k = q.createRadialGradient(x, y, 0, x, y, r); k.addColorStop(0, `rgba(${col},.32)`); k.addColorStop(1, `rgba(${col},0)`); q.fillStyle = k; q.fillRect(0, 0, w, h); }
+  for (let i = 0; i < 620; i++) put(rn() * w, rn() * h, 1, ['#ffffff', '#a8c8ff', '#ffe2a8', '#d9b8ff'][i % 4], .25 + rn() * .75); for (let i = 0; i < 26; i++) { const x = rn() * w | 0, y = rn() * h | 0; for (const [a, b, o] of [[0, 0, 1], [1, 0, .6], [-1, 0, .6], [0, 1, .6], [0, -1, .6], [2, 0, .25], [-2, 0, .25], [0, 2, .25], [0, -2, .25]]) put(x + a, y + b, 1, '#ffffff', o); }
+  for (const [gx, gy, R0, tilt, sq, sp] of [[92, 62, 72, .42, .42, 1], [330, 72, 84, -.5, .46, -1], [128, 176, 34, -.3, .4, 1]]) { const c0 = Math.cos(tilt), s0 = Math.sin(tilt); for (let i = 0; i < 5200 * R0 / 80; i++) { const u = rn() ** .75, arm = i % 2 * Math.PI, an = arm + u * 6.4 * sp + (rn() - .5) * (1.5 - u * .8), r = u * R0, a = Math.cos(an) * r, b = Math.sin(an) * r * sq; put(gx + a * c0 - b * s0, gy + a * s0 + b * c0, 1, u < .16 ? '#fff3d6' : u < .36 ? '#ffcf9a' : u < .6 ? '#e08a8c' : u < .82 ? '#9a6fd0' : '#5a6fc8', (1 - u) * .75 + .08); } const k = q.createRadialGradient(gx, gy, 0, gx, gy, R0 * .3); k.addColorStop(0, 'rgba(255,246,222,.95)'); k.addColorStop(1, 'rgba(255,200,150,0)'); q.globalAlpha = 1; q.fillStyle = k; q.fillRect(gx - R0, gy - R0, R0 * 2, R0 * 2); }
+  const planet = (x, y, r, C, band) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const d = Math.hypot(i, j); if (d > r) continue; const z = Math.sqrt(1 - (d / r) ** 2), l = (-i * .55 - j * .6) / r + z * .5 + (hash((i >> 1) * 7 + (j >> 1) * 91 + r) - .5) * .28 + Math.sin(j * band + Math.sin(i * .2) * 1.3) * .14; put(x + i, y + j, 1, d > r - 1.2 ? C[3] : C[l > .72 ? 3 : l > .4 ? 2 : l > .05 ? 1 : 0], 1); } };
+  planet(22, 226, 58, ['#07121c', '#123246', '#2d6a80', '#8fd6dd'], .16); planet(424, 214, 34, ['#150c0c', '#3b221c', '#6d4636', '#b98a68'], .3); planet(398, 30, 22, ['#0b1420', '#1c3248', '#3c6480', '#8ab4c4'], .35); planet(246, 214, 9, ['#0c1c1a', '#1c443c', '#347a66', '#7fc0a4'], .7); planet(196, 120, 7, ['#141018', '#352a3a', '#5c4a60', '#94809a'], .7); planet(44, 118, 7, ['#141018', '#352a3a', '#5c4a60', '#94809a'], .7);
+  q.globalAlpha = .4; q.strokeStyle = '#a8c8ff'; q.lineWidth = .6; const K = [[268, 160], [288, 148], [306, 166], [330, 158], [346, 176], [320, 190], [306, 166]]; q.beginPath(); K.forEach(([a, b], i) => i ? q.lineTo(a, b) : q.moveTo(a, b)); q.stroke(); K.forEach(([a, b]) => put(a - 1, b - 1, 2, '#ffffff', 1)); q.globalAlpha = 1; return SKY_IMG = c;
 }
-const sunAt = t => { const f = ult.f, o = [me.x + 26 * f, GY - 292], k = ease(clamp((t - SLAM + 14) / 14, 0, 1)) ** 2; return [lerp(o[0], dm.x, k), lerp(o[1], GY - 80, k)]; }; // mặt trời đen treo trên đầu, cuối cảnh lao xuống địch
-const beamOrigin = () => sunAt(0), UP = t => 46 * ease(clamp((t - UT.intro) / 40, 0, 1)) * clamp((UT.end - t) / 40, 0, 1);
+const PLANETS = [[70, 372, 26, 0], [58, 150, 22, 8], [350, 350, 18, 16], [396, 96, 20, 24], [330, 226, 14, 32]]; // các hành tinh nổ theo: x, y, cỡ, trễ
+function startUlt(a) {
+  const f = dm.x >= me.x ? 1 : -1; ult = { t: 0, a, f, nova: 0 }; fx = []; dark = flash = shake = stop = 0; cam.t = 0; buf = null; say(''); $('name').textContent = 'Diệt Thế Tinh Vân'; skyImg();
+  me.alt = me.vy = 0; me.x = clamp(400 - 170 * f, 90, W - 90); me.face = f; dm.face = -f; dm.x = clamp(400 + 232 * f, 90, W - 90); ult.dx = dm.x; dm.alt = 0; if (dm.hp > 0) dm.play('hit');
+}
+const UP = t => 62 * ease(clamp((t - UT.crack) / 40, 0, 1)) * (1 - ease(clamp((t - UT.end + 34) / 30, 0, 1)));
+const FIST0 = { torso: -2, head: 8, y: -30, aF: 34, fF: 176, aB: 22, fB: 158, fist: 1, tL: -8, kL: -26, tR: 20, kR: -28 }, WIDE = { torso: -8, head: -6, y: -20, aF: 62, fF: 96, aB: -66, fB: -46, fist: 0, nova: 1, glow: 1, tL: -2, kL: -14, tR: 10, kR: -14, fL: 50, fR: 50 }, GATHER = { ...WIDE, torso: -16, head: -10, aF: 112, fF: 150, aB: 60, fB: 132 }, SHOVE = { ...WIDE, torso: 22, head: -12, aF: 72, fF: 74, aB: 62, fB: 70, x: 14, tL: -34, kL: -62, tR: 20, kR: -26 };
+function ultPose(t) { // các dáng nối nhau bằng đường cong êm, có nhịp trôi lơ lửng
+  const S = (a, b, t0, n) => mix(a, b, (u => u * u * (3 - 2 * u))(clamp((t - t0) / n, 0, 1))), w = Math.sin(t / 15); let q;
+  if (t < UT.crack) q = S(me.base(), FIST0, 0, 16); else if (t < UT.push - 16) q = S({ ...FIST0, nova: t >= UT.cosmos ? 1 : 0, fist: 0 }, { ...WIDE, nova: t >= UT.cosmos ? 1 : 0 }, UT.crack, 20); else if (t < UT.push) q = S(WIDE, GATHER, UT.push - 16, 14); else if (t < UT.big + 26) { const u = clamp((t - UT.push) / 7, 0, 1); q = mix(GATHER, SHOVE, ease(u)); } else q = S(SHOVE, { ...me.base(), nova: 0 }, UT.big + 26, 34);
+  q = { ...q }; q.y += w * 5; q.aF += w * 2.5; q.aB -= w * 2.5; q.kL += Math.sin(t / 15 - .8) * 4; q.kR -= Math.sin(t / 15 - .8) * 4; q.nova = t >= UT.cosmos && t < UT.end - 26 ? 1 : 0; q.hov = 1; return q;
+}
 function ultStep() {
-  const u = ult, t = ++u.t, f = u.f, alive = dm.hp > 0 && !over;
-  if (t === 2) thud(.3); if (t === UT.intro) { shake = 10; thud(.7); zapSfx(); }
-  me.face = f; me.alt = UP(t); cloth(me);
-  if (t > UT.intro && alive && !['hit', 'launch', 'down'].includes(dm.an)) dm.play('hit');
-  if (alive && t > UT.intro) dm.alt = t < SLAM ? Math.sin(t / 6) * 4 : Math.max(0, dm.alt - 18);
-  const wave = Math.sin(t / 7) * 4, A = { ...me.base(), torso: -10, head: -14, aF: 138 + wave, fF: 162 + wave, aB: -64 - wave, fB: -40, cp: 1, sh: 1, glow: 1, tL: 2, kL: -52, tR: 26, kR: -18 }, B = { ...A, torso: 24, head: -10, aF: 52, fF: 48, aB: -84, fB: -70, tL: -34, kL: -66, shout: 1, x: 10 }, k = clamp((t - SLAM + 18) / 7, 0, 1);
-  me.pose = mix({ ...mix(A, B, ease(k)), shout: t > UT.B0 && t < UT.B0 + 30 || k > .2 ? 1 : 0 }, me.base(), ease(clamp((t - UT.end + 45) / 40, 0, 1)));
-  if (t > UT.intro && t < UT.B0 && t % 10 === 0) hum();
-  if (t === UT.B0) { flash = 10; shake = 14; thud(.9); whoosh(); }
-  if (t > UT.B0 && t < SLAM && t % 6 === 0) { shake = Math.max(shake, 5); zapSfx(); }
-  for (let i = 1; i <= SWEEPS; i++) if (t === UT.B0 + GAPB * i) { u.a.landed = 1; hurt(u.a, [HIT, 900, 0, 'soft', 1], 'ult'); thud(.5); shake = Math.max(shake, 12); rend(dm.x, GY - 78 - (dm.alt || 0), 50); }
-  if (t === SLAM) { flash = 24; shake = 34; thud(1); whoosh(); dm.alt = 0; crack(dm.x, true, HC.l); debris(dm.x, GY - 6, 16, '#14251f'); hurt(u.a, [FINAL, 900, 26, 'launch', 1], 'ult'); stop = 0; shatter(dm.x, GY - 80, 230, 30);
-    spikes(dm.x, [[0, 150, 22, 0, 0], [-34, 128, 19, -.2, 2], [36, 132, 19, .2, 2], [-72, 100, 17, -.36, 4], [74, 104, 17, .36, 4], [-112, 72, 14, -.5, 7], [114, 74, 14, .5, 7], [-150, 46, 11, -.62, 10], [152, 48, 11, .62, 10]], 50); fling(dm, 12 * f, 10); }
+  const u = ult, t = ++u.t, f = u.f, alive = dm.hp > 0 && !over; me.face = f; me.alt = UP(t); cloth(me); me.pose = ultPose(t); u.nova = me.pose.nova;
+  if (t < UT.big) { dm.x = u.dx; if (alive && !['hit', 'launch', 'down'].includes(dm.an)) dm.play('hit'); } if (alive && t > UT.crack) dm.alt = t < UT.big ? lerp(dm.alt, 58 + Math.sin(t / 13) * 6, .08) : Math.max(0, dm.alt - 7);
+  if (t === 2) thud(.3); if (t < UT.crack && t % 9 === 0) hum(); if (t === UT.crack) { shake = 22; flash = 7; thud(1); whoosh(); zapSfx(); } if (t === UT.cosmos) { flash = 7; thud(.7); } if (t === UT.holes) { thud(.8); shake = 8; } if (t > UT.holes && t < UT.push && t % 10 === 0) hum(); if (t === UT.push) { shake = 14; flash = 7; whoosh(); thud(.9); starburst(...toStage(me, me.pose.hand || [60, -150]), 100, 22, [FG.g, FG.l, FG.w]); }
+  if (t > UT.rain - 6 && t < UT.big && t % 7 === 0) whoosh();
+  if (HITS.includes(t)) { me.landed = 1; if (alive) hurt(u.a, [HIT, 2000, 0, 'soft', 1], 'ult'); stop = 0; thud(.55); shake = Math.max(shake, 11); const i = HITS.indexOf(t); blast(dm.x + (hash(i) - .5) * 40, GY - 80 - dm.alt + (hash(i + 9) - .5) * 60, 58, i % 2); }
+  if (t === UT.big) { flash = 11; shake = 34; thud(1); whoosh(); if (alive) hurt(u.a, [FINAL, 2000, 18, 'launch', 1], 'ult'); stop = 0; blast(dm.x, GY - 80 - dm.alt, 150, 1); }
+  for (const [x, y, r, d] of PLANETS) if (t === UT.big + 6 + d) { thud(.4); blast(f > 0 ? x : W - x, y, r * 2.6, 0); }
   if (shake) shake--; if (flash) flash--; if (sayT && !--sayT) say(''); dm.step(); stepPower();
   for (const q of [...fx]) { q.t++; if (q.tick) q.tick(q.t); } fx = fx.filter(q => q.t < q.life);
-  if (t >= UT.end) { ult = null; me.alt = 0; dm.alt = 0; me.face = f; punch(0, 1, 400, 225); me.play('idle'); }
+  if (t >= UT.end) { ult = null; me.alt = 0; dm.alt = 0; me.face = f; me.sp = null; punch(0, 1, 400, 225); me.play('idle'); }
 }
-function sunBack(t) { // vòng rune khổng lồ và quầng sáng sau mặt trời đen
-  const [x, y] = sunAt(t), k = ease(clamp((t - UT.intro) / 50, 0, 1)) * clamp((SLAM + 6 - t) / 14, 0, 1); if (k <= 0) return;
-  for (let i = 0; i < 18; i++) { const a = i * .349 + t * .008, r1 = 60 * k, r2 = (150 + (i % 3) * 60) * k; g.globalAlpha = .16; poly([[x + Math.cos(a - .05) * r1, y + Math.sin(a - .05) * r1], [x + Math.cos(a) * r2, y + Math.sin(a) * r2], [x + Math.cos(a + .05) * r1, y + Math.sin(a + .05) * r1]], HC.l); } g.globalAlpha = 1;
-  rune(x, y, 104 * k, 1, 1, t * 1.4, .9); rune(x, y, 150 * k, 1, 1, -t, .4);
+function blast(x, y, r, green) { // thiên thạch nổ: lõi trắng, cụm lửa, đá văng
+  const C = green ? LUA : CAM, p = Array.from({ length: 11 }, (_, i) => [i * .571 + rnd(-.2, .2), rnd(.12, 1), rnd(.16, .34), i]);
+  add(30, t => { const k = ease(t / 30), fade = clamp((30 - t) / 14, 0, 1); g.globalAlpha = fade; for (const [a, v, s] of p) for (const [m, c] of [[1.25, C[0]], [1, C[1]], [.66, C[2]], [.34, C[3]]]) disc(x + Math.cos(a) * r * .62 * v * k, y + Math.sin(a) * r * .62 * v * k, r * s * m * (1.15 - k * .55), c); if (t < 9) disc(x, y, r * .5 * (1 - t / 10), '#ffffff'); for (const [a, v, , i] of p) { const d = r * (.5 + v) * k; g.globalAlpha = fade; rock(x + Math.cos(a + .3) * d, y + Math.sin(a + .3) * d + t * t * .03, 3 + i % 3 * 1.6, t * .2 + i, 0, i); } g.globalAlpha = fade; for (let i = 0; i < 12; i++) { const a = i * .5236 + .2; line(x + Math.cos(a) * r * k * .7, y + Math.sin(a) * r * k * .7, x + Math.cos(a) * r * k * 1.15, y + Math.sin(a) * r * k * 1.15, 2.4, C[3]); } g.globalAlpha = 1; });
 }
-function sunFront(t) { const [x, y] = sunAt(t), k = ease(clamp((t - UT.intro) / 60, 0, 1)); if (t < SLAM + 2) hole(x, y, Math.max(2, (34 + Math.sin(t / 3) * 2) * k + clamp((t - SLAM + 14) / 14, 0, 1) * 16), t, ult.f); }
-function beamDraw(t) { // tia hắc quang từ mặt trời quét qua đất
-  const o = beamOrigin(), [base, off] = beamAngle(t, dm, o), th = base + off * ult.f * .62, al = clamp((t - UT.B0) / 8, 0, 1) * clamp((SLAM - 14 - t) / 8, 0, 1); if (al <= 0) return;
-  const len = Math.min(1100, Math.sin(th) > .05 ? (GY + 4 - o[1]) / Math.sin(th) : 1100), c = Math.cos(th), s = Math.sin(th), nx = -s, ny = c, ex = o[0] + c * len, ey = o[1] + s * len;
-  for (const [w, q] of [[25, HC.k], [19, HC.g], [13, HC.k], [8, HC.l], [3.5, HC.w]]) { const v = w * (.92 + .1 * Math.sin(t * 1.3)) * al; poly([[o[0] + nx * v * .45, o[1] + ny * v * .45], [ex + nx * v, ey + ny * v], [ex - nx * v, ey - ny * v], [o[0] - nx * v * .45, o[1] - ny * v * .45]], q); }
-  for (let i = 0; i < 14; i++) { const q = (t * 16 + i * 71) % len, r = Math.sin(i * 5 + t / 3) * 26 * al; hcell(o[0] + c * q + nx * r, o[1] + s * q + ny * r, i % 3 ? 4 : 6, i % 4 ? HC.l : HC.p); }
-  if (len < 1000) { oval(ex, GY, 34 * al, 8 * al, 4, HC.w); for (let i = 0; i < 7; i++) crystal(ex + (i - 3) * 13, GY + 4, (14 + 14 * hash(i + (t >> 2))) * al, 5, -1.5708 + (i - 3) * .2, 1); if (t % 4 === 0) debris(ex, GY - 4, 1, '#14251f'); }
+function sunHole(x, y, r, t, dir) { // hố đen lửa cam hút thiên thạch
+  if (r < 3) return; for (let j = 0; j < 4; j++) for (const [w, c, o] of [[.2, CAM[0], .8], [.14, CAM[1], .9], [.07, CAM[2], 1], [.03, CAM[3], 1]]) { const P = [], Q = []; for (let i = 0; i <= 16; i++) { const u = i / 16, an = (j * 1.571 + t * .1 + u * 2.7) * dir, q = r * lerp(2, .62, u), h = r * w * Math.sin(Math.min(1, u * 1.1 + .06) * Math.PI) ** .7; P.push([x + Math.cos(an) * (q + h), y + Math.sin(an) * (q + h) * .88]); Q.unshift([x + Math.cos(an) * (q - h), y + Math.sin(an) * (q - h) * .88]); } g.globalAlpha = o; poly([...P, ...Q], c); } g.globalAlpha = 1; disc(x, y, r * .62, CAM[2]); disc(x, y, r * .56, '#060204');
+}
+function glassDraw(t) { // không gian vỡ: vết nứt toả từ người, rồi từng mảnh sân rơi xuống lộ vũ trụ
+  const q = t - UT.crack, x = me.x, y = GY - 96 - me.alt; if (q < 0) return;
+  if (t < UT.cosmos) { for (let i = 0; i < 13; i++) { const a = i * .4833 + .2; let px = x, py = y; for (let j = 0; j < 5; j++) { const L = 36 + j * 34, b = a + (hash(i * 5 + j) - .5) * .7, nx = px + Math.cos(b) * L, ny = py + Math.sin(b) * L; if (q * 1.2 > j) { line(px, py, nx, ny, 5 - j * .6, '#0a1614'); line(px, py, nx, ny, 2.2 - j * .25, i % 3 ? '#e6fff0' : FG.l); } px = nx; py = ny; } } return; }
+  const k = t - UT.cosmos; if (k > 34) return; for (let i = 0; i < 40; i++) { const cx = (i % 8 + .5) * 106 - 20, cy = ((i / 8 | 0) + .5) * 96 - 10, dx = cx - x, dy = cy - y, l = Math.hypot(dx, dy) || 1, v = 3 + hash(i) * 5, px = cx + dx / l * v * k, py = cy + dy / l * v * k * .6 + k * k * .22, a = k * (hash(i + 7) - .5) * .16, s = 1 - k / 40; g.save(); g.translate(px, py); g.rotate(a); g.scale(s, s); g.beginPath(); [[-58, -44], [12, -58], [60, -12], [34, 50], [-40, 46]].forEach(([u, w], j) => { u *= .8 + .4 * hash(i * 3 + j); w *= .8 + .4 * hash(i * 7 + j); j ? g.lineTo(u, w) : g.moveTo(u, w); }); g.closePath(); g.save(); g.clip(); g.drawImage(bgc2, -cx, -cy); g.restore(); g.strokeStyle = i % 3 ? '#c8ffe0' : FG.l; g.lineWidth = 2; g.stroke(); g.restore(); }
+}
+function novaFlames(t, front) { // lửa ở hai bàn tay, hai bàn chân, vai
+  const p = me.pose, f = me.face; if (!p.nova || !p.hand) return; const k = clamp((t - UT.cosmos) / 14, 0, 1);
+  if (!front) { for (const h of p.feet || []) { const [x, y] = toStage(me, h); for (let i = -1; i < 2; i++) lick(x + i * 5, y + 10, (30 + 8 * Math.sin(t * .2 + i)) * k, 12, t, i * 2 + 1, i * .25); } return; }
+  for (const [h, s] of [[p.hand2, 5], [p.hand, 0]]) { const [x, y] = toStage(me, h); for (let i = -1; i < 2; i++) lick(x + i * 7, y + 9, (34 + 9 * Math.sin(t * .23 + i * 2 + s)) * k, 15, t, i * 2 + s, i * .3); }
 }
 function ultDraw() {
-  const u = ult, t = u.t, f = u.f;
-  g = main; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
-  if (shake) g.translate(rnd(-shake, shake) / 2, rnd(-shake, shake) / 3);
-  if (t < UT.intro) { // cận mặt, vòng rune quay sau đầu, mắt kéo vệt sáng
-    const k = 2.3 + t * .006; g.fillStyle = '#020a06'; g.fillRect(-40, -40, W + 80, H + 80); for (let i = 0; i < 6; i++) disc(400, 215, 320 - i * 44, `rgba(31,196,118,${.03 + i * .014})`);
-    rune(400, 215, 190 + t, 1, 1, t * 2, .8); for (let i = 0; i < 26; i++) { const q = (t * 7 + i * 37) % 480; hcell(400 + Math.sin(i * 7.3) * 380, 450 - q, i % 3 ? 6 : 10, i % 5 ? HC.g : HC.p); }
-    stamp({ ...me.base(), y: 0, torso: 0, head: 4, aF: 10, fF: 40, aB: -20, fB: 0, glow: t > 14 ? 1 : 0, shout: t > 30 ? 1 : 0, cp: 1 }, 2, 400 - 20 * f, 212 + 220 * k, f, k);
-    if (t > 14) { const e = ease(clamp((t - 14) / 10, 0, 1)); g.globalAlpha = .8 * (1 - clamp((t - 34) / 14, 0, 1)); for (const s of [-1, 1]) poly([[400, 214], [400 + s * 420 * e, 211], [400, 209]], HC.l); g.globalAlpha = 1; }
-    g.setTransform(1, 0, 0, 1, 0, 0); bars(1); cineText(t < 26 ? 'Ngươi đã chọc giận bóng tối…' : 'HẮC NHẬT!', 400, 432, t < 26 ? 26 : 36, '#e6fff0', clamp(t / 6, 0, 1) * clamp((UT.intro - t) / 6, 0, 1)); // phụ đề vẽ sau, nằm gọn trong viền đen dưới
-    if (t > UT.intro - 4) { g.fillStyle = `rgba(255,255,255,${(t - UT.intro + 4) / 4})`; g.fillRect(0, 0, W, H); } return;
-  }
-  g.drawImage(bgc2, 0, 0); g.fillStyle = `rgba(0,6,3,${t < SLAM ? .62 : .4})`; g.fillRect(-40, -40, W + 80, H + 80);
-  sunBack(t); if (t < UT.B0) for (let i = 0; i < 16; i++) { const q = (t * 3 + i * 47) % 330; g.globalAlpha = 1 - q / 330; crystal(60 + (i * 137) % 680, GY - q, 8 + i % 3 * 5, 3 + i % 3, -1.57 + Math.sin(i + t / 20) * .5); } g.globalAlpha = 1; // đá vụn bị hút lên trời
-  for (const q of fx) if (q.under) q.draw(q.t);
-  me.draw(); if (t >= UT.B0 && t < SLAM) beamDraw(t); dm.draw(t >= UT.B0 && t < SLAM && (t - UT.B0 + 4) % GAPB < 5 ? 'rgba(200,255,225,.9)' : undefined); handGlow(me); sunFront(t);
-  for (const q of fx) if (!q.under) q.draw(q.t);
-  if (t >= SLAM) { const q = t - SLAM, fade = clamp((UT.end - t) / 24, 0, 1); if (q < 10) { disc(dm.x, GY - 80, 90 + q * 34, `rgba(230,255,240,${.9 - q * .09})`); } g.globalAlpha = fade * clamp(1 - q / 36, 0, 1); oval(dm.x, GY - 80, 60 + q * 13, 50 + q * 10, 6, HC.l); g.globalAlpha = 1;
-    if (q > 26) cineText('BÓNG TỐI NUỐT TẤT CẢ.', 400, 150, 28, '#e6fff0', clamp((q - 26) / 10, 0, 1) * fade); }
-  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, W, 14); g.fillRect(0, H - 14, W, 14);
-  if (flash) { g.fillStyle = `rgba(230,255,240,${Math.min(.9, flash / 8)})`; g.fillRect(0, 0, W, H); }
+  const u = ult, t = u.t, f = u.f, sm = g.imageSmoothingEnabled; g = main; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; const zoom = t < UT.crack ? 1 + .75 * ease(clamp(t / 22, 0, 1)) : 1 + .75 * (1 - ease(clamp((t - UT.crack) / 14, 0, 1))); g.save(); if (shake) g.translate(rnd(-shake, shake) / 2, rnd(-shake, shake) / 3);
+  if (zoom > 1.001) { g.translate(400, 250); g.scale(zoom, zoom); g.translate(-lerp(400, me.x, clamp((zoom - 1) / .75, 0, 1)), -lerp(250, GY - 92, clamp((zoom - 1) / .75, 0, 1))); }
+  const back = clamp((t - UT.end + 26) / 20, 0, 1), sky = t >= UT.cosmos && back < 1; g.drawImage(bgc2, 0, 0); if (!sky) { g.fillStyle = `rgba(3,8,8,${.55 * (1 - back)})`; g.fillRect(-60, -60, W + 120, H + 120); }
+  if (sky) { g.globalAlpha = 1 - back; const im = skyImg(), dr = Math.sin(t / 90) * 14; g.drawImage(im, -40 - dr, -25, 880, 500); g.globalAlpha = 1; for (let i = 0; i < 24; i++) { g.globalAlpha = (1 - back) * (.4 + .6 * Math.abs(Math.sin(t * .06 + i * 1.7))); spark4(hash(i) * 800, hash(i + 50) * 430, 2 + hash(i + 90) * 4); } g.globalAlpha = 1; }
+  const o = ease(clamp((t - UT.holes) / 26, 0, 1)) * clamp((UT.push + 34 - t) / 26, 0, 1), hy = GY - 128 - me.alt * .6, HX = [me.x - 118, me.x + 118]; if (o > 0) HX.forEach((x, i) => sunHole(x, hy, 25 * o, t, i ? 1 : -1));
+  if (t > UT.holes && t < UT.push + 6) for (let i = 0; i < 20; i++) { const h = i % 2, q = ((t - UT.holes) * .014 + hash(i)) % 1, k = clamp((t - UT.holes) / 14, 0, 1) * clamp((UT.push + 6 - t) / 8, 0, 1), an = i * 2.4 + q * 4 * (h ? 1 : -1), r = lerp(230, 18, q ** 1.6); g.globalAlpha = k; rock(HX[h] + Math.cos(an) * r, hy + Math.sin(an) * r * .7, (4 + i % 4 * 2.6) * (1 - q * .5), t * .05 + i, i % 3 === 0, i); } g.globalAlpha = 1; // đá trôi xoáy vào hai hố
+  for (const q of fx) if (q.under) q.draw(q.t); if (t >= UT.crack && t < UT.cosmos) glassDraw(t);
+  if (t < UT.cosmos || back > 0) mist(me, me.x, GY - me.alt); novaFlames(t, 0); if (t >= UT.rain - 14 && t < UT.big) meteors(t, 0); dm.draw(HITS.some(h => t >= h && t < h + 4) ? 'rgba(190,255,170,.85)' : undefined); me.draw(); if (!me.pose.nova) handGlow(me); novaFlames(t, 1);
+  if (t < UT.crack + 4) { const k = clamp(t / 10, 0, 1), [x, y] = toStage(me, me.pose.hand || [40, -150]); for (let j = 0; j < 3; j++) { const P = [], Q = []; for (let i = 0; i <= 14; i++) { const a = t * .22 + j * 2.1 + i * .2, r = 30 + j * 9, w = 2.6 * Math.sin(i / 14 * Math.PI) * k; P.push([x - 6 * f + Math.cos(a) * r, y + Math.sin(a) * (r * .55 + w)]); Q.unshift([x - 6 * f + Math.cos(a) * r, y + Math.sin(a) * (r * .55 - w) + 1]); } poly([...P, ...Q], j % 2 ? '#a8f7ff' : '#3fd9ec'); } }
+  if (t >= UT.crack && t < UT.crack + 22) { const q = t - UT.crack, [x, y] = [me.x, GY - 96 - me.alt], k = ease(clamp(q / 7, 0, 1)), al = clamp((22 - q) / 10, 0, 1); g.globalAlpha = al; for (let i = 0; i < 22; i++) { const a = i * .2856 + .1, L = (90 + 120 * hash(i)) * k; poly([[x + Math.cos(a - .09) * 20, y + Math.sin(a - .09) * 20], [x + Math.cos(a) * L, y + Math.sin(a) * L], [x + Math.cos(a + .09) * 20, y + Math.sin(a + .09) * 20]], i % 4 === 0 ? HC.g : i % 2 ? FG.l : FG.y); } disc(x, y, 34 * al, '#ffffff'); g.globalAlpha = 1; }
+  if (t >= UT.cosmos) glassDraw(t); if (t >= UT.rain - 14 && t < UT.big) meteors(t, 1); for (const q of fx) if (!q.under) q.draw(q.t);
+  if (t >= UT.big) { const q = t - UT.big, x = u.dx, y = GY - 120, k = ease(clamp(q / 16, 0, 1)), al = clamp((40 - q) / 22, 0, 1); if (al > 0) { g.globalAlpha = .34 * al; disc(x, y, 168 * k, FG.g); g.globalAlpha = al; for (const [r, w, c] of [[168, 7, FG.g], [160, 3, FG.y]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(x, y, r * k, 0, 6.283); g.stroke(); } for (let i = 0; i < 26; i++) { const a = i * .2417 + hash(i) * .2, r0 = 150 * k * (.35 + .3 * hash(i + 4)); line(x + Math.cos(a) * r0, y + Math.sin(a) * r0, x + Math.cos(a) * 162 * k, y + Math.sin(a) * 162 * k, 3, i % 2 ? FG.l : FG.y); } g.globalAlpha = 1; } }
+  g.restore(); g.fillStyle = '#000'; const b = clamp(t / 12, 0, 1) * clamp((UT.end - t) / 10, 0, 1); g.fillRect(0, 0, W, 26 * b); g.fillRect(0, H - 40 * b, W, 40 * b);
+  if (t > 6 && t < UT.crack) cineText('Để ta cho ngươi thấy…', 400, 438, 22, '#d8fff0', clamp((t - 6) / 8, 0, 1)); if (t > UT.cosmos + 8 && t < UT.holes + 46) cineText('DIỆT THẾ TINH VÂN', 400, 439, 30, FG.l, clamp((t - UT.cosmos - 8) / 8, 0, 1) * clamp((UT.holes + 46 - t) / 10, 0, 1));
+  if (flash) { g.fillStyle = `rgba(232,255,236,${Math.min(.8, flash / 9)})`; g.fillRect(0, 0, W, H); } g.imageSmoothingEnabled = sm;
+}
+function meteors(t, front) { // mưa thiên thạch lửa xanh lẫn cam, tất cả lao về phía địch; viên cuối to nhất
+  const f = ult.f, X = ult.dx, Y = GY - 80 - dm.alt;
+  if (front) HITS.forEach((h, i) => { const q = (t - h + 24) / 24; if (q < 0 || q > 1) return; const x0 = X - f * (520 + 60 * hash(i)), y0 = -30 + 380 * hash(i + 3), x = lerp(x0, X, q ** 1.15), y = lerp(y0, Y, q ** 1.15); comet(x, y, Math.atan2(Y - y0, X - x0), 15 + 5 * hash(i + 6), t, i % 2 ? LUA : CAM, i); });
+  for (let i = 0; i < 26; i++) { if ((i % 3 === 0) !== !!front) continue; const s = .75 + hash(i) * .8, q = ((t - UT.rain + 14) * .017 * s + hash(i + 20)) % 1.25, k = clamp((t - UT.rain + 14) / 12, 0, 1) * clamp((UT.big + 4 - t) / 12, 0, 1), a = .38 + hash(i + 31) * .3, L = 1150, x0 = -140 + hash(i + 40) * 620, y0 = -120 - hash(i + 50) * 100 + (i % 5) * 90, x = x0 + Math.cos(a) * L * q, y = y0 + Math.sin(a) * L * q; g.globalAlpha = k * (front ? 1 : .8); comet(f > 0 ? x : W - x, y, f > 0 ? a : Math.PI - a, (front ? 9 : 5) + hash(i + 60) * 6, t, i % 3 ? LUA : CAM, i); } g.globalAlpha = 1;
+  if (front) { const q = (t - UT.big + 30) / 30; if (q > 0) { const x0 = X - f * 640, y0 = -90, x = lerp(x0, X, q ** 1.5), y = lerp(y0, Y, q ** 1.5); comet(x, y, Math.atan2(Y - y0, X - x0), 44, t, LUA, 3); } }
 }
