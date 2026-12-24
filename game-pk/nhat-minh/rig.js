@@ -156,14 +156,15 @@ function pixelBody(p, form, tint, holes = {}, t = 0, opt = {}) {
     if (!bare) piece(c, 'sleeve' + s, 'sh' + s, sh[0], sh[1], dA);
   }, !still, gnaw(s));
   const E = opt.eat, J3 = s => ['sh', 'el', 'wr'].map(n => { const q = at(K[n + s]); return p.rot ? plus(hip, rotBy(q[0] - hip[0], q[1] - hip[1], p.rot)) : q; }), gnaw = s => E ? L => corrode(L, ...J3(s), E[s], t, s === 'B' ? 40 : 0) : null; // dạng 2: bóng ăn vào da tay, lan qua vai
+  const headGnaw = (L, neck) => { const q = at(K.neck); corrodeHead(L, p.rot ? plus(hip, rotBy(q[0] - hip[0], q[1] - hip[1], p.rot)) : [Math.round(q[0]), Math.round(q[1] + (still ? opt.nod || 0 : 0))], K.dT * .35 + p.head + (p.rot || 0), E.F, t, neck); };
   const front = p.aB > 10; // tay sau gập ra trước ngực thì vẽ đè lên thân để luôn thấy đủ hai tay
   leg('B'); leg('F'); if (!front) arm('B');
-  { const q = up(K.pel); layer(c => piece(c, bare ? 'torso2' : 'torso', 'pel', q[0], q[1], -K.dT), !still, E ? L => { for (const s of ['B', 'F']) { const q = J3(s), o = J3(s === 'B' ? 'F' : 'B')[0]; rootsOn(L, q[0], E[s], t, Math.sign(o[0] - q[0]) || 1); corrode(L, ...q, E[s], t, s === 'B' ? 40 : 0, true); } } : null); }
+  { const q = up(K.pel); layer(c => piece(c, bare ? 'torso2' : 'torso', 'pel', q[0], q[1], -K.dT), !still, E ? L => { for (const s of ['B', 'F']) { const q = J3(s), o = J3(s === 'B' ? 'F' : 'B')[0]; rootsOn(L, q[0], E[s], t, Math.sign(o[0] - q[0]) || 1); corrode(L, ...q, E[s], t, s === 'B' ? 40 : 0, true); } headGnaw(L, true); } : null); }
   if (front) arm('B');
   SPOTS = []; const mark = (type, h, side, r) => { const q = up(plus(K.pel, rotBy(side * SPRK, -h * .77, K.dT + 6))); SPOTS.push({ type, x: q[0], y: q[1], r }); }, onArm = (q, r) => { q = up(q); SPOTS.push({ type: 'arm', x: q[0], y: q[1], r }); };
   mark('mid', 36, 7, 4); mark('high', 45, -13, 3.4); mark('low', 15, -4, 3.4); onArm(plus(K.shF, dir(p.aF, 7)), 2.4); mark('mid', 25, -7, 2.8); mark('low', 7, 6, 2.4); mark('high', 46, 14, 2.4); onArm(plus(K.elF, dir(K.fF, 5)), 2);
   SPOTS.forEach((s, i) => { if (s.type !== 'arm' && holes[s.type]) hole(s.x, s.y, s.r, t, i); });
-  { const q = at(K.neck); layer(c => piece(c, 'head' + U2, 'neck', q[0], q[1] + (still ? opt.nod || 0 : 0), -(K.dT * .35 + p.head)), false); }
+  { const q = at(K.neck); layer(c => piece(c, 'head' + U2, 'neck', q[0], q[1] + (still ? opt.nod || 0 : 0), -(K.dT * .35 + p.head)), false, E ? L => headGnaw(L) : null); }
   arm('F', opt.unarmed ? null : (c, h) => nunchaku(c, h, p, form, t, still, opt.sway || 0));
   SPOTS.forEach((s, i) => { if (s.type === 'arm' && holes.arm) hole(s.x, s.y, s.r, t, i); });
   return sctx.flush(tint);

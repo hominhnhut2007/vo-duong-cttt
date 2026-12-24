@@ -118,6 +118,7 @@ class Actor {
     const s = pixelBody(st ? { ...IDLE, x: this.pose.x } : this.pose, this.form, tint, this.holes, this.life, { eat: this.form === 2 && this.bong ? { F: this.bong.F.eat, B: this.bong.B.eat } : null, unarmed: this.form === 2 || this.pose.ua > .5, still: st, bob: w(ph), nod: w(ph - .7), sway: Math.round(Math.sin(ph * .8 - 1) * .9) });
     const px = Math.round(this.x + jx), py = Math.round(GY - this.alt);
     octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(px, py); octx.scale(this.face, 1); const cl = this.form === 2 && this.bong, bc = cl && drawClaw(1, this.pose, 'B', cl.B, this.life);
+    if (cl && this.drake) { this.drake.ang = (this.pose.torso - REFA.torso) * .35 + this.pose.head + (this.pose.rot || 0); const dk = drawDrake(this.pose, this.drake, this.life); if (dk) octx.drawImage(dk, -SX, -SY); } // rồng bóng sau lưng
     octx.drawImage(s, -SX, -SY); if (!tint && this.form === 2) { octx.restore(); rim(s, px, py, this.face, '#7a3fe0'); octx.save(); octx.translate(px, py); octx.scale(this.face, 1); } if (bc) octx.drawImage(bc, -SX, -SY); // bóng trùm lên cả cẳng tay nên vẽ sau người
     if (cl) { const fc = drawClaw(0, this.pose, 'F', cl.F, this.life); if (fc) octx.drawImage(fc, -SX, -SY); } octx.restore();
     if (!tint && this.form === 1 && !FREE.includes(this.an)) rim(s, px, py, this.face, '#a8231c');
