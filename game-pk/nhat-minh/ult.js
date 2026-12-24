@@ -8,7 +8,7 @@ const U_DIR = [[8, -40], [158, 50], [-62, 30], [28, -60], [205, 40], [118, -30],
 const bez = (p0, p1, p2, p3, q) => { const r = 1 - q; return [r * r * r * p0[0] + 3 * r * r * q * p1[0] + 3 * r * q * q * p2[0] + q * q * q * p3[0], r * r * r * p0[1] + 3 * r * r * q * p1[1] + 3 * r * q * q * p2[1] + q * q * q * p3[1]]; };
 const uq = (t, a, b) => clamp((t - a) / (b - a), 0, 1), smooth = k => k * k * (3 - 2 * k);
 const uBody = () => [dm.x, GY - 80 * SPRK - (dm.alt || 0) - (dm.an === 'launch' && ult && ult.t < U_BOOM ? 34 : 0)]; // giữa thân người trúng đòn; dáng bị hất bổng nằm cao hơn dáng đứng
-const uHeart = a => [a.x + 8 * a.face, GY - a.alt - 95 * SPRK + (a.pose.y || 0) * SPRK]; // lỗ hư không trên ngực
+const uHeart = a => [a.x + 2 * a.face, GY - a.alt - 91 + (a.pose.y || 0) * SPRK]; // lõi sao trên ngực
 function holeSpots(a) { return SPOTS.slice(0, 6).map(s => [a.x + (s.x - SX) * a.face, GY - a.alt + s.y - SY]); }
 function startVoid(a) {
   const f = dm.x >= a.x ? 1 : -1; a.face = f;

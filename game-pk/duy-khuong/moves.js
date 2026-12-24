@@ -36,6 +36,7 @@ const A1 = {
 };
 
 const B = T_BACK, F = T_FRONT, bL = T_LB, bR = T_LF;
+// u, wu, sj, kj, i của dạng 2 được quy.js thay bằng bộ chiêu mới; ở đây chỉ còn là kho dáng cho quy.js mượn
 const A2 = {
   idle: { loop: 1, f: t => { const s = Math.sin(t / 26), c = Math.cos(t / 26); const w = o => Math.sin(t / 16 - o) > .2 ? 1 : 0; return { by: w(0), hy: w(.7) - w(0), hd: w(.4) - w(0), t: [[B[0] + c * 5, B[1] + s * 7, 1], [F[0] + s * 5, F[1] + c * 7, 1], bL, bR] }; } },
   run: { loop: 1, f: t => { // lao tới, kiếm kéo sau lưng, DEEKAY lướt theo

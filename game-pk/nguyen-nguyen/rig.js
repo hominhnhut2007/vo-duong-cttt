@@ -53,7 +53,7 @@ function hipUp(p, form) { const f = FORMS[form]; if (p.air) return f.pelUp + 2; 
 function feet(p, form, up) { const f = FORMS[form], o = {}; for (const s of ['L', 'R']) { const a = dir(p['t' + s], f.len['t' + s]), b = dir(p['k' + s], f.len['k' + s]); o[s] = [f.px + hipX(f, s, p) + a[0] + b[0], up - (f.hy + a[1] + b[1] + f.sole)]; } return o; }
 function build(p0, form = 1) {
   const f = F = FORMS[form], J = f.J, L = f.len, p = { ...BASE[form], ...p0 }, K = SPRK, T = p.torso; for (const k of ['aB', 'fB', 'aF', 'fF']) p[k] += T;
-  p.kR = Math.min(p.kR, p.tR + 2); p.fB = clamp(p.fB, form === 3 ? p.aB - 130 : p.aB, p.aB + 182); p.fF = clamp(p.fF, p.aF, p.aF + 165); // gối trước chỉ gập ra sau, khuỷu chỉ gập ra trước
+  p.kR = Math.min(p.kR, p.tR + 2); if (form === 3) p.fB = near(p.aB + 26, p.fB); p.fB = clamp(p.fB, form === 3 ? p.aB - 130 : p.aB, p.aB + 182); p.fF = clamp(p.fF, p.aF, p.aF + 165); // gối trước chỉ gập ra sau, khuỷu chỉ gập ra trước
   const ground = SY, sword = form === 2 && p.sv > .5, grounded = !p.air && !p.rot, up = grounded && typeof p.hu === 'number' ? p.hu : hipUp(p, form), pel = [SX + f.px + (p.x || 0) * K, SY + (p.y || 0) * K - up], O = [SX + (p.x || 0) * K, SY + (p.y || 0) * K];
   const bob = p.bob || 0, on = (k, b = bob) => { const v = turnV([J[k][0] - J.pel[0], J[k][1] - J.pel[1]], T); return [pel[0] + v[0], pel[1] + v[1] + b]; }, rel = (x, y) => { const v = turnV([x, y], T); return [pel[0] + v[0], pel[1] + v[1] + bob]; };
   const shB = on('shB'), shF = on('shF'), neck = on('neck', p.nod ?? bob), elF = add2(shF, dir(p.aF, L.aF)), wrF = add2(elF, dir(p.fF, L.fF)), hF = add2(wrF, dir(p.fF, f.fist));
@@ -78,7 +78,7 @@ function build(p0, form = 1) {
   const swOK = sword && Math.abs(T) < 3 && close(sa, f.refSa, 4) && close(p.aF, f.ref.aF, 7) && close(p.fF, f.ref.fF, 8); // dáng vác kiếm đúng ảnh mẫu
   const hand = (q, a) => { if (form === 2) return; const n = p.fist >= .5 && !hard ? 'fiF' : p.palm >= .5 ? 'haP' : p.fist >= .5 ? 'fiF' : 'haO'; piece(c, n, J.wrF, q, near(0, a - f.ref.fF)); };
   const armB = () => { if (armBOK) return piece(c, 'stArmB', J.shB, shB, near(0, p.aB - f.ref.aB)); limb(['upB', shB, aB], ['foB', elB, fB]); if (form === 2) piece(c, 'fiB', J.wrB, wrB, near(0, fB - f.ref.fB)); else hand(wrB, fB); };
-  const blade = () => { c.save(); if (!p.rot) { c.beginPath(); c.rect(0, 0, 640, ground + (p.alt || 0) + 3); c.clip(); } if (swOK) piece(c, 'stSword', J.pel, [pel[0], pel[1] + bob], 0); else piece(c, 'sword', J.grip, hF, near(0, sa - f.refSa)); c.restore(); };
+  const blade = () => { c.save(); { const M = c.getTransform(); c.setTransform(1, 0, 0, 1, 0, 0); c.beginPath(); c.rect(0, 0, 640, ground + (p.alt || 0) + 3); c.clip(); c.setTransform(M); } if (swOK) piece(c, 'stSword', J.pel, [pel[0], pel[1] + bob], 0); else piece(c, 'sword', J.grip, hF, near(0, sa - f.refSa)); c.restore(); };
   const q = ((sa % 360) + 360) % 360, back = Math.sin(q * R) < -.15, layer = back ? (Math.cos(q * R) < .05 ? 1 : 2) : 0; // lưỡi hướng ra sau: phía trên thì gác vai (sau đầu), phía dưới thì khuất sau người
   const front = aB > 0 || fB > 50 && aB > -30 || sword && p.two > .5;
   if (swOK) blade(); if (!front) armB(); if (sword && layer === 2 && !swOK) blade();

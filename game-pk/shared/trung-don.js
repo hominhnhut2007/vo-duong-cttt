@@ -9,6 +9,7 @@
 (() => {
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), num = v => typeof v === 'number' && isFinite(v), wrap = a => ((a + 180) % 360 + 360) % 360 - 180, smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, S = Math.sin;
   const REACT = /^(hit|stun|launch|down|lose)$/, CH = ['T', 'H', 'aF', 'fF', 'aB', 'fB', 'tL', 'kL', 'tR', 'kR', 'rot', 'h', 'tail', 'dy', 'dx'];
+  const PAD = { khoa1: 9, nhut1: 11, rage2: 3, nguyen2: 10, khoi2: 8 }; // người có quần áo dày hơn khung xương: nằm thì kê cao thêm
   const LAG = { H: 1.1, aF: .8, aB: .9, fF: 1.9, fB: 2.1, tail: 2.6 }; // trễ bao nhiêu khung so với thân
   /* dáng trúng đòn: [nghiêng thân, đầu, bắp tay trước, cẳng tay trước, bắp tay sau, cẳng tay sau, khuỵu 0..1, bước lùi chân sau, sụm gối trước] */
   const HIT = {
@@ -161,25 +162,26 @@
   }
   function write(q, o, r, plain) { // dáng theo cơ thể -> dáng của game
     const c = r.c, w = c.tw * o.T, B = r.B; q.torso = o.T; q.head = clamp(o.H, -24, 24);
-    q.aF = o.aF - w; q.fF = Math.max(o.fF, o.aF) - w; q.aB = o.aB - w; q.fB = Math.max(o.fB, o.aB) - w; q.tL = o.tL; q.kL = o.kL; q.tR = o.tR; q.kR = o.kR; if (num(q.tail)) q.tail = o.tail; q.rot = Math.abs(o.rot) < .3 ? 0 : o.rot;
+    q.aF = o.aF - w; q.fF = Math.max(o.fF, o.aF) - w; q.aB = o.aB - w; q.fB = Math.max(o.fB, o.aB) - w; q.tL = o.tL; q.kL = o.kL; q.tR = o.tR; q.kR = o.kR; if (num(q.tail)) q.tail = o.tail; q.rot = Math.abs(wrap(o.rot)) < .3 ? 0 : wrap(o.rot);
     for (const k of ['axA', 'sa', 'bl']) if (num(B[k])) q[k] = B[k] + (q.fF - B.fF) * .85; // rìu, kiếm, gươm theo cổ tay
     if (num(o.wp)) for (const k of ['axA', 'bl', 'sa']) if (num(B[k])) q[k] = o.wp - (r.name === 'nguyen2' ? 0 : w); // đại kiếm của Nguyên: góc không cộng độ nghiêng thân
     if (plain) { if (num(q.x)) q.x += o.dx || 0; return r.y0 || B.air ? q : Object.assign(q, KHUNG.plant(c, q)); } // đứng trên đất: hông tự hạ theo chân, hai bàn chân cùng chạm
-    if (num(q.flip)) q.flip = Math.abs(o.rot) > 6 || o.kL < -50 && o.tL > -30 ? 0 : B.flip;
-    q.kL = Math.min(q.kL, q.tL + (q.flip ? 60 : 0)); q.kR = Math.min(q.kR, q.tR); q.fL = q.fR = 0; q.prone = 1; q.air = o.h > 3; q.y = 0; q.y = -o.h - KHUNG.lowest(c, q, Math.abs(o.rot) > 30 ? r.ft * .8 : r.ft); return q;
+    delete q.fxL; delete q.fxR; delete q.hu; if (num(q.flip)) q.flip = Math.abs(o.rot) > 6 || o.kL < -50 && o.tL > -30 ? 0 : B.flip;
+    q.kL = Math.min(q.kL, q.tL + (q.flip ? 60 : 0)); q.kR = Math.min(q.kR, q.tR); q.fL = q.fR = 0; q.prone = 1; q.air = o.h > 3; q.y = 0; q.y = -o.h - KHUNG.lowest(c, q, Math.abs(o.rot) > 30 ? r.ft * .8 : r.ft) - (PAD[r.name] || 0) * smooth(Math.abs(q.rot) / 50); return q;
   }
   function shape(a, q, id, opt) {
     const m = a._mo, r = m && m.re; if (!m) return q;
     if (r && r.form === a.form && REACT.test(a.an)) {
       const o = {}, ground = r.an === 'hit' || r.an === 'stun', t = r.t; if (r.o && !ground) Object.assign(o, r.o); else for (const f of CH) o[f] = sample(r.K, f, Math.max(0, t - (t < 3 ? (LAG[f] || 0) * .35 : LAG[f] || 0)));
       if (r.hold === 'shock') { const j = (m.clock % 2 ? 1 : -1) * 3.5; o.T += j * .5; o.H += j; o.aF += j; o.fF -= j * 1.6; o.aB -= j; o.fB += j * 1.6; } // tê điện: run bần bật
-      const z = { ...q }; if (num(z.x) && r.an !== 'launch' && r.an !== 'stun' && r.an !== 'lose') z.x += a.pose.x * (1 / r.c.k - 1) * smooth((t - r.t1) / (r.N - r.t1)); // hết động tác game cộng nguyên pose.x vào chỗ đứng (chưa nhân tỉ lệ vẽ): trôi dần tới đó, không giật
-      write(z, o, r, ground); if (!ground && r.o && num(r.hip)) { z.y = 0; z.air = true; z.y = r.hip - r.c.hip(z); z.rag = 1; } if (ground) { if (r.y0) z.y = r.y0 + o.dy; else if (o.rot && Math.abs(o.rot) > 1) { z.air = o.h > 3; z.y = 0; z.y = -o.h - KHUNG.lowest(r.c, z, r.ft); } else z.y = 0; z.rot = Math.abs(o.rot) > 1 ? o.rot : 0; }
+      const z = { ...q };
+      write(z, o, r, ground); if (!ground && r.o && num(r.hip)) { z.y = 0; z.air = true; z.y = r.hip - r.c.hip(z); z.rag = 1; const deep = KHUNG.lowest(r.c, z, Math.abs(z.rot) > 30 ? r.ft * .8 : r.ft) + (PAD[r.name] || 0) * smooth(Math.abs(z.rot) / 50); if (deep > 5) z.y -= deep - 5; } // người không lún qua sàn if (ground) { if (r.y0) z.y = r.y0 + o.dy; else if (o.rot && Math.abs(o.rot) > 1) { z.air = o.h > 3; z.y = 0; z.y = -o.h - KHUNG.lowest(r.c, z, r.ft); } else z.y = 0; z.rot = Math.abs(wrap(o.rot)) > 1 ? wrap(o.rot) : 0; }
       m.seen = o; m.seenForm = a.form; if (!ground) o.h = Math.max(0, o.h); return z;
     }
-    if (m.out && m.last && !q.ride && !q.turn && (q.al ?? 1) > .5) { // thoát ra động tác khác: trộn dần, không nhảy dáng
-      const c = rigOf(id, a.form), e = 1 - smooth(m.out / 9), T0 = q.torso || 0, w0 = c.tw * T0, L = m.last, now = { T: T0, H: q.head || 0, aF: q.aF + w0, fF: q.fF + w0, aB: q.aB + w0, fB: q.fB + w0, tL: q.tL, kL: q.kL, tR: q.tR, kR: q.kR }, z = { ...q };
-      for (const k in now) if (num(now[k])) now[k] += (L[k] - now[k]) * e; const w = c.tw * now.T; z.torso = now.T; z.head = now.H; z.aF = now.aF - w; z.fF = now.fF - w; z.aB = now.aB - w; z.fB = now.fB - w; for (const k of ['tL', 'kL', 'tR', 'kR']) z[k] = now[k]; m.seen = { ...L, ...now, rot: 0, h: 0 }; m.seenForm = a.form; return z;
+    const keep = r && !REACT.test(a.an) && m.seen && r.form === a.form; // vừa hết choáng, chưa kịp sang nhịp mới: giữ dáng đang có
+    if ((keep || m.out && m.last) && !q.ride && !q.turn && (q.al ?? 1) > .5) { // thoát ra động tác khác: trộn dần, không nhảy dáng
+      const c = rigOf(id, a.form), e = keep ? 1 : 1 - smooth(m.out / 9), T0 = q.torso || 0, w0 = c.tw * T0, L = keep ? m.seen : m.last, now = { T: T0, H: q.head || 0, aF: q.aF + w0, fF: q.fF + w0, aB: q.aB + w0, fB: q.fB + w0, tL: q.tL, kL: q.kL, tR: q.tR, kR: q.kR }, z = { ...q };
+      for (const k in now) if (num(now[k])) now[k] += (/^[af]/.test(k) ? wrap(L[k] - now[k]) : L[k] - now[k]) * e; const w = c.tw * now.T; z.torso = now.T; z.head = now.H; z.aF = now.aF - w; z.fF = now.fF - w; z.aB = now.aB - w; z.fB = now.fB - w; for (const k of ['tL', 'kL', 'tR', 'kR']) z[k] = now[k]; if (!keep) { m.seen = { ...L, ...now, rot: 0, h: 0 }; m.seenForm = a.form; } return z;
     }
     const c = rigOf(id, a.form); if (c && num(q.aF) && num(q.tL)) { if (m.seenT !== m.clock) { m.seenT = m.clock; m.seen = read(q, c, 0); if (!q.air && !(q.rot)) m.seen.h = 0; m.seenForm = a.form; } } else m.seen = null;
     return q;

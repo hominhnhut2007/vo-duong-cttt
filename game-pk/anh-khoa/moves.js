@@ -66,8 +66,8 @@ const HOOK = { torso: 26, aF: 62, fF: 92, x: 24, aB: -30, fB: 20, rock: 0 }; // 
 const SLAP = { torso: 24, aF: 74, fF: 92, aB: -30, fB: 10, x: 14, rock: 0 }; // tát ngang
 const BASE_K = {
   ...BASE,
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 16); return { torso: 8 + s, head: -4 + s * .5, aF: 58 + s * 2, fF: 150 + s * 3, aB: -34 - s * 2, fB: -58 + s * 2, tL: -40, kL: -4 + s, tR: 42, kR: 26 - s, y: Math.abs(s) * 1.2, rock: 1 }; } },
-  run: { loop: 1, f: t => ({ ...runPose(t, 18), rock: 1, aF: 52 - Math.sin(t / 5) * 13, fF: 136 - Math.sin(t / 5) * 15 }) }
+  idle: { loop: 1, f: () => ({ ...IDLE }) }, // đứng yên: đúng dáng ảnh mẫu, nhịp thở do shared/motion.js lo
+  run: { loop: 1, f: t => ({ ...runPose(t, 18), rock: 1, aF: 34 - Math.sin(t / 5) * 14, fF: 98 - Math.sin(t / 5) * 14 }) }
 };
 
 /* ---------- dạng 1: Anh Khoa, áo khoác chống nắng, tay cầm đá ---------- */
@@ -93,7 +93,7 @@ const A1 = {
   i: { n: 'Hét Siêu Thanh', k: [[10, { ...SCREAM, shout: 0, head: -6 }, { say: 'AAAAAA!!!', charge: 10 }], [40, { ...SCREAM }, { scream: 1 }], [12, { ...IDLE }]] },
   // W+I: Xe Lửa Ủi, gọi đoàn tàu từ sau lưng ủi tới, miễn choáng lúc gọi
   wi: { n: 'Xe Lửa Ủi', k: [[8, { ...SUMMON }, { say: 'Tàu tới đây!!', armor: 70 }], [56, { ...SUMMON, torso: -14 }, { train: 1 }], [12, { ...IDLE }]] },
-  // I+U (3 vạch): Khoá Màn Hình (đại tất sát dạng 1)
+  // W+I (3 vạch): Khoá Màn Hình (đại tất sát dạng 1)
   qz: { n: 'Khoá Màn Hình', k: [[2, {}, { ultStart: 'qz' }], [10, {}]] },
   lose: BASE.lose,
   win: { n: 'Thắng', k: [[14, { ...ROCKUP }], [90, { ...IDLE, torso: 0, aF: 150, fF: 175, rock: 1, head: -8 }, { say: 'Câu này dễ mà.' }], [16, {}]] }
@@ -110,7 +110,7 @@ const TYPE = { torso: 10, head: -4, aF: 60, fF: 92, aB: 50, fB: 100, cl: 1.2 }, 
 const A2 = {
   ...named(BASE_K, { wj: 'Vuốt Thăng', dash: 'Giật Khung' }),
   idle: { loop: 1, f: () => ({ ...GOD }) }, // đứng yên: dán nguyên ảnh mẫu, nhịp thở do shared/motion.js lo
-  run: { loop: 1, f: t => ({ ...runPose(t, 26), rock: 0, aF: -88 + Math.sin(t / 5) * 6, fF: -70 + Math.sin(t / 5) * 8, aB: 10 - Math.sin(t / 5) * 30, fB: 88 - Math.sin(t / 5) * 24, sw: .9 }) }, // vuốt kéo lê phía sau
+  run: { loop: 1, f: t => { const s = Math.sin(t / 14), c = Math.sin(t / 14 - .9); return { torso: 24 + s * 1.5, head: -12, y: -36 - s * 4, tL: -40 + c * 3, kL: -66 + s * 4, tR: -6 + c * 2, kR: -44 + s * 3, fL: 40, fR: 34, rock: 0, aF: -80 + c * 4, fF: -62 + s * 5, aB: -20 - c * 4, fB: 40 - s * 5, sw: .9 }; } }, // lướt lơ lửng, vuốt kéo phía sau, mảnh pixel rơi lại; // vuốt kéo lê phía sau
   j1: { n: 'Vuốt Ngang', k: [[2, CL.a[0]], [3, CL.a[1], { claw: [34, 175, 2] }], [4, { ...CL.a[1], torso: 14 }]] },
   j2: { n: 'Vuốt Ngược', k: [[2, CL.b[0]], [3, CL.b[1], { claw: [36, 175, 2] }], [4, { ...CL.b[1], torso: -6 }]] },
   j3: { n: 'Vuốt Xả', k: [[3, CL.c[0]], [3, CL.c[1], { claw: [44, 175, 3, 'stun'] }], [6, { ...CL.c[1], torso: 20 }]] },
@@ -124,7 +124,7 @@ const A2 = {
   su: { n: 'Giật Lag', k: [[3, { torso: 20, ...CROUCH, cl: 1.2 }, { behind: 84, glitch: 4 }], [12, CL.c[0], { lag: 1 }], [4, CL.c[1], { claw0: 1 }], [8, { ...CL.c[1], torso: 18 }]] },
   i: { n: 'Sao Chép Dán', k: [[6, TYPE, { say: 'Ctrl C…', charge: 6 }], [44, { ...LIFT, torso: -4 }, { paste: 1 }], [8, CL.d[0]], [10, { ...CL.d[1], x: 10 }]] },
   wi: { n: 'Màn Hình Xanh', k: [[5, TYPE, { say: 'Khởi động lại nào!', armor: 50 }], [34, { ...POINT, torso: 18, cl: 1.8 }, { bsod: 1 }], [8, POINT]] },
-  // S+I hoặc I+U (3 vạch): Xoá Trò Chơi
+  // S+I dạng 2 (3 vạch): Xoá Trò Chơi
   si: { n: 'Xoá Trò Chơi', k: [[2, {}, { ultStart: 'si' }], [10, {}]] },
   lose: BASE.lose,
   win: { n: 'Thắng', k: [[12, CL.d[0]], [90, { ...GOD, torso: -6, head: -10, aF: 140, fF: 170, cl: 1.8 }, { say: 'Trò chơi này là của ta.' }], [16, {}]] }
