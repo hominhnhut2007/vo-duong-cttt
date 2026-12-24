@@ -65,7 +65,7 @@ return {
   sets: () => me.set(), setOver: v => { over = v; }, setStop: v => { stop = v; },
   spawn(x, face, foe, keep) { // keep: qua hiệp, chỉ hồi đầy máu; dạng, năng lượng, thanh biến hình của hiệp trước giữ nguyên
     const old = keep ? me : null; reset(old ? old.form : 1);
-    if (old) for (const k of ['en', 'ctx', 'ap', 'oc', 'codex3', 'holes', 'lost', 'lostSum', 'lau', 'heat', 'el', 'xich', 'enK']) if (old[k] !== undefined) me[k] = old[k]; // holes, lost: các lỗ hư không của Côn
+    if (old) for (const k of ['en', 'ctx', 'ap', 'oc', 'codex3', 'holes', 'lost', 'lostSum', 'lau', 'heat', 'el', 'gate', 'xich', 'enK']) if (old[k] !== undefined) me[k] = old[k]; // holes, lost: các lỗ hư không của Côn
     me.x = x; me.face = face; me.pose = { ...me.pose, x: 0 }; dm = foe; fx = []; },
   gain(tag) { if (me.form === 1) GAIN(me, tag); },
   freeze() { if (ult) return (ult.k3 ? ult3Step : ultStep)(); if (cut) { T++; (cut.k3 ? cut3Step : cutStep)(); me.step(); tickFx(); } },
@@ -202,7 +202,7 @@ TRAITS.long = `const AURA = ['#c8342b', '#161020']; const SPEED = [3.6, 5.2], DA
   const HELPER = () => { if (me.cd) me.cd--; if (me.phase) me.phase--; };
   const EXTRA = () => { };`;
 
-TRAITS.rage = `const AURA = ['#c8d89a', '#ff5a2a']; const SPEED = [4.1, 3.8], DASH = [20, 20], GAIN = gainAp, CUTBACK = () => { cutBack(); if (!cut) auraBack(me); };
+TRAITS.rage = `const AURA = ['#c8d89a', '#ff5a2a']; const SPEED = { 0: 4.1, get 1() { return 3.9 + .1 * (me.gate || 0); } }, DASH = [20, 24], GAIN = gainAp, CUTBACK = () => { cutBack(); if (!cut) auraBack(me); };
   const HELPER = () => { };
   const EXTRA = () => steamFace(me);
   const HOOKS = { parry: (a, spec) => parry2(me, a, spec), shield: (d, k) => [d, k], atk: () => 1 }; // dạng 2: né đòn thường mỗi 4,5 giây, Đổi Vai Trò phản 120%`;
@@ -384,7 +384,7 @@ const SUP = {
   thac: { an: 'wu', run: 120, k: 1, note: 'Vọt Nước: áp sát, cột nước hất tung' },
   nhut: { an: 'su', run: 420, k: 0.68, note: 'Khoá Trọng Lực: nhấc lên rồi dập xuống' },
   long: { an: 'wu', run: 420, k: 0.6, note: 'Thôn Thiên: rồng nuốt, nhổ vào tường' },
-  rage: { an: 'u', run: 150, k: 0.5, note: 'Cầm Dép Vỗ Má: áp sát vỗ hai phát, đo sàn' },
+  rage: { an: 'u', run: 150, k: 0.5, note: 'Mưa Đấm: áp sát đấm liên hồi rồi hất văng' },
   khoi: { an: 'wu', run: 190, k: 0.6, note: 'Thiên Phạt: áp sát bổ sét, hất tung' },
   apollo: { an: 'u', run: 300, k: 0.9, note: 'Piercing Ray: lao tới đâm một đường nắng xuyên giáp' },
   tuan: { an: 'wu', run: 400, k: 0.8, note: 'Sao Băng Giáng: rơi thẳng xuống đầu địch' },
@@ -589,7 +589,7 @@ const MAP = [
 const MAP_NET = { L: 'R:KeyA', R: 'R:KeyD', U: 'R:KeyW', D: 'R:KeyS', J: ['R:KeyJ'], K: ['R:KeyK'], Lk: ['R:KeyL'], Br: ['R:KeyO'], Sp: ['R:KeyO'], Uk: ['R:KeyU'], I: ['R:KeyI'] };
 const mapOf = slot => NET.role === 'host' && slot === 1 ? MAP_NET : MAP[slot];
 const isHuman = slot => mode === '2p' || ((mode === 'cpu' || mode === 'train') && slot === 0);
-const hasWI = s => s.me().form !== 2 || s.id === 'khoa' || s.id === 'nhiem'; // dạng 2 không có chiêu W+I riêng, trừ Anh Khoa (Màn Hình Xanh) và Nhiệm (Bất Khả Xúc)
+const hasWI = s => s.me().form !== 2 || s.id === 'khoa' || s.id === 'nhiem' || s.id === 'rage'; // dạng 2 không có chiêu W+I riêng, trừ Anh Khoa (Màn Hình Xanh), Nhiệm (Bất Khả Xúc) và Khang (Gồng)
 function press(slot, code) {
   const s = SIDES[slot], M = mapOf(slot), up = held[M.U], down = held[M.D];
   s.key.A = held[M.L]; s.key.D = held[M.R]; s.key.W = up; s.key.S = down;

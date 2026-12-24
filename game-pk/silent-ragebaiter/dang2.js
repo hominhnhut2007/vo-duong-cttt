@@ -35,7 +35,7 @@ function fireStep(F, seed, cool) { // seed(x) 0..1: độ nóng ở chân lửa;
   for (let y = 1; y < h; y++) { const r = y * w, u = (y - 1) * w, d = y + 1 < h ? r + w : r, wind = Math.sin(y * .13 - k * 2.4) * .8, up = 1 + (h - y) / h * 1.5; for (let x = 0; x < w; x++) { let nx = x + Math.round(Math.random() * 2 - 1 + wind); nx = nx < 0 ? 0 : nx >= w ? w - 1 : nx; b[u + x] = Math.max(0, (b[r + nx] * 2 + b[r + x] + b[d + x]) / 4 - Math.random() * cool * 1.5 - tp[x] * up); } }
 }
 function fireDraw(F, x, y, z, t, seed, cool) { // (x, y): giữa chân lửa; z: cỡ một điểm lửa
-  if (t !== F.t) { const n = Math.abs(t - F.t) > 4 ? 26 : F.fast || 1; F.t = t; for (let i = 0; i < n; i++) fireStep(F, seed, cool); for (let i = 0; i < F.b.length; i++) F.px[i] = FIREPAL[Math.min(36, F.b[i] | 0)]; F.q.putImageData(F.im, 0, 0); }
+  if (t !== F.t) { const n = Math.abs(t - F.t) > 4 ? 26 : F.fast || 1; F.t = t; for (let i = 0; i < n; i++) fireStep(F, seed, cool); for (let i = 0; i < F.b.length; i++) F.px[i] = (F.pal || FIREPAL)[Math.min(36, F.b[i] | 0)]; F.q.putImageData(F.im, 0, 0); }
   const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.drawImage(F.c, Math.round(x - F.w * z / 2), Math.round(y - F.h * z), F.w * z, F.h * z); g.imageSmoothingEnabled = sm;
 }
 /* ---------- đá vụn và tia sét, cũng theo hạt pixel ---------- */

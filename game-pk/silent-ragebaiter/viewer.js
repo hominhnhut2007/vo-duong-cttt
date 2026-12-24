@@ -102,13 +102,13 @@ function parry2(v, a, spec) {
   if (v.form !== 2 || ['hit', 'launch', 'down', 'lose', 'stun'].includes(v.an) || cut || ult) return false;
   const dmg = spec ? spec[0] : 30;
   if (v.counterT > T && a.an !== 'si') {
-    v.counterT = 0; v.play('pc'); add(26, t => quyDraw(v.x, GY + 70 + t, 2.2 + t * .03, clamp((26 - t) / 14, 0, 1)), null, 1); fireBurst(v.x + 20 * v.face, GY - 120, 26, 5); roarSfx(.6); say('Có vậy thôi à?', 70); bubble(v, 'Có vậy thôi à?');
+    v.counterT = 0; v.play('pc'); add(26, t => quyDraw(v.x, GY + 70 + t, 2.2 + t * .03, clamp((26 - t) / 14, 0, 1)), null, 1); fireBurst(v.x + 20 * v.face, GY - 120, 26, 5); roarSfx(.6);
     add(3, () => { }, t => { if (t === 2) { const f = foeOf(v), keep = v.face; v.face = f.x > v.x ? 1 : -1; strike(v, [Math.round(dmg * 1.2) + 10, 9999, 16, 'launch', 1], 'counter'); fling(f, 16 * v.face, 6); v.face = keep; } });
     return true;
   }
   if (/^(j\d|sj|kj)$/.test(a.an || '') && FREE.includes(v.an) && !(v.dodgeT > T)) {
-    v.dodgeT = T + DODGE_CD; v.face = a.x > v.x ? 1 : -1; v.play('dodge'); a.en = Math.max(0, (a.en || 0) - 25);
-    const x = v.x, y = GY - 120; add(30, t => { chip('hụt rồi', x, y - t * 1.2, 15, '#3a3d48', '#e8eaf0', pop(t, 30)); }); whoosh();
+    v.dodgeT = T + DODGE_CD / (v.gate >= 8 ? 2 : 1); v.face = a.x > v.x ? 1 : -1; v.play('dodge'); a.en = Math.max(0, (a.en || 0) - 25);
+    whoosh();
     return true;
   }
   return false;
@@ -160,13 +160,13 @@ function fling(tg, vx, vy, { bounces = 2 } = {}) {
 }
 
 /* ---------- sự kiện của chiêu ---------- */
-function strike(a, spec, tag = 'j') { const tg = foeOf(a), hp = tg.hp; hurt(a, spec, tag); if (tg.hp >= hp) return false; const hard = tg.an !== 'guard'; if (spec[3] !== 'soft') power(tg.x - 12 * a.face, GY - 104 - (tg.alt || 0), hard ? spec[0] : 10, a.form); if (a.form === 2 && hard && !ult && spec[3] !== 'soft') rageHit(a, tg, spec[0], spec[3]); return hard; }
+function strike(a, spec, tag = 'j') { if (a.form === 2 && !ult && tag !== 'counter') spec = [spec[0] * gateK(a), ...spec.slice(1)]; const tg = foeOf(a), hp = tg.hp; hurt(a, spec, tag); if (tg.hp >= hp) return false; const hard = tg.an !== 'guard'; if (spec[3] !== 'soft') power(tg.x - 12 * a.face, GY - 104 - (tg.alt || 0), hard ? spec[0] : 10, a.form); if (a.form === 2 && hard && !ult && spec[3] !== 'soft') { rageHit(a, tg, spec[0], spec[3]); if ((spec[3] || !/^j\d$/.test(a.an)) && T - (a.gateT || -99) > 26) openGate(a); } return hard; }
 const chest = tg => [tg.x, GY - 110 - (tg.alt || 0)];
 const BUSY = an => !['idle', 'run', 'hit', 'launch', 'down', 'lose', 'win', 'stun'].includes(an);
 function fire(a, e) {
   const tg = foeOf(a), f = a.face;
   if (e.say) { say(e.say); thud(.15); } if (e.dark) dark = e.dark; if (e.flash) flash = e.flash; if (e.shake) shake = e.shake;
-  if (a.form === 2 && (e.hit || e.whack)) fireArc(a, !e.streak && !e.sweep && a.an !== 'kj', !!(e.streak || e.sweep || e.whack && e.whack[1]));
+  if (a.form === 2) { rageFire(a, e, tg, f); if (e.hit && !e.knee) fireArc(a, !e.streak && !e.sweep && a.an !== 'kj', !!(e.streak || e.sweep)); }
   if (e.hit) strike(a, e.hit, 'j');
   if (e.streak) streaks(a);
   if (e.slap) { const [x, y] = chest(tg); slapSfx(); add(18, t => chip('BẠCH', x + rnd(-2, 2), y - 30 - t, 14, '#d84a3a', '#ffffff', pop(t, 18))); }
@@ -213,7 +213,7 @@ function star(x, y, r, c) { if (r <= 0) return; g.fillStyle = c; g.beginPath(); 
 /* ---------- phím bấm ---------- */
 const key = {};
 const M1 = [['J', 'j', 'Cấu Rỉa (bấm liên tục)'], ['S+J', 'sj', 'Lướt Dép Quét'], ['K J', 'kj', 'Dép Từ Trên Trời'], ['U', 'u', 'Nhấp Nhả Cửa Cái'], ['W+U', 'wu', 'Đẩy Kính Lóe Sáng'], ['S+U', 'su', 'Chạy Vòng Tròn & Phủi Bụi'], ['I', 'i', 'Cấu Rỉa Liên Hoàn'], ['W+I', 'wi', 'Cười Mỉm'], ['S+I', 'tf', 'Full Tilt Overdrive'], ['L', 'dash', 'Lẹt Xẹt'], ['', 'hit', 'Trúng đòn'], ['', 'stun', 'Ngơ Ngác'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
-const M2 = [['J', 'j', 'Tát Cháy Má (bấm liên tục)'], ['S+J', 'sj', 'Quét Chân'], ['K J', 'kj', 'Dẫm Mặt'], ['U', 'u', 'Cầm Dép Vỗ Má'], ['W+U', 'wu', 'Đổi Vai Trò'], ['S+U', 'su', 'Phủi Bụi'], ['I', 'i', 'Phì Khói'], ['S+I', 'si', 'Phá Phá Phá (Keyboard Smash)'], ['L', 'dash', 'Lẹt Xẹt'], ['', 'dodge', 'Đánh Vào Không Khí'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
+const M2 = [['J', 'j', 'Quyền, Móc, Gối, Cước (bấm liên tục)'], ['S+J', 'sj', 'Tảo Địa'], ['K J', 'kj', 'Giáng Gót'], ['U', 'u', 'Mưa Đấm'], ['W+U', 'wu', 'Địa Chấn'], ['S+U', 'su', 'Quỷ Ảnh Song Cước'], ['I', 'i', 'Quỷ Quyền'], ['W+I', 'wi', 'Gồng: đỡ rồi nổ trả, mở cổng'], ['S+I', 'si', 'Bát Môn'], ['L', 'dash', 'Lướt Lửa'], ['', 'dodge', 'Ảnh Tàn'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
 const SP = ['u', 'wu', 'su'], COST = { 1: { i: 100, wi: 100 }, 2: { i: 100, si: 300 } };
 function go(n) { buf = null; me.play(n); $('name').textContent = me.set()[n].n || ''; }
 function canCancel(n) { // nối đòn đang đánh sang chiêu khác
@@ -258,7 +258,7 @@ addEventListener('keydown', e => {
   if (k === 'L') act('dash');
   if (k === 'J') act(key.S ? 'sj' : 'j');
   if (k === 'U') act(key.W ? 'wu' : key.S ? 'su' : 'u');
-  if (k === 'I') act(key.S ? (me.form === 1 ? 'tf' : 'si') : key.W && me.form === 1 ? 'wi' : 'i');
+  if (k === 'I') act(key.S ? (me.form === 1 ? 'tf' : 'si') : key.W ? 'wi' : 'i');
   if (k === 'K' && FREE.includes(me.an) && !cut) { me.vy = 8.4; go('jump'); }
 });
 addEventListener('keyup', e => { key[code(e)] = 0; });
@@ -271,14 +271,14 @@ function auraBack(a) { // dạng 2: mặt quỷ đỏ sau lưng, lửa bốc qua
   if (a.form !== 2) return; const low = ['down', 'launch', 'lose'].includes(a.an), x = a.x + (a.pose.x || 0) * SPRK * a.face, y = GY - a.alt;
   a.rage = clamp((a.rage ?? 0) + (low ? -.06 : .04), 0, 1); const k = a.rage; if (k <= 0) return; const big = /^(i|si|win)$/.test(a.an) ? 1 : 0; a.roar = lerp(a.roar || 0, big, .12);
   g.save(); g.globalAlpha = k; quyDraw(x, y + 18 + a.roar * 50, 1.25 + a.roar * .6, .72 + .14 * Math.sin(T / 11) + a.roar * .2);
-  for (let i = 0; i < 5; i++) { g.globalAlpha = k * .045; disc(x, y - 60, 74 - i * 12 + Math.sin(T / 9) * 3, i > 2 ? '#ffb04a' : '#ff5a2a'); } g.globalAlpha = k * .86; const F = a._fire || (a._fire = fireNew(50, 60)); fireDraw(F, x, y + 4, 2, T, i => { const e = Math.abs(i - 24.5) / 24.5; return e > .86 ? 0 : (1.1 - e * .85) * (.72 + Math.random() * .4); }, .84 - a.roar * .2);
+  for (let i = 0; i < 5; i++) { g.globalAlpha = k * .045; disc(x, y - 60, 74 - i * 12 + Math.sin(T / 9) * 3, i > 2 ? '#ffb04a' : '#ff5a2a'); } g.globalAlpha = k * .86; const F = a._fire || (a._fire = fireNew(50, 60)); if (a.alt < 14) fireDraw(F, x, y + 4, 2, T, i => { const e = Math.abs(i - 24.5) / 24.5; return e > .86 ? 0 : (1.1 - e * .85) * (.72 + Math.random() * .4); }, .84 - a.roar * .2);
   if ((T + (a.x | 0)) % 74 < 7) { const s = (T / 74 | 0) + (a === me ? 0 : 9) + (T % 7 > 3 ? .5 : 0), d = Math.sin(s * 5) > 0 ? 1 : -1; g.globalAlpha = k; bolt(x + d * 14, y - 128, x + d * 58, y - 6, s, 2); } // thỉnh thoảng nhá một tia sét đỏ
   for (let i = 0; i < 6; i++) { const u = ((T * .9 + i * 41) % 150) / 150, s = 3 + i % 3 * 2, px = x + (i % 2 ? 1 : -1) * (34 + i * 7) + Math.sin(T / 30 + i) * 4, py = y - u * 128; g.globalAlpha = k * clamp((1 - u) * 3, 0, 1) * clamp(u * 8, 0, 1); rock(i, px, py, i % 3 ? .75 : 1, i + T / 40); }
   for (let i = 0; i < 12; i++) { const u = (T * 1.7 + i * 31) % 120; g.globalAlpha = k * (1 - u / 120); g.fillStyle = i % 3 ? '#ffb04a' : '#fff0a0'; g.fillRect(Math.round(x + Math.sin(i * 2.3 + T / 24) * (46 - u * .12)), Math.round(y - u), 2, i % 2 ? 4 : 2); }
   g.restore();
 }
 function steamFace(a) { // khói phì ra hai bên má lúc đứng gầm; vẽ trước mặt
-  rageFront(a); if (a.form !== 2 || a.an !== 'idle' || cut || (a.pose.al ?? 1) < 1) return; const u = (T % 96) / 44; if (u >= 1) return; const x = a.x + (NECK2[0] + 1) * a.face, y = GY - a.alt + NECK2[1] - 4;
+  rageFront(a); gatePips(a); if (a.form !== 2 || a.an !== 'idle' || cut || (a.pose.al ?? 1) < 1) return; const u = (T % 96) / 44; if (u >= 1) return; const x = a.x + (NECK2[0] + 1) * a.face, y = GY - a.alt + NECK2[1] - 4;
   steamPuff(x - 4, y, -1, u, .62); steamPuff(x + 8, y, 1, u, .62);
 }
 function world() { // năng lượng, bot, hết hiệp
@@ -317,7 +317,7 @@ function hud() {
   bar(20, 16, 330, 14, me.hp / 1000, me.hp <= 350 ? '#e8563f' : '#5fce7a'); bar(W - 350, 16, 330, 14, dm.hp / 1000, '#5fce7a', 1);
   for (let i = 0; i < 3; i++) bar(20 + i * 68, 37, 62, 7, me.en / 100 - i, me.form === 2 ? '#c9cbe0' : '#4fb4ff');
   if (me.form === 1) { bar(20, 51, 198, 7, me.ap / 100, me.ap >= 100 && T % 20 < 10 ? '#ff6a4d' : '#9aa86a'); g.font = '800 11px "Segoe UI",sans-serif'; g.fillStyle = '#e8eaf0'; g.fillText('TILT ' + Math.floor(me.ap) + '%', 226, 59); }
-  else { const r = clamp(1 - (me.dodgeT - T) / DODGE_CD, 0, 1); bar(20, 51, 120, 5, r, r >= 1 ? '#e8eaf0' : '#6a6e7a'); g.font = '800 11px "Segoe UI",sans-serif'; g.fillStyle = '#e8eaf0'; g.fillText(r >= 1 ? 'NÉ: SẴN SÀNG' : 'NÉ', 148, 57); }
+  else { const r = clamp(1 - (me.dodgeT - T) / DODGE_CD, 0, 1); bar(20, 51, 120, 5, r, r >= 1 ? '#e8eaf0' : '#6a6e7a'); g.font = '800 11px "Segoe UI",sans-serif'; g.fillStyle = '#e8eaf0'; if (me.form === 1) g.fillText(r >= 1 ? 'NÉ: SẴN SÀNG' : 'NÉ', 148, 57); }
   if (T % 6 === 0) panel();
 }
 function panel() {

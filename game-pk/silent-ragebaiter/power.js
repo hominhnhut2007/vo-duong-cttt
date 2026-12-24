@@ -35,6 +35,7 @@ function impactStar(x, y, r, dirX, col) {
 function impact(v, a, dmg, kind, soft) {
   const d = v.x >= a.x ? 1 : -1, y = GY - (v.alt || 0) - rnd(96, 128), big = !!kind || dmg >= 40;
   v.heavy = !soft && dmg >= 80; v.hurtT = soft ? 3 : 8;
+  if (soft && a.form === 2) { hotStar(v.x - 14 * d, y, 0, d); fireBurst(v.x - 14 * d, y, 5, 2.4, d); return 0; }
   if (soft) { impactStar(v.x - 14 * d, y, 18, d, '#d8d0ff'); return 0; }
   if (a.form === 2) hotStar(v.x - 14 * d, y, dmg, d); else impactStar(v.x - 14 * d, y, clamp(22 + dmg * .55, 26, 92), d, '#c8d89a');
   v.slide = kind ? d * clamp(3 + dmg * .09, 3, 11) : 0;

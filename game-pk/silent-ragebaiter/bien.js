@@ -29,7 +29,7 @@ function cutStep() {
   if (t === CUT.glass + 9 || t === CUT.glass + 13) crackSfx(.8);
   if (t === CUT.floor + 8) { lub(1.6); shake = 9; } if (t === CUT.hush + 2) whoosh(); if (t === ROAR) { thud(1); roarSfx(.9); shake = 30; }
   if (t > CUT.ignite && t < PULL && (t - CUT.ignite) % 9 === 0) shake = Math.max(shake, 4); if (t === PULL) { thud(1); roarSfx(.7); shake = 30; } if (HITS2.includes(t - PULL)) { crackSfx(.9); thud(.7); shake = Math.max(shake, 14); }
-  if (t === CUT.wear) { flash = 14; shake = 22; thud(1); goForm2(); me.hp = Math.min(1000, me.hp + 100); me.en = Math.max(me.en, 100); hurt(me, [40, 800, 20, 'launch', 1]); stop = 0; crack(me.x, true); debris(me.x, GY - 6, 12, '#7a4a38'); say('CAY THẬT RỒI!!!', 100); buttons(); }
+  if (t === CUT.wear) { flash = 14; shake = 22; thud(1); goForm2(); me.hp = Math.min(1000, me.hp + 100); me.en = Math.max(me.en, 100); hurt(me, [40, 800, 20, 'launch', 1]); stop = 0; crack(me.x, true); debris(me.x, GY - 6, 12, '#7a4a38'); buttons(); }
   if (t >= CUT.end) { cut = null; $('name').textContent = ''; }
 }
 function cutBack() { // bước ra: cột lửa bùng lên, mặt quỷ to phủ sau lưng rồi thu lại

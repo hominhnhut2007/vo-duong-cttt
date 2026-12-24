@@ -43,30 +43,39 @@ const A1 = {
   win: { n: 'Thắng', k: [[14, { ...GLASS }], [90, { aF: 160, fF: 185, palm: 1, smug: 1, head: -4 }, { say: 'GG. EZ.' }], [16, {}]] }
 };
 
-/* ---------- dạng 2: Cay Thật Rồi. Đứng gồng như ảnh mẫu, lúc ra đòn thì nắm chặt hai tay, nghiến răng ---------- */
-const POCKET = { aF: 26, fF: 112, aB: -34, fB: 58, shut: 1 };
+/* ---------- dạng 2: Cay Thật Rồi. Bộ võ mới: quyền, gối, cước, dậm đất, biến ra sau lưng, nắm đấm quỷ. Không chữ, chỉ có đòn ----------
+ * Mỗi đòn: lấy đà ngược chiều, vung quá tầm một nhịp, ghì lại rồi mới thu. */
+const POCKET = { aF: 40, fF: 128, aB: -26, fB: 62, shut: 1 }; // thủ: nắm chặt hai tay, nghiến răng
+const LOW2 = { tL: -58, kL: -26, tR: 66, kR: -10 }; // trung bình tấn thấp
+const PUNCHF = { torso: 20, head: -6, aF: 70, fF: 72, aB: -52, fB: 44, tL: -50, kL: -34, tR: 46, kR: 4 }, PUNCHB = { torso: 28, head: -10, aB: 60, fB: 62, aF: -34, fF: 78, tL: -54, kL: -36, tR: 50, kR: 2 };
+const FLEX = { aF: 74, fF: 176, aB: 52, fB: 168, torso: 14, head: 10, ...LOW2, shut: 1 }; // hai tay bắt chéo trước mặt
 const A2 = {
   ...HURT, jump: JUMP, guard: GUARD,
   idle: { loop: 1, f: () => ({}) },
-  run: { loop: 1, f: t => ({ ...runPose(t, 20), aB: -20 + Math.sin(t / 4.8) * 34, fB: 66 + Math.sin(t / 4.8) * 26, aF: 8 - Math.sin(t / 4.8) * 34, fF: 92 - Math.sin(t / 4.8) * 26, shut: 1 }) },
-  dodge: { n: 'Đánh Vào Không Khí', k: [[4, { ...POCKET, torso: -26, head: -8, x: -26, tL: -40, kL: -10, tR: 20, kR: 30 }], [10, { ...POCKET, torso: -18, x: -30 }], [6, { ...POCKET, x: -30 }]] },
-  j1: { n: 'Tát Cháy Má', k: [[3, { ...SLAP0 }], [3, { ...SLAP1 }, { hit: [18, 160, 1], slap: 1 }], [6, { ...SLAP1, torso: 10 }]] },
-  j2: { n: 'Búng Trán', k: [[2, { torso: -6, aF: 60, fF: 140 }], [3, { torso: 14, aF: 100, fF: 120, x: 16, point: 2 }, { hit: [18, 160, 1] }], [6, { torso: 10, aF: 96, fF: 116, x: 16 }]] },
-  j3: { n: 'Vỗ Vai', k: [[3, { torso: -4, aF: 120, fF: 170, palm: 1, x: 16 }], [3, { torso: 18, aF: 110, fF: 100, palm: 1, x: 24 }, { hit: [22, 165, 2], slap: 1 }], [6, { torso: 10, x: 24 }]] },
-  j4: { n: 'Đạp Cay Cú', k: [[4, { ...POCKET, torso: -10, tR: 30, kR: -40, x: 24 }], [4, { ...POCKET, torso: -24, tR: 96, kR: 86, fR: 10, tL: -16, kL: -6, x: 36 }, { hit: [34, 180, 8, 'launch'], streak: 1 }], [10, { ...POCKET, torso: -8, tR: 40, kR: 20, x: 36 }]] },
-  sj: { n: 'Quét Chân', k: [[5, { ...POCKET, torso: 24, ...CROUCH }], [5, { ...POCKET, torso: 30, tL: -70, kL: -30, tR: 96, kR: 90, fR: 10, x: 20 }, { hit: [34, 185, 4, 'down'], sweep: 1 }], [10, { ...POCKET, torso: 22, ...CROUCH, x: 18 }]] },
-  kj: { n: 'Dẫm Mặt', air: 1, k: [[7, { ...POCKET, torso: -6, tL: 10, kL: -70, tR: 60, kR: -40 }], [10, { ...POCKET, torso: -22, tR: 76, kR: 66, fR: 20, tL: -20, kL: -70, x: 22 }, { hit: [38, 160, 6, 'down'] }], [9, { ...POCKET, torso: -8, tR: 40, kR: 10, tL: -18, kL: -40, x: 22 }]] },
-  // Skill 1: cởi dép quất liên hoàn 5 nhát, nhát cuối đánh rơi mặt địch xuống đất rồi xỏ dép lại
-  u: { n: 'Cầm Dép Vỗ Má', k: [[8, { torso: 20, aF: 20, fF: -40, tR: 60, kR: -60, fR: 40, barefoot: 1 }, { say: 'Bạch.' }], [4, { torso: 10, aF: 96, fF: 170, slip: 1, barefoot: 1, x: 10 }, { dashIn: 60 }],
-    ...[0, 1, 2, 3].map(i => [5, i % 2 ? { torso: -8, aF: 112, fF: 176, slip: 1, barefoot: 1, x: 30 } : { torso: 18, aF: 84, fF: 62, slip: 1, barefoot: 1, x: 30 }, { whack: [16, 0] }]),
-    [6, { torso: -12, aF: 160, fF: 200, slip: 1, barefoot: 1, x: 30 }], [5, { torso: 34, aF: 70, fF: 20, slip: 1, barefoot: 1, x: 40, ...CROUCH }, { whack: [44, 1] }], [16, { torso: 14, aF: 30, fF: -10, tR: 40, kR: -40, x: 40 }]] },
-  // Skill 2: giơ một ngón tay ra cản: dính đòn trong 0,55s đầu thì phản lại 120% sát thương và đẩy văng đập tường; hụt thì đứng hở sườn
-  wu: { n: 'Đổi Vai Trò', k: [[6, { ...POCKET, aF: 110, fF: 150, point: 1, head: -4 }, { counter: 34 }], [44, { aB: -4, fB: 20, aF: 112, fF: 152, point: 1, head: -2, lid: 1 }], [8, {}]] },
-  pc: { n: 'Có vậy thôi à?', k: [[4, { aF: 120, fF: 150, point: 1, torso: -4 }], [24, { aF: 116, fF: 148, point: 1, head: 4, smug: 1 }], [10, {}]] },
-  su: { n: 'Phủi Bụi', k: [[4, { torso: 18, ...CROUCH, al: .6 }, { behind: 60, blink: 1 }], [9, { torso: 6, aF: 110, fF: 160, palm: 1 }, { pat: [14, 0] }], [7, { torso: 10, aF: 100, fF: 120, palm: 1 }, { pat: [16, 0] }], [7, { torso: 24, aF: 96, fF: 92, palm: 1, x: 16 }, { pat: [34, 2] }], [10, { ...POCKET, smug: 1 }]] },
-  i: { n: 'Phì Khói', k: [[14, { ...POCKET, aF: 40, fF: 150, aB: 20, fB: 130, head: 12, torso: 16 }, { say: 'Haizz…', dark: 40 }], [6, { aF: 34, fF: 104, aB: -46, fB: 262, head: -12, torso: -12 }, { sigh: 1 }], [26, { head: -6, torso: -5 }]] },
-  si: { n: 'Phá Phá Phá', k: [[2, {}, { compact: 1 }], [10, {}]] },
-  dash: { n: 'Lẹt Xẹt', k: [[2, { ...POCKET, torso: 18, tL: -30, kL: -70, tR: 50, kR: 10 }], [8, { ...POCKET, torso: 22, head: -10, tL: -58, kL: -80, tR: 62, kR: 24, fL: 40 }, { blink: 1 }], [4, { ...POCKET, torso: 6 }]] },
-  lose: A1.lose,
-  win: { n: 'Thắng', k: [[14, { ...POCKET }], [90, { head: -6, torso: -5 }, { say: 'Có vậy thôi à?' }], [16, {}]] }
+  run: { loop: 1, f: t => ({ ...runPose(t, 24), aB: -20 + Math.sin(t / 4.8) * 34, fB: 66 + Math.sin(t / 4.8) * 26, aF: 8 - Math.sin(t / 4.8) * 34, fF: 92 - Math.sin(t / 4.8) * 26, shut: 1 }) },
+  dodge: { n: 'Ảnh Tàn', k: [[4, { ...POCKET, torso: -28, head: -8, x: -26, tL: -44, kL: -12, tR: 20, kR: 30, al: .5 }, { ghost: 1 }], [10, { ...POCKET, torso: -18, x: -30 }], [6, { ...POCKET, x: -30 }]] },
+  j1: { n: 'Trực Quyền', k: [[2, { torso: -14, head: 4, aF: -36, fF: 74, aB: 30, fB: 118, x: -4, shut: 1 }], [3, { ...PUNCHF, x: 18 }, { hit: [18, 165, 1], fist: 1 }], [6, { ...PUNCHF, torso: 15, x: 16 }]] },
+  j2: { n: 'Hậu Quyền', k: [[2, { torso: -12, aB: -76, fB: 20, aF: 52, fF: 124, x: 10, shut: 1 }], [3, { ...PUNCHB, x: 30 }, { hit: [18, 168, 1], fist: 1 }], [6, { ...PUNCHB, torso: 22, x: 28 }]] },
+  j3: { n: 'Gối Phá Giáp', k: [[3, { torso: 16, aF: 84, fF: 128, aB: 70, fB: 120, tL: -30, kL: -30, tR: 10, kR: -40, x: 24, shut: 1 }], [3, { torso: -16, head: 6, y: -16, aF: 8, fF: 96, aB: -40, fB: 50, tR: 112, kR: -8, tL: -8, kL: -20, x: 42 }, { hit: [22, 165, 2], knee: 1 }], [6, { torso: -8, y: -6, tR: 92, kR: -14, tL: -10, kL: -18, aF: 14, fF: 100, x: 42 }]] },
+  j4: { n: 'Cước Xoáy', k: [[4, { torso: 30, head: 10, aF: -50, fF: 30, aB: 60, fB: 120, ...LOW2, x: 26, shut: 1 }], [3, { torso: -34, head: 12, aF: -66, fF: -20, aB: 40, fB: 84, tR: 104, kR: 100, tL: -14, kL: -4, x: 44 }, { hit: [34, 185, 8, 'launch'], streak: 1 }], [5, { torso: -28, head: 8, aF: -60, fF: -10, aB: 30, fB: 80, tR: 98, kR: 90, tL: -14, kL: -4, x: 44 }], [6, { ...POCKET, torso: -6, tR: 50, kR: 6, x: 44 }]] },
+  sj: { n: 'Tảo Địa', k: [[5, { torso: 30, ...LOW2, aF: 60, fF: 110, aB: -60, fB: 20, shut: 1 }], [4, { torso: 38, tL: -72, kL: -30, tR: 98, kR: 92, aF: -30, fF: 40, aB: 70, fB: 96, x: 24 }, { hit: [34, 190, 4, 'down'], sweep: 1 }], [5, { torso: 34, tL: -70, kL: -30, tR: 96, kR: 88, aF: -20, fF: 50, aB: 60, fB: 90, x: 24 }], [6, { ...POCKET, torso: 20, ...LOW2, x: 20 }]] },
+  kj: { n: 'Giáng Gót', air: 1, k: [[7, { torso: -24, tL: -4, kL: -60, tR: 150, kR: 146, aF: -40, fF: 10, aB: -70, fB: -20, shut: 1 }], [10, { torso: 26, tR: 42, kR: 34, tL: -30, kL: -84, aF: 60, fF: 100, aB: -80, fB: -30, x: 24 }, { hit: [38, 165, 6, 'down'] }], [9, { ...POCKET, torso: 6, tR: 40, kR: 10, tL: -18, kL: -40, x: 24 }]] },
+  // U: lao vào, tám quyền liên hồi, ghì tay ra sau rồi một quyền đấm văng
+  u: { n: 'Mưa Đấm', k: [[5, { torso: 30, ...POCKET, tL: -58, kL: -60, tR: 62, kR: 10, x: 8 }, { dashIn: 100, ghost: 1 }],
+    ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => [3, i % 2 ? { ...PUNCHB, torso: 22, x: 24 } : { ...PUNCHF, torso: 16, x: 24 }, { rain: 8 }]),
+    [8, { torso: -30, head: 12, aF: -84, fF: 6, aB: 66, fB: 104, ...LOW2, x: 16, shut: 1 }, { charge: 1 }], [4, { ...PUNCHF, torso: 34, x: 48 }, { finish: 44 }], [11, { ...PUNCHF, torso: 28, x: 48 }], [6, { ...POCKET, x: 48 }]] },
+  // W+U: dậm chân, cột lửa mọc dần tới tận chân địch, bắt được cả địch đang nhảy
+  wu: { n: 'Địa Chấn', k: [[8, { torso: -14, head: -6, tR: 124, kR: 20, tL: -10, kL: -6, aF: 118, fF: 170, aB: 92, fB: 160, shut: 1 }, { charge: 1 }], [4, { torso: 34, head: 14, ...LOW2, aF: 30, fF: 40, aB: -6, fB: 14, x: 8 }, { quake: 56 }], [20, { torso: 28, head: 6, ...LOW2, aF: 34, fF: 48, aB: -10, fB: 18, x: 8 }], [8, { ...POCKET, x: 8 }]] },
+  // S+U: biến ra sau lưng, đá tung lên, hiện trên đầu rồi bổ gót xuống
+  su: { n: 'Quỷ Ảnh Song Cước', k: [[4, { ...POCKET, torso: 24, ...LOW2, al: .3 }, { ghost: 1, behind: 58, blink: 1 }], [3, { torso: 30, ...LOW2, aF: -20, fF: 40, aB: 40, fB: 90, shut: 1 }], [6, { torso: -44, head: 22, tR: 150, kR: 152, tL: -6, kL: -2, aF: -60, fF: -10, aB: 10, fB: 60, x: 10 }, { hit: [16, 170, 0, 'launch', 1], streak: 1 }], [3, { al: 0, x: 10 }, { above: 1 }],
+    [6, { air: 1, torso: -28, tL: -4, kL: -70, tR: 158, kR: 150, aF: -50, fF: 0, aB: -80, fB: -30, shut: 1 }], [5, { air: 1, torso: 30, tR: 34, kR: 26, tL: -30, kL: -90, aF: 70, fF: 110, aB: -80, fB: -30 }, { spike: 48 }], [14, { torso: 32, ...LOW2, aF: 20, fF: 60, aB: -40, fB: 10 }], [6, { ...POCKET }]] },
+  // I: kéo tay ra sau, nắm đấm quỷ bằng lửa bay hết sân, cuốn địch theo rồi nổ
+  i: { n: 'Quỷ Quyền', k: [[18, { torso: -34, head: 16, aF: -88, fF: 4, aB: 72, fB: 100, ...LOW2, x: -8, shut: 1 }, { charge: 2, dark: 34 }], [4, { ...PUNCHF, torso: 36, x: 26 }, { giant: 1 }], [20, { ...PUNCHF, torso: 30, x: 26 }], [8, { ...POCKET, x: 20 }]] },
+  // W+I: gồng. Dính đòn trong 0,55 giây đầu thì nổ trả 120%; gồng trọn thì mở thêm hai cổng
+  wi: { n: 'Gồng', k: [[6, { ...FLEX }, { counter: 34, charge: 1 }], [30, { ...FLEX, torso: 16 }], [12, { head: -10, torso: -8 }, { gate: 2, roar: 1 }]] },
+  pc: { n: 'Nổ Trả', k: [[4, { ...FLEX }], [20, { head: -12, torso: -12, aF: 30, fF: 96, aB: -44, fB: 262 }], [8, {}]] },
+  si: { n: 'Bát Môn', k: [[2, {}, { compact: 1 }], [10, {}]] },
+  dash: { n: 'Lướt Lửa', k: [[2, { ...POCKET, torso: 22, tL: -30, kL: -70, tR: 50, kR: 10 }, { ghost: 1 }], [8, { ...POCKET, torso: 34, head: -14, aF: -50, fF: -20, aB: -70, fB: -40, tL: -62, kL: -84, tR: 64, kR: 20 }, { blink: 1 }], [4, { ...POCKET, torso: 6 }]] },
+  lose: { ...A1.lose, k: A1.lose.k.map(([n, p]) => [n, p]) },
+  win: { n: 'Thắng', k: [[10, { ...FLEX }], [94, { head: -8, torso: -6 }, { roar: 1 }], [16, {}]] }
 };
