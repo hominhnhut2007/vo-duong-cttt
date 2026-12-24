@@ -57,6 +57,7 @@
   function sink(m) { const q = m.sq; if (!q) return 0; return q.amt * (q.t < 3 ? smooth(q.t / 3) : 1 - smooth((q.t - 3) / q.dur)); }
   const kick = (m, k, v) => { m.v[k] = (m.v[k] || 0) + v; };
 
+  const SWUNG = ['torso', 'aF', 'fF', 'sa'];
   function tick(a, P) { // chạy đúng một lần mỗi nhịp của nhân vật
     const m = state(a), p = a.pose, w = P.heavy;
     if (m.form !== a.form) { m.o = {}; m.v = {}; m.d = {}; m.prev = null; m.sq = null; m.form = a.form; }
@@ -75,6 +76,7 @@
     /* lò xo quán tính */
     for (const k in JOINT) {
       if (!num(p[k])) { delete m.o[k]; continue; }
+      if (p.swing && SWUNG.includes(k)) { m.o[k] = (m.o[k] || 0) * .6; m.v[k] = 0; m.d[k] = m.prev && num(m.prev[k]) ? p[k] - m.prev[k] : 0; continue; } // tay đang vung kiếm: đường đi đã đúng đà sẵn (duy-khuong/vung.js)
       const own = m.prev && num(m.prev[k]) ? p[k] - m.prev[k] : 0, carry = k === 'head' && m.prev && num(m.prev.torso) ? p.torso - m.prev.torso : 0;
       let d = own + carry; if (Math.abs(d) > 75) d = 0; // đổi dáng đột ngột (hiện hình, quay lưng): bỏ qua
       const d0 = m.d[k] || 0, speeding = Math.abs(d) > Math.abs(d0);
@@ -92,7 +94,7 @@
     if (m.sq && ++m.sq.t > m.sq.dur + 3) m.sq = null;
     /* giới hạn tốc độ xoay của dáng vẽ ra; đang lộn, đang ẩn hoặc vừa đổi dạng thì theo ngay dáng thật */
     const S0 = m.prev && !p.rot && !m.prev.rot && (p.al ?? 1) > .3 && (m.prev.al ?? 1) > .3 && P.turn !== 0 && !p.snap ? m.shown : null; m.shown = {};
-    for (const k of TURNED) if (num(p[k])) m.shown[k] = S0 && num(S0[k]) ? S0[k] + clamp(p[k] - S0[k], -TURN, TURN) : p[k];
+    for (const k of TURNED) if (num(p[k])) m.shown[k] = S0 && num(S0[k]) && !(p.swing && SWUNG.includes(k)) ? S0[k] + clamp(p[k] - S0[k], -TURN, TURN) : p[k];
     m.idle = a.an === 'idle' ? m.idle + 1 : 0;
     m.prev = p; m.an = a.an; m.face = a.face; m.alt = a.alt || 0; m.hp = a.hp;
   }
@@ -114,11 +116,11 @@
     /* sống động: thở, tay đung đưa, dồn trọng tâm qua lại giữa hai chân (gối nhún theo, bàn chân đứng yên) */
     const lv = m.live * (gt >= 0 && G && gt % REPEAT < G[0] ? .4 : 1);
     if (lv > .01) {
-      for (const k in LIVE) if (num(q[k])) q[k] += LIVE[k][0] * lv * S(m.ph * LIVE[k][1] + LIVE[k][2]) * (/^[af]/.test(k) ? P.arm : 1);
+      for (const k in LIVE) if (num(q[k]) && !(p.swing && SWUNG.includes(k))) q[k] += LIVE[k][0] * lv * S(m.ph * LIVE[k][1] + LIVE[k][2]) * (/^[af]/.test(k) ? P.arm : 1);
       if (stand && crouch && a.an !== 'run') { const u = lv * (.09 + .09 * S(m.ph - .4)); for (const k of ['tL', 'kL', 'tR', 'kR']) q[k] += (crouch[k] - q[k]) * u; }
     }
     /* khuỷu gập theo đà vung tay */
-    for (const [A, F] of [['aF', 'fF'], ['aB', 'fB']]) if (num(q[F]) && m.bend[A] > .3) q[F] += soft(m.bend[A], 20) * P.arm;
+    for (const [A, F] of [['aF', 'fF'], ['aB', 'fB']]) if (num(q[F]) && m.bend[A] > .3 && !(p.swing && A === 'aF')) q[F] += soft(m.bend[A], 20) * P.arm;
     /* quán tính */
     for (const k in JOINT) if (num(q[k]) && m.o[k]) q[k] += soft(m.o[k], JOINT[k][0]) * (k === 'torso' ? P.torso : k === 'head' ? P.head : /^[af][FBLR]$/.test(k) ? P.arm : /^k/.test(k) ? (stand && a.an !== 'run' ? .25 : 1) : 1);
     /* cổ chỉ ngả tới mức người ngả được (trừ dáng gốc đã ngả hơn, như bơi, lướt) */

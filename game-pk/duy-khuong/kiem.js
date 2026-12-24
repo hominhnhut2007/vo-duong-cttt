@@ -15,7 +15,15 @@ function moon(q, x, y, r, w, ang, sp, c) {
 function cutLine(q, x, y, len, w, ang, c) { const cx = Math.cos(ang), sy = Math.sin(ang), n = [-sy * w, cx * w]; poly(q, [[x - cx * len, y - sy * len], [x + n[0], y + n[1]], [x + cx * len, y + sy * len], [x - n[0], y - n[1]]], c); }
 
 /* ---------- vệt kiếm: bám đúng đường lưỡi kiếm vừa đi ---------- */
+const TRAILC = { u: GPT, wu: GEM };
+function swingTrail(a, [t0, t1]) { // vệt chém của đòn vung (vung.js): lấy mẫu ngay trên đường cong, chỗ lưỡi đi càng nhanh vệt càng dày, hãm lại thì vệt tắt; chừa phần sát lưỡi để còn thấy thanh kiếm
+  const S = [], sw = a.sw, col = a.form === 2 ? NGUYEN : TRAILC[a.an] || STEEL, N = 7; let last = t0, px = a.x;
+  const put = (t, x) => { const p = swingAt(a, t, { ...a.pose }), s = swordAt(a, p, x), v = Math.abs(sw.f.sa(t) - sw.f.sa(t - .5)) * 2; S.push({ t, h: s.hand, e: s.tip, w: clamp((v - 4) / 20, 0, 1) }); };
+  add(t1 - t0 + 11, () => { const now = last; lowres(q => { for (const [c, r0, r1] of [[col[2], .3, 1.05], [col[1], .52, 1.02], [col[0], .8, 1]]) for (let i = 1; i < S.length; i++) { const A = S[i - 1], B = S[i], k = 1 - (now - B.t) / 8; if (k <= 0 || now - B.t < .25 || !B.w) continue; const at = (z, r) => { const m = r1 - (r1 - r) * k * z.w; return [z.h.x + (z.e.x - z.h.x) * m, z.h.y + (z.e.y - z.h.y) * m]; }, e = r1; poly(q, [at(A, r0), at(A, e), at(B, e), at(B, r0)], c); } }, .92); },
+    () => { if (a.sw === sw && a.an === sw.an && a.t > last && last < t1) { const to = Math.min(a.t, t1); for (let i = 1; i <= N; i++) { const u = i / N; put(lerp(last, to, u), lerp(px, a.x, u)); } last = a.t; } else if (a.sw !== sw || last >= t1) last++; px = a.x; });
+}
 function bladeTrail(a, col = STEEL, dur = 12) {
+  if (a.sw && a.sw.d.tr) return; // đòn vung đã có vệt riêng
   const S = [], an = a.an; let prev = null, stopAt = 0;
   add(dur + 9, t => { if (S.length < 2) return; lowres(q => {
     for (const [c, r0, r1] of [[col[2], .28, 1.05], [col[1], .5, 1.02], [col[0], .8, 1]]) for (let i = 1; i < S.length; i++) { const A = S[i - 1], B = S[i], k = 1 - (t - B.t) / 9; if (k <= 0) continue; const w = r => [A.h.x + (A.e.x - A.h.x) * (r1 - (r1 - r) * k), A.h.y + (A.e.y - A.h.y) * (r1 - (r1 - r) * k)], z = r => [B.h.x + (B.e.x - B.h.x) * (r1 - (r1 - r) * k), B.h.y + (B.e.y - B.h.y) * (r1 - (r1 - r) * k)]; poly(q, [w(r0), w(r1), z(r1), z(r0)], c); } }, .92); },
@@ -34,7 +42,7 @@ function carry(a, v, x, alt) { a.hold = 3; v.x = clamp(x, 40, W - 40); v.alt = M
 
 KIT.trail = (a, e) => bladeTrail(a, STEEL, e.dur || 10);
 KIT.moonCut = a => { // J lần 4: vòng chém toả ra thành nửa vầng trăng sát đất
-  const x = a.x + a.face * 20, y = GY - 52, f = a.face; bladeTrail(a, STEEL, 12); shake = Math.max(shake, 10);
+  const f = a.face, x = a.x + f * ((a.pose.x || 0) * SPRK + 26), y = GY - 52; bladeTrail(a, STEEL, 12); shake = Math.max(shake, 10);
   add(16, t => { const r = 60 + t * 9, k = 1 - t / 16; lowres(q => { for (const [c, w] of [[STEEL[2], 30], [STEEL[1], 20], [STEEL[0], 9]]) moon(q, x, y, r, w * k, f > 0 ? 0 : Math.PI, 1.15, c); }); });
 };
 
@@ -123,14 +131,15 @@ function startVoid(a) {
 const V_POSE = [{ aF: 70, fF: 70, sa: 62, torso: 20, tR: 60, kR: 20 }, { aF: 110, fF: 140, sa: 172, torso: -8 }, { aF: 20, fF: 40, sa: 18, torso: 26 }, { aF: 88, fF: 92, sa: 92, torso: 16, tR: 62, kR: 24 }];
 function voidStep() {
   const u = ult, t = ++u.t, a = me;
-  if (t < VT.eye) a.pose = mix(a.pose, { ...IDLE, torso: 14, aF: -8, fF: 62, sa: -112, tL: -50, kL: 0, tR: 58, kR: 14, aB: -20, fB: 70 }, .2);
+  if (t < VT.eye) a.pose = mix(a.pose, { ...IDLE, torso: 14, aF: -8, fF: 62, sa: -112, tL: -50, kL: 0, tR: 58, kR: 14, aB: -20, fB: 70, sh: 0, hb: 1 }, .2);
   if (t === VT.eye) { flash = 5; shake = 5; }
   if (t >= VT.cut && t < VT.hush && t % 4 === 0) { // mỗi 4 khung một nhát, bóng Khương hiện ở cuối nhát
     const i = u.cuts.length, n = i * 2.399 + .4, r = 90 + (i * 47) % 130, side = i % 2 ? 1 : -1; u.cuts.push({ t, a: n, x: dm.x + rnd(-30, 30), y: GY - 90 + rnd(-60, 40) });
     u.poses.push({ t, x: clamp(dm.x + side * r, 50, W - 50), y: (i * 37) % 120, f: -side, p: { ...IDLE, ...V_POSE[i % 4] } }); shake = 5; if (i % 3 === 0) hurt(a, [12, 9999, 0, 0, 1]);
   }
-  if (t === VT.hush) { a.x = clamp(dm.x + 120 * u.f, 70, W - 70); a.face = u.f; a.pose = { ...IDLE, torso: 10, aF: 60, fF: 80, sa: 70, tL: -50, kL: 0, tR: 56, kR: 14 }; }
+  if (t === VT.hush) { a.x = clamp(dm.x + 120 * u.f, 70, W - 70); a.face = u.f; a.pose = { ...IDLE, torso: 10, aF: 60, fF: 80, sa: 70, tL: -50, kL: 0, tR: 56, kR: 14 }; a.nc = { aF: 60, fF: 80, sa: 70, roll: 1 }; }
   if (t > VT.hush) a.pose = mix(a.pose, { ...IDLE, torso: 2, aF: -6, fF: 66, sa: -108, tL: -30, kL: -4, tR: 34, kR: 14, aB: -16, fB: 60 }, t > VT.hush + 16 ? .16 : .02);
+  if (t > VT.hush + 6) { if (notoPose(a.pose, a.nc, t - VT.hush - 6, 12, 15)) { a.pose.sh = 0; a.sh = 0; a.nt = 9999; if (t === VT.hush + 33) { clickBao(a); } } }
   if (t === VT.split - 6) say('…', 20);
   if (t === VT.split) { flash = 16; shake = 20; const c = u.snap = mkbg(), q = c.getContext('2d'); u.grab = 1; }
   if (t > VT.split && t < VT.boom && t % 5 === 0) hurt(a, [14, 9999, 0, 0, 1]);
@@ -174,4 +183,4 @@ KIT.domain = a => startVoid(a);
 // hạt sáng bốc dọc lưỡi kiếm khi đang gồng
 function bladeGlow(a) { const s = swordAt(a); for (let i = 0; i < 9; i++) { const u = ((T * 1.7 + i * 23) % 100) / 100, x = lerp(s.hand.x, s.tip.x, (i + .5) / 9), y = lerp(s.hand.y, s.tip.y, (i + .5) / 9); disc(x + Math.sin(i * 2.1 + T / 6) * 7, y - u * 26, u < .5 ? 2 : 1, a.pose.glow); } }
 KIT.rise = a => { a.vy = Math.max(a.vy, 4.4); };
-KIT.stab = a => { bladeTrail(a, STEEL, 4); const f = a.face; add(8, t => { const s = swordAt(a), k = 1 - t / 8; lowres(q => { cutLine(q, s.tip.x + f * (10 + t * 9), s.tip.y, 46, 5 * k + .8, 0, STEEL[2]); cutLine(q, s.tip.x + f * (10 + t * 9), s.tip.y, 40, 2.4 * k + .5, 0, STEEL[0]); }); }); };
+KIT.stab = a => { const f = a.face; add(8, t => { const s = swordAt(a), k = 1 - t / 8; lowres(q => { cutLine(q, s.tip.x + f * (10 + t * 9), s.tip.y, 46, 5 * k + .8, 0, STEEL[2]); cutLine(q, s.tip.x + f * (10 + t * 9), s.tip.y, 40, 2.4 * k + .5, 0, STEEL[0]); }); }); };
