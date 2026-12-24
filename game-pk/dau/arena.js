@@ -2,7 +2,7 @@
 // Đối thủ trong hộp này là bản đại diện (proxy) trỏ sang nhân vật thật ở hộp kia, còn trúng đòn do trọng tài ở đây xử.
 // vao: câu nói lúc vào sân của người chưa có cảnh INTRO riêng
 const CHARS = {
-  khuong: { name: 'DKDZ', dir: '../duy-khuong/', files: ['rig', 'moves', 'power', 'kiem', 'linh', 'canh', 'luc', 'vung', 'viewer', '../shared/bo-phim', 'chieu'] },
+  khuong: { name: 'DKDZ', dir: '../duy-khuong/', files: ['rig', 'moves', 'power', 'kiem', 'linh', 'canh', 'luc', 'vung', 'viewer', '../shared/bo-phim', 'chieu', 'quy'] },
   thac: { name: 'Thác Lác', dir: '../diep-thac/', files: ['atlas', 'rig', 'mau', 've', 'moves', 'power', 'ult', 'voice', 'audio', 'viewer', '../shared/bo-phim', 'chieu'] },
   nhut: { name: 'Hồ Bố', dir: '../minh-nhut/', files: ['rig', 'moves', 'power', 'ult', 'mo', 'viewer', '../shared/bo-phim', 'chieu'] },
   long: { name: 'Côn', vao: 'Tới rồi đây.', dir: '../nhat-minh/', files: ['rig', 'bong', 'vua', 'moves', 'power', 'ult', 'mo', 'viewer', '../shared/bo-phim', 'chieu'] },
@@ -182,7 +182,7 @@ function follow() { // camera theo điểm giữa hai người, có khoảng ngh
 
 const TRAITS = {
   khuong: `const AURA = ['#8a4be8', '#d9b8ff']; const SPEED = [4, 5.4], DASH = [24, 30], GAIN = gainContext, CUTBACK = null;
-    const HELPER = () => { if (me.form !== 2) return; if (me.auto > 0) me.auto--; if (me.auto <= 0 && Math.abs(dm.x - me.x) < 340 && dm.an !== 'down' && !['hit', 'lose', 'win', 'i', 'si', 'down', 'launch'].includes(me.an)) { me.auto = 80; autoHit(Math.sign(dm.x - me.x) || 1); } };
+    const HELPER = () => { if (me.form !== 2) return; if (me.auto > 0) me.auto--; if (me.auto <= 0 && (me.pose.grow ?? 1) > .6 && !['u', 'wu', 'sj', 'kj', 'ku', 'ki', 'wi'].includes(me.an) && Math.abs(dm.x - me.x) < 340 && dm.an !== 'down' && !['hit', 'lose', 'win', 'i', 'si', 'down', 'launch'].includes(me.an)) { me.auto = 80; autoHit(Math.sign(dm.x - me.x) || 1); } };
     const EXTRA = () => {
       if (me.form === 2) { if (me.an !== 'lose') for (let i = 0; i < 12; i++) { const u = (T * 2 + i * 23) % 130; disc(me.x + me.pose.x * me.face + Math.sin(i * 2.3 + T / 16) * (58 - u * .25), GY + me.pose.y - 12 - u * 1.7, u < 60 ? 4 : u < 100 ? 3 : 1, i % 3 ? '#8a4be8' : '#d9b8ff'); } return; }
       if (me.pose.glow && !cut) bladeGlow(me);
@@ -388,7 +388,7 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
  *   an     chiêu dạng 2 được dùng        run   lao tới cho tới khi cách địch chừng này px rồi mới ra chiêu (chiêu bắn xa để ~400: đứng gần sẵn thì khỏi chạy)
  *   k      nhân sát thương, chỉnh theo đấu thử để cả 10 người ngang nhau        note  dòng mô tả ở màn chọn */
 const SUP = {
-  khuong: { an: 'u', run: 300, k: 1.1, note: 'Toản: lao tới khoan lùi rồi hất văng' },
+  khuong: { an: 'u', run: 380, k: 1, note: 'Quỷ Trảo: thả bóng cào xuyên người rồi bổ văng' },
   thac: { an: 'wu', run: 120, k: 1, note: 'Vọt Nước: áp sát, cột nước hất tung' },
   nhut: { an: 'u', run: 200, k: 0.68, note: 'Luân Tiên: roi vòng lôi địch về rồi hất văng' },
   long: { an: 'wu', run: 420, k: 0.6, note: 'Thôn Thiên: rồng nuốt, nhổ vào tường' },

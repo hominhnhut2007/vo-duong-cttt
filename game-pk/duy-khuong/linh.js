@@ -31,7 +31,7 @@ const MAW = ['#0f0419', '#3a1272', '#7a35d8', '#c792ff'].map(u32); const ST = ()
 /* khung xương DEEKAY: gốc là eo; vai, cổ tính từ eo; tay trên và cẳng tay (tới giữa lòng bàn tay) theo ảnh mẫu */
 const DK = { rest: [-7, -91], neck: [0, -52], sh: [[-31, -44], [31, -44]], up: [[-17, 10], [19, 9]], fo: [[-2, 20], [17, 14]], LU: [19.7, 21], LF: [20.1, 22] };
 function dkPose(p) { // tính chỗ đứng của thân và góc hai tay sao cho bàn tay tới đúng đích mà tay không dài ra
-  const show = p.grow ?? 1, lift = Math.min(0, (p.y || 0) + 26) * SPRK, lie = p.rot ? clamp(-p.rot / 70, 0, 1) : 0, root = [DK.rest[0] + (p.x || 0) * SPRK - lie * 12, DK.rest[1] + lift + (1 - show) * 34 + lie * 26], T = [0, 1].map(i => [p.t[i][0] * SPRK, p.t[i][1] * SPRK, p.t[i][3] !== undefined]), hit = T[0][2] || T[1][2]; let lean = (p.torso || 0) * .35;
+  const show = p.grow ?? 1, lift = Math.min(0, (p.y || 0) + 26) * SPRK, lie = p.rot ? clamp(-p.rot / 70, 0, 1) : 0, root = [DK.rest[0] + (p.x || 0) * SPRK - lie * 12 + (p.lagX || 0), DK.rest[1] + (p.lagY || 0) + lift + (1 - show) * 34 + lie * 26], T = [0, 1].map(i => [p.t[i][0] * SPRK, p.t[i][1] * SPRK, p.t[i][3] !== undefined]), hit = T[0][2] || T[1][2]; let lean = (p.torso || 0) * .35;
   const at = (v, a) => { const c = Math.cos(a * R), n = Math.sin(a * R); return [root[0] + v[0] * c - v[1] * n, root[1] + v[0] * n + v[1] * c]; }; const x0 = root[0];
   for (let k = 0; k < 6; k++) for (const i of [0, 1]) { if (hit && !T[i][2]) continue; const s = at(DK.sh[i], lean), dx = T[i][0] - s[0], dy = T[i][1] - s[1], d = Math.hypot(dx, dy), far = d - (DK.LU[i] + DK.LF[i] - 1.5); if (far > 0) { const w = hit && T[0][2] && T[1][2] || !hit ? .6 : 1; root[0] += dx / d * far * w; root[1] += dy / d * far * w; lean = (p.torso || 0) * .35 + clamp((root[0] - x0) * .3, -26, 30); } }
   root[1] = Math.min(root[1], -34);
@@ -39,6 +39,12 @@ function dkPose(p) { // tính chỗ đứng của thân và góc hai tay sao cho
     return { s, e, h, du: g2([e[0] - s[0], e[1] - s[1]], DK.up[i]), df: g2([h[0] - e[0], h[1] - e[1]], DK.fo[i]) }; });
   return { root, lean, arm, neck: at(DK.neck, lean), show, lie, hit, lunge: clamp(Math.hypot(root[0] - x0, root[1] - DK.rest[1] - lift) / 60, 0, 1) };
 }
+/* DEEKAY là cái bóng: mờ và chậm hơn chủ một nhịp. BONG: độ đậm [lúc đi đứng, lúc ra đòn] */
+const BONG = [.7, .86];
+function theoSau(a) { // bóng lệch lại phía sau bao nhiêu khi chủ di chuyển; ra đòn thì bắt kịp ngay để tay với đúng tầm
+  const b = a.bg; if (!b) return {}; return { lagX: clamp((b[0] - a.x) * a.face, -44, 44) * b[2], lagY: clamp(a.alt - b[1], -34, 34) * b[2] };
+}
+function buocBong(a) { if (a.form !== 2) { a.bg = null; return; } const b = a.bg || (a.bg = [a.x, a.alt, 1]), ra = !(FREE.includes(a.an) || a.an === 'jump' || a.an === 'dash'); if (Math.abs(b[0] - a.x) > 150) b[0] = a.x - Math.sign(a.x - b[0]) * 60; b[0] += (a.x - b[0]) * .16; b[1] += (a.alt - b[1]) * .2; b[2] += ((ra ? 0 : 1) - b[2]) * .3; }
 /* vẽ DEEKAY theo dáng p lên ngữ cảnh q. part: undefined cả người, 'front' chỉ hai tay che trước mặt chủ (khi thủ) */
 function spiritPaint(q, p, x, y, al = 1, a, part) {
   if ((p.grow ?? 1) <= .02 || !PIX.dbody) return; if (!p.t) p = { ...p, t: HOV.t }; const t = ST(), K = dkPose(p), cyc = t % 460, idle = a && a.an === 'idle' && a.t > 60, roar = p.roar ?? (p.rage ? 1 : idle && cyc < 70 ? Math.sin(cyc / 70 * Math.PI) : K.hit ? .7 : 0), bob = p.still ? 0 : Math.sin(t / 24) * 1.6 * (1 - K.lunge), A = al * Math.min(1, K.show * 1.4), sx = roar > .6 ? Math.sin(t * 1.9) * .8 : 0;

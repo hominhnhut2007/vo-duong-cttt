@@ -54,18 +54,19 @@ class Actor {
   }
   draw(tint, alpha) {
     if (this.armorHit && alpha === undefined && !tint) tint = this.armorHit % 4 < 2 ? 'rgba(255,214,102,.55)' : undefined; // nháy vàng: đòn trúng vào giáp
+    if ((this.pose.al ?? 1) < .05 && alpha === undefined) return; // đang lặn trong bóng (Hoán Ảnh)
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = (stop % 2 ? 5 : -5); }
     const dst = g, X0 = Math.round(this.x + jx), A0 = Math.round(this.alt), pose = ['hit', 'launch', 'down', 'lose'].includes(this.an) ? { ...this.pose, eye: 2 } : this.pose;
     g = octx; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = false; g.translate(X0, GY); g.scale(this.face, 1);
     KREC = {}; const rec = KREC; try { (this.form === 1 ? draw1 : draw2)(pose); } finally { KREC = null; } g.setTransform(1, 0, 0, 1, 0, 0);
     if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
     g = dst; if (alpha !== undefined) g.globalAlpha = alpha;
-    if (this.form === 2) { const ghost = alpha !== undefined; if (!ghost) { if (this.an !== 'lose') floorCurse(this); g.save(); g.translate(X0, GY - A0); g.scale(this.face, 1); spiritPaint(g, pose, 0, 0, tint ? .6 : 1, this); g.restore(); } } // DEEKAY sau lưng, vẽ đúng cỡ pixel sân
+    if (this.form === 2) { const ghost = alpha !== undefined; if (!ghost) { if (this.an !== 'lose') floorCurse(this); g.save(); g.translate(X0, GY - A0); g.scale(this.face, 1); spiritPaint(g, { ...pose, ...theoSau(this) }, 0, 0, tint ? .5 : BONG[FREE.includes(this.an) || this.an === 'jump' || this.an === 'dash' ? 0 : 1], this); g.restore(); } } // DEEKAY sau lưng, vẽ đúng cỡ pixel sân
     // người: dán 1:1 nên từng pixel là pixel của ảnh mẫu
     let s = spr; if (tint) { s = tcv; tcx.globalCompositeOperation = 'copy'; tcx.drawImage(spr, 0, 0); tcx.globalCompositeOperation = 'source-atop'; tcx.fillStyle = tint; tcx.fillRect(0, 0, BW, BH); }
     const px = X0 + this.face * Math.round(rec.x * SPRK), py = GY - A0 + Math.round(rec.y * SPRK), k = 1 / SPRK, sm = g.imageSmoothingEnabled;
     g.imageSmoothingEnabled = false; g.save(); g.translate(px, py); g.scale(this.face, 1); g.drawImage(s, -CX, -CY); g.restore(); g.imageSmoothingEnabled = sm; g.globalAlpha = 1;
-    if (this.form === 2 && alpha === undefined && pose.cover > .5) { g.save(); g.translate(X0, GY - A0); g.scale(this.face, 1); spiritPaint(g, pose, 0, 0, .96, this, 'front'); g.restore(); }
+    if (this.form === 2 && alpha === undefined && pose.cover > .5) { g.save(); g.translate(X0, GY - A0); g.scale(this.face, 1); spiritPaint(g, { ...pose, ...theoSau(this) }, 0, 0, .9, this, 'front'); g.restore(); }
     if (this.form === 2 && alpha === undefined && !pose.noSword && !pose.rot) bladeFire(this);
     // lớp nháp chung giữ bản phóng to như mọi nhân vật khác: cảnh tuyệt kỹ chép hình từ đây
     octx.save(); octx.imageSmoothingEnabled = false; octx.translate(X0 + this.face * rec.x, GY + rec.y); octx.scale(this.face * k, k); octx.drawImage(s, -CX, -CY); octx.restore();
@@ -291,7 +292,7 @@ function autoHit(f) { // tay thứ ba của DEEKAY tự săn địch, không c�
   const flip = Math.floor(T / 48) % 2 ? 1 : -1;
   add(20, t => {
     const u = t < 7 ? ease(t / 7) : 1 - ease((t - 7) / 13), x = me.x + me.pose.x * me.face, y = GY - 152 * SPRK + me.pose.y, D = Math.abs(dm.x - x) - 8; if (u < .06) return;
-    g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(f, 1); tentacle(-14, 0, lerp(0, D, u), lerp(-70, 152 - me.pose.y - 116 - dm.alt + flip * 22, u), 1, 1, t < 8 ? 0 : .8, 1, t < 8 ? flip * -.35 : undefined); g.restore();
+    g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(f, 1); g.globalAlpha = BONG[1]; tentacle(-14, 0, lerp(0, D, u), lerp(-70, 152 - me.pose.y - 116 - dm.alt + flip * 22, u), 1, 1, t < 8 ? 0 : .8, 1, t < 8 ? flip * -.35 : undefined); g.restore(); g.globalAlpha = 1;
   }, t => { if (t === 6 && !over && dm.an !== 'down') { const keep = me.face, l = me.landed; me.face = f; hurt(me, [14, 360, 0, 'soft']); me.face = keep; me.landed = l; } }, 1);
 }
 function world() { for (const a of [me, dm]) if (a.brk > 0) a.brk--;
@@ -302,7 +303,7 @@ function world() { for (const a of [me, dm]) if (a.brk > 0) a.brk--;
   if (me.form === 2) {
     me.en = Math.min(300, me.en + .1);
     const d = dm.x - me.x; if (me.auto > 0) me.auto--;
-    if (me.auto <= 0 && Math.abs(d) < 340 && dm.an !== 'down' && !['hit', 'lose', 'win', 'i', 'si'].includes(me.an)) { me.auto = 80; autoHit(Math.sign(d) || 1); }
+    if (me.auto <= 0 && (me.pose.grow ?? 1) > .6 && !['u', 'wu', 'sj', 'kj', 'ku', 'ki', 'wi'].includes(me.an) && Math.abs(d) < 340 && dm.an !== 'down' && !['hit', 'lose', 'win', 'i', 'si'].includes(me.an)) { me.auto = 80; autoHit(Math.sign(d) || 1); }
   }
   const r = route(); if (r && warned !== r.id) { warned = r.id; if (r.id !== 'full') say(r.id === 'low' ? 'Kiệt sức! J+K để gọi DEEKAY' : 'Context đầy! Bấm J+K', 110); } if (!r) warned = '';
   const solid = o => !['dash', 'launch', 'down'].includes(o.an) && !o.alt, gap = dm.x - me.x;

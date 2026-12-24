@@ -38,40 +38,4 @@
       } }],
       [8, P(A1, 'u', 5, { x: 0, glow: '#ffffff' })], [22, P(A1, 'u', 6, { x: 0 })]] }
   });
-
-  const TT = (n, o) => P(A2, 'kj', 0, { y: 0, x: 0, ...o }); // dáng bay của dạng 2, xúc tu mở như lúc nhảy
-  const BAY = TT(0, { t: [[70, -210, 1], [-66, -226, 1], [-46, -60, 0], [44, -56, 0]], open: [.3, .3, .5, .5] });
-  const cau = (x, y, r, t) => lowres(q => darkOrb(q, x, y, r, t, 1));
-  them(2, {
-    ku: { n: 'Hắc Vũ', k: [
-      [8, { ...BAY, torso: -12, aF: 132, fF: 168, sa: 210 }, { fn: a => treo(a, 26) }],
-      ...[0, 1, 2].map(i => [6, { ...BAY, torso: 14 + i * 5, aF: 70 - i * 10, fF: 74 - i * 10, sa: 66 - i * 12 }, { fn(a) {
-        const f = a.face, [tx, ty] = nguc(), x = a.x + (40 + i * 8) * f, y = GY - a.alt - 150 + i * 34, k = Math.atan2(Math.max(50, ty - y), Math.max(80, (tx - x) * f));
-        dan(a, { x, y, vx: Math.cos(k) * 13 * f, vy: Math.sin(k) * 13, r: 14, duoi: .05, dai: 7, ve(x, y, t, q, D) { BOPHIM.vet(D, 13, '#7d45d8', .7); cau(x, y, 17, t); },
-          trung(x, y) { if (trung(a, 46, { kind: i === 2 ? 'launch' : 0, kb: 3 })) { curseHit(x, y, 46, f); shake = 6; } }, dat: x => blast(x, GY - 16, 34, PAL.chu, { air: 1, lite: 1 }) });
-      } }]),
-      [12, { ...BAY, torso: 18, aF: 50, fF: 52, sa: 40 }]] },
-    ki: { n: 'Hắc Tinh', k: [
-      [12, { ...BAY, torso: -14, aF: 150, fF: 178, sa: 214, glow: 1 }, { fn(a) { treo(a, 12, .8); add(12, t => cau(a.x + 10 * a.face, GY - a.alt - 230, 8 + t * 3.4, t)); } }],
-      [60, { ...BAY, torso: 26, aF: 28, fF: 20, sa: 8, tL: -24, kL: -78, tR: 50, kR: -44, glow: 1, t: [[-40, -300, 1, 1.4], [40, -310, 1, -1.4], [-60, -240, 0], [60, -240, 0]], open: [.1, .1, .3, .3] }, { fn: a => lao(a, { v: 15, ve: (t, x, y) => cau(x + 16 * a.face, y - 22, 40 + t % 3 * 3, t), xong(a, x) {
-        no(x, 1, '#b57bff', '#43207f'); flash = 6; blast(x, GY - 34, 150, PAL.chu, { up: 1 }); if (gan(x, 165, 220)) trung(a, 265, { kind: 'launch', kb: 9, tu: x });
-      } }) }],
-      [24, P(A2, 'sj', 1, { x: 0, aF: 30, fF: 16, sa: 4 })], [6, P(A2, 'sj', 3)]] },
-    wi: { n: 'Lao Ngục Xúc Tu', k: [
-      [14, P(A2, 'sj', 0, { glow: 1 }), { say: 'Đứng yên.', dark: 90 }],
-      [70, P(A2, 'sj', 1, { x: 0, glow: 1 }), { fn(a) {
-        const v = dm, x0 = v.x; let got = 0; shake = 8;
-        add(84, t => {
-          const x = got ? v.x : x0, k = Math.min(1, t / 8) * Math.min(1, (84 - t) / 12), si = got && t > 14 && t < 62 ? 1 - .22 * Math.max(0, Math.sin((t - 14) / 16 * Math.PI)) : 1;
-          lowres(q => { q.fillStyle = '#150a2a'; q.beginPath(); q.ellipse(x, GY - 2, 104 * k, 13 * k, 0, 0, 7); q.fill(); q.fillStyle = '#43207f'; q.beginPath(); q.ellipse(x, GY - 2, 78 * k, 8 * k, 0, 0, 7); q.fill(); });
-          [[-96, 1], [92, -1], [-52, 1], [56, -1]].forEach(([d, e], i) => { const u = Math.min(1, Math.max(0, t - i) / 8) * Math.min(1, (84 - t) / 12), h = (i < 2 ? 96 : 150) * u; if (h > 16) tentacle(x + d, GY + 6, x + d * .22 * si, GY - h - (got ? v.alt * .6 + Math.sin(t / 3 + i) * 5 : 0), 1, e, .1, u, d > 0 ? Math.PI * 1.06 : -Math.PI * .06); });
-        }, t => {
-          if (t === 7) { got = gan(x0, 96, 120) && trung(a, 30) ? 1 : 0; dust(x0, GY, 12, 0, 8); crack(x0, 0); }
-          if (!got || v.hp <= 0) return; if (t < 64) { giu(v); v.alt = lerp(v.alt, 74, .12); }
-          if (t === 22 || t === 38 || t === 54) { trung(a, 48); shake = 11; curseHit(...nguc(v), 54, a.face); }
-          if (t === 64) { trung(a, 106, { kind: 'down' }); v.alt = 1; flash = 5; no(v.x, .8, '#b57bff', '#43207f'); }
-        }, 0);
-      } }],
-      [14, P(A2, 'sj', 3)]] }
-  });
 }
