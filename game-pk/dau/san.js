@@ -1,6 +1,6 @@
 /* Sàn đấu động "Võ Đường CTTT": vẽ hoàn toàn bằng canvas, không cần ảnh.
  *   SAN.draw(ctx, heat, time, quiet)  vẽ cả màn 800x450. heat 0..1: khán giả hào hứng cỡ nào (sân đấu tăng khi có đòn trúng, K.O.).
- *   SAN.thumb()          ảnh tĩnh cho ô chọn sàn.   quiet: võ đường vắng, không môn sinh, không trống (menu chính).
+ *   quiet: võ đường vắng, không môn sinh, không trống (menu chính).
  * Phần đứng yên (tường, cột, sàn gỗ) vẽ một lần rồi giữ lại, mỗi khung chỉ vẽ phần động. Mọi toạ độ chẵn 2 px cho ra nét pixel. */
 (() => {
   const W = 800, H = 450, FLOOR = 346, S = Math.sin, TAU = 6.283;
@@ -138,8 +138,7 @@
     g.restore();
   }
 
-  let th = null; const thumb = () => { if (!th) { th = mk(W, H); draw(th.getContext('2d'), .5, 40); } return th; };
-  window.SAN = { draw, thumb };
+  window.SAN = { draw };
 })();
 
 /* ---------- sàn rộng nhiều lớp ----------
@@ -300,7 +299,7 @@
     ]
   };
 
-  const WIDE = { may, rong, halong, vutru }, thumbs = {};
+  const WIDE = { may, rong, halong, vutru };
   function wide(g, id, cam, camY, heat = 0, time) {
     const M = WIDE[id], t = time ?? performance.now() * .06; g.save(); g.imageSmoothingEnabled = false;
     for (const L of M.layers) {
@@ -311,7 +310,6 @@
     }
     g.restore();
   }
-  function wideThumb(id) { if (!thumbs[id]) { const big = mk(W, H); wide(big.getContext('2d'), id, 0, 0, .8, 300); const c = thumbs[id] = mk(200, 113), q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(big, 0, 0, 200, 113); } return thumbs[id]; }
 
   /* võ đường kéo dài: gian bên ghép từ gian có cột + giá binh khí (bề ngang 170 px, cột che mối nối), thảm đỏ chạy suốt */
   function hall(g, im, cam, camY) {
@@ -321,5 +319,5 @@
     g.drawImage(im, 10, 0, 780, H, o + 10, y, 780, H);
     if (cam) { const L = Math.max(0, Math.min(W, o + 120)), R = Math.max(0, Math.min(W, o + 680)); if (L > 0) g.drawImage(im, 120, 374, 1, 66, 0, y + 374, L, 66); if (R < W) g.drawImage(im, 680, 374, 1, 66, R, y + 374, W - R, 66); }
   }
-  Object.assign(window.SAN, { wide, wideThumb, hall });
+  Object.assign(window.SAN, { wide, hall });
 })();
