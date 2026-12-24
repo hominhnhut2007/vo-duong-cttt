@@ -109,12 +109,12 @@ function drawBody(p0, form) { // gốc toạ độ: điểm chạm đất, đơn
   if (!over) arm('F', p.aF, p.fF);
   leg('L', p.tL, p.kL, dL);
   part(bare ? 'torso2' : 'torso', 0, 0, -u); // thân ngả tới trước = xoay thuận chiều kim đồng hồ
+  arm('B', p.aB, p.fB); // tay gần đè lên thân nhưng nằm dưới đầu, không che mặt
   const n = on(J.neck), hr = Math.abs(p.head + 2 + u) < 4 ? 0 : (p.head + 2 + u) * R;
   g.save(); g.translate(Math.round(n[0]), Math.round(n[1])); if (hr) g.rotate(hr);
-  const M = g.getTransform(); p0.headAt = { m: [M.a, M.b, M.c, M.d, M.e, M.f], k: faceOf(p, form), glint: p.glint || 0, cover: over && (p.aF > 100 || p.fF > 150) || p.aB > 60 && p.fB > 120 || p.fB > 165 };
+  const M = g.getTransform(); p0.headAt = { m: [M.a, M.b, M.c, M.d, M.e, M.f], k: faceOf(p, form), glint: p.glint || 0, cover: over && (p.aF > 100 || p.fF > 150) };
   headAt(p, form); g.restore();
   if (over) arm('F', p.aF, p.fF);
-  arm('B', p.aB, p.fB);
   g.restore();
 }
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d'); q.imageSmoothingEnabled = false; return [c, q]; };

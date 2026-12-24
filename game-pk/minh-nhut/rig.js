@@ -93,9 +93,12 @@ function bridge(x0, y0, x1, y1, r, c) {
   const n = Math.max(2, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 2));
   for (const [rr, cc] of [[r + 1, '#1a1024'], [r, c]]) for (let i = 0; i <= n; i++) disc(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, rr, cc);
 }
-function footDepth(p) { const a = dir(p.tL, 30), b = dir(p.kL, 35), c = dir(p.tR, 38), d = dir(p.kR, 37); return Math.max(a[1] + b[1], c[1] + d[1] + 1); }
+function footDepth(p) { const a = dir(p.tL, 30), b = dir(p.kL, 35), c = dir(p.tR, 38), d = dir(p.kR, 37); return Math.max(a[1] + b[1], c[1] + d[1] + 1) + tiltSink(p, [-13, a, b], [13, c, d]); }
+// thân nghiêng nhẹ khi vẫn đứng trên đất: bàn chân phía thấp hơn quyết định độ cao hông, không lún sàn
+function tiltSink(p, ...L) { const n = p.rot || 0; if (!n || p.air || Math.abs(n) > 45) return 0; const s = Math.sin(n * R), c = Math.cos(n * R), y0 = Math.max(...L.map(([, u, v]) => u[1] + v[1])); return Math.max(0, Math.max(...L.map(([h, u, v]) => (h + u[0] + v[0]) * s + (u[1] + v[1] + 20) * c)) - 20 - y0) + (Math.abs(s) * 34); }
 // HAND (khai báo ở power.js): cổ tay trước trong toạ độ lớp nháp, để xích buông từ đúng nắm tay
 function drawBody(p, form) { // gốc toạ độ: điểm chạm đất. Cùng khung ghép mảnh với Duy Khương (draw1)
+  p = { ...p }; for (const [a, f] of [['aF', 'fF'], ['aB', 'fB']]) if (p[f] < p[a]) p[a] = p[f] = (p[a] + p[f]) / 2; // khuỷu không gập ngược: duỗi thẳng theo đúng hướng bàn tay đang chỉ
   const hip = p.air ? -88 : -(footDepth(p) + 20), C = form === 1 ? '#343746' : '#2a2c3a';
   g.save(); g.translate(Math.round(p.x), Math.round(p.y + hip)); g.rotate(p.rot * R);
   const leg = (hx, t, k, f, th, sh, lt, lk, bt, bk, flip) => {
@@ -115,9 +118,9 @@ function drawBody(p, form) { // gốc toạ độ: điểm chạm đất. Cùng 
   };
   if (p.aB <= 10) arm(-23, -47, p.aB, p.fB, 26, false); // tay sau xuôi ra sau thì nằm sau thân, gập ra trước thì vẽ đè lên thân để còn thấy
   bit('torso' + form);
+  if (p.aB > 10) arm(-23, -47, p.aB, p.fB, 26, false); // tay sau đè lên thân nhưng nằm dưới đầu, không che mặt
   g.save(); g.translate(1, -68); g.rotate(p.head * R); g.scale(HS, HS); bit('head' + form);
   { const m = g.getTransform(); EYES = EYE_PTS.map(([x, y]) => { const q = m.transformPoint(new DOMPoint(x, y)); return { x: q.x, y: q.y }; }); } g.restore();
-  if (p.aB > 10) arm(-23, -47, p.aB, p.fB, 26, false);
   arm(23, -47, p.aF, p.fF, 28, true);
   g.restore();
 }

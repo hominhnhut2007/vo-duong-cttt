@@ -19,7 +19,7 @@ function lordBody(p) { // vẽ người vào lcv, gốc chân ở (LOX_, LOY_)
   const K = lordSkel(p), turn = q => { if (!p.rot) return q; const a = p.rot * R, x = q[0] - K.pel[0], y = q[1] - K.pel[1]; return [K.pel[0] + x * Math.cos(a) - y * Math.sin(a), K.pel[1] + x * Math.sin(a) + y * Math.cos(a)]; };
   const put = (n, j, at_, da = 0, s = 1) => { const q = LTAB[n], [px, py] = LJ[j]; let [x, y] = turn(at_); x += LOX_; y += LOY_; da -= p.rot || 0; da = Math.abs(da) < 1.2 ? 0 : Math.round(da / 2) * 2; // da dương: chi đưa ra trước
     if (!da && s === 1) { c.drawImage(IMG2, q[0], q[1], q[2], q[3], Math.round(x - px + q[4]), Math.round(y - py + q[5]), q[2], q[3]); return; } c.save(); c.translate(x, y); c.rotate(-da * R); c.scale(s, s); c.drawImage(lbig(n), q[4] - 1 - px, q[5] - 1 - py, q[2] + 2, q[3] + 2); c.restore(); };
-  const t = p.torso, sw = p.sw || 0, w = Math.sin(T / 13), still = p.still_, tail = still ? 0 : clamp(-t * .5 + sw * 34 + w * 3, -46, 60), fl = p.air || p.rot ? 1 : 0;
+  const t = p.torso, sw = p.sw || 0, w = Math.sin(T / 13), still = p.still_, lie = clamp((Math.abs(p.rot || 0) - 20) / 50, 0, 1), /* đang nằm: vạt áo xuôi theo chân, không đâm xuống sàn */ tail = still ? 0 : clamp(-t * .5 + sw * 34 + w * 3, -46, 60) * (1 - lie) - 52 * lie, fl = p.air || p.rot ? 1 : 0;
   put('tL', 'tL', K.tL, -tail); put('tC', 'tC', K.tC, still ? 0 : clamp(-tail * .35 + Math.sin(T / 11) * 2, -26, 26));
   const front = p.fB > 40 || p.aB > 10, armB = () => { const dA = K.aB - LREF.aB, dF = K.fB - LREF.fB; put('upB', 'shB', K.shB, dA); put('foreB', 'elB', K.elB, dF); };
   if (!front) armB();

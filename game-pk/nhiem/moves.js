@@ -67,7 +67,7 @@ const A2 = {
   u: { n: 'Âm Bạo Bộ', k: [[4, { torso: 22, ...LOW, aB: -30, fB: 0, aF: -60, fF: -30, eye: 1 }], [27, { ...SPRINT_ }, { zigzag: 1 }], [9, { torso: -8, ...STANCE, eye: 1 }]] },
   wu: { n: 'Gai Thăng Thiên', k: [[5, { torso: 12, ...LOW, aF: -50, fF: 0, eye: 1 }], [6, { ...HIGH, air: 1, y: -40, tL: -4, kL: -20, torso: -34, tR: 164, kR: 160, eye: 1 }, { hit: [30, 160, 1, 'launch'], rise: 1 }], [3, { ...CHAMBER, air: 1, y: -170, tR: 150, kR: 130, torso: -20, al: .5, eye: 1 }, { above: 1 }], [5, { ...CHAMBER, air: 1, y: -176, tR: 158, kR: 150, torso: -26, eye: 1 }], [5, { torso: 26, tR: 58, kR: 52, tL: 20, kL: -76, aB: -40, fB: 0, aF: -70, fF: -40, air: 1, y: -6, eye: 1 }, { hit: [46, 170, 4, 'down', 1], stomp: 1 }], [11, { torso: 16, ...LOW, eye: 1 }]] },
   su: { n: 'Vạn Gai', k: [[8, { torso: 34, head: 16, ...LOW, aB: 30, fB: 110, aF: 0, fF: 110, eye: 1 }], [6, { torso: -20, head: -14, ...LOW, aB: 60, fB: 80, aF: -60, fF: -30, eye: 1 }, { spines: 1 }], [13, { ...STANCE, eye: 1 }]] },
-  i: { n: 'Thất Ảnh', k: [[9, { torso: 16, ...LOW, aB: 96, fB: 150, aF: 40, fF: 150, eye: 1 }, { say: 'Bắt được không?', dark: 58 }], [54, { torso: 10, ...LOW, al: 0, eye: 1 }, { clones: 1 }], [12, { ...LOW, torso: 14, al: 1, eye: 1 }]] },
+  i: { n: 'Thất Ảnh', k: [[9, { torso: 16, ...LOW, aB: 96, fB: 150, aF: 16, fF: 132, eye: 1 }, { say: 'Bắt được không?', dark: 58 }], [54, { torso: 10, ...LOW, al: 0, eye: 1 }, { clones: 1 }], [12, { ...LOW, torso: 14, al: 1, eye: 1 }]] },
   si: { n: 'Tuyệt Đối Vận Tốc', k: [[2, { ...STANCE, eye: 1 }, { mach: 1 }], [10, STANCE]] },
   dash: { n: 'Thuấn Bộ', k: [[2, { air: 1, torso: 16, tL: -32, kL: -66, tR: 50, kR: 6, aF: -50, fF: -20, eye: 1 }], [7, { ...SPRINT_ }, { warp: 1 }], [3, { torso: -4 }]] }
 };
