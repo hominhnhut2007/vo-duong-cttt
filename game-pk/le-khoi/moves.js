@@ -32,13 +32,13 @@ const GLASS = { aB: 150, fB: 115, glint: 1 }; // tay sau đưa lên đẩy gọn
 /* ---------- dạng 1: chậm, nặng ---------- */
 const A1 = {
   ...HURT, jump: JUMP, guard: GUARD,
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 28); return { torso: 4 + s, head: s, aF: 27 + s * 2, fF: 90 + s * 2, axA: 168, aB: -28 - s, fB: -34, tL: -42 - s * 1.5, kL: 8, tR: 43 + s * 1.5, kR: 31 }; } }, // chân y như Duy Khương
-  run: { loop: 1, f: t => runPose(t, 12) },
-  j1: { n: 'Chém Ngang', k: [[5, { torso: -10, aF: 140, fF: 170, axA: 170 }], [4, { torso: 16, ...MID, x: 14 }, { hit: [22, 175, 3], slash: 1 }], [8, { torso: 14, aF: 66, fF: 74, axA: 76, x: 14 }]] },
-  j2: { n: 'Chém Ngược', k: [[5, { torso: 16, aF: 34, fF: 44, axA: 70, x: 14 }], [4, { torso: -6, aF: 120, fF: 150, axA: 150, x: 22 }, { hit: [24, 175, 4], slash: -1 }], [8, { torso: -4, aF: 130, fF: 160, axA: 170, x: 22 }]] },
-  j3: { n: 'Bổ Rìu', k: [[6, { torso: -14, ...UP, x: 22 }], [4, { torso: 26, ...LOW, x: 34, ...CROUCH }, { hit: [30, 180, 5], chop: 1 }], [10, { torso: 20, ...LOW, x: 34 }]] },
+  idle: { loop: 1, f: t => { const s = Math.sin(t / 28); return { torso: 4 + s, head: s, aF: 27 + s * 2, fF: 90 + s * 2, axA: 148 + s * 1.5, aB: -28 - s, fB: -34, tL: -42 - s * 1.5, kL: 8, tR: 43 + s * 1.5, kR: 31 }; } }, // chân y như Duy Khương
+  run: { loop: 1, f: t => { const q = runPose(t, 12); return { ...q, aF: q.aF - 14, fF: q.fF - 22, axA: 142 + Math.cos(t / 3) * 5 }; } },
+  j1: { n: 'Nện Ngang', k: [[5, { torso: -10, aF: 140, fF: 170, axA: 170 }], [4, { torso: 16, ...MID, x: 14 }, { hit: [22, 175, 3], slash: 1 }], [8, { torso: 14, aF: 66, fF: 74, axA: 76, x: 14 }]] },
+  j2: { n: 'Nện Ngược', k: [[5, { torso: 16, aF: 34, fF: 44, axA: 70, x: 14 }], [4, { torso: -6, aF: 120, fF: 150, axA: 150, x: 22 }, { hit: [24, 175, 4], slash: -1 }], [8, { torso: -4, aF: 130, fF: 160, axA: 170, x: 22 }]] },
+  j3: { n: 'Bổ Búa', k: [[6, { torso: -14, ...UP, x: 22 }], [4, { torso: 26, ...LOW, x: 34, ...CROUCH }, { hit: [30, 180, 5], chop: 1 }], [10, { torso: 20, ...LOW, x: 34 }]] },
   j4: { n: 'Hất Sấm', k: [[6, { torso: 24, aF: 26, fF: 36, axA: 78, x: 34, ...CROUCH }], [5, { torso: -16, ...UP, x: 44 }, { hit: [40, 185, 7, 'launch'], uplift: 1 }], [12, { torso: -8, ...UP, x: 44 }]] },
-  sj: { n: 'Quét Rìu', k: [[6, { torso: 24, ...CROUCH, aF: 70, fF: 128, axA: 205 }], [5, { torso: 30, tL: -70, kL: -30, tR: 70, kR: 40, aF: 80, fF: 70, axA: 70, x: 20 }, { hit: [32, 190, 4, 'down'], sweep: 1 }], [12, { torso: 22, ...CROUCH, x: 18 }]] },
+  sj: { n: 'Quét Sấm', k: [[6, { torso: 24, ...CROUCH, aF: 70, fF: 128, axA: 205 }], [5, { torso: 30, tL: -70, kL: -30, tR: 70, kR: 40, aF: 80, fF: 70, axA: 70, x: 20 }, { hit: [32, 190, 4, 'down'], sweep: 1 }], [12, { torso: 22, ...CROUCH, x: 18 }]] },
   kj: { n: 'Bổ Từ Trên Không', air: 1, k: [[7, { torso: -10, tL: 10, kL: -70, tR: 60, kR: -40, ...UP }], [10, { torso: 24, tR: 60, kR: 20, tL: -20, kL: -60, ...LOW, x: 22 }, { hit: [34, 170, 6, 'down'], chop: 1 }], [9, { torso: 10, tR: 40, kR: 10, tL: -18, kL: -40, x: 22 }]] },
   // Skill 1: ném rìu xuyên thấu, rìu bay ra rồi sét kéo về tay (trúng cả lúc đi lẫn lúc về)
   u: { n: 'Thunder Recall', k: [[9, { torso: -14, aF: 170, fF: 200, axA: 220, head: -4 }], [4, { torso: 22, aF: 92, fF: 92, axA: 92, x: 10 }, { throwAxe: 1 }], [40, { torso: 8, aF: 90, fF: 92, x: 10, noAxe: 1, palm: 1 }], [10, { torso: 4, aF: 70, fF: 120, axA: 168, x: 10 }]] },
