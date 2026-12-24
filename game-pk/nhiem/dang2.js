@@ -1,4 +1,4 @@
-/* Nhiệm dạng 2 "Nhím Điện Siêu Thanh": ghép thân, gai ở chân và hào quang điện cam.
+/* Nhiệm dạng 2 "Người Nhím": ghép thân, gai ở chân và hào quang điện cam.
  *   than2     cùng bộ xương, cùng chiều dài tay chân, cùng chiều cao với dạng 1. Mỗi khúc thân có sẵn 36 góc (bảng KHUC ở rig.js)
  *             nên chỉ phải xoay thêm tối đa 5 độ: dáng nào cũng còn nguyên nét pixel. Khúc hình dựng bằng src/mau-dang2/manh9.py, goi9.py.
  *   haoQuang  quầng chấm bi, tia gãy khúc, tia lửa; chạy nhanh thì kéo thêm sét và vệt tốc độ ra sau. Chừa mặt và số 7. */
@@ -40,7 +40,7 @@ function gai2(l, knee, gid, side) { // gai nhỏ, chỉ ở chân: mọc thẳng
   }
 }
 const yaw2 = A => (15 + 19 * Math.min(1, Math.abs(A) / 20)) * R; // thân nghiêng thì vai xoay ngang dần, khớp với cách dựng khúc thân
-function than2(p0, tint, hot = 0, only = 0) { // hip: chống hông, no7: ngực chưa có số, mir: hình sắp bị lật (quay trái)
+function than2(p0, tint, hot = 0, only = 0) { // hip: chống hông, no7: ngực chưa có số, mir: hình sắp bị lật (quay trái), hon: linh hồn trong cảnh biến hình (hon.js), cùng khung xương nhưng khác màu và khác đầu
   const p = { ...p0 }, S = SPRK; for (const k of ['by', 'hy', 'hd']) p[k] = Math.round(p[k] || 0);
   SO.lat = !!p.mir; if (!(p.hip > .5)) p.fB = clamp(p.fB, p.aB, p.aB + 152); p.fF = clamp(p.fF, p.aF, p.aF + 152); p.kL = clamp(p.kL, p.tL - 150, p.tL); p.kR = clamp(p.kR, p.tR - 150, p.tR); // khuỷu, gối không gập ngược và không gập quá mức
   BUF.fill(0); GID.fill(0); BX = [BW, BH, 0, 0];
@@ -56,38 +56,38 @@ function than2(p0, tint, hot = 0, only = 0) { // hip: chống hông, no7: ngực
     if (onGround && !still && Math.abs(go(go(h, t, LEN.t), k, LEN.k)[1] - gy) > .6) [t, k] = plant(h, [foot[0], gy]);
     return { id, h, t, k, onGround, up: t > 75, gid };
   });
-  spr.legs = legs; J2.legs = []; J2.arms = []; spr.hipAt = turn((p.hk || legs[1].k >= legs[0].k ? legs[1] : legs[0]).h);
+  spr.legs = legs; J2.legs = []; J2.arms = []; J2.by = {}; spr.hipAt = turn((p.hk || legs[1].k >= legs[0].k ? legs[1] : legs[0]).h);
   const leg = l => {
-    const { t, k, gid } = l, knee = go(l.h, t, LEN.t), ank = go(knee, k, LEN.k), room = p.alt ? 90 : Math.asin(clamp((gy - ank[1] + Math.max(0, -lift)) / 11, 0, 1)) / R; J2.legs.push([l.h, knee, ank].map(turn));
+    const { t, k, gid } = l, knee = go(l.h, t, LEN.t), ank = go(knee, k, LEN.k), room = p.alt ? 90 : Math.asin(clamp((gy - ank[1] + Math.max(0, -lift)) / 11, 0, 1)) / R; J2.legs.push(J2.by[gid] = [l.h, knee, ank].map(turn));
     const h = turn(l.h), kn = turn(knee), f = l.onGround ? 0 : k > 0 ? k - clamp(k * .45, 0, 48) : -clamp(-k * .8 - 6, 0, rot ? 90 : room); // mũi giày: gần vuông góc với ống chân, lúc đá thì duỗi cổ chân
     if (still) stick(l.id === 'L' ? 'Nl' : 'Nr', cx, H[1], 0, gid);
     else {
       if (l.id === 'L' && l.onGround && t < 0 && sideOn < .3) stick('Ng', ...ank, 0, gid); else limb('giay', ank, f, gid);
       limb('ong', knee, k, gid); limb('dui', l.h, t, gid);
-      if (l.id === 'L') rach2('dui', turn(go(go(l.h, t, 10.5), t + 90, .5)), t - rot + 18, gid); else rach2('goi', turn(go(l.h, t, LEN.t - .5)), t - rot - 24, gid);
+      if (p.hon) { } else if (l.id === 'L') rach2('dui', turn(go(go(l.h, t, 10.5), t + 90, .5)), t - rot + 18, gid); else rach2('goi', turn(go(l.h, t, LEN.t - .5)), t - rot - 24, gid);
     }
-    const out = l.id === 'R' && (l.onGround || still) && t < 62 && sideOn < .5 ? 1 : -1; gai2({ h, t0: t - rot, k0: k - rot }, kn, gid, out);
+    const out = l.id === 'R' && (l.onGround || still) && t < 62 && sideOn < .5 ? 1 : -1; if (!p.hon) gai2({ h, t0: t - rot, k0: k - rot }, kn, gid, out);
     if (l.id === 'R' && sideOn > .3 && !(l.up && k > 40)) for (let y = BX[1]; y <= BX[3]; y++) for (let x = BX[0]; x <= BX[2]; x++) { const i = y * BW + x; if (GID[i] === gid) BUF[i] = dim(BUF[i], 1 - .22 * sideOn); } // chân xa nằm trong bóng
   };
   const tc = Math.cos(td * R), ts = Math.sin(td * R), O = [cx, H[1] + p.by], on = (x, y) => [O[0] + x * tc - y * ts, O[1] + x * ts + y * tc], half = 12.4 * Math.cos(yaw2(td + rot)) / .966, hand = p.hy || 0;
   const shF = on(-1.5 - half, -23), shB = on(-1.5 + half, -24), neck = on(-3, -27); shF[1] += hand; shB[1] += hand;
   const arm = (s, a, f, gid, front) => {
-    const e = go(s, a, LEN.aF), w = go(e, f, 15); J2.arms.push([s, e, w].map(turn));
+    const e = go(s, a, LEN.aF), w = go(e, f, 15); J2.arms.push(J2.by[gid] = [s, e, w].map(turn));
     if (!rot && td === 0 && (front ? a === STAND.aF && f === STAND.fF : a === STAND.aB && f === STAND.fB)) return stick(front ? 'Nf' : 'Nb', Math.round(s[0]), Math.round(s[1]), 0, gid);
-    limb('bap', s, a, gid); if (front) rach2('vai', turn(go(s, a, 6)), a - rot + 22, gid);
-    limb('cang', e, f, gid); if (!front) rach2('tay', turn(go(e, f, 4)), f - rot - 180, gid);
+    limb('bap', s, a, gid); if (front && !p.hon) rach2('vai', turn(go(s, a, 6)), a - rot + 22, gid);
+    limb('cang', e, f, gid); if (!front && !p.hon) rach2('tay', turn(go(e, f, 4)), f - rot - 180, gid);
   };
   arm(shB, p.aB, p.fB, 2, 0);
   const [L, Q] = legs, high = l => l.t > 78; // đùi nhấc ngang hông trở lên thì nằm trước áo
   if (!high(Q)) { leg(Q); vien2(4, .5); } if (!high(L)) { leg(L); vien2(3, .45); }
-  OB.set(BUF); OG.set(GID); khuc('than', turn(O), td + rot, T_ID); if (!p.no7) khuc(SO.lat ? 'son' : 'so', turn(O), td + rot, T_ID); lienHong(); vien2(T_ID, .8, 0);
+  OB.set(BUF); OG.set(GID); khuc('than', turn(O), td + rot, T_ID); if (!p.no7 && (!p.hon || p.hon === 'cau')) khuc(SO.lat ? 'son' : 'so', turn(O), td + rot, T_ID); lienHong(); vien2(T_ID, .8, 0);
   if (high(L)) { leg(L); vien2(3, .4); } if (high(Q)) { leg(Q); vien2(4, .4); }
   const hf = go(go(shF, p.aF, LEN.aF), p.fF, 15), under = (rot || p.eye === 2 || p.air) && hf[1] < neck[1] + 2 && hf[0] > neck[0] - 14, front = () => { arm(shF, p.aF, p.fF, 6, 1); vien2(6, .34); }; // bị hất, ngã mà nắm tay giơ ngang mặt: tay nằm dưới đầu
   if (under) front();
-  const ha = clamp(td * .35 + (Math.abs(p.head || 0) < 4 ? 0 : p.head), -34, 40), nq = turn([neck[0], neck[1] + p.hd]); stick(Math.round(p.eye || 0) === 2 ? 'Nuc' : 'Nhc', nq[0], nq[1], (Math.abs(ha) < 10 ? 0 : ha) + rot, 5); vien2(5, .45);
+  const ha = clamp(td * .35 + (Math.abs(p.head || 0) < 4 ? 0 : p.head), -34, 40), nq = turn([neck[0], neck[1] + p.hd]); stick(p.hon ? 'hon_' + p.hon : Math.round(p.eye || 0) === 2 ? 'Nuc' : 'Nhc', nq[0], nq[1], (Math.abs(ha) < 10 ? 0 : ha) + rot, 5); vien2(5, .45);
   if (!under) front();
   J2.seven = turn(on(3, -16.5)); { const a = (ha + rot) * R; J2.head = [nq[0] + 18 * Math.sin(a), nq[1] - 18 * Math.cos(a)]; } J2.c = turn(on(0, -8));
-  glowLeg(p, legs, hot, only, 1);
+  if (p.hon) honMau(p); glowLeg(p, legs, hot, only, 1);
   return flush(tint);
 }
 

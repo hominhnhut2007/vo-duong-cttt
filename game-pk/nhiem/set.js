@@ -1,4 +1,4 @@
-/* Nhiệm dạng 2 "Nhím Sét Số 7": Flash (sét, đau trước thấy sau), Người Nhện (tơ, mạng, leo), CR7 (số 7, chống hông), nhím (gai mọc ở chân).
+/* Nhiệm dạng 2 "Người Nhím": Flash (sét, đau trước thấy sau), Người Nhện (tơ, mạng, leo), CR7 (số 7, chống hông), nhím (gai mọc ở chân).
  * Mọi đòn vẫn là chân. Khung hình, tầm, sát thương từng cú: moves.js; ở đây là các chiêu có đạn, phân thân, dây. */
 function seven(cx, cy, s, k1 = 1, k2 = 1, seed = 0, al = 1) { // con số 7 cháy điện: nét ngang tới k1, nét chéo tới k2
   const w = s * .17, A = [cx - s * .46, cy - s * .6], B = [cx + s * .46, cy - s * .6], C = [cx - s * .16, cy + s * .66], b = al * g.globalAlpha, keep = g.globalAlpha; g.globalAlpha = b;

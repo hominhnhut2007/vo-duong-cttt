@@ -77,7 +77,7 @@ const A1 = {
   dash: { n: 'Đạp Gió', k: [[2, { air: 1, torso: 12, tL: -32, kL: -66, tR: 50, kR: 6, aF: -50, fF: -20 }], [8, { air: 1, torso: 22, head: -10, tL: -44, kL: -74, tR: 58, kR: 14, aB: 34, fB: 104, aF: -64, fF: -46 }, { gust: 1 }], [4, { torso: -4 }]] }
 };
 
-/* ---------- dạng 2: Nhím Sét Số 7. Cùng bộ xương; bị đánh trúng trước, thấy cú đá sau ---------- */
+/* ---------- dạng 2: Người Nhím. Cùng bộ xương; bị đánh trúng trước, thấy cú đá sau ---------- */
 const volt = (tR, kR, torso, x = 0, o) => ({ ...KICK, ...HIP_, torso, tR, kR, x, eye: 1, ...o }); // đá mà hai tay vẫn chống hông
 const DIVE = { air: 1, torso: -26, head: 4, tR: 58, kR: 54, tL: 64, kL: -58, ...BAL, eye: 1 };       // phi cước kiểu Kamen Rider
 const TROT = { torso: 24, head: -16, ...LOW, tL: -50, kL: -76, tR: 44, kR: -10, aF: -70, fF: -40, aB: -40, fB: -8, eye: 1 };

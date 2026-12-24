@@ -129,13 +129,13 @@ function hud() { }
 IMG.decode().then(() => { stage(); reset(1); boot(); });
 
 /* ---------- trang thử riêng: sân đấu cắt bỏ từ dòng IMG.decode().then ở trên trở xuống ---------- */
-const M1 = [['J', 'j', 'Đá Cổ, Đá Sườn, Đá Gối, Mưa Cước'], ['S+J', 'sj', 'Quét Trụ'], ['K J', 'kj', 'Búa Gót'], ['U', 'u', 'Xỏ Háng'], ['W+U', 'wu', 'Nghịch Thiên Cước'], ['S+U', 'su', 'Cối Xay Cước'], ['W+I', 'wi', 'Một Mình Một Đội'], ['I', 'i', 'Phá Rào Âm Thanh'], ['L', 'dash', 'Đạp Gió'], ['S+I', 'tf', 'Biến hình Nhím Sét']];
+const M1 = [['J', 'j', 'Đá Cổ, Đá Sườn, Đá Gối, Mưa Cước'], ['S+J', 'sj', 'Quét Trụ'], ['K J', 'kj', 'Búa Gót'], ['U', 'u', 'Xỏ Háng'], ['W+U', 'wu', 'Nghịch Thiên Cước'], ['S+U', 'su', 'Cối Xay Cước'], ['W+I', 'wi', 'Một Mình Một Đội'], ['I', 'i', 'Phá Rào Âm Thanh'], ['L', 'dash', 'Đạp Gió'], ['S+I', 'tf', 'Biến hình Người Nhím']];
 const M2 = [['J', 'j', 'Vô Ảnh Cước, Ấn Số 7'], ['S+J', 'sj', 'Lằn Chớp'], ['K J', 'kj', 'Sao Băng Cước'], ['U', 'u', 'Trói Điện'], ['W+U', 'wu', 'Gai Thăng Thiên'], ['S+U', 'su', 'Vạn Gai'], ['W+I', 'wi', 'Bất Khả Xúc'], ['I', 'i', 'Thất Ảnh'], ['S+I', 'si', 'Siêu Phẩm Phút 90'], ['L', 'dash', 'Thuấn Bộ']];
 let slow = 0, acc = 0, lastT = 0, shownForm = 0;
 const reset0 = reset;
 reset = form => { reset0(form); dm.label = 'Bao cát'; dm.hp = 1000; shownForm = 0; }; // bao cát: không có AI
 buttons = function () {
-  const b = $('btns'); b.innerHTML = ''; $('ttl').textContent = me.form === 1 ? 'Nhiệm · Dạng 1: Hỏa Cước' : 'Nhiệm · Dạng 2: Nhím Sét Số 7';
+  const b = $('btns'); b.innerHTML = ''; $('ttl').textContent = me.form === 1 ? 'Nhiệm · Dạng 1: Hỏa Cước' : 'Nhiệm · Dạng 2: Người Nhím';
   const mk = (k, l, f) => { const e = document.createElement('button'); if (k) { const q = document.createElement('kbd'); q.textContent = k; e.append(q); } e.append(l); e.onclick = () => { f(); e.blur(); }; b.append(e); };
   (me.form === 1 ? M1 : M2).forEach(([k, n, l]) => mk(k, l, () => { if (n === 'tf') { me.ap = 100; me.en = Math.max(me.en, 100); } if (n === 'si') me.en = 300; if (n === 'kj') { jump(); setTimeout(() => act('j'), 260); return; } act(n); }));
   mk('1', 'Về dạng 1', () => reset(1)); mk('2', 'Sang thẳng dạng 2', () => reset(2)); mk('3', 'Nạp đầy', () => { me.en = 300; me.ap = 100; }); mk('4', 'Bao cát đá', bagKick); mk('T', 'Xem chậm', () => { slow = !slow; });

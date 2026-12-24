@@ -1,50 +1,6 @@
-/* Nhiệm: hai cảnh phim của dạng 2.
- *   Biến hình          0 chạy tại chỗ, nhanh dần · 34 dép văng · 54 vân lưới từ quần đùi lan khắp người · 104 sét đánh: thành dạng 2 · 118 gai bật khỏi chân
- *                      134 sét khắc số 7 lên ngực · 164 khói tan, chống hông, một chiếc dép rơi xuống cạnh chân · 196 thẻ tên · 238 sóng đẩy địch · 262 hết
- *   Siêu Phẩm Phút 90  0 tiếng còi, đồng hồ 90+7, ba khung truyện tranh · 84 giậm gót, khung thành tơ mọc lên · 124 quấn địch thành quả bóng · 156 bảy Nhiệm chuyền nhau
+/* Nhiệm: tuyệt kỹ Siêu Phẩm Phút 90 của dạng 2. Cảnh biến hình ở hon.js.
+ *   0 tiếng còi, đồng hồ 90+7, ba khung truyện tranh · 84 giậm gót, khung thành tơ mọc lên · 124 quấn địch thành quả bóng · 156 bảy Nhiệm chuyền nhau
  *                      254 bóng lên trời, ngả bàn đèn · 288 đứng hình trước con số 7 · 312 sút · 332 lưới căng · 346 nổ, VÀO! · 384 Siuuu · 456 hết */
-const CUT_END = 262, C_WEB = 54, C_FORM = 104, C_SPIKE = 118, C_SEVEN = 134, C_OUT = 164, C_CARD = 196, C_WAVE = 238;
-const suitCv = document.createElement('canvas'); suitCv.width = BW; suitCv.height = BH; const suitCx = suitCv.getContext('2d');
-function cutStep() {
-  const t = ++cut.t; dark = 12; if (flash) flash--; if (shake) shake--; if (t === 2) say('Chậm quá.', 44); if (t > 20 && t < C_FORM && t % 6 === 0) shake = 3 + t / 14 | 0;
-  if (t === C_WEB) tieng('to', me.x, 1, .8); if (t === C_SPIKE) tieng('gai', me.x, 1); if (t === C_SEVEN || t === C_WAVE) tieng('set', me.x, 1);
-  if (t === C_FORM) { tieng('set', me.x, 1, .7); me.form = 2; me.ap = 0; me.da = 0; me.pose = { ...IDLE }; me.play('idle'); me.calm = 1; flash = 9; shake = 26; }
-  if (t === C_SPIKE || t === C_SEVEN || t === C_SEVEN + 9) shake = 12; if (t === C_OUT + 4) say('Lộn sân rồi.', 46);
-  if (t === C_WAVE) { hurt(me, [40, 420, 18, 'launch', 1]); flash = 6; shake = 20; const x = me.x; quake(x, 300, 2, 30); shock(x, GY - 50, 12, 150, 16); mach(x, GY - 50, 0, 150, 2); dust(x, GY, 22, 0, 13); crack(x, true); }
-  if (t > C_WAVE) dm.step(); if (t >= CUT_END) { cut = null; me.pose = { ...IDLE, ...HIP_ }; }
-}
-function cutBack() { }
-const chest = (pose, f) => { pixelBody({ ...IDLE, ...pose }, 2); return [(J2.seven[0] - SX + .6) * f, J2.seven[1] - SY]; }; // chỗ số 7 trên ngực, theo đúng vị trí số in trên áo
-const posed = (pose, fn) => { const K = [me.pose, me.bare]; me.pose = { ...IDLE, ...pose }; me.bare = 1; fn(); [me.pose, me.bare] = K; };
-function sandal(x, y, a) { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = OUT; g.fillRect(-8, -3, 17, 7); g.fillStyle = '#d9cfbe'; g.fillRect(-7, -1, 15, 3); g.fillStyle = '#8a7a66'; g.fillRect(-7, 2, 15, 1); g.fillStyle = '#efe8da'; g.fillRect(-1, -4, 6, 4); g.restore(); }
-function cutDraw() {
-  const t = cut.t, f = me.face, X = me.x; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; const full = c => { g.fillStyle = c; g.fillRect(-60, -60, W + 120, H + 120); }, out = uq(CUT_END - t, 0, 22);
-  if (t < C_CARD) {
-    full(`rgba(9,7,18,${uq(t, 0, 8)})`); const z = t < C_FORM ? 2 + t * .012 : t < C_OUT ? 3 : lerp(3, 2.5, uq(t, C_OUT, C_CARD)), two = t >= C_FORM, j = shake ? rnd(-shake, shake) * .3 : 0, at = (x, y) => [400 + (x - X) * z, 392 + (y - GY) * z]; // máy quay bám người
-    uFocus(400, 230, two ? 190 : 300 - t, 34, t >> 1, two ? 'rgba(255,160,40,.3)' : `rgba(207,226,240,${.08 + t * .003})`);
-    if (!two) for (let i = 0; i < 30; i++) { const y = (i * 53 + 17) % H, l = 60 + hash(i) * 200 * (.4 + t / 90), x = f > 0 ? W + 200 - ((t * (12 + t * .3) + i * 131) % (W + 500)) : ((t * (12 + t * .3) + i * 131) % (W + 500)) - 300; pxl([[x, y], [x + l, y]], i % 3 ? 2 : 3, i % 3 ? 'rgba(169,196,222,.4)' : '#eef8ff'); }
-    g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(0, 393, W, 2);
-    g.save(); g.translate(400 + j, 392 + j); g.scale(z, z); g.translate(-X, -GY);
-    if (!two) { const sp = 1 + t * .028, P = { ...runPose(t * sp), eye: 1 }; for (let i = 3; i; i--) posed(runPose(t * sp - i * 1.1), () => me.draw('rgb(207,226,240)', .16)); me.hotNow = uq(t, 10, 60); posed(P, () => me.draw()); me.hotNow = 0;
-      if (t > C_WEB) { const r = uq(t, C_WEB, C_FORM - 6) * 92, s = pixelBody({ ...IDLE, ...P }, 1); suitCx.globalCompositeOperation = 'source-over'; suitCx.clearRect(0, 0, BW, BH); suitCx.drawImage(s, 0, 0); suitCx.globalCompositeOperation = 'source-in'; const hy = SY - 42; const G_ = suitCx.createRadialGradient(SX, hy, 0, SX, hy, Math.max(1, r)); G_.addColorStop(0, 'rgba(190,60,48,.95)'); G_.addColorStop(.8, 'rgba(190,60,48,.9)'); G_.addColorStop(1, 'rgba(190,60,48,0)'); suitCx.fillStyle = G_; suitCx.fillRect(0, 0, BW, BH); suitCx.globalCompositeOperation = 'source-atop'; const keep = g; g = suitCx; mesh(SX, hy, 110, 16, 11, 1, 'rgba(40,12,16,.85)', 1); g = keep; g.save(); g.translate(Math.round(X), GY); g.scale(f, 1); g.drawImage(suitCv, -SX, -SY); g.restore(); oval(X, GY - 42, r, r, 0, 2, 'rgba(255,240,220,.7)'); } // vân lưới của quần đùi lan ra
-      if (t > 46) for (const [d, v] of [[1, 5], [-1, 4]]) { const q = t - 46 - (d < 0 ? 4 : 0); if (q > 0) sandal(X + d * q * 3.4 * f, GY - 6 - v * q + .11 * q * q, q * .5 * d); } }
-    else { const q = t - C_FORM, still = q < 14, P = q < 60 ? { ...SIU, torso: 8, head: 12, aF: -40, fF: -20, aB: 40, fB: 60, eye: 1, no7: t < C_SEVEN + 18 } : { ...HIP_, eye: 1 };
-      for (let i = 0; i < 8; i++) { const s = (t >> 1) * 5 + i * 11, an = hash(s) * 6.283; if (q < 74) zap(X + Math.cos(an) * 24, GY - 54 + Math.sin(an) * 44, X + Math.cos(an) * (48 + hash(s + 2) * 40), GY - 54 + Math.sin(an) * (66 + hash(s + 3) * 30), 1, s, 9); }
-      if (q < 16) for (let i = 0; i < 3; i++) zap(X + (i - 1) * 14, GY - 300, X + (i - 1) * 5, GY - 40, 5 - i, t + i * 9, 26); posed(P, () => me.draw(still ? 'rgb(16,8,14)' : undefined)); // sét đánh: chỉ còn bóng đen
-      if (still) for (let i = 0; i < 9; i++) slab(X - 14 + hash(i + t) * 30, GY - 96 - hash(i * 3 + t) * 16, 3, LUA[1 + i % 4]); // tóc bạc cháy thành đen
-      if (t >= C_SPIKE && t < C_SPIKE + 30) { const u = uq(t, C_SPIKE, C_SPIKE + 5), v = 1 - uq(t, C_SPIKE + 16, C_SPIKE + 30); for (const s of [-1, 1]) for (let i = 0; i < 6; i++) needle(X + s * (17 + i * 1.4), GY - 50 + i * 8, s > 0 ? -.25 : 3.39, (17 + (i % 2) * 7) * u * v, 3, NGA); } // gai bật khỏi hai chân
-      if (t >= C_SEVEN && t < C_OUT + 10) { g.globalAlpha = 1 - uq(t, C_OUT - 6, C_OUT + 10); { const [cx, cy] = chest(P, f), s = lerp(17, 9, ease(uq(t, C_SEVEN + 9, C_SEVEN + 18))); seven(X + cx, GY + cy, s, uq(t, C_SEVEN, C_SEVEN + 6), uq(t, C_SEVEN + 9, C_SEVEN + 15), t >> 1); } g.globalAlpha = 1; }
-      if (t > C_OUT - 16) for (let i = 0; i < 16; i++) { const u = uq(t, C_OUT - 16, C_CARD + 6), s = i % 2 ? 1 : -1; g.globalAlpha = .7 * (1 - u); slab(X + s * (10 + i * 4 + u * 60), GY - 6 - (i % 5) * 9 - u * 30, 22 * (1 - u * .5), i % 3 ? '#8f8494' : '#d9d2dc'); } g.globalAlpha = 1;
-      if (t > C_OUT + 8) { const q2 = t - C_OUT - 8, y = q2 < 12 ? GY - 5 - 150 * (1 - (q2 / 12) ** 2) : GY - 5 - Math.max(0, 9 - Math.abs(q2 - 17) * 1.8); sandal(X + 46 * f, y, q2 < 12 ? q2 * .5 : q2 < 22 ? .4 : 0); } }
-    g.restore(); if (!two && t > 40 && t % 7 < 2) { const [x, y] = at(X, GY - 50); uFocus(x, y, 120, 18, t, 'rgba(255,255,255,.35)'); }
-    if (t < C_FORM + 6 && two) full(`rgba(255,246,220,${.8 * (1 - (t - C_FORM) / 6)})`); const b = 46 * uq(t, 0, 8); g.fillStyle = '#000'; g.fillRect(-60, -60, W + 120, 60 + b); g.fillRect(-60, H - b, W + 120, b + 60);
-  } else { // về sân, thẻ tên
-    const q = t - C_CARD, x = me.x < 400 ? 590 : 210, s = ease(uq(q, 0, 9)); g.fillStyle = `rgba(9,7,18,${.35 * out})`; g.fillRect(0, 0, W, H); g.fillStyle = '#000'; g.fillRect(0, 0, W, 44 * out); g.fillRect(0, H - 44 * out, W, 44 * out); g.globalAlpha = out;
-    g.save(); g.translate(x + (1 - s) * 420 * (me.x < 400 ? 1 : -1), 196); g.transform(1, 0, -.2, 1, 0, 0); g.fillStyle = '#9c1f1a'; g.fillRect(-176, -42, 352, 86); g.fillStyle = '#ffb52e'; g.fillRect(-176, 42, 352, 5); g.textAlign = 'center'; g.fillStyle = '#ffffff'; g.font = '900 40px "Segoe UI",sans-serif'; g.fillText('NHÍM SÉT', -20, 2, 290); g.font = '800 17px "Segoe UI",sans-serif'; g.fillStyle = '#ffe07a'; g.fillText('SỐ 7 · Nhiệm', -20, 28, 290); g.restore(); seven(x + (1 - s) * 420 * (me.x < 400 ? 1 : -1) + 138, 196, 62, 1, 1, t >> 1, out); g.globalAlpha = 1; g.textAlign = 'left';
-  }
-  g.restore();
-}
-
 /* ---------- Siêu Phẩm Phút 90 ---------- */
 const M9 = { stomp: 84, wrap: 124, pass: 156, loft: 254, still: 288, shoot: 312, net: 332, boom: 346, siu: 384, end: 456 }, BIKE = { air: 1, rot: -98, y: -20, torso: -8, head: 14, tR: 112, kR: 104, tL: 30, kL: -44, aF: -58, fF: -40, aB: -20, fB: 0, eye: 1 };
 const PASSES = [[-250, 0], [150, 30], [-120, 84], [210, 10], [-200, 62], [70, 112], [-60, 0], [30, 150]]; // chỗ đứng của bảy Nhiệm, điểm cuối là chỗ bóng bay lên
