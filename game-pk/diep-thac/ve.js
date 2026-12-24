@@ -85,7 +85,7 @@ function fig3(p) { // giáp Terminator: chân ngắn to, thân thùng phuy, tay 
     if (on(.5)) { mp(M, 'uaB', S2[0], S2[1], a2, K); mp(M, 'faB', E2[0], E2[1], f2, K); if (p.muzzle) muzzle3(E2, f2); } else { const h2 = dir(f2, l2); rod(S2, E2); rod(E2, [E2[0] + h2[0], E2[1] + h2[1]]); }
     if (on(.65)) mp(M, 'pauN', S2[0], S2[1], -u + clamp((a2 + 4) * .3, -26, 34), K);
   };
-  { const [x, y] = T('neck'), h = u + p.head + 3, hh = Math.abs(h) < 3.5 ? 0 : h; g.save(); g.translate(Math.round(x), Math.round(y)); if (hh) g.rotate(hh * R); mp(M, 'head', 0, 0, 0); if (p.eyes) for (const [ex, ey] of [[-3.5, -20], [9.5, -19.5]]) { g.globalAlpha = p.eyes * .5; g.fillStyle = '#7dc4ff'; g.beginPath(); g.ellipse(ex, ey, 4.5, 2.6, 0, 0, 6.284); g.fill(); g.globalAlpha = p.eyes; g.fillStyle = '#eaf4ff'; g.beginPath(); g.ellipse(ex, ey, 2, 1.3, .2, 0, 6.284); g.fill(); g.globalAlpha = 1; } g.restore(); }
+  { const [x, y] = T('neck'), h = u + p.head + 3, hh = Math.abs(h) < 3.5 ? 0 : h; g.save(); g.translate(Math.round(x), Math.round(y)); if (hh) g.rotate(hh * R); mp(M, 'head', 0, 0, 0); if (p.eyes) for (const [ex, ey] of [[-2.7, -15.6], [7.4, -15.2]]) { g.globalAlpha = p.eyes * .5; g.fillStyle = '#7dc4ff'; g.beginPath(); g.ellipse(ex, ey, 3.3, 1.9, 0, 0, 6.284); g.fill(); g.globalAlpha = p.eyes; g.fillStyle = '#eaf4ff'; g.beginPath(); g.ellipse(ex, ey, 1.5, 1, .2, 0, 6.284); g.fill(); g.globalAlpha = 1; } g.restore(); }
   if (on(.35)) mp(M, 'collar', 0, 0, -u, K);
   if (on(.65)) mp(M, 'pauF', S[0], S[1], -u + clamp((a1 - 20) * .3, -26, 36), K);
   fist(); g.restore();

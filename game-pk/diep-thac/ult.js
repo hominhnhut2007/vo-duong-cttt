@@ -465,17 +465,17 @@ const STUN = { n: 'Choáng', k: [[8, { torso: -14, head: -12, aF: 60, fF: 120, a
 A1.stun = A2.stun = STUN;
 const IDLE3 = { ...IDLE, torso: 2, head: -5, aB: -2, fB: 20, aF: 22, fF: 92, bl: 166, tL: -24, kL: -13, tR: 27, kR: 5, flip: 1, flow: 0, glow3: 0, muzzle: 0 }; // thế đứng giáp Terminator: một tay cầm gươm, một tay là Power Fist gắn súng
 const RAISE = { aF: 140, fF: 150, bl: 178, glow3: 1 }; // giơ gươm lên trời
-const SHOOT = { gun: 1, torso: -6, aB: 46, fB: 84, aF: 8, fF: 40, bl: 56 }; // giơ súng, hạ gươm
+const SHOOT = { gun: 1, torso: -6, aB: 30, fB: 84, aF: 8, fF: 40, bl: 56 }; // giơ súng, hạ gươm
 const A3 = {
   ...HURT2, jump: JUMP, stun: STUN,
-  guard: { k: [[1e9, { torso: -4, head: 2, aF: 62, fF: 140, bl: 110, aB: 26, fB: 112, tL: -36, kL: -2, tR: 48, kR: 14 }]] },
+  guard: { k: [[1e9, { torso: -4, head: 2, aF: 62, fF: 140, bl: 110, aB: 14, fB: 98, tL: -36, kL: -2, tR: 48, kR: 14 }]] },
   idle: { loop: 1, f: () => ({}) }, // đứng yên dán ảnh mẫu, nhịp thở ở ve.js
   run: { loop: 1, f: t => ({ ...runPose(t, 10), aF: 26 + Math.sin(t / 5.6) * 10, fF: 104, bl: 160, aB: -30 - Math.sin(t / 5.6) * 12, fB: 0, flow: .7 }) },
   j1: { n: 'Gươm Hoàng Đế 1', k: [[5, { torso: -8, aF: 150, fF: 172, bl: 200 }], [4, { torso: 14, aF: 84, fF: 62, bl: 40, x: 10 }, { slash: [70, -130, 110, -70, 60], hit: [30, 190, 4] }], [8, { torso: 10, aF: 74, fF: 56, bl: 30, x: 10 }]] },
   j2: { n: 'Gươm Hoàng Đế 2', k: [[4, { torso: 12, aF: 44, fF: 24, bl: -10, x: 10 }], [4, { torso: -6, aF: 140, fF: 152, bl: 168, x: 22 }, { slash: [60, -130, 110, -80, 60], hit: [30, 190, 4] }], [8, { torso: -4, aF: 132, fF: 146, bl: 160, x: 22 }]] },
   j3: { n: 'Gươm Hoàng Đế 3', k: [[5, { torso: -10, aF: 120, fF: 150, bl: 150, x: 22 }], [4, { torso: 18, aF: 96, fF: 94, bl: 96, x: 34 }, { slash: [70, -110, 120, -40, 40], hit: [34, 195, 5] }], [9, { torso: 14, aF: 92, fF: 92, bl: 92, x: 34 }]] },
   j4: { n: 'Hỏa Trảm', k: [[8, { torso: -12, aF: 150, fF: 176, bl: 205, glow3: 1, x: 34 }], [5, { torso: 22, aF: 86, fF: 58, bl: 30, x: 56, glow3: 1, tL: -50, kL: -10, tR: 60, kR: 30 }, { slash: [70, -120, 130, -80, 70], flame: 1, hit: [62, 230, 12, 'launch'], shake: 9, call: ['HỎA TRẢM', 'HẤT VĂNG'] }], [16, { torso: 12, aF: 76, fF: 50, bl: 24, x: 56 }]] },
-  sj: { n: 'Bất Khuất', k: [[4, { torso: -8, head: 4, aF: 66, fF: 140, bl: 112, aB: 26, fB: 112, tL: -40, kL: -4, tR: 50, kR: 16, glow3: 1 }, { parry: 34, call: ['BẤT KHUẤT', 'ĐỠ ĐÒN'] }], [34, { torso: -8, head: 4, aF: 66, fF: 140, bl: 112, aB: 26, fB: 112, tL: -40, kL: -4, tR: 50, kR: 16, glow3: 1 }], [10, {}]] },
+  sj: { n: 'Bất Khuất', k: [[4, { torso: -8, head: 4, aF: 66, fF: 140, bl: 112, aB: 14, fB: 98, tL: -40, kL: -4, tR: 50, kR: 16, glow3: 1 }, { parry: 34, call: ['BẤT KHUẤT', 'ĐỠ ĐÒN'] }], [34, { torso: -8, head: 4, aF: 66, fF: 140, bl: 112, aB: 14, fB: 98, tL: -40, kL: -4, tR: 50, kR: 16, glow3: 1 }], [10, {}]] },
   pc: { n: 'Phản Kích', k: [[3, { torso: -8, aF: 150, fF: 172, bl: 200, glow3: 1 }], [4, { torso: 16, aF: 84, fF: 62, bl: 40, x: 12, glow3: 1 }, { slash: [70, -130, 120, -70, 60], flame: 1, hit: [48, 220, 6, 'stun'] }], [14, { torso: 10, aF: 74, fF: 56, bl: 30, x: 12 }]] },
   kj: { n: 'Thiên Giáng', air: 1, k: [[8, { flip: 0, tL: 10, kL: -60, tR: 60, kR: -30, aF: 150, fF: 176, bl: 200 }], [10, { flip: 0, torso: 20, aF: 80, fF: 40, bl: 20, tL: -20, kL: -40, tR: 30, kR: 0, glow3: 1 }, { slash: [60, -100, 120, -60, 80], hit: [56, 180, 8, 'down'] }], [10, { flip: 0, torso: 14, aF: 70, fF: 30, bl: 10 }]] },
   u: { n: 'Lôi Đạn', k: [[8, { ...SHOOT, torso: -4 }], [30, { ...SHOOT, muzzle: 1 }, { bolter: 4, call: ['LÔI ĐẠN', 'ĐÁNH XA'] }], [10, {}]] },
@@ -744,7 +744,7 @@ function cut3Draw() {
     const q = t - CT.wake, lit = q > 22 ? 1 : q > 16 ? (q % 2) : 0;
     g.fillStyle = lit ? '#0f1a16' : '#020403'; g.fillRect(0, 0, W, H);
     if (lit) rays(400, 200, 'rgba(88,199,154,.25)', t, 160);
-    const k = 3.1, hy = 200, footY = hy + 158 * S3 * k;
+    const k = 3.1, hy = 200, footY = hy + 152 * S3 * k;
     stamp({ ...IDLE3, head: 0, torso: 0, eyes: clamp((q - 6) / 8, 0, 1), aF: 22, fF: 90, bl: 150 }, 3, 400 - 20 * S3 * k * f, footY, f, k);
     if (!lit) { g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, 0, W, H); }
     bars(1);
