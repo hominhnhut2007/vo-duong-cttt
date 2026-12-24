@@ -135,7 +135,7 @@ let T = 0, me, dm, fx = [], dark = 0, flash = 0, shake = 0, combo = 0, comboT = 
 const key = {};
 function reset(form = 1) { ult = null; cam.t = 0; over = 0; fx = []; dark = flash = shake = stop = combo = 0; buf = null; cut = null; me = new Actor(200, 1, form); dm = new Actor(520, -1, 1); }
 function say(s, t = 90) { $('say').textContent = s; sayT = s ? t : 0; }
-const add = (life, draw, tick, under) => fx.push({ t: 0, life, draw, tick, under });
+const add = (life, draw, tick, under) => fx.push(BOPHIM.goi({ t: 0, life, draw, tick, under }));
 function sparks(x, y, c = '#fff3c8', n = 9) {
   const p = Array.from({ length: n }, () => [rnd(0, 6.28), rnd(14, 46)]);
   add(12, t => { for (const [a, r] of p) { const q = r * ease(t / 12); pline([[x + Math.cos(a) * q * .5, y + Math.sin(a) * q * .5], [x + Math.cos(a) * q, y + Math.sin(a) * q]], 4, c); } });
@@ -471,7 +471,7 @@ function fire(a, e) {
         serpent(Array.from({ length: 18 }, (_, i) => { const q = i / 17; return [x + d * (1 - q) * 240, y + Math.sin(i * .7 - t / 3) * 20 * (1 - q)]; }), 24);
         dragonHead(x, y, -d, .95); if (t < 22) chaku(x, y - 70, t * .8 * d, .7); g.globalAlpha = 1;
       }
-      if (t > 36 && t < 52) for (const [w, c] of [[14, '#06030a'], [6, '#8b4fe0'], [2, '#ffffff']]) ringFx(tg.x, GY - 82 * SPRK, (t - 35) * 16, w, c, .8);
+      if (t > 36 && t < 52 && !BOPHIM.gon()) for (const [w, c] of [[14, '#06030a'], [6, '#8b4fe0'], [2, '#ffffff']]) ringFx(tg.x, GY - 82 * SPRK, (t - 35) * 16, w, c, .8);
     }, t => {
       if (t > 24 && t < 36 && tg.hp > 0 && n) hold(tg.x, 22);
       if (t === 22) lx = tg.x;
@@ -483,11 +483,11 @@ function fire(a, e) {
     let got = 0, x0 = tg.x; const wall = tg.x < 400 ? W - 110 : 110;
     add(104, t => {
       if (t < 18) { g.fillStyle = `rgba(139,79,224,${.3 + (t % 6 < 3 ? .25 : 0)})`; g.beginPath(); g.ellipse(x0, GY, 90, 15, 0, 0, 6.284); g.fill(); return; }
-      if (!got) { if (t < 46) { const q = Math.sin((t - 18) / 28 * Math.PI), y = GY + 70 - q * 260; serpent(Array.from({ length: 16 }, (_, i) => [x0 + Math.sin(i * .6) * 16, y + (15 - i) * 22]), 46); dragonHead(x0, y, 1, 1.6); } return; }
+      if (!got) { if (t < 46) { const q = Math.sin((t - 18) / 28 * Math.PI), y = GY + 70 - q * 260; serpent(Array.from({ length: 16 }, (_, i) => [x0 + Math.sin(i * .6) * 16, y + (15 - i) * 22]), 32); dragonHead(x0, y, 1, 1.1); } return; }
       if (t > 96) return;
       const x = tg.x, y = GY - 80 * SPRK - tg.alt, d = wall > x0 ? 1 : -1;
       g.globalAlpha = t > 84 ? (96 - t) / 12 : 1;
-      serpent(Array.from({ length: 26 }, (_, i) => [x - d * (25 - i) * 20, y + Math.sin(i * .6 - t / 3) * 26 + 20]), 48); dragonHead(x + d * 36, y, d, 1.75); g.globalAlpha = 1;
+      serpent(Array.from({ length: 26 }, (_, i) => [x - d * (25 - i) * 13, y + Math.sin(i * .6 - t / 3) * 17 + 12]), 32); dragonHead(x + d * 24, y, d, 1.15); g.globalAlpha = 1;
     }, t => {
       if (t < 18) { x0 = lerp(x0, tg.x, .08); return; }
       if (t === 28 && inBox(tg, x0, 105) && land([22, 9999, 0, 0, 1])) { got = 1; shake = 18; }

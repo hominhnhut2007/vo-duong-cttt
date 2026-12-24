@@ -49,7 +49,7 @@ let T = 0, me, dm, fx = [], dark = 0, flash = 0, shake = 0, combo = 0, comboT = 
 const GAP = { 1: 140, 2: 160 };
 function reset(form = 1, dream) { if (dream) DREAM = dream; theme(form, DREAM); if (form === 2) dreamStage(); ult = null; cam.t = 0; over = 0; warned = ''; fx = []; dark = flash = shake = stop = combo = 0; buf = null; cut = null; me = new Actor(220, 1, form); dm = new Actor(me.x + GAP[form], -1, 1); say(''); $('name').textContent = ''; buttons(); }
 function say(s, t = 90) { $('say').textContent = s; sayT = s ? t : 0; }
-const add = (life, draw, tick, under) => fx.push({ t: 0, life, draw, tick, under });
+const add = (life, draw, tick, under) => fx.push(BOPHIM.goi({ t: 0, life, draw, tick, under }));
 const foeOf = a => a === dm ? me : dm;
 const pop = (t, life) => clamp(Math.min(t / 6, (life - t) / 6), 0, 1);
 
@@ -237,7 +237,7 @@ const aim = () => { if (Math.abs(dm.x - me.x) > 20) me.face = dm.x > me.x ? 1 : 
 const settle = () => { me.x = clamp(me.x + me.pose.x * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0 }; };
 function act(n) {
   if (cut || over || ult) return; const free = FREE.includes(me.an);
-  if (n === 'tf') { // J+K (hoặc S+I): bấm cùng lúc nên cho phép khi vừa bật nhảy hoặc vừa ra cú đấm đầu
+  if (n === 'tf') { // J+K: bấm cùng lúc nên cho phép khi vừa bật nhảy hoặc vừa ra cú đấm đầu
     const justJ = me.an === 'j1' && me.t < 9, justK = me.an === 'jump' && me.t < 12;
     return free || justJ || justK || canCancel('i') ? transform() : undefined;
   }
@@ -281,10 +281,7 @@ addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; const k = code(e), first = !key[k]; key[k] = 1; if (!first) return;
   if (k === '1') reset(1); if (k === '2') reset(2, 'hero'); if (k === '4') reset(2, 'adam'); if (k === 'T') toggleSlow(); if (k === '3') fill(); if (k === 'B') toggleBot(); if (cut || over || ult) return;
   if (k === 'L') act('dash');
-  if (k === 'J') { if (key.K && me.form === 1) act('tf'); else act(key.S ? 'sj' : 'j'); }
-  if (k === 'U') act(key.W ? 'wu' : key.S ? 'su' : 'u');
-  if (k === 'I') act(key.S ? (me.form === 1 ? 'tf' : 'si') : key.W ? 'wi' : 'i');
-  if (k === 'K') { if (key.J && me.form === 1) act('tf'); else if (FREE.includes(me.an) && !cut) { me.vy = 8.4; go('jump'); } }
+  if ('JUIK'.includes(k)) BOPHIM.nut(k, key, act, () => { if (FREE.includes(me.an) && !cut) { me.vy = 8.4; go('jump'); } });
 });
 addEventListener('keyup', e => { key[code(e)] = 0; });
 addEventListener('blur', () => { for (const k in key) key[k] = 0; });

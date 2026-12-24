@@ -67,7 +67,7 @@ let T = 0, me, dm, fx = [], dark = 0, flash = 0, shake = 0, combo = 0, comboT = 
 const GAP = { 1: 150, 2: 150 };
 function reset(form = 1) { ult = null; cam.t = 0; over = 0; warned = ''; fx = []; dark = flash = shake = stop = combo = 0; buf = null; cut = null; me = new Actor(220, 1, form); dm = new Actor(me.x + GAP[form], -1, 1); say(''); $('name').textContent = ''; buttons(); }
 function say(s, t = 90) { $('say').textContent = s; sayT = s ? t : 0; }
-const add = (life, draw, tick, under) => fx.push({ t: 0, life, draw, tick, under });
+const add = (life, draw, tick, under) => fx.push(BOPHIM.goi({ t: 0, life, draw, tick, under }));
 const foeOf = a => a === dm ? me : dm;
 const pop = (t, life) => clamp(Math.min(t / 6, (life - t) / 6), 0, 1);
 
@@ -195,7 +195,7 @@ function fire(a, e) {
   if (e.cleave) { // bổ xuống: sàn nứt, gai sét chạy hai bên, vòng sóng dẹt trên đất
     const x = a.x + 30 * f, big = e.cleave === 2, bx = HITDIR ? clamp(HITDIR.x, 30, W - 30) : x; thud(1); zapSfx(.8); shake = big ? 24 : 18; flash = Math.max(flash, 4); crack(bx, true); crackle(bx, big ? 190 : 150, F_, 64); dust(bx, GY, 20, 0, 13); debris(bx, GY - 6, big ? 20 : 13); punch(.12, 16, x, GY - 60);
     spikes(bx, [-1, 1], big ? 9 : 7, big ? 31 : 32, big ? 128 : 96, F_); if (big) beam(bx, 24, 20, 2); else { const sd = rnd(0, 99); add(9, t => sam(bx + 20, -10, bx, GY, { w: 7 - (t >> 1), c: VOLT[1], amp: 24, seed: sd + (t >> 1), fork: .4 })); }
-    add(20, t => { const k = ease((t + 1) / 20), al = 1 - t / 20; for (const [m, w, c] of [[1, 9, C_.d], [1, 5, C_.m], [.98, 2, '#ffffff'], [.66, 3, C_.m]]) { g.globalAlpha = al; g.strokeStyle = c; g.lineWidth = Math.max(1, w * al); g.beginPath(); g.ellipse(bx, GY, (big ? 300 : 250) * k * m, 44 * k * m, 0, 0, 6.284); g.stroke(); } g.globalAlpha = 1; });
+    if (!BOPHIM.gon()) add(20, t => { const k = ease((t + 1) / 20), al = 1 - t / 20; for (const [m, w, c] of [[1, 9, C_.d], [1, 5, C_.m], [.98, 2, '#ffffff'], [.66, 3, C_.m]]) { g.globalAlpha = al; g.strokeStyle = c; g.lineWidth = Math.max(1, w * al); g.beginPath(); g.ellipse(bx, GY, (big ? 300 : 250) * k * m, 44 * k * m, 0, 0, 6.284); g.stroke(); } g.globalAlpha = 1; });
     if (strike(a, [big ? 64 : 52, big ? 300 : 260, 10, 'launch', 1], 'cleave')) fling(tg, 6 * (tg.x > x ? 1 : -1), 11, { bounces: 1 });
   }
   if (e.step) { // Flash Step: hoá tia sét lướt ra sau lưng địch
@@ -232,7 +232,7 @@ function cineText(s, x, y, size, col, al = 1, align = 'center') { g.globalAlpha 
 function bars(k) { g.fillStyle = '#000'; g.fillRect(0, 0, W, 56 * k); g.fillRect(0, H - 56 * k, W, 56 * k); }
 /* ---------- phím bấm ---------- */
 const key = {};
-const M1 = [['J', 'j', 'Chém (bấm liên tục, 4 nhát)'], ['S+J', 'sj', 'Quét Sấm'], ['K J', 'kj', 'Bổ Từ Trên Không'], ['U', 'u', 'Thunder Recall'], ['W+U', 'wu', 'Skyfall Cleave'], ['S+U', 'su', 'Flash Step'], ['I', 'i', 'Ragnarok Blackout'], ['W+I', 'wi', 'Lôi Bộc (xả Overcharge)'], ['S+I', 'tf', 'Asgardian Overdrive'], ['L', 'dash', 'Lôi Bộ'], ['', 'hit', 'Trúng đòn'], ['', 'stun', 'Tê liệt'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
+const M1 = [['J', 'j', 'Chém (bấm liên tục, 4 nhát)'], ['S+J', 'sj', 'Quét Sấm'], ['K J', 'kj', 'Bổ Từ Trên Không'], ['U', 'u', 'Thunder Recall'], ['W+U', 'wu', 'Skyfall Cleave'], ['S+U', 'su', 'Flash Step'], ['I', 'i', 'Ragnarok Blackout'], ['S+I', 'wi', 'Lôi Bộc (xả Overcharge)'], ['J+K', 'tf', 'Asgardian Overdrive'], ['L', 'dash', 'Lôi Bộ'], ['', 'hit', 'Trúng đòn'], ['', 'stun', 'Tê liệt'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
 const M2 = [['J', 'j', 'Lôi Trảm (bấm liên tục)'], ['S+J', 'sj', 'Quét Lôi'], ['K J', 'kj', 'Giáng Lôi'], ['U', 'u', 'Thunder Recall: Song Lôi'], ['W+U', 'wu', 'Skyfall Cleave: Thiên Phạt'], ['S+U', 'su', 'Flash Step: Song Ảnh'], ['I', 'i', 'Ragnarok Blackout'], ['S+I', 'si', 'Mjolnir Execution'], ['L', 'dash', 'Lôi Bộ'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
 const SP = ['u', 'wu', 'su'], COST = { 1: { i: 100, wi: 100 }, 2: { i: 100, si: 300 } };
 function go(n) { buf = null; me.play(n); $('name').textContent = me.set()[n].n || ''; }
@@ -277,10 +277,7 @@ addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; const k = code(e), first = !key[k]; key[k] = 1; if (!first) return;
   if (k === '1') reset(1); if (k === '2') reset(2); if (k === 'T') toggleSlow(); if (k === '3') fill(); if (k === 'B') toggleBot(); if (cut || over || ult) return;
   if (k === 'L') act('dash');
-  if (k === 'J') act(key.S ? 'sj' : 'j');
-  if (k === 'U') act(key.W ? 'wu' : key.S ? 'su' : 'u');
-  if (k === 'I') act(key.S ? (me.form === 1 ? 'tf' : 'si') : key.W && me.form === 1 ? 'wi' : 'i');
-  if (k === 'K' && FREE.includes(me.an) && !cut) { me.vy = 8.4; go('jump'); }
+  if ('JUIK'.includes(k)) BOPHIM.nut(k, key, act, () => { if (FREE.includes(me.an) && !cut) { me.vy = 8.4; go('jump'); } });
 });
 addEventListener('keyup', e => { key[code(e)] = 0; });
 addEventListener('blur', () => { for (const k in key) key[k] = 0; });
@@ -314,7 +311,7 @@ function auraBack(a) { // dạng 2: ngọn lửa điện ba lớp bốc quanh ng
 }
 function world() {
   if (over) { if (--over === 0) { if (me.hp <= 0) reset(1); else dm.hp = 1000; } return; }
-  const r = route(); if (r && warned !== r.id) { warned = r.id; say('Đầy 3 vạch! Bấm S+I', 110); } if (!r) warned = '';
+  const r = route(); if (r && warned !== r.id) { warned = r.id; say('Đầy 3 vạch! Bấm J+K', 110); } if (!r) warned = '';
   if (!bot) { if (dm.an === 'run') dm.play('idle'); return; }
   const d = me.x - dm.x, far = Math.abs(d) > 200;
   if (FREE.includes(dm.an)) {
