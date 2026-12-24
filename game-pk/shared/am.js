@@ -96,7 +96,10 @@ window.AM = (() => {
     go: (c, o, t, p) => { N(c, o, t, { f: 1150 * p, q: 8, v: .95, len: .05 }); O(c, o, t, { type: 'triangle', f: 560 * p, f1: 430, v: .45, len: .06 }); O(c, o, t, { f: 160, f1: 52, v: .65, len: .14 }); }, // gỗ đập
     hut: (c, o, t, p) => { N(c, o, t, { f: 2600 * p, f1: 180 * p, q: 2.5, v: .35, at: .3, len: .1 }); O(c, o, t, { f: 420 * p, f1: 44, v: .32, at: .28, len: .12 }); }, // không gian bị hút vào
     rong: (c, o, t, p) => { throat(c, o, t, { f: 118 * p, f1: 58 * p, v: .62, at: .16, len: 1.05, F: [560, 1180, 2650], wob: 15, wr: 23 }); N(c, o, t, { f: 1400, f1: 420, q: .7, v: .12, at: .2, len: 1 }); },
-    // Nhiệm: gió xé, nổ siêu thanh, gai
+    // Nhiệm: gió xé, nổ siêu thanh, gai, tia sét, phóng tơ, sút bóng
+    set: (c, o, t, p) => { for (let i = 0; i < 6; i++) N(c, o, t, { type: 'highpass', f: rnd(3000, 5800) * p, v: .4, len: rnd(.015, .04), d: i * .028 + rnd(0, .014) }); O(c, o, t, { type: 'sawtooth', f: 122 * p, f1: 52 * p, v: .2, len: .2, lp: 1800, wob: 30, wr: 70 }); },
+    to: (c, o, t, p) => { N(c, o, t, { f: 1700 * p, f1: 6400 * p, q: 3, v: .55, at: .01, len: .08 }); N(c, o, t, { type: 'highpass', f: 6000, v: .3, len: .04, d: .055 }); },
+    sut: (c, o, t, p) => { O(c, o, t, { f: 215 * p, f1: 56, v: .9, len: .13 }); N(c, o, t, { type: 'lowpass', f: 2600 * p, f1: 280, v: .55, len: .06 }); N(c, o, t, { f: 900 * p, f1: 2600 * p, q: 1.6, v: .25, at: .05, len: .16, d: .03 }); },
     da: (c, o, t, p) => N(c, o, t, { f: 760 * p, f1: 2500 * p, q: 1.9, v: .55, at: .03, len: .1 }),
     sieu: (c, o, t) => { N(c, o, t, { type: 'highpass', f: 1800, v: .8, len: .035 }); O(c, o, t, { f: 230, f1: 26, v: 1, len: .5 }); N(c, o, t, { type: 'lowpass', f: 7000, f1: 90, v: .7, len: .6, d: .012 }); N(c, o, t, { type: 'lowpass', f: 2600, f1: 90, v: .4, len: .5, d: .11 }); }, // hai tiếng nổ liền nhau
     xe: (c, o, t, p) => { N(c, o, t, { f: 5200 * p, f1: 700 * p, q: 1.6, v: .42, at: .015, len: .2 }); O(c, o, t, { type: 'triangle', f: 1500 * p, f1: 240 * p, v: .1, at: .01, len: .18 }); }, // vụt qua
@@ -109,7 +112,7 @@ window.AM = (() => {
   }
 
   /* ---------- phát ---------- */
-  const lastAt = {}, GAP = { nhe: 45, vua: 55, nang: 90, do: 60, giap: 60, no: 110, gio: 60, dap: 90, reo: 1500, o: 1400, vo: 900, bay: 230, nga: 160, chem: 45, go: 45, gong: 700, ko: 900, gamquy: 900, rong: 900 }, log = [];
+  const lastAt = {}, GAP = { set: 120, to: 80, nhe: 45, vua: 55, nang: 90, do: 60, giap: 60, no: 110, gio: 60, dap: 90, reo: 1500, o: 1400, vo: 900, bay: 230, nga: 160, chem: 45, go: 45, gong: 700, ko: 900, gamquy: 900, rong: 900 }, log = [];
   function play(n, { v = 1, x = 400, p = 1 } = {}) {
     if (AM.log) { log.push(n); if (log.length > 4000) log.shift(); } // chỉ dùng khi kiểm tra
     if (!ready() || !S[n]) return; const now = performance.now(); if (now - (lastAt[n] || -1e9) < (GAP[n] || 30)) return; lastAt[n] = now;
@@ -122,7 +125,7 @@ window.AM = (() => {
   const BODY = { khuong: (m, k) => m.form === 1 ? 'chem' : k < 2 ? 'chem' : 'nang', long: () => 'go' };
   let boomAt = 0;
   function hit(A, D, { dmg, kind, block, armor, parry, dead, x }) {
-    if (parry) return play('gat', { x }); if (block) return play('do', { x, v: .8 }); if (armor) { play('nhe', { x, v: .5, p: .75 }); return play('giap', { x, v: .4 }); }
+    if (parry) return play(D.id === 'nhiem' ? 'xe' : 'gat', { x }); if (block) return play('do', { x, v: .8 }); if (armor) { play('nhe', { x, v: .5, p: .75 }); return play('giap', { x, v: .4 }); }
     const lv = dead ? 3 : kind === 'launch' || kind === 'lose' || dmg > 90 ? 2 : dmg > 38 ? 1 : 0, own = OWN[A.id] ? .5 : 1, b = BODY[A.id];
     if (dead) { play('ko', { x }); boomAt = performance.now(); return; }
     if (lv === 2) boomAt = performance.now();
@@ -135,7 +138,11 @@ window.AM = (() => {
   const VOICE_OF = {
     khuong: (m, an, k, e) => { if (m.form === 2 && /^(j\d|sj|su|u)$/.test(an)) play('oan', { x: m.x, v: .8, p: an === 'su' ? .8 : 1 }); return /^(u|i|wu|wi|si|su|cs)$/.test(an) ? ['kiemkhi', .85, an === 'i' || an === 'si' ? .75 : an === 'u' ? 1.1 : .9] : ['kiem', an === 'j3' ? .6 : .85, an === 'j3' ? 1.3 : an === 'j4' || an === 'kj' ? .8 : 1]; },
     long: (m, an) => an === 'wu' || an === 'u' && m.form === 2 || an === 'i' && m.form === 1 || an === 'phan' ? ['rong', an === 'wu' ? .55 : .42, an === 'u' ? 1.25 : 1] : an === 'hut' || an === 'i' || an === 'wi' || an === 'su' && m.form === 2 ? ['hut', .7, 1] : ['con', .9, an === 'j3' || an === 'kj' ? .8 : an === 'su' ? .7 : 1],
-    nhiem: (m, an) => an === 'i' && m.form === 1 || an === 'u' && m.form === 2 ? ['sieu', .8, 1] : /^(wi|su)$/.test(an) || an === 'wu' && m.form === 2 ? ['gai', .75, 1] : an === 'u' || an === 'i' ? ['xe', .8, 1] : ['da', .85, (m.form === 2 ? 1.25 : 1) * (an === 'sj' ? .8 : 1)]
+    nhiem: (m, an) => {
+      const two = m.form === 2; if (two && !/^(j[123]|wi)$/.test(an)) play('set', { x: m.x, v: .55 });
+      if (an === 'wi') return two ? ['set', .9, .7] : ['sut', .9, 1]; if (two && an === 'u') return ['to', .9, 1]; if (two && /^(wu|su|boom)$/.test(an)) return ['gai', .75, 1];
+      return /^(u|gq)$/.test(an) ? ['xe', .7, 1.1] : an === 'su' ? ['da', .9, .7] : an === 'wu' || an === 'kj' ? ['xe', .8, .8] : ['da', .85, (two ? 1.25 : 1) * (an === 'sj' ? .8 : 1)];
+    }
   };
   const ACTS = e => !!e && (e.hit || Object.keys(e).some(k => !['shake', 'flash', 'say', 'spark', 'cam', 'sound'].includes(k)) || e.sound);
 
