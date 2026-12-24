@@ -131,14 +131,15 @@ function startVoid(a) {
 const V_POSE = [{ aF: 70, fF: 70, sa: 62, torso: 20, tR: 60, kR: 20 }, { aF: 110, fF: 140, sa: 172, torso: -8 }, { aF: 20, fF: 40, sa: 18, torso: 26 }, { aF: 88, fF: 92, sa: 92, torso: 16, tR: 62, kR: 24 }];
 function voidStep() {
   const u = ult, t = ++u.t, a = me;
-  if (t < VT.eye) a.pose = mix(a.pose, { ...IDLE, torso: 14, aF: -8, fF: 62, sa: -112, tL: -50, kL: 0, tR: 58, kR: 14, aB: -20, fB: 70 }, .2);
+  if (t < VT.eye) a.pose = mix(a.pose, { ...IDLE, torso: 14, aF: -8, fF: 62, sa: -112, tL: -50, kL: 0, tR: 58, kR: 14, aB: -20, fB: 70, sh: 0, hb: 1 }, .2);
   if (t === VT.eye) { flash = 5; shake = 5; }
   if (t >= VT.cut && t < VT.hush && t % 4 === 0) { // mỗi 4 khung một nhát, bóng Khương hiện ở cuối nhát
     const i = u.cuts.length, n = i * 2.399 + .4, r = 90 + (i * 47) % 130, side = i % 2 ? 1 : -1; u.cuts.push({ t, a: n, x: dm.x + rnd(-30, 30), y: GY - 90 + rnd(-60, 40) });
     u.poses.push({ t, x: clamp(dm.x + side * r, 50, W - 50), y: (i * 37) % 120, f: -side, p: { ...IDLE, ...V_POSE[i % 4] } }); shake = 5; if (i % 3 === 0) hurt(a, [12, 9999, 0, 0, 1]);
   }
-  if (t === VT.hush) { a.x = clamp(dm.x + 120 * u.f, 70, W - 70); a.face = u.f; a.pose = { ...IDLE, torso: 10, aF: 60, fF: 80, sa: 70, tL: -50, kL: 0, tR: 56, kR: 14 }; }
+  if (t === VT.hush) { a.x = clamp(dm.x + 120 * u.f, 70, W - 70); a.face = u.f; a.pose = { ...IDLE, torso: 10, aF: 60, fF: 80, sa: 70, tL: -50, kL: 0, tR: 56, kR: 14 }; a.nc = { aF: 60, fF: 80, sa: 70, roll: 1 }; }
   if (t > VT.hush) a.pose = mix(a.pose, { ...IDLE, torso: 2, aF: -6, fF: 66, sa: -108, tL: -30, kL: -4, tR: 34, kR: 14, aB: -16, fB: 60 }, t > VT.hush + 16 ? .16 : .02);
+  if (t > VT.hush + 6) { if (notoPose(a.pose, a.nc, t - VT.hush - 6, 12, 15)) { a.pose.sh = 0; a.sh = 0; a.nt = 9999; if (t === VT.hush + 33) { clickBao(a); } } }
   if (t === VT.split - 6) say('…', 20);
   if (t === VT.split) { flash = 16; shake = 20; const c = u.snap = mkbg(), q = c.getContext('2d'); u.grab = 1; }
   if (t > VT.split && t < VT.boom && t % 5 === 0) hurt(a, [14, 9999, 0, 0, 1]);

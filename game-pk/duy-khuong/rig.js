@@ -77,6 +77,7 @@ function buildParts() {
     const X0 = 43 - s.px, Y0 = 46 - s.py, P = (x, y, ...r) => put(x - X0, y - Y0, ...r);
     P(45, 34, '#d2a069', 5, 3); P(45, 35, '#3a2018', 5, 1); P(53, 35, '#d2a069', 4, 2); P(53, 35, '#3a2018', 4, 1); P(50, 40, '#5a2320', 5, 3); P(51, 41, '#e8e2d4', 3, 1); PIX.headH = PIX.headH3 = pix(s.w, s.h, s.px, s.py, d);
   }
+  buildBao();
 }
 
 /* ---------- ghép người ---------- */
@@ -135,6 +136,28 @@ function swordV(name, len, roll) {
   for (let y = 0; y < m; y++) for (let x = 0; x < n; x++) { const dx = x - ox, dy = y - oy, u = (dx * ax + dy * ay) / len, v = (dx * ay - dy * ax) / roll, X = Math.round(u * ax + v * ay) + s.px, Y = Math.round(u * ay - v * ax) + s.py; if (X >= 0 && Y >= 0 && X < s.w && Y < s.h) d[y * n + x] = s.d[Y * s.w + X]; }
   PIX[key] = pix(n, m, ox, oy, d); SWV.set(key, 1); return key;
 }
+/* ---------- bao kiếm bên hông (dạng 1) ----------
+ * BAO: chỗ nắm chuôi khi kiếm nằm trong vỏ (tính từ giữa hông, theo thân), góc vỏ (hướng từ miệng tới đuôi), lưỡi dài bao nhiêu, cách nắm tay bao nhiêu thì tới miệng vỏ */
+const BAO = { x: 16, y: -6.5, th: -64, len: 45, tsuba: 10.5, bind: -64 };
+function baoGeom(p) { // toạ độ so với giữa hông. e: hướng rút kiếm ra
+  const td = p.torso || 0, c = Math.cos(td * R), s = Math.sin(td * R), th = BAO.th - td * .7 + (p.bs || 0), d = dir(th, 1), pl = p.pl || 0, G = [BAO.x * c - BAO.y * s + d[0] * pl, BAO.x * s + BAO.y * c + (p.by || 0) + d[1] * pl], sh = p.sh ?? 1, out = sh * BAO.len;
+  return { th, d, M: [G[0] + d[0] * BAO.tsuba, G[1] + d[1] * BAO.tsuba], hand: [G[0] - d[0] * out, G[1] - d[1] * out], out };
+}
+function ik2(S, T_, l1, l2, side) { const dx = T_[0] - S[0], dy = T_[1] - S[1], d = clamp(Math.hypot(dx, dy), Math.abs(l1 - l2) + .5, l1 + l2 - .1), a = Math.atan2(dx, dy) + side * Math.acos(clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1)); return [a / R, Math.atan2(dx - Math.sin(a) * l1, dy - Math.cos(a) * l1) / R]; }
+const shAt = (p, x, y) => { const c = Math.cos((p.torso || 0) * R), s = Math.sin((p.torso || 0) * R); return [x * c - y * s, x * s + y * c + (p.by || 0) + (p.hy || 0)]; };
+function baoArm(p) { const q = baoGeom(p), [aF, fF] = ik2(shAt(p, 16, -29), q.hand, LEN.aF, LEN.fF, -1); return { aF, fF, sa: q.th }; } // góc tay kiếm khi đang nắm chuôi trên trục vỏ
+function baoHold(p) { const q = baoGeom(p), [aB, fB] = ik2(shAt(p, -17, -33), [q.M[0] + q.d[0] * 11, q.M[1] + q.d[1] * 11 - 2], LEN.aB, LEN.fB, -1); return { aB, fB }; } // tay kia giữ vỏ
+/* vẽ sẵn cái vỏ theo đúng độ cong của lưỡi kiếm: sơn đen, miệng và đuôi đồng, dây tím buộc */
+function buildBao() {
+  const s = PIX.sword, ax = Math.sin(BIND.sa * R), ay = Math.cos(BIND.sa * R), mid = []; for (let u = 9; u < 62; u++) { let n = 0, m = 0; for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) if (s.d[y * s.w + x] >>> 24) { const dx = x - s.px, dy = y - s.py; if (Math.abs(dx * ax + dy * ay - u) < .8) { n++; m += dx * ay - dy * ax; } } mid[u] = n ? m / n : mid[u - 1] || 0; }
+  const w = 130, h = 130, d = new Uint32Array(w * h), c = Math.sin(BAO.bind * R), k = Math.cos(BAO.bind * R), at = u => { const z = clamp(u, 11, 60), i = Math.floor(z); return lerp(mid[i], mid[Math.min(61, i + 1)] ?? mid[i], z - i) - lerp(mid[11], mid[12], .5) * 1; };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = x - 65, dy = y - 65, u = dx * c + dy * k, v0 = dx * k - dy * c, v = v0 - at(u + BAO.tsuba) * .85, L = 53; if (u < -1 || u > L) continue; const r = u < 3 ? 3.7 : u > L - 3 ? 2.7 : 3.2; if (Math.abs(v) > r) continue;
+    const e = Math.abs(v) > r - 1 || u < 0 || u > L - 1; let col = v > 1.2 ? '#17121c' : v > -.6 ? '#262030' : v > -1.7 ? '#4a4160' : '#2c2538'; if (u < 3.2) col = v < -.3 ? '#d9bd84' : '#9a7a48'; else if (u > L - 5) col = v < -.3 ? '#b99a62' : '#80643a'; else if (u > 8 && u < 14) col = Math.floor(u + v * .6) % 2 ? '#a57cf0' : '#7446c8'; d[y * w + x] = u32(e ? '#0e0a12' : col); }
+  PIX.bao = pix(w, h, 65, 65, d);
+}
+function swordCut(vis) { // thanh kiếm chỉ còn phần ở ngoài miệng vỏ: chuôi và vis pixel lưỡi
+  vis = Math.round(vis / 2) * 2; const key = 'cut' + vis; if (PIX[key]) return key; const s = PIX.sword, ax = Math.sin(BIND.sa * R), ay = Math.cos(BIND.sa * R), d = s.d.slice(); for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) if ((x - s.px) * ax + (y - s.py) * ay > BAO.tsuba + .5 + vis) d[y * s.w + x] = 0; PIX[key] = pix(s.w, s.h, s.px, s.py, d); return key;
+}
 function kBody(p0, form) { // ghép cả người vào spr, hông nằm ở (CX, CY). Trả về độ cao hông trên mặt đất. Hai dạng chung một khung xương, dạng 2 khác áo và kiếm
   const p = { ...IDLE, ...p0 }; if (p.free) p.kR = Math.min(p.kR, p.tR + 2); else { p.fB = Math.max(p.fB, p.aB); p.fF = Math.max(p.fF, p.aF); p.kL = p.flip ? p.kL : Math.min(p.kL, p.tL); p.kR = Math.min(p.kR, p.tR + 2); }
   SOFT = form === 2; BUF.fill(0); GID.fill(0); BX = [BW, BH, 0, 0];
@@ -147,9 +170,14 @@ function kBody(p0, form) { // ghép cả người vào spr, hông nằm ở (CX,
   const td = p.torso - BIND.torso, tc = Math.cos(td * R), ts = Math.sin(td * R), O = [CX, CY + p.by], on = (x, y) => [O[0] + x * tc - y * ts, O[1] + x * ts + y * tc]; // điểm trên thân, tính từ hông
   const hand = p.hy, shB = on(-17, -33), shF = on(16, -29), neck = on(0, -34); shB[1] += hand; shF[1] += hand;
   const exact = (q, a, x, y) => a ? [q[0] + x, q[1] + y] : null;
-  const elF = exact(shF, p.aF === BIND.aF, 8, 15) || go2(shF, p.aF, LEN.aF), haF = exact(elF, p.fF === BIND.fF, 13, 8) || go2(elF, p.fF, LEN.fF);
-  if (Math.abs(p.rot || 0) < 20 && !p.air && !p.noSword && !p.stab && p.sa !== BIND.sa) { if (p.swing) p.len = bladeCut(p.sa, CY + up - haF[1]); else p.sa = floorSword(p.sa, CY + up - haF[1]); }
-  const elB = exact(shB, p.aB === BIND.aB, -14, 8) || go2(shB, p.aB, LEN.aB);
+  let elF = exact(shF, p.aF === BIND.aF, 8, 15) || go2(shF, p.aF, LEN.aF), haF = exact(elF, p.fF === BIND.fF, 13, 8) || go2(elF, p.fF, LEN.fF);
+  const bao = form === 1 && !p.noBao ? baoGeom(p) : null, inBao = bao && (p.sh ?? 1) < 1 && !p.noSword; let elB = exact(shB, p.aB === BIND.aB, -14, 8) || go2(shB, p.aB, LEN.aB);
+  if (bao) { // đuôi vỏ không thọc xuống sàn (lúc ngã, nằm): nằm nghiêng theo mặt đất
+    const rt = p.rot || 0, m = turn(O[0] + bao.M[0], CY + bao.M[1]), k = clamp((CY + up - 3 - m[1]) / 53, -.3, 1), lim = Math.acos(k) / R, f = ((bao.th - rt + 180) % 360 + 360) % 360 - 180; if (Math.abs(f) < lim) { bao.th = (f < 0 ? -lim : lim) + rt; bao.d = dir(bao.th, 1); bao.hand = [bao.M[0] - bao.d[0] * (BAO.tsuba + bao.out), bao.M[1] - bao.d[1] * (BAO.tsuba + bao.out)]; }
+  }
+  if (inBao) { const w = p.gr ?? 1, A = baoArm(p); p.aF = lerp(p.aF, A.aF, w); p.fF = lerp(p.fF, A.fF, w); elF = go2(shF, p.aF, LEN.aF); haF = go2(elF, p.fF, LEN.fF); p.sa = bao.th; }
+  if (bao && p.hb > .01) { const H = baoHold(p); p.aB = lerp(p.aB, H.aB, p.hb); p.fB = lerp(p.fB, H.fB, p.hb); elB = go2(shB, p.aB, LEN.aB); }
+  if (!inBao && Math.abs(p.rot || 0) < 20 && !p.air && !p.noSword && !p.stab && p.sa !== BIND.sa) { if (p.swing) p.len = bladeCut(p.sa, CY + up - haF[1]); else p.sa = floorSword(p.sa, CY + up - haF[1]); }
   if (p.sb) put('sword' + (p.curse ? '3' : S2), haF, BIND.sa - p.sa, SW_ID); // kiếm gác vai: nằm sau đầu
   if (p.noSword && form === 2) put('saya3', on(-2, -10), td + (p.sya || 262), 7); // buông kiếm: kiếm tra vỏ, buộc chéo sau lưng
   const leg = (s, gid) => {
@@ -166,16 +194,20 @@ function kBody(p0, form) { // ghép cả người vào spr, hông nằm ở (CX,
   };
   leg('R', 4); edge(4); leg('L', 3); edge(3);
   put('torso' + S2, O, td, T_ID);
-  const ha = clamp(td * .35 + p.head, -36, 44);
+  const ha = clamp(td * .35 + p.head, -36, 44), zs = ((p.sa % 360) + 360) % 360, sauDau = bao && !inBao && !p.noSword && !p.sb && zs > 222 && zs < 300 && haF[1] < shF[1] + 6; // rút kiếm vung qua đầu: lưỡi đi phía sau đầu, không che mặt
+  if (sauDau) put(swordV('sword', p.len ?? 1, p.roll ?? 1), haF, BIND.sa - p.sa, SW_ID);
   put((p.eye === 2 ? 'headH' : 'head') + (p.curse ? '3' : S2), [neck[0], neck[1] + p.hd], Math.abs(ha) < 8 ? 0 : ha, 5); if (form === 2) put('collar3', O, td, T_ID);
   // tay sau
   const joint = (e, a, f, n, gid, ba, bf) => { if (near(f - a, bf - ba, 16)) put('fore' + n + S2, e, bf - f, gid); else { put('up' + n + S2, n === 'B' ? shB : shF, ba - a, gid); put('fore' + n + 'x' + S2, e, bf - f, gid); } };
   const armB = () => { joint(elB, p.aB, p.fB, 'B', 2, BIND.aB, BIND.fB); put('sleeveB' + S2, shB, BIND.aB - p.aB, 2); edge(2); };
   const armF = () => {
-    if (!p.noSword && !p.sb) { put(swordV('sword' + (p.curse ? '3' : S2), p.len ?? 1, p.roll ?? 1), haF, BIND.sa - p.sa, SW_ID); edge(SW_ID); }
+    if (!p.noSword && !p.sb && !inBao && !sauDau) { put(swordV('sword' + (p.curse ? '3' : S2), p.len ?? 1, p.roll ?? 1), haF, BIND.sa - p.sa, SW_ID); edge(SW_ID); }
     joint(elF, p.aF, p.fF, 'F', 6, BIND.aF, BIND.fF);
     put('sleeveF' + S2, shF, BIND.aF - p.aF, 6); edge(6);
   };
+  if (bao) { // kiếm (phần còn thấy) rồi tới vỏ, hai tay đè lên trên
+    const at = q => [O[0] + q[0], CY + q[1]]; if (inBao) { put(swordCut(bao.out), at(bao.hand), BIND.sa - bao.th, SW_ID); edge(SW_ID); } put('bao', at(bao.M), BAO.bind - bao.th, 8); edge(8);
+  }
   armB(); armF(); flush(0, typeof p.glow === 'string' ? p.glow : form === 2 && !p.noSword ? '#7d45d8' : 0);
   return up;
 }
@@ -196,6 +228,7 @@ function draw1(p) { const up = kBody(p, 1); paste(p.x || 0, Math.min(p.rot ? 1e9
 function swordAt(a, p = a.pose, x = a.x, face = a.face) {
   p = { ...IDLE, ...(a.form === 2 ? pose2(p) : p) }; const c = Math.cos((p.rot || 0) * R), s = Math.sin((p.rot || 0) * R), tc = Math.cos(p.torso * R), ts = Math.sin(p.torso * R), sh = [16 * tc + 29 * ts, 16 * ts - 29 * tc];
   const h = go2(go2(sh, p.aF, LEN.aF), p.fF, LEN.fF), up = hipUp(p) - (p.dip || 0), fly = Math.abs(p.rot || 0) >= 20 || p.air || a.alt > 2, t = go2(h, fly || p.swing ? p.sa : floorSword(p.sa, up - h[1]), BLADE * (p.swing && !fly ? bladeCut(p.sa, up - h[1]) : 1)), X = x + face * (p.x || 0) * SPRK, Y = GY - a.alt - up + (p.y || 0) * SPRK;
+  if (a.form === 1 && (p.sh ?? 1) < 1) { const q = baoGeom(p), o = BAO.tsuba + q.out; h[0] = q.hand[0]; h[1] = q.hand[1]; t[0] = h[0] + q.d[0] * o; t[1] = h[1] + q.d[1] * o; }
   const w = q => ({ x: X + face * (q[0] * c - q[1] * s), y: Y + q[0] * s + q[1] * c }); return { hand: w(h), tip: w(t), mid: w([(h[0] + t[0]) / 2, (h[1] + t[1]) / 2]), hip: { x: X, y: Y } };
 }
 /* ---------- dạng 2: người đứng đất cầm katana, DEEKAY bay sau lưng. t = [tay sau, tay trước] của DEEKAY: [x, y, …], y tính từ mặt đất (linh.js) ---------- */
