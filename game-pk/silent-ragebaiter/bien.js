@@ -19,7 +19,7 @@ function crackSfx(v = .5) { if (!audioCtx()) return; const t = ac.currentTime, n
 function cutStep() {
   const t = ++cut.t; dark = 14; if (flash) flash--; if (shake) shake--; // sân đấu dừng đồng hồ trong cảnh, phải tự tắt chớp
   if (BEATS.includes(t)) { const p = (t - CUT.push) / (CUT.heart - CUT.push); lub(p); shake = Math.max(shake, 2 + p * 9 | 0); }
-  if (t === CUT.heart) { thud(1); shake = 16; } if (t > CUT.heart && t < CUT.crack && (t - CUT.heart) % 11 === 5) { crackSfx(.35); shake = Math.max(shake, 5); }
+  if (t === CUT.heart) { thud(1); shake = 16; } if (t > CUT.heart && t > CUT.heart + 20 && t < CUT.crack - 2 && (t - CUT.heart - 21) % 7 === 0) { crackSfx(.35); shake = Math.max(shake, 5); }
   if (t === CUT.crack + 10 || t === CUT.crack + 22 || t === CUT.crack + 32) crackSfx(.4); if (t === SNAP) { crackSfx(1); thud(.5); shake = 14; }
   if (t === CUT.glass + 9 || t === CUT.glass + 13) crackSfx(.8);
   if (t === CUT.floor + 4) whoosh(); if (t === CUT.floor + 24) { thud(1); shake = 26; }
@@ -35,8 +35,8 @@ function cineText(s, x, y, size, col, al = 1, align = 'center') { g.globalAlpha 
 function bars(k) { g.fillStyle = '#000'; g.fillRect(0, 0, W, 56 * k); g.fillRect(0, H - 56 * k, W, 56 * k); }
 
 /* ---------- đồ nghề dựng cảnh ---------- */
-const lay = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d'); q.imageSmoothingEnabled = false; return [c, q]; };
-let LA = null, LB, LH; const layers = () => { if (!LA) { LA = lay(W, H); LB = lay(W, H); LH = lay(200, 113); } };
+const lay = (w, h, read) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d', read ? { willReadFrequently: true } : undefined); q.imageSmoothingEnabled = false; return [c, q]; };
+let LA = null, LB, LH, LT, LF; const layers = () => { if (!LA) { LA = lay(W, H); LB = lay(W, H); LH = lay(200, 113, 1); LT = lay(THANO[0], THANO[1]); LF = lay(HDW, HDH); } };
 const on = (L, f) => { const keep = g; g = L[1]; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, L[0].width, L[0].height); f(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g = keep; };
 const hash = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
 function heatBlit(c, amp, t, z = 1) { // dán ảnh với lớp hơi nóng rung ngang từng dải
@@ -69,7 +69,7 @@ function heartArt(cx, cy, s, h, sq) { // vẽ ở khung 200x113; h: độ nóng 
   if (h > .3) { g.globalAlpha = clamp((h - .3) * 2, 0, 1); drawWeb(HWEB, clamp((h - .3) * 1.5, 0, 1), 2.6, LAVA); g.globalAlpha = 1; } g.restore();
   g.restore();
 }
-const HWEB = web(3, 2, 7, 34, 11, 1, 1), BODYWEB = web(424, 196, 9, 330, 5, 1.25, 1), BODYWEB2 = web(370, 330, 6, 220, 23, 1.3, 1), SNAP = CUT.crack + 40;
+const HWEB = web(3, 2, 4, 32, 11, 1, 1), SNAP = CUT.crack + 40;
 function heartScene(t) {
   const p = clamp((t - CUT.push) / (CUT.heart - CUT.push), 0, 1), h = p * p, last = BEATS.filter(b => b <= t).pop() ?? -99, a = t - last, sq = a < 4 ? a / 4 : Math.max(0, 1 - (a - 4) / 6), pulse = Math.max(0, 1 - a / 9);
   on(LH, () => {
@@ -87,57 +87,82 @@ function heartScene(t) {
   if (t > CUT.heart - 7) { g.fillStyle = `rgba(255,240,200,${(t - CUT.heart + 7) / 7})`; g.fillRect(0, 0, W, H); }
 }
 
-/* ---------- 3. áo cháy, da nứt ---------- */
+/* ---------- 3. áo cháy, da nứt ----------
+ * Vết nứt vẽ ngay trên khung da (cùng độ hạt pixel), theo danh sách điểm: da rạn thành khe tối trước, dung nham sáng lên sau, da quanh khe ửng đỏ.
+ * net: đã nứt tới đâu 0..1. beat: độ sáng theo nhịp tim, chạy từ tim ra ngoài. */
+function crackPix(L, net, t, soft = 3) {
+  g.globalCompositeOperation = 'source-atop';
+  for (const [u, x, y] of L) if (u < net - .05) { g.globalAlpha = .06 * clamp((net - u) * 5, 0, 1); g.fillStyle = '#e2381a'; g.fillRect(x - soft, y - soft + 1, soft * 2 + 1, soft * 2 - 1); g.fillRect(x - 1, y - 1, 3, 3); } // da ửng nóng quanh khe
+  g.globalAlpha = .5; g.fillStyle = '#4a1a10'; for (const [u, x, y] of L) if (u < net) g.fillRect(x, y + 1, 1, 1); // mép khe đổ bóng xuống dưới, vẽ trước để không đè lên dung nham
+  for (const [u, x, y, c] of L) { const d = net - u; if (d <= 0) continue; const lit = d > .07, beat = .5 + .5 * Math.sin(t * .42 - u * 7);
+    g.globalAlpha = 1; g.fillStyle = lit ? c : '#4e1a0e'; g.fillRect(x, y, 1, 1); if (lit) { const fresh = d < .15; g.globalAlpha = fresh ? .85 : .25 + beat * .45; g.fillStyle = fresh ? '#ffe9a0' : beat > .6 ? '#ffb428' : '#ff7a1e'; g.fillRect(x, y, 1, 1); } }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+}
+const than2 = (net, t, red = 0) => on(LT, () => { g.imageSmoothingEnabled = false; g.drawImage(THAN, 0, 0); if (red > 0) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(230,60,24,${red})`; g.fillRect(0, 0, THANO[0], THANO[1]); } crackPix(GAN, net, t); });
+function bust2(x, y, z, kind, t, net = 9) { // thân trên và đầu nét cao, (x, y) là khớp cổ trên màn hình, z: điểm màn hình trên một pixel sân
+  layers(); than2(net, t); const q = HD2.k * z; g.save(); g.imageSmoothingEnabled = false; g.drawImage(LT[0], Math.round(x + THANO[2] * z), Math.round(y + THANO[3] * z), THANO[0] * q, THANO[1] * q); g.translate(x, y); g.scale(z, z); if (kind !== null) head2(g, kind); g.restore();
+}
 function skinScene(t) {
-  const u = (t - CUT.heart) / (CUT.crack - CUT.heart), k = 5.6 + u * .5, cy = 208 + 102 * k, tr = u > .3 ? rnd(-1, 1) * u * 5 : 0, burn = clamp((u - .02) / .42, 0, 1), net = clamp((u - .2) / .74, 0, 1);
-  const pose = { ...IDLE, torso: -4, head: -10, aF: 6, fF: 40, aB: -14, fB: 24, blink: u > .5 }; g.fillStyle = '#160507'; g.fillRect(0, 0, W, H);
-  for (let i = 6; i > 0; i--) disc(400, 220, i * 62, `rgba(255,80,30,${.03 + u * .05})`); g.globalAlpha = u; fireTongues(400, H + 20, 430, 210 + u * 150, 13, t); g.globalAlpha = 1;
-  on(LA, () => { stamp({ ...pose, bare: 1 }, 1, 400 + tr, cy, 1, k); g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(255,70,20,${u * .26})`; g.fillRect(0, 0, W, H); for (const [S, q] of [[BODYWEB, net], [BODYWEB2, clamp(net * 1.3 - .3, 0, 1)]]) { drawWeb(S, q, 7 + u * 3, [['rgba(255,80,20,.16)', 6], ['rgba(255,110,30,.22)', 3.4]]); drawWeb(S, q, 6 + u * 3, LAVA); } });
-  if (burn < 1) on(LB, () => { stamp(pose, 1, 400 + tr, cy, 1, k); const s = 10, edge = []; // lớp áo: cháy thủng từ tim lan ra
-    for (let y = 0; y < H; y += s) for (let x = 90; x < 710; x += s) { const d = Math.hypot(x - 424, (y - 196) * 1.2) / 420 + hash(x, y) * .16, q = burn * 1.18 - d; if (q > 0) g.clearRect(x, y, s, s); else if (q > -.07) edge.push([x, y, q]); }
-    g.globalCompositeOperation = 'source-atop'; for (const [x, y, q] of edge) { g.fillStyle = q > -.025 ? '#ffe08a' : q > -.05 ? '#ff6a2a' : '#2a0e0a'; g.fillRect(x, y, s, s); } });
-  heatBlit(LA[0], u * 5, t); if (burn < 1) heatBlit(LB[0], u * 5, t);
-  for (let i = 0; i < 18; i++) { const q = ((t * 1.5 + i * 23) % 70) / 70; g.globalAlpha = u * .5 * (1 - q); disc(230 + hash(i, 1) * 340 + Math.sin(t / 10 + i) * 8, 330 - q * 300, 8 + q * 26, i % 2 ? '#f0e4e0' : '#ffd0a0'); } g.globalAlpha = 1; embers(60, t, .4 + u * .6);
-  cineText('*rắc… rắc…*', 400, 424, 20, '#ffb04a', clamp((t - CUT.heart - 18) / 8, 0, 1) * clamp((CUT.crack - t) / 6, 0, 1));
+  const u = (t - CUT.heart) / (CUT.crack - CUT.heart), a = t - CUT.heart, burn = clamp((u - .02) / .36, 0, 1), z = 8.3 + u * .9; // vết nứt đi từng đợt, mỗi đợt một tiếng rắc
+  const n0 = clamp((u - .3) / .66, 0, 1) * 7, net = (Math.floor(n0) + ease(Math.min(1, (n0 % 1) * 2.2))) / 7 * 1.04, br = Math.sin(a * .36) * .5 + .5, tr = u > .35 ? rnd(-1, 1) * u * 2.5 : 0;
+  const nx = 400 - 6 * z + tr, ny = 58 - u * 14; g.fillStyle = '#160507'; g.fillRect(0, 0, W, H);
+  for (let i = 6; i > 0; i--) disc(400, 220, i * 62, `rgba(255,80,30,${.03 + u * .05})`); g.globalAlpha = u; fireTongues(400, H + 20, 430, 200 + u * 130, 13, t); g.globalAlpha = 1;
+  than2(net, t, u * .12); const q = HD2.k * z, hx = nx + 10.2 * z, hy = ny + 11.7 * z, R0 = burn * 640; // chỗ trái tim trên màn hình
+  on(LA, () => { g.imageSmoothingEnabled = false; const sy = 1 + br * .012, sx = 1 + br * .008; g.translate(hx, hy); g.scale(sx, sy); g.translate(-hx, -hy); g.drawImage(LT[0], Math.round(nx + THANO[2] * z), Math.round(ny + THANO[3] * z), THANO[0] * q, THANO[1] * q); g.setTransform(1, 0, 0, 1, 0, 0);
+    if (burn < 1) { const s = 8; g.globalCompositeOperation = 'destination-in'; g.fillStyle = '#000'; const M = new Path2D(); for (let y = 0; y < H; y += s) for (let x = 0; x < W; x += s) if (Math.hypot(x - hx, y - hy) + hash(x, y) * 70 < R0) M.rect(x, y, s, s); g.fill(M);
+      g.globalCompositeOperation = 'source-atop'; for (let y = 0; y < H; y += s) for (let x = 0; x < W; x += s) { const d = R0 - Math.hypot(x - hx, y - hy) - hash(x, y) * 70; if (d > 0 && d < 30) { g.fillStyle = d < 12 ? '#ffe08a' : 'rgba(255,106,42,.7)'; g.fillRect(x, y, s, s); } } } }); // thân lộ ra đúng chỗ áo đã cháy
+  if (burn < 1) on(LB, () => { const k = z * SPRK; stamp({ ...IDLE, torso: 0, head: 8, aF: 6, fF: 40, aB: -14, fB: 24 }, 1, nx + 2 * z, ny + 84 * z, 1, k); const s = 8, edge = [];
+    for (let y = 0; y < H; y += s) for (let x = 0; x < W; x += s) { const d = R0 - Math.hypot(x - hx, y - hy) - hash(x, y) * 70; if (d > 0) g.clearRect(x, y, s, s); else if (d > -34) edge.push([x, y, d]); }
+    g.globalCompositeOperation = 'source-atop'; for (const [x, y, d] of edge) { g.fillStyle = d > -11 ? '#ffe08a' : d > -22 ? '#ff6a2a' : '#2a0e0a'; g.fillRect(x, y, s, s); } });
+  if (burn < 1) g.drawImage(LB[0], 0, 0); g.drawImage(LA[0], 0, 0);
+  for (let i = 0; i < 14; i++) { const c = GAN[(i * 37) % GAN.length]; if (c[0] > net - .1) continue; const v = ((t * 1.4 + i * 23) % 60) / 60; g.globalAlpha = .34 * (1 - v); disc(nx + (THANO[2] + c[1] * HD2.k) * z + Math.sin(t / 10 + i) * 6 * v, ny + (THANO[3] + c[2] * HD2.k) * z - v * 90, 3 + v * 15, i % 2 ? '#f4e8e4' : '#ffd8b0'); } g.globalAlpha = 1; // hơi nóng xì ra từ đúng các khe nứt
+  embers(44, t, .3 + u * .6); cineText('*rắc… rắc…*', 400, 424, 20, '#ffb04a', clamp((a - 24) / 8, 0, 1) * clamp((CUT.crack - t) / 6, 0, 1));
 }
 
 /* ---------- 4. kính nứt đôi ---------- */
 const GW = [[[49, 73], [72, 73], [76, 78], [74, 90], [70, 94], [53, 94], [49, 88]], [[88, 73], [108, 73], [110, 78], [106, 91], [102, 94], [90, 94], [85, 87], [85, 78]]]; // hai tròng, toạ độ trên khung đầu nét cao của dạng 1
 function glassHalf(i, z, crackK) { // vẽ một nửa kính quanh gốc (0, 0) = tâm tròng đó; mảnh cầu kính gãy lởm chởm
   const c = i ? [97, 83] : [62, 83], P = GW[i].map(([x, y]) => [(x - c[0]) * z, (y - c[1]) * z]), poly = () => { g.beginPath(); P.forEach(([x, y], j) => j ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); };
-  poly(); g.fillStyle = 'rgba(255,220,190,.22)'; g.fill(); g.save(); poly(); g.clip(); g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.moveTo(-9 * z, -12 * z); g.lineTo(-3 * z, -12 * z); g.lineTo(-11 * z, 12 * z); g.lineTo(-17 * z, 12 * z); g.fill(); drawWeb(GWEB[i].map(([a, b, d, e, u]) => [a * z, b * z, d * z, e * z, u]), crackK, z * .55, [['rgba(90,40,30,.9)', 1.9], ['#ffffff', 1]]); g.restore();
+  poly(); g.fillStyle = 'rgba(255,220,190,.22)'; g.fill(); g.save(); poly(); g.clip(); g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.moveTo(-9 * z, -12 * z); g.lineTo(-3 * z, -12 * z); g.lineTo(-11 * z, 12 * z); g.lineTo(-17 * z, 12 * z); g.fill(); drawWeb(GWEB[i].map(([a, b, d, e, u]) => [a * z, b * z, d * z, e * z, u]), crackK, z * .8, [['#ffffff', 1]]); g.restore();
   for (const [col, w] of [['#5a4a48', 4.4], ['#f4eee8', 2.6]]) { g.strokeStyle = col; g.lineWidth = w * z; g.lineJoin = 'round'; g.lineCap = 'butt'; poly(); g.stroke(); g.beginPath(); if (i) { g.moveTo(-12 * z, -5 * z); g.lineTo(-15 * z, -6 * z); g.lineTo(-16.5 * z, -4 * z); g.lineTo(-18 * z, -5.4 * z); } else { g.moveTo(14 * z, -5 * z); g.lineTo(16 * z, -4 * z); g.lineTo(17 * z, -6 * z); g.lineTo(19 * z, -4.6 * z); g.moveTo(-13 * z, -7 * z); g.lineTo(-31 * z, -8 * z); } g.stroke(); }
 }
+function glassPix(i, x, y, rot, z, crackK, sy = 1) { // vẽ nhỏ đúng cỡ khung mặt rồi phóng lên, nên cùng độ hạt pixel với da
+  const GX = 90; if (!glassPix.L) glassPix.L = lay(GX, GX, 1); on(glassPix.L, () => { g.imageSmoothingEnabled = false; g.translate(GX / 2, GX / 2); g.scale(1, sy); g.rotate(rot); glassHalf(i, 1, crackK); }); const d = glassPix.L[1].getImageData(0, 0, GX, GX), a = d.data; for (let k = 3; k < a.length; k += 4) a[k] = a[k] > 150 ? 255 : a[k] > 95 ? 0 : a[k]; glassPix.L[1].putImageData(d, 0, 0);
+  const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.drawImage(glassPix.L[0], Math.round(x - GX / 2 * z), Math.round(y - GX / 2 * z), GX * z, GX * z); g.imageSmoothingEnabled = sm;
+}
 const GWEB = [web(12, -3, 6, 26, 41), web(-11, -3, 6, 26, 47)];
-const FWEB = [web(56, 118, 4, 26, 61), web(104, 104, 4, 22, 67), web(80, 62, 4, 26, 71), web(44, 100, 4, 24, 77)];
+const FACEPIX = (() => { // vài vết nứt trên mặt, đi theo nếp thái dương, gò má và quai hàm; toạ độ trên khung đầu nét cao dạng 1
+  const O = [], seen = {}, put = (x, y, u, w) => { const k = x + '_' + y; if (seen[k]) return; seen[k] = 1; O.push([u, x, y, ['#ff8a2a', '#ffc04a', '#f0641e', '#ffb03a'][Math.floor(hash(x, y) * 4)]]); if (w && hash(y, x) > .82) put(x + 1, y, u + .01, 0); };
+  for (const [s, P] of [[0, [[37, 96], [41, 95], [44, 99], [48, 100], [51, 105], [56, 107], [58, 111]]], [.22, [[44, 99], [43, 105], [46, 110], [45, 115]]], [.3, [[51, 105], [54, 102], [57, 103]]], [.2, [[86, 56], [84, 60], [87, 63], [84, 67], [85, 71]]], [.34, [[87, 63], [91, 62], [94, 64]]], [.42, [[100, 97], [97, 100], [98, 105], [95, 108], [96, 113]]], [.6, [[70, 132], [68, 128], [71, 125], [70, 122]]]])
+    { let u = s; for (let i = 0; i + 1 < P.length; i++) { const [x0, y0] = P[i], [x1, y1] = P[i + 1], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let k = 0; k <= n; k++) { put(Math.round(lerp(x0, x1, k / n)), Math.round(lerp(y0, y1, k / n)), u, i < 2); u += .012; } } } return O;
+})();
 function glassScene(t) { // cận mặt
   const u = (t - CUT.crack) / (CUT.glass - CUT.crack), z = 4.7 + u * .5, x0 = 400 - 74 * z, y0 = 214 - 84 * z, snapped = t >= SNAP, q = t - SNAP, k = clamp((t - CUT.crack - 8) / 30, 0, 1), jit = (snapped ? 2 : u * 3) * 1;
   g.fillStyle = '#1c0608'; g.fillRect(0, 0, W, H); quyDraw(400, 1200, 7.4, .12 + u * .3); g.globalAlpha = .75; fireTongues(400, H + 10, 430, 260 + u * 90, 13, t); g.globalAlpha = 1;
-  on(LA, () => { g.imageSmoothingEnabled = false; g.setTransform(z, 0, 0, z, x0 + rnd(-jit, jit), y0 + rnd(-jit, jit)); g.drawImage(HIMG, FACES.noglass * HDW, 0, HDW, HDH, 0, 0, HDW, HDH);
-    g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(255,70,20,${.1 + u * .2})`; g.fillRect(0, 0, HDW, HDH); FWEB.forEach((S, i) => drawWeb(S, clamp(u * 1.5 - i * .14, 0, 1), 2.2, LAVA));
+  on(LF, () => { g.imageSmoothingEnabled = false; g.drawImage(HIMG, FACES.noglass * HDW, 0, HDW, HDH, 0, 0, HDW, HDH);
+    g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(240,70,24,${.06 + u * .12})`; g.fillRect(0, 0, HDW, HDH); crackPix(FACEPIX, clamp(u * 1.35, 0, 1.05), t, 2); g.globalCompositeOperation = 'source-atop';
     const e = clamp((u - .15) * 1.6, 0, 1); for (const [ex, ey] of [[62, 79], [93, 79]]) { g.globalAlpha = e; for (const [rx, ry, c] of [[11, 5.4, '#a82a14'], [9, 4, '#ff7a2a'], [6.4, 2.6, '#ffe08a'], [3.4, 1.5, '#ffffff']]) { g.fillStyle = c; g.beginPath(); g.ellipse(ex, ey, rx, ry, 0, 0, 7); g.fill(); } g.globalAlpha = 1; } // mắt rực lên
     g.globalAlpha = clamp((u - .3) * 2, 0, 1); g.strokeStyle = '#120608'; g.lineWidth = 4; g.lineCap = 'butt'; g.beginPath(); g.moveTo(50, 65); g.lineTo(73, 73); g.moveTo(107, 66); g.lineTo(84, 73); g.stroke(); g.globalAlpha = 1; }); // chau mày
-  heatBlit(LA[0], 1 + u * 4, t);
-  g.save(); g.imageSmoothingEnabled = false;
-  for (const i of [0, 1]) { const d = i ? 1 : -1, bx = x0 + (i ? 97 : 62) * z, by = y0 + 83 * z; g.save(); if (!snapped) g.translate(bx + rnd(-jit, jit), by + rnd(-jit, jit)); else { g.translate(bx + d * (q * 3.4 + 6), by - q * 3 + .52 * q * q); g.rotate(d * (.06 + q * .045)); } glassHalf(i, z, k); g.restore(); }
+  g.save(); g.imageSmoothingEnabled = false; g.drawImage(LF[0], x0 + rnd(-jit, jit), y0 + rnd(-jit, jit), HDW * z, HDH * z);
+  for (const i of [0, 1]) { const d = i ? 1 : -1, bx = x0 + (i ? 97 : 62) * z, by = y0 + 83 * z; if (!snapped) glassPix(i, bx + rnd(-jit, jit), by + rnd(-jit, jit), 0, z, k); else glassPix(i, bx + d * (q * 3.4 + 6), by - q * 3 + .52 * q * q, d * (.06 + q * .045), z, 1); }
   if (snapped && q < 16) { const mx = x0 + 80 * z, my = y0 + 78 * z; for (let i = 0; i < 16; i++) { const a = i * .393 + hash(i, 3), r = q * (9 + hash(i, 5) * 13); g.fillStyle = i % 2 ? '#ffffff' : '#ffe0c0'; g.save(); g.translate(mx + Math.cos(a) * r, my + Math.sin(a) * r + q * q * .35); g.rotate(a + q * .3); g.fillRect(-5, -2, 10 - q * .4, 4); g.restore(); } if (q < 4) { star(mx, my, 90 - q * 18, '#ffffff'); } }
   g.restore(); embers(50, t, .8); if (snapped) cineText('RẮC!', 400, 424, 34, '#ffffff', clamp(1 - (q - 6) / 14, 0, 1));
 }
 function floorScene(t) { // hai nửa kính rớt xuống sàn, nảy rồi nằm yên cạnh đôi dép
   const q = t - CUT.glass; const Gd = 288; g.fillStyle = '#1c0608'; g.fillRect(0, 0, W, H); for (let i = 5; i > 0; i--) disc(400, Gd, i * 90, 'rgba(255,90,30,.07)');
-  g.fillStyle = '#3a1410'; g.fillRect(0, Gd - 30, W, H); g.fillStyle = '#5c2218'; g.fillRect(0, Gd - 30, W, 5); drawWeb(FLOORWEB, clamp(q / 18, 0, 1), 9, LAVA);
+  g.fillStyle = '#3a1410'; g.fillRect(0, Gd - 30, W, H); g.fillStyle = '#5c2218'; g.fillRect(0, Gd - 30, W, 5); on(LH, () => { g.save(); g.beginPath(); g.rect(0, 67, 200, 60); g.clip(); drawWeb(FLOORWEB, clamp(q / 18, 0, 1), 1.7, [['#1c0806', 2.1], ['#c8481c', 1]]); g.restore(); const d = LH[1].getImageData(0, 0, 200, 113), a = d.data; for (let k = 3; k < a.length; k += 4) a[k] = a[k] > 110 ? 255 : 0; LH[1].putImageData(d, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = .5 + .3 * Math.sin(t / 5); drawWeb(FLOORWEB, clamp(q / 18, 0, 1), .8, [['#ffb84a', 1]]); g.globalAlpha = 1; }); g.imageSmoothingEnabled = false; g.drawImage(LH[0], 0, 0, 800, 452); // sàn nứt, vẽ nhỏ rồi phóng 4 lần
   const P = IDLE2, s = pixelBody({ ...P }, 2), z = 9; g.save(); g.imageSmoothingEnabled = false; g.translate(430, Gd - 6); g.scale(z, z); g.drawImage(s, SX - 60, SY - 34, 120, 36, -60, -34, 120, 36); g.restore(); // chỉ thấy hai bàn chân
-  [[0, 330, 7, -.35, 9], [1, 500, 9, .5, 13]].forEach(([i, x, v, rot, t0]) => { let y, r; const a = q - t0; if (a < 0) { y = Gd + 26 + a * 34; r = rot * 5 - a * .1; } else { const b = a < 9 ? -Math.sin(a / 9 * Math.PI) * 44 : a < 15 ? -Math.sin((a - 9) / 6 * Math.PI) * 14 : 0; y = Gd + 26 + b; r = rot + (a < 15 ? (15 - a) * .09 * (i ? 1 : -1) : 0); } g.save(); g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(x, Gd + 62, 58, 8, 0, 0, 7); g.fill(); g.translate(x, y); g.rotate(r); g.scale(1, .86); glassHalf(i, 4.4, 1); g.restore(); if (a >= 0 && a < 6) for (let j = 0; j < 7; j++) { g.fillStyle = '#ffffff'; g.fillRect(x + (j - 3) * a * 9, Gd + 40 - a * (10 - Math.abs(j - 3) * 2) + a * a, 5, 5); } });
+  [[0, 330, 7, -.35, 9], [1, 500, 9, .5, 13]].forEach(([i, x, v, rot, t0]) => { let y, r; const a = q - t0; if (a < 0) { y = Gd + 26 + a * 34; r = rot * 5 - a * .1; } else { const b = a < 9 ? -Math.sin(a / 9 * Math.PI) * 44 : a < 15 ? -Math.sin((a - 9) / 6 * Math.PI) * 14 : 0; y = Gd + 26 + b; r = rot + (a < 15 ? (15 - a) * .09 * (i ? 1 : -1) : 0); } g.save(); g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(x, Gd + 62, 58, 8, 0, 0, 7); g.fill(); glassPix(i, x, y, r, 4.4, 1, .86); g.restore(); if (a >= 0 && a < 6) for (let j = 0; j < 7; j++) { g.fillStyle = '#ffffff'; g.fillRect(x + (j - 3) * a * 9, Gd + 40 - a * (10 - Math.abs(j - 3) * 2) + a * a, 5, 5); } });
   embers(44, t, .9);
 }
-const FLOORWEB = web(420, 352, 8, 420, 91, 1.3, .3);
+const FLOORWEB = web(107, 84, 4, 92, 95, 1.2, .26);
 
 /* ---------- 5. tóc bén lửa, gầm ---------- */
 function igniteScene(t) {
   const u = (t - CUT.floor) / (CUT.ignite - CUT.floor), roar = t >= CUT.floor + 24, burn = clamp(u / .46, 0, 1), k = 7.9 + (roar ? .7 + (t - CUT.floor - 24) * .02 : u * .5), j = roar ? 5 : 1.5, x = 400 + rnd(-j, j), y = 382 - 11.4 * k + rnd(-j, j);
   g.fillStyle = '#1c0406'; g.fillRect(0, 0, W, H); for (let i = 6; i > 0; i--) disc(400, 200, i * 74, `rgba(255,70,24,${.05 + (roar ? .05 : 0)})`);
   quyDraw(400, roar ? 1500 : 1420, roar ? 9.4 : 8.8, roar ? 1 : clamp(u * 1.4, 0, .5)); fireTongues(400, H + 20, 440, roar ? 420 : 200 + u * 160, 13, t, .85);
-  on(LA, () => { g.imageSmoothingEnabled = false; g.setTransform(k, 0, 0, k, x, y + 8 * k); const F = FULL2; g.drawImage(IMG2, F[0], F[1], F[2], F[3], -F[4] - NECK2[0], -F[5] - NECK2[1], F[2], F[3]); head2(g, roar ? '' : 'N');
+  than2(9, t); on(LA, () => { g.imageSmoothingEnabled = false; g.setTransform(k, 0, 0, k, x, y + 8 * k); g.drawImage(LT[0], THANO[2], THANO[3], THANO[0] * HD2.k, THANO[1] * HD2.k); head2(g, roar ? '' : 'N');
     if (burn < 1) { g.globalCompositeOperation = 'source-atop'; const top = HD2.y, root = HD2.y + HD2.h * HD2.k * .5; for (let i = 0; i < 30; i++) { const w = HD2.w * HD2.k / 30, bx = HD2.x + i * w, a = Math.abs(i - 14.5) / 14.5, rt = root - (1 - a * a) * 3.4 + a * 10, line_ = lerp(rt, top - 3, clamp(burn * 1.15 - hash(i, 2) * .15, 0, 1)); g.fillStyle = 'rgba(18,10,14,.9)'; g.fillRect(bx, top - 1, w + .05, Math.max(0, line_ - top + 1)); if (burn > .02) { g.fillStyle = '#ffe08a'; g.fillRect(bx, line_ - .7, w + .05, 1.2); g.fillStyle = '#ff7a2a'; g.fillRect(bx, line_ + .5, w + .05, 1.6); } } } }); // tóc đen cháy đỏ dần từ chân tóc lên ngọn
   heatBlit(LA[0], roar ? 3 : 1.5, t); if (roar) for (const d of [-1, 1]) steamPuff(x + d * 40, y + 5 * k, d, ((t - CUT.floor - 24) % 28) / 28, 4.6);
   if (roar) { for (let i = 0; i < 30; i++) { const a = i * .2094 + (t % 3) * .03, r0 = 250 + (i * 37 % 70); line(400 + Math.cos(a) * r0, 200 + Math.sin(a) * r0 * .8, 400 + Math.cos(a) * 620, 200 + Math.sin(a) * 560, 2 + i % 4, i % 2 ? '#ffe08a' : '#ffffff'); } cineText('GRAAAAAA!!!', 400 + rnd(-4, 4), 432, 42, '#ffe08a', 1); }

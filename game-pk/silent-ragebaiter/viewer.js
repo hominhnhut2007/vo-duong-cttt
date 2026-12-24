@@ -202,7 +202,7 @@ function fire(a, e) {
     if (strike(a, [dmg, 170, last ? 8 : 0, last ? 'down' : 0, 1]) && last) { crack(tg.x, true); dust(tg.x, GY, 14, 0, 11); } }
   if (e.counter) { a.counterT = T + e.counter; }
   if (e.sigh) { const x = a.x + 14 * f, y = GY - 116; whoosh(); thud(.8); shake = Math.max(shake, 12); // Phì Khói: gầm một tiếng, khói trắng phì ra hai bên, vòng nhiệt đỏ lan rộng
-    add(26, t => { for (let i = 0; i < 4; i++) { const r = (t + i * 4) * 14; g.globalAlpha = clamp(1 - r / 340, 0, 1); ring(x, y, r, Math.max(1, 8 - t / 4), i % 2 ? '#ffe08a' : '#ff5a2a'); } g.globalAlpha = 1; for (const d of [-1, 1]) for (let i = 0; i < 3; i++) steamPuff(x, y - i * 7, d, clamp(t / 26 - i * .08, 0, 1), 3.4); });
+    add(26, t => { for (let i = 0; i < 4; i++) { const r = (t + i * 4) * 14; g.globalAlpha = clamp(1 - r / 340, 0, 1); ring(x, y, r, Math.max(1, 8 - t / 4), i % 2 ? '#ffe08a' : '#ff5a2a'); } g.globalAlpha = 1; for (const d of [-1, 1]) for (let i = 0; i < 3; i++) steamPuff(a.x + d * 9, y + 2 - i * 5, d, clamp(t / 26 - i * .1, 0, 1), 1.7); });
     if (strike(a, [50, 290, 12, 'launch', 1])) fling(tg, 10 * f, 7); }
   if (e.compact) startUlt(a);
 }

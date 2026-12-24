@@ -35,7 +35,7 @@ function ultDraw() {
   if (shake) g.translate(rnd(-shake, shake) / 2, rnd(-shake, shake) / 3);
   if (t < UT.intro) { // cận mặt: cúi nhìn màn hình, ánh xanh hắt lên, tròng kính chạy chữ
     g.fillStyle = '#120406'; g.fillRect(-40, -40, W + 80, H + 80); const k = 5.2 + t * .02 + (t > 27 ? .3 : 0); quyDraw(400, 104 + 147 * 8.6, 8.6, clamp(t / 16, 0, 1) * .9);
-    stamp({ ...IDLE2, shut: t < 27, head: t < 27 ? 4 : -2 }, 2, 400 + (t > 27 ? rnd(-3, 3) : 0), 226 + 160 * k, u.f, k); if (t > 27) for (const d of [-1, 1]) steamPuff(400 + d * 60, 330, d, clamp((t - 27) / 19, 0, 1), 4.4);
+    bust2(400 + (t > 27 ? rnd(-3, 3) : 0), 226 + 160 * k - 93.4 * k / SPRK, k / SPRK, t < 27 ? 'N' : '', t); if (t > 27) for (const d of [-1, 1]) steamPuff(400 + d * 60, 330, d, clamp((t - 27) / 19, 0, 1), 4.4);
     g.fillStyle = 'rgba(255,70,30,.1)'; g.fillRect(0, 0, W, H);
     g.font = '900 13px Consolas,monospace'; for (let i = 0; i < 9; i++) { g.globalAlpha = .35; g.fillStyle = '#ffb08a'; g.fillText('?? ez gg report ??? lol '.repeat(3).slice((t + i * 5) % 20, (t + i * 5) % 20 + 60), 20, 80 + i * 34 - (t * 2 % 34)); } g.globalAlpha = 1;
     g.setTransform(1, 0, 0, 1, 0, 0); bars(1); cineText(t < 27 ? '…' : 'PHÁ HẾT!!!', 400, 434, t < 27 ? 34 : 30, t < 27 ? '#e8eaf0' : '#ffb04a', clamp(t / 6, 0, 1) * clamp((UT.intro - t) / 6, 0, 1)); // phụ đề vẽ sau, nằm gọn trong viền đen dưới
