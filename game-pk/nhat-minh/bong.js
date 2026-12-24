@@ -75,6 +75,7 @@ function drawClaw(slot, p, side, st, t) { // trả về canvas cùng khung với
     P.forEach((q, j) => { if (side === 'F' && q[1] < G.sh[1] + 2 && q[0] < G.sh[0] + 12) return; const v = j / 14, r0 = w * Math.sin(Math.PI * (.22 + v * .78)) ** .8, u_ = glow ? -2 - v : -.5 - v * .5; blob(q[0], q[1], r0, u_); const z = P[j + 1]; if (z) blob((q[0] + z[0]) / 2, (q[1] + z[1]) / 2, r0, u_); }); }
   // chỗ đã bị ăn hẳn: cánh tay chỉ còn là một khối bóng gồ ghề, dày dần về cổ tay
   { const s0 = clamp(st0 + .3, .02, 1), n = 12; for (let i = 0; i <= n; i++) { const v = i / n, s = lerp(s0, 1, v), wob = Math.sin(i * 1.9 + t * .1 + ph); blob(...onArm_(s, wob * .9), (Math.min(1, v * 4 + .15) * 3.5 + v * .7 + Math.sin(i * 2.7 - t * .13) * .55) * on, .1); } }
+  if (on > .4) for (let i = 0; i < 7; i++) { const u = (t * .021 + i * .143 + ph) % 1, a = i / 7 * 6.283 + ph, r = 7 + (i % 3) * 2.5, b = [G.palm[0] + Math.cos(a) * r * 1.1, G.palm[1] + Math.sin(a) * r], h = (9 + i % 3 * 5) * Math.sin(u * 3.1416) * Math.min(1.3, k), P = []; for (let j = 0; j <= 6; j++) { const v = j / 6; P.push([b[0] + Math.sin(v * 4 + t / 6 + i * 2) * 2.6 * v - st.vx * .8 * v * v, b[1] - h * v - st.vy * .5 * v]); } if (h > 2) limb(P, 1.9, .3, -2.7, -2.9); } // lửa tím bao quanh bàn tay
   // 3. bóng nuốt bàn tay
   if (on > .3) { const w = Math.sin(t * .23 + ph) * .5; blob(G.wr[0], G.wr[1], 3.6 * on + w, .1); blob(...plus(G.wr, dir(G.f, 3)), 5.1 * on - w, .12); blob(...plus(G.palm, dir(G.f, 1.5)), 5.6 * on, .15); }
   // 4. các ngón mọc ra: chưa tụ đủ thì chỉ là chỏm bóng, đủ thì thành khớp rồi thành vuốt cong
@@ -95,16 +96,16 @@ function drawClaw(slot, p, side, st, t) { // trả về canvas cùng khung với
 }
 const newClaw = (k = 0) => ({ k, c: .4, vx: 0, vy: 0, at: null, rake: 0 });
 function bongStep(a, before) { // mỗi khung: bóng tụ hay tan, tay kéo khói theo, vồ thì để lại vệt năm vuốt
-  if (a.form !== 2) { a.bong = null; a.rakes = null; a.eat = .4; return; }
-  a.eat = Math.min(1, (a.eat ?? .4) + .0009); // càng đánh lâu bóng càng ăn sâu: vào trận mới quá khuỷu, chừng 11 giây thì nuốt trọn tay, gân bò sang ngực
+  if (a.form !== 2) { a.bong = null; a.rakes = null; return; }
+  a.vX = lerp(a.vX || 0, (a.x - (a.oX ?? a.x)) * a.face * 1.4, .25); a.oX = a.x; a.eat = 1.06; // thân đã là bóng cả
   const S = a.bong || (a.bong = { F: newClaw(), B: newClaw() }), key = (a.set()[a.an].k || [])[a.i] || [], e = key[2] || {}, off_ = ['hit', 'launch', 'down', 'lose'].includes(a.an), t = a.life; a.rakes = (a.rakes || []).filter(r => ++r.age < 13);
   for (const s of ['F', 'B']) {
     const st = S[s], hit = e.rake && e.rake.includes(s), strike = hit && a.ft <= 7, wind = !strike && !['idle', 'run', 'guard'].includes(a.an) && !off_, to = off_ ? .12 : a.pose.al < .5 ? .2 : strike ? 1.5 : wind ? 1.12 : .9 + Math.sin(t / 19 + (s === 'B' ? 2 : 0)) * .07;
     st.k += (to - st.k) * (off_ ? .16 : strike ? .5 : .11); st.c += ((strike ? (a.ft > 3 ? 1 : .1) : a.an === 'guard' ? .15 : wind ? .12 : .42 + Math.sin(t / 23) * .1) - st.c) * .4;
     st.eat = clamp(a.eat * (.55 + .45 * Math.min(1, st.k)) + Math.max(0, st.k - 1) * .16 + Math.sin(t / 27 + (s === 'B' ? 1.5 : 0)) * .025, 0, 1.06);
-    const G = clawGeo(a.pose, s, st, t), z = st.at, w = [G.wr[0], G.wr[1] - a.alt]; if (z) { st.vx += ((w[0] - z[0] + (a.x - st.ax) * a.face) * 1.5 - st.vx) * .35; st.vy += ((w[1] - z[1]) * 1.5 - st.vy) * .35; } st.vx = clamp(st.vx, -13, 13); st.vy = clamp(st.vy, -13, 13); st.at = w; st.ax = a.x;
+    const G = clawGeo(a.show, s, st, t), z = st.at, w = [G.wr[0], G.wr[1] - a.alt]; if (z) { st.vx += ((w[0] - z[0] + (a.x - st.ax) * a.face) * 1.5 - st.vx) * .35; st.vy += ((w[1] - z[1]) * 1.5 - st.vy) * .35; } st.vx = clamp(st.vx, -13, 13); st.vy = clamp(st.vy, -13, 13); st.at = w; st.ax = a.x;
     if (hit && a.ft <= (e.at || 5)) { let r = a.rakes.find(r => r.s === s && r.id === a.an + a.i && r.age <= 6); if (!r) a.rakes.push(r = { s, id: a.an + a.i, age: 0, P: [[], [], [], []] }); r.age = 1;
-      const x0 = st.px ?? a.x; for (let j = 1; j <= 5; j++) { const g_ = clawGeo(mix(before, a.pose, j / 5), s, st, t); for (let i = 0; i < 4; i++) { const v = g_.D[i].at(-1), X = lerp(x0, a.x, j / 5); r.P[i].push([X + (v[0] - SX) * a.face, GY - a.alt + v[1] - SY]); } } }
+      const x0 = st.px ?? a.x; for (let j = 1; j <= 5; j++) { const g_ = clawGeo(mix(before, a.show, j / 5), s, st, t); for (let i = 0; i < 4; i++) { const v = g_.D[i].at(-1), X = lerp(x0, a.x, j / 5); r.P[i].push([X + (v[0] - SX) * a.face, GY - a.alt + v[1] - SY]); } } }
     st.px = a.x;
   }
 }
