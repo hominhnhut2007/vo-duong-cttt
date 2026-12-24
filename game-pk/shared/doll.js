@@ -77,7 +77,7 @@
           if (!bare) { sc.save(); if (!p.air && !p.rot) { sc.beginPath(); sc.rect(0, 0, W, SY + 5); sc.clip(); } /* bổ xuống thì lưỡi cắm vào đất */ layer(c => { pc(c, 'axe', 'palm', q, da); if (opt.hot && !still) pc(c, 'rune', 'palm', q, da); }, false); sc.restore(); }
           layer(c => pc(c, B ? 'handB' : 'hand', 'palm', q, B ? clamp(da, dF - 60, dF + 60) : da), false);
         } };
-      const front = p.aB > 0 || p.aB > -20 && p.fB > 60; // tay sau gập ra trước ngực thì vẽ đè lên thân để luôn thấy đủ hai tay
+      const front = p.aB > 0 || p.aB > -20 && p.fB > 60 || f.frontB && p.fB > 60; // frontB: ảnh mẫu vốn thu quyền trước ngực // tay sau gập ra trước ngực thì vẽ đè lên thân để luôn thấy đủ hai tay
       if (f.tab.train) layer(c => pc(c, 'train', 'pel', hip, clamp((opt.cape || 0) * .5, -26, 26)), !still);
       { const q = up(K.shB); if (f.tab.cape) layer(c => pc(c, 'cape', 'shB', q, -K.dT + (still ? 0 : opt.cape || 0)), !still); }
       if (!front) arm('B'); leg('B'); layer(c => pc(c, still ? 'pelvis' : 'pelvism', 'pel', hip, 0), false); leg('F');

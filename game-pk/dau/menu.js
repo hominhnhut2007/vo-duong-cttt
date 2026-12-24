@@ -181,7 +181,7 @@
     if (!door) { buildDoor(); buildDais(); }
     if (T < END) { const a = T; T = Math.min(END, T + dt * rate); for (const [t, n, v] of [[2.3, 'trong', .6], [2.8, 'trong', .7], [4.9, 'cong', .35]]) if (a < t && T >= t && window.AM) AM.play(n, { v }); }
     turn(modes, sel, dt); spring(zoom, go ? 1 : 0, 6, dt);
-    if (modes.todo.length) warm(modes); else if (T >= END && !modes.rot.v && !zoom.v) warm(maps);
+    if (modes.todo.length) warm(modes); else if (T >= END && !modes.rot.v && !zoom.v) maps.todo.length ? warm(maps) : SAN.warm();
     const now = ts / 1000, r = modes.rot.x - 2.6 * (1 - ease((T - 2.9) / 2.3)), tilt = 1 - ease((T - 1.5) / 2.9), z = zoom.x, pan = S(r * TAU / SEEN) * 26;
 
     // võ đường vắng người, ban đêm. Nền tiến chậm hơn tượng nên có chiều sâu
