@@ -108,6 +108,7 @@
     const S0 = m.prev && !p.rot && !m.prev.rot && (p.al ?? 1) > .3 && (m.prev.al ?? 1) > .3 && !p.snap ? m.shown : null; m.shown = {}; const Z = look(a, P, m); m.look = Z;
     for (const k of TURNED) if (num(p[k])) { const to = Z && num(Z[k]) ? Z[k] : p[k], lim = p.quick ? 80 : /^[tk]/.test(k) && P.legTurn || (P.turn ?? TURN), d = S0 && num(S0[k]) ? to - S0[k] : 0; m.shown[k] = lim && !(Z && Z.free) && Math.abs(d) > lim && !(p.swing && SWUNG.includes(k)) && !(Math.abs(d) > 300 && Math.abs(Math.abs(d) - 360) < lim) ? S0[k] + clamp(d, -lim, lim) : to; } // quick: đòn vung nhanh; lệch đúng một vòng 360 độ là cùng một góc
     m.idle = a.an === 'idle' ? m.idle + 1 : 0;
+    m.bay = clamp((m.bay || 0) + (a.an === 'run' && BAY[a.motId + a.form] ? .14 : -.12), 0, 1); m.bn = (m.bn || 0) + 1; if (a.motId === 'khoi') m.yb = a.an === 'run' && BAY[a.motId + a.form] ? Math.max(p.y || 0, (m.yb || 0) - 4) : (m.yb || 0) * (a.alt > 0 ? 0 : .78);
     if (m.idle < 2) m.hd = m.still = m.calm = 0; // vừa cử động xong: bỏ ảnh dán của lần đứng trước
     m.prev = p; m.an = a.an; m.face = a.face; m.alt = a.alt || 0; m.hp = a.hp;
   }
@@ -150,7 +151,7 @@
   /* ---------- chân bám đất ----------
    * m.ft: chỗ hai bàn chân trên sân (pixel, đã cộng camera). Góc đùi, ống chân tính ngược từ đó (hai khúc xương giữ nguyên chiều dài), hông tự hạ theo chân.
    * Người bay, lơ lửng (FLOAT) và Nguyên Nguyễn (tự đặt chân, viewer.js) không dùng. */
-  const RAD = Math.PI / 180, FLOAT = { khoax2: 1 }, RUNY = { thac1: -6, thac3: 3, rage2: 3, apollo1: 1.5 } /* lúc chạy: bù cho bàn chân vừa chạm vạch đất */, LIFT0 = { khuong2: -26 } /* dáng đứng đã cộng sẵn độ cao này */, y0 = (a, id) => LIFT0[id + a.form] || 0, NOGAIT = { nhiem2: 1, thac2: 1 }, FREEFOOT = { khuong1: 1, khuong2: 1, thac1: 1, khoax1: 1, nhiem1: 1 } /* rig tự ép hai chân cùng chạm đất: lúc chạy thì tắt */, sn = a => Math.sin(a * RAD), cs = a => Math.cos(a * RAD), camX = () => typeof CAM === 'number' ? CAM : 0, lerp = (a, b, t) => a + (b - a) * t;
+  const RAD = Math.PI / 180, FLOAT = { khoax2: 1 }, RUNY = { thac1: -6, thac3: 3, rage2: 3, apollo1: 1.5 } /* lúc chạy: bù cho bàn chân vừa chạm vạch đất */, LIFT0 = { khuong2: -26 } /* dáng đứng đã cộng sẵn độ cao này */, y0 = (a, id) => LIFT0[id + a.form] || 0, NOGAIT = { nhiem2: 1, thac2: 1, tuan2: 1, khoi2: 1, khoa2: 1, apollo2: 1 }, BAY = { tuan2: 1, khoi2: 1, khoa2: 1, apollo2: 1 } /* không chạy bộ: bay, lướt trên không (dáng ở moves.js, hiệu ứng ở bayFx) */, FREEFOOT = { khuong1: 1, khuong2: 1, thac1: 1, khoax1: 1, nhiem1: 1 } /* rig tự ép hai chân cùng chạm đất: lúc chạy thì tắt */, sn = a => Math.sin(a * RAD), cs = a => Math.cos(a * RAD), camX = () => typeof CAM === 'number' ? CAM : 0, lerp = (a, b, t) => a + (b - a) * t;
   const boneOf = (a, id) => FLOAT[id + a.form] || id === 'nguyen' || !window.KHUNG || !KHUNG.RIG[id] ? null : KHUNG.RIG[id](id === 'khuong' ? 1 : a.form); // DKDZ hai dạng chung một bộ chân
   /* chạy thì người xoay nghiêng: hai hông khép lại gần nhau (hn: 0 đứng như ảnh mẫu, 1 khép hẳn), không thì hai chân mọc từ hai hông xa nhau, bắt chéo thành chữ X. Rig đọc p.hn, cùng hệ số KHEP */
   const KHEP = .78; let HN = 0; const hip0 = (c, s) => s === 'R' ? c.hx : c.hxB ?? -c.hx, hipOf = (c, s) => hip0(c, s) * (1 - KHEP * HN), ext = (c, q, s) => cs(q['t' + s]) * c[s][0] + cs(q['k' + s]) * c[s][1], outX = (c, q, s) => (q.x || 0) + hipOf(c, s) + sn(q['t' + s]) * c[s][0] + sn(q['k' + s]) * c[s][1];
@@ -160,15 +161,18 @@
   }
   const GAIT = new Map();
   const TOE = { khoi1: 18, khuong1: 15, khuong2: 15, thac1: 15, thac3: 17, nhut1: 14, nhut2: 14 }; // từ cổ chân tới mũi giày, pixel sân
+  /* kiểu bước riêng. D: phần thời gian chân chạm đất (đi nặng > .5), S: nửa bước, H: độ cao hông, lift: nhấc chân (theo chiều dài chân), bob: nhún, W: hai chân luôn trước sau cách nhau, L: lệch nhịp chân kia.
+   * thac3 giáp nặng, khoi1 vác búa: bước nặng, luôn có chân chạm đất. long: nhún bước kiểu võ, chân trước bước chân sau rút theo, không bắt chéo */
+  const NHIP = { thac3: { D: .58, S: .44, H: .9, lift: .19, bob: -.03 }, khoi1: { D: .55, S: .42, H: .88, lift: .24, bob: -.035 }, long1: { D: .58, S: .3, H: .84, lift: .15, bob: .045, W: .22, L: .4 }, long2: { D: .58, S: .3, H: .84, lift: .15, bob: .045, W: .22, L: .4 } };
   function gaitOf(a, c, f, id) { // đo dáng chạy có sẵn của nhân vật: chu kỳ, sải chân, độ nhấc chân, độ cao hông
     let G = GAIT.get(f); if (G) return G; const Q = []; for (let t = 60; t < 260; t++) Q.push(f(t, a)); if (!num(Q[0].tL) || !num(Q[0].kR)) { GAIT.set(f, G = { no: 1 }); return G; }
     const d = Q.map(q => q.tR - q.tL), up = []; for (let i = 1; i < d.length - 1; i++) if (d[i] > d[i - 1] && d[i] >= d[i + 1]) { const y0 = d[i - 1], y1 = d[i], y2 = d[i + 1]; up.push(60 + i + (y0 - y2) / (2 * (y0 - 2 * y1 + y2) || 1)); }
     if (up.length < 3) { GAIT.set(f, G = { no: 1 }); return G; } const P = (up[up.length - 1] - up[0]) / (up.length - 1), LL = Math.min(c.L[0] + c.L[1], c.R[0] + c.R[1]); let x = 0, top = 0, h = 0;
     for (const q of Q) { const r = ext(c, q, 'R'), l = ext(c, q, 'L'); x = Math.max(x, Math.abs(sn(q.tR) * c.R[0] + sn(q.kR) * c.R[1])); top = Math.max(top, Math.abs(r - l)); h += Math.max(r, l) / Q.length; }
-    GAIT.set(f, G = { P, t0: up[0], S: LL * .46, lift: LL * .34, H: LL * .86, LL, toe: (TOE[id] || 12.5) / c.k } /* tỷ lệ bước chạy của Nguyên Nguyễn */); return G;
+    const Z = NHIP[id] || {}; GAIT.set(f, G = { P, t0: up[0], D: Z.D || DUTY0, bob: (Z.bob ?? .025) * LL, W: (Z.W || 0) * LL, ph: Z.L || .5, S: LL * (Z.S || .46), lift: LL * (Z.lift || .34), H: LL * (Z.H || .86), LL, toe: (TOE[id] || 12.5) / c.k } /* tỷ lệ bước chạy của Nguyên Nguyễn */); return G;
   }
   /* tay lúc chạy: tay sau đưa ra trước chỉ tới ngang bụng, không vắt qua cổ che cằm; tay trước đánh ra sau thì buông cạnh sườn, không khoanh vào tay kia */
-  const TAY = { thac1: 1, nhut1: 1, nhut2: 1, tuan1: 1, tuan2: 1, rage1: 1, rage2: 1, khoa1: 1, khoax1: 1, apollo1: 1, long1: 2, long2: 2, nhiem1: 3 }; // 2: chỉ tay sau (tay kia cầm côn), 3: tay bên trái hình tên là F
+  const TAY = { thac1: 1, nhut1: 1, nhut2: 1, tuan1: 1, tuan2: 1, rage1: 1, rage2: 1, khoa1: 1, khoax1: 1, apollo1: 1, nhiem1: 3 }; // 2: chỉ tay sau (tay kia cầm côn), 3: tay bên trái hình tên là F
   function tay(w0, c, k) {
     if (!TAY[k] || !num(w0.aB) || !num(w0.aF)) return w0; if (TAY[k] === 3) { const s = tay2({ ...w0, aB: w0.aF, fB: w0.fF, aF: w0.aB, fF: w0.fB }, c, 1); return { ...w0, aF: s.aB, fF: s.fB, aB: s.aF, fB: s.fF }; } return tay2(w0, c, TAY[k]);
   }
@@ -176,21 +180,21 @@
     const w = { ...w0 }, t = c.tw * (w.torso || 0), eB = w.fB - w.aB, eF = w.fF - w.aF, B = w.aB + t, F = w.aF + t;
     if (B > -12) { w.aB = -12 + (B + 12) * .42 - t; w.fB = w.aB + Math.min(eB, 74); } if (F < 6 && k !== 2) { w.aF = 6 + (F - 6) * .4 - t; w.fF = w.aF + eF; } return w;
   }
-  const DUTY = .4;
+  const DUTY0 = .4;
   function footPath(u, G) { // [ra trước sau, cao khỏi đất, góc bàn chân (dương: chúc mũi)]; chân trụ lùi đều đúng bằng tốc độ chạy: đặt gót, lăn qua cả bàn, nhón mũi rồi thu gót
-    u = ((u % 1) + 1) % 1; const q = G.LL / 41.5, nhon = r => r > 0 ? G.toe * sn(r) - G.toe * .7 * (1 - cs(r)) : 0; /* nhón: mũi giày tì đất, gót nhấc */ if (u < DUTY) { const z = u / DUTY; return [lerp(G.S, -G.S, z), nhon((z - .6) * 62), z < .2 ? -12 * (1 - z * 5) : z > .6 ? (z - .6) * 62 : 0]; }
-    const w = (u - DUTY) / (1 - DUTY), e = w * w * (3 - 2 * w); return [lerp(-G.S, G.S, e) + Math.sin(w * Math.PI) * 3 * q, nhon(24.8) * (1 - w) + Math.pow(Math.sin(Math.PI * w), .85) * G.lift, w < .5 ? lerp(25, 48, w * 2) : lerp(48, -12, w * 2 - 1)];
+    u = ((u % 1) + 1) % 1; const q = G.LL / 41.5, nhon = r => r > 0 ? G.toe * sn(r) - G.toe * .7 * (1 - cs(r)) : 0; /* nhón: mũi giày tì đất, gót nhấc */ if (u < G.D) { const z = u / G.D; return [lerp(G.S, -G.S, z), nhon((z - .6) * 62), z < .2 ? -12 * (1 - z * 5) : z > .6 ? (z - .6) * 62 : 0]; }
+    const w = (u - G.D) / (1 - G.D), e = w * w * (3 - 2 * w); return [lerp(-G.S, G.S, e) + Math.sin(w * Math.PI) * 3 * q, nhon(24.8) * (1 - w) + Math.pow(Math.sin(Math.PI * w), .85) * G.lift, w < .5 ? lerp(25, 48, w * 2) : lerp(48, -12, w * 2 - 1)];
   }
   const firm = (a, q, id) => !(a.alt > 0) && !q.air && Math.abs(q.rot || 0) < 1 && !q.ride && !q.turn && !q.prone && !q.fix && Math.abs((q.y || 0) - y0(a, id)) < 6 && (q.al ?? 1) > .3 && num(q.tL) && num(q.kL) && num(q.tR) && num(q.kR) && !FALLING.test(a.an);
   function feet(a, P, opt, id) { // sau mỗi nhịp: bàn chân nào trụ, bàn chân nào bước
-    const m = a._mo, c = boneOf(a, id); m.legs = null; m.hn = clamp((m.hn || 0) + (a.an === 'run' && !FLOAT[id + a.form] && !(id === 'thac' && a.form === 2) ? .2 : a.an === 'jump' ? -.06 : -.14), 0, 1); HN = m.hn; if (!c || !MOTION.on || opt.busy()) { m.ft = null; m.gp = null; return; } const X = a.x + camX(), f = a.face * ((a.pose.mir || 0) >= .5 ? -1 : 1), k = c.k, set = a.set()[a.an], vx = X - (m.wx ?? X); m.wx = X; if (Math.abs(vx) > 45) { m.ft = null; m.gp = null; } // dịch chuyển: đặt chân lại từ đầu
+    const m = a._mo, c = boneOf(a, id); m.legs = null; m.hn = clamp((m.hn || 0) + (a.an === 'run' && !FLOAT[id + a.form] && !BAY[id + a.form] && !(id === 'thac' && a.form === 2) ? .2 : a.an === 'jump' ? -.06 : -.14), 0, 1); HN = m.hn; if (!c || !MOTION.on || opt.busy()) { m.ft = null; m.gp = null; return; } const X = a.x + camX(), f = a.face * ((a.pose.mir || 0) >= .5 ? -1 : 1), k = c.k, set = a.set()[a.an], vx = X - (m.wx ?? X); m.wx = X; if (Math.abs(vx) > 45) { m.ft = null; m.gp = null; } // dịch chuyển: đặt chân lại từ đầu
    
     const G = a.an === 'run' && set && set.f && !NOGAIT[id + a.form] ? gaitOf(a, c, set.f, id + a.form) : null;
     if (G && !G.no) {
-      const v = opt.speed ? opt.speed(a) : Math.abs(vx), n = m.runT = m.gp == null ? 1 : m.runT + 1; if (m.gp == null) { m.gp = .3; m.rp = {}; } m.gp = (m.gp + v / k * DUTY / (2 * G.S)) % 1;
+      const v = opt.speed ? opt.speed(a) : Math.abs(vx), n = m.runT = m.gp == null ? 1 : m.runT + 1; if (m.gp == null) { m.gp = .3; m.rp = {}; } m.gp = (m.gp + v / k * G.D / (2 * G.S)) % 1;
       const w = tay(set.f(G.t0 + m.gp * G.P, a), c, id + a.form), q = { ...a.pose }, u = Math.min(1, n / 6); for (const z in w) if (num(w[z]) && !/^([tk][LR]|air|flip|n|mir)$/.test(z) && num(q[z])) { const o = m.rp[z] ?? (m.was && num(m.was[z]) ? m.was[z] : q[z]); q[z] = m.rp[z] = o + (w[z] - o) * (.25 + .35 * u); } // thân và tay đi cùng nhịp với chân
-      const F = { R: footPath(m.gp, G), L: footPath(m.gp + .5, G) }, H = G.H + G.LL * .025 * Math.cos(4 * Math.PI * (m.gp - DUTY / 2) + Math.PI), T = {};
-      for (const s of ['L', 'R']) { const hx = hip0(c, s) * .18, o = m.ft && m.ft[s], x = X + f * k * ((q.x || 0) + hx + F[s][0]), wx = o && u < 1 ? lerp(o.x, x, u) : x, y = o && u < 1 ? lerp(o.y, F[s][1], u) : F[s][1]; T[s] = { x: wx, y, t: 0, n: 0, x0: wx, h: 0, run: 1 }; }
+      const F = { R: footPath(m.gp, G), L: footPath(m.gp + G.ph, G) }, H = G.H + G.bob * Math.cos(4 * Math.PI * (m.gp - G.D / 2) + Math.PI), T = {};
+      for (const s of ['L', 'R']) { const hx = hip0(c, s) * .18 + (s === 'R' ? G.W : -G.W), o = m.ft && m.ft[s], x = X + f * k * ((q.x || 0) + hx + F[s][0]), wx = o && u < 1 ? lerp(o.x, x, u) : x, y = o && u < 1 ? lerp(o.y, F[s][1], u) : F[s][1]; T[s] = { x: wx, y, t: 0, n: 0, x0: wx, h: 0, run: 1 }; }
       m.ft = { ...T, f }; const e = {}; for (const s of ['L', 'R']) { const hx = (q.x || 0) + hipOf(c, s), [t, kk] = bend(c[s][0], c[s][1], (T[s].x - X) * f / k - hx, H - T[s].y, 1); q['t' + s] = t; q['k' + s] = kk; q['r' + s] = lerp(m.was && num(m.was['r' + s]) ? m.was['r' + s] : 0, F[s][2], u); if (num(w['f' + s])) q['f' + s] = T[s].y > .5 ? clamp(-kk * .55, .01, 42) * Math.min(1, T[s].y / (G.lift * .4)) : .01; }
       q.air = FREEFOOT[id + a.form] || 0; const up0 = -c.hip({ ...q, tL: 0, kL: 0, tR: 0, kR: 0, air: 0, rot: 0 }) - Math.max(c.L[0] + c.L[1], c.R[0] + c.R[1]); q.y = y0(a, id) + (RUNY[id + a.form] || 0) - (H + up0 + c.hip(q)); a.pose = q; m.prev = q; m.was = q; for (const z of TURNED) if (num(q[z])) m.shown[z] = q[z]; return;
     }
@@ -210,7 +214,7 @@
   }
   const TRUNGDON_busy = a => !!(a._mo.re || a._mo.out);
   function legs(a, q, id) { // đặt lại góc chân của dáng sắp vẽ theo m.ft
-    const m = a._mo, T = m.ft, c = T && boneOf(a, id); HN = q.hn = m.hn || 0; q.chan = a.an === 'run' || a.an === 'jump' ? 1 : 0; /* chân uốn mềm (CHAN) chỉ lúc chạy, bật nhảy */ if (c && a.an === 'run' && m.gp != null) { for (const z of ['tL', 'kL', 'tR', 'kR', 'y']) q[z] = a.pose[z]; return; } if (!c || !firm(a, q, id)) return; const X = a.x + camX(), f = T.f, k = c.k, up = Math.max(ext(c, q, 'L'), ext(c, q, 'R'));
+    const m = a._mo, T = m.ft, c = T && boneOf(a, id); if (m.yb < -1 && id === 'khoi' && a.form === 2 && FREE_(a.an)) q.y = m.yb; /* mây nâng lên, hạ xuống từ từ */ HN = q.hn = m.hn || 0; q.chan = a.an === 'run' || a.an === 'jump' ? 1 : 0; /* chân uốn mềm (CHAN) chỉ lúc chạy, bật nhảy */ if (c && a.an === 'run' && m.gp != null) { for (const z of ['tL', 'kL', 'tR', 'kR', 'y']) q[z] = a.pose[z]; return; } if (!c || !firm(a, q, id)) return; const X = a.x + camX(), f = T.f, k = c.k, up = Math.max(ext(c, q, 'L'), ext(c, q, 'R'));
     const off = {}; let need = 0, H = up; for (const s of ['L', 'R']) { const z = T[s]; off[s] = (z.x - X) * f / k - (q.x || 0) - hipOf(c, s); const own = outX(c, q, s) - (q.x || 0) - hipOf(c, s); if (Math.abs(off[s] - own) * k > 34) return; /* vừa bị dời đi xa trong nhịp này */ if (Math.abs(off[s] - own) > .8 || z.t || z.fly) need = 1; if (!z.t && !z.fly) H = Math.min(H, Math.sqrt(Math.max(9, (c[s][0] + c[s][1] - .3) ** 2 - off[s] ** 2))); } if (!need) return;
     for (const s of ['L', 'R']) { const z = T[s], side = q['k' + s] > q['t' + s] + .5 ? -1 : 1, y = z.t || z.fly ? z.y : Math.min(3, Math.max(0, up - ext(c, q, s))); [q['t' + s], q['k' + s]] = bend(c[s][0], c[s][1], off[s], H - y, side); }
     if (FREEFOOT[id + a.form] && m.hn > 0) { const d = ext(c, q, 'L') - ext(c, q, 'R'); if (Math.abs(d) > 3) { const up0 = -c.hip({ ...q, tL: 0, kL: 0, tR: 0, kR: 0, air: 0, rot: 0 }) - Math.max(c.L[0] + c.L[1], c.R[0] + c.R[1]); q.air = 1; q.y = y0(a, id) + (RUNY[id + a.form] || 0) - (Math.max(ext(c, q, 'L'), ext(c, q, 'R')) + up0 + c.hip(q)); } } // vừa dừng, một chân còn nhấc: người tựa trên chân thấp nhất, không lún
@@ -230,6 +234,27 @@
     const B = { ...opt.base(a), y: 0, air: false, rot: 0 }, bone = { ...c, hd: [0, 0, 0], sF: [0, 0, 0, 0], sB: [0, 0, 0, 0] }, up = KHUNG.lowest(c, q, -KHUNG.lowest(bone, B, 0)); const slack = id === 'thac' && a.form === 2 && a.an === 'run' ? 7 : 2; /* người cá bơi là là mặt nước */ if (num(up) && up > slack) q.y = (q.y || 0) - up + (slack > 2 ? slack : 0);
   }
 
+  /* hiệu ứng dưới chân người bay, lướt: vẽ trước người. k: 0..1 hiện dần, tan dần; n: đếm nhịp; f: hướng mặt; đơn vị pixel sân, vẽ bằng ô vuông cho hợp hình pixel */
+  const FREE_ = n => n === 'run' || n === 'idle';
+  function bayFx(c, key, x, y, f, k, n) {
+    const o = (X, Y, w, h, col, al = 1) => { c.globalAlpha = al * k; c.fillStyle = col; c.fillRect(Math.round(X), Math.round(Y), Math.round(w), Math.round(h)); }, h = q => { const z = Math.sin(q * 127.1) * 43758.5; return z - Math.floor(z); }; c.save();
+    for (const [w, al] of [[34, .16], [24, .16]]) for (let i = -2; i <= 2; i++) o(x - w * Math.sqrt(1 - i * i / 9), 413 + i, 2 * w * Math.sqrt(1 - i * i / 9), 1, '#0a0a18', al); // bóng trên sàn
+    if (key === 'khoi2') { // mây sét: người đứng trên, đuôi mây kéo về sau
+      const B = [[-27, 4, 8], [-16, 2, 10], [-2, 3, 11], [13, 2, 11], [26, 3, 9], [37, 5, 6], [-38, 6, 6], [-48, 7, 4]], puff = (d, col) => { for (const [a, b, r] of B) { const R = (r + Math.sin(n / 7 + a) * .8 + d) * (.4 + .6 * k); for (let i = -Math.floor(R * .7); i <= R * .7; i++) { const w = Math.sqrt(Math.max(0, 1 - (i / (R * .72)) ** 2)) * R; o(x + a * f - w, y + b + i, 2 * w, 1, col); } } };
+      puff(1.4, '#16224e'); puff(0, '#4f7fd6'); c.translate(0, -2); puff(-2.4, '#a9ccff'); c.translate(-2 * f, -1.5); puff(-5.4, '#eef6ff'); c.translate(2 * f, 3.5);
+      for (let i = 0; i < 3; i++) { const q = Math.floor(n / 4) + i * 9; if (h(q) < .45) continue; let X = x + (h(q + 1) - .5) * 60, Y = y + 9; while (Y < 411) { const X2 = X + (h(Y + q) - .5) * 9; o(Math.min(X, X2), Y, Math.abs(X2 - X) + 2, 2, '#ffffff', .9); o(X2, Y, 2, 5, i % 2 ? '#8fe9ff' : '#d6f7ff', .9); X = X2; Y += 5; } }
+    } else if (key === 'tuan2') { // vệt gió sau lưng
+      for (let i = 0; i < 7; i++) { const q = (n * .055 + i * .37) % 1, s = Math.floor(n * .055 + i * .37) * 7 + i, Y = y - 62 + h(s) * 60, L = 14 + h(s + 2) * 26; o(f > 0 ? x - 26 - q * 60 - L : x + 26 + q * 60, Y, L, i % 3 ? 1 : 2, i % 3 ? '#ffffff' : '#7fb4ff', (1 - q) * .75); }
+    } else if (key === 'khoa2') { // mảnh pixel vỡ rơi lại phía sau
+      for (let i = 0; i < 14; i++) { const q = (n * .03 + i * .29) % 1, s = Math.floor(n * .03 + i * .29) * 11 + i, z = q < .4 ? 5 : q < .7 ? 4 : 2; o(x - f * (4 + q * 62 + h(s) * 14), y - 4 - h(s + 1) * 34 + q * 14, z, z, ['#ff4fd8', '#38e8ff', '#8a3cf0', '#c89aff'][i % 4], (1 - q) * .9); }
+      for (let i = 0; i < 4; i++) o(x - 20 + h(i + (n >> 2)) * 30, y + 6 + i * 3, 8 + h(i * 3 + (n >> 2)) * 16, 1, i % 2 ? '#38e8ff' : '#ff4fd8', .7);
+    } else { // Apollo: quầng nắng dưới chân, bụi vàng
+      for (const [w, col, al] of [[30, '#ff9a2a', .35], [22, '#ffd34d', .55], [12, '#fff3c0', .8]]) for (let i = -3; i <= 3; i++) { const r = w * Math.sqrt(1 - i * i / 14) * (1 + Math.sin(n / 9) * .05); o(x - r, y + 7 + i * w / 24, 2 * r, 1.4, col, al); }
+      for (let i = 0; i < 9; i++) { const q = (n * .022 + i * .31) % 1, s = Math.floor(n * .022 + i * .31) * 13 + i; o(x - f * (h(s) * 24 + q * 40), y + 8 - h(s + 1) * 20 - q * 16, q < .5 ? 3 : 2, q < .5 ? 3 : 2, i % 2 ? '#ffd34d' : '#fff3c0', 1 - q); }
+    }
+    c.restore();
+  }
+
   const CLIPPED = { khoi1: 6, khuong1: 5 }; // búa bổ xuống thì cắm vào đất, bao kiếm lúc ngã không thọc qua sàn
   /* gắn vào lớp Actor của một nhân vật. opt: { crouch, busy() } , busy: đang chiếu cảnh phim thì để nguyên dáng */
   function install(Actor, id, opt) {
@@ -238,6 +263,7 @@
     Actor.prototype.draw = function (tint, alpha) {
       if (!MOTION.on || alpha !== undefined || !this._mo || opt.busy()) return draw.apply(this, arguments);
       const real = this.pose, q = window.TRUNGDON ? TRUNGDON.shape(this, shape(this, P(this), opt.crouch, id), id, opt) : shape(this, P(this), opt.crouch, id); legs(this, q, id); floor(this, q, id, opt); q.land = !(this.alt > 0); this._q = q; const cut = q.land && CLIPPED[id + this.form] && typeof ctx !== 'undefined'; if (cut) { ctx.save(); ctx.beginPath(); ctx.rect(-400, -400, 1600, 412 + 400 + CLIPPED[id + this.form]); ctx.clip(); } this.pose = q; const x = this.x; this.x += wall(this, q, id);
+      if (this._mo.bay > .02 && typeof ctx !== 'undefined' && BAY[id + this.form] && !(this.alt > 0)) bayFx(ctx, id + this.form, this.x, 412 + Math.min(0, q.y || 0) * (KHUNG.RIG[id](this.form) || { k: .5 }).k, this.face, this._mo.bay, this._mo.bn);
       try { return draw.apply(this, arguments); }
       finally { if (cut) ctx.restore(); this.x = x; for (const k of ['hand', 'hand2', 'tip', 'core', 'feet', 'crown']) if (q[k] !== undefined) real[k] = q[k]; this.pose = real; } // khung xương ghi chỗ bàn tay vào dáng, hiệu ứng đọc lại
     };

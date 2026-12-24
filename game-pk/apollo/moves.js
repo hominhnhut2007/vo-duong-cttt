@@ -46,7 +46,7 @@ const A1 = {
 const DRAW = { torso: -8, aF: -10, fF: 84, axA: 98, aB: 20, fB: 60, ...STEP }, LUNGE = { torso: 24, aF: 62, fF: 66, axA: 66, aB: -40, fB: -10, x: 32, ...WIDE }, OVER = { torso: -12, aF: 160, fF: 178, axA: 170, aB: 60, fB: 110 }, CUTD = { torso: 24, aF: 54, fF: 50, axA: 46, aB: -40, fB: 0, x: 22, ...WIDE }, THROW0 = { torso: -18, head: 6, aF: 150, fF: 190, axA: 112, aB: 60, fB: 80, ...WIDE }, THROW1 = { torso: 26, aF: 66, fF: 62, aB: -60, fB: -30, x: 20, ...WIDE, sp: 0 };
 const A2 = {
   ...hurtSet({}),
-  idle: { loop: 1, f: () => ({}) }, run: { loop: 1, f: t => runPose(t, 24, 1) },
+  idle: { loop: 1, f: () => ({}) }, run: { loop: 1, f: t => { const s = Math.sin(t / 16), c = Math.sin(t / 16 - .9); return { torso: 20 + s * 1.5, head: -10, y: -34 - s * 4, tL: -34 + c * 3, kL: -60 + s * 3, tR: 14 + c * 2, kR: -30 + s * 3, fL: 34, fR: 26, aF: 6 + s * 2, fF: 62 + c * 2, axA: 72 - s * 2, aB: -24 - c * 4, fB: 24 - s * 4 }; } }, // thần mặt trời: lướt trên quầng nắng, giáo chĩa tới trước
   jump: { air: 1, k: [[8, { tL: -10, kL: -62, tR: 58, kR: -12, aB: -58, fB: -30, torso: 4, aF: 30, fF: 80, axA: 130 }], [18, { tL: 22, kL: -58, tR: 62, kR: -20, aB: -72, fB: -50, axA: 120 }], [14, { tL: -18, kL: -34, tR: 32, kR: 12, aB: -96, fB: -110, axA: 100 }]] },
   guard: { k: [[1e9, { torso: -4, head: 2, aF: 50, fF: 84, axA: 172, aB: 34, fB: 84, tL: -34, kL: -6, tR: 40, kR: 10 }]] }, // giáo dựng đứng chắn trước người, hai tay giữ
   j1: { n: 'Đâm Giáo', c: 1, k: [[3, DRAW], [3, { ...LUNGE, x: 20 }, { hit: [28, 200, 1], sp: 1 }], [6, { ...LUNGE, torso: 18, x: 20 }]] },
