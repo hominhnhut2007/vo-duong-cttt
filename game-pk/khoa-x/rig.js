@@ -1,6 +1,6 @@
 // Model của KhoaX. Dạng 1 cắt thẳng từ ảnh mẫu, đúng từng pixel (NGUOI, gần cuối file). 
 // Dạng 2 (Vũ Trụ): cùng khung xương, mảnh hình và áo choàng ở vu-tru.js.
-const IMG = { decode: () => Promise.all([IMG1.decode(), IMGH.decode()]).then(() => NGUOI.buildParts()) }; // sân đấu và trang xem thử chờ IMG.decode() rồi mới vẽ
+const IMG = { decode: () => Promise.all([IMG1.decode(), IMGH.decode(), ...Object.values(IMGT).map(i => i.decode())]).then(() => NGUOI.buildParts()) }; // sân đấu và trang xem thử chờ IMG.decode() rồi mới vẽ
 const FULL = {}; // KhoaX không dán ảnh đứng yên nguyên khối: mọi dáng đều ghép từ mảnh
 const $ = id => document.getElementById(id);
 const W = 800, H = 450, GY = 412;
