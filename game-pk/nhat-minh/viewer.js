@@ -160,25 +160,7 @@ function route(a = me) {
 function transform() {
   if (cut || me.form === 2 || over) return; const r = route(); if (!r) return say('Chưa mở khoá Form Hư Không', 60);
   me.en -= r.cost; if (r.id === 'low') me.rescue = 0;
-  me.alt = me.vy = 0; me.pose = { ...me.pose, x: 0 }; me.play('idle'); cut = { t: 0 }; fx = []; buf = null; stop = 0;
-}
-const FIGHT = 150, cutTime = r => r <= 34 ? r : r < 34 + FIGHT ? -1 : r - FIGHT;
-function cutStep() {
-  const raw = ++cut.t, t = cutTime(raw), u = raw - 34; dark = 12;
-  if (t < 0) {
-    if (u === 66) { shake = 24; flash = 6; }
-    if (u === 94) shake = 16;
-    if (u === 106) say('Vào trong ta.', 40);
-    if (u === 146) { flash = 10; shake = 22; }
-    return;
-  }
-  if (t === 8) say('…', 30);
-  if (t === 34) say('');
-  if (t === 78) { flash = 10; shake = 22; }
-  if (t === 104) { me.form = 2; me.ap = 0; Object.assign(me.holes, { mid: 1, high: 1, low: 1 }); me.pose = { ...IDLE }; me.play('idle'); }
-  if (t > 104 && t <= 166 && (t - 108) % 9 === 0) { shake = 9; flash = 2; }
-  if (t === 168) { flash = 14; shake = 26; }
-  if (t >= 214) { cut = null; flash = 9; shake = 14; say('Hắc Long Nhập Thể!', 70); burstOut(); }
+  me.alt = me.vy = 0; me.pose = { ...me.pose, x: 0 }; me.play('idle'); fx = []; buf = null; stop = 0; startCut();
 }
 function cutBack() { }
 function burstOut() { // sóng đen đẩy lùi đối thủ
@@ -205,102 +187,6 @@ function serpent(P, w) { // thân rồng: viền tím, vảy bụng, gai lưng n
   });
 }
 function speed(cx, cy, col, t, r0) { for (let i = 0; i < 46; i++) { const a = i * .137 + (t % 5) * .02 * (i % 3), r = r0 + (i * 61 + t * 23) % 120; line(cx + Math.cos(a) * r, cy + Math.sin(a) * r, cx + Math.cos(a) * 620, cy + Math.sin(a) * 620, 1 + i % 3, col); } }
-function figure(k, footY, opt, holes, t, form) { // dựng nhân vật phóng to giữa màn hình
-  const s = pixelBody({ ...IDLE, torso: -4, aF: -48, fF: -12, aB: 50, fB: 100, tL: -20, tR: 22 }, form, null, holes, t, { unarmed: 1, ...opt });
-  k = Math.round(k / SPRK); g.drawImage(s, 400 - SX * k, footY - SY * k, LOW_W * k, LOW_H * k);
-  return SPOTS.map(q => ({ type: q.type, r: q.r * k, x: 400 + (q.x - SX) * k, y: footY + (q.y - SY) * k }));
-}
-function fightDraw(u) { // né, quật côn, ghì đầu rồng, rồi hút nó vào ngực; rồng đỏ hoá hắc long
-  const fill = c => { g.fillStyle = c; g.fillRect(0, 0, W, H); };
-  const absorb = clamp((u - 104) / 46, 0, 1);
-  DRG = absorb ** 1.6; // chậm lúc đầu để thấy rõ rồng đỏ hoá dần sang hắc long
-  fill(dca([30, 5, 7], [20, 8, 40], 1)); speed(400, 240, dca([92, 16, 18], [74, 29, 143], 1), u, 250);
-  g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 404, W, 46);
-  const path = q => { // vị trí đầu rồng theo thời gian
-    const K = [[0, 940, 60], [34, 250, 340], [46, -260, 260], [47, 1000, 120], [65, 415, 275], [84, 650, 150], [96, 370, 290], [104, 360, 292]];
-    for (let i = 1; i < K.length; i++) if (q <= K[i][0]) { const [t0, x0, y0] = K[i - 1], [t1, x1, y1] = K[i], e_ = ease(clamp((q - t0) / (t1 - t0), 0, 1)); return [lerp(x0, x1, e_), lerp(y0, y1, e_)]; }
-    return [360, 292];
-  };
-  const jump = u > 12 && u < 46 ? Math.sin((u - 12) / 34 * Math.PI) * 170 : 0;
-  const push = u > 92 ? Math.min(46, (u - 92) * 5) : 0, mx = 245 - push, foot = 405 - jump;
-  let pose;
-  if (u < 48) pose = { torso: 12, tL: -20, kL: -70, tR: 60, kR: -30, aF: 140, fF: 185, n: 220 };
-  else if (u < 62) pose = { torso: -16, aF: -110, fF: -60, n: -130, ...STANCE };
-  else if (u < 86) pose = { torso: 30, aF: 94, fF: 90, n: 92, g: 1, ...LOW };
-  else if (u < 104) pose = { torso: 26, aF: 88, fF: 104, aB: 72, fB: 96, n: 150, tL: -36, kL: -60, tR: 66, kR: -4 };
-  else pose = { torso: -20, head: -20, aF: 118, fF: 150, aB: -115, fB: -150, n: 190, tL: -26, kL: -44, tR: 40, kR: 4 };
-  const k = 1.35, cx = mx + 14, cy = foot - 140;
-  if (u < 104) {
-    const P = Array.from({ length: 30 }, (_, i) => { const [x, y] = path(Math.max(u < 47 ? 0 : 47, u - (29 - i) * .75)); return [x, y + Math.sin(i * .6 - u / 4) * 22 * (1 - i / 29)]; });
-    serpent(P, 46);
-    const h = P[29], d = u < 47 ? -1 : u > 65 && u < 84 ? 1 : -1;
-    dragonHead(h[0], h[1], d, 1.5);
-  }
-  const body = pixelBody({ ...IDLE, ...pose, m: pose.n }, 1, null, {}, u, {});
-  g.drawImage(body, mx - SX * 2, foot - SY * 2, LOW_W * 2, LOW_H * 2);
-  if (u >= 64 && u < 78) { const q = u - 64; for (let i = 0; i < 14; i++) { const an = i * .45, r0 = 20 + q * 14; line(415 + Math.cos(an) * r0, 275 + Math.sin(an) * r0, 415 + Math.cos(an) * (r0 + 90 - q * 5), 275 + Math.sin(an) * (r0 + 90 - q * 5), 6, i % 2 ? '#fff6e0' : '#ff5a3d'); } disc(415, 275, Math.max(1, 70 - q * 6), 'rgba(255,240,220,.7)'); }
-  if (u >= 94 && u < 104) for (let i = 0; i < 10; i++) { const an = i * .628 + u, r = 30 + (u * 9 + i * 17) % 90; g.fillStyle = i % 2 ? '#ffb199' : '#fff6e0'; g.fillRect(mx + 90 + Math.cos(an) * r, 275 + Math.sin(an) * r, 7, 7); }
-  if (u >= 104) { // hút vào ngực: thân rồng cuộn xoắn quanh người, ngắn và nhỏ dần
-    const left = 1 - absorb ** 1.5;
-    if (left > .02) {
-      const P = Array.from({ length: 42 }, (_, i) => { const q = i / 41, an = q * 9 + u * .16, r = (26 + (1 - q) * 270) * (.25 + left * .75); return [cx + Math.cos(an) * r, cy + Math.sin(an) * r * .7]; });
-      serpent(P.slice(Math.floor(absorb * 26)), 42 * (.35 + left * .65));
-      const h = P[41]; dragonHead(h[0], h[1], h[0] < cx ? 1 : -1, 1.3 * left + .25);
-    }
-    const r = 16 + absorb * 34 + Math.sin(u / 2) * 4;
-    for (let j = 3; j >= 1; j--) disc(cx, cy, r + j * 26, dca([214, 51, 42], [139, 79, 224], .15));
-    disc(cx, cy, r, dca([255, 120, 90], [210, 173, 255], .55)); disc(cx, cy, r * .6, '#05020a');
-  }
-  g.fillStyle = '#000'; g.fillRect(0, 0, W, 50); g.fillRect(0, 412, W, 38);
-  const cap_ = u < 46 ? '' : u < 104 ? 'KHUẤT PHỤC' : DRG < .75 ? 'HẤP THỤ' : 'HẮC LONG';
-  if (cap_) { g.textAlign = 'right'; g.font = '900 34px "Segoe UI",sans-serif'; g.fillStyle = '#000'; g.fillText(cap_, 772, 104); g.fillStyle = dca([255, 90, 70], [210, 173, 255], 1); g.fillText(cap_, 768, 100); g.textAlign = 'left'; }
-}
-function cutDraw() {
-  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
-  const t = cutTime(cut.t);
-  if (t < 0) { fightDraw(cut.t - 34); DRG = null; g.restore(); return; }
-  DRG = 1; // từ đây trở đi rồng đã là hắc long, kể cả khi người chưa đổi dạng
-  const fill = c => { g.fillStyle = c; g.fillRect(0, 0, W, H); };
-  if (t <= 34) { // 1. cận mặt, kính lóe
-    fill('#06030a'); speed(400, 225, '#2a1d45', t, 260);
-    const k = 7 + t * .035; g.drawImage(HEADS[1][0], 400 - 34 * k, 235 - 45 * k, HW * k, HH * k);
-    if (t > 16) { const q = (t - 16) / 18, x = lerp(250, 640, q); g.globalAlpha = 1 - q * .6; line(x - 30, 300, x + 30, 160, 16, '#ffffff'); line(x - 90, 228, x + 90, 228, 3, '#ffffff'); g.globalAlpha = 1; }
-    g.fillStyle = '#000'; g.fillRect(0, 0, W, 66); g.fillRect(0, 384, W, 66);
-  } else if (t <= 78) { // 2. áo nứt ra theo vết thương
-    fill('#17070c'); speed(400, 240, '#4a1520', t, 250);
-    const j = t > 58 ? (t % 2 ? 4 : -4) : 0; g.translate(j, 0);
-    const P = figure(1.8, 456, {}, {}, t, 1);
-    P.slice(0, 7).forEach((q, i) => { const u = clamp((t - 38 - i * 4) / 10, 0, 1); if (!u) return;
-      for (let a = 0; a < 5; a++) { const an = a * 1.256 + i, l = 46 * u; pline([[q.x, q.y], [q.x + Math.cos(an) * l * .6, q.y + Math.sin(an + .5) * l * .6], [q.x + Math.cos(an) * l, q.y + Math.sin(an) * l]], 4, '#ff3b30'); }
-      disc(q.x, q.y, 5 * u, '#ffd0c0'); });
-  } else if (t <= 104) { // 3. áo bị xé toạc
-    fill('#0a0512'); speed(400, 240, '#ffffff', t, 200 + (104 - t) * 3);
-    figure(1.8, 456, { bare: 1 }, {}, t, 1);
-    const u = (t - 78) / 26;
-    for (let i = 0; i < 26; i++) { const a = i * 2.399, r = 30 + ease(u) * (220 + i * 9 % 160), x = 400 + Math.cos(a) * r, y = 250 + Math.sin(a) * r * .7 + u * u * 90, s = 34 - i % 5 * 4, sp = a + t * .3 * (i % 2 ? 1 : -1);
-      const P = [0, 2.2, 3.9].map((o, k) => [x + Math.cos(sp + o) * s * (k ? .8 : 1.3), y + Math.sin(sp + o) * s * (k ? .8 : 1.3)]); shapeP(g, P, i % 6 === 0 ? '#17101f' : i % 4 === 0 ? '#c6c4d4' : '#fbfaf7'); }
-  } else if (t <= 168) { // 4. rồng chui ngược vào từng vết thương, mỗi vết mở thành lỗ xoáy
-    fill('#2a1454'); for (let i = 0; i < 9; i++) { const r = ((i * 70 - t * 6) % 630 + 630) % 630; pline(Array.from({ length: 33 }, (_, k) => [400 + Math.cos(k / 32 * 6.283 + r / 90) * r, 240 + Math.sin(k / 32 * 6.283 + r / 90) * r * .62]), 4, '#241544'); }
-    const n = Math.min(6, Math.floor((t - 108) / 9) + 1), open = {}; const order = ['mid', 'high', 'low'];
-    for (let i = 0; i < Math.min(3, n); i++) open[order[i]] = 1;
-    const P = figure(1.8, 456, { bare: 1 }, open, t, t > 140 ? 2 : 1);
-    if (t < 166) { const target = P[Math.min(5, Math.max(0, Math.floor((t - 108) / 9)))], orbit = a => [400 + Math.cos(a) * 250, 220 + Math.sin(a) * 120 + Math.sin(a * 3) * 26], u = clamp(((t - 108) % 9) / 8, 0, 1);
-      const body = Array.from({ length: 34 }, (_, i) => orbit(t * .2 - (33 - i) * .11)), head = body[33];
-      for (let i = 1; i <= 10; i++) body.push([lerp(head[0], target.x, i / 10 * u), lerp(head[1], target.y, i / 10 * u) + Math.sin(i / 10 * 3.14) * 30 * u]);
-      serpent(body.slice(Math.max(0, Math.floor((t - 140) * 1.3))), 30 * clamp((168 - t) / 30, .25, 1));
-      const h = body[body.length - 1]; dragonHead(h[0], h[1], target.x > head[0] ? 1 : -1, 1.1 - u * .6);
-      for (let i = 0; i < 3; i++) { const r = target.r * (1 + ((t * 3 + i * 12) % 36) / 9); pline(Array.from({ length: 17 }, (_, k) => [target.x + Math.cos(k / 16 * 6.283) * r, target.y + Math.sin(k / 16 * 6.283) * r]), 2, '#d2adff'); } }
-  } else { // 5. long ảnh và tên dạng
-    fill('#2a1150'); speed(400, 250, '#8b4fe0', t, 190);
-    const q = ease(clamp((t - 168) / 16, 0, 1));
-    const body = Array.from({ length: 40 }, (_, i) => { const a = i * .17 - 2.7 + Math.sin(t / 9) * .1; return [400 + Math.cos(a) * 290 * q, 270 + Math.sin(a) * 230 * q]; });
-    serpent(body, 70); dragonHead(body[39][0], body[39][1], 1, 2.6 * q);
-    figure(1.65, 444, {}, { mid: 1, high: 1, low: 1 }, t, 2);
-    if (t > 178) { const x = lerp(-300, 26, ease(clamp((t - 178) / 10, 0, 1))); g.textAlign = 'left';
-      g.fillStyle = '#c8342b'; g.fillRect(x - 26, 326, 390, 92); g.fillStyle = '#f4e6d8'; g.font = '900 38px "Segoe UI",sans-serif'; g.fillText('NHẬT MINH', x, 372, 350); g.font = '700 18px "Segoe UI",sans-serif'; g.fillText('NHẬP THỂ · FORM HƯ KHÔNG', x, 402); }
-  }
-  DRG = null; g.restore();
-}
 
 /* ---------- sự kiện của chiêu ---------- */
 function brush(a, a0, a1, r) { // nét mực giờ do Actor.ink() vẽ theo đúng đầu côn
@@ -335,11 +221,18 @@ function dragonHead(x, y, f, s = 1) {
   L([[50, -6], [78, -20 + sw], [96, -44 + sw], [88, -66]], 4, dc('#d2adff')); L([[46, 16 + jaw], [74, 36 - sw], [98, 34 - sw]], 4, dc('#9a5cf0')); // râu
 }
 // rồng chúa của ultimate: vương miện sừng, mắt cháy, lỗ hư không trên trán, hàm tụ năng lượng
-function dragonKing(x, y, f, s, t, open = .5, tilt = 0) {
+const KCC = {}; // màu rồng chúa khi còn là rồng đỏ: xoay các sắc tím sang đỏ theo DRG, giữ nguyên trắng, vàng, đỏ
+function kc(c) {
+  const k = Math.round(dk() * 12); if (k >= 12) return c; const id = c + k; if (KCC[id]) return KCC[id];
+  const m = c[0] === '#' ? [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16)) : c.match(/[\d.]+/g).map(Number), [R_, G_, B_] = m.map(v => v / 255), hi = Math.max(R_, G_, B_), lo = Math.min(R_, G_, B_), d = hi - lo, l = (hi + lo) / 2, sat = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+  let h = !d ? 0 : hi === R_ ? ((G_ - B_) / d + 6) % 6 : hi === G_ ? (B_ - R_) / d + 2 : (R_ - G_) / d + 4; h *= 60; if (h < 220 || h > 320) return KCC[id] = c;
+  h = lerp(367, h, k / 12) % 360; return KCC[id] = `hsla(${h.toFixed(0)},${Math.min(100, sat * 100 + (1 - k / 12) * 22 * Math.min(1, sat * 4)).toFixed(0)}%,${(l * 100).toFixed(0)}%,${m[3] ?? 1})`;
+}
+function dragonKing(x, y, f, s, t, open = .5, tilt = 0, orb = true) {
   if (s <= .05) return;
   g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(f * s, s); g.rotate(tilt);
-  const P = (pts, c, o = '#05020a', lw = 3.5) => { g.beginPath(); pts.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.closePath(); if (o) { g.strokeStyle = o; g.lineWidth = lw; g.lineJoin = 'miter'; g.stroke(); } g.fillStyle = c; g.fill(); };
-  const C = (x_, y_, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x_, y_, Math.max(.5, r), 0, 6.284); g.fill(); };
+  const P = (pts, c, o = '#05020a', lw = 3.5) => { g.beginPath(); pts.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.closePath(); if (o) { g.strokeStyle = kc(o); g.lineWidth = lw; g.lineJoin = 'miter'; g.stroke(); } g.fillStyle = kc(c); g.fill(); };
+  const C = (x_, y_, r, c) => { g.fillStyle = kc(c); g.beginPath(); g.arc(x_, y_, Math.max(.5, r), 0, 6.284); g.fill(); };
   for (const [r, c] of [[230, 'rgba(90,43,166,.16)'], [170, 'rgba(139,79,224,.18)'], [120, 'rgba(210,173,255,.14)']]) C(30, 0, r + Math.sin(t / 6) * 10, c);
   // bờm lửa hai lớp
   for (const [k, c, o] of [[1.3, '#2c1757', '#9a5cf0'], [.9, '#5a2ba6', '#d2adff']]) for (let i = 0; i < 11; i++) {
@@ -388,11 +281,11 @@ function dragonKing(x, y, f, s, t, open = .5, tilt = 0) {
   for (let i = 0; i < 16; i++) { const an = i * .5 - t / 4, r = 21 * (1 - i / 18); C(-20 + Math.cos(an) * r, -52 + Math.sin(an) * r, 3, i < 8 ? '#d2adff' : '#8b4fe0'); }
   // râu rồng
   for (const [sy, amp, c, lw] of [[-6, 34, '#d2adff', 6], [30 + open * 40, -30, '#9a5cf0', 5]]) {
-    g.strokeStyle = c; g.lineWidth = lw; g.lineCap = 'round'; g.beginPath(); g.moveTo(190, sy);
+    g.strokeStyle = kc(c); g.lineWidth = lw; g.lineCap = 'round'; g.beginPath(); g.moveTo(190, sy);
     g.bezierCurveTo(275, sy - amp + Math.sin(t / 6) * 30, 300, sy + amp * 1.6, 385, sy + Math.sin(t / 5) * 55 - amp); g.stroke();
   }
   // khối năng lượng tụ trong miệng
-  if (open > .45) {
+  if (orb && open > .45) {
     const k = (open - .45) / .55, ox = 225, oy = 34 + open * 22, r = 30 + 52 * k + Math.sin(t / 2) * 6;
     for (let i = 3; i >= 1; i--) C(ox, oy, r + i * 24, 'rgba(139,79,224,.2)');
     C(ox, oy, r, '#d2adff'); C(ox, oy, r * .78, '#05020a'); C(ox, oy, r * .3 + Math.sin(t / 3) * 5, '#ffffff');

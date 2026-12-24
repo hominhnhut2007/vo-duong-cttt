@@ -100,7 +100,7 @@ const nz = (i, t, p = 6) => { const n = Math.floor(t / p), f = em(t / p - n); re
 const PHIM = mk(1600, 900);
 function shot(cx, cy, z, draw) {
   const out = g, [c, q] = PHIM, G2 = STYLE.fast ? 1 : 2, qk = shake, dx = Math.sin(cut.t * 1.7) * qk * .5, dy = Math.cos(cut.t * 2.3) * qk * .34; g = q; g.setTransform(G2, 0, 0, G2, 0, 0); g.globalAlpha = 1; g.imageSmoothingEnabled = false; draw(); g = out;
-  z = Math.max(z, 1 + (Math.abs(dx) + 2) / 400 * (shake ? 1 : 0)); g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.translate(cx + dx, cy + dy); g.scale(z / G2, z / G2); g.drawImage(c, 0, 0, W * G2, H * G2, -cx * G2, -cy * G2, W * G2, H * G2); g.restore(); g.imageSmoothingEnabled = false;
+  z = Math.max(z, 1 + (Math.abs(dx) + 2) / 400 * (shake ? 1 : 0)); g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'low'; g.translate(cx + dx, cy + dy); g.scale(z / G2, z / G2); g.drawImage(c, 0, 0, W * G2, H * G2, -cx * G2, -cy * G2, W * G2, H * G2); g.restore(); g.imageSmoothingEnabled = false;
 }
 function plate(x, y, s, a, gold) { g.save(); g.translate(Math.round(x), Math.round(y)); g.rotate(a); g.fillStyle = '#05050a'; g.fillRect(-s - 2, -s * .6 - 2, s * 2 + 4, s * 1.2 + 4); g.fillStyle = '#34353f'; g.fillRect(-s, -s * .6, s * 2, s * 1.2); g.fillStyle = gold ? '#e8b93a' : '#6d7288'; g.fillRect(-s, -s * .6, s * 2, 3); g.restore(); }
 function column(t, w, x = 400) { // cột sét sau lưng, mép gợn trôi êm
