@@ -24,7 +24,7 @@ function sam(x0, y0, x1, y1, { w = 3, c = VOLT[1], amp = 12, seed = 1, fork = 0 
 }
 
 /* ---------- hình học của cây rìu ---------- */
-const BLADE = { 1: [54, 97, 78], 2: [74, 119, 94] }; // cách chỗ nắm: mép trong, mép ngoài, giữa lưỡi
+const BLADE = { 1: [32, 92, 42], 2: [58, 114, 84] }; // cách chỗ nắm: mép trong, mép ngoài, giữa lưỡi
 function axeAt(p, form, x, alt, f) {
   let h;
   if (form === 2) { const K = BODY2.skel(p, 2), v = dir(K.fF, 7); h = [K.wrF[0] + v[0], K.wrF[1] + v[1]]; }

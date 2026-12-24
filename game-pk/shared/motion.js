@@ -45,8 +45,8 @@
       [70, t => ({ torso: 3, head: S(t / 7) * 8 })]],
     tuan: [[56, t => { const q = t % 28 < 14; return q ? { aF: 84, fF: 90, torso: 10 } : { aF: 30, fF: 128, torso: 4 }; }], // đấm gió khởi động
       [60, t => ({ sa: 40 + S(t / 5) * 16, head: S(t / 10) * 5 })]],
-    nhiem: [[60, t => ({ y: -Math.abs(S(t / 5)) * 7 })], // nhún tại chỗ, tay vẫn thủ như ảnh mẫu
-      [60, t => ({ aF: 108, fF: 168 + S(t / 6) * 3 })]] // tay trước đẩy gọng kính
+    nhiem: [[60, t => ({ y: -Math.abs(S(t / 5)) * 7 })], // nhún tại chỗ, tay vẫn đút túi (hay thủ) như lúc đứng
+      [60, t => ({ hip: 0, aF: 108, fF: 168 + S(t / 6) * 3 })]] // bỏ tay chống hông, đẩy gọng kính
   };
   const WAIT = 170, REPEAT = 330; // đứng yên bấy nhiêu khung thì làm cử chỉ, rồi lặp lại
   const GROUNDED = n => /^(idle|run|guard|hit|j\d)$/.test(n);
@@ -101,7 +101,7 @@
 
   const soft = (o, cap) => cap * Math.tanh(o / cap);
   function shape(a, P, crouch, id) { // dáng để vẽ, không đụng vào dáng thật
-    const m = a._mo, p = a.pose, q = { ...p }; if (!m) return q;
+    const m = a._mo, p = a.pose, q = { ...p }; if (!m || p.fix) return q; // fix: tay hay đầu đang chống xuống sàn, giữ đúng dáng để chỗ chống không hở
     if (m.shown && m.prev === p) Object.assign(q, m.shown);
     const flat = !p.rot && !p.turn && !p.ride;
     /* cử chỉ lúc đứng yên */
@@ -143,7 +143,7 @@
 
   /* đang đứng trên đất mà dáng bay, dáng xoay còn trộn dở: chân (hay lưng) không được xuyên qua sàn, nhấc cả người lên vừa đủ. Người cá (Thác) bơi là là nên bỏ qua */
   function floor(a, q, id, opt) {
-    if (a.alt > 0 || !(q.air || q.rot) || q.ride || id === 'thac' || !opt.base || !window.KHUNG || !KHUNG.RIG[id] || !num(q.aF) || !num(q.tL)) return; const c = KHUNG.RIG[id](a.form); if (!c) return;
+    if (a.alt > 0 || q.fix || !(q.air || q.rot) || q.ride || id === 'thac' || !opt.base || !window.KHUNG || !KHUNG.RIG[id] || !num(q.aF) || !num(q.tL)) return; const c = KHUNG.RIG[id](a.form); if (!c) return;
     const B = { ...opt.base(a), y: 0, air: false, rot: 0 }, bone = { ...c, hd: [0, 0, 0], sF: [0, 0, 0, 0], sB: [0, 0, 0, 0] }, up = KHUNG.lowest(c, q, -KHUNG.lowest(bone, B, 0)); if (num(up) && up > 2) q.y = (q.y || 0) - up;
   }
 
