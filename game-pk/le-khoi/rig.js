@@ -222,7 +222,7 @@ function drawBody(p0, form) { // gốc toạ độ: điểm chạm đất
 
 /* ---------- chốt về bảng màu: mỗi điểm ảnh chỉ nhận một màu trong danh sách ---------- */
 const PAL = (Object.values(C).map(h => h.slice(1)).join(' ') + ' 14121c 1a1024 ffffff 000000 f0b48a ' + NP_COLORS + ' 18100c 191813 1a1024 241b15 2d1e18 332019 33261e 392c23 3a2416 3a251d 3b2e24 3c3a2e 403026 403429 5b3e31 6a262c 7a2a30 7fd8ff 85858b 865958 865b40 873f4e 875b40 a8323e aa686c aa7351 b04a50 c4525a c78c78 cda38e d8c3b0 dc7472 e0a07b e2b891 e3b688 e4af8d e6b991 e7bd96 e8b896 e8be9f').split(' ').map(h => [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)));
-const LUT = new Map();
+const LUT = new Map(); let SNAPBOX = null; // cảnh cận chỉ cần chốt màu trong vùng có người
 function snap(cv, ctx2, x, y, w, h) {
   const im = ctx2.getImageData(x, y, w, h), d = im.data;
   for (let i = 0; i < d.length; i += 4) {
@@ -241,7 +241,7 @@ function pixelBody(pose, form, tint, full) { // trả về khung pixel của m�
   const [spr, sctx, spr2, sctx2] = full ? BODY_CPU : BODY_GPU;
   const keep = g; g = sctx; sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.imageSmoothingEnabled = false; sctx.clearRect(0, 0, 600, 420);
   HDEFER = !full; HPOS = null; HPASTE = null; sctx.save(); sctx.translate(SX, SY); drawBody(pose, form); sctx.restore(); HDEFER = false;
-  if (full && !(window.STYLE && STYLE.fast)) snap(spr, sctx, 0, 0, 600, 420); // trong sân: không chốt màu ở cỡ lớn, để STYLE thu nhỏ rồi chốt pixel y như Duy Khương
+  if (full && !(window.STYLE && STYLE.fast)) snap(spr, sctx, ...(SNAPBOX || [0, 0, 600, 420])); // trong sân: không chốt màu ở cỡ lớn, để STYLE thu nhỏ rồi chốt pixel y như Duy Khương
   if (tint) { sctx.globalCompositeOperation = 'source-atop'; sctx.fillStyle = tint; sctx.fillRect(0, 0, 600, 420); sctx.globalCompositeOperation = 'source-over'; }
   g = keep; if (full) return spr;
   sctx2.setTransform(1, 0, 0, 1, 0, 0); sctx2.clearRect(0, 0, 600, 420); sctx2.imageSmoothingEnabled = true; sctx2.imageSmoothingQuality = 'low';
