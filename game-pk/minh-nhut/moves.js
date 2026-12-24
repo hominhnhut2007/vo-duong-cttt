@@ -43,11 +43,11 @@ const A1 = {
 
 const LOW = { tL: -66, kL: -30, tR: 74, kR: -6 };
 const FLY = { flip: 0, air: true, tL: -40, kL: -86, tR: 56, kR: 6, fL: 30, fR: 10 };
-const F = { air: true, flip: 0, tL: -5, kL: -12, tR: 9, kR: -4, fL: 18, fR: 22 };
+const F = { air: true, flip: 0, tL: AGILE.tL, kL: AGILE.kL, tR: AGILE.tR, kR: AGILE.kR, fL: 0, fR: 0 }; // chân thả lỏng đúng ảnh mẫu
 const CMD = { torso: 1, head: -2, aF: 74, fF: 96, aB: -16, fB: -4 }; // nâng điện thoại ra lệnh
 const A2 = {
   ...HURT, jump: JUMP, guard: { k: [[1e9, { ...F, y: -18, torso: -3, aF: 50, fF: 140, aB: 20, fB: 120 }]] },
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 34), c = Math.sin(t / 34 - .9); return { ...F, y: -6 + s * 3, torso: 3 + c, head: -2, aF: 22 + c * 2, fF: 66 + c * 3, aB: -10 - c * 2, fB: 6 + c * 3, tL: -7 + c, kL: -13 + c, tR: 9 - c, kR: 3 - c, fL: 22, fR: 18 }; } },
+  idle: { loop: 1, f: t => ({ ...F, y: -9 + Math.sin(t / 26) * 4 }) }, // lơ lửng nhấp nhô, dáng người đúng ảnh mẫu
   run: { loop: 1, f: t => { const s = Math.sin(t / 10), c = Math.sin(t / 10 - .9); return { ...F, y: -20 + s * 3, torso: 13 + s * 2, head: -8 - s, tL: -14 - s * 7, kL: -32 - c * 10, tR: 4 + s * 7, kR: -22 + c * 9, aF: 28 + s * 7, fF: 80 + c * 11, aB: -32 - s * 9, fB: -14 - c * 10 }; } }, // lướt: tay chân đong đưa trễ theo thân
   j1: { n: 'Điểm Xạ', k: [[4, { ...F, y: -24, torso: -4, aF: 40, fF: 140 }], [4, { ...F, y: -24, torso: 8, aF: 92, fF: 92, aB: -40, fB: -20, x: 8 }, { combo: 1, hit2: 0 }], [10, { ...F, y: -24, torso: 4, aF: 84, fF: 96, x: 8 }]] },
   j2: { n: 'Chéo Hoả', k: [[4, { ...F, y: -30, torso: -6, aF: -20, fF: 30, aB: 120, fB: 170, x: 8 }], [5, { ...F, y: -30, torso: 14, aF: 130, fF: 150, aB: 40, fB: 60, tL: -20, kL: -40, x: 16 }, { combo: 2 }], [12, { ...F, y: -28, torso: 8, aF: 110, fF: 130, x: 16 }]] },

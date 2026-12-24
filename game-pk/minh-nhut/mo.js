@@ -38,7 +38,7 @@ function cutBack() { // cột sáng quỹ đạo và vầng ngắm sau lưng lú
 
 /* ---------- đồ nghề vẽ ---------- */
 function fig(p, form, x, y, k, o = {}) { // người phóng to; o.mirror: bóng lật dưới vũng nước
-  const one = form === 1, s = one ? body1(p, o.tint, { min: 1 }) : pixelBody(p, form, o.tint), ox = one ? BODY1.SX : SX, oy = one ? BODY1.SY : SY, E_ = EYES; if (one) k /= SPRK; /* dạng 1: khung vẽ đã ở cỡ sân */ g.save(); g.imageSmoothingEnabled = false; const al = g.globalAlpha * (o.al ?? 1);
+  const s = than(p, form, o.tint, { min: 1 }), ox = BODY1.SX, oy = BODY1.SY, E_ = EYES; k /= SPRK; /* khung vẽ đã ở cỡ sân */ g.save(); g.imageSmoothingEnabled = false; const al = g.globalAlpha * (o.al ?? 1);
   if (o.mirror) { g.globalAlpha = al * .22; g.save(); g.translate(Math.round(x + (o.wob || 0)), Math.round(y)); g.scale(k, -k * .55); g.drawImage(s, -ox, -oy); g.restore(); }
   g.globalAlpha = al; g.translate(Math.round(x), Math.round(y)); if (o.rot) g.rotate(o.rot); g.scale(k, k); g.drawImage(s, -ox, -oy); g.restore(); return E_;
 }

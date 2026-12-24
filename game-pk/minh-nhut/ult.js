@@ -36,13 +36,8 @@ function prologue(k) { // k: 0 → PRO
   g.fillStyle = '#02040b'; g.fillRect(0, 0, W, H);
   const rg = g.createRadialGradient(400, 215, 20, 400, 215, 380); rg.addColorStop(0, `rgba(34,230,255,${.1 + glow * .28})`); rg.addColorStop(1, 'rgba(2,4,11,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
   auraParticles(k, 70, 0, W, 2.2, '#22e6ff');
-  stamp(EYE_POSE, 2, x0, y0, 1, S);
+  stamp({ ...EYE_POSE, blink: open < .5 ? 1 : 0 }, 2, x0, y0, 1, S); // mắt nhắm rồi mở bằng mảnh đầu riêng
   const eyes = EYES.map(e => [x0 + (e.x - SX) * S, y0 + (e.y - SY) * S]), mid = [(eyes[0][0] + eyes[1][0]) / 2, (eyes[0][1] + eyes[1][1]) / 2];
-  const lw = 13 * S, lh = 9 * S;
-  for (const [cx, cy] of eyes) { // mí mắt: khép kín → hé → mở
-    const cl = lh * (1 - open); if (cl < 1) continue;
-    g.fillStyle = '#c98a5a'; g.fillRect(cx - lw / 2, cy - lh / 2, lw, cl); g.fillStyle = '#7a4a30'; g.fillRect(cx - lw / 2, cy - lh / 2 + cl - S * .8, lw, S * .8);
-  }
   if (glow > 0) { // mắt bừng xanh
     g.save(); g.globalCompositeOperation = 'lighter';
     for (const [cx, cy] of eyes) { const gr = g.createRadialGradient(cx, cy, 2, cx, cy, S * 9); gr.addColorStop(0, `rgba(120,245,255,${.85 * glow})`); gr.addColorStop(1, 'rgba(34,230,255,0)'); g.fillStyle = gr; g.fillRect(cx - S * 10, cy - S * 10, S * 20, S * 20); disc(cx, cy, S * 1.7 * glow, `rgba(34,230,255,${.9 * glow})`); disc(cx, cy, S * .8 * glow, '#ffffff'); }
