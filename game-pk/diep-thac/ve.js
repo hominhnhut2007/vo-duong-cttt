@@ -34,7 +34,7 @@ function plant(M, form, p) {
 function place(M, form, p, G, top) { // dời gốc toạ độ về hông; ngã, nằm thì nhấc lên cho không chỗ nào lún đất
   let y = p.y * U + (p.ride ? -46 : p.air ? (form === 3 ? -80 : -54.6) : -G.d);
   if (p.rot && !p.air) { const t = p.rot * R, low = (v, r) => v[0] * Math.sin(t) + v[1] * Math.cos(t) + r, u = (p.torso - REST[form]) * R, sag = y + Math.max(low(G.L.A, 14), low(G.R.A, 14), low([0, 0], form === 3 ? 20 : 15), low(turn([-14, -top * .6], u), form === 3 ? 18 : 11), low(turn([4, -top], u), form === 3 ? 26 : 16)); if (sag > 0) y -= sag; }
-  if ((!p.air || p.prone) && !p.ride && p.rot <= 0 && !cut) { g.beginPath(); g.rect(-900, -900, 1800, 908); g.clip(); } // đuôi, áo choàng không chọc xuống dưới mặt đất
+  if ((!p.air || p.prone || p.land) && !p.ride && p.rot <= 0 && !cut) { g.beginPath(); g.rect(-900, -900, 1800, 908); g.clip(); } // đuôi, áo choàng không chọc xuống dưới mặt đất
   g.translate(Math.round(p.x * U), Math.round(y)); if (p.rot) g.rotate(p.rot * R);
 }
 const rest = { 2: { L: -4.4, R: 16.6 }, 3: { L: -28.9, R: -7.1 } };

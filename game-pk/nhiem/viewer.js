@@ -17,7 +17,7 @@ class Actor {
       this.i++; this.ft = 0; if (Math.abs(this.pose.rot || 0) >= 359) this.pose = { ...this.pose, rot: 0 }; // lộn đủ một vòng thì về 0, không quay ngược lại
       if (this.i >= a.k.length) {
         if (a.next) this.play(a.next);
-        else { this.x = clamp(this.x + this.pose.x * this.face, 70, W - 70); this.pose = { ...this.pose, x: 0 }; this.play('idle'); }
+        else { this.x = clamp(this.x + this.pose.x * SPRK * this.face, 70, W - 70); this.pose = { ...this.pose, x: 0 }; this.play('idle'); }
         return this.step();
       }
       this.from = this.pose; const ev = a.k[this.i][2]; this.blow = 0; HITDIR = null;
