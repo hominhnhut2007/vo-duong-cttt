@@ -5,7 +5,7 @@ const CHARS = {
   khuong: { name: 'DKDZ', dir: '../duy-khuong/', files: ['rig', 'moves', 'power', 'kiem', 'linh', 'canh', 'luc', 'vung', 'viewer', '../shared/bo-phim', 'chieu', 'quy'] },
   thac: { name: 'Thác Lác', dir: '../diep-thac/', files: ['atlas', 'rig', 'mau', 've', 'moves', 'power', 'ult', 'voice', 'audio', 'viewer', '../shared/bo-phim', 'chieu'] },
   nhut: { name: 'Hồ Bố', dir: '../minh-nhut/', files: ['rig', 'moves', 'power', 'ult', 'mo', 'viewer', '../shared/bo-phim', 'chieu'] },
-  long: { name: 'Côn', vao: 'Tới rồi đây.', dir: '../nhat-minh/', files: ['rig', 'moves', 'power', 'ult', 'mo', 'viewer', '../shared/bo-phim', 'chieu'] },
+  long: { name: 'Côn', vao: 'Tới rồi đây.', dir: '../nhat-minh/', files: ['rig', 'bong', 'vua', 'moves', 'power', 'ult', 'mo', 'viewer', '../shared/bo-phim', 'chieu'] },
   rage: { name: 'Nha Trang', vao: 'Ủa, đánh thiệt hả?', dir: '../silent-ragebaiter/', files: ['rig', 'dang2', 'moves', 'power', 'lua', 'ult', 'bien', 'viewer', '../shared/bo-phim', 'chieu'] },
   khoi: { name: 'Lê Khôi', vao: 'Sấm tới rồi.', dir: '../le-khoi/', files: ['rig', 'moves', 'power', 'sam', 'ult', 'bien', 'viewer', '../shared/bo-phim', 'chieu'] },
   tuan: { name: 'Gia Tuấn', vao: 'Để ta lo.', dir: '../gia-tuan/', files: ['rig', 'moves', 'power', 'luc', 'ult', 'mo', 'viewer', '../shared/bo-phim', 'chieu'] },
