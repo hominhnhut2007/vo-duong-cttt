@@ -102,7 +102,7 @@ function parry2(v, a, spec) {
   if (v.form !== 2 || ['hit', 'launch', 'down', 'lose', 'stun'].includes(v.an) || cut || ult) return false;
   const dmg = spec ? spec[0] : 30;
   if (v.counterT > T && a.an !== 'si') {
-    v.counterT = 0; v.play('pc'); say('Có vậy thôi à?', 70); bubble(v, 'Có vậy thôi à?');
+    v.counterT = 0; v.play('pc'); add(26, t => quyDraw(v.x, GY + 70 + t, 2.2 + t * .03, clamp((26 - t) / 14, 0, 1)), null, 1); fireBurst(v.x + 20 * v.face, GY - 120, 26, 5); roarSfx(.6); say('Có vậy thôi à?', 70); bubble(v, 'Có vậy thôi à?');
     add(3, () => { }, t => { if (t === 2) { const f = foeOf(v), keep = v.face; v.face = f.x > v.x ? 1 : -1; strike(v, [Math.round(dmg * 1.2) + 10, 9999, 16, 'launch', 1], 'counter'); fling(f, 16 * v.face, 6); v.face = keep; } });
     return true;
   }
@@ -143,7 +143,7 @@ function keySfx() { if (!audioCtx()) return; const t = ac.currentTime, o = ac.cr
 function power(x, y, dmg, form) {
   const heavy = dmg >= 40, col = form === 2 ? '#ff7a2a' : '#b8c97a', size = clamp(40 + dmg, 52, 150), rot = rnd(-.5, .5);
   thud(clamp(dmg / 110, .1, 1)); shake = Math.max(shake, clamp(dmg / 4, 4, 22) | 0); punch(clamp(dmg / 600, .03, .14), heavy ? 16 : 9, x, y);
-  add(12, t => { const k = ease(Math.min(1, (t + 2) / 4)), w = Math.max(.5, 1 - t / 12);
+  if (form !== 2) add(12, t => { const k = ease(Math.min(1, (t + 2) / 4)), w = Math.max(.5, 1 - t / 12);
     for (const [a, len] of [[rot - .75, 1.5], [rot + .75, 1.1]]) { const dx = Math.cos(a) * size * len * k, dy = Math.sin(a) * size * len * k; for (const [s, c] of [[9, col], [4, '#ffffff']]) { g.fillStyle = c; g.beginPath(); g.moveTo(x - dx, y - dy); g.lineTo(x - Math.sin(a) * s * w, y + Math.cos(a) * s * w); g.lineTo(x + dx, y + dy); g.lineTo(x + Math.sin(a) * s * w, y - Math.cos(a) * s * w); g.fill(); } }
     ring(x, y, size * (.3 + t * .09), Math.max(.6, 4 - t * .35), '#ffffff'); });
   if (heavy && y > GY - 190) dust(x, GY, 10, 0, 9);
@@ -160,17 +160,18 @@ function fling(tg, vx, vy, { bounces = 2 } = {}) {
 }
 
 /* ---------- sự kiện của chiêu ---------- */
-function strike(a, spec, tag = 'j') { const tg = foeOf(a), hp = tg.hp; hurt(a, spec, tag); if (tg.hp >= hp) return false; const hard = tg.an !== 'guard'; if (spec[3] !== 'soft') power(tg.x - 12 * a.face, GY - 104 - (tg.alt || 0), hard ? spec[0] : 10, a.form); return hard; }
+function strike(a, spec, tag = 'j') { const tg = foeOf(a), hp = tg.hp; hurt(a, spec, tag); if (tg.hp >= hp) return false; const hard = tg.an !== 'guard'; if (spec[3] !== 'soft') power(tg.x - 12 * a.face, GY - 104 - (tg.alt || 0), hard ? spec[0] : 10, a.form); if (a.form === 2 && hard && !ult && spec[3] !== 'soft') rageHit(a, tg, spec[0], spec[3]); return hard; }
 const chest = tg => [tg.x, GY - 110 - (tg.alt || 0)];
 const BUSY = an => !['idle', 'run', 'hit', 'launch', 'down', 'lose', 'win', 'stun'].includes(an);
 function fire(a, e) {
   const tg = foeOf(a), f = a.face;
   if (e.say) { say(e.say); thud(.15); } if (e.dark) dark = e.dark; if (e.flash) flash = e.flash; if (e.shake) shake = e.shake;
+  if (a.form === 2 && (e.hit || e.whack)) fireArc(a, !e.streak && !e.sweep && a.an !== 'kj', !!(e.streak || e.sweep || e.whack && e.whack[1]));
   if (e.hit) strike(a, e.hit, 'j');
   if (e.streak) streaks(a);
   if (e.slap) { const [x, y] = chest(tg); slapSfx(); add(18, t => chip('BẠCH', x + rnd(-2, 2), y - 30 - t, 14, '#d84a3a', '#ffffff', pop(t, 18))); }
   if (e.sweep) { for (let i = 1; i <= 4; i++) dust(a.x + (20 + i * 34) * f, GY, 4, f, 7); }
-  if (e.blink) add(9, t => { for (let i = 0; i < 3; i++) { const x = a.x - f * (24 + i * 8 + t * 5); line(x, GY - a.alt - 30 - i * 26, x - f * (54 - t * 5), GY - a.alt - 30 - i * 26, 2, 'rgba(220,226,236,.8)'); } });
+  if (e.blink) add(9, t => { for (let i = 0; i < 3; i++) { const x = a.x - f * (24 + i * 8 + t * 5); line(x, GY - a.alt - 30 - i * 26, x - f * (54 - t * 5), GY - a.alt - 30 - i * 26, 2, a.form === 2 ? 'rgba(255,150,70,.8)' : 'rgba(220,226,236,.8)'); } });
   if (e.focus) add(11, t => { const x = a.x + 12 * f, y = GY - 120; line(x - 26 - t * 3, y, x + 26 + t * 3, y, Math.max(1, 4 - t / 4), '#e8eaf0'); });
   if (e.dashIn) { const to = tg.x - 78 * f, d = (to - a.x) * f; if (d > 0) { const from = a.x; a.x = clamp(a.x + Math.min(d, e.dashIn) * f, 70, W - 70); streaks(a); dust(from, GY, 5, -f, 6); } }
   // Nhấp Nhả Cửa Cái: trong lúc nhún vai, địch lỡ tay ra đòn, né hay đỡ thì dính Ngơ Ngác
@@ -203,6 +204,7 @@ function fire(a, e) {
   if (e.counter) { a.counterT = T + e.counter; }
   if (e.sigh) { const x = a.x + 14 * f, y = GY - 116; whoosh(); thud(.8); shake = Math.max(shake, 12); // Phì Khói: gầm một tiếng, khói trắng phì ra hai bên, vòng nhiệt đỏ lan rộng
     add(26, t => { for (let i = 0; i < 4; i++) { const r = (t + i * 4) * 14; g.globalAlpha = clamp(1 - r / 340, 0, 1); ring(x, y, r, Math.max(1, 8 - t / 4), i % 2 ? '#ffe08a' : '#ff5a2a'); } g.globalAlpha = 1; for (const d of [-1, 1]) for (let i = 0; i < 3; i++) steamPuff(a.x + d * 9, y + 2 - i * 5, d, clamp(t / 26 - i * .1, 0, 1), 1.7); });
+    const gx = a.x; add(26, () => { }, t => { if (t % 6 === 1 && t < 20) { const d = 62 + (t / 6 | 0) * 74; for (const s of [-1, 1]) if (gx + s * d > 40 && gx + s * d < W - 40) firePillar(gx + s * d); } }); lavaCrack(clamp(gx, 90, W - 90), 1); roarSfx(.8); // cột lửa phụt dần ra hai bên
     if (strike(a, [50, 290, 12, 'launch', 1])) fling(tg, 10 * f, 7); }
   if (e.compact) startUlt(a);
 }
@@ -276,7 +278,7 @@ function auraBack(a) { // dạng 2: mặt quỷ đỏ sau lưng, lửa bốc qua
   g.restore();
 }
 function steamFace(a) { // khói phì ra hai bên má lúc đứng gầm; vẽ trước mặt
-  if (a.form !== 2 || a.an !== 'idle' || cut || (a.pose.al ?? 1) < 1) return; const u = (T % 96) / 44; if (u >= 1) return; const x = a.x + (NECK2[0] + 1) * a.face, y = GY - a.alt + NECK2[1] - 4;
+  rageFront(a); if (a.form !== 2 || a.an !== 'idle' || cut || (a.pose.al ?? 1) < 1) return; const u = (T % 96) / 44; if (u >= 1) return; const x = a.x + (NECK2[0] + 1) * a.face, y = GY - a.alt + NECK2[1] - 4;
   steamPuff(x - 4, y, -1, u, .62); steamPuff(x + 8, y, 1, u, .62);
 }
 function world() { // năng lượng, bot, hết hiệp

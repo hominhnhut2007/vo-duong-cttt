@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FILES = {'duy-khuong': ['rig', 'moves', 'power', 'kiem', 'linh', 'canh', 'luc', 'vung', 'viewer'],
          'diep-thac': ['atlas', 'rig', 'mau', 've', 'moves', 'power', 'ult', 'voice', 'audio', 'viewer'],
          'minh-nhut': ['rig', 'moves', 'power', 'ult', 'mo', 'viewer'],
-         'silent-ragebaiter': ['rig', 'dang2', 'moves', 'power', 'ult', 'bien', 'viewer'],
+         'silent-ragebaiter': ['rig', 'dang2', 'moves', 'power', 'lua', 'ult', 'bien', 'viewer'],
          'nhat-minh': ['rig', 'moves', 'power', 'ult', 'mo', 'viewer'],
          'le-khoi': ['rig', 'moves', 'power', 'sam', 'ult', 'bien', 'viewer'],
          'anh-khoa': ['rig', 'chua-te', 'moves', 'luc', 'loi', 'power', 'ult', 'viewer'],
