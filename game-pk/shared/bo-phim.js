@@ -1,0 +1,187 @@
+/* Bộ phím chung cho mọi nhân vật, và khung để thêm chiêu (nạp ngay sau viewer.js, chạy trong khung riêng của từng nhân vật).
+ *   J+K cùng lúc: biến hình        W+I: dạng 1 là tuyệt chiêu 3 vạch (vi), dạng 2 và 3 là chiêu 1 vạch (wi)
+ *   S+I: dạng 1 là chiêu 1 vạch (wi), dạng 2 và 3 là đại tuyệt chiêu (si)
+ *   K rồi U (ku): chiêu trên không, miễn phí     K rồi I (ki): bổ nhào, 1 vạch
+ * Chiêu mới của từng người nằm ở <nhân vật>/chieu.js, đăng ký bằng BOPHIM.them(bảng chiêu, {...}).
+ * Sát thương trong chieu.js ghi thẳng bằng số máu mất (thanh 1000), BOPHIM.trung tự chia hệ số cân bằng của nhân vật. */
+const BOPHIM = (() => {
+  const KHONG = ['ku', 'ki'], last = { J: -99, K: -99, U: -99, I: -99 };
+  const B = {
+    hs: [1, 1, 1], // hệ số cân bằng của nhân vật theo dạng, xem power() ở dau/arena.js
+    GAN: 7, // J và K cách nhau tối đa chừng này khung thì tính là bấm cùng lúc
+    P(set, n, i = 0, o = {}) { const k = set[n].k[Math.min(i, set[n].k.length - 1)]; return { ...k[1], ...o }; }, // mượn dáng đã đúng khớp của chiêu có sẵn
+    /* them(dang, {...}): dang 1, 2, 3 ứng với A1, A2, A3 (Gia Tuấn: 3 là giấc mơ Adam). gia: giá năng lượng, bỏ trống thì ku 0, vi 300, còn lại 100 */
+    them(dang, moves) {
+      const set = dang === 1 ? A1 : dang === 2 ? A2 : A3, ds = dang === 1 ? typeof M1 !== 'undefined' && M1 : dang === 2 ? typeof M2 !== 'undefined' && M2 : typeof M3 !== 'undefined' && M3;
+      for (const n in moves) {
+        const m = moves[n]; m.moi = 1; m.gia = m.gia ?? (n === 'ku' ? 0 : n === 'vi' ? 300 : 100); set[n] = m;
+        if (ds) ds.push([{ ku: 'K+U', ki: 'K+I', vi: 'W+I' }[n] || (dang === 1 ? 'S+I' : 'W+I'), n, m.n + (m.gia ? ` (${m.gia / 100} vạch)` : '')]);
+      }
+    },
+    nguc: (v = foe()) => [v.x, GY - 74 - (v.alt || 0)],
+    foe: () => foe(),
+    on: (a, n) => a.an === n && !over,
+
+    /* đòn trúng: d là số máu mất. Trả về 1 nếu trúng thật (địch không né, không đỡ hụt) */
+    trung(a, d, o = {}) {
+      const l = a.landed, f = a.face, v = foe(a); a.landed = 0; if (o.tu !== undefined && v.x !== o.tu) a.face = v.x > o.tu ? 1 : -1; // o.tu: đòn nổ từ điểm này, hất ra hai phía
+      hurt(a, [d / (B.hs[a.form - 1] || 1), o.range || 9999, o.kb || 0, o.kind || 0, 1], o.tag || 0, 1);
+      a.face = f; const ok = a.landed; a.landed = l || ok; return ok;
+    },
+    gan: (x, w, h = 170, v = foe()) => Math.abs(v.x - x) < w && (v.alt || 0) < h && v.hp > 0,
+
+    /* giữ người lơ lửng trong n khung khi còn đang ra chiêu */
+    treo(a, n, vy = .42) { const an = a.an; add(n, () => { }, () => { if (a.an === an && a.alt > 0) a.vy = vy; }); },
+    /* bổ nhào: từ độ cao hiện tại lao xuống đất, đổ dần về phía địch, chạm đất mới sang khung kế. xong(a) chạy lúc chạm đất */
+    lao(a, o) {
+      const an = a.an, i0 = a.i, v = o.v || 13, tg = foe(a), n = Math.max(3, a.alt / v), tam = clamp((tg.x - a.x) * a.face - (o.lech ?? 20), o.min || 0, o.max || 250); let het = 0;
+      add(60, t => { if (!het && o.ve && a.an === an) o.ve(t, a.x, GY - a.alt); }, t => {
+        if (het) return; if (a.an !== an || a.i !== i0 || over) { het = 1; return; }
+        a.ft = 1; if (a.alt > 0) { a.vy = -v; a.x = clamp(a.x + tam / n * a.face, 70, W - 70); } else { het = 1; a.alt = a.vy = 0; a.ft = 999; o.xong(a, a.x); }
+      }, o.under);
+    },
+    /* đạn bay: {x, y, vx, vy, g, r, life, ve(x, y, t, goc), trung(x, y), dat(x), xuyen, duoi (độ bám địch)} */
+    dan(a, o) {
+      let x = o.x, y = o.y, vx = o.vx, vy = o.vy || 0, het = 0, da = 0; const r = o.r || 16, duoi = [];
+      add(o.life || 70, t => { if (!het && t >= (o.cho || 0)) o.ve(x, y, t, Math.atan2(vy, vx), duoi); }, t => {
+        if (het || t < (o.cho || 0)) return; const v = foe(a), [cx, cy] = B.nguc(v);
+        if (o.duoi) { const k = Math.atan2(cy - y, cx - x), s = Math.hypot(vx, vy); vx += (Math.cos(k) * s - vx) * o.duoi; vy += (Math.sin(k) * s - vy) * o.duoi; }
+        duoi.unshift([x, y]); if (duoi.length > (o.dai || 6)) duoi.pop();
+        x += vx; y += vy; vy += o.g || 0;
+        if ((!da || o.xuyen) && Math.abs(cx - x) < r + 26 && Math.abs(cy - y) < r + 62 && v.hp > 0) { if (!da) { da = 1; o.trung && o.trung(x, y); if (!o.xuyen) { het = 1; return; } } }
+        if (y > GY - 6 && vy > 0) { if (o.dat) o.dat(x); het = 1; }
+        if (x < -90 || x > W + 90) het = 1;
+      }, o.under);
+    },
+    /* nổ mặt đất: một sóng, bụi, vết nứt; cỡ theo k */
+    no(x, k, c1, c2) {
+      shake = Math.max(shake, 8 + 12 * k); punch(.03 + .04 * k, 10, x, GY - 40); crack(x, k > .7); dust(x, GY, 6 + 10 * k | 0, 0, 7); debris(x, GY - 6, 5 + 9 * k | 0);
+      const M = Array.from({ length: 9 + 5 * k | 0 }, (_, i) => [i, rnd(-6, 6), rnd(.55, 1), rnd(5, 9)]);
+      add(20, t => { const u = 1 - (1 - t / 20) ** 2.4, R = (62 + 120 * k) * u, n = M.length; // mảnh lửa đất: gai nhọn toé ra hai bên, thấp dần ra mép
+        for (const [i, j, z, w] of M) { const q = (i / (n - 1) - .5) * 2, X = x + q * R + j, h = (64 + 46 * k) * z * (1 - Math.abs(q) * .6) * (1 - t / 20), l = q * h * .75; if (h < 3) continue;
+          for (const [e, c] of [[0, c2], [3, c1]]) if (w > e) { g.fillStyle = c; g.beginPath(); g.moveTo(X - w + e, GY + 2); g.lineTo(X + l, GY - h * (e ? .72 : 1)); g.lineTo(X + w - e, GY + 2); g.fill(); } } });
+    },
+    vet(D, r, c, k = .5) { for (let i = D.length - 1; i > 0; i--) { g.globalAlpha = k * (1 - i / D.length); disc(D[i][0], D[i][1], Math.max(1, r * (1 - i / (D.length + 1))), c); } g.globalAlpha = 1; },
+    chu(s, x, y, c = '#fff', cx = 14) { g.save(); g.font = `900 ${cx}px Consolas,"Arial Black",sans-serif`; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#1a1024'; g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y); g.restore(); },
+
+    /* giữ địch trong dáng trúng đòn khi đang bị trói, bị cuốn */
+    giu(v) { if (v.hp > 0 && !['hit', 'lose', 'win'].includes(v.an)) v.play('hit'); v.vy = 0; },
+    /* tên tuyệt chiêu đóng xuống giữa màn */
+    ten(s, c1, c2) { add(54, t => { const k = t < 7 ? 1 + (1 - t / 7) ** 2 * 1.8 : 1, A = g.globalAlpha; g.save(); g.globalAlpha = A * Math.min(1, t / 4, (54 - t) / 9); g.translate(400 + (t > 6 && t < 14 ? (t % 2 ? 3 : -3) : 0), 118); g.transform(k, 0, -.12 * k, k, 0, 0); g.textAlign = 'center'; g.lineJoin = 'round'; g.font = '900 46px "Arial Black","Segoe UI",sans-serif'; for (const [w, c] of [[15, '#0c0714'], [7, c2]]) { g.lineWidth = w; g.strokeStyle = c; g.strokeText(s, 0, 0); } g.fillStyle = c1; g.fillText(s, 0, 0); g.restore(); }); },
+
+    /* nhấn phím chiêu. K: phím nào đang giữ {W, S, J, K}; act, jump: hàm ra chiêu và nhảy của nơi gọi */
+    nut(k, K, act, jump) {
+      const f = me.form, S = me.set(), sw = !!(f === 2 && B.doiSU), t0 = { ...last }, up = K.W, dn = K.S; last[k] = T;
+      if (k === 'J' || k === 'K') { // J+K cùng lúc: biến hình
+        const o = k === 'J' ? 'K' : 'J';
+        if (K[o] && T - t0[o] <= B.GAN) { if (B.cap && f === 2) return act('cap'); if (f === 1 && (route() || me.rescue && me.hp <= 350 && ['hit', 'launch', 'down', 'stun'].includes(me.an))) return act('tf'); }
+      }
+      if (k === 'K') {
+        if (!(me.alt > 0)) me.nku = me.nki = 0;
+        for (const [p, n] of [['U', 'u'], ['I', 'i']]) if (T - t0[p] <= 4 && me.an === n && me.i <= 0 && S['k' + n] && S['k' + n].moi && !me.bkx) { // U hoặc I bấm sớm hơn K một chút: vẫn hiểu là K+U, K+I
+          me.en = Math.min(300, me.en + (last.gia || 0)); fx = fx.filter(q => q.t > 5); me.play('idle'); me.inSk = 0; jump(); return act('k' + n);
+        }
+        return jump();
+      }
+      const e0 = me.en, troi = me.an === 'jump' && !me.bkx;
+      if (k === 'J') return act(dn ? (sw ? 'su' : 'sj') : 'j');
+      if (k === 'U') act(troi && S.ku && !(B.wuTroi && f === 2 && up) ? 'ku' : up ? 'wu' : dn ? (sw ? 'sj' : 'su') : 'u');
+      if (k === 'I') act(troi && S.ki ? 'ki' : dn ? (f === 1 ? 'wi' : 'si') : up ? (f === 1 ? 'vi' : 'wi') : 'i');
+      last.gia = Math.max(0, e0 - me.en);
+    },
+    act(n, goc) {
+      if (cut || over || ult) return; const S = me.set();
+      if (n === 'tf' || n === 'cap') { if (me.an === 'j1' && me.t < 9 || me.an === 'jump' && me.t < 12) { me.alt = me.vy = 0; me.play('idle'); } return goc(n); }
+      if (n === 'vi' && !S.vi) n = S.qz ? 'qz' : 'wi'; if (n === 'wi' && !S.wi) n = 'i';
+      const m = S[n]; if (!m || !m.moi || me.bkx) return goc(n);
+      if (me.axeOut || me.away) return; // rìu, cầu, giáo còn đang bay
+      const free = FREE.includes(me.an), khong = KHONG.includes(n);
+      if (khong && free) { me.nku = me.nki = 0; me.vy = 8.4; go('jump'); } // nút bấm ở trang xem: tự nhảy rồi ra chiêu
+      if (khong) { if (me.an !== 'jump' || (n === 'ku' ? me.nku >= 2 : me.nki >= 1)) return; } // một lần rời đất: hai K+U, một K+I
+      else if (!free && !(me.landed && (/^(j\d|sj|u|wu|su)$/.test(me.an)) && !(me.chain || []).includes(n))) return;
+      if (me.en < m.gia) return say(m.gia > 100 ? 'Cần đủ ' + m.gia / 100 + ' vạch' : 'Chưa đủ năng lượng', 50);
+      if (m.chan && m.chan(me)) return;
+      me.en -= m.gia; me.ult = free || khong ? 1 : .85; if (me.phase) me.phase = 0;
+      if (!free && !khong) { settle(); me.chain = [...(me.chain || []), n]; } aim();
+      if (khong) { me[n === 'ku' ? 'nku' : 'nki'] = (me[n === 'ku' ? 'nku' : 'nki'] || 0) + 1; me.vy = me.alt < 70 ? 7.2 : 3.2; me.fly = 0; }
+      go(n);
+    }
+  };
+  const foe = a => a === dm ? me : dm;
+  { const f0 = fire; fire = function (a, e) { B.trong(a.an, () => { f0(a, e); if (e && e.fn) e.fn(a); }); }; } // khung nào có { fn } thì chạy hàm đó, sau các sự kiện cũ
+
+  /* ---------- GỌN: chỉ chiêu có phím I (i, wi, si, vi, ki, qz) và biến hình được bày hiệu ứng lớn ----------
+   * Mỗi hiệu ứng nhớ nó sinh ra từ chiêu nào (f.goc). Chiêu còn lại (J, U, W+U, S+U, K+J, K+U, lướt...) thì:
+   *   không vòng sóng, tia nổ, nền tối, chớp trắng, âm bản, nứt đất, đá văng; rung và zoom rất nhẹ; bụi, tàn lửa ít lại; dấu trúng đòn là một chớp nhỏ.
+   * Chỉ đổi phần nhìn: sát thương, khung khựng, chỗ đứng vẫn như cũ. Trong chieu.js, moves.js muốn biết đang gọn hay không thì hỏi BOPHIM.gon(). */
+  const GON = /^(j\d|jr|sj|wj|kj|kjl|pc|u|yank|wu|swing|su|su2|shock|sr|phan|ku|dash|gq|cs|dodge|chase)$/, BO = { t: 0, life: 0, draw() { } };
+  let goc = null, trongVa = 0, duocVong = 0; // goc: chiêu đang sinh hiệu ứng; trongVa: đang ở trong impact()
+  B.gon = () => { const n = goc ?? (typeof me !== 'undefined' && me ? me.an : ''); return GON.test(n) && !cut && !ult; };
+  B.goi = f => { // add() ở viewer.js gọi vào đây
+    const n = f.goc = goc ?? (me ? me.an : ''); if (trongVa && f.under && B.gon()) return { ...BO };
+    if (GON.test(n)) { const v = f.draw; f.draw = t => { const k = goc; goc = n; try { v(t); } finally { goc = k; } }; }
+    if (f.tick) { const k = f.tick; f.tick = t => B.trong(n, () => k(t)); } return f;
+  };
+  B.trong = (n, chay) => { // chạy một đoạn của chiêu n; chiêu cần gọn thì chặn rung, chớp, nền tối, zoom
+    const k = goc; goc = n; if (!B.gon()) { try { return chay(); } finally { goc = k; } }
+    const s = shake, l = flash, d = dark, tran = /^(j[1-3]|dash|ku)$/.test(n) ? 3 : 5;
+    try { return chay(); } finally { shake = Math.max(s, Math.min(shake, tran)); flash = Math.min(flash, l); dark = Math.min(dark, d); goc = k; }
+  };
+  B.vong = f => { duocVong++; try { f(); } finally { duocVong--; } }; // vòng tròn báo tầm, không phải sóng nổ: cho vẽ
+  B.cham = (x, y, r, d, c) => { const M = Array.from({ length: 5 }, (_, i) => [i / 5 * 6.283 + rnd(-.3, .3), rnd(.65, 1.1)]); // dấu trúng đòn gọn: năm gai ngắn quanh một đốm sáng, 8 khung là tắt
+    add(8, t => { const k = Math.min(1, (t + 1) / 3), m = 1 - t / 9; for (const [w, q, z] of [[5, '#1a1024', 1.15], [3.4, c, 1], [1.6, '#ffffff', .6]]) { g.fillStyle = q; for (const [a, l] of M) { const L = r * l * k * z * (Math.cos(a) * d > .3 ? 1.5 : 1), u = Math.cos(a), v = Math.sin(a), h = w * m; g.beginPath(); g.moveTo(x - v * h, y + u * h); g.lineTo(x + u * L, y + v * L); g.lineTo(x + v * h, y - u * h); g.fill(); } } }); };
+  B.noGon = (x, y, R, P) => { // vụ nổ gọn: một chùm khói lửa nhỏ, 16 khung là tan, không cột sáng, không tia dài
+    const r0 = clamp(R * .42, 24, 58), sd = rnd(0, 99), C = Array.from({ length: 6 }, () => [rnd(-4, 4), -rnd(2, 7), rnd(3, 6)]), h = i => { const v = Math.sin(i * 127.1 + sd) * 43758.5; return v - Math.floor(v); };
+    const khoi = (r, k) => { g.beginPath(); for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283, z = r * (i % 2 ? .98 + h(i + k) * .3 : .66 + h(i + k) * .22); g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * z, y + Math.sin(a) * z); } g.closePath(); };
+    add(16, t => { const u = Math.min(1, (t + 1) / 5), v = clamp((t - 5) / 10, 0, 1), k = t >> 2; if (v < 1) { g.save(); if (v > 0) { khoi(r0 * v * 1.02, k + 9); g.rect(x + r0 * 2, y - r0 * 2, -r0 * 4, r0 * 4); g.clip('evenodd'); } for (const [z, c] of [[1.06, P[5]], [1, P[3]], [.72, P[2]], [.42, P[0]]]) { g.fillStyle = c; khoi(r0 * z * (.4 + .6 * u), k); g.fill(); } g.restore(); }
+      for (const [vx, vy, z] of C) { const q = Math.max(1, z * (1 - t / 16)); g.fillStyle = P[2]; g.fillRect(Math.round(x + vx * t), Math.round(y + vy * t + .3 * t * t), q, q); } });
+  };
+  const thay = (cu, moi) => (...a) => B.gon() ? moi(cu, ...a) : cu(...a), KO = () => { }, it = (n, k, min = 2) => Math.max(min, Math.round(n * k));
+  if (typeof impact === 'function') impact = (f => (...a) => { trongVa++; try { return f(...a); } finally { trongVa--; } })(impact);
+  if (typeof impactStar === 'function') impactStar = thay(impactStar, (f, x, y, r, d, c) => B.cham(x, y, clamp(r * .45, 13, 30), d, c));
+  if (typeof burstFx === 'function') power = thay(power, (f, x, y, dmg, form) => { thud(clamp(dmg / 110, .1, .7)); if (B.mau && B.mau[form]) B.cham(x, y, clamp(14 + dmg * .12, 16, 30), me.face, B.mau[form]); });
+  if (typeof punch === 'function') punch = thay(punch, (f, k, ...a) => f(Math.min(k * .4, .02), ...a));
+  if (typeof dust === 'function') dust = thay(dust, (f, x, y, n = 10, d = 0, s = 7) => f(x, y, Math.min(4, it(n, .35)), d, Math.min(s, 6)));
+  if (typeof ring === 'function') ring = (f => (x, y, r, ...a) => { if (r <= 22 || duocVong || !B.gon()) f(x, y, r, ...a); })(ring);
+  if (typeof crack === 'function') crack = thay(crack, KO);
+  if (typeof debris === 'function') debris = thay(debris, KO);
+  if (typeof burstFx === 'function') burstFx = thay(burstFx, KO);
+  if (typeof streaks === 'function') streaks = thay(streaks, KO);
+  if (typeof invert === 'function') invert = thay(invert, KO);
+  if (typeof negate === 'function') negate = thay(negate, KO);
+  if (typeof kickArc === 'function') focus = thay(focus, KO);
+  if (typeof impactFrame === 'function') impactFrame = thay(impactFrame, KO);
+  if (typeof rushLines === 'function') rushLines = thay(rushLines, KO);
+  if (typeof lavaCrack === 'function') lavaCrack = thay(lavaCrack, KO);
+  if (typeof crackle === 'function') crackle = thay(crackle, KO);
+  if (typeof scorch === 'function') scorch = thay(scorch, KO);
+  if (typeof rageWave === 'function') rageWave = thay(rageWave, KO);
+  if (typeof stamp1 === 'function') stamp1 = thay(stamp1, KO);
+  if (typeof jolt === 'function') jolt = thay(jolt, (f, z, an, amp, ms) => f(z * .25, an, amp * .3, ms));
+  if (typeof hitMark === 'function') hitMark = thay(hitMark, (f, x, y, r, ...a) => f(x, y, Math.min(r, 40), ...a));
+  if (typeof hitSam === 'function') hitSam = thay(hitSam, (f, x, y, a, dmg, form) => f(x, y, a, Math.min(dmg, 38), form));
+  if (typeof hitGio === 'function') hitGio = thay(hitGio, (f, x, y, a, dmg, form) => f(x, y, a, Math.min(dmg, 38), form));
+  if (typeof hitLoi === 'function') hitLoi = thay(hitLoi, (f, x, y, a, dmg) => f(x, y, a, Math.min(dmg, 38), 0));
+  if (typeof hotStar === 'function') hotStar = thay(hotStar, (f, x, y, lv, d) => f(x, y, Math.min(lv, 1), d));
+  if (typeof sparks === 'function') sparks = thay(sparks, (f, x, y, c, n = 9) => f(x, y, c, it(n, .5, 3)));
+  if (typeof embers === 'function') embers = thay(embers, (f, x, y, n = 8, ...a) => f(x, y, it(n, .4), ...a));
+  if (typeof smoke === 'function') smoke = thay(smoke, (f, x, y, n = 4, ...a) => f(x, y, it(n, .4), ...a));
+  if (typeof darkSmoke === 'function') darkSmoke = thay(darkSmoke, (f, x, y, n, ...a) => f(x, y, it(n, .4), ...a));
+  if (typeof drops === 'function') drops = thay(drops, (f, x, y, n, ...a) => f(x, y, it(n, .5), ...a));
+  if (typeof stardust === 'function') stardust = thay(stardust, (f, x, y, n, ...a) => f(x, y, it(n, .4), ...a));
+  if (typeof blast === 'function') blast = thay(blast, (f, x, y, R, P, o = {}) => { if (typeof burstFx === 'function') thud(clamp(R / 140, .4, .8)); B.noGon(x, y, R * (o.lite ? .75 : 1), P || PAL.chu); });
+  if (typeof xichDat === 'function') { xichDat = thay(xichDat, KO); rubble = thay(rubble, KO); }
+  if (typeof sealMark === 'function') sealMark = thay(sealMark, KO);
+  { const no0 = B.no; B.no = (x, k, ...a) => B.gon() ? dust(x, GY, 8) : no0(x, k, ...a); } // nổ mặt đất: chiêu gọn chỉ còn chút bụi
+  if (typeof tear === 'function') tear = thay(tear, KO);
+  if (typeof callout3 === 'function') callout3 = thay(callout3, KO);
+  if (typeof beam === 'function') { beam = thay(beam, (f, x, w, l, ...a) => f(x, Math.min(w * .3, 9), Math.round(l * .6), ...a)); dome = thay(dome, KO); spikes = thay(spikes, (f, x, d, n, st, h, k) => f(x, d, Math.ceil(n * .5), st, h * .5, k)); }
+  if (typeof starburst === 'function') starburst = thay(starburst, (f, x, y, r, n = 18, ...a) => f(x, y, r * .55, it(n, .6), ...a));
+  if (typeof portalFx === 'function') portalFx = thay(portalFx, (f, x, y, r, l) => f(x, y, r * .7, l));
+  if (typeof inkSplash === 'function') { inkSplash = thay(inkSplash, (f, x, y, d, n, c) => f(x, y, d, it(n, .3), c)); cutLine = thay(cutLine, (f, x, y, d, l, c) => f(x, y, d, l * .38, c)); }
+  { const a0 = act; act = function (n) { return B.act(n, a0); }; }
+  for (const L of [typeof M1 !== 'undefined' && M1, typeof M2 !== 'undefined' && M2]) if (L) for (const m of L) { // bảng nút ở trang xem ghi theo phím mới
+    if (m[1] === 'tf') m[0] = 'J+K'; if (m[1] === 'qz') m[0] = 'W+I'; if (m[1] === 'wi' && L === M1) m[0] = 'S+I';
+  }
+  return B;
+})();

@@ -74,7 +74,7 @@ function plant(a) {
 const GAP = { 1: 130, 2: 170 };
 function reset(form = 1) { ult = null; cam.t = 0; over = 0; fx = []; dark = flash = shake = stop = combo = 0; buf = null; cut = null; KICK = IMP = null; me = new Actor(260, 1, form); dm = new Actor(me.x + GAP[me.form], -1, 1); say(''); $('name').textContent = ''; buttons(); }
 function say(s, t = 90) { $('say').textContent = s; sayT = s ? t : 0; }
-const add = (life, draw, tick, under) => fx.push({ t: 0, life, draw, tick, under });
+const add = (life, draw, tick, under) => fx.push(BOPHIM.goi({ t: 0, life, draw, tick, under }));
 const foeOf = a => a === dm ? me : dm;
 function hurt(a, spec, tag) { // trúng đòn ở trang xem (sân đấu thay bằng trọng tài chung)
   let [dmg, range, kb, kind, all] = spec; const v = foeOf(a), d = (v.x - a.x) * a.face; if ((all ? Math.abs(d) : d) < (all ? 0 : -40) || Math.abs(d) > range || over || ult && tag !== 'ult') return;
@@ -91,7 +91,7 @@ function num(n, x, y, s) { const st = String(n); x -= st.length * 2 * s; for (co
 
 /* ---------- phím bấm ---------- */
 const key = {};
-const M1 = [['J', 'j', 'Vân Thủy Liên Chưởng (5 nhịp)'], ['U', 'u', 'Nghịch Lưu Chuyển: gạt đòn 0,35 giây'], ['W+U', 'wu', 'Liên Hoàn Thủy Vũ'], ['S+U', 'su', 'Xung Ba Chưởng'], ['I', 'i', 'Thủy Vũ Xung Ba (1 vạch)'], ['W+J', 'wj', 'Thăng Chưởng'], ['S+J', 'sj', 'Trầm Lãng (phá đỡ)'], ['K J', 'kj', 'Giáng Thủy'], ['S+I', 'tf', 'Berserk (đầy thanh Nộ)'], ['L', 'dash', 'Lướt Sóng'], ['K', '', 'Nhảy'], ['S', 'guard', 'Thủ (giữ)']];
+const M1 = [['J', 'j', 'Vân Thủy Liên Chưởng (5 nhịp)'], ['U', 'u', 'Nghịch Lưu Chuyển: gạt đòn 0,35 giây'], ['W+U', 'wu', 'Liên Hoàn Thủy Vũ'], ['S+U', 'su', 'Xung Ba Chưởng'], ['I', 'i', 'Thủy Vũ Xung Ba (1 vạch)'], ['W+J', 'wj', 'Thăng Chưởng'], ['S+J', 'sj', 'Trầm Lãng (phá đỡ)'], ['K J', 'kj', 'Giáng Thủy'], ['J+K', 'tf', 'Berserk (đầy thanh Nộ)'], ['L', 'dash', 'Lướt Sóng'], ['K', '', 'Nhảy'], ['S', 'guard', 'Thủ (giữ)']];
 const M2 = [['J', 'j', 'Ravage: quét, húc vai hất, bổ sập'], ['U', 'u', 'Raze'], ['W+U', 'wu', 'Guillotine (dùng được trên không)'], ['S+U', 'su', 'Drag to Hell (chụp, xuyên đỡ)'], ['I', 'i', 'Raze Guillotine (1 vạch)'], ['W+J', 'wj', 'Hất Trời'], ['S+J', 'sj', 'Cắm Đất'], ['K J', 'kj', 'Bổ Không'], ['S+I', 'si', 'ECLIPSE (3 vạch)'], ['L', 'dash', 'Lao Vồ, đang trúng đòn thì Truy Kích'], ['K', '', 'Nhảy'], ['S', 'guard', 'Thủ (giữ)']];
 const SP = ['u', 'wu', 'su'], COST = { 1: { i: 100 }, 2: { i: 100, si: 300 } };
 function go(n) { buf = null; me.play(n); $('name').textContent = me.set()[n].n || ''; }
@@ -121,7 +121,9 @@ function buttons() {
 }
 const code = e => e.code.replace('Key', '').replace('Digit', '');
 addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const k = code(e), first = !key[k]; key[k] = 1; if (!first) return; if (k === '1') reset(1); if (k === '2') reset(2); if (k === '4') reset(3); if (k === 'T') toggleSlow(); if (k === '3') fill(); if (k === 'B') toggleBot(); if (cut || over || ult) return;
-  if (k === 'L') act('dash'); if (k === 'J') act(key.S ? 'sj' : 'j'); if (k === 'U') act(key.W ? 'wu' : key.S ? 'su' : 'u'); if (k === 'I') act(key.S ? (me.form === 1 ? 'tf' : 'si') : 'i'); if (k === 'K' && FREE.includes(me.an)) { me.vy = 8.4; go('jump'); } });
+  if (k === 'L') act('dash');
+  if ('JUIK'.includes(k)) BOPHIM.nut(k, key, act, () => { if (FREE.includes(me.an) && !cut) { me.vy = 8.4; go('jump'); } });
+});
 addEventListener('keyup', e => { key[code(e)] = 0; }); addEventListener('blur', () => { for (const k in key) key[k] = 0; });
 
 /* ---------- sân + vòng lặp của trang xem ---------- */
