@@ -120,7 +120,7 @@ class Actor {
     octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(px, py); octx.scale(this.face, 1); const cl = this.form === 2 && this.bong, bc = cl && drawClaw(1, this.pose, 'B', cl.B, this.life);
     if (cl && this.drake) { this.drake.ang = (this.pose.torso - REFA.torso) * .35 + this.pose.head + (this.pose.rot || 0); const dk = drawDrake(this.pose, this.drake, this.life); if (dk) octx.drawImage(dk, -SX, -SY); } // rồng bóng sau lưng
     octx.drawImage(s, -SX, -SY); if (!tint && this.form === 2) { octx.restore(); rim(s, px, py, this.face, '#7a3fe0'); octx.save(); octx.translate(px, py); octx.scale(this.face, 1); } if (bc) octx.drawImage(bc, -SX, -SY); // bóng trùm lên cả cẳng tay nên vẽ sau người
-    if (cl) { const fc = drawClaw(0, this.pose, 'F', cl.F, this.life); if (fc) octx.drawImage(fc, -SX, -SY); } octx.restore();
+    if (cl) { const fc = drawClaw(0, this.pose, 'F', cl.F, this.life); if (fc) octx.drawImage(fc, -SX, -SY); if (this.drake) { const ms = drawMist(this.pose, clamp((this.eat - .5) / .4, 0, 1) * (this.pose.rot ? 0 : 1), clamp(1 - this.alt / 14, 0, 1), this.life); if (ms) octx.drawImage(ms, -SX, -SY); } } octx.restore();
     if (!tint && this.form === 1 && !FREE.includes(this.an)) rim(s, px, py, this.face, '#a8231c');
     const cy = Math.round(GY - this.alt - (this.passT ? this.passY : 105) * SPRK);
     if (this.passT) this.twist(Math.round(this.x), cy, Math.sin(this.passT / 16 * Math.PI));
