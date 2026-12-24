@@ -4,16 +4,16 @@ const SPRING = ['torso', 'head', 'aB', 'fB', 'aF', 'fF', 'tL', 'kL', 'tR', 'kR',
 const HIT_EV = ['hit', 'flurry', 'push', 'counter', 'wave'], cham = e => e && HIT_EV.some(n => e[n]);
 class Actor {
   constructor(x, face, form) { Object.assign(this, { x, face, form: form === 3 ? 1 : form, xich: form === 3 ? 1 : 0, vy: 0, alt: 0, hp: 1000, en: 100, ap: 0, chain: [], landed: 0, ult: 1, tich: 0, tichT: 0, heat: 0, chip: .15, enK: form === 3 ? 1.25 : 1, acc: 0 }); this.pose = { ...this.base() }; this.play('idle'); }
-  base() { return this.form === 2 ? ARMOR : IDLE; }
+  base() { return BASE[vform(this)]; }
   set() { return this.form === 2 ? A2 : A1; }
   play(n) { this.an = n; this.landed = 0; if (FREE.includes(n)) this.chain = []; this.t = 0; this.i = -1; this.ft = 0; this.from = this.pose; this.low = this.cutshot = this.grab = 0; if (n !== 'su2') this.haul = 0; if (n !== 'chase') this.chase = 0; if (n !== 'pc') this.drv = null; }
   step() {
     if (this === me && cut) { this.pose = cutPose(cut.t); this.sp = null; bladeStep(this); return; }
-    pulse(this); this.step1(); this.acc += tempo(this) - 1; if (this.acc >= 1) { this.acc -= 1; this.step1(); } // tích tầng, Xích Lưu, máu thấp: thỉnh thoảng chạy thêm một nhịp
+    pulse(this); this.step1(); this.acc += tempo(this) - 1; if (this.acc >= 1) { this.acc -= 1; this.step1(); } plant(this); // tích tầng, Xích Lưu, máu thấp: thỉnh thoảng chạy thêm một nhịp
   }
   step1() {
     const S = this.set(), a = S[this.an] || S.hit; this.t++; const P0 = this.pose;
-    if (a.f) { const q = { ...this.base(), ...a.f(this.t) }; this.wrap(q); const old = this.pose; this.pose = q; this.flow(old, q, this.an === 'guard' ? .5 : this.an === 'run' ? .42 : .3, .9); return; }
+    if (a.f) { const q = { ...this.base(), ...a.f(this.t, this) }; this.wrap(q); const old = this.pose; this.pose = q; this.flow(old, q, this.an === 'guard' ? .5 : this.an === 'run' ? Math.min(.95, .35 + this.t * .04) : .3, .9); return; }
     if (this.i < 0 || this.ft >= a.k[this.i][0]) {
       if (this.i >= 0 && a.k[this.i][3] === 'land' && this.alt > 5) { if (this.vy > -8) this.vy = -8; return; }
       this.i++; this.ft = 0;
@@ -21,15 +21,15 @@ class Actor {
       if (this.pose.rot) { this.pose = { ...this.pose, rot: ((this.pose.rot + 180) % 360 + 360) % 360 - 180 }; if (a.k[this.i][1].rot === 360 && this.i && a.k[this.i - 1][1].rot === 360) this.pose.rot += 360; }
       this.from = this.pose; if (a.k[this.i][2]) { const n = this.an; fire(this, a.k[this.i][2]); if (this.an !== n) return; }
     }
-    const k = a.k[this.i]; this.ft++; const raw = typeof k[1] === 'function' ? k[1](this.ft, k[0]) : k[1], to = { ...this.base(), ...raw }, old = this.pose; if (this.i === 0) this.wrap(to);
+    const k = a.k[this.i]; this.ft++; const raw = typeof k[1] === 'function' ? k[1](this.ft, k[0], this) : k[1], to = { ...this.base(), ...raw }, old = this.pose; if (this.i === 0) this.wrap(to);
     this.pose = STYLE.tween(mix, this.from, to, Math.min(this.ft, k[0]), k[0], k[2] && cham(k[2]) ? k[2] : undefined);
     if (!HURT[this.an]) { // khớp đi bằng lò xo: tốc độ liền mạch qua mọi đoạn, hai khung trước khi chạm đã bắt đầu vung
-      const nx = a.k[this.i + 1], con = k[0] - this.ft; if (cham(k[2])) this.flow(old, to, this.ft === 1 ? 1.5 : 1.05, .95); else if (nx && cham(nx[2]) && con < (this.form === 2 ? 3 : 2) && typeof nx[1] === 'object') this.flow(old, { ...this.base(), ...nx[1] }, this.form === 2 ? [1.5, 1.05, .6][con] : con ? .42 : .8, 1); else this.flow(old, to, typeof k[1] === 'function' ? .7 : nx && cham(nx[2]) ? clamp(4.2 / k[0], .4, 1) : .34, .85);
+      const nx = a.k[this.i + 1], con = k[0] - this.ft; if (cham(k[2])) this.flow(old, to, this.ft === 1 ? 1.2 : 1, .95); else if (nx && cham(nx[2]) && con < (this.form === 2 ? 3 : 2) && typeof nx[1] === 'object') this.flow(old, { ...this.base(), ...nx[1] }, this.form === 2 ? [1.5, 1.05, .6][con] : con ? .42 : .8, 1); else this.flow(old, to, typeof k[1] === 'function' ? .7 : nx && cham(nx[2]) ? clamp(4.2 / k[0], .4, 1) : .34, .85);
     } else this.sp = null;
     if (a.air) this.pose.air = true;
   }
   wrap(q) { if (this.form !== 2 || typeof q.sa !== 'number' || typeof this.pose.sa !== 'number') return; const d = Math.round((this.pose.sa - q.sa) / 360) * 360; if (d) this.pose = { ...this.pose, sa: this.pose.sa - d }; } // góc kiếm: bỏ vòng thừa trước khi vào động tác mới
-  flow(old, to, w, z) { const V = this.sp || (this.sp = {}), n = 4, h = 1 / n; for (const k of SPRING) { if (typeof to[k] !== 'number') continue; let x = typeof old[k] === 'number' ? old[k] : to[k], v = V[k] || 0; for (let i = 0; i < n; i++) { v += (w * w * (to[k] - x) - 2 * z * w * v) * h; x += v * h; } V[k] = v; this.pose[k] = x; } }
+  flow(old, to, w, z) { const V = this.sp || (this.sp = {}), n = 4, h = 1 / n; for (const k of SPRING) { if (typeof to[k] !== 'number') continue; let x = typeof old[k] === 'number' ? old[k] : to[k], v = V[k] || 0; for (let i = 0; i < n; i++) { v += (w * w * (to[k] - x) - 2 * z * w * v) * h; if (k !== 'sa' && k !== 'y') v = clamp(v, -46, 46); x += v * h; } V[k] = v; this.pose[k] = x; } }
   draw(tint, alpha) {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return; let jx = 0; const live = alpha === undefined;
     if (this.hurtT && live) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
@@ -45,6 +45,32 @@ class Actor {
 }
 
 let T = 0, me, dm, fx = [], dark = 0, flash = 0, shake = 0, combo = 0, comboT = 0, cut = null, stop = 0, slow = false, acc = 0, sayT = 0, buf = null, bot = false, botCd = 60, over = 0;
+/* ---------- chân chạm đất ----------
+ * Bàn chân đang trụ thì đứng yên tại chỗ dù người nghiêng, lao hay bị đẩy; lệch quá tầm thì nhấc lên bước một bước. Hông có quán tính: chùng xuống khi đáp đất, khi đổi thế.
+ * Chỗ đặt chân cất trong a.ropes (sân đấu tự dời theo khi camera trôi): [chân sau, chân trước, chỗ xuất phát của bước chân sau, chân trước]. */
+const STEPN = d => clamp(Math.round(4 + d / 8), 5, 9);
+function plant(a) {
+  const p = a.pose, k = vform(a), F = FORMS[k], vx = clamp(a.x - (a.px ?? a.x), -40, 40), f = a.face * (p.mir >= .5 ? -1 : 1); a.px = a.x; // quay lưng: hai bàn chân đổi vai trước sau, vẫn đứng nguyên chỗ
+  if (p.gait && a.an !== 'run' && !(a.haul > 0 || a.drv)) p.gait = 0; p.fix = HURT[a.an] ? 0 : 1; // đã có quán tính riêng, không cộng thêm lớp chuyển động chung
+  { const to = clamp(-vx * f * 5 - (a.alt > 0 ? a.vy * 5 : 0), -75, 75) + Math.sin(T / 22) * 3; a.sv = ((a.sv || 0) + (to - (a.sash || 0)) * .1) * .84; a.sash = (a.sash || 0) + a.sv; p.sash = a.sash; } // đuôi đai lưng
+  if (!/^(launch|down)$/.test(a.an)) p.air = a.alt > 0; p.alt = a.alt || 0; // lấy đà và đáp đất thì chân đã ở trên đất
+  if (p.air || p.rot || a.alt > 0 || p.y < -20 || /^(launch|down)$/.test(a.an) || (p.al ?? 1) < .3) { a.drop = a.alt > 0 ? Math.max(0, -a.vy) : 0; a.ropes = null; a.hu = a.hl = null; delete p.hu; delete p.fxL; delete p.fxR; return; }
+  const G = p.gait, up = G ? G.hu : NGUOI.hipUp(p, k), w = G ? .5 : FREE.includes(a.an) ? .3 : .55, K = NGUOI.feet(p, k, up), px = (p.x || 0) * SPRK;
+  if (a.hu == null) { a.hu = up - 1; a.hv = -Math.min(5.5, .6 * (a.drop || 0)); a.drop = 0; } for (let i = 0; i < 2; i++) { a.hv += (w * w * (up - a.hu) - 1.5 * w * a.hv) * .5; a.hu += a.hv * .5; } a.hu = Math.max(a.hu, up * .62);
+  const want = s => a.x + f * (G ? G[s][0] : K[s][0] + px); let P = a.ropes && a.ropes[0].p;
+  if (!P) { P = ['L', 'R', 'L', 'R'].map(s => ({ x: want(s), y: 0, r: 0, t: 0, n: 0 })); a.ropes = [{ p: P }]; } else if (a.pf !== f) { [P[0], P[1]] = [P[1], P[0]];[P[2], P[3]] = [P[3], P[2]]; } a.pf = f;
+  const slide = Math.abs(vx) > 8 && !HURT[a.an], calm = a.an === 'idle' && a.t > 8;
+  ['L', 'R'].forEach((s, i) => { const q = P[i], z = P[2 + i], o = P[1 - i], tx = want(s), d = tx - q.x;
+    if (G) { const u = Math.min(1, a.t / 7); q.x = lerp(q.x, tx, u); q.y = lerp(q.y, G[s][1], u); q.r = lerp(q.r, G[s][2], u); q.t = 0; q.fly = G[s][1] > 1; return; }
+    if (K[s][1] > 9) { q.x = lerp(q.x, tx, .65); q.y = lerp(q.y, K[s][1], .65); q.r = lerp(q.r, clamp(p['f' + s] || (p['k' + s] - F.ref.kR) * .6, -40, 60), .5); q.t = 0; q.fly = 1; return; } // chân đang đá
+    if (slide) { q.x = tx; q.y = lerp(q.y, s === 'L' ? 3 : 1, .4); q.r = lerp(q.r, s === 'L' ? -14 : 0, .4); q.t = 0; q.fly = 1; return; } // lướt: hai chân là là mặt đất
+    if (q.t) { q.t++; const u = Math.min(1, q.t / q.n), e = u * u * (3 - 2 * u); q.x = lerp(z.x, tx, e); q.y = Math.sin(Math.PI * u) * q.h; q.r = Math.sin(Math.PI * 2 * u) * -16 * q.h / 8; if (u >= 1) { q.t = 0; q.y = q.r = 0; q.fly = 0; } return; }
+    if (q.fly) { q.y *= .45; q.r *= .5; q.x = lerp(q.x, tx, .5); if (q.y < .6) { q.y = q.r = 0; q.fly = 0; } return; }
+    const far = Math.abs(d), hip = a.x + f * (F.px + NGUOI.hipX(F, s, p) + px), l = F.len['t' + s] + F.len['k' + s] - 2; if (far > (calm ? .8 : 9) && !o.t && !o.fly || far > 26 || Math.abs(q.x - hip) > l) { z.x = q.x; q.t = 1; q.n = STEPN(far); q.h = Math.min(8, 1.5 + far * .22); } });
+  let hu = a.hu; ['L', 'R'].forEach((s, i) => { if (P[i].fly || P[i].t) return; const dx = P[i].x - (a.x + f * (F.px + NGUOI.hipX(F, s, p) + px)), l = F.len['t' + s] + F.len['k' + s] - .3; hu = Math.min(hu, Math.sqrt(Math.max(9, l * l - dx * dx)) + F.hy + F.sole); }); // hông không cao quá tầm chân đang trụ
+  if (a.hl != null) hu = clamp(hu, a.hl - 4, a.hl + 4); a.hl = p.hu = hu; for (const [s, q] of [['L', P[0]], ['R', P[1]]]) { p['fx' + s] = (q.x - a.x) * f; p['fy' + s] = q.y; p['fr' + s] = q.r; }
+}
+
 const GAP = { 1: 130, 2: 170 };
 function reset(form = 1) { ult = null; cam.t = 0; over = 0; fx = []; dark = flash = shake = stop = combo = 0; buf = null; cut = null; KICK = IMP = null; me = new Actor(260, 1, form); dm = new Actor(me.x + GAP[me.form], -1, 1); say(''); $('name').textContent = ''; buttons(); }
 function say(s, t = 90) { $('say').textContent = s; sayT = s ? t : 0; }

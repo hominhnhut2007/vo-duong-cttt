@@ -29,7 +29,7 @@ function cutStep() {
   if (t >= CUT.end) { cut = null; $('name').textContent = ''; me.pose = { ...ARMOR }; }
 }
 function tick2(p) { if (!audioCtx('khop', 60)) return; for (const f of [520, 830, 1370]) tone('square', f * p, f * p * .9, .05, .002, .12); nz('highpass', 2800, 1800, .8, .2, .002, .06); }
-const revealY = t => GY - 178 * clamp((t - CUT.burst - 4) / (CUT.wear - CUT.burst - 8), 0, 1); // vạch giáp bọc từ chân lên
+const revealY = t => GY - 156 * clamp((t - CUT.burst - 4) / (CUT.wear - CUT.burst - 8), 0, 1); // vạch giáp bọc từ chân lên
 function cutBack() {
   if (!cut) return; const t = cut.t, x = me.x, k = clamp((t - 14) / 40, 0, 1) * clamp((CUT.end - t) / 20, 0, 1); if (k <= 0) return; const w = (t < CUT.burst ? 40 : 86) * k + Math.sin(t / 3) * 7;
   for (const [q, c, al] of [[1.5, BK, .5], [1, CRIM, .5], [.5, RED, .4]]) { g.globalAlpha = al * k; poly([[x - w * q, GY], [x - w * q * .55, GY - 260], [x - w * q * .2, -20], [x + w * q * .2, -20], [x + w * q * .55, GY - 260], [x + w * q, GY]], c); }
@@ -39,7 +39,7 @@ function bars(k) { g.fillStyle = '#000'; g.fillRect(0, 0, W, 50 * k); g.fillRect
 function cutDraw() {
   const t = cut.t, x = me.x; g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
   if (t > CUT.burst && t < CUT.wear) { const y = revealY(t); for (let i = 0; i < 14; i++) { const q = 1 - ((t * .06 + i * .13) % 1), an = i * 2.4; g.globalAlpha = 1 - q; const px = x + Math.cos(an) * q * 130, py = y + Math.sin(an) * q * 60, r = 5 + i % 3 * 3; poly([[px - r, py], [px, py - r * .7], [px + r, py + 1], [px, py + r * .7]], i % 3 ? '#20232d' : '#4d5566'); } g.globalAlpha = 1; line(x - 46, y, x + 46, y, 5, RED); line(x - 40, y, x + 40, y, 2, HOT); } // mảnh giáp bay vào ghép dần
-  if (t >= CUT.wear && t < CUT.eye) { const q = t - CUT.wear, k = clamp(q / 5, 0, 1) * clamp((CUT.eye - t) / 4, 0, 1); g.fillStyle = `rgba(3,2,4,${.94 * k})`; g.fillRect(0, 0, W, H); const z = 5 + q * .03, lit = clamp((q - 8) / 5, 0, 1); g.globalAlpha = k; stamp({ ...ARMOR, sv: 0, rest: 0, torso: 0, head: 0, aF: 0, fF: 20, aB: 0, fB: 20, glow: lit > .5 ? 1 : 0, blink: lit <= .1 ? 1 : 0 }, 2, 400 - 20 * z * me.face, 225 + 100.5 * z, me.face, z); g.globalAlpha = 1;
+  if (t >= CUT.wear && t < CUT.eye) { const q = t - CUT.wear, k = clamp(q / 5, 0, 1) * clamp((CUT.eye - t) / 4, 0, 1); g.fillStyle = `rgba(3,2,4,${.94 * k})`; g.fillRect(0, 0, W, H); const z = 5 + q * .03, lit = clamp((q - 8) / 5, 0, 1); g.globalAlpha = k; stamp({ ...ARMOR, sv: 0, rest: 0, torso: 0, head: 0, aF: 0, fF: 20, aB: 0, fB: 20, glow: lit > .5 ? 1 : 0, blink: lit <= .1 ? 1 : 0 }, 2, 400 - 8 * z * me.face, 225 + 108 * z, me.face, z); g.globalAlpha = 1;
     if (lit > 0) { const e = ease(lit); g.globalAlpha = k * (1 - clamp((q - 20) / 10, 0, 1)); for (const s of [-1, 1]) { poly([[400, 218], [400 + s * 430 * e, 223], [400, 229]], RED); poly([[400, 221], [400 + s * 330 * e, 223], [400, 226]], HOT); } g.globalAlpha = 1; } }
   if (t > CUT.eye + 4 && t < CUT.eye + 16) { const k = 1 - (t - CUT.eye - 4) / 12, X = x + 24 * me.face; g.globalAlpha = k; poly([[X - 16 * k, GY - 120], [X, -10], [X + 16 * k, GY - 120]], RED); poly([[X - 6 * k, GY - 120], [X, -10], [X + 6 * k, GY - 120]], HOT); g.globalAlpha = 1; }
   bars(clamp(t / 14, 0, 1) * clamp((CUT.end - t) / 12, 0, 1)); if (t > 6 && t < CUT.burst) cineText('Đủ rồi…', 400, 432, 20, '#ffd9cf', clamp((t - 6) / 8, 0, 1));
@@ -72,7 +72,7 @@ function ultStep() {
   if (t > UT.slam && t < UT.slam + 40 && t % 4 === 0) { const x = dm.x + rnd(-330, 330); quakeSpike(x); }
   if (t > UT.slam && t < UT.shed) me.pose = { ...ARMOR, ...SLAM1, torso: 40 + Math.sin(t / 5) * 2, head: 4 };
   if (t === UT.shed) { shedArmor(me); }
-  if (t > UT.shed) me.pose = mix({ ...IDLE, ...BOW }, me.base(), ease(clamp((t - UT.shed - 12) / 34, 0, 1)));
+  if (t > UT.shed) me.pose = mix({ ...IDLE3, ...BOW }, me.base(), ease(clamp((t - UT.shed - 12) / 34, 0, 1)));
   if (flash) flash--; if (shake) shake--; if (sayT && !--sayT) say(''); dm.step(); stepPower(); ribbonStep(me); bladeStep(me);
   for (const q of [...fx]) { q.t++; if (q.tick) q.tick(q.t); } fx = fx.filter(q => q.t < q.life);
   if (t >= UT.end) { ult = null; me.alt = 0; dm.alt = 0; me.face = f; me.x = clamp(me.x, 70, W - 70); me.play('idle'); say('Xích Lưu', 60); $('name').textContent = ''; }
@@ -81,7 +81,7 @@ function quakeSpike(x) { add(20, t => { const h = 90 * Math.sin(Math.min(1, t / 
 function shedArmor(a) { // giáp vỡ tan, lộ áo rách, sang Xích Lưu
   const x = a.x, y = GY - 76; flash = 7; tick2(.7); heavySfx(1.4); steam(x, y, 16, FIRE, 15, 50); const p = Array.from({ length: 34 }, () => [rnd(-24, 24), rnd(-66, 60), rnd(-5, 5), rnd(-8, -1), rnd(4, 11), rnd(0, 6), rnd(-.3, .3)]);
   add(54, t => { g.globalAlpha = clamp((54 - t) / 16, 0, 1); for (const [i, [ox, oy, u, v, r, a0, w]] of p.entries()) { const px = x + ox + u * t, py = Math.min(GY - 2, y + oy + v * t + .3 * t * t), an = a0 + w * t, c = Math.cos(an) * r, s = Math.sin(an) * r; poly([[px - c, py - s], [px + s * .6, py - c * .6], [px + c, py + s], [px - s * .5, py + c * .5]], i % 4 ? '#15171e' : '#3a4152'); } g.globalAlpha = 1; });
-  Object.assign(a, { form: 1, xich: 1, tich: 0, heat: 0, tips: [], trail: null, enK: 1.25, sp: null }); a.pose = { ...IDLE, ...BOW };
+  Object.assign(a, { form: 1, xich: 1, tich: 0, heat: 0, tips: [], trail: null, enK: 1.25, sp: null }); a.pose = { ...IDLE3, ...BOW };
 }
 function eclipseSky(t) { // nhật thực: mặt trời đen viền lửa đỏ
   const k = clamp((t - UT.up) / 30, 0, 1) * clamp((UT.shed + 20 - t) / 30, 0, 1), gr = g.createLinearGradient(0, 0, 0, GY); gr.addColorStop(0, '#0a0206'); gr.addColorStop(.6, '#2c060c'); gr.addColorStop(1, '#5c0d14'); g.fillStyle = gr; g.fillRect(-60, -60, W + 120, H + 120); if (k <= 0) return;
@@ -96,7 +96,7 @@ function ultDraw() {
   const u = ult, t = u.t, f = u.f; g = main; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
   if (t < UT.eyes) { // tối sầm, chỉ còn đôi mắt đỏ
     g.fillStyle = '#030204'; g.fillRect(0, 0, W, H); const k = 3.4 + t * .012, sh = t > 26 ? rnd(-3, 3) : 0; if (t > 26) for (let i = 0; i < 26; i++) { const an = i * .2417 + t * .01, r0 = 150 + 60 * hash(i + (t >> 2)); g.globalAlpha = .75; poly([[400 + Math.cos(an) * r0, 215 + Math.sin(an) * r0], [400 + Math.cos(an - .03) * 700, 215 + Math.sin(an - .03) * 700], [400 + Math.cos(an + .03) * 700, 215 + Math.sin(an + .03) * 700]], i % 2 ? CRIM : RED); } g.globalAlpha = 1;
-    stamp({ ...ARMOR, sv: 0, rest: 0, torso: 0, head: 0, aF: 0, fF: 20, aB: 0, fB: 20, glow: 1, shout: t > 26 ? 1 : 0, lite: t < 27 ? 1 : 0 }, 2, 400 - 14 * k * f + sh, 225 + 97.5 * k, f, k); if (t < 27) { g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgb(${190},8,14)`; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
+    stamp({ ...ARMOR, sv: 0, rest: 0, torso: 0, head: 0, aF: 0, fF: 20, aB: 0, fB: 20, glow: 1, shout: t > 26 ? 1 : 0, lite: t < 27 ? 1 : 0 }, 2, 400 - 8 * k * f + sh, 225 + 108 * k, f, k); if (t < 27) { g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgb(${190},8,14)`; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
     if (t > 8) { const e = ease(clamp((t - 8) / 10, 0, 1)), al = clamp((UT.eyes - t) / 10, 0, 1) * .85; g.globalAlpha = al; for (const s of [-1, 1]) poly([[400, 210], [400 + s * 420 * e, 214], [400, 218]], RED); g.globalAlpha = 1; } bars(1); if (t > 26) cineText('ECLIPSE', 400, 434, 34, '#ff3a3f', clamp((t - 26) / 5, 0, 1)); POST(); return; }
   g.save(); eclipseSky(t); g.fillStyle = '#0b0407'; g.fillRect(-60, GY, W + 120, 80); line(-20, GY, W + 20, GY, 2.5, CRIM); for (let i = 0; i < 18; i++) { const q = (t * 1.6 + i * 41) % 420; g.globalAlpha = .8 * (1 - q / 420); cell((i * 137) % 800, GY - q, i % 3 ? 3 : 5, i % 2 ? RED : EMBER); } g.globalAlpha = 1;
   for (const q of fx) if (q.under) q.draw(q.t); giantCleave(t); dm.draw(UT.cuts.some(c => t >= c && t < c + 4) ? 'rgba(255,60,60,.7)' : undefined); if (me.form !== 2) auraBack(me); me.draw(); if (me.form === 1) ribbonDraw(me, 0); else auraFront(me); slashLine(t);
