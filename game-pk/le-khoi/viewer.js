@@ -67,7 +67,7 @@ let T = 0, me, dm, fx = [], dark = 0, flash = 0, shake = 0, combo = 0, comboT = 
 const GAP = { 1: 150, 2: 150 };
 function reset(form = 1) { ult = null; cam.t = 0; over = 0; warned = ''; fx = []; dark = flash = shake = stop = combo = 0; buf = null; cut = null; me = new Actor(220, 1, form); dm = new Actor(me.x + GAP[form], -1, 1); say(''); $('name').textContent = ''; buttons(); }
 function say(s, t = 90) { $('say').textContent = s; sayT = s ? t : 0; }
-const add = (life, draw, tick, under) => fx.push({ t: 0, life, draw, tick, under });
+const add = (life, draw, tick, under) => fx.push(BOPHIM.goi({ t: 0, life, draw, tick, under }));
 const foeOf = a => a === dm ? me : dm;
 const pop = (t, life) => clamp(Math.min(t / 6, (life - t) / 6), 0, 1);
 
@@ -195,7 +195,7 @@ function fire(a, e) {
   if (e.cleave) { // bổ xuống: sàn nứt, gai sét chạy hai bên, vòng sóng dẹt trên đất
     const x = a.x + 30 * f, big = e.cleave === 2, bx = HITDIR ? clamp(HITDIR.x, 30, W - 30) : x; thud(1); zapSfx(.8); shake = big ? 24 : 18; flash = Math.max(flash, 4); crack(bx, true); crackle(bx, big ? 190 : 150, F_, 64); dust(bx, GY, 20, 0, 13); debris(bx, GY - 6, big ? 20 : 13); punch(.12, 16, x, GY - 60);
     spikes(bx, [-1, 1], big ? 9 : 7, big ? 31 : 32, big ? 128 : 96, F_); if (big) beam(bx, 24, 20, 2); else { const sd = rnd(0, 99); add(9, t => sam(bx + 20, -10, bx, GY, { w: 7 - (t >> 1), c: VOLT[1], amp: 24, seed: sd + (t >> 1), fork: .4 })); }
-    add(20, t => { const k = ease((t + 1) / 20), al = 1 - t / 20; for (const [m, w, c] of [[1, 9, C_.d], [1, 5, C_.m], [.98, 2, '#ffffff'], [.66, 3, C_.m]]) { g.globalAlpha = al; g.strokeStyle = c; g.lineWidth = Math.max(1, w * al); g.beginPath(); g.ellipse(bx, GY, (big ? 300 : 250) * k * m, 44 * k * m, 0, 0, 6.284); g.stroke(); } g.globalAlpha = 1; });
+    if (!BOPHIM.gon()) add(20, t => { const k = ease((t + 1) / 20), al = 1 - t / 20; for (const [m, w, c] of [[1, 9, C_.d], [1, 5, C_.m], [.98, 2, '#ffffff'], [.66, 3, C_.m]]) { g.globalAlpha = al; g.strokeStyle = c; g.lineWidth = Math.max(1, w * al); g.beginPath(); g.ellipse(bx, GY, (big ? 300 : 250) * k * m, 44 * k * m, 0, 0, 6.284); g.stroke(); } g.globalAlpha = 1; });
     if (strike(a, [big ? 64 : 52, big ? 300 : 260, 10, 'launch', 1], 'cleave')) fling(tg, 6 * (tg.x > x ? 1 : -1), 11, { bounces: 1 });
   }
   if (e.step) { // Flash Step: hoá tia sét lướt ra sau lưng địch

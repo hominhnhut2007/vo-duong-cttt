@@ -64,7 +64,7 @@ function reset(form = 1) { ult = null; cam.t = 0; over = 0; warned = ''; fx = []
 // ánh sáng màn hình điện thoại khi gọi xe
 function phoneGlow(a) { const [hx, hy] = NGUOI.phoneAt(a.pose), x = a.x + hx * a.face * (a.pose.turn ? -1 : 1), y = GY - a.alt + hy - 5; for (let i = 0; i < 6; i++) { const n = i * 1.05 + T / 9, r = 7 + ((T + i * 5) % 16); disc(x + Math.cos(n) * r, y + Math.sin(n) * r, i % 2 ? 1 : 2, a.pose.glow); } }
 function say(s, t = 90) { $('say').textContent = s; sayT = s ? t : 0; }
-const add = (life, draw, tick, under) => fx.push({ t: 0, life, draw, tick, under });
+const add = (life, draw, tick, under) => fx.push(BOPHIM.goi({ t: 0, life, draw, tick, under }));
 
 function sparks(x, y, c = '#fff3c8', n = 9) {
   const p = Array.from({ length: n }, () => [rnd(0, 6.28), rnd(14, 46)]);

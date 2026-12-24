@@ -47,7 +47,7 @@ let T = 0, me, dm, fx = [], dark = 0, flash = 0, shake = 0, combo = 0, comboT = 
 const key = {};
 function reset(form = 1) { ult = null; cam.t = 0; over = 0; fx = []; dark = flash = shake = stop = combo = 0; buf = null; cut = null; me = new Actor(200, 1, form); dm = new Actor(520, -1, 1); }
 function say(s, t = 90) { $('say').textContent = s; sayT = s ? t : 0; }
-const add = (life, draw, tick, under) => fx.push({ t: 0, life, draw, tick, under });
+const add = (life, draw, tick, under) => fx.push(BOPHIM.goi({ t: 0, life, draw, tick, under }));
 function sparks(x, y, c = '#fff3c8', n = 9) {
   const p = Array.from({ length: n }, () => [rnd(0, 6.28), rnd(14, 46)]);
   add(12, t => { for (const [a, r] of p) { const q = r * ease(t / 12); pline([[x + Math.cos(a) * q * .5, y + Math.sin(a) * q * .5], [x + Math.cos(a) * q, y + Math.sin(a) * q]], 4, c); } });

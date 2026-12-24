@@ -49,7 +49,7 @@ let T = 0, me, dm, fx = [], dark = 0, flash = 0, shake = 0, combo = 0, comboT = 
 const GAP = { 1: 140, 2: 160 };
 function reset(form = 1, dream) { if (dream) DREAM = dream; theme(form, DREAM); if (form === 2) dreamStage(); ult = null; cam.t = 0; over = 0; warned = ''; fx = []; dark = flash = shake = stop = combo = 0; buf = null; cut = null; me = new Actor(220, 1, form); dm = new Actor(me.x + GAP[form], -1, 1); say(''); $('name').textContent = ''; buttons(); }
 function say(s, t = 90) { $('say').textContent = s; sayT = s ? t : 0; }
-const add = (life, draw, tick, under) => fx.push({ t: 0, life, draw, tick, under });
+const add = (life, draw, tick, under) => fx.push(BOPHIM.goi({ t: 0, life, draw, tick, under }));
 const foeOf = a => a === dm ? me : dm;
 const pop = (t, life) => clamp(Math.min(t / 6, (life - t) / 6), 0, 1);
 

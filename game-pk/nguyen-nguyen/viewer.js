@@ -74,7 +74,7 @@ function plant(a) {
 const GAP = { 1: 130, 2: 170 };
 function reset(form = 1) { ult = null; cam.t = 0; over = 0; fx = []; dark = flash = shake = stop = combo = 0; buf = null; cut = null; KICK = IMP = null; me = new Actor(260, 1, form); dm = new Actor(me.x + GAP[me.form], -1, 1); say(''); $('name').textContent = ''; buttons(); }
 function say(s, t = 90) { $('say').textContent = s; sayT = s ? t : 0; }
-const add = (life, draw, tick, under) => fx.push({ t: 0, life, draw, tick, under });
+const add = (life, draw, tick, under) => fx.push(BOPHIM.goi({ t: 0, life, draw, tick, under }));
 const foeOf = a => a === dm ? me : dm;
 function hurt(a, spec, tag) { // trúng đòn ở trang xem (sân đấu thay bằng trọng tài chung)
   let [dmg, range, kb, kind, all] = spec; const v = foeOf(a), d = (v.x - a.x) * a.face; if ((all ? Math.abs(d) : d) < (all ? 0 : -40) || Math.abs(d) > range || over || ult && tag !== 'ult') return;

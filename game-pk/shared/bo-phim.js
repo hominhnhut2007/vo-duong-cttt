@@ -108,7 +108,77 @@ const BOPHIM = (() => {
     }
   };
   const foe = a => a === dm ? me : dm;
-  { const f0 = fire; fire = function (a, e) { f0(a, e); if (e && e.fn) e.fn(a); }; } // khung nào có { fn } thì chạy hàm đó, sau các sự kiện cũ
+  { const f0 = fire; fire = function (a, e) { B.trong(a.an, () => { f0(a, e); if (e && e.fn) e.fn(a); }); }; } // khung nào có { fn } thì chạy hàm đó, sau các sự kiện cũ
+
+  /* ---------- GỌN: chỉ chiêu có phím I (i, wi, si, vi, ki, qz) và biến hình được bày hiệu ứng lớn ----------
+   * Mỗi hiệu ứng nhớ nó sinh ra từ chiêu nào (f.goc). Chiêu còn lại (J, U, W+U, S+U, K+J, K+U, lướt...) thì:
+   *   không vòng sóng, tia nổ, nền tối, chớp trắng, âm bản, nứt đất, đá văng; rung và zoom rất nhẹ; bụi, tàn lửa ít lại; dấu trúng đòn là một chớp nhỏ.
+   * Chỉ đổi phần nhìn: sát thương, khung khựng, chỗ đứng vẫn như cũ. Trong chieu.js, moves.js muốn biết đang gọn hay không thì hỏi BOPHIM.gon(). */
+  const GON = /^(j\d|jr|sj|wj|kj|kjl|pc|u|yank|wu|swing|su|su2|shock|sr|phan|ku|dash|gq|cs|dodge|chase)$/, BO = { t: 0, life: 0, draw() { } };
+  let goc = null, trongVa = 0, duocVong = 0; // goc: chiêu đang sinh hiệu ứng; trongVa: đang ở trong impact()
+  B.gon = () => { const n = goc ?? (typeof me !== 'undefined' && me ? me.an : ''); return GON.test(n) && !cut && !ult; };
+  B.goi = f => { // add() ở viewer.js gọi vào đây
+    const n = f.goc = goc ?? (me ? me.an : ''); if (trongVa && f.under && B.gon()) return { ...BO };
+    if (GON.test(n)) { const v = f.draw; f.draw = t => { const k = goc; goc = n; try { v(t); } finally { goc = k; } }; }
+    if (f.tick) { const k = f.tick; f.tick = t => B.trong(n, () => k(t)); } return f;
+  };
+  B.trong = (n, chay) => { // chạy một đoạn của chiêu n; chiêu cần gọn thì chặn rung, chớp, nền tối, zoom
+    const k = goc; goc = n; if (!B.gon()) { try { return chay(); } finally { goc = k; } }
+    const s = shake, l = flash, d = dark, tran = /^(j[1-3]|dash|ku)$/.test(n) ? 3 : 5;
+    try { return chay(); } finally { shake = Math.max(s, Math.min(shake, tran)); flash = Math.min(flash, l); dark = Math.min(dark, d); goc = k; }
+  };
+  B.vong = f => { duocVong++; try { f(); } finally { duocVong--; } }; // vòng tròn báo tầm, không phải sóng nổ: cho vẽ
+  B.cham = (x, y, r, d, c) => { const M = Array.from({ length: 5 }, (_, i) => [i / 5 * 6.283 + rnd(-.3, .3), rnd(.65, 1.1)]); // dấu trúng đòn gọn: năm gai ngắn quanh một đốm sáng, 8 khung là tắt
+    add(8, t => { const k = Math.min(1, (t + 1) / 3), m = 1 - t / 9; for (const [w, q, z] of [[5, '#1a1024', 1.15], [3.4, c, 1], [1.6, '#ffffff', .6]]) { g.fillStyle = q; for (const [a, l] of M) { const L = r * l * k * z * (Math.cos(a) * d > .3 ? 1.5 : 1), u = Math.cos(a), v = Math.sin(a), h = w * m; g.beginPath(); g.moveTo(x - v * h, y + u * h); g.lineTo(x + u * L, y + v * L); g.lineTo(x + v * h, y - u * h); g.fill(); } } }); };
+  B.noGon = (x, y, R, P) => { // vụ nổ gọn: một chùm khói lửa nhỏ, 16 khung là tan, không cột sáng, không tia dài
+    const r0 = clamp(R * .42, 24, 58), sd = rnd(0, 99), C = Array.from({ length: 6 }, () => [rnd(-4, 4), -rnd(2, 7), rnd(3, 6)]), h = i => { const v = Math.sin(i * 127.1 + sd) * 43758.5; return v - Math.floor(v); };
+    const khoi = (r, k) => { g.beginPath(); for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283, z = r * (i % 2 ? .98 + h(i + k) * .3 : .66 + h(i + k) * .22); g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * z, y + Math.sin(a) * z); } g.closePath(); };
+    add(16, t => { const u = Math.min(1, (t + 1) / 5), v = clamp((t - 5) / 10, 0, 1), k = t >> 2; if (v < 1) { g.save(); if (v > 0) { khoi(r0 * v * 1.02, k + 9); g.rect(x + r0 * 2, y - r0 * 2, -r0 * 4, r0 * 4); g.clip('evenodd'); } for (const [z, c] of [[1.06, P[5]], [1, P[3]], [.72, P[2]], [.42, P[0]]]) { g.fillStyle = c; khoi(r0 * z * (.4 + .6 * u), k); g.fill(); } g.restore(); }
+      for (const [vx, vy, z] of C) { const q = Math.max(1, z * (1 - t / 16)); g.fillStyle = P[2]; g.fillRect(Math.round(x + vx * t), Math.round(y + vy * t + .3 * t * t), q, q); } });
+  };
+  const thay = (cu, moi) => (...a) => B.gon() ? moi(cu, ...a) : cu(...a), KO = () => { }, it = (n, k, min = 2) => Math.max(min, Math.round(n * k));
+  if (typeof impact === 'function') impact = (f => (...a) => { trongVa++; try { return f(...a); } finally { trongVa--; } })(impact);
+  if (typeof impactStar === 'function') impactStar = thay(impactStar, (f, x, y, r, d, c) => B.cham(x, y, clamp(r * .45, 13, 30), d, c));
+  if (typeof burstFx === 'function') power = thay(power, (f, x, y, dmg, form) => { thud(clamp(dmg / 110, .1, .7)); if (B.mau && B.mau[form]) B.cham(x, y, clamp(14 + dmg * .12, 16, 30), me.face, B.mau[form]); });
+  if (typeof punch === 'function') punch = thay(punch, (f, k, ...a) => f(Math.min(k * .4, .02), ...a));
+  if (typeof dust === 'function') dust = thay(dust, (f, x, y, n = 10, d = 0, s = 7) => f(x, y, Math.min(4, it(n, .35)), d, Math.min(s, 6)));
+  if (typeof ring === 'function') ring = (f => (x, y, r, ...a) => { if (r <= 22 || duocVong || !B.gon()) f(x, y, r, ...a); })(ring);
+  if (typeof crack === 'function') crack = thay(crack, KO);
+  if (typeof debris === 'function') debris = thay(debris, KO);
+  if (typeof burstFx === 'function') burstFx = thay(burstFx, KO);
+  if (typeof streaks === 'function') streaks = thay(streaks, KO);
+  if (typeof invert === 'function') invert = thay(invert, KO);
+  if (typeof negate === 'function') negate = thay(negate, KO);
+  if (typeof kickArc === 'function') focus = thay(focus, KO);
+  if (typeof impactFrame === 'function') impactFrame = thay(impactFrame, KO);
+  if (typeof rushLines === 'function') rushLines = thay(rushLines, KO);
+  if (typeof lavaCrack === 'function') lavaCrack = thay(lavaCrack, KO);
+  if (typeof crackle === 'function') crackle = thay(crackle, KO);
+  if (typeof scorch === 'function') scorch = thay(scorch, KO);
+  if (typeof rageWave === 'function') rageWave = thay(rageWave, KO);
+  if (typeof stamp1 === 'function') stamp1 = thay(stamp1, KO);
+  if (typeof jolt === 'function') jolt = thay(jolt, (f, z, an, amp, ms) => f(z * .25, an, amp * .3, ms));
+  if (typeof hitMark === 'function') hitMark = thay(hitMark, (f, x, y, r, ...a) => f(x, y, Math.min(r, 40), ...a));
+  if (typeof hitSam === 'function') hitSam = thay(hitSam, (f, x, y, a, dmg, form) => f(x, y, a, Math.min(dmg, 38), form));
+  if (typeof hitGio === 'function') hitGio = thay(hitGio, (f, x, y, a, dmg, form) => f(x, y, a, Math.min(dmg, 38), form));
+  if (typeof hitLoi === 'function') hitLoi = thay(hitLoi, (f, x, y, a, dmg) => f(x, y, a, Math.min(dmg, 38), 0));
+  if (typeof hotStar === 'function') hotStar = thay(hotStar, (f, x, y, lv, d) => f(x, y, Math.min(lv, 1), d));
+  if (typeof sparks === 'function') sparks = thay(sparks, (f, x, y, c, n = 9) => f(x, y, c, it(n, .5, 3)));
+  if (typeof embers === 'function') embers = thay(embers, (f, x, y, n = 8, ...a) => f(x, y, it(n, .4), ...a));
+  if (typeof smoke === 'function') smoke = thay(smoke, (f, x, y, n = 4, ...a) => f(x, y, it(n, .4), ...a));
+  if (typeof darkSmoke === 'function') darkSmoke = thay(darkSmoke, (f, x, y, n, ...a) => f(x, y, it(n, .4), ...a));
+  if (typeof drops === 'function') drops = thay(drops, (f, x, y, n, ...a) => f(x, y, it(n, .5), ...a));
+  if (typeof stardust === 'function') stardust = thay(stardust, (f, x, y, n, ...a) => f(x, y, it(n, .4), ...a));
+  if (typeof blast === 'function') blast = thay(blast, (f, x, y, R, P, o = {}) => { if (typeof burstFx === 'function') thud(clamp(R / 140, .4, .8)); B.noGon(x, y, R * (o.lite ? .75 : 1), P || PAL.chu); });
+  if (typeof xichDat === 'function') { xichDat = thay(xichDat, KO); rubble = thay(rubble, KO); }
+  if (typeof sealMark === 'function') sealMark = thay(sealMark, KO);
+  { const no0 = B.no; B.no = (x, k, ...a) => B.gon() ? dust(x, GY, 8) : no0(x, k, ...a); } // nổ mặt đất: chiêu gọn chỉ còn chút bụi
+  if (typeof tear === 'function') tear = thay(tear, KO);
+  if (typeof callout3 === 'function') callout3 = thay(callout3, KO);
+  if (typeof beam === 'function') { beam = thay(beam, (f, x, w, l, ...a) => f(x, Math.min(w * .3, 9), Math.round(l * .6), ...a)); dome = thay(dome, KO); spikes = thay(spikes, (f, x, d, n, st, h, k) => f(x, d, Math.ceil(n * .5), st, h * .5, k)); }
+  if (typeof starburst === 'function') starburst = thay(starburst, (f, x, y, r, n = 18, ...a) => f(x, y, r * .55, it(n, .6), ...a));
+  if (typeof portalFx === 'function') portalFx = thay(portalFx, (f, x, y, r, l) => f(x, y, r * .7, l));
+  if (typeof inkSplash === 'function') { inkSplash = thay(inkSplash, (f, x, y, d, n, c) => f(x, y, d, it(n, .3), c)); cutLine = thay(cutLine, (f, x, y, d, l, c) => f(x, y, d, l * .38, c)); }
   { const a0 = act; act = function (n) { return B.act(n, a0); }; }
   for (const L of [typeof M1 !== 'undefined' && M1, typeof M2 !== 'undefined' && M2]) if (L) for (const m of L) { // bảng nút ở trang xem ghi theo phím mới
     if (m[1] === 'tf') m[0] = 'J+K'; if (m[1] === 'qz') m[0] = 'W+I'; if (m[1] === 'wi' && L === M1) m[0] = 'S+I';

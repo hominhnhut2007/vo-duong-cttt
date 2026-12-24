@@ -53,7 +53,7 @@ let T = 0, me, dm, fx = [], dark = 0, flash = 0, shake = 0, combo = 0, comboT = 
 const GAP = { 1: 190, 2: 320 };
 function reset(form = 1) { ult = null; cam.t = 0; over = 0; warned = ''; fx = []; dark = flash = shake = stop = combo = 0; buf = null; cut = null; me = new Actor(200, 1, form); dm = new Actor(me.x + GAP[form], -1, 1); say(''); $('name').textContent = ''; buttons(); }
 function say(s, t = 90) { $('say').textContent = s; sayT = s ? t : 0; }
-const add = (life, draw, tick, under) => fx.push({ t: 0, life, draw, tick, under });
+const add = (life, draw, tick, under) => fx.push(BOPHIM.goi({ t: 0, life, draw, tick, under }));
 
 function sparks(x, y, c = '#fff3c8', n = 9) {
   const p = Array.from({ length: n }, () => [rnd(0, 6.28), rnd(14, 46)]);
@@ -269,7 +269,7 @@ function fire(a, e) {
     if (grab(a, [26, 205, 0, 0, 1])) { burstFx(tg.x, GY - 120, 70, '#fff1b0'); add(46, t => chain(...handOf(a), tg.x, GY - 96 - tg.alt, { sag: 6, size: .9, tip: 'ring', glow: true }), t => { if (t <= 40) place(tg, lerp(tg.x, a.x + 96 * a.face, .2), Math.min(112, t * 13)); else if (a.an !== 'j5') tg.alt = Math.max(0, tg.alt - 16); }); }
   }
   if (e.slam) { // đập trời: xích kéo địch cắm xuống đất
-    add(12, t => { const x = tg.x, y = GY - 96 - tg.alt; chain(...handOf(a), x, y, { size: 1.3, tip: 'ball', glow: true }); line(x, y - 120, x, y, Math.max(1, 12 - t), 'rgba(255,240,200,.7)'); },
+    add(12, t => { const x = tg.x, y = GY - 96 - tg.alt; chain(...handOf(a), x, y, { size: 1.3, tip: 'ball', glow: true }); },
       t => { if (t === 3) { if (grab(a, [40, 260, 6, 'down', 1])) { tg.alt = 1; shake = 20; flash = 4; crack(tg.x, true); rubble(tg.x, GY - 8, 14); burstFx(tg.x, GY - 24, 120, '#fff1b0'); fling(tg, 3 * a.face, 9); } else tg.alt = 0; } });
   }
   if (e.hook) { // móc xích: trúng thì dính vào địch 4 giây, mở bộ chiêu nối dây
@@ -337,7 +337,7 @@ function fire(a, e) {
 
   /* ===== dạng 2: võ Thập Luân (áp sát) ===== */
   const juggle = (vx, vy, bounces = 1) => { tg.alt = Math.max(1, tg.alt || 0); fling(tg, vx * f, vy, { bounces }); };
-  const loe = (x, y, r) => { burstFx(x, y, r, '#ffe9a8'); add(12, t => sat(x, y, .7 + t * .12, 1 - t / 12, 0, true)); };
+  const loe = (x, y, r) => { if (BOPHIM.gon()) return BOPHIM.cham(x, y, 26, f, '#ffcf5a'); burstFx(x, y, r, '#ffe9a8'); add(12, t => sat(x, y, .7 + t * .12, 1 - t / 12, 0, true)); };
   if (e.rush) { const from = a.x, to = clamp(tg.x - e.rush * f, 70, W - 70); if ((to - from) * f > 0) { streaks(a); add(7, t => { for (let i = 1; i < 5; i++) sat(lerp(from, a.x, i / 5), GY - 78 - a.alt, .5, .6 - i * .1, 1.57, true); }, t => { if (t <= 5) a.x = lerp(from, to, t / 5); }); } }
   if (e.rise && grab(a, [24, 135, 0, 0, 1])) { shake = 8; loe(tg.x, GY - 120 - tg.alt, 70); juggle(.3, 8.5, 0); }
   if (e.drop) add(3, () => { }, t => { if (t !== 2) return; const x = a.x + 90 * a.face; loe(x, GY - 24, 90); crack(x, true); if (grab(a, [38, 175, 8, 'down', 1])) { shake = 22; flash = 5; thud(1, true); rubble(tg.x, GY - 8, 14); tg.alt = 1; fling(tg, 5 * f, 9, { bounces: 2 }); } });
@@ -367,7 +367,8 @@ function fire(a, e) {
     const no_ = () => { no = 1; const bx = x; shake = 18; flash = 5; thud(.9, true); crack(bx, true); add(20, t => { for (let i = 0; i < 3; i++) ring(bx, y, 20 + t * (9 + i * 4), Math.max(1, 9 - t / 2), i % 2 ? '#ffc24a' : '#fff6d8'); for (let i = 0; i < 10; i++) { const q = i * .628; sat(bx + Math.cos(q) * t * 11, y + Math.sin(q) * t * 8, .9, 1 - t / 20, q, true); } }); };
     add(20, t => { if (no) return; disc(x, y, 52, 'rgba(255,150,20,.22)'); for (let i = 0; i < 6; i++) { const q = i * 1.047 + t / 2; sat(x + Math.cos(q) * 16, y + Math.sin(q) * 44, .95, 1, 1.57, true); } g.save(); g.translate(x, y); g.scale(.42, 1); ring(0, 0, 58, 5, '#fff6d8'); ring(0, 0, 44, 4, '#ffc24a'); g.restore(); for (let i = 1; i < 4; i++) line(x - face * 20, y - 40 + i * 22, x - face * (60 + i * 14), y - 40 + i * 22, 2, 'rgba(255,233,168,.7)'); },
       t => { if (no) return; x = clamp(x0 + face * t * 19, 40, W - 40); if (Math.abs(tg.x - x) < 46 && (tg.alt || 0) < 130) { grab(a, [e.khien, 420, 9, 'down', 0]); no_(); } else if (t >= 18) no_(); }); }
-  if (e.no !== undefined) { const x = a.x + e.no * a.face; crack(x, true); thud(.8, true); add(20, t => { const k = 1 - t / 20; g.save(); g.globalCompositeOperation = 'lighter'; for (const [w, c] of [[90, 'rgba(255,130,20,.3)'], [46, 'rgba(255,190,60,.45)'], [18, 'rgba(255,246,216,.8)']]) line(x, -20, x, GY, Math.max(1, w * k), c); g.restore(); for (let i = 0; i < 3; i++) { g.save(); g.translate(x, GY - 6); g.scale(1, .28); ring(0, 0, 20 + t * (11 + i * 5), Math.max(1, 12 - t / 2), i % 2 ? '#ff9a1f' : '#ffe9a8'); g.restore(); } for (let i = 0; i < 8; i++) sat(x + Math.cos(i * .785) * t * 9, GY - 40 - Math.abs(Math.sin(i * .785)) * t * 10, .8, k, i, true); }); }
+  if (e.no !== undefined && BOPHIM.gon()) { thud(.7); dust(a.x + e.no * a.face, GY, 9); } // đòn thường: không dựng cột sáng
+  else if (e.no !== undefined) { const x = a.x + e.no * a.face; crack(x, true); thud(.8, true); add(20, t => { const k = 1 - t / 20; g.save(); g.globalCompositeOperation = 'lighter'; for (const [w, c] of [[90, 'rgba(255,130,20,.3)'], [46, 'rgba(255,190,60,.45)'], [18, 'rgba(255,246,216,.8)']]) line(x, -20, x, GY, Math.max(1, w * k), c); g.restore(); for (let i = 0; i < 3; i++) { g.save(); g.translate(x, GY - 6); g.scale(1, .28); ring(0, 0, 20 + t * (11 + i * 5), Math.max(1, 12 - t / 2), i % 2 ? '#ff9a1f' : '#ffe9a8'); g.restore(); } for (let i = 0; i < 8; i++) sat(x + Math.cos(i * .785) * t * 9, GY - 40 - Math.abs(Math.sin(i * .785)) * t * 10, .8, k, i, true); }); }
   if (e.whip) { let got = 0; const reach = e.whip; // roi vòng: mười vòng nối đuôi quất ra, dính thì lôi địch về tầm chưởng
     add(16, t => { const [x, y] = handOf(a), len = got ? (tg.x - x) * a.face : reach * Math.min(1, (t + 1) / 6) * (t > 11 ? (16 - t) / 5 : 1); if (len <= 0) return; for (let i = 0; i < 10; i++) { const u = (i + 1) / 10; sat(x + len * u * a.face, y + Math.sin(u * 7 - t) * 9 * (1 - u), .8 + u * .35, 1, 1.57, true); } line(x, y, x + len * a.face, y, 2, '#fff6d8'); },
       t => { if (t === 5 && grab(a, [24, reach, 0, 0, 1])) got = 1; if (got && t > 6 && t <= 13 && tg.hp > 0) place(tg, lerp(tg.x, a.x + 84 * a.face, .4), 0); }); }
