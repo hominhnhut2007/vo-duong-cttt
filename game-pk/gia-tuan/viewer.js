@@ -32,7 +32,7 @@ class Actor {
     if (a.air) this.pose.air = true;
   }
   still() { // đã về dáng đứng: vẽ đúng ảnh mẫu từng điểm ảnh
-    const own = (((window.CHINH || {}).tuan || {})[this.form] || {}).idle; return !own && this.an === 'idle' && (this.pose.cube ?? 1) > .5 && BODY.near(this.pose, vform(this));
+    const own = (((window.CHINH || {}).tuan || {})[this.form] || {}).idle; return !own && this.an === 'idle' && (this.pose.cube ?? 1) > .5 && (window.MOTION ? MOTION.hold(this, BODY.near(this.pose, vform(this))) : BODY.near(this.pose, vform(this)));
   }
   draw(tint, alpha) {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;

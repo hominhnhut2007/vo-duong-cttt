@@ -66,7 +66,7 @@ const HOOK = { torso: 26, aF: 62, fF: 92, x: 24, aB: -30, fB: 20, rock: 0 }; // 
 const SLAP = { torso: 24, aF: 74, fF: 92, aB: -30, fB: 10, x: 14, rock: 0 }; // tát ngang
 const BASE_K = {
   ...BASE,
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 16); return { torso: 8 + s, head: -4 + s * .5, aF: 58 + s * 2, fF: 150 + s * 3, aB: -34 - s * 2, fB: -58 + s * 2, tL: -40, kL: -4 + s, tR: 42, kR: 26 - s, y: Math.abs(s) * 1.2, rock: 1 }; } },
+  idle: { loop: 1, f: () => ({ ...IDLE }) }, // đứng yên: đúng dáng ảnh mẫu, nhịp thở do shared/motion.js lo
   run: { loop: 1, f: t => ({ ...runPose(t, 18), rock: 1, aF: 52 - Math.sin(t / 5) * 13, fF: 136 - Math.sin(t / 5) * 15 }) }
 };
 

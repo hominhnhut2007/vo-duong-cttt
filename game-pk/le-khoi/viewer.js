@@ -43,7 +43,7 @@ class Actor {
     if (a.air || k[1].air) this.pose.air = true;
   }
   still() { // dạng 2 đã về dáng đứng: vẽ đúng ảnh mẫu từng điểm ảnh
-    const own = (((window.CHINH || {}).khoi || {})[2] || {}).idle; return this.form === 2 && !own && this.an === 'idle' && !this.axeOut && !this.pose.noAxe && BODY2.near(this.pose, 2);
+    const own = (((window.CHINH || {}).khoi || {})[2] || {}).idle; return this.form === 2 && !own && this.an === 'idle' && !this.axeOut && !this.pose.noAxe && (window.MOTION ? MOTION.hold(this, BODY2.near(this.pose, 2)) : BODY2.near(this.pose, 2));
   }
   draw(tint, alpha) {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;

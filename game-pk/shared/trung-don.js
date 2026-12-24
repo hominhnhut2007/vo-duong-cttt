@@ -9,7 +9,7 @@
 (() => {
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), num = v => typeof v === 'number' && isFinite(v), wrap = a => ((a + 180) % 360 + 360) % 360 - 180, smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, S = Math.sin;
   const REACT = /^(hit|stun|launch|down|lose)$/, CH = ['T', 'H', 'aF', 'fF', 'aB', 'fB', 'tL', 'kL', 'tR', 'kR', 'rot', 'h', 'tail', 'dy', 'dx'];
-  const PAD = { nhut1: 11, rage2: 3, nguyen2: 10, khoi2: 8 }; // người có quần áo dày hơn khung xương: nằm thì kê cao thêm
+  const PAD = { khoa1: 9, nhut1: 11, rage2: 3, nguyen2: 10, khoi2: 8 }; // người có quần áo dày hơn khung xương: nằm thì kê cao thêm
   const LAG = { H: 1.1, aF: .8, aB: .9, fF: 1.9, fB: 2.1, tail: 2.6 }; // trễ bao nhiêu khung so với thân
   /* dáng trúng đòn: [nghiêng thân, đầu, bắp tay trước, cẳng tay trước, bắp tay sau, cẳng tay sau, khuỵu 0..1, bước lùi chân sau, sụm gối trước] */
   const HIT = {

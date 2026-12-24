@@ -63,9 +63,9 @@ function ultDraw() {
   g.drawImage(bgc, 0, 0); g.fillStyle = `rgba(4,4,12,${t < UT.q ? .62 : .4})`; g.fillRect(-40, -40, W + 80, H + 80);
   if (t < UT.q) for (let i = 0; i < 18; i++) { g.globalAlpha = .25; g.fillStyle = PXC[i % 3]; g.fillRect((i * 97 + t * 3) % W, (i * 53) % H, 40, 2); g.globalAlpha = 1; } // màn hình rung nhiễu
   me.draw(); dm.draw(t >= H0 && t < SLAM && (t - H0) % HG < 4 ? 'rgba(220,180,255,.9)' : t < UT.q ? 'rgba(90,110,160,.45)' : undefined);
-  const hx = dm.x, hy = GY - (dm.alt || 0) - 150;
+  const hx = dm.x, hy = GY - (dm.alt || 0) - 134;
   if (t >= UT.q && t < SLAM) brainFx(hx, hy, t);
-  if (t >= UT.q && t < SLAM) { const [ax, ay] = [me.x + 30 * f, GY - 160]; lowres(q => { for (let i = 0; i < 3; i++) zig(q, ax, ay, hx, hy + 26, i * 3 + (t >> 2), 5 - i, FXP.gl, 16 + i * 10); }); } // tay nhấc, dây nhiễu nối não
+  if (t >= UT.q && t < SLAM) { const [ax, ay] = handAt(me); lowres(q => { for (let i = 0; i < 3; i++) zig(q, ax, ay, hx, hy + 26, i * 3 + (t >> 2), 5 - i, FXP.gl, 16 + i * 10); }); } // tay nhấc, dây nhiễu nối não
   quizPanel(u.kind, t, u.pick);
   if (t >= SLAM) { const q = t - SLAM, k = ease(clamp(q / 20, 0, 1)), fade = clamp((UT.end - t) / 30, 0, 1); // não nổ tung
     if (q > 30) cineText('SÁT THƯƠNG NÃO.', 400, 200, 28, '#ffffff', clamp((q - 30) / 10, 0, 1) * fade); }

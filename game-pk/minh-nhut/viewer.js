@@ -15,7 +15,7 @@ class Actor {
   flow(old, to, w, z) { // lò xo từng khớp: tốc độ liền mạch qua mọi đoạn dáng. w: độ gắt, z: độ hãm. Chỗ đứng x, độ cao y và độ hiện al giữ đường cũ vì ảnh hưởng luật chơi
     const V = this.sp || (this.sp = {}); for (const k of KHOP) { if (typeof to[k] !== 'number') continue; let x = typeof old[k] === 'number' ? old[k] : to[k], v = V[k] || 0; for (let i = 0; i < 4; i++) { v += (w * w * (to[k] - x) - 2 * z * w * v) / 4; x += v / 4; } V[k] = v; this.pose[k] = x; }
   }
-  still() { return this.an === 'idle' && BODY[this.form].near({ ...this.pose, y: 0, air: false }, this.form); } // đã về dáng đứng: dán đúng ảnh mẫu từng điểm ảnh
+  still() { return this.an === 'idle' && (window.MOTION ? MOTION.hold(this, BODY[this.form].near({ ...this.pose, y: 0, air: false }, this.form)) : BODY[this.form].near({ ...this.pose, y: 0, air: false }, this.form)); } // đã về dáng đứng: dán đúng ảnh mẫu từng điểm ảnh
   play(n) { this.an = n; this.landed = 0; if (FREE.includes(n)) this.chain = []; this.t = 0; this.i = -1; this.ft = 0; this.from = this.pose; }
   step() {
     const a = this.set()[this.an]; this.t++;

@@ -108,6 +108,7 @@
     const S0 = m.prev && !p.rot && !m.prev.rot && (p.al ?? 1) > .3 && (m.prev.al ?? 1) > .3 && !p.snap ? m.shown : null; m.shown = {}; const Z = look(a, P, m); m.look = Z;
     for (const k of TURNED) if (num(p[k])) { const to = Z && num(Z[k]) ? Z[k] : p[k], lim = p.quick ? 80 : /^[tk]/.test(k) && P.legTurn || (P.turn ?? TURN), d = S0 && num(S0[k]) ? to - S0[k] : 0; m.shown[k] = lim && !(Z && Z.free) && Math.abs(d) > lim && !(p.swing && SWUNG.includes(k)) && !(Math.abs(d) > 300 && Math.abs(Math.abs(d) - 360) < lim) ? S0[k] + clamp(d, -lim, lim) : to; } // quick: đòn vung nhanh; lệch đúng một vòng 360 độ là cùng một góc
     m.idle = a.an === 'idle' ? m.idle + 1 : 0;
+    if (m.idle < 2) m.hd = m.still = m.calm = 0; // vừa cử động xong: bỏ ảnh dán của lần đứng trước
     m.prev = p; m.an = a.an; m.face = a.face; m.alt = a.alt || 0; m.hp = a.hp;
   }
 
@@ -149,7 +150,7 @@
   /* ---------- chân bám đất ----------
    * m.ft: chỗ hai bàn chân trên sân (pixel, đã cộng camera). Góc đùi, ống chân tính ngược từ đó (hai khúc xương giữ nguyên chiều dài), hông tự hạ theo chân.
    * Người bay, lơ lửng (FLOAT) và Nguyên Nguyễn (tự đặt chân, viewer.js) không dùng. */
-  const RAD = Math.PI / 180, FLOAT = { khoax2: 1, nhut2: 1 }, LIFT0 = { khuong2: -26 } /* dáng đứng đã cộng sẵn độ cao này */, y0 = (a, id) => LIFT0[id + a.form] || 0, NOGAIT = { nhiem2: 1, thac2: 1 }, FREEFOOT = { khuong1: 1, khuong2: 1, thac1: 1, khoax1: 1, nhiem1: 1 } /* rig tự ép hai chân cùng chạm đất: lúc chạy thì tắt */, sn = a => Math.sin(a * RAD), cs = a => Math.cos(a * RAD), camX = () => typeof CAM === 'number' ? CAM : 0, lerp = (a, b, t) => a + (b - a) * t;
+  const RAD = Math.PI / 180, FLOAT = { khoax2: 1 }, RUNY = { thac1: -6, thac3: 3, rage2: 3, apollo1: 1.5 } /* lúc chạy: bù cho bàn chân vừa chạm vạch đất */, LIFT0 = { khuong2: -26 } /* dáng đứng đã cộng sẵn độ cao này */, y0 = (a, id) => LIFT0[id + a.form] || 0, NOGAIT = { nhiem2: 1, thac2: 1 }, FREEFOOT = { khuong1: 1, khuong2: 1, thac1: 1, khoax1: 1, nhiem1: 1 } /* rig tự ép hai chân cùng chạm đất: lúc chạy thì tắt */, sn = a => Math.sin(a * RAD), cs = a => Math.cos(a * RAD), camX = () => typeof CAM === 'number' ? CAM : 0, lerp = (a, b, t) => a + (b - a) * t;
   const boneOf = (a, id) => FLOAT[id + a.form] || id === 'nguyen' || !window.KHUNG || !KHUNG.RIG[id] ? null : KHUNG.RIG[id](id === 'khuong' ? 1 : a.form); // DKDZ hai dạng chung một bộ chân
   const hipOf = (c, s) => s === 'R' ? c.hx : c.hxB ?? -c.hx, ext = (c, q, s) => cs(q['t' + s]) * c[s][0] + cs(q['k' + s]) * c[s][1], outX = (c, q, s) => (q.x || 0) + hipOf(c, s) + sn(q['t' + s]) * c[s][0] + sn(q['k' + s]) * c[s][1];
   function bend(l1, l2, dx, dy, side) { // góc đùi, ống chân để cổ chân tới (dx, dy) tính từ hông; side 1: gối đưa ra trước
@@ -180,7 +181,7 @@
       const F = { R: footPath(m.gp, G), L: footPath(m.gp + .5, G) }, H = G.H + G.LL * .025 * Math.cos(4 * Math.PI * (m.gp - DUTY / 2) + Math.PI), T = {};
       for (const s of ['L', 'R']) { const hx = hipOf(c, s) * .45, o = m.ft && m.ft[s], x = X + f * k * ((q.x || 0) + hx + F[s][0]), wx = o && u < 1 ? lerp(o.x, x, u) : x, y = o && u < 1 ? lerp(o.y, F[s][1], u) : F[s][1]; T[s] = { x: wx, y, t: 0, n: 0, x0: wx, h: 0, run: 1 }; }
       m.ft = { ...T, f }; const e = {}; for (const s of ['L', 'R']) { const hx = (q.x || 0) + hipOf(c, s), [t, kk] = bend(c[s][0], c[s][1], (T[s].x - X) * f / k - hx, H - T[s].y, 1); q['t' + s] = t; q['k' + s] = kk; if (num(w['f' + s])) q['f' + s] = T[s].y > .5 ? clamp(-kk * .55, .01, 42) * Math.min(1, T[s].y / (G.lift * .4)) : .01; }
-      q.air = FREEFOOT[id + a.form] || 0; const up0 = -c.hip({ ...q, tL: 0, kL: 0, tR: 0, kR: 0, air: 0, rot: 0 }) - Math.max(c.L[0] + c.L[1], c.R[0] + c.R[1]); q.y = y0(a, id) - (H + up0 + c.hip(q)); a.pose = q; m.prev = q; m.was = q; for (const z of TURNED) if (num(q[z])) m.shown[z] = q[z]; return;
+      q.air = FREEFOOT[id + a.form] || 0; const up0 = -c.hip({ ...q, tL: 0, kL: 0, tR: 0, kR: 0, air: 0, rot: 0 }) - Math.max(c.L[0] + c.L[1], c.R[0] + c.R[1]); q.y = y0(a, id) + (RUNY[id + a.form] || 0) - (H + up0 + c.hip(q)); a.pose = q; m.prev = q; m.was = q; for (const z of TURNED) if (num(q[z])) m.shown[z] = q[z]; return;
     }
     m.gp = null; const q = shape(a, P, opt.crouch, id, 1); m.was = q;
     if (!firm(a, q, id) || TRUNGDON_busy(a)) { m.ft = null; return; }
@@ -243,7 +244,12 @@
     // thân trên: từng cột 3 px, càng ra mép càng trễ và lên xuống nhiều hơn
     const mid = w / 2; for (let c = 0; c < w; c += 3) { const cw = Math.min(3, w - c), far = clamp((Math.abs(c + 1 - mid) / mid - .34) / .5, 0, 1), up = Math.round(far * S(ph - .9 - far * .8 + (c > mid ? .5 : 0)) * 1.9 * e); g.drawImage(img, c, 0, cw, cut + 1, x + c, y + drop + up, cw, cut + 1); }
   }
-  const busy = a => { const m = a._mo; if (window.CHINH_EDIT || (((window.CHINH || {})[a.motId] || {})[a.form] || {}).idle) return true; /* dáng đứng đã chỉnh tay: vẽ bằng khung xương, không dán ảnh mẫu */ return !!(MOTION.on && m && (sink(m) > .04 || m.idle < 9 || m.out || m.an !== a.an || m.off > .8)); }; // còn đang nhún, hãm: vẽ bằng khung xương, chưa dán ảnh
+  const busy = a => { const m = a._mo; if (window.CHINH_EDIT || (((window.CHINH || {})[a.motId] || {})[a.form] || {}).idle) return true; /* dáng đứng đã chỉnh tay: vẽ bằng khung xương, không dán ảnh mẫu */ if (!MOTION.on || !m) return false; if (m.idle < 9 || m.out || m.an !== a.an || sink(m) > (m.still ? .12 : .04)) { m.still = 0; m.calm = 0; return true; } if (m.still) return false; if (m.tk !== m.idle) { m.tk = m.idle; m.calm = m.off > .8 ? 0 : (m.calm || 0) + 1; } return !(m.still = m.calm > 5 ? 1 : 0); }; // còn đang nhún, hãm: vẽ bằng khung xương; chân yên liền 6 nhịp mới dán ảnh, đã dán thì giữ tới khi cử động (không nháy qua lại)
 
-  const MOTION = window.MOTION = { on: true, install, paste, busy, shape, tick, PROFILE, GESTURE };
+  /* đứng yên thì chuyển từ mảnh ráp sang ảnh mẫu đúng một lần: phải sát dáng mẫu liền 6 nhịp mới chuyển, chuyển rồi thì giữ tới khi cử động (nhịp thở không làm hình nháy qua lại) */
+  const hold = (a, near) => { const m = a._mo; if (!MOTION.on || !m || window.CHINH_EDIT) return near; const G = GESTURE[a.motId] && GESTURE[a.motId][a.form - 1], gt = m.idle - WAIT;
+    if (a.an !== 'idle' || m.an !== 'idle' || m.out || m.re || a.alt > 0 || a.form !== m.hf || sink(m) > .12 || G && gt >= 0 && gt % REPEAT < G[0]) { m.hd = 0; m.hf = a.form; return false; }
+    if (m.hd >= 6) return true; if (m.hk !== m.idle) { m.hk = m.idle; m.hd = near ? m.hd + 1 : 0; } return m.hd >= 6; };
+
+  const MOTION = window.MOTION = { on: true, hold, install, paste, busy, shape, tick, PROFILE, GESTURE };
 })();

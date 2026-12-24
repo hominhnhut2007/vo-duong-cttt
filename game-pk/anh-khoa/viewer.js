@@ -37,20 +37,20 @@ class Actor {
   draw(tint, alpha) {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
-    const s = pixelBody(this.pose, vform(this), tint), F = FULL[vform(this)];
-    const two = vform(this) === 2, still = this.an === 'idle' && alpha === undefined && !cut && !(window.MOTION && MOTION.busy(this));
-    if (still && !two && F && F[0].complete && F[0].naturalWidth) { // đứng yên: dán nguyên ảnh mẫu, đúng từng pixel
-      const im = F[0], X = Math.round(this.x + jx), Y = Math.round(GY - this.alt);
-      fcv.width = im.width; fcv.height = im.height; fcx.imageSmoothingEnabled = false; fcx.drawImage(im, 0, 0);
-      if (tint) { fcx.globalCompositeOperation = 'source-atop'; fcx.fillStyle = tint; fcx.fillRect(0, 0, im.width, im.height); fcx.globalCompositeOperation = 'source-over'; }
-      const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.save(); g.globalAlpha = al; g.translate(X, Y); g.scale(this.face, 1); if (window.MOTION) MOTION.paste(g, fcv, -F[1], -F[2], this); else g.drawImage(fcv, -F[1], -F[2]); g.restore(); g.globalAlpha = 1; g.imageSmoothingEnabled = sm; return;
+    const two = vform(this) === 2, nr = two ? lordStill(this.pose) : still1(this.pose), still = this.an === 'idle' && alpha === undefined && !cut && (two ? IMG2 : IMG).naturalWidth && (window.MOTION ? MOTION.hold(this, nr) : nr), F = FORM1.tab.full;
+    const P = two && still ? { ...GOD, nho: 1 } : this.pose, s = pixelBody(P, vform(this), tint); if (P !== this.pose) { this.pose.hand = P.hand; this.pose.hand2 = P.hand2; }
+    if (still && !two) { // đứng yên: dán nguyên ảnh mẫu, đúng từng pixel
+      const X = Math.round(this.x + jx), Y = Math.round(GY - this.alt);
+      fcv.width = F[2]; fcv.height = F[3]; fcx.imageSmoothingEnabled = false; fcx.drawImage(IMG, F[0], F[1], F[2], F[3], 0, 0, F[2], F[3]);
+      if (tint) { fcx.globalCompositeOperation = 'source-atop'; fcx.fillStyle = tint; fcx.fillRect(0, 0, F[2], F[3]); fcx.globalCompositeOperation = 'source-over'; }
+      const ox = F[4] - FORM1.FX, oy = F[5] - FORM1.FY, sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.save(); g.globalAlpha = al; g.translate(X, Y); g.scale(this.face, 1); if (window.MOTION) MOTION.paste(g, fcv, ox, oy, this); else g.drawImage(fcv, ox, oy); g.restore(); g.globalAlpha = 1; g.imageSmoothingEnabled = sm; return;
     }
     octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); octx.scale(this.face, 1);
-    if (two && still && window.MOTION && IMG2.naturalWidth && lordStill(this.pose)) { const q = LTAB.full; fcv.width = q[2]; fcv.height = q[3]; fcx.imageSmoothingEnabled = false; fcx.drawImage(s, SX - LFX, SY - LFY, q[2], q[3], 0, 0, q[2], q[3]); MOTION.paste(octx, fcv, -LFX, -LFY, this); } else octx.drawImage(s, -SX, -SY); octx.restore(); // dạng 2 đứng yên: nguyên ảnh mẫu, chỉ nhấp nhô theo nhịp thở
+    if (two && still && window.MOTION) { const q = LTAB.full; fcv.width = q[2]; fcv.height = q[3]; fcx.imageSmoothingEnabled = false; fcx.drawImage(s, SX - LFX, SY - LFY, q[2], q[3], 0, 0, q[2], q[3]); MOTION.paste(octx, fcv, -LFX, -LFY, this); } else octx.drawImage(s, -SX, -SY); octx.restore(); // dạng 2 đứng yên: nguyên ảnh mẫu, chỉ nhấp nhô theo nhịp thở
     if (two && alpha === undefined) { // hào quang mạnh yếu đổi từ từ theo động tác
       const px = Math.round(this.x + (this.pose.x || 0) * SPRK * this.face), py = Math.round(GY - this.alt); g.globalAlpha = al; glitchAura(this, off, px, py, this.auraK || 0); g.globalAlpha = 1;
       this.auraP = [px, py]; }
-    const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1); if (two) g.drawImage(off, 0, 0); else STYLE.draw(g, off); g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
+    const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1); g.drawImage(off, 0, 0); g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
   }
 }
 
@@ -203,7 +203,7 @@ function fire(a, e) {
   if (e.glitch) glitchFx(a, e.glitch * 3);
   // Ném Đá Hai Tay: đá bay thẳng, viên thứ hai làm ngã (dạng 2 đá to hơn, nặng hơn)
   if (e.rocks) { const [lv, last] = e.rocks, [x0, y0] = handAt(a); let x = x0 + 10 * f, y = y0 - 6, vy = -2.2, done = false, rot = 0; whoosh();
-    add(70, () => { if (done) return; at(x, y, rot, () => { g.scale(lv > 1 ? 1.1 : .75, lv > 1 ? 1.1 : .75); part('rock', 0, 0); }); g.globalAlpha = .5; pxTrail(x - 14 * f, y, f, two); g.globalAlpha = 1; },
+    add(70, () => { if (done) return; at(x, y, rot, () => { g.scale(lv > 1 ? 1.1 : .75, lv > 1 ? 1.1 : .75); rock(); }); g.globalAlpha = .5; pxTrail(x - 14 * f, y, f, two); g.globalAlpha = 1; },
       () => { if (done) return; x += (lv > 1 ? 15 : 13) * f; vy += .16; y += vy; rot += .4 * f;
         if (Math.abs(tg.x - x) < 36 && Math.abs(GY - 80 - (tg.alt || 0) - y) < 70 && tg.hp > 0 && tg.an !== 'dash') { done = true; thud(.5); debris(x, y, 6, '#8a8478'); pxBurst(x, y, 10, two);
           if (strike(ghostAt(a, x - 40 * f), [last ? (lv > 1 ? 46 : 38) : (lv > 1 ? 34 : 28), 120, last ? 8 : 3, last ? 'down' : 0], 'shot') && last) fling(tg, 6 * f, 6, { bounces: 1 }); }

@@ -92,10 +92,12 @@ function juice(a, e, tg, f, X, Y) {
 }
 // Hào quang lúc đứng trên sân: dạng 1 bốc hơi xê khi sắp chín, dạng 2 có hai con thác lác bơi quanh.
 function auraDraw(a, front) {
-  if (cut || ult || a.hp <= 0) return; const al = clamp(a.pose.al ?? 1, 0, 1); if (al < .3 || a.pose.rot) return;
+  if (cut || ult || a.hp <= 0) return; let al = clamp(a.pose.al ?? 1, 0, 1); const an_ = al < .3 || !!a.pose.rot; if (a.form !== 2) a.caK = 0;
+  if (an_ && !(a.form === 2 && a.caK > 0)) return;
   if (a.form === 3) { if (typeof aura3 === 'function') aura3(a, front, al); return; }
   const t = performance.now() / 16.7, y0 = GY - (a.alt || 0);
-  if (a.form === 2) {
+  if (a.form === 2) { // cá và vòng nước hiện dần, tan dần, không bật tắt đột ngột
+    if (!front) a.caK = clamp((a.caK || 0) + (an_ ? -.09 : .06), 0, 1); al = (an_ ? .6 : al) * (a.caK || 0); if (al < .02) return;
     for (let i = 0; i < 2; i++) { const q = t / 38 + i * Math.PI, z = Math.sin(q); if ((z > 0) !== front) continue; lac(a.x + Math.cos(q) * 92, y0 - (88 + i * 52) * SPRK + Math.sin(q * 2) * 14, .5 + z * .1, z > 0 ? -1 : 1, 0, t, (front ? .9 : .55) * al); }
     if (!front) for (let i = 0; i < 3; i++) { const r = (t * 1.4 + i * 40) % 120 + 30; g.strokeStyle = `rgba(127,227,240,${(1 - r / 150) * .7 * al})`; g.lineWidth = 2; g.beginPath(); g.ellipse(a.x, GY + 2, r, r * .16, 0, 0, 6.284); g.stroke(); }
   } else if (front && a.ap >= 55) {
