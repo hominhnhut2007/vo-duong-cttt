@@ -96,7 +96,7 @@ class Actor {
     if (z) T_.pop();
   }
   aura() { // khí quanh người: hắc khí đỏ ở dạng 1 khi ra đòn hoặc đủ Long Khí, khí tím thường trực ở dạng 2
-    const busy = !FREE.includes(this.an) && !['hit', 'launch', 'down', 'lose'].includes(this.an), two = this.form === 2;
+    const busy = !FREE.includes(this.an) && !['hit', 'launch', 'down', 'lose'].includes(this.an), two = this.form === 2; if (two) { this.vong = lerp(this.vong || 0, ['down', 'launch', 'lose'].includes(this.an) || this.pose.al < .5 ? 0 : clamp(1 - this.alt / 60, 0, 1), .12); vongDat(this, this.vong, GY - 1); if (!['down', 'launch', 'lose'].includes(this.an) && this.pose.al > .5) manhVo(this.x, GY - this.alt - 4, this.life); return; }
     if (!two && !busy && this.ap < 100 || ['down', 'launch', 'lose'].includes(this.an)) return;
     const C = two ? ['#06030a', '#5a2ba6', '#d2adff'] : ['#161020', '#8e1f1a', '#ff6a4d'], n = two || busy ? 16 : 9, t = this.life;
     for (let i = 0; i < n; i++) { const u = ((t * (1.6 + i % 3 * .5) + i * 29) % 110) / 110, x = this.x + this.pose.x * this.face + Math.sin(i * 2.4 + t / 17) * (42 - u * 26), y = GY - this.alt - 6 - u * 150, s = Math.round((1 - u) * (two ? (i % 3 ? 3 : 4) : i % 3 ? 7 : 11) / 2) * 2;
@@ -114,8 +114,8 @@ class Actor {
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
     if (alpha === undefined && !tint) { this.aura(); this.ink(); if (this.form === 2) rakeDraw(this); }
     const st = this.still(), ph = st && this._mo ? this._mo.ph : 0, w = v => Math.sin(v) > .25 ? 1 : 0; // nhịp thở: thân, đầu, côn nhích 1 điểm ảnh, lệch pha nhau
-    const two = this.form === 2, pz = two ? this.show || noi(this.pose, this.life) : this.pose, L_ = this.bong && this.bong.B; if (two) this.lag = [lerp((this.lag || [0])[0], L_ ? clamp(this.vX || 0, -9, 9) : 0, .2), 0];
-    const s = two ? vuaBody(pz, tint, this.life, { lag: this.lag }) : pixelBody(st ? { ...IDLE, x: this.pose.x } : this.pose, this.form, tint, this.holes, this.life, { eat: this.form === 2 && this.bong ? { F: this.bong.F.eat, B: this.bong.B.eat } : null, unarmed: this.form === 2 || this.pose.ua > .5, still: st, bob: w(ph), nod: w(ph - .7), sway: Math.round(Math.sin(ph * .8 - 1) * .9) });
+    const two = this.form === 2, pz = two ? this.show || noi(this.pose, this.life) : this.pose, L_ = this.bong && this.bong.B; if (two) this.lag = [lerp((this.lag || [0])[0], L_ ? clamp(this.vX || 0, -9, 9) : 0, .2), lerp((this.lag || [0, 0])[1], clamp(this.vY || 0, -8, 8), .2)];
+    const s = two ? vuaBody(pz, tint, this.life, { lag: this.lag, cao: this.alt, tay: this.bong }) : pixelBody(st ? { ...IDLE, x: this.pose.x } : this.pose, this.form, tint, this.holes, this.life, { eat: this.form === 2 && this.bong ? { F: this.bong.F.eat, B: this.bong.B.eat } : null, unarmed: this.form === 2 || this.pose.ua > .5, still: st, bob: w(ph), nod: w(ph - .7), sway: Math.round(Math.sin(ph * .8 - 1) * .9) });
     const px = Math.round(this.x + jx), py = Math.round(GY - this.alt);
     octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(px, py); octx.scale(this.face, 1); const cl = this.form === 2 && this.bong, bc = cl && drawClaw(1, pz, 'B', cl.B, this.life);
     octx.drawImage(s, -SX, -SY); if (!tint && this.form === 2) { octx.restore(); rim(s, px, py, this.face, '#7a3fe0'); octx.save(); octx.translate(px, py); octx.scale(this.face, 1); } if (bc) octx.drawImage(bc, -SX, -SY); // bóng trùm lên cả cẳng tay nên vẽ sau người

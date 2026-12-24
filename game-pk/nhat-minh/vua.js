@@ -1,58 +1,92 @@
-/* Côn dạng 2, thân bóng: cả người là bóng đen gân tím, đầu cháy như lửa đen với đôi mắt sáng, cổ lông trắng, giáp vai gai, đai và giáp gối bạc,
- * chân tan thành khói nên luôn lơ lửng, dải lụa và vạt áo bay theo chuyển động. Mảnh vDau, vThan, vHong, vGoi, vVai nằm trong tờ mảnh ở rig.js.
- * Lụa, tay, chân vẽ thẳng vào bộ nhớ điểm ảnh của sctx (rig.js); vuốt thì vẫn là bong.js vẽ đè lên sau. */
-JT.goi = [5, 7];
-const vC = h => abgr(h), vR = L => L.map(vC);
-const LUA = { trang: { a: vR(['#a9a0cc', '#dcd8ee', '#fbfaff']), b: vR(['#4b2a86', '#7a48c0', '#a874ea']) }, sao: { a: vR(['#0b0820', '#191245', '#2b1f74']), b: vR(['#120c30', '#2a1a66', '#4b2f9c']), sao: 1 }, ao: { a: vR(['#1b0a2c', '#3c1558', '#5e2488']), b: vR(['#2a1040', '#54207a', '#7f3bb0']) } };
+/* Côn dạng 2, thân bóng theo ảnh mẫu: đầu lửa đen, mắt sét, cổ lông trắng, lõi sao giữa ngực, giáp vai lửa, đai bạc có kim cương, áo choàng trời sao viền bạc,
+ * hai dải lụa trắng, đuôi khói thay chân nên luôn lơ lửng, dưới đất có vòng bóng tối nứt sét. Mảnh vDau0..5 (tóc lay sáu khung), vDauN (nhắm mắt), vThan, vVai, vHong nằm trong tờ mảnh ở rig.js.
+ * Vải, đuôi khói, tay vẽ thẳng vào bộ nhớ điểm ảnh của sctx (rig.js); vuốt thì bong.js vẽ đè lên sau. */
+const V_DEN = abgr('#07050f'), V_THAM = abgr('#17102e'), V_TIM = abgr('#2f2468'), V_SANG = abgr('#5a4bb4'), vR = L => L.map(h => abgr(h));
+const V_SAO = vR(['#0b0820', '#151040', '#221a62', '#33278a']), V_BAC = vR(['#6b7090', '#a9afc6', '#eef0f8']), V_AO = vR(['#170a26', '#2a1140', '#431e66', '#5c2c88']), V_LUA = vR(['#9c94cf', '#d5d0ee', '#ffffff']), V_NGON = vR(['#3a2180', '#6a42bd', '#9c74e6']);
 const vPut = (x, y, c) => { if (x > 0 && y > 0 && x < LOW_W - 1 && y < LOW_H - 1) { sctx.px[y * LOW_W + x] = c; const b = sctx.box; if (x < b[0]) b[0] = x; if (y < b[1]) b[1] = y; if (x >= b[2]) b[2] = x + 1; if (y >= b[3]) b[3] = y + 1; } };
-/* bóng của mọi thế đánh: chân khép lại, rũ xuống, người nhấc khỏi đất và dập dềnh. Mọi chỗ vẽ thân, vuốt, vệt cào đều dùng dáng này */
+/* dáng đem đi vẽ: không có chân nên mọi thế đều lướt; thế xuống tấn thì hạ thấp người, lúc yên thì dập dềnh. Thân, vuốt, vệt cào đều dùng dáng này */
 function noi(p, t) {
-  if (p.rot) return { ...p, tL: lerp(p.tL, 2, .4), kL: lerp(p.kL, -14, .4) };
-  return { ...p, tL: lerp(p.tL, -8, .74), kL: lerp(p.kL, -24, .66), tR: lerp(p.tR, 12, .74), kR: lerp(p.kR, -8, .7), y: p.y - 9 + Math.sin(t / 23) * 2.6 };
+  const L_ = { tL: -6, kL: -14, tR: 10, kR: -4 }; if (p.rot) return { ...p, ...L_ };
+  return { ...p, ...L_, y: p.y - 15 + clamp((-28 - p.tL) / 10, 0, 1) * 9 + Math.sin(t / 25) * 3 };
 }
-/* dải lụa: đi từng điểm theo hướng, uốn sóng lan từ gốc ra ngọn, xoắn lật hai mặt; ngọn rách. lag: bị kéo ngược chiều chạy */
-function lua(at, h0, len, w, K, t, sd, lag, bend = 0) {
+/* một dải vải: đi từng nửa điểm theo hướng h0 (bend: cong dần, wave: sóng lan từ gốc ra ngọn), bị gió kéo ngược chiều bay. half(u): nửa bề rộng; ink(u, v, x, y, i): màu, 0 là chừa trống */
+function dai(at, h0, bend, len, wave, t, sd, lag, half, ink) {
   let [x, y] = at; const n = len * 2; for (let i = 0; i < n; i++) {
-    const u = i / n, h = h0 + bend * u + Math.sin(u * 4.4 - t * .062 + sd) * (.16 + u * .62), dx = Math.cos(h) - lag[0] * .13 * u, dy = Math.sin(h) - lag[1] * .08 * u, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l; x += dx / l * .5; y = Math.min(y + dy / l * .5, SY - 2); // chạm đất thì lướt theo mặt đất
-    const tw = Math.cos(u * 5.2 + sd * 1.7 - t * .024), W = w * (.22 + .78 * Math.abs(tw) ** .7) * Math.min(1, .4 + u * 5) * (u > .66 ? 1 - ((u - .66) / .34) ** 1.5 * .72 : 1), mat = tw > -.35, P = mat ? K.a : K.b, fold = Math.sin(u * 9 + sd * 2 - t * .05) * .5;
-    for (let e = -W; e <= W; e += .5) {
-      const v = W > .3 ? e / W : 0; if (u > .84 && Math.abs(v + .12) < (u - .84) * 3.4) continue; // ngọn xẻ đuôi én
-      const X = Math.round(x + nx * e), Y = Math.round(y + ny * e), tip = K === LUA.trang ? (u - .7) * 3 + (h2(X >> 1, Y >> 1) - .5) * .5 : 0; let k = v < fold - .3 ? 1 : v < fold + .22 ? 2 : v > .55 ? 0 : 1; if (W > 2 && Math.abs(v) > .84) k = 0;
-      vPut(X, Y, K.sao && h2((i >> 2) + (sd * 10 | 0), Math.round(v * 4) + 40) > .955 ? 0xffffffff : (tip > .45 ? LUA.trang.b : P)[k]);
-    }
+    const u = i / n, h = h0 + bend * u + Math.sin(u * 4.2 - t * .066 + sd) * wave * (.2 + u * .8), dx = Math.cos(h) - lag[0] * .2 * u, dy = Math.sin(h) - lag[1] * .2 * u, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, W = half(u); x += dx / l * .5; y = Math.min(y + dy / l * .5, SY - 1);
+    for (let e = -W; e <= W; e += .5) { const X = Math.round(x + nx * e), Y = Math.round(y + ny * e), c = ink(u, W > .4 ? e / W : 0, X, Y, i); if (c) vPut(X, Y, c); }
   }
 }
-/* chi bằng bóng: lõi đen, một vệt tím theo thớ cơ, gân sáng li ti trôi dọc */
-function chi(A, B, r0, r1, t, sd) {
-  const ax = B[0] - A[0], ay = B[1] - A[1], L = Math.hypot(ax, ay) || 1, ux = ax / L, uy = ay / L, R0 = Math.max(r0, r1) + 1, x0 = Math.floor(Math.min(A[0], B[0]) - R0), x1 = Math.ceil(Math.max(A[0], B[0]) + R0), y0 = Math.floor(Math.min(A[1], B[1]) - R0), y1 = Math.ceil(Math.max(A[1], B[1]) + R0);
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const px = x + .5 - A[0], py = y + .5 - A[1], s = clamp(px * ux + py * uy, 0, L), d = Math.hypot(px - ux * s, py - uy * s), r = lerp(r0, r1, s / L); if (d > r) continue; const e = (px * uy - py * ux) / r, f = vn(s * .26 - t * .03 + sd, e * 1.6 + sd * 3); vPut(x, y, e > .1 && e < .62 && f > .52 ? (f > .7 ? V_SANG : V_TIM) : e < -.55 && f > .6 ? V_THAM : V_DEN); }
+const saoO = (a, b, t) => { const h = h2(a, b); return h > .955 && Math.sin(t * .07 + h * 400) > -.35; }; // sao lấp lánh
+/* vạt áo choàng trời sao: lá nhọn, một mép viền bạc (phia), mép kia lởm chởm */
+function vatSao(at, h0, bend, len, w, t, sd, lag, phia) {
+  dai(at, h0, bend, len, .34, t, sd, lag, u => w * (.4 + .6 * smooth(Math.min(1, u / .28))) * (1 - u) ** .62 + .4, (u, v, x, y, i) => {
+    const q = v * phia, f = vn(u * 7 + sd * 3, v * 1.7 - t * .006); if (q < -.72 && vn(u * 11 + sd * 5, 5) < -q * 1.5 - 1) return 0; if (q > .7) return u > .97 ? V_BAC[0] : V_BAC[q > .9 ? 0 : vn(u * 11 - t * .05, sd) > .45 ? 2 : 1]; if (q > .56 || q < -.84) return V_DEN;
+    if (saoO((i >> 2) + (sd * 10 | 0), Math.round(v * w * .7) + 60, t)) return 0xffffffff; const g_ = Math.sin(u * 9 + v * 2.4 + sd - t * .05) * .5 + f; return V_SAO[g_ < .25 ? 0 : g_ < .6 ? 1 : g_ < .95 ? 2 : 3]; });
 }
-const V_DEN = abgr('#07050f'), V_THAM = abgr('#17102e'), V_TIM = abgr('#2f2468'), V_SANG = abgr('#5a4bb4');
-function luoi(x, y, h, w, sway, c0, c1) { for (let i = 0; i < h; i++) { const u = i / h, r = w * (1 - u) ** .8, X = x + sway * u * u + Math.sin(u * 3.4 + sway) * 1.6 * u; for (let e = -r; e <= r; e++) vPut(Math.round(X + e), Math.round(y - i), Math.abs(e) > r - 1 && u > .25 ? c1 : c0); } } // một lưỡi lửa đen
+/* dải lụa trắng: cong như trăng khuyết, ngọn ngả tím, thuôn nhọn */
+function luaTrang(at, h0, bend, len, w, t, sd, lag) {
+  dai(at, h0, bend, len, .42, t, sd, lag, u => w * (.45 + .55 * Math.min(1, u / .2)) * (u > .74 ? ((1 - u) / .26) ** .75 : 1) * (.86 + .14 * Math.sin(u * 8 - t * .05 + sd)) + .3, (u, v, x, y) => { const tim = (u - .8) * 7 + (h2(x >> 1, y >> 1) - .5) * .9 > 0, k = v < -.68 ? 0 : v > .72 ? 0 : v < -.2 ? 1 : v < .4 ? 2 : 1; return (tim ? V_NGON : V_LUA)[k]; });
+}
+/* vạt trong rách: xoè từ đai xuống, gấu răng cưa, có lỗ thủng, gợn theo gió */
+function vatRach(at, len, xoe, t, lag, nghieng) {
+  const c_ = Math.cos(nghieng), s_ = Math.sin(nghieng); for (let c = -1; c <= 1; c += .5 / (9 + xoe)) { const L_ = len * (.78 + .3 * vn(c * 4 + 9, 2)) - 7 * Math.abs(Math.sin(c * 9.5 + .6)) + Math.sin(t * .06 + c * 4) * 1.5; for (let s = 0; s < L_; s += .5) { const u = s / len; if (u > .5 && vn(c * 8 + 30, s * .22) > .83) continue;
+    const X = c * (8 + xoe * u ** 1.15) + Math.sin(s * .13 - t * .075 + c * 2.6) * 2.6 * u - lag[0] * 1.5 * u * u, Y = s * (1 - Math.abs(c) * .16) - lag[1] * .9 * u * u, f = Math.sin(c * 13 + Math.sin(s * .1 - t * .05) * .7); vPut(Math.round(at[0] + X * c_ - Y * s_), Math.min(SY - 1, Math.round(at[1] + X * s_ + Y * c_)), V_AO[s > L_ - 1.2 ? 0 : f < -.45 ? 0 : f < .25 ? 1 : f < .8 ? 2 : 3]); } }
+}
+/* tay lấy từ ảnh mẫu: bắp tay, cẳng tay, bàn vuốt. [khớp xoay trong mảnh x, y, góc của đoạn tay trong ảnh]. tF: tay đưa ra trước, tB: tay buông phía sau */
+const TAY = {tF1: [3.6, 4.3, 57.3], tF2: [5.7, 17.8, 86.3], tF3: [1.0, 15.5, 86.3], tB1: [12.6, 3.3, -41.3], tB2: [12.7, 12.0, -59.1], tB3: [23.2, 12.9, -59.1]};
+function manhTay(n, at, goc, to = 1) {
+  const q = PT[n], [px, py, a0] = TAY[n]; if (!IMG.naturalWidth) return; let da = goc - a0; da = Math.abs(da) < 1.2 ? 0 : Math.round(da / 2) * 2; lctx.clear();
+  if (!da && to === 1) lctx.drawImage(IMG, q[0], q[1], q[2], q[3], Math.round(at[0] - px), Math.round(at[1] - py), q[2], q[3]); else { lctx.save(); lctx.translate(at[0], at[1]); lctx.rotate(-da * R); lctx.drawImage(big(n), -(px + 1) * to, -(py + 1) * to, (q[2] + 2) * to, (q[3] + 2) * to); lctx.restore(); }
+  sctx.over(lctx);
+}
+/* cột năng lượng bóng tối xoáy từ mặt đất lên nâng người. Trên là đai, giữa thắt lại, dưới xoè vào vòng đất; bay lên cao thì thu thành đuôi sao chổi. cao: đang cách đất bao nhiêu */
+function cotNang(top, t, lag, cao) {
+  const bay = clamp(cao / 26, 0, 1), y0 = Math.round(top[1]), y1 = Math.round(lerp(SY - 1, Math.min(LOW_H - 4, y0 + 58), bay)), n = Math.max(8, y1 - y0), tam = h => top[0] + Math.sin(h * 5.5 - t * .1) * 2.6 * Math.sin(h * 3.14) - lag[0] * 2.4 * h * h, rong = h => lerp(h < .42 ? lerp(10, 6.4, smooth(h / .42)) : 6.4 + 12 * ((h - .42) / .58) ** 2.3, 9 * (1 - h) ** .8 + .4, bay);
+  const vong = truoc => { for (let i = 0; i < 4; i++) { const u = (t * .013 + i / 4) % 1, h = 1 - u, W = rong(h) * 1.28 + 1.5, cx = tam(h), cy = y0 + h * n, s0 = t * .19 + i * 1.9; for (let a = 0; a < 4.6; a += .7 / W) { const f = s0 + a, z = Math.sin(f); if (z > 0 !== truoc) continue; const X = Math.round(cx + Math.cos(f) * W), Y = Math.round(cy + z * W * .3 - a * 1.1); vPut(X, Y, a > 3.9 ? 0xffffffff : a > 2.6 ? C_HOT : a > 1.2 ? C_EDGE : V_SANG); if (a > 2) vPut(X, Y + 1, V_TIM); } } }; // dải sáng quấn quanh cột, xoáy dần lên
+  vong(false);
+  for (let y = y0; y <= y1 + 5 * (1 - bay); y++) { const h = Math.min(1, (y - y0) / n), W = rong(h), cx = tam(h); for (let x = Math.floor(cx - W - 2); x <= cx + W + 2; x++) { const v = (x + .5 - cx) / W, f = Math.asin(clamp(v, -1, 1)), m = vn(f * 1.5 + t * .06 + 20, y * .17 + t * .15), d = Math.sin(f * 2.2 + y * .34 + t * .24 + m * 2.4); if (Math.abs(v) > .66 + m * .52 || y > y1 && (y - y1) / 5 > Math.sqrt(Math.max(0, 1 - v * v)) * (.6 + m * .6)) continue; vPut(x, y, Math.abs(v) > .5 + m * .5 ? (m > .5 ? C_EDGE : V_SANG) : d > .95 ? C_HOT : d > .84 ? C_EDGE : d > .5 ? V_SANG : d > .05 ? V_TIM : m > .55 ? V_THAM : V_DEN); } }
+  vong(true); for (let i = 0; i < 12; i++) { const u = (t * (.016 + i % 3 * .005) + i * .21) % 1, h = 1 - u, X = tam(h) + Math.sin(i * 2.7 + t * .05) * (rong(h) + 5); vPut(Math.round(X), Math.round(y0 + h * n), i % 3 ? C_EDGE : 0xffffffff); if (i % 3) vPut(Math.round(X), Math.round(y0 + h * n) + 1, V_SANG); } // hạt sáng bị hút lên
+}
+/* tia sét một điểm ảnh; put: hàm chấm */
+function tiaNho(P, put, core = '#efb4ff') { for (let j = 0; j + 1 < P.length; j++) { const [x, y] = P[j], [X, Y] = P[j + 1], z = Math.max(1, Math.ceil(Math.max(Math.abs(X - x), Math.abs(Y - y)))); for (let e = 0; e < z; e++) put(Math.round(lerp(x, X, e / z)), Math.round(lerp(y, Y, e / z)), core); } }
+const gay = (a, b, n, amp, sd) => Array.from({ length: n + 1 }, (_, i) => { const u = i / n, e = i && i < n ? amp : 0; return [lerp(a[0], b[0], u) + (h2(sd, i) - .5) * 2 * e, lerp(a[1], b[1], u) + (h2(sd, i + 30) - .5) * 2 * e]; });
+const MAT = [[-2, -8.4, .55, -5.8, -11.4, -1], [7.8, -7.8, -.42, 10.6, -8.6, 1]]; // hai mắt, tính từ khớp cổ: tâm, độ xếch, đuôi mắt, phía
 function vuaBody(p, tint, t, o = {}) {
-  sctx.clear(); const K = skel(p), hip = [SX + K.pel[0], SY + K.pel[1]], T = q => { q = [SX + q[0], SY + q[1]]; if (!p.rot) return q; const v = rotBy(q[0] - hip[0], q[1] - hip[1], p.rot); return [hip[0] + v[0], hip[1] + v[1]]; }, G = { }; for (const n of ['shB', 'elB', 'wrB', 'shF', 'elF', 'wrF', 'hipB', 'kneeB', 'ankB', 'hipF', 'kneeF', 'ankF', 'neck', 'pel']) G[n] = T(K[n]);
-  const lag = o.lag || [0, 0], R_ = (p.rot || 0) * R, dT = K.dT, back = (x, y) => T(plus(K.pel, rotBy(x, y, dT))), hang = Math.PI / 2 + R_ * .5;
+  sctx.clear(); const K = skel(p), hip = [SX + K.pel[0], SY + K.pel[1]], T = q => { q = [SX + q[0], SY + q[1]]; if (!p.rot) return q; const v = rotBy(q[0] - hip[0], q[1] - hip[1], p.rot); return [hip[0] + v[0], hip[1] + v[1]]; }, G = {}; for (const n of ['shB', 'elB', 'wrB', 'shF', 'elF', 'wrF', 'neck', 'pel']) G[n] = T(K[n]);
+  const lag = o.lag || [0, 0], R_ = (p.rot || 0) * R, dT = K.dT, back = (x, y) => T(plus(K.pel, rotBy(x, y, dT * .8))), hang = Math.PI / 2 + R_ * .6, beat = .5 + .5 * Math.sin(t / 15);
   const manh = (n, j, q, da) => { lctx.clear(); lctx.save(); if (p.rot) { lctx.translate(...hip); lctx.rotate(p.rot * R); lctx.translate(-hip[0], -hip[1]); } piece(lctx, n, j, SX + q[0], SY + q[1], da); lctx.restore(); sctx.over(lctx); };
-  // sau lưng: áo choàng từ vai, vạt áo dài, lụa trời sao, lụa trắng
-lua(back(-7, -24), hang + .72, 62, 7, LUA.ao, t, .4, lag, .2); lua(back(-9, -3), hang + .98, 92, 4.6, LUA.sao, t, 2.2, lag, .35); lua(back(-7, -5), hang + 1.22, 88, 3.3, LUA.trang, t, 4.1, lag, -.35); lua(back(-4, -1), hang + .34, 50, 7, LUA.ao, t, 1.3, lag, .15); lua(back(4, 0), hang - .1, 42, 5.5, LUA.ao, t, 5.3, lag, .1); lua(back(8, -2), hang - .95, 74, 3, LUA.sao, t, 3.4, lag, .5);
-  // chân: đùi, ống chân rồi tan dần thành khói nhọn
-  const leg = (s, sd) => { const h = G['hip' + s], k = G['knee' + s], a = G['ank' + s], dx = a[0] - k[0], dy = a[1] - k[1], l = Math.hypot(dx, dy) || 1, sw = Math.sin(t / 13 + sd) * 1.6, e = [a[0] + dx / l * 9 + sw - lag[0] * .5, a[1] + dy / l * 9]; chi(h, k, 6.2, 4.6, t, sd); chi(k, a, 4.6, 2.5, t, sd + 3); chi(a, e, 2.5, .5, t, sd + 5);
-    for (let i = 0; i < 4; i++) { const u = (t * .017 + i * .27 + sd * .1) % 1, q = mixP(k, e, .35 + i * .19), sd_ = i % 2 ? 1 : -1; for (let j = 0; j < 9 * Math.sin(u * 3.14); j++) vPut(Math.round(q[0] + sd_ * (2 + j * .55 + Math.sin(j * .7 + t / 9) * 1.2)), Math.round(q[1] - j - u * 3), j > 5 ? V_TIM : V_THAM); } // khói rứt ra từ ống chân
-    manh('vGoi', 'goi', [K['knee' + s][0] + .5, K['knee' + s][1]], 0); };
-  leg('B', 1); const arm = (s, sd) => { chi(G['sh' + s], G['el' + s], 4.6, 3.6, t, sd); chi(G['el' + s], G['wr' + s], 3.7, 2.9, t, sd + 4); chi(G['wr' + s], plus(G['wr' + s], dir(Math.atan2(G['wr' + s][0] - G['el' + s][0], G['wr' + s][1] - G['el' + s][1]) / R, 4)), 3.3, 2.2, t, sd + 7); }, front = p.aB > 10;
-  if (!front) arm('B', 11); leg('F', 6);
+  // sau lưng: hai vạt trời sao bay về sau, vạt trong rách, vạt trước
+  vatSao(back(-7, -9), hang + 1.12, .85, 62, 7.5, t, 2.7, lag, -1); vatSao(back(-6, -1), hang + .92, .85, 80, 12.5, t, .6, lag, -1); vatSao(back(7, -2), hang - 1.08, .62, 56, 8, t, 4.4, lag, 1);
+  if (!p.rot) cotNang(plus(G.pel, [0, 6]), t, lag, o.cao || 0); vatRach(back(-1, 0), 37, 29, t, lag, R_ * .6);
+  const arm = s => { const st = (o.tay || {})[s] || { k: 1, c: .42 }, sh = G['sh' + s], el = G['el' + s], wr = G['wr' + s], a = Math.atan2(el[0] - sh[0], el[1] - sh[1]) / R, f = Math.atan2(wr[0] - el[0], wr[1] - el[1]) / R, raw = s === 'B' ? p.aB : p.aF, M = (s === 'B' ? raw > 10 : raw > -20) ? 'tF' : 'tB', to = 1 + clamp(st.k - 1.02, 0, .5) * .34; manhTay(M + 1, sh, a); manhTay(M + 2, el, f); manhTay(M + 3, wr, f + (st.c - .42) * (M === 'tF' ? -34 : 20), Math.round(to * 20) / 20); }, front = p.aB > 10; // vồ thì bàn vuốt vươn to và gập cổ tay
+  luaTrang(back(-8, 1), hang + .7, .62, 60, 2, t, 4.1, lag); luaTrang(back(9, 1), hang - .62, -.62, 46, 1.9, t, 1.7, lag);
+  if (!front) arm('B');
   manh('vThan', 'pel', K.pel, -dT);
-  { const c = back(-1, -14), z = .5 + .5 * Math.sin(t / 17); for (let y = -13; y <= 13; y++) for (let x = -11; x <= 12; x++) { const X = Math.round(c[0] + x), Y = Math.round(c[1] + y), i = Y * LOW_W + X, q = sctx.px[i]; if (!q) continue; const b = q >> 16 & 255, r_ = q & 255; if (b > 90 && b > r_ + 20 && Math.abs(vn(x * .2 + 9, y * .2 - t * .04) - .5) < .06 + z * .07) sctx.px[i] = b > 170 ? C_TIP : C_HOT; } } // gân ngực sáng lên từng nhịp
-  manh('vHong', 'pel', K.pel, -dT * .35);
-  if (front) arm('B', 11); manh('vVai', 'shB', K.shB, clamp((p.aB - 0) * .12, -14, 14) - dT * .6);
-  // đầu lửa đen, đôi mắt sáng
-  const ang = dT * .35 + p.head, H = q => T(plus(K.neck, rotBy(q[0], q[1], ang)));
-  for (let i = 0; i < 9; i++) { const q = H([-13 + i * 3, -25 - 5 * Math.sin((i + .6) / 9 * 3.14)]), f = .5 + .5 * Math.sin(t / 7 + i * 1.9); luoi(q[0], q[1] + 3, 4 + 6 * f + (i % 3) * 1.6, 2.2, -3 - lag[0] * .8 + Math.sin(t / 9 + i) * 2.5, V_DEN, V_TIM); }
-  manh('vDau', 'neck', K.neck, -ang);
-  const lid = o.mat ?? (t % 210 < 5 ? .15 : 1); for (const [ex, ey, w, sl] of [[-4.5, -11.4, 3.7, .36], [4.6, -12, 3.2, -.42]]) for (let a = -6; a <= 6; a++) for (let b = -4; b <= 4; b++) { const e = Math.abs(a) / w + Math.abs(b - a * sl) / (2 * lid + .3); if (e > 1.75) continue; const q = H([ex + a, ey + b]), X = Math.round(q[0]), Y = Math.round(q[1]), i = Y * LOW_W + X; if (e > 1 && !sctx.px[i]) continue; if (e <= .62) vPut(X, Y, 0xffffffff); else if (e <= 1) vPut(X, Y, C_HOT); else if (e < 1.4 || (X + Y) % 2) vPut(X, Y, e < 1.4 ? C_EDGE : C_VEIN); }
-  for (let i = 0; i < 7; i++) { const u = i / 7, q = H([7.4 + u * 3, -14 - i * 1.2]); if (h2(i, t >> 2) > u * .7) vPut(Math.round(q[0] + Math.sin(t / 5 + i) * u * 1.5 - lag[0] * u * .6), Math.round(q[1]), i < 2 ? C_HOT : C_EDGE); } // lửa tím bốc ở đuôi mắt
-  arm('F', 21);
-  // phía trước: một dải lụa trắng, một mảnh khăn
-  lua(back(9, 1), hang - .62, 76, 3.2, LUA.trang, t, .9, lag, .35);
+  { const c = back(-2.8, -23.4), L = 3.5 + beat * 4.5; for (let i = 0; i < 8; i++) { const a = i * .785 + dT * R, l = (i % 2 ? .55 : 1) * L * (i === 2 || i === 6 ? 1.35 : 1); for (let q = 0; q < l; q += .7) vPut(Math.round(c[0] + Math.cos(a) * q), Math.round(c[1] + Math.sin(a) * q), q < l * .5 ? 0xffffffff : C_HOT); } vPut(Math.round(c[0]) + 1, Math.round(c[1]) + 1, 0xffffffff); vPut(Math.round(c[0]) - 1, Math.round(c[1]) - 1, 0xffffffff);
+    for (let i = 0; i < 3; i++) { const T_ = t + i * 17, f = Math.floor(T_ / 11) * 7 + i, a = h2(f, 3) * 6.283; if (T_ % 11 < 6) tiaNho(gay(plus(c, [Math.cos(a) * 4, Math.sin(a) * 4]), plus(c, [Math.cos(a) * 15, Math.sin(a) * 12]), 4, 2, f), (x, y) => { const q = sctx.px[y * LOW_W + x]; if (q) vPut(x, y, C_HOT); }); } } // lõi sao đập, vết nứt toả ra ngực
+  manh('vHong', 'pel', K.pel, -dT * .35 + clamp(lag[0], -6, 6) * .8);
+  if (front) arm('B'); manh('vVai', 'shB', K.shB, clamp(p.aB * .1, -12, 12) - dT * .7);
+  // đầu lửa, mắt sét
+  const ang = dT * .35 + p.head, H = q => T(plus(K.neck, rotBy(q[0], q[1], ang))), lid = o.mat ?? (t % 230 < 5 ? .1 : 1); manh(lid < .9 ? 'vDauN' : 'vDau' + Math.floor(t / 6) % 6, 'neck', K.neck, -ang);
+  for (const [i, [ex, ey, sl, cx, cy, sd]] of MAT.entries()) {
+    if (lid < .9) for (let a = -4; a <= 4; a += .5) { const q = H([ex + a, ey + a * sl]); vPut(Math.round(q[0]), Math.round(q[1]), lid < .06 ? V_DEN : Math.abs(a) < 2.5 ? 0xffffffff : C_HOT); }
+    else { const w = beat > .5 || o.mat > 1 ? 1 : 0; for (let a = -2 - w * (sd < 0); a <= 2 + w * (sd > 0); a++) { const q = H([ex + a, ey + a * sl]); vPut(Math.round(q[0]), Math.round(q[1]), 0xffffffff); } for (let k = 0; k < 2; k++) { const f = Math.floor((t + i * 5 + k * 9) / 7) * 5 + i + k * 40; if (h2(f, 1) > .25) tiaNho(gay(H([cx, cy]), H([cx + sd * (5 + h2(f, 2) * 7), cy - 1 - h2(f, 4) * 9]), 4, 1.7, f), (x, y, c) => vPut(x, y, k ? C_EDGE : C_HOT)); } }
+  }
+  arm('F');
   return sctx.flush(tint);
 }
+/* vòng bóng tối dưới đất: xoáy chậm, rìa bốc khói, mặt đất nứt, sét lách tách. k: rõ tới đâu (bay cao thì tan) */
+function vongDat(a, k, gy) { // vẽ sẵn ra tấm riêng, ba khung mới vẽ lại một lần cho nhẹ
+  if (k < .05) return; const c = a.vC || (a.vC = Object.assign(document.createElement('canvas'), { width: 200, height: 72 })), n = a.life / 3 | 0; if (a.vN !== n) { a.vN = n; const G0 = g; g = c.getContext('2d'); g.clearRect(0, 0, 200, 72); vongVe(100, n * 3, 1, 56); g = G0; }
+  const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.globalAlpha = k; g.drawImage(c, Math.round(a.x) - 100, gy - 56); g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
+}
+function vongVe(x, t, k, gy) {
+  const dot = (X, Y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(X), Math.round(Y), w, h); }, RX = 64 * (.7 + .3 * k), RY = 7; g.save(); g.globalAlpha *= k; g.fillStyle = 'rgba(8,3,18,.34)'; g.beginPath(); g.ellipse(x, gy, RX, RY, 0, 0, 6.284); g.fill();
+  for (let i = 0; i < 6; i++) { const a = i * 1.047 + .4, P = gay([x + Math.cos(a) * 12, gy + Math.sin(a) * 2], [x + Math.cos(a) * RX * .95, gy + Math.sin(a) * RY], 5, 3, 200 + i); P.forEach(q => q[1] = clamp(q[1], gy - RY, gy + RY)); const on = (t + i * 13) % 46 < 12; tiaNho(P, (X, Y) => dot(X, Y, 1, 1, on ? '#c77dff' : '#1b0a26')); } // vết nứt
+  for (const vien of [1, 0]) for (const [m, sd, w] of [[1, 7, 6], [.84, 23, 4], [1.1, 41, 3]]) for (let a = 0; a < 6.283; a += .025) { const n = vn(a * 1.9 + t * .014 * (sd === 23 ? -1 : 1) + sd, sd) + .12 * Math.sin(a * 3 + t * .02), h = (n - .4) * 2.2 * w * (Math.sin(a) > 0 ? .55 : 1); if (h < .7) continue; const q = m * (1 + .05 * Math.sin(a * 2 + sd + t * .02)), X = x + Math.cos(a) * RX * q, Y = gy + Math.sin(a) * RY * q; if (vien) { if (h > 1.6) dot(X - 1, Y - h * .5 - 1, 4, h + 2, '#3a1f80'); } else dot(X, Y - h * .5, 2, h, '#080412'); } // vệt bóng quét thành vòng, chỗ dày chỗ đứt
+  for (let i = 0; i < 6; i++) { const u = (t * .008 + i * .37) % 1, a = i * 1.047 + .9 + t * .004, h = (20 + i % 3 * 12) * Math.sin(u * 3.1416), X = x + Math.cos(a) * RX, Y = gy + Math.sin(a) * RY; for (let j = 0; j < h; j++) { const v = j / h; g.globalAlpha = k * (.85 - v * .6); dot(X + Math.sin(v * 4.2 + t / 16 + i) * 7 * v, Y - j, Math.max(1, 5 * (1 - v) ** 1.3), 1, i % 3 ? '#0a0516' : '#2a1560'); } } g.globalAlpha = k;
+  for (let i = 0; i < 8; i++) { const per = 19 + i * 4, T_ = t + i * 9, f = Math.floor(T_ / per) * 11 + i, age = T_ % per; if (age > 9) continue; const a = h2(f, 1) * 6.283, X = x + Math.cos(a) * RX, Y = gy + Math.sin(a) * RY, P = gay([X, Y], [X + (h2(f, 2) - .5) * 26, Y - 10 - h2(f, 3) * 26], 6, 3.6, f + (age >> 2)); tiaNho(P, (q, w) => dot(q - 1, w, 3, 1, 'rgba(150,70,255,.4)')); tiaNho(P, (q, w) => dot(q, w, 1, 1, age > 5 ? '#a45cff' : '#fbe6ff')); }
+  g.restore();
+}
+/* mảnh bóng vỡ bay lên quanh người */
+function manhVo(x, y, t) { for (let i = 0; i < 16; i++) { const u = ((t * (.9 + i % 3 * .35) + i * 31) % 130) / 130, X = Math.round(x + Math.sin(i * 2.4) * (30 + i % 4 * 9) + Math.sin(t / 21 + i) * 5), Y = Math.round(y - u * 128), s = 1 - u; if (s < .12) continue; g.globalAlpha = Math.min(1, s * 1.6); g.fillStyle = i % 4 === 0 ? '#7a4be0' : i % 5 === 0 ? '#efd8ff' : '#0b0616'; if (i % 5 === 0) g.fillRect(X, Y, 1, 1); else { const h = i % 3 ? 3 : 5; g.fillRect(X, Y, 1, h); g.fillRect(X + (i % 2 ? 1 : -1), Y + 1, 1, h - 2); } } g.globalAlpha = 1; }

@@ -35,12 +35,15 @@ const A1 = {
   dash: { n: 'Lướt', k: [[2, { n: -70, torso: 26, tL: -40, kL: -75, tR: 55, kR: 10 }], [8, { n: -90, torso: 34, head: -20, tL: -55, kL: -80, tR: 62, kR: 24, aF: -60, fF: -50 }, { streak: 1 }], [4, { torso: 10 }]] }
 };
 
-const IDLE2 = { ...IDLE, aB: -58, fB: -8 }; // dạng 2 không chống hông: tay sau luôn dang ra cho thấy vuốt
+const IDLE2 = { ...IDLE, aB: -42, fB: -59 }; // dạng 2 không chống hông: tay sau luôn dang ra cho thấy vuốt
 const A2 = {
   ...BASE,
   // dạng 2 bỏ côn, đánh bằng Long Trảo (bong.js): bóng tối tụ trên hai tay. rake: tay nào vồ
-  idle: { loop: 1, f: () => ({ torso: 13, head: -3, aF: 58, fF: 88, aB: -58, fB: -8, ...STANCE }) },
-  run: { loop: 1, f: t => ({ ...runPose(t), torso: 28, aB: -78 + Math.sin(t / 5.6) * 10, fB: -52, aF: -34 - Math.sin(t / 5.6) * 12, fF: -8 }) },
+  idle: { loop: 1, f: t => ({ torso: 5 + Math.sin(t / 25 - .8) * 1.6, head: -2 - Math.sin(t / 25 - 1.4) * 1.5, aF: 58 + Math.sin(t / 25) * 3, fF: 87 + Math.sin(t / 25 - .9) * 5, aB: -42 - Math.sin(t / 25 + .4) * 3, fB: -59 - Math.sin(t / 25 - .5) * 5, ...STANCE }) }, // lơ lửng: thân, đầu, tay thở lệch pha nhau
+  run: { loop: 1, f: t => ({ torso: 27 + Math.sin(t / 14) * 1.5, head: -17, y: Math.sin(t / 14) * 2, aB: -98 + Math.sin(t / 14) * 4, fB: -84 + Math.sin(t / 14 - .8) * 6, aF: 30 + Math.sin(t / 14 + 1) * 5, fF: 66 + Math.sin(t / 14) * 7, ...STANCE }) }, // không chạy mà lướt: người đổ tới, tay sau kéo theo gió
+  jump: { air: 1, k: [[8, { torso: 14, aF: 34, fF: 54, aB: -46, fB: -20 }], [22, { torso: -8, head: -6, aF: 100, fF: 122, aB: -100, fB: -126 }], [14, { torso: 6, aF: 58, fF: 78, aB: -74, fB: -44 }]] },
+  hit: { n: 'Trúng đòn', k: [[4, { torso: -20, head: -14, aB: -34, fB: 12, aF: 74, fF: 132, x: -8 }], [12, { torso: -12, head: -4, aB: -50, fB: -10, aF: 64, fF: 104, x: -10 }]] },
+  win: { n: 'Thắng', k: [[18, { y: -12, torso: -6, head: -8, aF: 98, fF: 124, aB: -98, fB: -124 }], [90, { y: -16, torso: -4, head: -10, aF: 106, fF: 138, aB: -106, fB: -138 }], [18, {}]] },
   guard: { k: [[1e9, { torso: -4, head: 5, aF: 62, fF: 148, aB: 44, fB: 134, ...LOW }]] },
   j1: { n: 'Trảo Xé', k: [[4, { torso: -10, aF: 128, fF: 168, aB: -50, fB: -6, x: 2 }], [5, { torso: 24, aF: 48, fF: 56, aB: -66, fB: -26, x: 20, ...STANCE }, { at: 2, hit: [35, 140, 2], rake: 'F' }], [7, { torso: 18, aF: 30, fF: 58, aB: -60, fB: -20, x: 20, ...STANCE }]] },
   j2: { n: 'Trảo Hất', k: [[5, { torso: 20, aF: 34, fF: 70, aB: -74, fB: -48, x: 20, ...STANCE }], [6, { torso: 8, aB: 74, fB: 106, aF: -20, fF: 30, x: 40, ...LOW }, { at: 3, hit: [45, 150, 3], rake: 'B' }], [9, { torso: 6, aB: 84, fB: 122, aF: -10, fF: 44, x: 40, ...LOW }]] },
