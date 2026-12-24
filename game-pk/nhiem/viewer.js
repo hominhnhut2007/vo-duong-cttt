@@ -88,7 +88,8 @@ function fire(a, e) {
   if (e.sound) return startSound(a);
   if (e.goal) return startGoal(a);
   if (e.lunge) a.x = clamp(a.x + e.lunge * f, 70, W - 70);
-  if (e.hit) { let h = e.hit; if (e.hook) h = [a.form === 1 ? 43 : 57, ...h.slice(1)]; if (e.axe && dm.alt > 16) h = [h[0], h[1], h[2], 'down']; e = { ...e, got: strike(a, h) }; }
+  // cú có up (vòng xoay của Cối Xay Cước) không đánh người đang nằm hay đang văng: cân bằng theo đấu thử
+  if (e.hit && !(e.up && ['down', 'launch'].includes(dm.an))) { let h = e.hit; if (e.hook) h = [a.form === 1 ? 43 : 57, ...h.slice(1)]; if (e.axe && dm.alt > 16) h = [h[0], h[1], h[2], 'down']; e = { ...e, got: strike(a, h) }; }
   fire1(a, e); if (a.form === 2) fire2(a, e);
 }
 
