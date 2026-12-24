@@ -51,6 +51,7 @@ const heatOf = t => clamp(GT.filter(k => t >= k + 4).length / 8, 0, 1);
 function redMan(x, y, z, kind, t, red) { // Khang nét cao, da đỏ dần theo nhiệt
   layers(); const [RB, RH] = redArt(), q = HD2.k * z; on(LT, () => { g.imageSmoothingEnabled = false; g.drawImage(THAN, 0, 0); g.globalAlpha = red; g.drawImage(RB, 0, 0); g.globalAlpha = 1; crackPix(GAN, .3 + red * .9, t); }); g.save(); g.imageSmoothingEnabled = false; g.drawImage(LT[0], Math.round(x + THANO[2] * z), Math.round(y + THANO[3] * z), THANO[0] * q, THANO[1] * q);
   g.translate(x, y); g.scale(z, z); head2(g, kind); if (red > 0) { g.globalAlpha = red; g.drawImage(RH, HD2.keys.indexOf(kind) * HD2.w, 0, HD2.w, HD2.h, HD2.x, HD2.y, HD2.w * HD2.k, HD2.h * HD2.k); } g.restore();
+  if (red > .3 && kind !== 'B') headFire(x, y, z, t, .5 + red * .5);
 }
 function vapor(x, y, n, t, w, h, al = 1) { // khí đỏ: máu bốc hơi, từng cụm cuộn lên
   g.save(); for (let i = 0; i < n; i++) { const v = ((t * (1.1 + hash(i, 1)) + hash(i, 2) * 90) % 70) / 70, X = x + (hash(i, 3) - .5) * w * (1 + v * .5) + Math.sin(t / 9 + i) * 7, Y = y - v * h, s = (4 + hash(i, 4) * 8) * (1 - v * .5); g.globalAlpha = al * (1 - v) * .8; const z = Math.max(4, Math.round(s) * 2 & ~3); g.fillStyle = ['#ff1a34', '#c00c24', '#ff6a5a', '#7a0818'][i % 4]; g.fillRect(Math.round(X / 4) * 4, Math.round(Y / 4) * 4, z, z); } g.restore();
