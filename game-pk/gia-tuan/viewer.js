@@ -234,7 +234,7 @@ function canCancel(n) { // nối đòn đang đánh sang chiêu khác
   return (jab || sp) && (n === 'dash' || n === 'wj' || SP.includes(n) || ['i', 'si'].includes(n));
 }
 const aim = () => { if (Math.abs(dm.x - me.x) > 20) me.face = dm.x > me.x ? 1 : -1; };
-const settle = () => { me.x = clamp(me.x + me.pose.x * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0 }; };
+const settle = () => { me.x = clamp(me.x + me.pose.x * SPRK * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0 }; };
 function act(n) {
   if (cut || over || ult) return; const free = FREE.includes(me.an);
   if (n === 'tf') { // J+K (hoặc S+I): bấm cùng lúc nên cho phép khi vừa bật nhảy hoặc vừa ra cú đấm đầu

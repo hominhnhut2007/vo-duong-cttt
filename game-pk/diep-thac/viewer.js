@@ -347,7 +347,7 @@ function canCancel(n) { // nối đòn đang đánh sang chiêu khác
   return (jab || sp) && (n === 'dash' || SP.includes(n) || ['i', 'wi', 'si'].includes(n));
 }
 const aim = () => { if (Math.abs(dm.x - me.x) > 20) me.face = dm.x > me.x ? 1 : -1; };
-const settle = () => { me.x = clamp(me.x + me.pose.x * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0 }; };
+const settle = () => { me.x = clamp(me.x + me.pose.x * SPRK * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0 }; };
 function act(n) {
   if (cut || over || ult) return; const free = FREE.includes(me.an);
   if (n === 'cap') return (free || ['j1', 'jump', 'kj'].includes(me.an) && me.t <= 12) && typeof transform3 === 'function' ? transform3(false) : undefined;

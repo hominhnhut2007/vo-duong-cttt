@@ -33,14 +33,16 @@ function impactStar(x, y, r, dirX, col) {
 }
 // gọi mỗi khi có đòn trúng
 function impact(v, a, dmg, kind, soft) {
-  const d = v.x >= a.x ? 1 : -1, y = GY - (v.alt || 0) - rnd(96, 128), big = !!kind || dmg >= 40;
+  const d = v.x >= a.x ? 1 : -1, y = a.form === 2 && a.hitY ? a.hitY : GY - (v.alt || 0) - rnd(96, 128), big = !!kind || dmg >= 40;
   v.heavy = !soft && dmg >= 80; v.hurtT = soft ? 3 : 8;
+  if (soft && a.form === 2) { hotStar(v.x - 14 * d, y, 0, d); fireBurst(v.x - 14 * d, y, 4, 2.2, d); return 0; }
   if (soft) { impactStar(v.x - 14 * d, y, 18, d, '#d8d0ff'); return 0; }
-  impactStar(v.x - 14 * d, y, clamp(22 + dmg * .55, 26, 92), d, a.form === 2 ? '#e8eaf0' : '#c8d89a');
+  if (a.form === 2) hotStar(v.x - 14 * d, y, kind ? 2 : 1, d); else impactStar(v.x - 14 * d, y, clamp(22 + dmg * .55, 26, 92), d, '#c8d89a');
   v.slide = kind ? d * clamp(3 + dmg * .09, 3, 11) : 0;
   dust(v.x, GY, big ? 12 : 5, d, big ? 9 : 6);
   punch(clamp(dmg / 900, .025, .14), big ? 16 : 9, v.x, y);
   shake = Math.max(shake, clamp(dmg / 6, 4, 22) | 0);
+  if (a.form === 2 && !ult) { if (kind) { debris(v.x, GY - 6, 6); rushLines(v.x, y); if (kind === 'down' || kind === 'launch') crack(v.x, true); } return kind ? 6 : 3; } // khựng ngắn, đều: đòn nhẹ 3 khung, đòn nặng 6
   if (dmg >= 80) { debris(v.x, GY - 6, 7); add(5, t => { g.fillStyle = `rgba(10,6,16,${.45 - t * .08})`; g.fillRect(-60, -60, W + 120, H + 120); for (let i = 0; i < 18; i++) { const n = i * .349 + .1, r0 = 130 + (i * 37 % 90); line(v.x + Math.cos(n) * r0, y + Math.sin(n) * r0, v.x + Math.cos(n) * 620, y + Math.sin(n) * 620, i % 3 ? 2 : 5, '#fff6e0'); } }, null, 1); }
   if (kind === 'down' || kind === 'launch') crack(v.x, dmg >= 60);
   return clamp(4 + dmg / 14, 4, 13) | 0;
@@ -54,10 +56,10 @@ function stepPower() {
 }
 // tàn ảnh khi ra đòn
 function ghosts(a) {
-  const h = a.trail || (a.trail = []), attacking = !FREE.includes(a.an) && !['dash', 'hit', 'launch', 'down', 'lose', 'win'].includes(a.an);
+  if (a.form === 2) return; const h = a.trail || (a.trail = []), attacking = !FREE.includes(a.an) && !['dash', 'hit', 'launch', 'down', 'lose', 'win'].includes(a.an);
   if (attacking && a.ft < 9 && !stop) for (const [i, p] of [[0, h[h.length - 5]], [1, h[h.length - 3]]]) {
     if (!p || p.form !== a.form || Math.abs(p.x + p.pose.x - a.x - a.pose.x) + Math.abs((p.pose.aF || 0) - (a.pose.aF || 0)) / 3 + Math.abs(p.pose.torso - a.pose.torso) < 9) continue;
-    const keep = [a.x, a.pose]; a.x = p.x; a.pose = p.pose; a.draw(a.form === 2 ? 'rgb(220,224,232)' : 'rgb(170,190,120)', .2 + i * .18); [a.x, a.pose] = keep;
+    const keep = [a.x, a.pose]; a.x = p.x; a.pose = p.pose; a.draw(a.form === 2 ? 'rgb(255,84,40)' : 'rgb(170,190,120)', .2 + i * .18); [a.x, a.pose] = keep;
   }
   h.push({ x: a.x, pose: a.pose, form: a.form }); if (h.length > 7) h.shift();
 }

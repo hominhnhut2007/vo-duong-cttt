@@ -506,7 +506,7 @@ function fire(a, e) {
       portalFx.t = 0; disc(a.x + 16 * d, GY - 90 * SPRK, 26 + Math.sin(t / 3) * 6, 'rgba(139,79,224,.45)');
     }, t => {
       if (t > 14 && t < 88 && t % 12 === 0 && (tg.x - a.x) * d > -30 && land([15, 9999, 0, 0, 1])) { shake = 10; sparks(tg.x, GY - 80 * SPRK, '#d2adff', 10); }
-      if (t > 14 && t < 92 && tg.hp > 0 && tg.an === 'hit') tg.x = clamp(tg.x + 1.6 * d, 90, W - 90);
+      if (t > 14 && t < 92 && tg.hp > 0 && tg.an === 'hit') tg.x = clamp(tg.x + 1.6 * d, 70, W - 70);
     });
   }
   if (e.skyfall) { // Vạn Long Triều, phần 2: rồng chúa cuốn địch lên trời rồi cắm xuống
@@ -542,7 +542,7 @@ function fire(a, e) {
 const SP = ['u', 'wu', 'su'];
 function go(n) { buf = null; me.play(n); $('name').textContent = me.set()[n].n || ''; }
 const aim = () => { if (Math.abs(dm.x - me.x) > 20) me.face = dm.x > me.x ? 1 : -1; };
-const settle = () => { me.x = clamp(me.x + me.pose.x * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0 }; };
+const settle = () => { me.x = clamp(me.x + me.pose.x * SPRK * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0 }; };
 function act(n) {
   if (cut || over) return; const free = FREE.includes(me.an);
   if (n === 'tf') return free || me.hp <= 350 ? transform() : undefined;

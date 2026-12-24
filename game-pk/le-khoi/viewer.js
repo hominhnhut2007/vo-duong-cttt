@@ -57,7 +57,8 @@ class Actor {
     HLATE = true; const s = pixelBody({ ...this.pose, oc: this.oc || 0, hot: this.pose.hot || (this.blow && this.ft < 9 ? 1 : 0), noAxe: this.axeOut || this.pose.noAxe }, this.form, tint); HLATE = false; const hp = HPASTE;
     octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); octx.scale(this.face, 1); octx.drawImage(s, -SX, -SY); octx.restore();
     const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1); STYLE.draw(g, off);
-    if (hp) { g.imageSmoothingEnabled = false; g.save(); g.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); g.scale(this.face, 1); g.translate(hp.x - SX, hp.y - SY); if (hp.a) g.rotate(hp.a); g.drawImage(hcv, -hp.ax, -hp.ay); g.restore(); } // đầu ảnh mẫu dán sau cùng, đúng từng pixel
+    if (hp) { g.imageSmoothingEnabled = false; g.save(); g.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); g.scale(this.face, 1); g.translate(hp.x - SX, hp.y - SY); if (hp.a) g.rotate(hp.a); g.drawImage(hcv, -hp.ax, -hp.ay); g.restore();
+      octx.save(); octx.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); octx.scale(this.face, 1); octx.translate(hp.x - SX, hp.y - SY); if (hp.a) octx.rotate(hp.a); octx.drawImage(hcv, -hp.ax, -hp.ay); octx.restore(); } // đầu ảnh mẫu dán sau cùng, đúng từng pixel; dán cả vào khung nháp để cảnh ultimate của đối thủ chép được đủ đầu
     g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
   }
 }
@@ -241,7 +242,7 @@ function canCancel(n) {
   return (jab || sp_) && (n === 'dash' || SP.includes(n) || ['i', 'wi', 'si'].includes(n));
 }
 const aim = () => { if (Math.abs(dm.x - me.x) > 20) me.face = dm.x > me.x ? 1 : -1; };
-const settle = () => { me.x = clamp(me.x + me.pose.x * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0, y: 0 }; };
+const settle = () => { me.x = clamp(me.x + me.pose.x * SPRK * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0, y: 0 }; };
 function act(n) {
   if (cut || over || ult) return; const free = FREE.includes(me.an);
   if (n === 'tf') return free || canCancel('i') ? transform() : undefined;

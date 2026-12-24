@@ -97,7 +97,7 @@ function fire(a, e) {
 const SP = ['u', 'wu', 'su'];
 function go(n) { buf = null; me.play(n); $('name').textContent = me.set()[n].n || ''; }
 const aim = () => { if (Math.abs(dm.x - me.x) > 20) me.face = dm.x > me.x ? 1 : -1; };
-const settle = () => { me.x = clamp(me.x + me.pose.x * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0 }; };
+const settle = () => { me.x = clamp(me.x + me.pose.x * SPRK * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0 }; };
 function act(n) {
   if (cut || over) return; const free = FREE.includes(me.an);
   if (me.bkx) { if (free && n !== 'dash' && n !== 'tf') burst7(me); return; } // đang Bất Khả Xúc: bấm chiêu nào cũng là Nổ Dấu

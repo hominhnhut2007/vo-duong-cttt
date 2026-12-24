@@ -98,8 +98,8 @@ function stick(name, x, y, deg, gid, flip = 1) { // đặt một mảnh: điểm
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const v = s.d[j * w + i]; if (!(v >>> 24)) continue; const X = ox + (i - px) * flip, Y = oy + j - py; if (Y < CLIPY || X < 1 || Y < 1 || X >= BW - 1 || Y >= BH - 1) continue; BUF[Y * BW + X] = v; GID[Y * BW + X] = gid; }
     grow(ox - w, oy - h, ox + w, oy + h); return;
   }
-  const c = Math.cos(deg * R), n = Math.sin(deg * R), r = Math.ceil(Math.max(Math.hypot(px, py), Math.hypot(w - px, py), Math.hypot(px, h - py), Math.hypot(w - px, h - py))) + 1;
-  const X0 = Math.max(1, Math.floor(x - r)), X1 = Math.min(BW - 2, Math.ceil(x + r)), Y0 = Math.max(1, Math.ceil(CLIPY), Math.floor(y - r)), Y1 = Math.min(BH - 2, Math.ceil(y + r)), W4 = w * 4, H4 = h * 4;
+  const c = Math.cos(deg * R), n = Math.sin(deg * R), U = [-px - 1, w - px], V = [-py - 1, h - py], xs = U.flatMap(u => V.map(v => u * flip * c - v * n)), ys = U.flatMap(u => V.map(v => u * flip * n + v * c)); // bốn góc mảnh sau khi xoay
+  const X0 = Math.max(1, Math.floor(x + Math.min(...xs))), X1 = Math.min(BW - 2, Math.ceil(x + Math.max(...xs))), Y0 = Math.max(1, Math.ceil(CLIPY), Math.floor(y + Math.min(...ys))), Y1 = Math.min(BH - 2, Math.ceil(y + Math.max(...ys))), W4 = w * 4, H4 = h * 4;
   const ca = Math.round(c * 4), na = Math.round(n * 4), has = (a, b) => a >= 0 && b >= 0 && a < W4 && b < H4 && s.u[b * W4 + a] >>> 24 ? 1 : 0;
   const solid = (a, b) => has(a + ca * flip, b - na) + has(a - ca * flip, b + na) + has(a + na * flip, b + ca) + has(a - na * flip, b - ca); // bỏ pixel lẻ chìa ra ở mép khi xoay
   for (let Y = Y0; Y <= Y1; Y++) for (let X = X0; X <= X1; X++) {
@@ -178,7 +178,7 @@ function kBody(p0, form) { // ghép cả người vào spr, hông nằm ở (CX,
   let elF = exact(shF, p.aF === BIND.aF, 8, 15) || go2(shF, p.aF, LEN.aF), haF = exact(elF, p.fF === BIND.fF, 13, 8) || go2(elF, p.fF, LEN.fF);
   const bao = form === 1 && !p.noBao ? baoGeom(p) : null, inBao = bao && (p.sh ?? 1) < 1 && !p.noSword; let elB = exact(shB, p.aB === BIND.aB, -14, 8) || go2(shB, p.aB, LEN.aB);
   if (bao) { // đuôi bao không thọc xuống sàn (lúc ngã, nằm): nằm nghiêng theo mặt đất
-    const rt = p.rot || 0, m = turn(O[0] + bao.M[0], CY + bao.M[1]), k = clamp((CY + up - 3 - m[1]) / 53, -.3, 1), lim = Math.acos(k) / R, f = ((bao.th - rt + 180) % 360 + 360) % 360 - 180; if (Math.abs(f) < lim) { bao.th = (f < 0 ? -lim : lim) + rt; bao.d = dir(bao.th, 1); const w = BAO.tsuba + BAO.grip - BAO.mouth + bao.out; bao.hand = [bao.M[0] - bao.d[0] * w, bao.M[1] - bao.d[1] * w]; }
+    const rt = p.rot || 0, m = turn(O[0] + bao.M[0], CY + bao.M[1]), k = clamp((CY + up - (p.rot ? (p.y || 0) * SPRK : 0) - 3 - m[1]) / 53, -.3, 1), lim = Math.acos(k) / R, f = ((bao.th - rt + 180) % 360 + 360) % 360 - 180; if (Math.abs(f) < lim) { bao.th = (f < 0 ? -lim : lim) + rt; bao.d = dir(bao.th, 1); const w = BAO.tsuba + BAO.grip - BAO.mouth + bao.out; bao.hand = [bao.M[0] - bao.d[0] * w, bao.M[1] - bao.d[1] * w]; }
   }
   let gF = 0, gB = 0; // gF, gB: tay đang ở thế nắm trong ảnh mẫu, dùng mảnh cắt từ ảnh đó
   if (inBao) { const w = p.gr ?? 1, A = baoArm(p); gF = w > .7 && p.sh < .5; p.aF = lerp(p.aF, A.aF, w); p.fF = lerp(p.fF, A.fF, w); p.sa = bao.th; if (w >= 1) { elF = [CX + A.el[0], CY + A.el[1]]; haF = [CX + A.ha[0], CY + A.ha[1]]; } else { elF = go2(shF, p.aF, LEN.aF); haF = go2(elF, p.fF, LEN.fF); } }
