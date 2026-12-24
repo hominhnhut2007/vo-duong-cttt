@@ -93,7 +93,7 @@
     const calm = GROUNDED(a.an) || a.an === 'guard'; m.ph += a.an === 'idle' ? .062 : .1; m.live += ((/^(down|launch|lose)$/.test(a.an) ? 0 : a.an === 'run' ? .3 : calm ? 1 : .6) - m.live) * .08;
     if (m.sq && ++m.sq.t > m.sq.dur + 3) m.sq = null;
     /* giới hạn tốc độ xoay của dáng vẽ ra; đang lộn, đang ẩn hoặc vừa đổi dạng thì theo ngay dáng thật */
-    const S0 = m.prev && !p.rot && !m.prev.rot && (p.al ?? 1) > .3 && (m.prev.al ?? 1) > .3 && P.turn !== 0 ? m.shown : null; m.shown = {};
+    const S0 = m.prev && !p.rot && !m.prev.rot && (p.al ?? 1) > .3 && (m.prev.al ?? 1) > .3 && P.turn !== 0 && !p.snap ? m.shown : null; m.shown = {};
     for (const k of TURNED) if (num(p[k])) m.shown[k] = S0 && num(S0[k]) && !(p.swing && SWUNG.includes(k)) ? S0[k] + clamp(p[k] - S0[k], -TURN, TURN) : p[k];
     m.idle = a.an === 'idle' ? m.idle + 1 : 0;
     m.prev = p; m.an = a.an; m.face = a.face; m.alt = a.alt || 0; m.hp = a.hp;

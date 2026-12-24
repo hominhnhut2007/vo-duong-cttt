@@ -10,7 +10,7 @@ const CHARS = {
   khoi: { name: 'Lê Khôi', vao: 'Sấm tới rồi.', dir: '../le-khoi/', files: ['rig', 'moves', 'power', 'sam', 'ult', 'viewer'] },
   tuan: { name: 'Gia Tuấn', vao: 'Để ta lo.', dir: '../gia-tuan/', files: ['rig', 'moves', 'power', 'luc', 'ult', 'mo', 'viewer'] },
   khoa: { name: 'Anh Khoa', vao: 'Bắt đầu được chưa?', dir: '../anh-khoa/', files: ['rig', 'chua-te', 'moves', 'luc', 'loi', 'power', 'ult', 'viewer'] },
-  khoax: { name: 'KhoaX', vao: 'Khởi động chút nào.', dir: '../khoa-x/', files: ['rig', 'moves', 'power', 'ult', 'viewer'] },
+  khoax: { name: 'KhoaX', vao: 'Khởi động chút nào.', dir: '../khoa-x/', files: ['rig', 'hac-vuong', 'hac-phep', 'moves', 'power', 'ult', 'viewer'] },
   nhiem: { name: 'Nhiệm', vao: 'Chớp mắt là trễ.', dir: '../nhiem/', files: ['rig', 'moves', 'power', 'gio', 'viewer'] }
 };
 const IDS = Object.keys(CHARS), COLORS = { khuong: '#d97757', thac: '#3fbf8c', nhut: '#8f74e8', long: '#c8342b', rage: '#7a8a58', khoi: '#3fb8ff', tuan: '#d8342b', khoa: '#b14cff', khoax: '#39e08a', nhiem: '#7fd8ff' };
@@ -138,6 +138,7 @@ const VIEW = {
   at(f, run) {
     if (f.ox === undefined) f.ox = CAM - FRAME; const s = CAM - FRAME - f.ox;
     if (!s) { run(); if (FRAME) VIEW.tag(f.ox); return; }
+    VIEW.tag(CAM - FRAME); // hiệu ứng vừa sinh ở khung hiện tại phải nhận đúng khung này, đừng để hiệu ứng cũ gán khung cũ cho nó
     const M = ALL().map(q => q.me()), at = M.map(m => m.x += s); FRAME += s;
     try { run(); } finally {
       VIEW.tag(f.ox); FRAME -= s;

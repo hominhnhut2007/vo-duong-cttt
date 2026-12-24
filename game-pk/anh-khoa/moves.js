@@ -88,7 +88,7 @@ const A1 = {
   // W+U: Mưa Mảnh Pixel, mảnh nhiễu rơi như mưa trên đầu địch
   wu: { n: 'Mưa Mảnh Pixel', k: [[8, { ...SUMMON, shout: 0 }, { glitch: 8 }], [40, { ...SUMMON, shout: 0, torso: -4 }, { pxrain: 1 }], [10, { ...IDLE }]] },
   // S+U: Quét Chân Nhiễu, lướt sát đất quét chân làm ngã
-  su: { n: 'Quét Chân Nhiễu', k: [[4, { torso: 20, ...CROUCH, rock: 0 }, { glitch: 4 }], [4, { torso: -6, tL: -60, kL: -20, tR: 90, kR: 80, fR: 20, aF: 20, fF: 60, aB: -60, fB: -20, x: 40, y: 18, rock: 0 }, { sweep: [42, 180, 4, 'down'] }], [12, { torso: 10, ...CROUCH, x: 40 }]] },
+  su: { n: 'Quét Chân Nhiễu', k: [[4, { torso: 20, ...CROUCH, rock: 0 }, { glitch: 4 }], [4, { torso: -6, tL: -60, kL: -20, tR: 90, kR: 80, fR: 20, aF: 20, fF: 60, aB: -60, fB: -20, x: 40, rock: 0 }, { sweep: [42, 180, 4, 'down'] }], [12, { torso: 10, ...CROUCH, x: 40 }]] },
   // I: Hét Siêu Thanh, sóng xung kích nhiều vòng
   i: { n: 'Hét Siêu Thanh', k: [[10, { ...SCREAM, shout: 0, head: -6 }, { say: 'AAAAAA!!!', charge: 10 }], [40, { ...SCREAM }, { scream: 1 }], [12, { ...IDLE }]] },
   // W+I: Xe Lửa Ủi, gọi đoàn tàu từ sau lưng ủi tới, miễn choáng lúc gọi

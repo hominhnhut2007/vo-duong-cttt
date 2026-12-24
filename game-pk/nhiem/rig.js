@@ -156,9 +156,11 @@ function pixelBody(p0, form, tint) {
   if (!high(L)) { leg(L, 3); if (!Q.up) edge(3); } // chân trụ nối liền háng với chân đang đá, như ảnh mẫu
   put(U ? u + 'torso' : 'torso', O, td, T_ID);
   if (high(L)) { leg(L, 3); edge(3); } if (high(Q)) { leg(Q, 4); edge(4); }
+  const armF = () => { fore(shF, p.aF, p.fF, 6, form === 2 ? 'sleeveF' : td || p.rot || p.aF !== BIND.aF ? 'sleeveF' : 'sleeve0'); edge(6); }, hf = go2(go2(shF, p.aF, LEN.aF), p.fF, LEN.fF), under = (p.rot || p.eye === 2 || p.air) && hf[1] < neck[1] + 2 && hf[0] > neck[0] - 14; // bị hất, ngã mà nắm tay trước giơ ngang mặt: tay nằm dưới đầu, không che mặt
+  if (under) armF();
   const ha = clamp(td * .35 + p.head, -34, 40), hd = Math.abs(ha) < 10 ? 0 : ha;
   put(U && form === 1 ? u + (Math.round(p.eye || 0) === 2 ? 'hurt' : 'head') : 'head' + (form === 2 ? 2 : 1) + clamp(Math.round(p.eye || 0), 0, 2), [neck[0], neck[1] + (p.hd || 0)], hd, 5); edge(5);
-  fore(shF, p.aF, p.fF, 6, form === 2 ? 'sleeveF' : td || p.rot || p.aF !== BIND.aF ? 'sleeveF' : 'sleeve0'); edge(6);
+  if (!under) armF();
   return flush(tint);
 }
 function flush(tint, whole) { // whole: ảnh nguyên đã có sẵn viền

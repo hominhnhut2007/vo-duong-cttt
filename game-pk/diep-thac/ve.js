@@ -33,7 +33,7 @@ function plant(M, form, p) {
 }
 function place(M, form, p, G, top) { // dời gốc toạ độ về hông; ngã, nằm thì nhấc lên cho không chỗ nào lún đất
   let y = p.y * U + (p.ride ? -46 : p.air ? (form === 3 ? -80 : -54.6) : -G.d);
-  if (p.rot && !p.air) { const t = p.rot * R, low = (v, r) => v[0] * Math.sin(t) + v[1] * Math.cos(t) + r, u = (p.torso - REST[form]) * R, sag = y + Math.max(low(G.L.A, 9), low(G.R.A, 9), low([0, 0], form === 3 ? 20 : 15), low(turn([-14, -top * .6], u), form === 3 ? 18 : 11), low(turn([4, -top], u), form === 3 ? 26 : 16)); if (sag > 0) y -= sag; }
+  if (p.rot && !p.air) { const t = p.rot * R, low = (v, r) => v[0] * Math.sin(t) + v[1] * Math.cos(t) + r, u = (p.torso - REST[form]) * R, sag = y + Math.max(low(G.L.A, 14), low(G.R.A, 14), low([0, 0], form === 3 ? 20 : 15), low(turn([-14, -top * .6], u), form === 3 ? 18 : 11), low(turn([4, -top], u), form === 3 ? 26 : 16)); if (sag > 0) y -= sag; }
   if ((!p.air || p.prone) && !p.ride && p.rot <= 0 && !cut) { g.beginPath(); g.rect(-900, -900, 1800, 908); g.clip(); } // đuôi, áo choàng không chọc xuống dưới mặt đất
   g.translate(Math.round(p.x * U), Math.round(y)); if (p.rot) g.rotate(p.rot * R);
 }
@@ -48,8 +48,11 @@ function fig2(p) {
   { const [x, y] = turn(J.tail, t * .5); mp(M, 'tail', x, y, lie(p, 78) - (u * .5 + (p.tail || 0) - 6)); }
   const leg = s => { const q = G[s]; mp(M, s === 'L' && p.flip ? 'ftL' : 'ftR', q.A[0], q.A[1], footRot(2, s, p, G)); mp(M, 'sh' + s, q.K[0], q.K[1], p['k' + s]); mp(M, 'th' + s, q.h[0], q.h[1], p['t' + s]); };
   leg('R'); mp(M, 'pelv', 0, 0, -u * .4); leg('L');
-  mp(M, 'torso', 0, 0, -u); { const [x, y] = T('neck'), h = u + p.head + 10; mp(M, 'head', x, y, Math.abs(h) < 3.5 ? 0 : -h); }
-  for (const [s, a, f] of [['F', p.aF - p.torso, p.fF - p.torso], ['B', p.aB - p.torso, p.fB - p.torso]]) { const [x, y] = T('s' + s), e = dir(a, LEN(J, 's' + s, 'e' + s)); mp(M, 'fa' + s, x + e[0], y + e[1], f); mp(M, 'ua' + s, x, y, a); }
+  mp(M, 'torso', 0, 0, -u);
+  const arm = (s, a, f) => { if (f < a) a = f = (a + f) / 2; const [x, y] = T('s' + s), e = dir(a, LEN(J, 's' + s, 'e' + s)); mp(M, 'fa' + s, x + e[0], y + e[1], f); mp(M, 'ua' + s, x, y, a); }; // khuỷu không gập ngược
+  arm('B', p.aB - p.torso, p.fB - p.torso);
+  { const [x, y] = T('neck'), h = u + p.head + 10; mp(M, 'head', x, y, Math.abs(h) < 3.5 ? 0 : -h); } // đầu nằm trên tay sau, không bị che mặt
+  arm('F', p.aF - p.torso, p.fF - p.torso);
   g.restore();
 }
 function fig3(p) {
