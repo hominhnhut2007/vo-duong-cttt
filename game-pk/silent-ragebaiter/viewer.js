@@ -333,10 +333,7 @@ addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; const k = code(e), first = !key[k]; key[k] = 1; if (!first) return;
   if (k === '1') reset(1); if (k === '2') reset(2); if (k === 'T') toggleSlow(); if (k === '3') fill(); if (k === 'B') toggleBot(); if (cut || over || ult) return;
   if (k === 'L') act('dash');
-  if (k === 'J') act(key.S ? 'sj' : 'j');
-  if (k === 'U') act(key.W ? 'wu' : key.S ? 'su' : 'u');
-  if (k === 'I') act(key.S ? (me.form === 1 ? 'tf' : 'si') : key.W && me.form === 1 ? 'wi' : 'i');
-  if (k === 'K' && FREE.includes(me.an) && !cut) { me.vy = 8.4; go('jump'); }
+  if ('JUIK'.includes(k)) BOPHIM.nut(k, key, act, () => { if (FREE.includes(me.an) && !cut) { me.vy = 8.4; go('jump'); } });
 });
 addEventListener('keyup', e => { key[code(e)] = 0; });
 addEventListener('blur', () => { for (const k in key) key[k] = 0; });

@@ -208,9 +208,7 @@ addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; const k = code(e), first = !key[k]; key[k] = 1; if (!first) return;
   if (k === '1') reset(1); if (k === '2') reset(2); if (k === '3') { me.en = 300; me.ap = 100; } if (k === 'T') slow = !slow; if (k === '4') bagKick();
   if (cut || ult) return;
-  if (k === 'L') act('dash'); if (k === 'K') jump();
-  if (k === 'J') act(key.S ? 'sj' : 'j');
-  if (k === 'U') act(key.W ? 'wu' : key.S ? 'su' : 'u');
-  if (k === 'I') act(key.S ? (me.form === 1 ? 'tf' : 'si') : key.W ? 'wi' : 'i');
+  if (k === 'L') act('dash');
+  if ('JUIK'.includes(k)) BOPHIM.nut(k, key, act, jump);
 });
 addEventListener('keyup', e => { key[code(e)] = 0; });
