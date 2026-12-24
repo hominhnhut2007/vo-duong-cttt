@@ -99,12 +99,11 @@ function impact2(v, a, d, y, dmg, kind, soft, big) {
 }
 // chỗ trúng đòn: chùm sao nhỏ, một nhát trăng chéo. Đòn càng nặng càng to
 function rend(x, y, dmg) {
-  const k0 = clamp(dmg / 60, .6, 1.5), an = rnd(-.95, -.6), f = me.face; thud(clamp(dmg / 110, .1, 1)); punch(clamp(dmg / 600, .03, .12), 9, x, y); starburst(x, y, 34 * k0, 8 + dmg / 14 | 0); if (dmg >= 40) stardust(x, y, 6 + dmg / 12 | 0, 46 * k0, f * .4);
+  const k0 = clamp(dmg / 60, .6, 1.5), an = rnd(-.95, -.6), f = me.face; thud(clamp(dmg / 110, .1, 1)); punch(clamp(dmg / 600, .03, .12), 9, x, y); fxBurst('pop', x, y, .55 * k0 + .12, 2, .9); if (dmg >= 40) stardust(x, y, 6 + dmg / 12 | 0, 46 * k0, f * .4);
   add(11, t => { const k = ease(Math.min(1, (t + 1) / 3)), w = Math.max(0, 1 - t / 10), c = Math.cos(an) * f, s = Math.sin(an), L = 34 * k0 * k; for (const [q, h] of [[HC.m, 6], [HC.l, 3.6], [HC.w, 1.6]]) poly([[x - c * L, y - s * L], [x - s * h * w, y + c * h * w], [x + c * L, y + s * L], [x + s * h * w, y - c * h * w]], q); });
 }
 // khí nền dạng 2: vòng lửa xanh dưới chân, lửa mảnh và tàn xanh bay lên
 function mist(a, x, y) {
-  const lit = a.pose.lit ? 1 : 0; if (!(a.alt > 6) && !a.pose.rot && (a.pose.hov ?? 1) > .5) fireRing(x, GY + 1, 34, T, false, lit ? 1.5 : 1);
-  g.globalAlpha = .3; for (let i = 0; i < 3; i++) lick(x + (i - 1) * 20 - (a.sw || 0) * 14 * a.face, y - 16 - i % 2 * 20, 34 + 10 * Math.sin(T * .1 + i * 2) + lit * 24, 15, T, i * 2.4, -(a.sw || 0) * .5 * a.face); g.globalAlpha = 1;
+  const lit = a.pose.lit ? 1 : 0; if (a.an === 'wi') return; if (!(a.alt > 6) && !a.pose.rot && (a.pose.hov ?? 1) > .5) fireRing(x, GY + 1, 34, T, false, lit ? 1.5 : 1);
   for (let i = 0; i < 6; i++) { const q = (T * .9 + i * 17) % 90; g.globalAlpha = .9 * (1 - q / 90); hcell(x + Math.sin(i * 2.6 + T / 26) * 40 - (a.sw || 0) * q * .4 * a.face, y - 8 - q * 1.2, q < 40 && i % 3 ? 3 : 2, i % 4 === 3 ? HC.w : i % 2 ? FG.y : FG.l); } g.globalAlpha = 1;
 }

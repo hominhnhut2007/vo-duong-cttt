@@ -1,6 +1,6 @@
 // Model của KhoaX. Dạng 1 cắt thẳng từ ảnh mẫu, đúng từng pixel (NGUOI, gần cuối file). 
-// Dạng 2 (Vũ Trụ): cùng khung xương, mảnh hình và áo choàng ở vu-tru.js.
-const IMG = { decode: () => Promise.all([IMG1.decode(), IMGH.decode(), ...Object.values(IMGT).map(i => i.decode())]).then(() => NGUOI.buildParts()) }; // sân đấu và trang xem thử chờ IMG.decode() rồi mới vẽ
+// Dạng 2 (Vũ Trụ): khung xương và mảnh hình riêng, ở than-ao.js.
+const IMG = { decode: () => Promise.all([IMG1.decode(), IMGV.decode(), ...[...Object.values(FXI), ...Object.values(IMGT)].map(i => i.decode())]).then(() => NGUOI.buildParts()) }; // sân đấu và trang xem thử chờ IMG.decode() rồi mới vẽ
 const FULL = {}; // KhoaX không dán ảnh đứng yên nguyên khối: mọi dáng đều ghép từ mảnh
 const $ = id => document.getElementById(id);
 const W = 800, H = 450, GY = 412;
@@ -46,9 +46,10 @@ function shrink() {
   q.putImageData(SIM, 0, 0); return [SMALL, cx, cy];
 }
 function pixelBody(pose, form, tint, full) { // trả về khung pixel của một tư thế, gốc chân ở (SX, SY), mặt quay phải
+    if (form === 2) { const [, , cv, c] = BODY_GPU, im = VT.build(pose); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 560, 380); c.drawImage(im, SX - VT.OX, SY - VT.OY); if (tint) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = tint; c.fillRect(0, 0, 560, 380); c.globalCompositeOperation = 'source-over'; } return cv; } // dạng 2: than-ao.js
     const [big, bc, sm1, sc1] = BODY_GPU, up = NGUOI.build(pose, form), c = full ? bc : sc1, cv = full ? big : sm1, k = full ? 2 : 1; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 560, 380); c.imageSmoothingEnabled = false;
 if (full) c.drawImage(NGUOI.spr, SX + Math.round((pose.x || 0) * .5) * k - NGUOI.CX * k, SY + (Math.round((pose.y || 0) * .5) - Math.round(up)) * k - NGUOI.CY * k, NGUOI.BW * k, NGUOI.BH * k);
-    else { SAO = form === 2 && NGUOI.stars; const [im, cx, cy] = shrink(); c.drawImage(im, SX + Math.round((pose.x || 0) * SPRK) - cx, SY + Math.round((pose.y || 0) * SPRK) - Math.round(up * SHRINK) - cy); }
+    else { const [im, cx, cy] = shrink(); c.drawImage(im, SX + Math.round((pose.x || 0) * SPRK) - cx, SY + Math.round((pose.y || 0) * SPRK) - Math.round(up * SHRINK) - cy); }
     if (tint) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = tint; c.fillRect(0, 0, 560, 380); c.globalCompositeOperation = 'source-over'; } return cv;
 }
 function stamp(pose, form, x, y, face, k = 1, tint) { // dán khung pixel lên sân
@@ -75,7 +76,7 @@ function epx(s, w, h) { // Scale2x: phóng đôi, bo bậc thang, không sinh m�
 function pix(w, h, px, py, d) { return { w, h, px, py, d, u: epx(epx(d, w, h), w * 2, h * 2) }; }
 const u32 = c => (0xff000000 | parseInt(c.slice(5, 7), 16) << 16 | parseInt(c.slice(3, 5), 16) << 8 | parseInt(c.slice(1, 3), 16)) >>> 0;
 let FORM = 1; const FEET = [[0, 0], [0, 0]], TW = [u32('#f4f8ff'), u32('#a8c8ff'), u32('#ffe2a8')], DIM = [u32('#7f8cb8'), u32('#4d5f94'), u32('#8a7452')];
-function buildParts() { for (const [im, tab, pre] of [[IMG1, SHEET, ''], [IMGH, SHEET2, '2']]) { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(im, 0, 0); for (const k in tab) { const [x, y, w, h, px, py] = tab[k]; PIX[pre + k] = pix(w, h, px, py, new Uint32Array(q.getImageData(x, y, w, h).data.buffer)); } } }
+function buildParts() { for (const [im, tab, pre] of [[IMG1, SHEET, '']]) { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(im, 0, 0); for (const k in tab) { const [x, y, w, h, px, py] = tab[k]; PIX[pre + k] = pix(w, h, px, py, new Uint32Array(q.getImageData(x, y, w, h).data.buffer)); } } }
 const BIND = { torso: 0, aB: -35.5, fB: -16.7, aF: 45, fF: 94.8, tL: -31.8, kL: -10.8, tR: 31.8, kR: 13.4 }; // góc khớp trong ảnh mẫu
 const LEN = { aB: 17.2, fB: 10.44, aF: 18.38, fF: 12.04, tL: 24.7, kL: 21.38, tR: 24.7, kR: 21.59 }, SNAP = 7, SOLE = { L: 11, R: 11 }, STANDH = 54;
 const BW = 300, BH = 300, CX = 150, CY = 150, spr = document.createElement('canvas'); spr.width = BW; spr.height = BH;
@@ -141,9 +142,8 @@ function build(p0, form = 1) {
     FEET[s === 'L' ? 0 : 1] = ank; put(s === 'L' && p.flip ? 'ftL' : 'ftR', ank, rot, gid); put('sh' + s, knee, BIND['k' + s] - k, gid); put('th' + s, h, BIND['t' + s] - t, gid);
   };
   const arm = (n, a, f, sh, el, gid) => { put('fore' + n + (two && p.fist < .5 ? 'o' : ''), el, BIND['f' + n] - f, gid); put('up' + n, sh, BIND['a' + n] - a, gid); edge(gid); }, front = two || p.aB > 0 || p.fB > 50; // tay sau gập ra trước ngực thì vẽ đè lên thân
-  const CLOTH = two && { set: (x, y, v) => { x = Math.round(x); y = Math.round(y); if (x < 1 || y < 1 || x >= BW - 1 || y >= BH - 1) return; const i = y * BW + x; BUF[i] = v; GID[i] = 7; if (x < BX[0]) BX[0] = x; if (x > BX[2]) BX[2] = x; if (y < BX[1]) BX[1] = y; if (y > BX[3]) BX[3] = y; }, on, turn, CX, CY, up }; if (two) HV.back(CLOTH, p);
   if (!front) arm('B', p.aB, p.fB, shB, elB, 2);
-  leg('R', 4); edge(4); leg('L', 3); edge(3); put(two && p.nova ? 'torsoN' : 'torso', O, td, T_ID); edge(T_ID); if (two) HV.front(CLOTH, p);
+  leg('R', 4); edge(4); leg('L', 3); edge(3); put(two && p.nova ? 'torsoN' : 'torso', O, td, T_ID); edge(T_ID);
   if (front) arm('B', p.aB, p.fB, shB, elB, 2);
   if (two) { put('upF', shF, BIND.aF - p.aF, 6); edge(6); } // dạng 2: giáp vai nằm dưới đầu, gai không đè lên mặt
   const ha = clamp(td * .35 + p.head, -36, 44); put(two && p.nova ? 'headN' + ((T / 4 | 0) % 3) : p.blink || p.eye === 2 ? 'headH' : p.shout ? 'headS' : p.glow ? 'headG' : 'head', [neck[0], neck[1] + p.hd], two ? Math.round(ha) : Math.abs(ha) < 6 ? 0 : ha, 5);

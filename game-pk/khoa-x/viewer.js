@@ -14,7 +14,7 @@ class Actor {
   base() { return this.form === 2 ? GOD : IDLE; }
   set() { return this.form === 1 ? A1 : A2; }
   play(n) { this.an = n; this.landed = 0; if (FREE.includes(n)) this.chain = []; this.t = 0; this.i = -1; this.ft = 0; this.from = this.pose; }
-  step() {
+  step() { if (this.form === 2) cloth(this); // áo choàng chạy ở đây vì sân đấu thay stepPower bằng bản riêng
     const a = this.set()[this.an] || this.set().hit; this.t++;
     if (this === me && cut) { this.pose = cutPose(cut.t); return; } // cảnh biến hình tự điều khiển dáng
     if (a.f) { const q = { ...this.base(), ...a.f(this.t) }; if (this.form === 2) { const old = this.pose; this.pose = q; this.flow(old, q, this.an === 'run' ? .4 : .3, .85); } else this.pose = this.t < 8 ? mix(this.pose, q, .35) : q; return; }
@@ -47,7 +47,7 @@ class Actor {
   }
   draw(tint, alpha) {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;
-    if (this.form === 2) { this.pose.sw = this.sw || 0; this.pose.lite = alpha !== undefined; this.pose.lf = this.lf || 0; } let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
+    if (this.form === 2) { this.pose._cl = this._cl; this.pose.sw = this.sw || 0; this.pose.lite = alpha !== undefined; this.pose.lf = this.lf || 0; } let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
     const s = pixelBody(['hit', 'stun', 'launch', 'down', 'lose'].includes(this.an) ? Object.assign(this.pose, { eye: 2 }) : this.pose, vform(this), tint), F = FULL[vform(this)];
     if (alpha === undefined && this.pose.hand) this.hnd = this.pose.hand; if (alpha === undefined && this === me && cut && this.form === 1 && cut.t > CUT.void) return this.sky(s, jx);
     if (this.an === 'idle' && alpha === undefined && !cut && !(vform(this) === 1 && window.MOTION && MOTION.busy(this)) && F && F[0].complete && F[0].naturalWidth) { // đứng yên: dán nguyên ảnh mẫu, đúng từng pixel
@@ -265,7 +265,7 @@ function cutStep() {
 }
 function cutBack() {
   if (!cut) return; const t = cut.t, x = me.x, o = ease(clamp((t - CUT.hole) / 20, 0, 1)) * clamp((CUT.end - 20 - t) / 26, 0, 1); voidEye(x, 92, 170 * o, t, o);
-  if (t >= CUT.burst) { const k = clamp((CUT.end - t) / 30, 0, 1), h = ease(clamp((t - CUT.burst) / 10, 0, 1)); fireRing(x, GY + 1, 34 + 26 * k * h, t, false, 1 + 1.4 * k); for (let i = 0; i < 13; i++) { const u = (i + .5) / 13 * 2 - 1; g.globalAlpha = .85 * k; lick(x + u * 74, GY + 2, (30 + 62 * (1 - u * u) + 12 * Math.sin(t * .2 + i * 2)) * h * k, 21, t, i * 1.7, u * .3); } g.globalAlpha = 1; }
+  if (t >= CUT.burst) { const k = clamp((CUT.end - t) / 30, 0, 1), h = ease(clamp((t - CUT.burst) / 10, 0, 1)); fireRing(x, GY + 1, 34 + 26 * k * h, t, false, 1 + 1.4 * k); fxs('heal', 14 + (t / 3 | 0) % 6, x, GY - 2, me.face, .8 + .45 * h, .9 * k * h); }
 }
 function cineText(s, x, y, size, col, al = 1, align = 'center') { g.globalAlpha = al; g.font = `italic 800 ${size}px "Segoe UI",Georgia,serif`; g.textAlign = align; g.lineJoin = 'round'; g.lineWidth = Math.max(3, size / 9); g.strokeStyle = '#05040a'; g.strokeText(s, x, y); g.fillStyle = col; g.fillText(s, x, y); g.textAlign = 'left'; g.globalAlpha = 1; }
 function bars(k) { g.fillStyle = '#000'; g.fillRect(0, 0, W, 56 * k); g.fillRect(0, H - 56 * k, W, 56 * k); }
