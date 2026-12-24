@@ -463,26 +463,26 @@ function drawArmor0(p) {
 // Choáng: địch lảo đảo khoảng 1,2 giây, đánh thường không làm tỉnh, sau đó miễn choáng khoảng 4 giây.
 const STUN = { n: 'Choáng', k: [[8, { torso: -14, head: -12, aF: 60, fF: 120, aB: 20, fB: 60, x: -6 }], [64, { torso: -5, head: 12, aF: 18, fF: 36, aB: -8, fB: 8, tL: -20, kL: 4, tR: 24, kR: 12 }, { dizzy: 64 }]] };
 A1.stun = A2.stun = STUN;
-const IDLE3 = { ...IDLE, torso: -2, head: -3, aB: -14, fB: 26, aF: 33, fF: 86, bl: 172, tL: -21, kL: -29, tR: 27, kR: -7, flip: 1, flow: 0, glow3: 0, muzzle: 0 }; // đúng dáng trong ảnh mẫu dạng 3, hai tay cầm gươm
+const IDLE3 = { ...IDLE, torso: 2, head: -5, aB: -2, fB: 20, aF: 22, fF: 92, bl: 166, tL: -24, kL: -13, tR: 27, kR: 5, flip: 1, flow: 0, glow3: 0, muzzle: 0 }; // thế đứng giáp Terminator: một tay cầm gươm, một tay là Power Fist gắn súng
 const RAISE = { aF: 140, fF: 150, bl: 178, glow3: 1 }; // giơ gươm lên trời
-const SHOOT = { gun: 1, torso: -6, aB: 94, fB: 90, aF: 8, fF: 40, bl: 56 }; // giơ súng, hạ gươm
+const SHOOT = { gun: 1, torso: -6, aB: 46, fB: 84, aF: 8, fF: 40, bl: 56 }; // giơ súng, hạ gươm
 const A3 = {
   ...HURT2, jump: JUMP, stun: STUN,
-  guard: { k: [[1e9, { torso: -4, head: 2, aF: 62, fF: 150, bl: 96, aB: 44, fB: 140, tL: -36, kL: -2, tR: 48, kR: 14 }]] },
+  guard: { k: [[1e9, { torso: -4, head: 2, aF: 62, fF: 140, bl: 110, aB: 26, fB: 112, tL: -36, kL: -2, tR: 48, kR: 14 }]] },
   idle: { loop: 1, f: () => ({}) }, // đứng yên dán ảnh mẫu, nhịp thở ở ve.js
   run: { loop: 1, f: t => ({ ...runPose(t, 10), aF: 26 + Math.sin(t / 5.6) * 10, fF: 104, bl: 160, aB: -30 - Math.sin(t / 5.6) * 12, fB: 0, flow: .7 }) },
   j1: { n: 'Gươm Hoàng Đế 1', k: [[5, { torso: -8, aF: 150, fF: 172, bl: 200 }], [4, { torso: 14, aF: 84, fF: 62, bl: 40, x: 10 }, { slash: [70, -130, 110, -70, 60], hit: [30, 190, 4] }], [8, { torso: 10, aF: 74, fF: 56, bl: 30, x: 10 }]] },
   j2: { n: 'Gươm Hoàng Đế 2', k: [[4, { torso: 12, aF: 44, fF: 24, bl: -10, x: 10 }], [4, { torso: -6, aF: 140, fF: 152, bl: 168, x: 22 }, { slash: [60, -130, 110, -80, 60], hit: [30, 190, 4] }], [8, { torso: -4, aF: 132, fF: 146, bl: 160, x: 22 }]] },
   j3: { n: 'Gươm Hoàng Đế 3', k: [[5, { torso: -10, aF: 120, fF: 150, bl: 150, x: 22 }], [4, { torso: 18, aF: 96, fF: 94, bl: 96, x: 34 }, { slash: [70, -110, 120, -40, 40], hit: [34, 195, 5] }], [9, { torso: 14, aF: 92, fF: 92, bl: 92, x: 34 }]] },
   j4: { n: 'Hỏa Trảm', k: [[8, { torso: -12, aF: 150, fF: 176, bl: 205, glow3: 1, x: 34 }], [5, { torso: 22, aF: 86, fF: 58, bl: 30, x: 56, glow3: 1, tL: -50, kL: -10, tR: 60, kR: 30 }, { slash: [70, -120, 130, -80, 70], flame: 1, hit: [62, 230, 12, 'launch'], shake: 9, call: ['HỎA TRẢM', 'HẤT VĂNG'] }], [16, { torso: 12, aF: 76, fF: 50, bl: 24, x: 56 }]] },
-  sj: { n: 'Bất Khuất', k: [[4, { torso: -8, head: 4, aF: 66, fF: 156, bl: 100, aB: 40, fB: 130, tL: -40, kL: -4, tR: 50, kR: 16, glow3: 1 }, { parry: 34, call: ['BẤT KHUẤT', 'ĐỠ ĐÒN'] }], [34, { torso: -8, head: 4, aF: 66, fF: 156, bl: 100, aB: 40, fB: 130, tL: -40, kL: -4, tR: 50, kR: 16, glow3: 1 }], [10, {}]] },
+  sj: { n: 'Bất Khuất', k: [[4, { torso: -8, head: 4, aF: 66, fF: 140, bl: 112, aB: 26, fB: 112, tL: -40, kL: -4, tR: 50, kR: 16, glow3: 1 }, { parry: 34, call: ['BẤT KHUẤT', 'ĐỠ ĐÒN'] }], [34, { torso: -8, head: 4, aF: 66, fF: 140, bl: 112, aB: 26, fB: 112, tL: -40, kL: -4, tR: 50, kR: 16, glow3: 1 }], [10, {}]] },
   pc: { n: 'Phản Kích', k: [[3, { torso: -8, aF: 150, fF: 172, bl: 200, glow3: 1 }], [4, { torso: 16, aF: 84, fF: 62, bl: 40, x: 12, glow3: 1 }, { slash: [70, -130, 120, -70, 60], flame: 1, hit: [48, 220, 6, 'stun'] }], [14, { torso: 10, aF: 74, fF: 56, bl: 30, x: 12 }]] },
   kj: { n: 'Thiên Giáng', air: 1, k: [[8, { flip: 0, tL: 10, kL: -60, tR: 60, kR: -30, aF: 150, fF: 176, bl: 200 }], [10, { flip: 0, torso: 20, aF: 80, fF: 40, bl: 20, tL: -20, kL: -40, tR: 30, kR: 0, glow3: 1 }, { slash: [60, -100, 120, -60, 80], hit: [56, 180, 8, 'down'] }], [10, { flip: 0, torso: 14, aF: 70, fF: 30, bl: 10 }]] },
   u: { n: 'Lôi Đạn', k: [[8, { ...SHOOT, torso: -4 }], [30, { ...SHOOT, muzzle: 1 }, { bolter: 4, call: ['LÔI ĐẠN', 'ĐÁNH XA'] }], [10, {}]] },
   wu: { n: 'Thuấn Di', k: [[10, { torso: 12, ...CROUCH, aF: 60, fF: 150, bl: 100, glow3: 1 }, { warp: 1, say: 'Dịch chuyển!', call: ['THUẤN DI', 'ÁP SÁT · SAU LƯNG'] }], [14, { torso: 12, ...CROUCH, aF: 60, fF: 150, bl: 100, al: 0 }], [4, { ...RAISE, y: -40, tL: -10, kL: -40, tR: 40, kR: -20 }, { behind: 70, warpOut: 1 }], [5, { torso: 30, ...CROUCH, aF: 72, fF: 20, bl: 0, glow3: 1 }, { slash: [60, -100, 120, -60, 80], stomp: 1, hit: [62, 180, 8, 'down'], shake: 12 }], [18, { torso: 22, ...CROUCH, aF: 70, fF: 20, bl: 0 }]] },
   su: { n: 'Lôi Xích', k: [[8, { ...SHOOT, torso: 4 }], [30, { ...SHOOT, torso: -10, muzzle: 1 }, { chain: 1, say: 'Lại đây!', call: ['LÔI XÍCH', 'KÉO VỀ · CHOÁNG'] }], [10, {}]] },
   i: { n: 'Kim Thuẫn', k: [[10, { ...RAISE, head: -10 }], [6, { torso: 24, ...CROUCH, aF: 70, fF: 20, bl: 0, glow3: 1 }, { aegis: 1, say: 'Hoàng Đế V che chở!', call: ['KIM THUẪN', 'CHẶN 160 MÁU'] }], [22, { torso: 22, ...CROUCH, aF: 70, fF: 20, bl: 0, glow3: 1 }], [10, {}]] },
-  wi: { n: 'Chiến Kỳ', k: [[10, { torso: 10, aF: 120, fF: 150, bl: 180, aB: 100, fB: 160 }], [8, { torso: 24, ...CROUCH, aF: 70, fF: 30, bl: 10, aB: 60, fB: 10 }, { banner: 1, say: 'Đứng vững! Vì Hoàng Đế V!', call: ['CHIẾN KỲ', '+20% SÁT THƯƠNG'] }], [16, {}]] },
+  wi: { n: 'Chiến Kỳ', k: [[10, { torso: 10, aF: 120, fF: 150, bl: 180, aB: 150, fB: 172 }], [8, { torso: 24, ...CROUCH, aF: 70, fF: 30, bl: 10, aB: 60, fB: 10 }, { banner: 1, say: 'Đứng vững! Vì Hoàng Đế V!', call: ['CHIẾN KỲ', '+20% SÁT THƯƠNG'] }], [16, {}]] },
   si: { n: 'Vì Bác Vượng', k: [[2, {}, { ult3: 1 }], [10, {}]] },
   dash: { n: 'Phản Lực', k: [[2, { flip: 0, torso: 16, tL: -30, kL: -60, tR: 50, kR: 10 }], [8, { flip: 0, torso: 22, tL: -40, kL: -60, tR: 50, kR: 10, aF: 40, fF: 92, bl: 130, flow: 1 }, { blink: 1, jet: 1 }], [4, {}]] },
   lose: { n: 'Thua', k: [[14, { torso: 16, head: 12, x: -6, aF: 20, fF: 40, bl: 20 }, { say: 'Thần… có lỗi với Hoàng Đế V…' }], [14, { flip: 0, torso: 22, head: 16, tL: 30, kL: -86, tR: 80, kR: -10, aF: 20, fF: 14, bl: 0 }], [90, { flip: 0, torso: 25, head: 18, tL: 30, kL: -88, tR: 82, kR: -8, aF: 18, fF: 10, bl: 0 }]] },
@@ -589,7 +589,7 @@ function fire3(a, e, tg, f, X, Y) {
   if (e.bolter) for (let i = 0; i < e.bolter; i++) { // cầu điện mint bắn ra từ nòng súng, kéo theo tia sét
     const wait = i * 7, last = i === e.bolter - 1; let x, y, done = 0;
     add(wait + 70, t => { if (done || t <= wait) return; for (let j = 4; j >= 0; j--) disc(x - f * j * 9, y, Math.max(2, (last ? 13 : 9) - j * 2), j ? '#379ae3' : '#eaf4ff'); bolt(x - f * 50, y + rnd(-6, 6), x, y, '#7dc4ff'); }, t => {
-      if (done || t <= wait) return; if (t === wait + 1) { x = X(70); y = Y(-120); sfx('phut'); shake = 3; }
+      if (done || t <= wait) return; if (t === wait + 1) { x = X(70); y = Y(-113); sfx('phut'); shake = 3; }
       x += 13 * f; if (x < -40 || x > W + 40) { done = 1; return; }
       if (Math.abs(tg.x - x) < 28 && y > GY - (tg.alt || 0) - 170) { done = 1; sfx('pop'); sparks(x, y, '#7dc4ff', 12); const bx = x, by = y; add(12, q => { bolt(bx, by, bx + rnd(-40, 40), by + rnd(-40, 40), '#7dc4ff'); ring(bx, by, 6 + q * 3, 2, '#eaf4ff'); }); hurt(a, [last ? 34 : 20, 9999, 3, last ? 'launch' : 0, 1]); }
     });
@@ -608,9 +608,9 @@ function fire3(a, e, tg, f, X, Y) {
   }
   if (e.warpOut) { const x = a.x; flash = 4; sfx('pop'); sparks(x, GY - 110, '#eaf4ff', 14); add(16, t => { ring(x, GY - 100, 10 + t * 8, Math.max(1, 6 - t / 3), '#eaf4ff'); for (let i = 0; i < 2; i++) bolt(x, GY - 100, x + rnd(-80, 80), GY - 100 + rnd(-80, 80), '#7dc4ff'); }); }
   if (e.chain) { // móc xích điện bay tới tối đa khoảng 430 px; móc trúng thì kéo địch về sát mặt rồi choáng
-    const x0 = X(70), y = Y(-120); let hx = x0, st = 0, from = 0, sx0 = 0; sfx('rev');
+    const x0 = X(70), y = Y(-113); let hx = x0, st = 0, from = 0, sx0 = 0; sfx('rev');
     add(64, t => {
-      if (st === 2) return; const hy = st === 1 ? GY - (tg.alt || 0) - 110 : y, sx = X(70);
+      if (st === 2) return; const hy = st === 1 ? GY - (tg.alt || 0) - 110 : y, sx = X(38);
       bolt(sx, y, hx, hy, '#7dc4ff'); line(sx, y, hx, hy, 2, '#eaf4ff'); box(hx - 6, hy - 6, 12, 12, P3.gold[2]); disc(hx + f * 7, hy, 4, '#7dc4ff');
     }, t => {
       if (st === 0) { hx += 22 * f; if (Math.abs(hx - x0) > 470 || hx < 0 || hx > W) { st = 2; return; } if (Math.abs(tg.x - hx) < 30 && (tg.alt || 0) < 150 && tg.an !== 'down') { st = 1; from = t; sx0 = tg.x; sfx('bonk'); hurt(a, [16, 9999, 0, 0, 1]); } }
@@ -744,7 +744,7 @@ function cut3Draw() {
     const q = t - CT.wake, lit = q > 22 ? 1 : q > 16 ? (q % 2) : 0;
     g.fillStyle = lit ? '#0f1a16' : '#020403'; g.fillRect(0, 0, W, H);
     if (lit) rays(400, 200, 'rgba(88,199,154,.25)', t, 160);
-    const k = 3.1, hy = 200, footY = hy + 173 * S3 * k;
+    const k = 3.1, hy = 200, footY = hy + 158 * S3 * k;
     stamp({ ...IDLE3, head: 0, torso: 0, eyes: clamp((q - 6) / 8, 0, 1), aF: 22, fF: 90, bl: 150 }, 3, 400 - 20 * S3 * k * f, footY, f, k);
     if (!lit) { g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, 0, W, H); }
     bars(1);
@@ -775,7 +775,7 @@ function cut3Draw() {
 const UT3 = { rush: 10, cut1: 30, cut2: 52, stab: 74, pull: 110, kneel: 128, come: 196, wake: 262, stand: 276, grab: 294, slash: 326, raise: 402, boom: 430, end: 506 };
 const CUTS3 = 5, CUT3 = 20, GRAB3 = 30, FINAL3 = 348 - 2 * 18 - CUTS3 * CUT3 - GRAB3; // tổng 348 như các tuyệt kỹ khác
 const BEATS3 = [146, 168, 190]; // nhịp tim lúc quỳ
-const KNEEL3 = { torso: 6, head: 26, tL: -5, kL: -95, tR: 88, kR: 0, aF: 60, fF: 170, aB: 75, fB: 140, bl: -4, noGun: 1, flow: .1 };
+const KNEEL3 = { torso: 6, head: 26, tL: -5, kL: -95, tR: 88, kR: 0, aF: 60, fF: 170, aB: 24, fB: 40, bl: -4, noGun: 1, flow: .1 };
 function startUlt3(a) {
   const f = dm.x >= me.x ? 1 : -1;
   ult = { k3: 1, t: 0, a, f, lift: 0, shards: [], ghosts: [], x0: me.x, ex: 0, motes: Array.from({ length: 26 }, (_, i) => [rnd(-40, 40), rnd(0, 260), rnd(.3, .9), i]) };

@@ -1,7 +1,7 @@
-// Thác dạng 2 (người cá) và dạng 3 (Thống Soái giáp chữ V): vẽ bằng mảnh cắt từ ảnh mẫu (mau.js), đơn vị là pixel sân.
+// Thác dạng 2 (người cá) và dạng 3 (Thống Soái giáp Terminator): vẽ bằng mảnh cắt từ ảnh mẫu (mau.js), đơn vị là pixel sân.
 // Góc trong dữ liệu giữ nguyên nghĩa cũ: góc tay thật = góc ghi - độ nghiêng thân. Đứng yên thì dán nguyên ảnh mẫu.
 // HK: 1 = bản đúng cỡ sân, 2 = bản nét cao (cảnh cận và lớp phủ nét cao của sân đấu, xem hdHead ở cuối).
-let HK = 1; const REST = { 2: 13, 3: -2 }, U = SPRK;
+let HK = 1; const REST = { 2: 13, 3: 2 }, U = SPRK;
 const sharp = im => { // phóng 3 lần không nội suy rồi mới thu về cỡ màn hình: cạnh pixel đều và sắc
   if (im.big) return im.big; if (!im.complete || !im.naturalWidth) return null; const c = document.createElement('canvas'); c.width = im.naturalWidth * 3; c.height = im.naturalHeight * 3; const q = c.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(im, 0, 0, c.width, c.height); return im.big = c; };
 const FX3 = {}; // bản giáp thức tỉnh (xanh sáng) và bản tối cho tay phía sau
@@ -19,7 +19,7 @@ function mp(M, n, x, y, a, kind) { // đặt mảnh n: gốc mảnh ở (x, y), 
 }
 const LEN = (J, a, b) => Math.hypot(J[a][0] - J[b][0], J[a][1] - J[b][1]);
 const turn = (v, t) => [v[0] * Math.cos(t) - v[1] * Math.sin(t), v[0] * Math.sin(t) + v[1] * Math.cos(t)];
-const SOLE = { 2: [15.5, 11.5], 3: [14, 15] }; // cổ chân tới mặt đất, chân sau và chân trước (ảnh vẽ có phối cảnh nên lệch nhau)
+const SOLE = { 2: [15.5, 11.5], 3: [18, 18] }; // cổ chân tới mặt đất, chân sau và chân trước (ảnh vẽ có phối cảnh nên lệch nhau)
 function legs(M, form, p) { // toạ độ gối, cổ chân (gốc ở hông) và độ cao hông
   const J = M.J, o = {}; for (const [s, t, k] of [['L', p.tL, p.kL], ['R', p.tR, p.kR]]) { const h = J['h' + s], a = dir(t, LEN(J, 'h' + s, 'k' + s)), b = dir(k, LEN(J, 'k' + s, 'a' + s)), K = [h[0] + a[0], h[1] + a[1]]; o[s] = { h, K, A: [K[0] + b[0], K[1] + b[1]] }; }
   o.dL = o.L.A[1] + SOLE[form][0]; o.dR = o.R.A[1] + SOLE[form][1]; o.d = Math.max(o.dL, o.dR); return o;
@@ -32,14 +32,16 @@ function plant(M, form, p) {
   p = { ...p, ['t' + s]: t * a, ['k' + s]: k * a }; G = legs(M, form, p); return [G, p];
 }
 function place(M, form, p, G, top) { // dời gốc toạ độ về hông; ngã, nằm thì nhấc lên cho không chỗ nào lún đất
-  let y = p.y * U + (p.ride ? -46 : p.air ? (form === 3 ? -80 : -54.6) : -G.d);
-  if (p.rot && !p.air) { const t = p.rot * R, low = (v, r) => v[0] * Math.sin(t) + v[1] * Math.cos(t) + r, u = (p.torso - REST[form]) * R, sag = y + Math.max(low(G.L.A, 14), low(G.R.A, 14), low([0, 0], form === 3 ? 20 : 15), low(turn([-14, -top * .6], u), form === 3 ? 18 : 11), low(turn([4, -top], u), form === 3 ? 26 : 16)); if (sag > 0) y -= sag; }
+  let y = p.y * U + (p.ride ? -46 : p.air ? (form === 3 ? -70 : -54.6) : -G.d);
+  if (p.rot && !p.air) { const t = p.rot * R, low = (v, r) => v[0] * Math.sin(t) + v[1] * Math.cos(t) + r, u = (p.torso - REST[form]) * R, sag = y + Math.max(low(G.L.A, 14), low(G.R.A, 14), low([0, 0], form === 3 ? 20 : 15), low(turn(form === 3 ? [-29, -45] : [-14, -top * .6], u), form === 3 ? 25 : 11), low(turn([4, -top], u), form === 3 ? 26 : 16)); if (sag > 0) y -= sag; }
   if ((!p.air || p.prone) && !p.ride && p.rot <= 0 && !cut) { g.beginPath(); g.rect(-900, -900, 1800, 908); g.clip(); } // đuôi, áo choàng không chọc xuống dưới mặt đất
   g.translate(Math.round(p.x * U), Math.round(y)); if (p.rot) g.rotate(p.rot * R);
 }
-const rest = { 2: { L: -4.4, R: 16.6 }, 3: { L: -28.9, R: -7.1 } };
+const rest = { 2: { L: -4.4, R: 16.6 }, 3: { L: -13, R: 5 } };
 function footRot(form, s, p, G) { // bàn chân: theo góc ghi trong động tác; không ghi mà chân đang nhấc thì tự xoay theo ống chân
-  const f = p['f' + s] || 0; if (f) return -f; const w = p.air ? 1 : clamp((G.d - G['d' + s] - 2) / 9, 0, 1); return clamp((p['k' + s] - rest[form][s]) * .8 * w, -70, 70);
+  const f = p['f' + s] || 0; if (form === 3 && !p.air && !p.rot) { // ủng to: chỉ được xoay tới khi mũi hoặc gót vừa chạm đất
+    const free = Math.max(0, G.d - G['d' + s]), left = s === 'L' && p.flip, lim = r => Math.asin(clamp(free / r, 0, 1)) / R, r = f ? -f : (p['k' + s] - rest[3][s]) * .8 * clamp((free - 2) / 9, 0, 1); return clamp(r, -lim(left ? 20 : 34), lim(left ? 34 : 20)); }
+  if (f) return -f; const w = p.air ? 1 : clamp((G.d - G['d' + s] - 2) / 9, 0, 1); return clamp((p['k' + s] - rest[form][s]) * .8 * w, -70, 70);
 }
 function fig2(p) {
   const M = MAU[2], J = M.J; let G; [G, p] = plant(M, 2, p); const u = p.torso - 13, t = u * R; g.save(); if (p.turn) g.scale(-1, 1);
@@ -55,36 +57,41 @@ function fig2(p) {
   arm('F', p.aF - p.torso, p.fF - p.torso);
   g.restore();
 }
-function fig3(p) {
-  const M = MAU[3], J = M.J; let G; [G, p] = plant(M, 3, p); const u = p.torso + 2, t = u * R, B = p.build ?? 1, on = v => B >= v, tm = performance.now() / 16.7, wake = typeof me !== 'undefined' && me && me.silver3 && me.form === 3 && !cut, K = wake ? 's' : undefined, D = wake ? 'sd' : 'd';
-  const rod = (a, b) => { line(a[0], a[1], b[0], b[1], 5, P3.o); line(a[0], a[1], b[0], b[1], 3, P3.steel); }, T = j => turn(J[j], t);
-  g.save(); if (p.turn) g.scale(-1, 1); place(M, 3, p, G, 62);
-  if (wake && on(.8)) { g.save(); g.rotate(t); g.scale(.78, .78); SILVER3 = 1; cape(tm, p); SILVER3 = 0; g.restore(); } // thức tỉnh: áo choàng đỏ
-  // tay trước (gần người xem) cầm gươm
-  const S = T('sN'), a1 = p.aF - p.torso, f1 = p.fF - p.torso, e1 = dir(a1, LEN(J, 'sN', 'eN')), E = [S[0] + e1[0], S[1] + e1[1]], h1 = dir(f1, LEN(J, 'eN', 'hN')), N = [E[0] + h1[0], E[1] + h1[1]], bl = (p.bl ?? p.fF + 80) - p.torso;
-  // tay sau: nắm chuôi cùng tay trước, trừ khi đang bắn súng hoặc cắm cờ
-  const S2 = T('sF'), l1 = LEN(J, 'sN', 'eN'), l2 = LEN(J, 'eN', 'hN'); let a2 = p.aB - p.torso, f2 = p.fB - p.torso; const two = !p.gun && !p.free, up = dir(bl, 14), Q = [N[0] + up[0], N[1] + up[1]];
-  if (two) { const dx = Q[0] - S2[0], dy = Q[1] - S2[1], d = clamp(Math.hypot(dx, dy), Math.abs(l1 - l2) + 1, l1 + l2 - .5), base = Math.atan2(dx, dy), c = Math.acos(clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1)), pick = [base - c, base + c].sort((m, n) => Math.cos(n) - Math.cos(m))[0]; a2 = pick / R; const e = dir(a2, l1); f2 = Math.atan2(dx - e[0], dy - e[1]) / R; }
-  const e2 = dir(a2, l1), E2 = [S2[0] + e2[0], S2[1] + e2[1]], h2 = dir(f2, l2), N2 = [E2[0] + h2[0], E2[1] + h2[1]];
-  if (on(.5)) { mp(M, 'ua', S2[0], S2[1], a2, D); if (p.gun) { g.save(); g.translate(N2[0], N2[1]); g.scale(.8, .8); bolterV(0, 0, f2, p.muzzle); g.restore(); } mp(M, 'fa', E2[0], E2[1], f2, D); } else { rod(S2, E2); rod(E2, N2); }
-  if (on(.65)) mp(M, 'spk', 0, 0, -u, K);
-  { const [x, y] = turn(J.tail, t * .5); mp(M, 'tail', x, y, lie(p, 52) - (u * .5 + (p.tail || 0))); }
+function fig3(p) { // giáp Terminator: chân ngắn to, thân thùng phuy, tay ngoài (tay F) cầm gươm, tay gần người xem (tay B) là Power Fist gắn súng đôi
+  const M = MAU[3], J = M.J; let G; [G, p] = plant(M, 3, p); const u = p.torso - REST[3], t = u * R, B = p.build ?? 1, on = v => B >= v, tm = performance.now() / 16.7, wake = typeof me !== 'undefined' && me && me.silver3 && me.form === 3 && !cut, K = wake ? 's' : undefined, D = wake ? 'sd' : 'd';
+  const rod = (a, b) => { line(a[0], a[1], b[0], b[1], 5, P3.o); line(a[0], a[1], b[0], b[1], 3, P3.steel); }, T = j => turn(J[j], t), l1 = LEN(J, 'sN', 'eN'), l2 = LEN(J, 'eN', 'hN');
+  g.save(); if (p.turn) g.scale(-1, 1); place(M, 3, p, G, 58);
   const leg = s => { const q = G[s]; if (!on(.15)) { rod(q.h, q.K); rod(q.K, q.A); return; }
-    mp(M, s === 'L' && p.flip ? 'btL' : 'btR', q.A[0], q.A[1], footRot(3, s, p, G), K); mp(M, 'sh' + s, q.K[0], q.K[1], p['k' + s], K); mp(M, 'th' + s, q.h[0], q.h[1], p['t' + s], K); mp(M, 'kn' + s, q.K[0], q.K[1], p['k' + s] * .6 + p['t' + s] * .4 + (rest[3][s] - (s === 'L' ? -21.4 : 26.6)) * .4, K); };
-  if (on(.15)) mp(M, 'pelv', 0, 0, -u * .4); leg('R'); leg('L'); if (on(.35)) mp(M, 'loin', J.loin[0], J.loin[1], clamp(-u * .3 + (p.tL + p.tR - 5) * .12 - (p.flow || 0) * 14, -30, 30), K);
-  if (on(.35)) mp(M, 'torso', 0, 0, -u, K); else { rod(turn([0, 4], t), turn([0, -56], t)); for (let i = 0; i < 4; i++) rod(turn([-14, -48 + i * 10], t), turn([14, -48 + i * 10], t)); }
-  if (wake) { g.save(); g.rotate(t); g.scale(.62, .62); const n = me.seals3 ?? 3; [[2, -52, 2], [22, -56, 2], [14, -30, 2]].slice(0, n).forEach(q => seal3(...q)); g.restore(); }
-  const hold = () => {
-  if (on(.5)) mp(M, 'ua', S[0], S[1], a1, K); else rod(S, E);
-    if (on(.92)) { if (wake) flames(N[0], N[1], bl, p.glow3, tm); mp(M, 'sword', N[0], N[1], bl); if (p.glow3) { g.save(); g.translate(N[0], N[1]); g.rotate(-bl * R); g.globalAlpha = .22 + .12 * Math.sin(tm / 3); g.fillStyle = '#ffe68a'; g.fillRect(-9, 32, 18, 74); g.restore(); } if (two && on(.5)) mp(M, 'fist', Q[0], Q[1], bl, K); }
+    mp(M, s === 'L' && p.flip ? 'btL' : 'btR', q.A[0], q.A[1], footRot(3, s, p, G), K); mp(M, 'th' + s, q.h[0], q.h[1], p['t' + s], K); mp(M, 'sh' + s, q.K[0], q.K[1], p['k' + s], K); mp(M, 'kn' + s, q.K[0], q.K[1], p['k' + s] * .6 + p['t' + s] * .4, K); };
+  const dip = p.dip || 0; if (dip) g.translate(0, dip); // nhịp thở: thân hạ 0-2 px, hai chân đứng im
+  if (wake && on(.8)) { g.save(); g.rotate(t); g.scale(.78, .78); SILVER3 = 1; cape(tm, p); SILVER3 = 0; g.restore(); } // thức tỉnh: áo choàng đỏ
+  // khuỷu chỉ gập ra trước
+  const bend = (a, f) => f < a ? [(a + f) / 2, (a + f) / 2] : [a, f];
+  const S = T('sF'), [a1, f1] = bend(p.aF - p.torso, p.fF - p.torso), e1 = dir(a1, l1), E = [S[0] + e1[0], S[1] + e1[1]], h1 = dir(f1, l2), N = [E[0] + h1[0], E[1] + h1[1]], bl = (p.bl ?? p.fF + 56) - p.torso;
+  const lay = p.rot < -40 && p.rot > -140 ? clamp((-40 - p.rot) / 40, 0, 1) : 0, S2 = turn([J.sN[0] + 20 * lay, J.sN[1]], t) /* nằm ngửa: vai trước xoay vào, không cấn sàn */, e2 = dir(bend(p.aB - p.torso, p.fB - p.torso)[0], l1), E2 = [S2[0] + e2[0], S2[1] + e2[1]]; let [a2, f2] = bend(p.aB - p.torso, p.fB - p.torso);
+  if (!p.air && !p.rot) for (let i = 0; i < 20 && E2[1] + Math.cos(f2 * R) * 54 + Math.abs(Math.sin(f2 * R)) * 20 > G.d - 1; i++) f2 += 5; // nắm đấm to không lún xuống sàn
+  const hold = () => { // tay cầm gươm nằm sau thân và vai, giơ cao cũng không che mặt
+    if (on(.5)) mp(M, 'ua', S[0], S[1], a1, D); else rod(S, E);
+    if (on(.92)) { if (wake) flames(N[0], N[1], bl, p.glow3, tm); mp(M, 'sword', N[0], N[1], bl); if (p.glow3) { g.save(); g.translate(N[0], N[1]); g.rotate(-bl * R); g.globalAlpha = .22 + .12 * Math.sin(tm / 3); g.fillStyle = '#ffe68a'; g.fillRect(-9, 32, 18, 74); g.restore(); } }
     if (on(.5)) mp(M, 'fa', E[0], E[1], f1, K); else rod(E, N);
   };
-  const high = a1 > 108 || f1 > 128; if (high) hold(); // giơ gươm qua đầu: tay đi sau mặt, không che mặt
+  if (on(.65)) mp(M, 'spk', 0, 0, -u, K);
+  { const [x, y] = turn(J.tail, t * .5); mp(M, 'tail', x, y, lie(p, 52) - (u * .5 + (p.tail || 0))); }
+  hold();
+  if (on(.15)) mp(M, 'pelv', 0, 0, -u * .4); if (dip) g.translate(0, -dip); leg('R'); leg('L'); if (dip) g.translate(0, dip); if (on(.35)) mp(M, 'loin', J.loin[0], J.loin[1], clamp(-u * .3 + (p.tL + p.tR - 3) * .12 - (p.flow || 0) * 14, -30, 30), K);
+  if (on(.35)) mp(M, 'torso', 0, 0, -u, K); else { rod(turn([0, 4], t), turn([0, -56], t)); for (let i = 0; i < 4; i++) rod(turn([-14, -48 + i * 10], t), turn([14, -48 + i * 10], t)); }
+  if (wake) { g.save(); g.rotate(t); g.scale(.62, .62); const n = me.seals3 ?? 3; [[-40, -34, 2], [52, -36, 2], [30, -28, 2]].slice(0, n).forEach(q => seal3(...q)); g.restore(); }
+  const fist = () => {
+    if (on(.5)) { mp(M, 'uaB', S2[0], S2[1], a2, K); mp(M, 'faB', E2[0], E2[1], f2, K); if (p.muzzle) muzzle3(E2, f2); } else { const h2 = dir(f2, l2); rod(S2, E2); rod(E2, [E2[0] + h2[0], E2[1] + h2[1]]); }
+    if (on(.65)) mp(M, 'pauN', S2[0], S2[1], -u + clamp((a2 + 4) * .3, -26, 34), K);
+  };
   { const [x, y] = T('neck'), h = u + p.head + 3, hh = Math.abs(h) < 3.5 ? 0 : h; g.save(); g.translate(Math.round(x), Math.round(y)); if (hh) g.rotate(hh * R); mp(M, 'head', 0, 0, 0); if (p.eyes) for (const [ex, ey] of [[-3.5, -20], [9.5, -19.5]]) { g.globalAlpha = p.eyes * .5; g.fillStyle = '#7dc4ff'; g.beginPath(); g.ellipse(ex, ey, 4.5, 2.6, 0, 0, 6.284); g.fill(); g.globalAlpha = p.eyes; g.fillStyle = '#eaf4ff'; g.beginPath(); g.ellipse(ex, ey, 2, 1.3, .2, 0, 6.284); g.fill(); g.globalAlpha = 1; } g.restore(); }
-  if (on(.35)) mp(M, 'collar', 0, 0, -u);
-  if (!high) hold();
-  if (on(.65)) mp(M, 'pauN', S[0], S[1], (a1 - 35) * -.0 - u + clamp((a1 - 35) * .35, -30, 34), K);
-  g.restore();
+  if (on(.35)) mp(M, 'collar', 0, 0, -u, K);
+  if (on(.65)) mp(M, 'pauF', S[0], S[1], -u + clamp((a1 - 20) * .3, -26, 36), K);
+  fist(); g.restore();
+}
+function muzzle3(E, f) { // lửa điện ở hai nòng súng gắn trên Power Fist
+  if (!((performance.now() / 45 | 0) % 2)) return; g.save(); g.translate(E[0], E[1]); g.rotate(-f * R); disc(21, 54, 10, '#379ae3'); disc(21, 52, 6, '#eaf4ff'); for (const a of [-.6, 0, .6]) bolt(21, 48, 21 + Math.sin(a) * 30, 48 + Math.cos(a) * 30, '#7dc4ff'); g.restore();
 }
 function flames(x, y, a, hot, t) { // gươm bốc lửa khi đã thức tỉnh
   g.save(); g.translate(x, y); g.rotate(-a * R); const k = hot ? 1 : .55;
@@ -95,12 +102,12 @@ const lie = (p, a) => p.rot < -4 && p.rot > -130 && (!p.air || p.prone) ? Math.m
 const fig = (p, form) => form === 3 ? fig3(p) : fig2(p);
 // đứng yên: ảnh mẫu nguyên vẹn; hông nhún 0-2 px (gối chùng, bàn chân đứng im), hai tay ở mép trễ theo nhịp thở, đuôi đung đưa
 function still(a, form) {
-  const M = MAU[form], P = M.P.full, k = HK === 2 ? 6 : 1, im = sheet(M), J = M.J, m = a._mo; if (!im) return; const live = window.MOTION && MOTION.on && m, e0 = live ? clamp(m.idle / 24, 0, 1) : 0, e = e0 * e0 * (3 - 2 * e0), ph = live ? m.ph : 0, drop = Math.round((1 + Math.sin(ph)) * (form === 3 ? 1 : 1.2) * e);
+  if (form === 3) { const m = a._mo, live = window.MOTION && MOTION.on && m, e = live ? clamp(m.idle / 24, 0, 1) : 0; return fig3({ ...a.pose, dip: live ? Math.round((1 + Math.sin(m.ph)) * e) : 0 }); } // giáp cứng: chỉ nhún nhẹ theo nhịp thở
+  const M = MAU[form], P = M.P.full, k = HK === 2 ? 6 : 1, im = sheet(M), J = M.J, m = a._mo; if (!im) return; const live = window.MOTION && MOTION.on && m, e0 = live ? clamp(m.idle / 24, 0, 1) : 0, e = e0 * e0 * (3 - 2 * e0), ph = live ? m.ph : 0, drop = Math.round((1 + Math.sin(ph)) * 1.2 * e);
   const X = Math.round(-P[4]), Y = Math.round(-P[5]), w = P[2], h = P[3], cutY = Math.round(P[5] - M.O[1] * -1), foot = Math.round(h * .9), D = (sx, sy, sw, sh, dx, dy) => sh > 0 && g.drawImage(im, (P[0] + sx) * k, (P[1] + sy) * k, sw * k, sh * k, dx, dy, sw, sh);
   mp(M, 'tail', M.O[0] + J.tail[0], M.O[1] + J.tail[1] + drop, live ? -clamp(Math.sin(ph * .8) * 3 * e, -4, 4) : 0);
   const L = foot - cutY; let sy = cutY, dy = Y + cutY + drop; for (let i = 0; i <= drop; i++) { const hh = Math.round(L * (i + 1) / (drop + 1)) - Math.round(L * i / (drop + 1)), keep = i < drop ? hh - 1 : hh; D(0, sy, w, keep, X, dy); sy += hh; dy += keep; }
   D(0, foot, w, h - foot, X, Y + foot);
-  if (form === 3) return D(0, 0, w, cutY + 1, X, Y + drop); // giáp cứng và gươm: cả khối cùng nhún
   const mid = w / 2; for (let c = 0; c < w; c += 3) { const cw = Math.min(3, w - c), far = clamp((Math.abs(c + 1 - mid) / mid - .5) / .4, 0, 1), up = Math.round(far * Math.sin(ph - .9 - far * .8 + (c > mid ? .5 : 0)) * 1.6 * e); D(c, 0, cw, cutY + 1, X + c, Y + drop + up); }
 }
 const gesturing = (m, form) => !!(m && form === 2 && window.MOTION && MOTION.on && (m.idle < 3 || m.idle >= 168 && (m.idle - 168) % 330 < 84));
