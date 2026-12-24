@@ -14,19 +14,22 @@ class Actor {
   step() {
     const a = this.set()[this.an] || this.set().hit; this.t++;
     if (this === me && cut && cut.t < CUT.wear && this.form === 1) { this.pose = cutPose(cut.t); return; } // cảnh biến hình tự điều khiển dáng
-    if (a.f) { const q = { ...this.base(), ...a.f(this.t) }; this.pose = this.t < 8 ? mix(this.pose, q, .35) : q; return; }
+    if (a.f) { const q = { ...this.base(), ...a.f(this.t) }; const n = this.an === 'idle' ? 13 : 8; // vào dáng mới: trộn êm từ dáng cũ, không giật rồi lết
+      if (this.t < n) { const u = this.t / n, to = { ...q }; if (this.form === 2 && typeof this.from.fB === 'number' && to.fB > 200 && this.from.fB < 130) to.fB -= 360; this.pose = mix(this.from, to, u * u * (3 - 2 * u)); } else this.pose = q; return; }
     if (this.i < 0 || this.ft >= a.k[this.i][0]) {
       this.i++; this.ft = 0;
       if (this.i >= a.k.length) {
         if (a.next) this.play(a.next);
-        else { this.x = clamp(this.x + this.pose.x * this.face, 70, W - 70); this.pose = { ...this.pose, x: 0 }; this.play('idle'); }
+        else { this.x = clamp(this.x + this.pose.x * SPRK * this.face, 70, W - 70); this.pose = { ...this.pose, x: 0 }; this.play('idle'); }
         return this.step();
       }
-      this.from = this.pose; if (a.k[this.i][2]) fire(this, a.k[this.i][2]);
+      this.from = this.pose; const ev = a.k[this.i][2]; if (ev && !ev.at) fire(this, ev); else if (ev && ev.tr) swipe(this, ev);
     }
-    const k = a.k[this.i]; this.ft++;
-    this.pose = STYLE.tween(mix, this.from, { ...this.base(), ...k[1] }, this.ft, k[0], k[2]); // đường đi giữa hai dáng: shared/style.js
+    const k = a.k[this.i], at = k[2] && k[2].at; this.ft++; if (this.form === 2) stepIn(this, a.k); // at: vung tới nơi ở khung thứ mấy thì đòn mới chạm
+    this.pose = STYLE.tween(mix, this.from, { ...this.base(), ...k[1] }, this.ft, at || k[0], k[2]); // đường đi giữa hai dáng: shared/style.js
     if (a.air) this.pose.air = true;
+    if (at) { this.pose.quick = 1; if (this.ft === at) fire(this, k[2]); }
+    if (this.form === 2 && T % 2 === 0 && (at && this.ft <= at || this.an === 'dash' && this.i === 1)) ghostOf(this, 'rgb(206,50,26)', 10, 0, .4);
   }
   draw(tint, alpha) {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;
@@ -165,15 +168,15 @@ const chest = tg => [tg.x, GY - 110 - (tg.alt || 0)];
 const BUSY = an => !['idle', 'run', 'hit', 'launch', 'down', 'lose', 'win', 'stun'].includes(an);
 function fire(a, e) {
   const tg = foeOf(a), f = a.face;
-  if (e.say) { say(e.say); thud(.15); } if (e.dark) dark = e.dark; if (e.flash) flash = e.flash; if (e.shake) shake = e.shake;
-  if (a.form === 2) { rageFire(a, e, tg, f); if (e.hit && !e.knee) fireArc(a, !e.streak && !e.sweep && a.an !== 'kj', !!(e.streak || e.sweep)); }
+  if (e.say) { say(e.say); thud(.15); } if (e.dark) { if (a.form === 2) add(e.dark - 14, () => { }, t => { dark = Math.min(10.5, t * 1.3) | 0; }); else dark = e.dark; } // dạng 2: tối dần rồi sáng dần if (e.flash) flash = e.flash; if (e.shake) shake = e.shake;
+  if (a.form === 2) { rageFire(a, e, tg, f); }
   if (e.hit) strike(a, e.hit, 'j');
   if (e.streak) streaks(a);
   if (e.slap) { const [x, y] = chest(tg); slapSfx(); add(18, t => chip('BẠCH', x + rnd(-2, 2), y - 30 - t, 14, '#d84a3a', '#ffffff', pop(t, 18))); }
   if (e.sweep) { for (let i = 1; i <= 4; i++) dust(a.x + (20 + i * 34) * f, GY, 4, f, 7); }
   if (e.blink) add(9, t => { for (let i = 0; i < 3; i++) { const x = a.x - f * (24 + i * 8 + t * 5); line(x, GY - a.alt - 30 - i * 26, x - f * (54 - t * 5), GY - a.alt - 30 - i * 26, 2, a.form === 2 ? 'rgba(255,150,70,.8)' : 'rgba(220,226,236,.8)'); } });
   if (e.focus) add(11, t => { const x = a.x + 12 * f, y = GY - 120; line(x - 26 - t * 3, y, x + 26 + t * 3, y, Math.max(1, 4 - t / 4), '#e8eaf0'); });
-  if (e.dashIn) { const to = tg.x - 78 * f, d = (to - a.x) * f; if (d > 0) { const from = a.x; a.x = clamp(a.x + Math.min(d, e.dashIn) * f, 70, W - 70); streaks(a); dust(from, GY, 5, -f, 6); } }
+  if (e.dashIn) { const to = tg.x - 78 * f, d = (to - a.x) * f; if (d > 0) { const from = a.x, go_ = Math.min(d, e.dashIn) * f; if (a.form === 2) add(6, () => { }, t => { a.x = clamp(a.x + go_ * (ease(t / 6) - ease((t - 1) / 6)), 70, W - 70); }); else a.x = clamp(a.x + go_, 70, W - 70); streaks(a); dust(from, GY, 5, -f, 6); } }
   // Nhấp Nhả Cửa Cái: trong lúc nhún vai, địch lỡ tay ra đòn, né hay đỡ thì dính Ngơ Ngác
   if (e.feint) { let caught = BUSY(tg.an) || tg.an === 'guard', done = false; const t0 = tg.an;
     add(54, t => { if (!done && t < 36) qmark(tg.x, GY - 196 - Math.sin(t / 4) * 4, 26, '#e8eaf0', .5 + .5 * Math.sin(t / 3)); },
@@ -222,7 +225,7 @@ function canCancel(n) { // nối đòn đang đánh sang chiêu khác
   return (jab || sp) && (n === 'dash' || SP.includes(n) || ['i', 'wi', 'si'].includes(n));
 }
 const aim = () => { if (Math.abs(dm.x - me.x) > 20) me.face = dm.x > me.x ? 1 : -1; };
-const settle = () => { me.x = clamp(me.x + me.pose.x * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0 }; };
+const settle = () => { me.x = clamp(me.x + me.pose.x * SPRK * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0 }; };
 function act(n) {
   if (cut || over || ult) return; const free = FREE.includes(me.an);
   if (n === 'tf') return free || canCancel('i') || (['hit', 'launch', 'down', 'stun'].includes(me.an) && me.rescue && me.hp <= 350) ? transform() : undefined;
@@ -293,7 +296,7 @@ function world() { // năng lượng, bot, hết hiệp
   } else { const m = /^j(\d)$/.exec(dm.an); if (m && +m[1] < dm.combo && dm.i === 2 && dm.ft > 4) dm.play('j' + (+m[1] + 1)); }
 }
 function tick() {
-  T++; if (ult) return ultStep(); if (stop > 0) { stop--; return; }
+  T++; if (ult) return ultStep(); if (stop > 0) { stop--; for (const f of fx) if (!f.tick || f.vis) f.t++; fx = fx.filter(f => f.t < f.life); return; } // khựng hình: người đứng lại nhưng lửa, tia vẫn cháy tiếp
   stepPower();
   if (cut) cutStep(); else {
     const dx = (key.D ? 1 : 0) - (key.A ? 1 : 0), want = n => { if (me.an !== n) me.play(n); };

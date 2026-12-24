@@ -31,7 +31,8 @@ const RULE_ROWS = [
   ['Thời gian', d => { RULES.sec = nextStep(SEC_STEPS, RULES.sec, d); }, () => RULES.sec ? RULES.sec + ' giây' : 'Không giới hạn']
 ];
 const fullClock = () => (RULES.sec || 1e6) * 60;
-let over = 0, stopT = 0, clock = fullClock(), wins = [0, 0], ended = '', mode = 'cpu', p1 = 'khuong', p2 = 'nhut', slowMo = false, lastForm2 = null, stats = null;
+/* khựng hình khi trúng đòn, một luật cho mọi người: đòn thường tối đa 4 khung (đấm dồn dập thì 2), đòn hất hay quật ngã 7, đòn hạ gục 10. Trước đây tính theo sát thương nên chuỗi J đứng hình tới 40% thời gian */
+let beat = 0, lastStop = -99, over = 0, stopT = 0, clock = fullClock(), wins = [0, 0], ended = '', mode = 'cpu', p1 = 'khuong', p2 = 'nhut', slowMo = false, lastForm2 = null, stats = null;
 
 /* ---------- phần gắn thêm vào cuối code của mỗi nhân vật ---------- */
 const GLUE = `
@@ -89,6 +90,7 @@ return {
     if (me.vy || me.alt > 0) { me.alt += me.vy; me.vy -= .42; if (me.alt <= 0) me.alt = me.vy = 0; }
     me.step(); this.skillTimer(); tickFx(); this.idleTimers();
   },
+  stillFx() { for (const f of fx) if (!f.tick || f.vis) f.t++; fx = fx.filter(f => f.t < f.life); }, // khựng hình lúc trúng đòn: người đứng lại, hiệu ứng chỉ để nhìn vẫn chạy tiếp cho mượt
   settleStep() { T++; stepPower(); if (me.vy || me.alt > 0) { me.alt += me.vy; me.vy -= .42; if (me.alt <= 0) me.alt = me.vy = 0; } me.step(); tickFx(); this.idleTimers(); },
   helper() { HELPER(); },
   intro: typeof INTRO !== 'undefined' ? INTRO : null, // cảnh vào sân riêng: { step(t), draw(t) } ở cuối viewer.js
@@ -299,7 +301,7 @@ function power(A, O, me, dmg, otg, sup, tag) {
   else if (!A.ult()) { if (O.combo >= 16) dmg *= .6; else if (O.combo >= 9) dmg *= .8; dmg *= me.ult || 1; }
   if (A.id === 'thac' && !A.ult()) dmg *= me.form === 1 ? (window.THAC1 || 1.2) : me.form === 2 ? 1.45 : (window.THAC3_BAL || 1.1) * A.hooks.atk(); // cân bằng theo đấu thử, ultimate giữ nguyên
   if (A.id === 'nhut' && !A.ult()) dmg *= NHUT_BAL[me.form - 1]; // cân bằng theo đấu thử
-  if (A.id === 'rage' && !A.ult() && tag !== 'counter') dmg *= (window.RAGE_BAL || [3, 3.8])[me.form - 1]; // cân bằng theo đấu thử
+  if (A.id === 'rage' && !A.ult() && tag !== 'counter') dmg *= (window.RAGE_BAL || [3.25, 4.7])[me.form - 1]; // cân bằng theo đấu thử
   if (A.id === 'nhiem' && !A.ult()) dmg *= (window.NHIEM_BAL || NHIEM_BAL)[me.form - 1]; // cân bằng theo đấu thử
   if (A.id === 'long') dmg = Math.min(dmg * (window.LONG_BAL || [1.6, 1.7])[me.form - 1], window.LONG_CAP || 190); // cân bằng theo đấu thử, có trần cho một đòn
   if (A.id === 'khuong') dmg *= me.form === 1 && !A.ult() ? 1.22 : 1.1; // Duy Khương: sát thương 110%, bộ kiếm dạng 1 122% (theo đấu thử)
@@ -370,7 +372,7 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   const name = dead ? kind : (D.id === 'khuong' && v.form === 2 ? 'hit' : kind || 'hit');
   if ((!soft || D.FREE.includes(v.an)) && !(lying && !kind)) v.play(v.set()[name] ? name : 'hit');
   v.stunMore = me.stunPlus || 0; if (stun) { v.stun3 = STUN_MAX + v.stunMore; v.stunImm = 330; } // stunPlus: Xích Lưu phản đòn choáng thêm 9 khung
-  const heavy = A.impact(v, a, dmg, kind, soft); stopT = soft ? 0 : heavy; O.combo = O.combo + 1; heard(A, D, { dmg, kind, dead: dead && mode !== 'train', x: v.x });
+  const heavy = A.impact(v, a, dmg, kind, soft); stopT = soft ? 0 : dead ? Math.min(heavy, 10) : kind ? Math.min(heavy, 7) : Math.min(heavy, beat - lastStop < 12 ? 2 : 4); if (stopT) lastStop = beat; O.combo = O.combo + 1; heard(A, D, { dmg, kind, dead: dead && mode !== 'train', x: v.x });
   if (dead) endRound(slot, 'K.O.');
 }
 
@@ -642,7 +644,7 @@ function tick() {
     const w = SIDES.find(s => s.me().hp > 0 && s.FREE.includes(s.me().an) && !s.me().alt); if (w && over === 120 && SIDES.some(s => s.me().hp <= 0)) w.me().play('win');
     follow(); if (!--over) nextRound(); return;
   }
-  if (stopT > 0) { stopT--; return; }
+  beat++; if (stopT > 0) { stopT--; for (const s of SIDES) s.stillFx(); return; }
   if (mode === 'train') { clock = fullClock(); const d = SIDES[1].me(), p = SIDES[0].me(); p.en = Math.max(p.en, 300); if (!SIDES[0].combo && d.hp < 1000 && !['hit', 'launch', 'down'].includes(d.an)) d.hp = Math.min(1000, d.hp + 8); if (d.hp < 60) d.hp = 60; }
   if (--clock <= 0) { const [a, b] = SIDES.map(s => s.me().hp); return endRound(a === b ? -1 : a > b ? 0 : 1, 'Hết giờ.'); }
   for (const s of SIDES) {
