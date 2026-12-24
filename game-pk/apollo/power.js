@@ -73,10 +73,10 @@ function ghosts(a) {
 const toStage = (a, h) => [a.x + h[0] * SPRK * a.face, GY - a.alt + h[1] * SPRK];
 // hiệu ứng luôn đi theo người: vệt quét của mũi giáo, nấc Tiếng Cười / Nhiệt trên đầu, thanh Giận còn lại ở dạng 2
 function handWisps(a) {
-  if ((a.pose.al ?? 1) < .3) return; const x = a.x + (a.pose.x || 0) * SPRK * a.face, top = GY - a.alt - (a.form === 2 ? 172 : 150);
+  if ((a.pose.al ?? 1) < .3) return; const x = a.x + (a.pose.x || 0) * SPRK * a.face, top = GY - a.alt - (a.form === 2 ? 160 : 142);
   if (a.form === 2 && !a.away) { const L = a.tips || (a.tips = []), [tx, ty] = tipAt(a), on = /^(j\d|sj|kj|wj|su|u)$/.test(a.an) && a.pose.sp !== 0; if (a.tipT !== T) { a.tipT = T; if (on) L.push({ x: tx, y: ty }); else L.shift(); if (L.length > 7) L.shift(); }
     for (let i = 1; i < L.length; i++) { const k = i / L.length; if (Math.hypot(L[i].x - L[i - 1].x, L[i].y - L[i - 1].y) > 170) continue; g.globalAlpha = k * .75; line(L[i - 1].x, L[i - 1].y, L[i].x, L[i].y, 3 + k * 13, i % 2 ? RED : EMBER); line(L[i - 1].x, L[i - 1].y, L[i].x, L[i].y, 1 + k * 5, WHITE); } g.globalAlpha = 1; }
   if (['down', 'lose', 'launch', 'win'].includes(a.an)) return;
-  if (a.form === 1) { if (a.lau) for (let i = 0; i < 3; i++) { const on = i < a.lau, px = x + (i - 1) * 15, py = top - (a.lau === 3 ? Math.abs(Math.sin(T / 6 + i)) * 4 : 0); if (on) { disc(px, py, 6, '#3a1410'); disc(px, py, 4.6, HOT[a.lau][3]); disc(px - 1, py - 1, 2, HOT[a.lau][5]); } else { disc(px, py, 5, 'rgba(20,10,16,.55)'); disc(px, py, 3, 'rgba(120,90,70,.6)'); } } }
+  if (a.form === 1) { if (a.lau) for (let i = 0; i < 3; i++) { const on = i < a.lau, px = x + (i - 1) * 15, py = top - (a.lau === 3 ? Math.abs(Math.sin(T / 6 + i)) * 4 : 0); if (on) { disc(px, py, 6, '#3a1410'); disc(px, py, 4.6, RAMP[a.el || 0][3]); disc(px - 1, py - 1, 2, RAMP[a.el || 0][5]); } else { disc(px, py, 5, 'rgba(20,10,16,.55)'); disc(px, py, 3, 'rgba(120,90,70,.6)'); } } }
   else { const w = 54, k = clamp((a.ctx ?? 100) / 100, 0, 1), px = Math.round(x - w / 2), low = k < .25 && T % 20 < 10; g.fillStyle = '#1a0a0c'; g.fillRect(px - 2, top - 2, w + 4, 8); g.fillStyle = low ? '#ffffff' : '#f0521e'; g.fillRect(px, top, Math.round(w * k), 4); g.fillStyle = low ? '#ffffff' : '#ffb040'; g.fillRect(px, top, Math.round(w * k), 2); for (let i = 0; i < (a.heat || 0); i++) disc(px + 5 + i * 11, top - 8, 3.4, i < 3 ? '#ffb040' : '#ff5a20'); }
 }

@@ -64,7 +64,7 @@ return {
   sets: () => me.set(), setOver: v => { over = v; }, setStop: v => { stop = v; },
   spawn(x, face, foe, keep) { // keep: qua hiệp, chỉ hồi đầy máu; dạng, năng lượng, thanh biến hình của hiệp trước giữ nguyên
     const old = keep ? me : null; reset(old ? old.form : 1);
-    if (old) for (const k of ['en', 'ctx', 'ap', 'oc', 'codex3', 'holes', 'lost', 'lostSum', 'lau', 'heat']) if (old[k] !== undefined) me[k] = old[k]; // holes, lost: các lỗ hư không của Côn
+    if (old) for (const k of ['en', 'ctx', 'ap', 'oc', 'codex3', 'holes', 'lost', 'lostSum', 'lau', 'heat', 'el']) if (old[k] !== undefined) me[k] = old[k]; // holes, lost: các lỗ hư không của Côn
     me.x = x; me.face = face; me.pose = { ...me.pose, x: 0 }; dm = foe; fx = []; },
   gain(tag) { if (me.form === 1) GAIN(me, tag); },
   freeze() { if (ult) return (ult.k3 ? ult3Step : ultStep)(); if (cut) { T++; (cut.k3 ? cut3Step : cutStep)(); me.step(); tickFx(); } },
@@ -212,7 +212,7 @@ TRAITS.tuan = `const AURA = ['#5ab4ff', '#ffffff']; const SPEED = [4.2, 4.4], DA
 TRAITS.apollo = `const AURA = ['#ff9a2a', '#fff0a0']; const SPEED = [4.2, 4.8], DASH = [23, 29], GAIN = gainAp, CUTBACK = () => { cutBack(); if (!cut) auraBack(me); };
   const HELPER = () => { pulse(me); gainAp(me); if (me.away) { me.awN = (me.awN || 0) + 1; if (me.awN > 110) me.away = 0; } else me.awN = 0; }; // cầu, giáo lỡ mất hiệu ứng thì tự về tay
   const EXTRA = () => { if (!cut) handWisps(me); };
-  const HOOKS = { parry: (a, spec, u) => parrySun(me, a, spec, u), shield: (d, k) => { soak(me, d); return [d, k]; }, atk: () => 1, judge: () => { gotHit(me); return 0; }, blocked: () => gotHit(me) }; // nhật thực đỡ đòn; bị đánh đầy thanh Giận; trúng hay đỡ đều tích nấc`;
+  const HOOKS = { parry: (a, spec, u) => parrySun(me, a, spec, u), shield: (d, k) => { soak(me, d); return [d, k]; }, atk: () => 1, judge: () => { gotHit(me); return 0; }, blocked: () => gotHit(me), skip: chill }; // nhật thực đỡ đòn; bị đánh đầy thanh Giận; trúng hay đỡ đều tích nấc`;
 
 TRAITS.khoa = `const AURA = ['#b14cff', '#38e8ff']; const SPEED = [3.6, 5.4], DASH = [22, 33], GAIN = gainAp, CUTBACK = () => { cutBack(); auraBack(me); };
   const HELPER = () => { if (me.form === 1) gainAp(me); }; // thanh phụ dạng 1 báo tiến độ tới 3 vạch biến hình

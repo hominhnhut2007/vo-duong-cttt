@@ -8,10 +8,10 @@ function transform() {
   cut = { t: seenCut ? 20 : 0, from: { ...IDLES[1], ...me.pose } }; seenCut = true; $('name').textContent = 'Cơn Giận Mặt Trời';
   if (Math.abs(dm.x - me.x) < 170) { dm.x = clamp(me.x + 190 * me.face, 70, W - 70); if (Math.abs(dm.x - me.x) < 130) me.x = clamp(dm.x - 190 * me.face, 70, W - 70); }
 }
-const LAUGHP = { torso: -14, head: -12, aF: 40, fF: 126, aB: 30, fB: 116, laugh: 1 }, BOWED = { torso: 12, head: 24, aF: 20, fF: 60, aB: -8, fB: 14, calm: 1 }, KNEEL = { torso: 30, head: -12, ...CROUCH, aF: 40, fF: 60, axA: 142, aB: -70, fB: -40 };
+const LAUGHP = { torso: -14, head: -12, aF: 40, fF: 126, aB: 30, fB: 116, laugh: 1 }, BOWED = { torso: 12, head: 24, aF: 20, fF: 60, aB: -8, fB: 14, calm: 1 }, KNEEL = { torso: 26, head: -12, ...CROUCH, aB: 40, fB: 60, axA: 142, aF: 10, fF: 60 };
 function cutPose(t) { // dáng thật trên sân, gọi từ Actor.step
   const C = CUT; if (me.form === 1) return t < C.stop ? mix(cut.from, { ...IDLES[1], ...LAUGHP, y: -Math.abs(Math.sin(t / 3)) * 4 }, ease(clamp(t / 8, 0, 1))) : { ...IDLES[1], ...BOWED };
-  const I = IDLES[2]; if (t < C.land) return { ...I, torso: 30, aF: 120, fF: 140, axA: 20, aB: -100, fB: -90, tL: -30, kL: -70, tR: 60, kR: -30, air: true, shout: 1 };
+  const I = IDLES[2]; if (t < C.land) return { ...I, torso: 30, aB: 120, fB: 140, axA: 20, aF: -40, fF: 0, tL: -30, kL: -70, tR: 60, kR: -30, air: true, shout: 1 };
   if (t < C.land + 16) return { ...I, ...KNEEL }; return mix({ ...I, ...KNEEL }, I, smooth(kq(t, C.land + 16, C.land + 34)));
 }
 function goForm2() { me.form = 2; me.ctx = 100; me.heat = 0; me.lau = 0; me.laughT = 0; me.hitAt = T; theme(2); me.pose = { ...IDLES[2] }; me.play('idle'); }
@@ -39,7 +39,7 @@ function cutDraw() {
     const u = kq(t, C.rise, C.spear), y0 = 300, y = lerp(y0, 190, smooth(u)), h = Math.min(3, u * 4 | 0); g.fillStyle = '#050208'; g.fillRect(-40, -40, W + 80, H + 80);
     lowres(q => { if (u > 0) rush(q, 400, y, 30, t, 70 + (1 - u) * 160, 26 + u * 40, ['#ffd24a', '#ff8a2a', '#ffffff']); poly(q, blob(400, y, 60 + u * 40, .1, t >> 2, 22), 'rgba(255,138,42,.14)'); });
     const s = pixelBodyDark({ ...IDLES[1], ...BOWED, blink: 0, ball: 0 }); g.save(); g.translate(400 - 40 * f, 418); g.scale(2 * f, 2); g.globalAlpha = 1; g.drawImage(s, -BODY.SX, -BODY.SY); g.restore();
-    if (t > C.night + 8) for (const d of [-1, 0]) { g.fillStyle = t % 40 < 3 ? '#ffffff' : '#ffb040'; } g.save(); const r = 13 + u * 12; g.translate(400, y); const st = 1 + kq(t, C.spear - 10, C.spear) * 4; g.scale(1 / Math.sqrt(st), st); orb(0, 0, r, h); g.restore();
+    if (t > C.night + 8) for (const d of [-1, 0]) { g.fillStyle = t % 40 < 3 ? '#ffffff' : '#ffb040'; } g.save(); const r = 13 + u * 12; g.translate(400, y); const st = 1 + kq(t, C.spear - 10, C.spear) * 4; g.scale(1 / Math.sqrt(st), st); if (u < .75) for (let i = 1; i < 3; i++) { const n = i * 3.14 + t * .16, d = 110 * (1 - u / .75) + 8; orb(Math.cos(n) * d, Math.sin(n) * d * .55, 13, h, i); } orb(0, 0, r, h, 0); g.restore();
   } else if (t < C.face) { // giáo hiện hình, xoay chậm
     const u = kq(t, C.spear, C.face); lowres(q => { q.fillStyle = '#1c0810'; q.fillRect(-60, -60, W + 120, H + 120); rays(q, 400, 225, 18, t * .01, .1, '#4a1420'); rays(q, 400, 225, 18, -t * .014, .05, '#a83a28'); sunPillar(q, 400, 60 * (1 - u) + 14, t, H + 40, -60); });
     g.save(); g.translate(400, 235); g.scale(4, 4); spearAt(0, 0, -Math.PI / 2 + (1 - ease(u)) * 1.6, t < C.spear + 8); g.restore();
@@ -49,7 +49,7 @@ function cutDraw() {
     if (!on) { g.fillStyle = `rgba(6,2,8,${.72 - kq(t, C.face, C.burst) * .3})`; g.fillRect(-40, -40, W + 80, H + 80); }
   } else { // chụp giáo trước mặt trời mọc
     const u = kq(t, C.grab, C.land); lowres(q => { dawnSky(q, 1); sunDisc(q, 400, 330 - u * 90, 120, t); q.fillStyle = '#1c0810'; q.fillRect(-60, 372, W + 120, 200); for (let i = 0; i < 12; i++) { q.fillStyle = 'rgba(255,176,74,.5)'; const w = 200 - i * 12; q.fillRect(400 - w / 2 + Math.sin(t / 5 + i) * 12, 378 + i * 6, w, 2); } });
-    const p = { ...IDLES[2], torso: -10, head: -8, aF: 158, fF: 172, axA: 176 + (1 - ease(Math.min(1, u * 3))) * 260, aB: -34, fB: 0, tL: -30, kL: -8, tR: 32, kR: 12, shout: u > .3 }; const s = pixelBody(p, 2, undefined, { cape: -26 + Math.sin(t / 4) * 6, hot: 1 }); g.save(); g.translate(400 - 10 * f, 392); g.scale(2 * f, 2); g.drawImage(s, -BODY.SX, -BODY.SY); g.restore();
+    const p = { ...IDLES[2], axA: IDLES[2].axA + (1 - ease(Math.min(1, u * 3))) * 260, shout: u > .3 }; const s = pixelBody(p, 2, undefined, { cape: -26 + Math.sin(t / 4) * 6, hot: 1 }); g.save(); g.translate(400 - 10 * f, 392); g.scale(2 * f, 2); g.drawImage(s, -BODY.SX, -BODY.SY); g.restore();
     cineText('GIÁO THẦN MẶT TRỜI', 400, 432, 34, '#ffe9a0', kq(t, C.grab + 6, C.grab + 12)); if (t > C.land - 5) { g.fillStyle = `rgba(255,251,224,${(t - C.land + 5) / 5})`; g.fillRect(-40, -40, W + 80, H + 80); }
   }
   g.setTransform(1, 0, 0, 1, 0, 0); bars(1); if (flash > 2) { g.fillStyle = `rgba(255,246,214,${Math.min(.8, flash / 11)})`; g.fillRect(0, 0, W, H); } g.restore();

@@ -68,3 +68,9 @@ const A2 = {
   dash: { n: 'Lướt Rạng Đông', k: [[2, { torso: 28, ...CROUCH, axA: 60 }], [8, { torso: 40, head: -20, tL: -58, kL: -76, tR: 60, kR: 20, aF: 30, fF: 46, axA: 48, aB: -80, fB: -70, al: .8 }, { blink: 1 }], [4, { torso: 10 }]] },
   win: { n: 'Thắng', k: [[14, { ...OVER }], [90, { torso: -4, head: -6, aF: 40, fF: 80, axA: 176, aB: -40, fB: 30 }, { say: 'Mặt trời lên thì bóng tối phải quỳ.' }], [16, {}]] }
 };
+
+/* ảnh mẫu cầm giáo tay sau, cung tay trước: các dáng trên viết theo tay trước nên đổi hai tay cho nhau, tay cầm cung giữ gần thân */
+{ const swap = p => { const q = { ...p }; if (p.aF !== undefined || p.fF !== undefined) { q.aB = p.aF ?? 40; if (q.aB > 36 && q.aB < 104) q.aB -= 22; q.fB = Math.max(q.aB, p.fF ?? 70); } else { delete q.aB; delete q.fB; }
+    if (p.aB !== undefined || p.fB !== undefined) { q.aF = 2 + (p.aB ?? 0) * .4; q.fF = 34 + (p.fB ?? 0) * .35; } else { delete q.aF; delete q.fF; } return q; };
+  for (const n in A2) { const m = A2[n]; if (m.f) { const f = m.f; m.f = t => swap(f(t)); } else if (m.k) m.k = m.k.map(k => [k[0], swap(k[1]), ...k.slice(2)]); }
+  A2.win.k[1][1] = { head: -6 }; }

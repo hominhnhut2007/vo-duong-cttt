@@ -1,4 +1,5 @@
 // Chiêu của Apollo và đồ dùng chung cho hiệu ứng: lớp vẽ pixel to, vụ nổ, cột nắng.
+// Ba cầu của dạng 1 (el) đổi luân phiên sau mỗi chiêu dùng cầu: lửa đốt thêm Hao Máu, sấm sét giật thêm một nhịp và cho năng lượng, băng làm chậm đối thủ.
 // Cơ chế: dạng 1 tích Tiếng Cười (lau 0..3, cầu sáng dần), đủ 3 thì cười lớn, đối thủ Hao Máu; Solar Flare tiêu hết nấc. Dạng 2 tích Nhiệt (heat 0..5): đánh đau hơn, cháy nắng, nhưng thanh Giận (ctx) tụt nhanh hơn, cạn thì về dạng 1.
 const KIT = {}, BIG = ['u', 'wu', 'su', 'sr', 'i'];
 const LOC = document.createElement('canvas'); LOC.width = W / 2; LOC.height = H / 2; const LOX = LOC.getContext('2d');
@@ -10,7 +11,8 @@ const blob = (x, y, r, amp, s, n = 26, sq = 1) => Array.from({ length: n }, (_, 
 function zig(q, x0, y0, x1, y1, s, w, C, amp = 18) { const n = 7, dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, P = [[x0, y0]]; for (let i = 1; i < n; i++) { const u = i / n, k = (hash(s * 7.3 + i) - .5) * 2 * amp; P.push([x0 + dx * u - dy / L * k, y0 + dy * u + dx / L * k]); } P.push([x1, y1]); for (const [c, k] of [[C[3], w + 4], [C[1], w], ['#ffffff', w * .4]]) { q.strokeStyle = c; q.lineWidth = k; q.lineJoin = 'miter'; q.beginPath(); P.forEach(([x, y], i) => i ? q.lineTo(x, y) : q.moveTo(x, y)); q.stroke(); } }
 // bảng màu nổ: từ lõi trắng ra viền tối
 const PAL = { ball: ['#ffffff', '#fff6c0', '#ffd24a', '#ff8a2a', '#c8441a', '#3a1208'], sun: ['#ffffff', '#fffbe0', '#ffe07a', '#ffa02a', '#d8401a', '#3a0a08'] };
-const PNOW = () => me.form === 1 ? PAL.ball : PAL.sun;
+PAL.volt = ['#ffffff', '#eef2ff', '#b8c8ff', '#6a6af0', '#3a2aa8', '#100830']; PAL.ice = ['#ffffff', '#eafcff', '#a8ecff', '#48b4e0', '#1f6a9c', '#06233a'];
+const ELP = [PAL.ball, PAL.volt, PAL.ice], PNOW = () => me.form === 1 ? ELP[me.el || 0] : PAL.sun;
 /* khung âm bản lúc va chạm mạnh: đếm theo lần vẽ, cách nhau ít nhất 0,7 giây nên không nhấp nháy */
 function invert() { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'saturation'; g.fillStyle = '#808080'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'difference'; g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H); g.restore(); }
 let invAt = 0; function inv(n = 3) { const now = performance.now(); if (now - invAt < 700) return; invAt = now; let c = 0; add(6, () => { if (c++ < n) invert(); }); }
@@ -65,14 +67,15 @@ function laughFx(a) { const x = a.x, f = a.face; add(46, t => { for (let i = 0; 
 function soak(a, d) { if (a.form === 1) a.ctx = Math.min(100, (a.ctx || 0) + d * .17); else a.ctx = Math.min(100, (a.ctx || 0) + d * .03); } // bị đánh thì thanh Giận đầy lên
 function pulse(a) { // gọi mỗi khung: nấc cũ thì tan, dạng 2 cạn thanh Giận thì về dạng 1
   if (a.laughT > 0) a.laughT--; if (a.f0 !== a.form) { a.f0 = a.form; if (a.form === 2 && !(a.ctx > 0)) a.ctx = 100; }
-  if (a.form === 1) { if (a.lau === 3 && T - a.lauAt > 420 || a.lau && T - a.hitAt > 480) a.lau = 0; return; }
+  if (a.form === 1) { if (a.used && !a.away && FREE.includes(a.an) && !(a.brk > 0)) nextBall(a); if (a.lau === 3 && T - a.lauAt > 420 || a.lau && T - a.hitAt > 480) a.lau = 0; return; }
   if (a.heat && T - a.hitAt > 200 && T % 50 === 0) a.heat--;
   if (cut || ult || over) return; a.ctx = (a.ctx ?? 100) - .058 * (1 + (a.heat || 0) * .14);
   if (a.ctx <= 0) { a.ctx = 0; if (FREE.includes(a.an) && !(a.alt > 0)) calm(a); }
 }
 function calm(a) { // hết giận
-  a.form = 1; a.heat = a.lau = 0; a.pose = { ...IDLES[1] }; theme(1); a.play('idle'); say('Phù… Ha ha!', 60); whoosh(); const x = a.x; add(26, t => { const k = t / 26; g.globalAlpha = 1 - k; ring(x, GY - 70, 90 * (1 - k) + 8, 4, WIND); for (let i = 0; i < 10; i++) disc(x + Math.cos(i * .63 + k) * 80 * (1 - k), GY - 70 + Math.sin(i * .63 + k) * 80 * (1 - k), 3, i % 2 ? GOLD : EMBER); g.globalAlpha = 1; });
+  a.form = 1; a.heat = a.lau = 0; a.pose = { ...IDLES[1] }; theme(1, a.el || 0); a.play('idle'); say('Phù… Ha ha!', 60); whoosh(); const x = a.x; add(26, t => { const k = t / 26; g.globalAlpha = 1 - k; ring(x, GY - 70, 90 * (1 - k) + 8, 4, WIND); for (let i = 0; i < 10; i++) disc(x + Math.cos(i * .63 + k) * 80 * (1 - k), GY - 70 + Math.sin(i * .63 + k) * 80 * (1 - k), 3, i % 2 ? GOLD : EMBER); g.globalAlpha = 1; });
 }
+const chill = foe => !!foe && me.form === 1 && me.iceT > T && T % 3 === 0; // cầu băng: đối thủ mất một phần ba số nhịp
 function parrySun(a, by, spec, isUlt) { // Eclipse Parry: cầu hút đòn rồi trả một tia nắng
   if (a.form !== 1 || a.an !== 'su' || !(a.wardT > T) || isUlt || spec[3] === 'burn') return false; a.wardT = 0; gotHit(a); a.back = Math.min(90, 34 + spec[0] * .3); a.ctx = Math.min(100, (a.ctx || 0) + 8);
   const [x, y] = orbAt(a); thud(.6); flash = Math.max(flash, 5); stop = 5; add(14, t => { const k = 1 - t / 14; for (let i = 0; i < 12; i++) { const n = i * .524 + t * .1; line(x + Math.cos(n) * 90 * k, y + Math.sin(n) * 70 * k, x + Math.cos(n) * (90 * k + 18), y + Math.sin(n) * (70 * k + 14), 3, i % 2 ? WHITE : GOLD); } ring(x, y, 60 * k + 6, 3, '#3a1608'); });
@@ -84,34 +87,44 @@ const ghostAt = (a, x) => ({ x, face: a.face, form: a.form, alt: 0 });
 const hotk = a => a.form === 2 ? 1 + (a.heat || 0) * .04 : 1;
 
 /* ================= dạng 1 ================= */
+function touch(a, x, y) { // hiệu lực của quả cầu đang dùng khi chiêu trúng
+  const tg = foeOf(a), el = a.el || 0; y = y ?? GY - 76 - (tg.alt || 0); x = tg.x;
+  if (el === 0) burn(a, 3, 4);
+  else if (el === 1) { a.en = Math.min(300, a.en + 8); zapSfx(); const sd = rnd(0, 99); add(16, t => { if (t < 5) return; lowres(q => zig(q, x + 40 * Math.sin(sd), -20, tg.x, GY - 20, sd + (t >> 1), 7 * (1 - (t - 5) / 11) + 1, PAL.volt, 34)); }, t => { if (t === 5) { strike(ghostAt(a, tg.x), [14, 60, 0, 'soft', 1], 'burst'); shake = Math.max(shake, 7); } }); }
+  else { a.iceT = T + 80; const S = Array.from({ length: 7 }, (_, i) => [(i - 3) * 9 + rnd(-3, 3), rnd(14, 30)]); add(80, t => { const k = Math.min(1, t / 5) * clamp((80 - t) / 10, 0, 1), Y = GY - (tg.alt || 0); lowres(q => { for (const [dx, h] of S) for (const [w, c, m] of [[7, PAL.ice[4], 1.12], [5, PAL.ice[2], 1], [2, '#ffffff', .8]]) poly(q, [[tg.x + dx - w, Y + 3], [tg.x + dx * 1.25, Y - h * k * m], [tg.x + dx + w, Y + 3]], c); }, .9); for (let i = 0; i < 5; i++) { const q = (t + i * 15) % 40; g.globalAlpha = k * (1 - q / 40); disc(tg.x + Math.sin(i * 2 + t / 12) * 26, Y - 20 - i * 18 + q * .5, 2, '#eafcff'); } g.globalAlpha = 1; }); }
+}
+function nextBall(a) { // chiêu xong, cầu đã về tay: đổi sang quả kế tiếp
+  a.used = 0; a.el = ((a.el || 0) + 1) % 3; if (a === me && a.form === 1) theme(1, a.el); a.pose.orb = null; const el = a.el, nm = EL_NAME[el]; add(18, t => { const [x, y] = orbAt(a), k = t / 18; g.globalAlpha = 1 - k; ring(x, y, 10 + 22 * k, Math.max(1, 5 - t / 4), RAMP[el][3]); ring(x, y, 6 + 12 * k, 2, '#ffffff'); g.globalAlpha = 1; });
+  add(34, t => { g.globalAlpha = clamp((34 - t) / 10, 0, 1); g.font = '800 11px "Segoe UI",sans-serif'; g.textAlign = 'center'; const y = GY - a.alt - 140 - t * .3; g.fillStyle = OUT; g.fillText(nm, a.x + 1, y + 1); g.fillStyle = RAMP[el][4]; g.fillText(nm, a.x, y); g.textAlign = 'left'; g.globalAlpha = 1; });
+}
 // cầu bay: chạy theo path(t) -> [x, y], trúng một lần lượt đi, một lần lượt về rồi về tay
-function flyBall(a, path, life, events) { const heat = a.lau || 0; let tr = []; a.away = 1; add(life, t => { tr.forEach(([x, y], i) => { g.globalAlpha = i / tr.length * .45; disc(x, y, 3 + i * .7, HOT[heat][3]); }); g.globalAlpha = 1; const p = path(t); orb(p[0], p[1], 9, heat); }, t => { const p = path(t); tr.push(p); if (tr.length > 8) tr.shift(); events(t, p); if (t >= life - 1) { a.away = 0; sparks(p[0], p[1], GOLD, 5); } }); }
+function flyBall(a, path, life, events) { const heat = a.lau || 0, el = a.el || 0; a.used = 1; let tr = []; a.away = 1; add(life, t => { tr.forEach(([x, y], i) => { g.globalAlpha = i / tr.length * .45; disc(x, y, 3 + i * .7, RAMP[el][3]); }); g.globalAlpha = 1; const p = path(t); orb(p[0], p[1], 9, heat, el); }, t => { const p = path(t); tr.push(p); if (tr.length > 8) tr.shift(); events(t, p); if (t >= life - 1) { a.away = 0; sparks(p[0], p[1], GOLD, 5); } }); }
 KIT.toss = a => { // Sun Toss
   const f = a.face, [x0, y0] = orbAt(a), tg = foeOf(a), REACHT = 330, OUTT = 20; whoosh(); let turnAt = OUTT, xT = x0 + REACHT * f, hit1 = 0, hit2 = 0; if (a.lau >= 1) embers(x0, y0, 6, f);
   flyBall(a, t => { if (t <= turnAt) return [lerp(x0, x0 + REACHT * f, t / OUTT), y0]; const k = clamp((t - turnAt) / (50 - turnAt), 0, 1), [hx, hy] = orbAt(a); return [lerp(xT, hx, k), lerp(y0, hy, k) - Math.sin(k * 3.14) * 62]; }, 51, (t, [x, y]) => {
     const near = Math.abs(tg.x - x) < 36 && Math.abs(y - (GY - 76 - (tg.alt || 0))) < 76 && tg.hp > 0 && tg.an !== 'dash';
-    if (t <= turnAt && !hit1 && near) { hit1 = 1; turnAt = t; xT = x; strike(ghostAt(a, x - 40 * f), [50, 130, 6, 0], 'shot'); hitMark(x, y, 50, f, PNOW()); } else if (t === turnAt && !hit1) xT = x;
+    if (t <= turnAt && !hit1 && near) { hit1 = 1; turnAt = t; xT = x; if (strike(ghostAt(a, x - 40 * f), [44, 130, 6, 0], 'shot')) touch(a); hitMark(x, y, 50, f, PNOW()); } else if (t === turnAt && !hit1) xT = x;
     if (t > turnAt + 6 && !hit1 && !hit2 && near) { hit2 = 1; strike(ghostAt(a, x + 40 * f), [26, 130, -4, 0, 1], 'shot'); } });
 };
 KIT.bounce = a => { // Bounce Ball: ba lần nảy, mỗi lần xa hơn
   const f = a.face, [x0, y0] = orbAt(a), tg = foeOf(a), N = [[0, 6, 40, 0], [6, 22, 135, 56], [22, 38, 230, 46]]; whoosh();
   flyBall(a, t => { if (t < 38) { let p = [x0, y0]; for (const [a0, a1, d, h] of N) if (t >= a0) { const k = (t - a0) / (a1 - a0), d0 = a0 ? a0 === 6 ? 40 : 135 : 0; p = a0 ? [x0 + f * lerp(d0, d, k), GY - 9 - Math.sin(k * 3.14) * h] : [x0 + f * 40 * k, lerp(y0, GY - 9, k)]; } return p; } const k = clamp((t - 38) / 17, 0, 1), [hx, hy] = orbAt(a); return [lerp(x0 + 230 * f, hx, k), lerp(GY - 9, hy, k) - Math.sin(k * 3.14) * 80]; }, 56, (t, [x]) => {
     const n = [6, 22, 38].indexOf(t); if (n < 0) return; thud(.3); dust(x, GY, 5, 0, 6); shake = Math.max(shake, 5); add(16, u => { const k = u / 16; g.globalAlpha = 1 - k; ring(x, GY - 6, 12 + 46 * k, Math.max(1, 6 - u / 3), n % 2 ? WHITE : GOLD); g.globalAlpha = 1; }, null, 1);
-    strike(ghostAt(a, x - 50 * f), n < 2 ? [15, 108, 1, 0] : [24, 116, 6, 'down'], 'shot'); });
+    if (strike(ghostAt(a, x - 50 * f), n < 2 ? [15, 108, 1, 0] : [24, 116, 6, 'down'], 'shot') && !a.bn) { a.bn = 1; touch(a); } if (n === 2) a.bn = 0; });
 };
 KIT.pop = a => { // Flash Pop
-  const f = a.face, [x, y] = orbAt(a); a.away = 1; add(34, () => { }, t => { if (t >= 33) a.away = 0; }); flash = Math.max(flash, 11); zapSfx(); thud(.7); shake = Math.max(shake, 12);
-  add(22, t => lowres(q => { const k = t / 22, u = ease(Math.min(1, (t + 1) / 6)); for (let i = 0; i < 18; i++) shard(q, x + Math.cos(i * .349) * 60 * u, y + Math.sin(i * .349) * 60 * u, (60 + hash(i) * 60) * (1 - k), 7 * (1 - k), i * .349, i % 2 ? '#ffffff' : '#ffd24a'); if (k < .6) for (const [r, c] of [[1.15, '#ff8a2a'], [1, '#ffd24a'], [.7, '#fff6c0'], [.45, '#ffffff']]) poly(q, blob(x, y, 62 * u * r * (1 - k * 1.2), .25, t + r * 9, 20), c); }));
-  if (strike(ghostAt(a, a.x), [44, 178, 5, 'stun'], 'burst')) glare(foeOf(a)); a.slide = -8 * f; };
-KIT.ward = a => { a.wardT = T + 28; add(28, t => { if (a.an !== 'su') return; const [x, y] = orbAt(a), k = pop(t, 28); g.globalAlpha = .9 * k; disc(x, y, 19, '#1a0c10'); ring(x, y, 21 + Math.sin(t / 2) * 1.5, 3, GOLD); for (let i = 0; i < 10; i++) { const n = i * .628 + t * .06; line(x + Math.cos(n) * 24, y + Math.sin(n) * 24, x + Math.cos(n) * (32 + i % 2 * 7), y + Math.sin(n) * (32 + i % 2 * 7), 2, i % 2 ? WHITE : EMBER); } g.globalAlpha = 1; }); hum(); }; // nhật thực: cầu tối lại, viền sáng
-KIT.beam = a => { const f = a.face, [x, y] = orbAt(a), tg = foeOf(a); whoosh(); zapSfx(); shake = Math.max(shake, 10); add(18, t => lowres(q => laser(q, x, y, x + f * 520, GY - 74 - (tg.alt || 0) * .6, 15 * (1 - t / 18), t, PAL.ball))); strike(a, [a.back || 40, 560, 12, 'launch'], 'shot'); };
+  a.used = 1; const EP = PNOW(), f = a.face, [x, y] = orbAt(a); a.away = 1; add(34, () => { }, t => { if (t >= 33) a.away = 0; }); flash = Math.max(flash, 11); zapSfx(); thud(.7); shake = Math.max(shake, 12);
+  add(22, t => lowres(q => { const k = t / 22, u = ease(Math.min(1, (t + 1) / 6)); for (let i = 0; i < 18; i++) shard(q, x + Math.cos(i * .349) * 60 * u, y + Math.sin(i * .349) * 60 * u, (60 + hash(i) * 60) * (1 - k), 7 * (1 - k), i * .349, i % 2 ? '#ffffff' : EP[2]); if (k < .6) for (const [r, c] of [[1.15, EP[3]], [1, EP[2]], [.7, EP[1]], [.45, '#ffffff']]) poly(q, blob(x, y, 62 * u * r * (1 - k * 1.2), .25, t + r * 9, 20), c); }));
+  if (strike(ghostAt(a, a.x), [40, 178, 5, 'stun'], 'burst')) { glare(foeOf(a)); touch(a); } a.slide = -8 * f; };
+KIT.ward = a => { a.wardT = T + 28; add(28, t => { if (a.an !== 'su') return; const [x, y] = orbAt(a), k = pop(t, 28); g.globalAlpha = .9 * k; disc(x, y, 21, '#1a0c10'); ring(x, y, 23 + Math.sin(t / 2) * 1.5, 3, GOLD); for (let i = 0; i < 10; i++) { const n = i * .628 + t * .06; line(x + Math.cos(n) * 24, y + Math.sin(n) * 24, x + Math.cos(n) * (32 + i % 2 * 7), y + Math.sin(n) * (32 + i % 2 * 7), 2, i % 2 ? WHITE : EMBER); } g.globalAlpha = 1; }); hum(); }; // nhật thực: cầu tối lại, viền sáng
+KIT.beam = a => { a.used = 1; const EP = PNOW(), f = a.face, [x, y] = orbAt(a), tg = foeOf(a); whoosh(); zapSfx(); shake = Math.max(shake, 10); add(18, t => lowres(q => laser(q, x, y, x + f * 520, GY - 74 - (tg.alt || 0) * .6, 15 * (1 - t / 18), t, EP))); if (strike(a, [a.back || 40, 560, 12, 'launch'], 'shot')) touch(a); };
 KIT.flare = a => { // Solar Flare: cười, khoá chỗ địch đứng, cột nắng giáng xuống
-  const tg = foeOf(a), n = a.lau || 0; let x = tg.x; a.lau = 0; a.laughT = 80; laughFx(a); dark = 60;
+  const tg = foeOf(a), n = a.lau || 0, el = a.el || 0, EP = ELP[el]; let x = tg.x; a.lau = 0; a.used = 1; a.laughT = 80; laughFx(a); dark = 60;
   add(70, t => { if (t < 18) { const k = t / 18; g.globalAlpha = .25 + k * .5; g.fillStyle = GOLD; g.beginPath(); g.ellipse(x, GY + 2, 64 * (1.5 - k * .5), 9, 0, 0, 6.284); g.fill(); line(x, -20, x, GY, 1 + k * 5, WHITE); g.globalAlpha = 1; return; }
-    const w = (46 + n * 8) * Math.min(1, (t - 17) / 4) * (1 - clamp((t - 56) / 13, 0, 1)); if (w > 1) lowres(q => { sunPillar(q, x, w, t, GY + 2, -40, PAL.ball); for (let i = 0; i < 4; i++) { const y = ((i * 120 + t * 24) % 500) - 40; q.strokeStyle = i % 2 ? '#ffffff' : '#ffd24a'; q.lineWidth = 7; q.beginPath(); q.ellipse(x, y, w * 1.35, 16, 0, 0, 3.14); q.stroke(); } }); },
+    const w = (46 + n * 8) * Math.min(1, (t - 17) / 4) * (1 - clamp((t - 56) / 13, 0, 1)); if (w > 1) lowres(q => { sunPillar(q, x, w, t, GY + 2, -40, EP); if (el === 1) for (let i = 0; i < 4; i++) zig(q, x + (i - 1.5) * w * .8, -20, x + (i - 1.5) * w * 1.1, GY, i + (t >> 1), 6, EP, 40); if (el === 2) for (let i = 0; i < 9; i++) { const X = x + (i - 4) * w * .42, hh = (40 + hash(i) * 60) * Math.min(1, (t - 17) / 6); for (const [k, c] of [[1.2, EP[4]], [1, EP[2]], [.5, '#ffffff']]) poly(q, [[X - 13 * k, GY + 3], [X + (i - 4) * 5, GY - hh * k], [X + 13 * k, GY + 3]], c); } for (let i = 0; i < 4; i++) { const y = ((i * 120 + t * 24) % 500) - 40; q.strokeStyle = i % 2 ? '#ffffff' : EP[2]; q.lineWidth = 7; q.beginPath(); q.ellipse(x, y, w * 1.35, 16, 0, 0, 3.14); q.stroke(); } }); },
     t => { if (t < 12) x = tg.x; if (t === 18) { flash = Math.max(flash, 13); shake = 26; thud(1); crack(x, true, GOLD); } if (t > 18 && t < 58) { shake = Math.max(shake, 8); if ((t - 20) % 8 === 0 && t < 52) strike(ghostAt(a, x), [15, 78 + n * 8, 0, 'soft', 1], 'burst'); }
-      if (t === 56 && strike(ghostAt(a, x), [66 + n * 8, 84 + n * 8, 8, 'launch', 1], 'burst')) { blast(x, GY - 60, 110, PAL.ball); burn(a, 5 + n, 5 + n * 3); } }); };
-KIT.kickBall = a => { const f = a.face, x0 = a.x + 44 * f, y0 = GY - a.alt - 56, h = a.lau || 0; a.away = 1; add(18, t => { const k = t / 18, [hx, hy] = orbAt(a); orb(k < .5 ? x0 + f * 60 * Math.sin(k * 3.14) : lerp(x0 + f * 60, hx, k * 2 - 1), k < .5 ? y0 - 40 * k : lerp(y0 - 20, hy, k * 2 - 1), 9, h); }, t => { if (t >= 17) a.away = 0; }); };
+      if (t === 56 && strike(ghostAt(a, x), [66 + n * 8, 84 + n * 8, 8, 'launch', 1], 'burst')) { blast(x, GY - 60, 110, EP); a.used = 0; touch(a); a.used = 1; burn(a, 5 + n, 4 + n * 3); } }); };
+KIT.kickBall = a => { const f = a.face, x0 = a.x + 44 * f, y0 = GY - a.alt - 56, h = a.lau || 0, el = a.el || 0; a.away = 1; add(18, t => { const k = t / 18, [hx, hy] = orbAt(a); orb(k < .5 ? x0 + f * 60 * Math.sin(k * 3.14) : lerp(x0 + f * 60, hx, k * 2 - 1), k < .5 ? y0 - 40 * k : lerp(y0 - 20, hy, k * 2 - 1), 9, h, el); }, t => { if (t >= 17) a.away = 0; }); };
 KIT.slam = a => { const x = a.x + 50 * a.face; thud(.5); dust(x, GY, 8, 0, 8); embers(x, GY - 30, 8, a.face); };
 
 /* ================= dạng 2 ================= */

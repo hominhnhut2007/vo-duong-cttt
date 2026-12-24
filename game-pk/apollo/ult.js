@@ -11,7 +11,7 @@ function ultStep() {
   const u = ult, t = ++u.t, f = u.f, Q = UQ, I = IDLES[2], alive = dm.hp > 0 && !over; me.alt = 0; me.face = f;
   if (t === 2) thud(.4); if (t === Q.intro) thud(.9); if (t === Q.line) whoosh(); if (t === Q.split) { shake = 8; thud(.6); } if (t === Q.dash) { flash = 8; shake = 30; thud(1); whoosh(); zapSfx(); me.x = clamp(dm.x + 190 * f, 80, W - 80); }
   if (t > Q.intro && t < Q.boom && alive && dm.an !== 'hit') dm.play('hit');
-  me.pose = t < Q.dash ? { ...I, ...DRAW, torso: 12, ...CROUCH, axA: 78 } : t < Q.boom ? { ...I, ...LUNGE, torso: 14, x: 0, axA: 60, aF: 50, fF: 60 } : { ...I, torso: -4, axA: 176, aF: 40, fF: 80 };
+  me.pose = t < Q.dash ? { ...I, ...A2.j1.k[0][1], torso: 12, ...CROUCH, axA: 78 } : t < Q.boom ? { ...I, ...A2.j1.k[1][1], torso: 14, x: 0, axA: 60, aB: 50, fB: 60 } : { ...I };
   for (let i = 0; i < HITS; i++) if (t === Q.hit + i * Q.gap) { u.a.landed = 1; hurt(u.a, [HIT, 900, 0, 'soft', 1], 'ult'); thud(.35); zapSfx(); shake = Math.max(shake, 9); }
   if (t === Q.boom) { flash = 12; shake = 50; hurt(u.a, [FINAL, 900, 20, 'launch', 1], 'ult'); stop = 0; blast(dm.x, GY - 70, 240, PAL.sun, { up: 1 }); fling(dm, -11 * f, 13, { bounces: 2 }); }
   if (shake) shake--; if (flash) flash--; if (sayT && !--sayT) say(''); dm.step(); stepPower();
