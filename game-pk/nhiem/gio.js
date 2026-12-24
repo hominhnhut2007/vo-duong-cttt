@@ -138,25 +138,3 @@ function machDraw() {
   if (t > MC.title && t < MC.gone + 4) slamText('TUYỆT ĐỐI VẬN TỐC', t - MC.title, 1 - uq(t, MC.gone, MC.gone + 4), 150);
   if (flash && !u.stop) full(`rgba(230,250,255,${Math.min(.8, flash / 9)})`); g.restore();
 }
-
-/* ---------- cảnh biến hình ----------
-   0 cận mặt dạng 1, gió nổi · 60 gió xoáy, tóc bắt đầu dựng · 104 bung gai: thành dạng 2 · 150 bước ra, thẻ tên · 222 sóng đẩy địch · 240 hết */
-const CUT_END = 240, C_WIND = 60, C_FORM = 104, C_OUT = 150, C_WAVE = 222;
-function cutStep() {
-  const t = ++cut.t; dark = 12; if (flash) flash--; if (shake) shake--; if (t === 2) say('Chậm quá.', 50); if (t > C_WIND && t < C_FORM && t % 6 === 0) shake = 6 + (t - C_WIND) / 5 | 0;
-  if (t === C_FORM) { me.form = 2; me.ap = 0; me.pose = { ...IDLE }; me.play('idle'); flash = 14; shake = 26; }
-  if (t === C_WAVE) { hurt(me, [40, 420, 18, 'launch', 1]); flash = 8; shake = 20; const x = me.x; mach(x, GY - 50, 1.57, 260, 2, 4); mach(x, GY - 50, 0, 150); dust(x, GY, 22, 0, 13); crack(x, true); }
-  if (t > C_WAVE) dm.step(); if (t >= CUT_END) { cut = null; say('Thử đuổi theo xem.', 70); }
-}
-function cutBack() { }
-function cutDraw() {
-  const t = cut.t; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; const jx = () => shake ? rnd(-shake, shake) * .3 : 0;
-  if (t < C_OUT) { const o = uq(t, 0, 8); g.fillStyle = `rgba(5,8,18,${o})`; g.fillRect(0, 0, W, H); g.save(); g.translate(jx(), jx()); const two = t >= C_FORM, wind = uq(t, 20, C_FORM), f = me.face;
-    uFocus(410, 225, two ? 210 : 330 - wind * 130, 30 + wind * 22 | 0, t >> 1, two ? 'rgba(53,200,255,.5)' : `rgba(120,170,210,${.1 + wind * .35})`);
-    if (!two) for (let i = 0; i < 26; i++) { const y = (i * 53 + 17) % H, l = 60 + hash(i) * 180 * (.4 + wind), x = W + 200 - ((t * (14 + wind * 34) + i * 131) % (W + 500)); pxl([[x, y], [x + l, y]], i % 3 ? 2 : 3, i % 3 ? 'rgba(169,216,242,.55)' : '#eef8ff'); } // gió tạt ngang mặt, mạnh dần
-    if (two) { const q = t - C_FORM; for (let i = 0; i < 22; i++) { const an = i * .2856, d = 150 + ease(Math.min(1, q / 12)) * 210 + q * 1.5; needle(410 + Math.cos(an) * d, 215 + Math.sin(an) * d * .72, an, 60, 7, GIO[2]); } for (let i = 0; i < 3; i++) { const r = q * 24 - i * 70; if (r > 0 && r < 620) oval(410, 215, r, r * .72, 0, 8 - i * 2, i ? '#35c8ff' : '#ffffff'); } }
-    face2(4.4 + (two ? .5 * (1 - ease(uq(t, C_FORM, C_FORM + 12))) : t * .003), 410 + (t > C_WIND && !two ? rnd(-3, 3) * wind : 0), 264, f, 1, two ? 2 : 1); g.restore();
-    if (two && t < C_FORM + 12) { g.fillStyle = `rgba(235,252,255,${1 - (t - C_FORM) / 12})`; g.fillRect(0, 0, W, H); } g.fillStyle = '#000'; g.fillRect(0, 0, W, 50 * o); g.fillRect(0, H - 50 * o, W, 50 * o); }
-  else { const q = t - C_OUT, out = uq(CUT_END - t, 0, 14), x = me.x < 400 ? 590 : 210; g.fillStyle = `rgba(5,8,18,${.35 * out})`; g.fillRect(0, 0, W, H); g.fillStyle = '#000'; g.fillRect(0, 0, W, 44 * out); g.fillRect(0, H - 44 * out, W, 44 * out); g.globalAlpha = out; const s = ease(uq(q, 0, 9)); g.save(); g.translate(x + (1 - s) * 420, 196); g.transform(1, 0, -.2, 1, 0, 0); g.fillStyle = '#0b5fa8'; g.fillRect(-176, -40, 352, 84); g.fillStyle = '#12a5ea'; g.fillRect(-176, 40, 352, 5); g.textAlign = 'center'; g.fillStyle = '#ffffff'; g.font = '900 40px "Segoe UI",sans-serif'; g.fillText('NHÍM BẠC', 0, 2, 330); g.font = '800 17px "Segoe UI",sans-serif'; g.fillStyle = '#d4fbff'; g.fillText('SIÊU THANH · Nhiệm', 0, 28, 330); g.restore(); g.globalAlpha = 1; g.textAlign = 'left'; }
-  if (flash > 4 && t > C_OUT) { g.fillStyle = `rgba(235,250,255,${(flash - 4) / 10})`; g.fillRect(0, 0, W, H); } g.restore();
-}
