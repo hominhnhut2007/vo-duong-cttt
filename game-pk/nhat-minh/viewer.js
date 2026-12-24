@@ -115,7 +115,7 @@ class Actor {
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
     if (alpha === undefined && !tint) { this.aura(); this.ink(); if (this.form === 2) rakeDraw(this); }
     const st = this.still(), ph = st && this._mo ? this._mo.ph : 0, w = v => Math.sin(v) > .25 ? 1 : 0; // nhịp thở: thân, đầu, côn nhích 1 điểm ảnh, lệch pha nhau
-    const s = pixelBody(st ? { ...IDLE, x: this.pose.x } : this.pose, this.form, tint, this.holes, this.life, { unarmed: this.form === 2 || this.pose.ua > .5, still: st, bob: w(ph), nod: w(ph - .7), sway: Math.round(Math.sin(ph * .8 - 1) * .9) });
+    const s = pixelBody(st ? { ...IDLE, x: this.pose.x } : this.pose, this.form, tint, this.holes, this.life, { eat: this.form === 2 && this.bong ? { F: this.bong.F.eat, B: this.bong.B.eat } : null, unarmed: this.form === 2 || this.pose.ua > .5, still: st, bob: w(ph), nod: w(ph - .7), sway: Math.round(Math.sin(ph * .8 - 1) * .9) });
     const px = Math.round(this.x + jx), py = Math.round(GY - this.alt);
     octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(px, py); octx.scale(this.face, 1); const cl = this.form === 2 && this.bong, bc = cl && drawClaw(1, this.pose, 'B', cl.B, this.life);
     octx.drawImage(s, -SX, -SY); if (!tint && this.form === 2) { octx.restore(); rim(s, px, py, this.face, '#7a3fe0'); octx.save(); octx.translate(px, py); octx.scale(this.face, 1); } if (bc) octx.drawImage(bc, -SX, -SY); // bóng trùm lên cả cẳng tay nên vẽ sau người

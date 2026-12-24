@@ -23,16 +23,49 @@ function clawGeo(p, side, st, t) { // xương vuốt trong khung người: cổ 
 }
 const V = { ink: 0xee12060a, deep: 0xf23a1326 }, abgr = (h, a = 255) => (a << 24 | parseInt(h.slice(5, 7), 16) << 16 | parseInt(h.slice(3, 5), 16) << 8 | parseInt(h.slice(1, 3), 16)) >>> 0;
 const C_CORE = abgr('#0a0512', 238), C_MID = abgr('#2a1257', 240), C_VEIN = abgr('#5a2ba6', 245), C_EDGE = abgr('#8b4fe0'), C_HOT = abgr('#c99bff'), C_TIP = abgr('#f3e8ff'), C_TALON = abgr('#a578f0', 250), C_SM = abgr('#0d0718', 205), C_SME = abgr('#4a2491', 190), C_HALO = abgr('#7a3fe0', 74);
+/* ---------- ăn mòn da ----------
+ * Bóng gặm dần từ bàn tay lên vai. s: chỗ đó cách vai bao xa trên cánh tay (0 vai, 1 cổ tay, âm là đã sang ngực). f: bóng đã ăn tới đâu.
+ * Nhiễu bám theo da nên mép gặm lởm chởm và bò từ từ, không trượt trên tay. */
+const h2 = (x, y) => { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
+const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return lerp(lerp(h2(i, j), h2(i + 1, j), a), lerp(h2(i, j + 1), h2(i + 1, j + 1), a), b); };
+const frontOf = E => 1 - E * 1.16, C_BURN = [58, 24, 78], C_NERVE = [74, 32, 140];
+const blendTo = (c, k, q) => { const m = i => Math.round(lerp(c >>> i & 255, k[i / 8], q)); return (0xff000000 | m(16) << 16 | m(8) << 8 | m(0)) >>> 0; };
+function corrode(L, sh, el, wr, E, t, seed, torso) {
+  if (!(E > .02)) return; const px = L.px, [x0, y0, x1, y1] = L.box, a1 = Math.hypot(el[0] - sh[0], el[1] - sh[1]) || 1, a2 = Math.hypot(wr[0] - el[0], wr[1] - el[1]) || 1, TT = a1 + a2, d1 = [(el[0] - sh[0]) / a1, (el[1] - sh[1]) / a1], d2 = [(wr[0] - el[0]) / a2, (wr[1] - el[1]) / a2], f = frontOf(E), R0 = torso ? TT * Math.max(.12, .62 - f) : 0;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const i = y * LOW_W + x, c = px[i]; if (!c) continue; const ax = x + .5 - sh[0], ay = y + .5 - sh[1], bx = x + .5 - el[0], by = y + .5 - el[1]; let s, al, ac;
+    if (torso) { const d = Math.hypot(ax, ay); if (d > R0) continue; s = -d / TT + .06; al = -d; ac = Math.atan2(ay, ax) * 7; }
+    else { const u = ax * d1[0] + ay * d1[1], v = bx * d2[0] + by * d2[1], p1 = Math.hypot(ax - d1[0] * clamp(u, 0, a1), ay - d1[1] * clamp(u, 0, a1)), p2 = Math.hypot(bx - d2[0] * clamp(v, 0, a2), by - d2[1] * clamp(v, 0, a2)); if (p1 < p2) { al = Math.min(u, a1); ac = ax * d1[1] - ay * d1[0]; } else { al = a1 + Math.max(0, v); ac = bx * d2[1] - by * d2[0]; } s = al / TT; }
+    const n = vn(al * .3 + t * .012 + 90, ac * .4 + seed + 60) * .62 + vn(al * .75 + 30, ac * .8 + seed + t * .02 + 20) * .38, d = s - f + (n - .5) * .5, lum = ((c & 255) * 3 + (c >> 8 & 255) * 6 + (c >> 16 & 255)) / 10;
+    if (d > .06) { const v = Math.abs(vn(al * .42 - t * .035 + 70, ac * .5 + seed + 11) - .5); if (!torso && d < .3 && vn(al * .9 + 5, ac * .9 + seed + 3) > .8) px[i] = 0; else px[i] = v < .035 ? C_VEIN : d < .4 && lum > 150 ? 0xff34182a : C_CORE | 0xff000000; } // đã bị nuốt: đen, gân tím chạy ngầm, sát mép còn thủng lỗ chỗ
+    else if (d > 0) px[i] = h2(x + (t >> 2), y) > .72 ? C_TIP : h2(x, y + (t >> 3)) > .4 ? C_HOT : C_EDGE; // mép đang cháy
+    else if (d > -.07) px[i] = blendTo(c, C_BURN, .62); // da cháy sém
+    else if (!torso && d > -.62) { const w = .05 * (1 + d / .62) + .006, v = Math.abs(vn(al * .17 + 40, ac * .36 + seed + 80) - .5); if (v < w) px[i] = blendTo(c, C_NERVE, .55 + .3 * (1 + d / .62)); } // gân đen bò trước, luồn dưới da
+  }
+}
+/* gân bóng bò từ vai sang ngực, cổ: mỗi nhánh gãy khúc như rễ cây, dài dần theo mức ăn, có nhịp sáng chạy dọc */
+const ROOTS = [[-.95, 13, 0], [-.35, 21, 1], [.25, 26, 2], [.8, 22, 3], [1.35, 25, 4]];
+function rootsOn(L, sh, E, t, inward) { // inward: hướng vào giữa ngực (1 hay -1)
+  const g = clamp((E - .5) / .5, 0, 1); if (g <= 0) return; const put = (x, y, q) => { const X = Math.round(x), Y = Math.round(y), i = Y * LOW_W + X; if (X > 0 && X < LOW_W && L.px[i]) L.px[i] = q > 0 ? C_EDGE : blendTo(L.px[i], C_BURN, .85); };
+  for (const [a0, len, id] of ROOTS) { let x = sh[0], y = sh[1], a = a0; const n = Math.round(len * g); for (let k = 0; k < n; k++) { if (k % 4 === 0) a = a0 + (h2(id * 7 + (k >> 2), 5) - .5) * 1.7; x += Math.cos(a) * inward; y += Math.sin(a); const lit = Math.sin(k * .5 - t * .12 + id) > .55 ? 1 : 0; put(x, y, lit); if (k < n * .45) put(x, y + 1, 0);
+      if (k > 5 && k % 7 === id % 7) { let X = x, Y = y; const A = a + (h2(id, k) > .5 ? 1 : -1) * .9; for (let m = 0; m < Math.min(6, n - k); m++) { X += Math.cos(A) * inward; Y += Math.sin(A); put(X, Y, 0); } } } }
+}
 function drawClaw(slot, p, side, st, t) { // trả về canvas cùng khung với thân người
   const G = clawGeo(p, side, st, t), k = st.k, cv = B_CV[slot], q = cv.getContext('2d'); if (st.box && cv.box) q.clearRect(...cv.box); else q.clearRect(0, 0, LOW_W, LOW_H);
   B_D.fill(-9); BBX = [LOW_W, LOW_H, 0, 0]; const ph = side === 'B' ? 2.1 : 0, fw = dir(G.f, 1), nx = [-fw[1], fw[0]], len = Math.hypot(G.wr[0] - G.el[0], G.wr[1] - G.el[1]), on = clamp(k * 1.6, 0, 1), sq_ = clamp((k - .28) / .5, 0, 1);
-  // 1. sợi bóng quấn quanh cẳng tay: gần khuỷu còn lộ da, càng về cổ tay càng dày. Chân sợi bò lên bò xuống nên không bao giờ thành một vòng cổ găng
-  for (let i = 0; i < 5; i++) { const from = -.22 + .27 * (i % 3) + .16 * Math.sin(t / 15 + i * 2.2 + ph), P = []; for (let j = 0; j <= 9; j++) { const u = lerp(from, 1.05, j / 9), w = Math.sin(u * 5.2 + i * 1.257 - t * .11 + ph) * (5.4 - u * 1.4); P.push([G.el[0] + fw[0] * len * u + nx[0] * w, G.el[1] + fw[1] * len * u + nx[1] * w]); } limb(P.slice(0, 6), .3, 1.15 * on, -.3, -.2); limb(P.slice(5), 1.15 * on, 2.6 * on, -.2, -.1); }
+  // 1. bóng bám trên cánh tay: chỗ đã bị ăn thì sủi lên, mép ăn thì thò vòi gặm tiếp về phía vai
+  const f0 = frontOf(st.eat ?? .4), a1 = Math.hypot(G.el[0] - G.sh[0], G.el[1] - G.sh[1]) || 1, TT = a1 + len, onArm_ = (s, w) => { const l = s * TT, A = l < a1 ? G.sh : G.el, m = l < a1 ? l : l - a1, D = l < a1 ? [(G.el[0] - G.sh[0]) / a1, (G.el[1] - G.sh[1]) / a1] : fw; return [A[0] + D[0] * m - D[1] * w, A[1] + D[1] * m + D[0] * w]; }; const st0 = Math.max(f0, -.02);
+  for (let i = 0; i < 12; i++) { const s = lerp(st0 + .1, 1.02, (i * .618) % 1), b = Math.max(0, Math.sin(t * .09 + i * 2.3)); blob(...onArm_(s, (i % 2 ? 1 : -1) * (3.6 + b * 1.3)), (1 + b * 1.7) * on, .12); }
+  for (let i = 0; i < 4; i++) { const reach_ = .1 + .13 * (.5 + .5 * Math.sin(t * .045 + i * 1.9 + ph)), P = []; for (let j = 0; j <= 8; j++) { const v = j / 8; P.push(onArm_(st0 + .1 - v * reach_, (i - 1.5) * 2.1 + Math.sin(v * 5 + i * 2 - t * .07) * 1.6)); } limb(P, 1.5 * on, .3, -.2, -.3); }
+  // tro: da bị ăn bong ra thành vảy, bay lên
+  for (let i = 0; i < 10; i++) { const u = (t * (.011 + i % 4 * .003) + i * .293) % 1, b = onArm_(st0 + ((i * .37) % .4), ((i * 5) % 9) - 4), z = 1.5 * (1 - u) * on; blob(b[0] - st.vx * u * 1.6 + Math.sin(u * 7 + i) * 3 * u, b[1] - u * (12 + i % 3 * 6), z, i % 3 ? -.4 : -2.2); }
   // 2. khói bị kéo ngược lại phía sau: theo quán tính của tay, rồi bốc lên
-  const rx = -st.vx * 1.1 - fw[0] * 9, ry = -st.vy * 1.1 - fw[1] * 5; for (let i = 0; i < 8; i++) { // mỗi sợi: phình ở giữa, uốn lượn như khói, bay ngược hướng tay rồi bốc lên
-    const u = (t * (.013 + i % 3 * .004) + i * .381) % 1, s0 = lerp(.45, 1.45, (i * .37) % 1), b = [G.el[0] + fw[0] * len * s0, G.el[1] + fw[1] * len * s0], P = [], L = (14 + (i % 4) * 5) * Math.sin(Math.PI * (.2 + u * .7)), w = (i % 3 ? 2 : 3.4) * (1 - u * .45) * on, glow = i % 3 !== 0; if (L < 5) continue;
+  const calm = side === 'F' ? .25 : 1, rx = -st.vx * 1.1 - fw[0] * 9 * calm, ry = -st.vy * 1.1 - fw[1] * 5; for (let i = 0; i < 11; i++) { // mỗi sợi: phình ở giữa, uốn lượn như khói, bay ngược hướng tay rồi bốc lên
+    const u = (t * (.013 + i % 3 * .004) + i * .381) % 1, s0 = lerp(st0 + .12, 1.18, (i * .37) % 1), b = onArm_(s0, 0), P = [], L = (side === 'F' ? .72 : 1) * (14 + (i % 4) * 5) * Math.sin(Math.PI * (.2 + u * .7)), glow = i % 4 === 1, w = (glow ? 1.3 : 3) * (1 - u * .45) * on; if (L < 5) continue;
     for (let j = 0; j <= 14; j++) { const v = j / 14, m = Math.sin(v * 6.6 - t * .15 + i * 2.1) * 5.2 * v ** .8; P.push([b[0] + rx * (v + v * v * .9) + m, b[1] + ry * v * 1.4 - v * L + Math.cos(v * 5 - t * .12 + i) * 1.8 * v]); }
-    P.forEach((q, j) => { const v = j / 14, r0 = w * Math.sin(Math.PI * (.22 + v * .78)) ** .8, u_ = glow ? -2 - v : -.5 - v * .5; blob(q[0], q[1], r0, u_); const z = P[j + 1]; if (z) blob((q[0] + z[0]) / 2, (q[1] + z[1]) / 2, r0, u_); }); }
+    P.forEach((q, j) => { if (side === 'F' && q[1] < G.sh[1] + 2 && q[0] < G.sh[0] + 12) return; const v = j / 14, r0 = w * Math.sin(Math.PI * (.22 + v * .78)) ** .8, u_ = glow ? -2 - v : -.5 - v * .5; blob(q[0], q[1], r0, u_); const z = P[j + 1]; if (z) blob((q[0] + z[0]) / 2, (q[1] + z[1]) / 2, r0, u_); }); }
+  // chỗ đã bị ăn hẳn: cánh tay chỉ còn là một khối bóng gồ ghề, dày dần về cổ tay
+  { const s0 = clamp(st0 + .3, .02, 1), n = 12; for (let i = 0; i <= n; i++) { const v = i / n, s = lerp(s0, 1, v), wob = Math.sin(i * 1.9 + t * .1 + ph); blob(...onArm_(s, wob * .9), (Math.min(1, v * 4 + .15) * 3.5 + v * .7 + Math.sin(i * 2.7 - t * .13) * .55) * on, .1); } }
   // 3. bóng nuốt bàn tay
   if (on > .3) { const w = Math.sin(t * .23 + ph) * .5; blob(G.wr[0], G.wr[1], 3.6 * on + w, .1); blob(...plus(G.wr, dir(G.f, 3)), 5.1 * on - w, .12); blob(...plus(G.palm, dir(G.f, 1.5)), 5.6 * on, .15); }
   // 4. các ngón mọc ra: chưa tụ đủ thì chỉ là chỏm bóng, đủ thì thành khớp rồi thành vuốt cong
@@ -53,11 +86,13 @@ function drawClaw(slot, p, side, st, t) { // trả về canvas cùng khung với
 }
 const newClaw = (k = 0) => ({ k, c: .4, vx: 0, vy: 0, at: null, rake: 0 });
 function bongStep(a, before) { // mỗi khung: bóng tụ hay tan, tay kéo khói theo, vồ thì để lại vệt năm vuốt
-  if (a.form !== 2) { a.bong = null; a.rakes = null; return; }
+  if (a.form !== 2) { a.bong = null; a.rakes = null; a.eat = .4; return; }
+  a.eat = Math.min(1, (a.eat ?? .4) + .0009); // càng đánh lâu bóng càng ăn sâu: vào trận mới quá khuỷu, chừng 11 giây thì nuốt trọn tay, gân bò sang ngực
   const S = a.bong || (a.bong = { F: newClaw(), B: newClaw() }), key = (a.set()[a.an].k || [])[a.i] || [], e = key[2] || {}, off_ = ['hit', 'launch', 'down', 'lose'].includes(a.an), t = a.life; a.rakes = (a.rakes || []).filter(r => ++r.age < 13);
   for (const s of ['F', 'B']) {
     const st = S[s], hit = e.rake && e.rake.includes(s), strike = hit && a.ft <= 7, wind = !strike && !['idle', 'run', 'guard'].includes(a.an) && !off_, to = off_ ? .12 : a.pose.al < .5 ? .2 : strike ? 1.5 : wind ? 1.12 : .9 + Math.sin(t / 19 + (s === 'B' ? 2 : 0)) * .07;
     st.k += (to - st.k) * (off_ ? .16 : strike ? .5 : .11); st.c += ((strike ? (a.ft > 3 ? 1 : .1) : a.an === 'guard' ? .15 : wind ? .12 : .42 + Math.sin(t / 23) * .1) - st.c) * .4;
+    st.eat = clamp(a.eat * (.55 + .45 * Math.min(1, st.k)) + Math.max(0, st.k - 1) * .16 + Math.sin(t / 27 + (s === 'B' ? 1.5 : 0)) * .025, 0, 1.06);
     const G = clawGeo(a.pose, s, st, t), z = st.at, w = [G.wr[0], G.wr[1] - a.alt]; if (z) { st.vx += ((w[0] - z[0] + (a.x - st.ax) * a.face) * 1.5 - st.vx) * .35; st.vy += ((w[1] - z[1]) * 1.5 - st.vy) * .35; } st.vx = clamp(st.vx, -13, 13); st.vy = clamp(st.vy, -13, 13); st.at = w; st.ax = a.x;
     if (hit && a.ft <= (e.at || 5)) { let r = a.rakes.find(r => r.s === s && r.id === a.an + a.i && r.age <= 6); if (!r) a.rakes.push(r = { s, id: a.an + a.i, age: 0, P: [[], [], [], []] }); r.age = 1;
       const x0 = st.px ?? a.x; for (let j = 1; j <= 5; j++) { const g_ = clawGeo(mix(before, a.pose, j / 5), s, st, t); for (let i = 0; i < 4; i++) { const v = g_.D[i].at(-1), X = lerp(x0, a.x, j / 5); r.P[i].push([X + (v[0] - SX) * a.face, GY - a.alt + v[1] - SY]); } } }

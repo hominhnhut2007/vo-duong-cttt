@@ -29,8 +29,8 @@ function cutStep() {
 /* ---------- người phóng to ---------- */
 let MANC = null;
 function man(p, x, y, k, o = {}) { // (x, y): chỗ chạm đất. o: form, tint, holes, bare, rot (xoay quanh hông), al, unarmed. Trả về vị trí các lỗ trên màn hình
-  const s = pixelBody({ ...IDLE, ...p, m: p.m ?? p.n ?? IDLE.m }, o.form || 1, o.tint || null, o.holes || {}, cut.t, { bare: o.bare, unarmed: o.unarmed }), S0 = SPOTS;
-  const cw = o.bong == null ? null : MANC || (MANC = { F: newClaw(), B: newClaw() }); if (cw) for (const s of ['F', 'B']) { cw[s].k = o.bong * (s === 'F' ? 1 : .94); cw[s].c = .3 + .12 * Math.sin(cut.t / 14); } const lay_ = (n, s) => { const c = drawClaw(n, { ...IDLE, ...p }, s, cw[s], cut.t); if (c) g.drawImage(c, Math.round(x - SX * k), Math.round(y - SY * k), LOW_W * k, LOW_H * k); };
+  const s = pixelBody({ ...IDLE, ...p, m: p.m ?? p.n ?? IDLE.m }, o.form || 1, o.tint || null, o.holes || {}, cut.t, { bare: o.bare, unarmed: o.unarmed, eat: o.bong == null ? null : { F: o.eat ?? o.bong * .5, B: (o.eat ?? o.bong * .5) * .9 } }), S0 = SPOTS;
+  const cw = o.bong == null ? null : MANC || (MANC = { F: newClaw(), B: newClaw() }); if (cw) for (const s of ['F', 'B']) { cw[s].k = o.bong * (s === 'F' ? 1 : .94); cw[s].eat = (o.eat ?? o.bong * .5) * (s === 'F' ? 1 : .9); cw[s].c = .3 + .12 * Math.sin(cut.t / 14); } const lay_ = (n, s) => { const c = drawClaw(n, { ...IDLE, ...p }, s, cw[s], cut.t); if (c) g.drawImage(c, Math.round(x - SX * k), Math.round(y - SY * k), LOW_W * k, LOW_H * k); };
   g.save(); g.globalAlpha *= o.al ?? 1; g.imageSmoothingEnabled = false; if (o.rot) { g.translate(x, y - 50 * k); g.rotate(o.rot); g.translate(-x, -y + 50 * k); } g.drawImage(s, Math.round(x - SX * k), Math.round(y - SY * k), LOW_W * k, LOW_H * k); if (cw) { lay_(1, 'B'); lay_(0, 'F'); } g.restore();
   return S0.map(q => ({ type: q.type, r: q.r * k, x: x + (q.x - SX) * k, y: y + (q.y - SY) * k }));
 }

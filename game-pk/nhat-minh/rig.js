@@ -135,9 +135,9 @@ function hole(x, y, r, t, seed = 0) { // lỗ xoáy đen, viền vảy rồng s�
 function pixelBody(p, form, tint, holes = {}, t = 0, opt = {}) {
   sctx.clear();
   const still = !!opt.still, bob = still ? opt.bob || 0 : 0, two = form === 2, bare = two || !!opt.bare, K = skel(p), at = q => [SX + q[0], SY + q[1]], up = q => [SX + q[0], SY + q[1] + bob], hip = at(K.pel), ex = clamp(Math.round(hip[0]) - 95, 0, LOW_W - 1), ey = clamp(Math.round(hip[1]) - 105, 0, LOW_H - 1);
-  const layer = (fn, rim = true) => { // vẽ một chi lên lớp nháp, kẻ viền, rồi chồng lên người
+  const layer = (fn, rim = true, post = null) => { // vẽ một chi lên lớp nháp, kẻ viền, rồi chồng lên người
     lctx.clear(); lctx.save(); if (p.rot) { lctx.translate(...hip); lctx.rotate(p.rot * R); lctx.translate(-hip[0], -hip[1]); }
-    fn(lctx); lctx.restore(); if (rim) lctx.edge(sctx, ex, ey, Math.min(190, LOW_W - ex), Math.min(190, LOW_H - ey), 740, 200, .58, [31, 19, 34]); sctx.over(lctx);
+    fn(lctx); lctx.restore(); if (post) post(lctx); if (rim) lctx.edge(sctx, ex, ey, Math.min(190, LOW_W - ex), Math.min(190, LOW_H - ey), 740, 200, .58, [31, 19, 34]); sctx.over(lctx);
   };
   const L2 = two ? '2' : '', U2 = bare ? '2' : '', air = Math.max(0, -p.y * SPRK - 2) / 8;
   const leg = s => layer(c => {
@@ -154,10 +154,11 @@ function pixelBody(p, form, tint, holes = {}, t = 0, opt = {}) {
     if (held) held(c, up(K.grip)); // côn vẽ trước để ngón tay nắm đè lên
     if (!B) piece(c, 'hand' + U2, 'wrF', wr[0], wr[1], dF_); else if (!still && (Math.abs(dF_) > 16 || Math.abs(dA) > 22)) piece(c, 'hand' + U2, 'wrF', wr[0], wr[1], f - REFA.fF); // lúc chống hông thì bàn tay sau khuất sau lưng
     if (!bare) piece(c, 'sleeve' + s, 'sh' + s, sh[0], sh[1], dA);
-  }, !still);
+  }, !still, gnaw(s));
+  const E = opt.eat, J3 = s => ['sh', 'el', 'wr'].map(n => { const q = at(K[n + s]); return p.rot ? plus(hip, rotBy(q[0] - hip[0], q[1] - hip[1], p.rot)) : q; }), gnaw = s => E ? L => corrode(L, ...J3(s), E[s], t, s === 'B' ? 40 : 0) : null; // dạng 2: bóng ăn vào da tay, lan qua vai
   const front = p.aB > 10; // tay sau gập ra trước ngực thì vẽ đè lên thân để luôn thấy đủ hai tay
   leg('B'); leg('F'); if (!front) arm('B');
-  { const q = up(K.pel); layer(c => piece(c, bare ? 'torso2' : 'torso', 'pel', q[0], q[1], -K.dT), !still); }
+  { const q = up(K.pel); layer(c => piece(c, bare ? 'torso2' : 'torso', 'pel', q[0], q[1], -K.dT), !still, E ? L => { for (const s of ['B', 'F']) { const q = J3(s), o = J3(s === 'B' ? 'F' : 'B')[0]; rootsOn(L, q[0], E[s], t, Math.sign(o[0] - q[0]) || 1); corrode(L, ...q, E[s], t, s === 'B' ? 40 : 0, true); } } : null); }
   if (front) arm('B');
   SPOTS = []; const mark = (type, h, side, r) => { const q = up(plus(K.pel, rotBy(side * SPRK, -h * .77, K.dT + 6))); SPOTS.push({ type, x: q[0], y: q[1], r }); }, onArm = (q, r) => { q = up(q); SPOTS.push({ type: 'arm', x: q[0], y: q[1], r }); };
   mark('mid', 36, 7, 4); mark('high', 45, -13, 3.4); mark('low', 15, -4, 3.4); onArm(plus(K.shF, dir(p.aF, 7)), 2.4); mark('mid', 25, -7, 2.8); mark('low', 7, 6, 2.4); mark('high', 46, 14, 2.4); onArm(plus(K.elF, dir(K.fF, 5)), 2);
