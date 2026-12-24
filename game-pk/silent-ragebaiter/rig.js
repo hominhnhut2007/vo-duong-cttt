@@ -88,7 +88,7 @@ function drawBody(p0, form) { // gốc toạ độ: điểm chạm đất, đơn
   g.save(); g.translate(Math.round(p.x * SPRK), Math.round(by)); if (p.rot) g.rotate(p.rot * R);
   const J = JOINT, H = J.hip, on = j => { const x = j[0] - H[0], y = j[1] - H[1]; return [x * ct - y * st, x * st + y * ct]; }; // điểm gắn trên thân, thân nghiêng quanh hông
   const leg = (s, th, k, d) => { // đùi, ống chân, bàn chân; chân nào không chịu lực thì bàn chân xoay theo ống
-    const h = [J['h' + s][0] - H[0], J['h' + s][1] - H[1]], K = dir(th, LEG), A = dir(k, SHIN), kx = h[0] + K[0], ky = h[1] + K[1], ax = kx + A[0], ay = ky + A[1];
+    const h = [(J['h' + s][0] - H[0]) * (1 - .78 * (p.hn || 0)), J['h' + s][1] - H[1]], K = dir(th, LEG), A = dir(k, SHIN), kx = h[0] + K[0], ky = h[1] + K[1], ax = kx + A[0], ay = ky + A[1];
     const w = p.air || Math.abs(p.rot) > 20 ? 1 : clamp((reach - d - 2) / 8, 0, 1), rest = s === 'L' ? -17 : 7, bare_ = s === 'R' && p.barefoot;
     part(bare_ ? 'foot' : 'shoe' + s, ax, ay, w ? clamp((k - rest) * w * .9, -78, 78) : 0);
     chain([['sh' + s, kx, ky, k], ['th' + s, h[0], h[1], th]].concat(s === 'L' ? [['pelv', 0, 0, -u * .3]] : []));

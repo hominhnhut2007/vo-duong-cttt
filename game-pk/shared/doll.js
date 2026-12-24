@@ -47,7 +47,7 @@
       const f = F[form], J = f.J, n = f.len, t = (f.rel || 0) * p.torso, dT = p.torso - f.torso, turned = !!f.out && p.kL > p.tL + 3, kL = turned ? Math.min(p.tL + 80, p.kL) : Math.min(p.tL + 3, p.kL), kR = Math.min(p.tR + 3, p.kR), aB = p.aB + t, aF = p.aF + t, grow = (k, a) => { if (!f.grow || !f.grow[k]) return n[k]; let d = Math.abs(a - f.ref[k]) % 360; d = Math.min(1, Math.min(d, 360 - d) / 40); return n[k] + (f.grow[k] - n[k]) * d * d * (3 - 2 * d); }, fB = (f.freeB ? p.fB : Math.max(p.aB, p.fB)) + t, fF = Math.max(p.aF, p.fF) + t; // khuỷu chỉ gập ra trước, gối chỉ gập ra sau
       const dB = Math.cos(p.tL * R) * n.tL + Math.cos(kL * R) * n.kL + f.footB, dF = Math.cos(p.tR * R) * n.tR + Math.cos(kR * R) * n.kR + f.footF, drop = p.air ? f.air + 2 : Math.max(dB, dF);
       const pel = [p.x * K0, p.y * K0 - drop], at = (k, a = dT) => plus(pel, rotBy(J[k][0] - J.pel[0], J[k][1] - J.pel[1], a)), o = { pel, turned, kL, kR, aB, aF, fB, fF, dT, dB, dF, drop };
-      o.hipB = at('hipB', 0); o.hipF = at('hipF', 0); o.shB = at('shB'); o.shF = at('shF'); o.neck = at('neck'); o.kneeB = plus(o.hipB, dir(p.tL, n.tL)); o.ankB = plus(o.kneeB, dir(kL, n.kL)); o.kneeF = plus(o.hipF, dir(p.tR, n.tR)); o.ankF = plus(o.kneeF, dir(kR, n.kR));
+      { const w = 1 - .78 * (p.hn || 0); for (const k of ['hipB', 'hipF']) { const q = at(k, 0); o[k] = [pel[0] + (q[0] - pel[0]) * w, q[1]]; } } /* chạy: hai hông khép lại */ o.shB = at('shB'); o.shF = at('shF'); o.neck = at('neck'); o.kneeB = plus(o.hipB, dir(p.tL, n.tL)); o.ankB = plus(o.kneeB, dir(kL, n.kL)); o.kneeF = plus(o.hipF, dir(p.tR, n.tR)); o.ankF = plus(o.kneeF, dir(kR, n.kR));
       o.elB = plus(o.shB, dir(aB, n.aB)); o.wrB = plus(o.elB, dir(fB, grow('fB', fB))); o.elF = plus(o.shF, dir(aF, n.aF)); o.wrF = plus(o.elF, dir(fF, grow('fF', fF)));
       const turn = q => plus(pel, rotBy(q[0] - pel[0], q[1] - pel[1], p.rot || 0)); o.hand = turn(plus(o.wrF, dir(fF, 5))); o.hand2 = turn(plus(o.wrB, dir(fB, 5))); return o;
     }
@@ -56,14 +56,14 @@
       const f = F[form], ref = f.ref; sc.clear();
       const still = !!opt.still, bob = still ? opt.bob || 0 : 0, hide = opt.hide || {}, swap = opt.swap || {}, K = skel(p, form), at = q => [SX + q[0], SY + q[1]], up = q => [SX + q[0], SY + q[1] + bob], hip = at(K.pel), pc = (c, n, j, q, da) => hide[n] || piece(c, f, swap[n] || n, j, q[0], q[1], da);
       const turn = c => { if (p.rot) { c.translate(...hip); c.rotate(p.rot * R); c.translate(-hip[0], -hip[1]); } }, ex = clamp(Math.round(hip[0]) - 100, 0, W - 1), ey = clamp(Math.round(hip[1]) - 105, 0, H - 1);
-      const layer = (fn, rim) => { if (!rim) { sc.save(); turn(sc); fn(sc); sc.restore(); return; } // không cần kẻ viền thì vẽ thẳng
-        lc.clear(); lc.save(); turn(lc); fn(lc); lc.restore(); lc.edge(sc, ex, ey, Math.min(200, W - ex), Math.min(190, H - ey), 520, 130, .5, INK); sc.over(lc); };
+      const xa = 1 - .2 * (p.hn || 0); /* chạy: chân phía trong tối hơn cho hai chân tách nhau */ const layer = (fn, rim, dark = 1) => { if (!rim) { sc.save(); turn(sc); fn(sc); sc.restore(); return; } // không cần kẻ viền thì vẽ thẳng
+        lc.clear(); lc.save(); turn(lc); fn(lc); lc.restore(); lc.edge(sc, ex, ey, Math.min(200, W - ex), Math.min(190, H - ey), 520, 130, .5, INK); if (dark < 1) lc.shade(dark); sc.over(lc); };
       const air = Math.max(0, -p.y * K0 - 2) / 8 + (p.air ? 1 : 0);
       // chi đang cử động thì vẽ bằng bộ mảnh đuôi m (hai khúc chung hình tròn ở khớp, không hở, không lòi góc); sát dáng mẫu thì dùng mảnh cắt từ ảnh
       const leg = s => { const B = s === 'B', T = B ? p.tL : p.tR, k_ = B ? K.kL : K.kR, dT = T - ref[B ? 'tL' : 'tR'], dK = k_ - ref[B ? 'kL' : 'kR'], h = at(K['hip' + s]), k = at(K['knee' + s]), a = at(K['ank' + s]), mv = !still, free = p.rot ? 1 : clamp((K.drop - (B ? K.dB : K.dF)) / 7 + air, 0, 1); // chân nhấc khỏi đất thì bàn chân theo ống chân, chân trụ thì bàn chân nằm bằng
         layer(c => {
           if (mv) { pc(c, 'thigh' + s + 'm', 'hip' + s, h, dT); pc(c, 'shin' + s + 'm', 'knee' + s, k, dK); const fr = f.out && B && !K.turned; pc(c, fr ? 'footBrm' : 'foot' + s + 'm', 'ank' + s, a, fr ? clamp((k_ - ref.kR + 14) * free * .85, -70, 60) : clamp(dK * free * .85, -60, 80)); return; }
-          pc(c, 'foot' + s, 'ank' + s, a, 0); for (const e of ['E', '']) { pc(c, 'thigh' + s + e, 'hip' + s, h, dT); pc(c, 'shin' + s + e, 'knee' + s, k, dK); } }, mv); };
+          pc(c, 'foot' + s, 'ank' + s, a, 0); for (const e of ['E', '']) { pc(c, 'thigh' + s + e, 'hip' + s, h, dT); pc(c, 'shin' + s + e, 'knee' + s, k, dK); } }, mv, B ? xa : 1); };
       const arm = s => { const B = s === 'B', dA = K['a' + s] - ref['a' + s], fo = K['f' + s], dF = fo - ref['f' + s], sh = up(K['sh' + s]), el = up(K['el' + s]), wr = up(K['wr' + s]), mv = !still, home = still || Math.abs(dF) < 20 && Math.abs(dA) < 26;
         layer(c => {
           if (mv) { pc(c, 'up' + s + 'm', 'sh' + s, sh, dA); pc(c, 'fore' + s + 'm', 'el' + s, el, dF); }
@@ -80,7 +80,7 @@
       const front = p.aB > 0 || p.aB > -20 && p.fB > 60 || f.frontB && p.fB > 60; // frontB: ảnh mẫu vốn thu quyền trước ngực // tay sau gập ra trước ngực thì vẽ đè lên thân để luôn thấy đủ hai tay
       if (f.tab.train) layer(c => pc(c, 'train', 'pel', hip, clamp((opt.cape || 0) * .5, -26, 26)), !still);
       { const q = up(K.shB); if (f.tab.cape) layer(c => pc(c, 'cape', 'shB', q, -K.dT + (still ? 0 : opt.cape || 0)), !still); }
-      if (!front) arm('B'); leg('B'); layer(c => pc(c, still ? 'pelvis' : 'pelvism', 'pel', hip, 0), false); leg('F');
+      if (!front) arm('B'); leg('B'); layer(c => { if (p.hn) { c.translate(hip[0], 0); c.rotate(0); (c.scale || (() => { }))(1 - .3 * p.hn, 1); c.translate(-hip[0], 0); } pc(c, still ? 'pelvis' : 'pelvism', 'pel', hip, 0); }, false); leg('F');
       { const q = up(K.pel); layer(c => pc(c, 'torso', 'pel', q, -K.dT), !still); if (f.tab.leaf) layer(c => pc(c, 'leaf', 'pel', hip, -K.dT * .4), !still); }
       if (front) arm('B'); // tay xa giơ cao thì khuất sau đầu
       { const q = at(K.neck), n = 'head' + (f.tab['head' + opt.head] ? opt.head : ''); layer(c => pc(c, n, 'neck', [q[0], q[1] + (still ? opt.nod || 0 : 0)], -(K.dT * .5 + p.head)), false); }

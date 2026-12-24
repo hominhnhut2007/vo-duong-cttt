@@ -218,8 +218,8 @@ function drawBody(p0, form) { // gốc toạ độ: điểm chạm đất
     at(hx + K[0], 2 + K[1], bk - k, () => bit(sh + F));
     at(hx, 2, bt - t, () => bit(th + F));
   };
-  leg(13, p.tR, p.kR, p.fR, 'thighR', 'shinR', 38, 37, 43, 31);
-  leg(-13, p.tL, p.kL, p.fL, 'thighL', 'shinL', 30, 35, -42, 8, p.flip ?? 1);
+  const hw = 13 * (1 - .78 * (p.hn || 0)); if (p.hn > .3) g.filter = 'brightness(.82)'; leg(hw, p.tR, p.kR, p.fR, 'thighR', 'shinR', 38, 37, 43, 31); if (p.hn > .3) g.filter = 'none';
+  leg(-hw, p.tL, p.kL, p.fL, 'thighL', 'shinL', 30, 35, -42, 8, p.flip ?? 1);
   g.rotate(p.torso * R);
   const arm = (sx, sy, a, f, sl, l, ba, front) => {
     const E = dir(a, l), Wv = dir(f, 22), ex = sx + E[0], ey = sy + E[1];

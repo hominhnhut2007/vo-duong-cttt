@@ -110,6 +110,7 @@ function stick(name, x, y, deg, gid, flip = 1) { // đặt một mảnh: điểm
 }
 function grow(a, b, c, d) { if (a < BX[0]) BX[0] = Math.max(1, a); if (b < BX[1]) BX[1] = Math.max(1, b); if (c > BX[2]) BX[2] = Math.min(BW - 2, c); if (d > BX[3]) BX[3] = Math.min(BH - 2, d); }
 const T_ID = 1, SW_ID = 9, light = v => (v & 255) + (v >>> 8 & 255) + (v >>> 16 & 255) > 230;
+function toi(gid, k) { if (k > .99) return; for (let y = BX[1]; y <= BX[3]; y++) for (let x = BX[0]; x <= BX[2]; x++) { const i = y * BW + x; if (GID[i] !== gid) continue; const v = BUF[i]; BUF[i] = (v & 0xff000000 | (v >>> 16 & 255) * k << 16 | (v >>> 8 & 255) * k << 8 | (v & 255) * k) >>> 0; } } // làm tối một chi (chân phía trong lúc chạy)
 function edge(gid) { // tay, chân, đầu đè lên mảnh sáng khác thì có nét viền ngăn
   const E = []; for (let y = BX[1]; y <= BX[3]; y++) for (let x = BX[0]; x <= BX[2]; x++) { const i = y * BW + x, q = GID[i]; if (!q || q === gid || !light(BUF[i])) continue; for (const d of [-1, 1, -BW, BW]) if (GID[i + d] === gid && light(BUF[i + d])) { E.push(i); break; } }
   for (const i of E) BUF[i] = SOFT && GID[i] === T_ID ? FOLD : INK; // áo trắng: chỗ tay áo giáp thân chỉ là nếp vải, không kẻ viền đen
@@ -187,7 +188,7 @@ function kBody(p0, form) { // ghép cả người vào spr, hông nằm ở (CX,
   if (p.sb) put('sword' + (p.curse ? '3' : S2), haF, BIND.sa - p.sa, SW_ID); // kiếm gác vai: nằm sau đầu
   if (p.noSword && form === 2) put('saya3', on(-2, -10), td + (p.sya || 262), 7); // buông kiếm: kiếm tra vỏ, buộc chéo sau lưng
   const leg = (s, gid) => {
-    const h = s === 'L' ? [CX - 8, CY] : [CX + 8, CY]; let t = p['t' + s], k = p['k' + s]; const l1 = LEN['t' + s], l2 = LEN['k' + s], sole = s === 'L' ? 12 : 13;
+    const w = 8 * (1 - .78 * (p.hn || 0)), h = s === 'L' ? [CX - w, CY] : [CX + w, CY]; let t = p['t' + s], k = p['k' + s]; const l1 = LEN['t' + s], l2 = LEN['k' + s], sole = s === 'L' ? 12 : 13;
     let knee, ank, down = false;
     if (still) { knee = s === 'L' ? [h[0] - 14, h[1] + 14] : [h[0] + 17, h[1] + 16]; ank = s === 'L' ? [knee[0] + 3, knee[1] + 20] : [knee[0] + 12, knee[1] + 18]; down = true; }
     else {
@@ -198,7 +199,7 @@ function kBody(p0, form) { // ghép cả người vào spr, hông nằm ở (CX,
     if (s === 'L' && !p.flip) put('ftR', ank, rot, gid); else put('ft' + s, ank, rot, gid);
     put('sh' + s, knee, BIND['k' + s] - k, gid); put('th' + s, h, BIND['t' + s] - t, gid);
   };
-  leg('R', 4); edge(4); leg('L', 3); edge(3);
+  leg('R', 4); toi(4, 1 - .2 * (p.hn || 0)); edge(4); leg('L', 3); edge(3);
   put('torso' + S2, O, td, T_ID);
   // tay sau
   const joint = (e, a, f, n, gid, ba, bf) => { if (near(f - a, bf - ba, 16)) put('fore' + n + S2, e, bf - f, gid); else { put('up' + n + S2, n === 'B' ? shB : shF, ba - a, gid); put('fore' + n + 'x' + S2, e, bf - f, gid); } };

@@ -231,6 +231,7 @@
       save() { st.push([m, clip]); }, restore() { [m, clip] = st.pop(); },
       translate(x, y) { const [a, b, c, d, e, f] = m; m = [a, b, c, d, a * x + c * y + e, b * x + d * y + f]; },
       rotate(r) { const [a, b, c, d, e, f] = m, k = Math.cos(r), s = Math.sin(r); m = [a * k + c * s, b * k + d * s, c * k - a * s, d * k - b * s, e, f]; },
+      scale(kx, ky) { const [a, b, c, d, e, f] = m; m = [a * kx, b * kx, c * ky, d * ky, e, f]; },
       beginPath() { }, rect(x, y, rw, rh) { rect = [x, y, x + rw, y + rh]; }, clip() { clip = [Math.max(clip[0], rect[0]), Math.max(clip[1], rect[1]), Math.min(clip[2], rect[2]), Math.min(clip[3], rect[3])]; },
       clear() { for (let y = S.box[1]; y < S.box[3]; y++) px.fill(0, y * w + S.box[0], y * w + S.box[2]); S.box = none(); },
       fillRect(x, y, rw, rh) { each(x, y, rw, rh, i => { px[i] = ink; }); },
@@ -243,6 +244,7 @@
         for (const i of A) { const j = i * 4, on = u[j] + u[j + 1] + u[j + 2] > fold; for (let k = 0; k < 3; k++) rgba[j + k] = on ? u[j + k] * dim : ink[k]; rgba[j + 3] = 255; }
         if (bx < ex) S.box = [Math.max(0, bx - 1), Math.max(0, by - 1), Math.min(w, ex + 1), Math.min(h, ey + 1)];
       },
+      shade(k) { for (let y = S.box[1]; y < S.box[3]; y++) for (let i = (y * w + S.box[0]) * 4, z = (y * w + S.box[2]) * 4; i < z; i += 4) { rgba[i] *= k; rgba[i + 1] *= k; rgba[i + 2] *= k; } }, // làm tối cả lớp
       flush(tint) { // chỉ cập nhật phần có hình (kể cả chỗ hình cũ vừa xoá)
         const [a, b, c, d] = S.shown, [x0, y0, x1, y1] = S.box; if (a < c) cx.clearRect(a, b, c - a, d - b); if (x0 < x1) cx.putImageData(im, 0, 0, x0, y0, x1 - x0, y1 - y0); S.shown = [...S.box];
         if (tint) { cx.globalCompositeOperation = 'source-atop'; cx.fillStyle = tint; cx.fillRect(0, 0, w, h); cx.globalCompositeOperation = 'source-over'; } return canvas;

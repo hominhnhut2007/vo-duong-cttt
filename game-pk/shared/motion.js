@@ -152,7 +152,8 @@
    * Người bay, lơ lửng (FLOAT) và Nguyên Nguyễn (tự đặt chân, viewer.js) không dùng. */
   const RAD = Math.PI / 180, FLOAT = { khoax2: 1 }, RUNY = { thac1: -6, thac3: 3, rage2: 3, apollo1: 1.5 } /* lúc chạy: bù cho bàn chân vừa chạm vạch đất */, LIFT0 = { khuong2: -26 } /* dáng đứng đã cộng sẵn độ cao này */, y0 = (a, id) => LIFT0[id + a.form] || 0, NOGAIT = { nhiem2: 1, thac2: 1 }, FREEFOOT = { khuong1: 1, khuong2: 1, thac1: 1, khoax1: 1, nhiem1: 1 } /* rig tự ép hai chân cùng chạm đất: lúc chạy thì tắt */, sn = a => Math.sin(a * RAD), cs = a => Math.cos(a * RAD), camX = () => typeof CAM === 'number' ? CAM : 0, lerp = (a, b, t) => a + (b - a) * t;
   const boneOf = (a, id) => FLOAT[id + a.form] || id === 'nguyen' || !window.KHUNG || !KHUNG.RIG[id] ? null : KHUNG.RIG[id](id === 'khuong' ? 1 : a.form); // DKDZ hai dạng chung một bộ chân
-  const hipOf = (c, s) => s === 'R' ? c.hx : c.hxB ?? -c.hx, ext = (c, q, s) => cs(q['t' + s]) * c[s][0] + cs(q['k' + s]) * c[s][1], outX = (c, q, s) => (q.x || 0) + hipOf(c, s) + sn(q['t' + s]) * c[s][0] + sn(q['k' + s]) * c[s][1];
+  /* chạy thì người xoay nghiêng: hai hông khép lại gần nhau (hn: 0 đứng như ảnh mẫu, 1 khép hẳn), không thì hai chân mọc từ hai hông xa nhau, bắt chéo thành chữ X. Rig đọc p.hn, cùng hệ số KHEP */
+  const KHEP = .78; let HN = 0; const hip0 = (c, s) => s === 'R' ? c.hx : c.hxB ?? -c.hx, hipOf = (c, s) => hip0(c, s) * (1 - KHEP * HN), ext = (c, q, s) => cs(q['t' + s]) * c[s][0] + cs(q['k' + s]) * c[s][1], outX = (c, q, s) => (q.x || 0) + hipOf(c, s) + sn(q['t' + s]) * c[s][0] + sn(q['k' + s]) * c[s][1];
   function bend(l1, l2, dx, dy, side) { // góc đùi, ống chân để cổ chân tới (dx, dy) tính từ hông; side 1: gối đưa ra trước
     const d = clamp(Math.hypot(dx, dy), Math.abs(l1 - l2) + .5, l1 + l2 - .02), b = Math.atan2(dx, dy), t = b + side * Math.acos(clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1)), e = Math.hypot(dx, dy) || 1;
     return [t / RAD, Math.atan2(dx / e * d - Math.sin(t) * l1, dy / e * d - Math.cos(t) * l1) / RAD];
@@ -165,6 +166,12 @@
     for (const q of Q) { const r = ext(c, q, 'R'), l = ext(c, q, 'L'); x = Math.max(x, Math.abs(sn(q.tR) * c.R[0] + sn(q.kR) * c.R[1])); top = Math.max(top, Math.abs(r - l)); h += Math.max(r, l) / Q.length; }
     GAIT.set(f, G = { P, t0: up[0], S: clamp(x * .92, LL * .32, LL * .56), lift: clamp(top * .8, LL * .14, LL * .42), H: clamp(h, LL * .8, LL * .9), LL }); return G;
   }
+  /* tay lúc chạy: tay sau đưa ra trước chỉ tới ngang bụng, không vắt qua cổ che cằm; tay trước đánh ra sau thì buông cạnh sườn, không khoanh vào tay kia */
+  const TAY = { thac1: 1, nhut1: 1, nhut2: 1, tuan1: 1, tuan2: 1, rage1: 1, rage2: 1, khoa1: 1, khoax1: 1, apollo1: 1 };
+  function tay(w0, c, k) {
+    if (!TAY[k] || !num(w0.aB) || !num(w0.aF)) return w0; const w = { ...w0 }, t = c.tw * (w.torso || 0), eB = w.fB - w.aB, eF = w.fF - w.aF, B = w.aB + t, F = w.aF + t;
+    if (B > -12) { w.aB = -12 + (B + 12) * .42 - t; w.fB = w.aB + Math.min(eB, 74); } if (F < 6) { w.aF = 6 + (F - 6) * .4 - t; w.fF = w.aF + eF; } return w;
+  }
   const DUTY = .42;
   function footPath(u, G) { // [ra trước sau, cao khỏi đất]; chân trụ lùi đều đúng bằng tốc độ chạy
     u = ((u % 1) + 1) % 1; if (u < DUTY) return [lerp(G.S, -G.S, u / DUTY), 0]; const w = (u - DUTY) / (1 - DUTY), v = 2 * G.S * (1 - DUTY) / DUTY; // hai đầu nhịp đưa chân nối đúng vận tốc với nhịp trụ: chạm đất không trượt
@@ -172,14 +179,14 @@
   }
   const firm = (a, q, id) => !(a.alt > 0) && !q.air && Math.abs(q.rot || 0) < 1 && !q.ride && !q.turn && !q.prone && !q.fix && Math.abs((q.y || 0) - y0(a, id)) < 6 && (q.al ?? 1) > .3 && num(q.tL) && num(q.kL) && num(q.tR) && num(q.kR) && !FALLING.test(a.an);
   function feet(a, P, opt, id) { // sau mỗi nhịp: bàn chân nào trụ, bàn chân nào bước
-    const m = a._mo, c = boneOf(a, id); m.legs = null; if (!c || !MOTION.on || opt.busy()) { m.ft = null; m.gp = null; return; } const X = a.x + camX(), f = a.face * ((a.pose.mir || 0) >= .5 ? -1 : 1), k = c.k, set = a.set()[a.an], vx = X - (m.wx ?? X); m.wx = X; if (Math.abs(vx) > 45) { m.ft = null; m.gp = null; } // dịch chuyển: đặt chân lại từ đầu
+    const m = a._mo, c = boneOf(a, id); m.legs = null; m.hn = clamp((m.hn || 0) + (a.an === 'run' && !(id === 'thac' && a.form === 2) ? .2 : a.an === 'jump' ? -.06 : -.14), 0, 1); HN = m.hn; if (!c || !MOTION.on || opt.busy()) { m.ft = null; m.gp = null; return; } const X = a.x + camX(), f = a.face * ((a.pose.mir || 0) >= .5 ? -1 : 1), k = c.k, set = a.set()[a.an], vx = X - (m.wx ?? X); m.wx = X; if (Math.abs(vx) > 45) { m.ft = null; m.gp = null; } // dịch chuyển: đặt chân lại từ đầu
    
     const G = a.an === 'run' && set && set.f && !NOGAIT[id + a.form] ? gaitOf(a, c, set.f) : null;
     if (G && !G.no) {
       const v = opt.speed ? opt.speed(a) : Math.abs(vx), n = m.runT = m.gp == null ? 1 : m.runT + 1; if (m.gp == null) { m.gp = .3; m.rp = {}; } m.gp = (m.gp + v / k * DUTY / (2 * G.S)) % 1;
-      const w = set.f(G.t0 + m.gp * G.P, a), q = { ...a.pose }, u = Math.min(1, n / 6); for (const z in w) if (num(w[z]) && !/^([tk][LR]|air|flip|n|mir)$/.test(z) && num(q[z])) { const o = m.rp[z] ?? (m.was && num(m.was[z]) ? m.was[z] : q[z]); q[z] = m.rp[z] = o + (w[z] - o) * (.25 + .35 * u); } // thân và tay đi cùng nhịp với chân
+      const w = tay(set.f(G.t0 + m.gp * G.P, a), c, id + a.form), q = { ...a.pose }, u = Math.min(1, n / 6); for (const z in w) if (num(w[z]) && !/^([tk][LR]|air|flip|n|mir)$/.test(z) && num(q[z])) { const o = m.rp[z] ?? (m.was && num(m.was[z]) ? m.was[z] : q[z]); q[z] = m.rp[z] = o + (w[z] - o) * (.25 + .35 * u); } // thân và tay đi cùng nhịp với chân
       const F = { R: footPath(m.gp, G), L: footPath(m.gp + .5, G) }, H = G.H + G.LL * .025 * Math.cos(4 * Math.PI * (m.gp - DUTY / 2) + Math.PI), T = {};
-      for (const s of ['L', 'R']) { const hx = hipOf(c, s) * .45, o = m.ft && m.ft[s], x = X + f * k * ((q.x || 0) + hx + F[s][0]), wx = o && u < 1 ? lerp(o.x, x, u) : x, y = o && u < 1 ? lerp(o.y, F[s][1], u) : F[s][1]; T[s] = { x: wx, y, t: 0, n: 0, x0: wx, h: 0, run: 1 }; }
+      for (const s of ['L', 'R']) { const hx = hip0(c, s) * .18, o = m.ft && m.ft[s], x = X + f * k * ((q.x || 0) + hx + F[s][0]), wx = o && u < 1 ? lerp(o.x, x, u) : x, y = o && u < 1 ? lerp(o.y, F[s][1], u) : F[s][1]; T[s] = { x: wx, y, t: 0, n: 0, x0: wx, h: 0, run: 1 }; }
       m.ft = { ...T, f }; const e = {}; for (const s of ['L', 'R']) { const hx = (q.x || 0) + hipOf(c, s), [t, kk] = bend(c[s][0], c[s][1], (T[s].x - X) * f / k - hx, H - T[s].y, 1); q['t' + s] = t; q['k' + s] = kk; if (num(w['f' + s])) q['f' + s] = T[s].y > .5 ? clamp(-kk * .55, .01, 42) * Math.min(1, T[s].y / (G.lift * .4)) : .01; }
       q.air = FREEFOOT[id + a.form] || 0; const up0 = -c.hip({ ...q, tL: 0, kL: 0, tR: 0, kR: 0, air: 0, rot: 0 }) - Math.max(c.L[0] + c.L[1], c.R[0] + c.R[1]); q.y = y0(a, id) + (RUNY[id + a.form] || 0) - (H + up0 + c.hip(q)); a.pose = q; m.prev = q; m.was = q; for (const z of TURNED) if (num(q[z])) m.shown[z] = q[z]; return;
     }
@@ -199,7 +206,7 @@
   }
   const TRUNGDON_busy = a => !!(a._mo.re || a._mo.out);
   function legs(a, q, id) { // đặt lại góc chân của dáng sắp vẽ theo m.ft
-    const m = a._mo, T = m.ft, c = T && boneOf(a, id); if (c && a.an === 'run' && m.gp != null) { for (const z of ['tL', 'kL', 'tR', 'kR', 'y']) q[z] = a.pose[z]; return; } if (!c || !firm(a, q, id)) return; const X = a.x + camX(), f = T.f, k = c.k, up = Math.max(ext(c, q, 'L'), ext(c, q, 'R'));
+    const m = a._mo, T = m.ft, c = T && boneOf(a, id); HN = q.hn = m.hn || 0; if (c && a.an === 'run' && m.gp != null) { for (const z of ['tL', 'kL', 'tR', 'kR', 'y']) q[z] = a.pose[z]; return; } if (!c || !firm(a, q, id)) return; const X = a.x + camX(), f = T.f, k = c.k, up = Math.max(ext(c, q, 'L'), ext(c, q, 'R'));
     const off = {}; let need = 0, H = up; for (const s of ['L', 'R']) { const z = T[s]; off[s] = (z.x - X) * f / k - (q.x || 0) - hipOf(c, s); const own = outX(c, q, s) - (q.x || 0) - hipOf(c, s); if (Math.abs(off[s] - own) * k > 34) return; /* vừa bị dời đi xa trong nhịp này */ if (Math.abs(off[s] - own) > .8 || z.t || z.fly) need = 1; if (!z.t && !z.fly) H = Math.min(H, Math.sqrt(Math.max(9, (c[s][0] + c[s][1] - .3) ** 2 - off[s] ** 2))); } if (!need) return;
     for (const s of ['L', 'R']) { const z = T[s], side = q['k' + s] > q['t' + s] + .5 ? -1 : 1, y = z.t || z.fly ? z.y : Math.min(3, Math.max(0, up - ext(c, q, s))); [q['t' + s], q['k' + s]] = bend(c[s][0], c[s][1], off[s], H - y, side); }
     }

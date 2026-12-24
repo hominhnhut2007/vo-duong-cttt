@@ -21,7 +21,7 @@ const LEN = (J, a, b) => Math.hypot(J[a][0] - J[b][0], J[a][1] - J[b][1]);
 const turn = (v, t) => [v[0] * Math.cos(t) - v[1] * Math.sin(t), v[0] * Math.sin(t) + v[1] * Math.cos(t)];
 const SOLE = { 2: [15.5, 11.5], 3: [14, 15] }; // cổ chân tới mặt đất, chân sau và chân trước (ảnh vẽ có phối cảnh nên lệch nhau)
 function legs(M, form, p) { // toạ độ gối, cổ chân (gốc ở hông) và độ cao hông
-  const J = M.J, o = {}; for (const [s, t, k] of [['L', p.tL, p.kL], ['R', p.tR, p.kR]]) { const h = J['h' + s], a = dir(t, LEN(J, 'h' + s, 'k' + s)), b = dir(k, LEN(J, 'k' + s, 'a' + s)), K = [h[0] + a[0], h[1] + a[1]]; o[s] = { h, K, A: [K[0] + b[0], K[1] + b[1]] }; }
+  const J = M.J, o = {}; for (const [s, t, k] of [['L', p.tL, p.kL], ['R', p.tR, p.kR]]) { const h = [J['h' + s][0] * (1 - .78 * (p.hn || 0)), J['h' + s][1]], a = dir(t, LEN(J, 'h' + s, 'k' + s)), b = dir(k, LEN(J, 'k' + s, 'a' + s)), K = [h[0] + a[0], h[1] + a[1]]; o[s] = { h, K, A: [K[0] + b[0], K[1] + b[1]] }; }
   o.dL = o.L.A[1] + SOLE[form][0]; o.dR = o.R.A[1] + SOLE[form][1]; o.d = Math.max(o.dL, o.dR); return o;
 }
 // hai chân đều trụ mà một bàn chân còn cách đất một chút: duỗi chân đó ra cho chạm đất (góc nhỏ lại, đoạn chân không dài thêm)
@@ -71,7 +71,7 @@ function fig3(p) {
   { const [x, y] = turn(J.tail, t * .5); mp(M, 'tail', x, y, lie(p, 52) - (u * .5 + (p.tail || 0))); }
   const leg = s => { const q = G[s]; if (!on(.15)) { rod(q.h, q.K); rod(q.K, q.A); return; }
     mp(M, s === 'L' && p.flip ? 'btL' : 'btR', q.A[0], q.A[1], footRot(3, s, p, G), K); mp(M, 'sh' + s, q.K[0], q.K[1], p['k' + s], K); mp(M, 'th' + s, q.h[0], q.h[1], p['t' + s], K); mp(M, 'kn' + s, q.K[0], q.K[1], p['k' + s] * .6 + p['t' + s] * .4 + (rest[3][s] - (s === 'L' ? -21.4 : 26.6)) * .4, K); };
-  if (on(.15)) mp(M, 'pelv', 0, 0, -u * .4); leg('R'); leg('L'); if (on(.35)) mp(M, 'loin', J.loin[0], J.loin[1], clamp(-u * .3 + (p.tL + p.tR - 5) * .12 - (p.flow || 0) * 14, -30, 30), K);
+  if (on(.15)) mp(M, 'pelv', 0, 0, -u * .4); if (p.hn > .3) g.filter = 'brightness(.82)'; leg('R'); if (p.hn > .3) g.filter = 'none'; leg('L'); if (on(.35)) mp(M, 'loin', J.loin[0], J.loin[1], clamp(-u * .3 + (p.tL + p.tR - 5) * .12 - (p.flow || 0) * 14, -30, 30), K);
   if (on(.35)) mp(M, 'torso', 0, 0, -u, K); else { rod(turn([0, 4], t), turn([0, -56], t)); for (let i = 0; i < 4; i++) rod(turn([-14, -48 + i * 10], t), turn([14, -48 + i * 10], t)); }
   if (wake) { g.save(); g.rotate(t); g.scale(.62, .62); const n = me.seals3 ?? 3; [[2, -52, 2], [22, -56, 2], [14, -30, 2]].slice(0, n).forEach(q => seal3(...q)); g.restore(); }
   const hold = () => {

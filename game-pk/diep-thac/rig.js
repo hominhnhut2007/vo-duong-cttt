@@ -111,6 +111,7 @@ function stick(name, x, y, deg, gid, flip = 1) { // đặt một mảnh: điểm
 }
 function grow(a, b, c, d) { if (a < BX[0]) BX[0] = Math.max(1, a); if (b < BX[1]) BX[1] = Math.max(1, b); if (c > BX[2]) BX[2] = Math.min(BW - 2, c); if (d > BX[3]) BX[3] = Math.min(BH - 2, d); }
 const T_ID = 1, SW_ID = 9, light = v => (v & 255) + (v >>> 8 & 255) + (v >>> 16 & 255) > 230;
+function toi(gid, k) { if (k > .99) return; for (let y = BX[1]; y <= BX[3]; y++) for (let x = BX[0]; x <= BX[2]; x++) { const i = y * BW + x; if (GID[i] !== gid) continue; const v = BUF[i]; BUF[i] = (v & 0xff000000 | (v >>> 16 & 255) * k << 16 | (v >>> 8 & 255) * k << 8 | (v & 255) * k) >>> 0; } } // làm tối một chi (chân phía trong lúc chạy)
 function edge(gid) { // tay, chân, đầu đè lên mảnh sáng khác thì có nét viền ngăn
   const E = []; for (let y = BX[1]; y <= BX[3]; y++) for (let x = BX[0]; x <= BX[2]; x++) { const i = y * BW + x, q = GID[i]; if (!q || q === gid || !light(BUF[i])) continue; for (const d of [-1, 1, -BW, BW]) if (GID[i + d] === gid && light(BUF[i + d])) { E.push(i); break; } }
   for (const i of E) BUF[i] = INK;
@@ -140,7 +141,7 @@ function build(p0) {
   const shB = on(-21, -34), shF = on(18, -34), neck = on(0, -38); shB[1] += p.hy; shF[1] += p.hy;
   const elB = p.aB === BIND.aB ? [shB[0] - 5, shB[1] + 13] : go2(shB, p.aB, LEN.aB), elF = p.aF === BIND.aF ? [shF[0] + 9, shF[1] + 15] : go2(shF, p.aF, LEN.aF);
   const leg = (s, gid) => {
-    const h = s === 'L' ? [CX - 9, CY + 1] : [CX + 8, CY + 1], l1 = LEN['t' + s], l2 = LEN['k' + s], sole = footOf(p, s); let t = p['t' + s], k = p['k' + s], knee, ank, down = false;
+    const w = 1 - .78 * (p.hn || 0), h = s === 'L' ? [CX - 9 * w, CY + 1] : [CX + 8 * w, CY + 1], l1 = LEN['t' + s], l2 = LEN['k' + s], sole = footOf(p, s); let t = p['t' + s], k = p['k' + s], knee, ank, down = false;
     if (still) { knee = s === 'L' ? [h[0] - 16, h[1] + 13] : [h[0] + 16, h[1] + 14]; ank = s === 'L' ? [knee[0] + 2, knee[1] + 23] : [knee[0] + 8, knee[1] + 25]; down = true; }
     else {
       knee = go2(h, t, l1); ank = go2(knee, k, l2);
@@ -149,7 +150,7 @@ function build(p0) {
     const dn = free ? 30 : clamp(CY + up - sole - ank[1], 0, 30), rot = down || p.rot && !p['f' + s] ? 0 : clamp(p['f' + s] || 0, -60, clamp(dn * 6, 0, 70));
     put(s === 'L' && p.flip ? 'ftL' : 'ftR', ank, rot, gid); put('sh' + s, knee, BIND['k' + s] - k, gid); put('th' + s, h, BIND['t' + s] - t, gid);
   };
-  leg('R', 4); edge(4); leg('L', 3); edge(3);
+  leg('R', 4); toi(4, 1 - .2 * (p.hn || 0)); edge(4); leg('L', 3); edge(3);
   put('torso', O, td, T_ID); put('bag', on(-9, -16), clamp(td * .4 + (p.bag || 0), -50, 50), 7);
   put('foreB', elB, BIND.fB - p.fB, 2); put('sleeveB', shB, BIND.aB - p.aB, 2); edge(2);
   const ha = clamp(td * .35 + p.head, -36, 44); put(p.eye === 2 ? 'headH' : p.shout ? 'headS' : 'head', [neck[0], neck[1] + p.hd], Math.abs(ha) < 6 ? 0 : ha, 5); edge(5); // đầu nằm trên tay sau, không bị che mặt
