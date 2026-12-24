@@ -213,13 +213,15 @@ function drawBody(p0, form) { // gốc toạ độ: điểm chạm đất
   const F = form === 2 ? 2 : p.armor ? 2 : 1, hip = p.air ? -88 : -(footDepth(p) + 20), skin = '#f0b48a', cloth = F === 2 ? '#25252f' : '#f2c22e';
   g.save(); g.translate(Math.round(p.x), Math.round(p.y + hip)); g.rotate((p.rot || 0) * R);
   const leg = (hx, t, k, f, th, sh, lt, lk, bt, bk, flip) => {
+    if (CHAN.on(p) && F === 1 && IMG.naturalWidth) { const s = th === 'thighL' ? 'L' : 'R', r = CHAN.ref('khoi1', () => { const K = dir(43, 38), A = dir(31, 37), q = (n, x, y) => { const P = NP[n]; return [IMG, P[0], P[1], P[2], P[3], x - P[4], y - P[5]]; }; return { leg: [q('shinR1', ...K), q('thighR1', 0, 0)], hip: [0, 0], knee: K, ank: [K[0] + A[0], K[1] + A[1]] }; });
+      const K = dir(t, lt), A = dir(Math.min(k, t + 2), lk); at(hx + K[0] + A[0], 2 + K[1] + A[1], CHAN.rot(p, s), () => depXop()); CHAN.dan(g, CHAN.ve(r, [hx, 2], t, k, lt, lk, 0)); return; }
     const K = dir(t, lt), A = dir(k, lk);
     at(hx + K[0] + A[0], 2 + K[1] + A[1], f, () => { if (flip) g.scale(-1, 1); if (F === 1) depXop(); else bit('foot' + F); }); // chân sau: mũi giày quay ngược ra sau như Duy Khương
     at(hx + K[0], 2 + K[1], bk - k, () => bit(sh + F));
     at(hx, 2, bt - t, () => bit(th + F));
   };
-  leg(13, p.tR, p.kR, p.fR, 'thighR', 'shinR', 38, 37, 43, 31);
-  leg(-13, p.tL, p.kL, p.fL, 'thighL', 'shinL', 30, 35, -42, 8, p.flip ?? 1);
+  const hw = 13 * (1 - .78 * (p.hn || 0)); if (p.hn > .3) g.filter = 'brightness(.82)'; leg(hw, p.tR, p.kR, p.fR, 'thighR', 'shinR', 38, 37, 43, 31); if (p.hn > .3) g.filter = 'none';
+  leg(-hw, p.tL, p.kL, p.fL, 'thighL', 'shinL', 30, 35, -42, 8, p.flip ?? 1);
   g.rotate(p.torso * R);
   const arm = (sx, sy, a, f, sl, l, ba, front) => {
     const E = dir(a, l), Wv = dir(f, 22), ex = sx + E[0], ey = sy + E[1];

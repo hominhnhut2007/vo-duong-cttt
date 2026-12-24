@@ -34,7 +34,7 @@ class Actor {
   draw(tint, alpha) {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
-    const X = Math.round(this.x + jx), Y = Math.round(GY - this.alt), m = this._mo, still = this.an === 'idle' && alpha === undefined && !(this === me && cut && cut.t < CUT.wear) && !gesturing(m) && (this.form === 1 || BODY2.near(this.pose, 2));
+    const X = Math.round(this.x + jx), Y = Math.round(GY - this.alt), m = this._mo, still = this.an === 'idle' && alpha === undefined && !(this === me && cut && cut.t < CUT.wear) && !gesturing(m) && !(window.MOTION && MOTION.busy(this)) && (this.form === 1 || (window.MOTION ? MOTION.hold(this, BODY2.near(this.pose, 2)) : BODY2.near(this.pose, 2)));
     octx.setTransform(1, 0, 0, 1, 0, 0); octx.globalAlpha = 1; octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(X, Y); octx.scale(this.face, 1);
     let hd = null;
     if (still) { // đứng yên: dán nguyên ảnh mẫu, đúng từng pixel; thở và nhún rất nhẹ
@@ -58,7 +58,7 @@ let T = 0, me, dm, fx = [], dark = 0, flash = 0, shake = 0, combo = 0, comboT = 
 const GAP = { 1: 140, 2: 150 };
 function reset(form = 1) { ult = null; cam.t = 0; over = 0; warned = ''; fx = []; dark = flash = shake = stop = combo = 0; buf = null; cut = null; me = new Actor(220, 1, form); dm = new Actor(me.x + GAP[form], -1, 1); say(''); $('name').textContent = ''; buttons(); }
 function say(s, t = 90) { $('say').textContent = s; sayT = s ? t : 0; }
-const add = (life, draw, tick, under) => fx.push({ t: 0, life, draw, tick, under });
+const add = (life, draw, tick, under) => fx.push(BOPHIM.goi({ t: 0, life, draw, tick, under }));
 const foeOf = a => a === dm ? me : dm;
 const pop = (t, life) => clamp(Math.min(t / 6, (life - t) / 6), 0, 1);
 
@@ -215,7 +215,7 @@ function star(x, y, r, c) { if (r <= 0) return; g.fillStyle = c; g.beginPath(); 
 
 /* ---------- phím bấm ---------- */
 const key = {};
-const M1 = [['J', 'j', 'Cấu Rỉa (bấm liên tục)'], ['S+J', 'sj', 'Lướt Dép Quét'], ['K J', 'kj', 'Dép Từ Trên Trời'], ['U', 'u', 'Nhấp Nhả Cửa Cái'], ['W+U', 'wu', 'Đẩy Kính Lóe Sáng'], ['S+U', 'su', 'Chạy Vòng Tròn & Phủi Bụi'], ['I', 'i', 'Cấu Rỉa Liên Hoàn'], ['W+I', 'wi', 'Cười Mỉm'], ['S+I', 'tf', 'Full Tilt Overdrive'], ['L', 'dash', 'Lẹt Xẹt'], ['', 'hit', 'Trúng đòn'], ['', 'stun', 'Ngơ Ngác'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
+const M1 = [['J', 'j', 'Cấu Rỉa (bấm liên tục)'], ['S+J', 'sj', 'Lướt Dép Quét'], ['K J', 'kj', 'Dép Từ Trên Trời'], ['U', 'u', 'Nhấp Nhả Cửa Cái'], ['W+U', 'wu', 'Đẩy Kính Lóe Sáng'], ['S+U', 'su', 'Chạy Vòng Tròn & Phủi Bụi'], ['I', 'i', 'Cấu Rỉa Liên Hoàn'], ['S+I', 'wi', 'Cười Mỉm'], ['J+K', 'tf', 'Full Tilt Overdrive'], ['L', 'dash', 'Lẹt Xẹt'], ['', 'hit', 'Trúng đòn'], ['', 'stun', 'Ngơ Ngác'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
 const M2 = [['J', 'j', 'Quyền, Móc, Gối, Cước (bấm liên tục)'], ['S+J', 'sj', 'Tảo Địa'], ['K J', 'kj', 'Giáng Gót'], ['U', 'u', 'Mưa Đấm'], ['W+U', 'wu', 'Địa Chấn'], ['S+U', 'su', 'Quỷ Ảnh Song Cước'], ['I', 'i', 'Quỷ Quyền'], ['W+I', 'wi', 'Gồng: đỡ rồi nổ trả, mở cổng'], ['S+I', 'si', 'Bát Môn'], ['L', 'dash', 'Lướt Lửa'], ['', 'dodge', 'Ảnh Tàn'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
 const SP = ['u', 'wu', 'su'], COST = { 1: { i: 100, wi: 100 }, 2: { i: 100, si: 300 } };
 function go(n) { buf = null; me.play(n); $('name').textContent = me.set()[n].n || ''; }
@@ -259,10 +259,7 @@ addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; const k = code(e), first = !key[k]; key[k] = 1; if (!first) return;
   if (k === '1') reset(1); if (k === '2') reset(2); if (k === 'T') toggleSlow(); if (k === '3') fill(); if (k === 'B') toggleBot(); if (cut || over || ult) return;
   if (k === 'L') act('dash');
-  if (k === 'J') act(key.S ? 'sj' : 'j');
-  if (k === 'U') act(key.W ? 'wu' : key.S ? 'su' : 'u');
-  if (k === 'I') act(key.S ? (me.form === 1 ? 'tf' : 'si') : key.W ? 'wi' : 'i');
-  if (k === 'K' && FREE.includes(me.an) && !cut) { me.vy = 8.4; go('jump'); }
+  if ('JUIK'.includes(k)) BOPHIM.nut(k, key, act, () => { if (FREE.includes(me.an) && !cut) { me.vy = 8.4; go('jump'); } });
 });
 addEventListener('keyup', e => { key[code(e)] = 0; });
 addEventListener('blur', () => { for (const k in key) key[k] = 0; });
@@ -287,7 +284,7 @@ function steamFace(a) { // khói phì ra hai bên má lúc đứng gầm; vẽ t
 function world() { // năng lượng, bot, hết hiệp
   if (!over) { me.en = Math.min(300, me.en + .1); dm.en = Math.min(300, dm.en + .1); }
   if (over) { if (--over === 0) { if (me.hp <= 0) reset(1); else dm.hp = 1000; } return; }
-  const r = route(); if (r && warned !== r.id) { warned = r.id; say(r.id === 'low' ? 'Cay rồi đó. S+I' : 'TILT đầy! Bấm S+I', 110); } if (!r) warned = '';
+  const r = route(); if (r && warned !== r.id) { warned = r.id; say(r.id === 'low' ? 'Cay rồi đó. J+K' : 'TILT đầy! Bấm J+K', 110); } if (!r) warned = '';
   if (!bot) { if (dm.an === 'run') dm.play('idle'); return; }
   const d = me.x - dm.x, far = Math.abs(d) > 200;
   if (FREE.includes(dm.an)) {
@@ -326,8 +323,8 @@ function hud() {
 function panel() {
   const p = $('paths'); p.hidden = me.form !== 1; $('p2').hidden = me.form !== 2; if (p.hidden) return; const r = route(), en = me.en >= 100;
   const set = (id, ok, txt) => { const e = $('p-' + id); e.classList.toggle('on', ok); const s = e.lastElementChild; if (s.textContent !== txt) s.textContent = txt; };
-  set('ap', me.ap >= 100 && en, me.ap >= 100 ? (en ? 'Bấm S+I' : 'Đủ rồi, thiếu 1 vạch năng lượng') : `${Math.floor(me.ap)}/100`);
-  set('low', !!r && r.id === 'low', me.rescue && me.hp <= 350 ? 'Bấm S+I, kể cả đang bị đánh' : me.rescue ? `Máu ${me.hp}, cần còn 350` : 'Đã dùng trong hiệp này');
+  set('ap', me.ap >= 100 && en, me.ap >= 100 ? (en ? 'Bấm J+K' : 'Đủ rồi, thiếu 1 vạch năng lượng') : `${Math.floor(me.ap)}/100`);
+  set('low', !!r && r.id === 'low', me.rescue && me.hp <= 350 ? 'Bấm J+K, kể cả đang bị đánh' : me.rescue ? `Máu ${me.hp}, cần còn 350` : 'Đã dùng trong hiệp này');
 }
 function render() {
   if (ult) return ultDraw();

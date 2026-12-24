@@ -35,7 +35,7 @@ class Actor {
       this.i++; this.ft = 0;
       if (this.i >= a.k.length) {
         if (a.next) this.play(a.next);
-        else { this.x = clamp(this.x + this.pose.x * (this.form === 2 ? SPRK : 1) * this.face, 70, W - 70); this.pose = { ...this.pose, x: 0 }; this.play('idle'); }
+        else { this.x = clamp(this.x + this.pose.x * SPRK * this.face, 70, W - 70); this.pose = { ...this.pose, x: 0 }; this.play('idle'); }
         return this.advance();
       }
       this.from = this.pose; const ev = a.k[this.i][2]; if (ev && !ev.at) fire(this, ev);
@@ -114,7 +114,7 @@ class Actor {
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
     if (alpha === undefined && !tint) { this.aura(); this.ink(); if (this.form === 2) rakeDraw(this); }
     const st = this.still(), ph = st && this._mo ? this._mo.ph : 0, w = v => Math.sin(v) > .25 ? 1 : 0; // nhịp thở: thân, đầu, côn nhích 1 điểm ảnh, lệch pha nhau
-    const two = this.form === 2, pz = two ? this.show || noi(this.pose, this.life) : this.pose, L_ = this.bong && this.bong.B; if (two) this.lag = [lerp((this.lag || [0])[0], L_ ? clamp(this.vX || 0, -9, 9) : 0, .2), lerp((this.lag || [0, 0])[1], clamp(this.vY || 0, -8, 8), .2)];
+    const two = this.form === 2, pz = two ? noi(this.pose, this.life) : this.pose, L_ = this.bong && this.bong.B; if (two) this.lag = [lerp((this.lag || [0])[0], L_ ? clamp(this.vX || 0, -9, 9) : 0, .2), lerp((this.lag || [0, 0])[1], clamp(this.vY || 0, -8, 8), .2)];
     const s = two ? vuaBody(pz, tint, this.life, { lag: this.lag, cao: this.alt, tay: this.bong }) : pixelBody(st ? { ...IDLE, x: this.pose.x } : this.pose, this.form, tint, this.holes, this.life, { eat: this.form === 2 && this.bong ? { F: this.bong.F.eat, B: this.bong.B.eat } : null, unarmed: this.form === 2 || this.pose.ua > .5, still: st, bob: w(ph), nod: w(ph - .7), sway: Math.round(Math.sin(ph * .8 - 1) * .9) });
     const px = Math.round(this.x + jx), py = Math.round(GY - this.alt);
     octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(px, py); octx.scale(this.face, 1); const cl = this.form === 2 && this.bong, bc = cl && drawClaw(1, pz, 'B', cl.B, this.life);
@@ -137,7 +137,7 @@ let T = 0, me, dm, fx = [], dark = 0, flash = 0, shake = 0, combo = 0, comboT = 
 const key = {};
 function reset(form = 1) { ult = null; cam.t = 0; over = 0; fx = []; dark = flash = shake = stop = combo = 0; buf = null; cut = null; me = new Actor(200, 1, form); dm = new Actor(520, -1, 1); }
 function say(s, t = 90) { $('say').textContent = s; sayT = s ? t : 0; }
-const add = (life, draw, tick, under) => fx.push({ t: 0, life, draw, tick, under });
+const add = (life, draw, tick, under) => fx.push(BOPHIM.goi({ t: 0, life, draw, tick, under }));
 function sparks(x, y, c = '#fff3c8', n = 9) {
   const p = Array.from({ length: n }, () => [rnd(0, 6.28), rnd(14, 46)]);
   add(12, t => { for (const [a, r] of p) { const q = r * ease(t / 12); pline([[x + Math.cos(a) * q * .5, y + Math.sin(a) * q * .5], [x + Math.cos(a) * q, y + Math.sin(a) * q]], 4, c); } });
@@ -473,7 +473,7 @@ function fire(a, e) {
         serpent(Array.from({ length: 18 }, (_, i) => { const q = i / 17; return [x + d * (1 - q) * 240, y + Math.sin(i * .7 - t / 3) * 20 * (1 - q)]; }), 24);
         dragonHead(x, y, -d, .95); if (t < 22) chaku(x, y - 70, t * .8 * d, .7); g.globalAlpha = 1;
       }
-      if (t > 36 && t < 52) for (const [w, c] of [[14, '#06030a'], [6, '#8b4fe0'], [2, '#ffffff']]) ringFx(tg.x, GY - 82 * SPRK, (t - 35) * 16, w, c, .8);
+      if (t > 36 && t < 52 && !BOPHIM.gon()) for (const [w, c] of [[14, '#06030a'], [6, '#8b4fe0'], [2, '#ffffff']]) ringFx(tg.x, GY - 82 * SPRK, (t - 35) * 16, w, c, .8);
     }, t => {
       if (t > 24 && t < 36 && tg.hp > 0 && n) hold(tg.x, 22);
       if (t === 22) lx = tg.x;
@@ -485,11 +485,11 @@ function fire(a, e) {
     let got = 0, x0 = tg.x; const wall = tg.x < 400 ? W - 110 : 110;
     add(104, t => {
       if (t < 18) { g.fillStyle = `rgba(139,79,224,${.3 + (t % 6 < 3 ? .25 : 0)})`; g.beginPath(); g.ellipse(x0, GY, 90, 15, 0, 0, 6.284); g.fill(); return; }
-      if (!got) { if (t < 46) { const q = Math.sin((t - 18) / 28 * Math.PI), y = GY + 70 - q * 260; serpent(Array.from({ length: 16 }, (_, i) => [x0 + Math.sin(i * .6) * 16, y + (15 - i) * 22]), 46); dragonHead(x0, y, 1, 1.6); } return; }
+      if (!got) { if (t < 46) { const q = Math.sin((t - 18) / 28 * Math.PI), y = GY + 70 - q * 260; serpent(Array.from({ length: 16 }, (_, i) => [x0 + Math.sin(i * .6) * 16, y + (15 - i) * 22]), 32); dragonHead(x0, y, 1, 1.1); } return; }
       if (t > 96) return;
       const x = tg.x, y = GY - 80 * SPRK - tg.alt, d = wall > x0 ? 1 : -1;
       g.globalAlpha = t > 84 ? (96 - t) / 12 : 1;
-      serpent(Array.from({ length: 26 }, (_, i) => [x - d * (25 - i) * 20, y + Math.sin(i * .6 - t / 3) * 26 + 20]), 48); dragonHead(x + d * 36, y, d, 1.75); g.globalAlpha = 1;
+      serpent(Array.from({ length: 26 }, (_, i) => [x - d * (25 - i) * 13, y + Math.sin(i * .6 - t / 3) * 17 + 12]), 32); dragonHead(x + d * 24, y, d, 1.15); g.globalAlpha = 1;
     }, t => {
       if (t < 18) { x0 = lerp(x0, tg.x, .08); return; }
       if (t === 28 && inBox(tg, x0, 105) && land([22, 9999, 0, 0, 1])) { got = 1; shake = 18; }
@@ -544,7 +544,7 @@ function fire(a, e) {
 const SP = ['u', 'wu', 'su'];
 function go(n) { buf = null; me.play(n); $('name').textContent = me.set()[n].n || ''; }
 const aim = () => { if (Math.abs(dm.x - me.x) > 20) me.face = dm.x > me.x ? 1 : -1; };
-const settle = () => { me.x = clamp(me.x + me.pose.x * (me.form === 2 ? SPRK : 1) * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0 }; };
+const settle = () => { me.x = clamp(me.x + me.pose.x * SPRK * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0 }; };
 function act(n) {
   if (cut || over) return; const free = FREE.includes(me.an);
   if (n === 'tf') return free || me.hp <= 350 ? transform() : undefined;

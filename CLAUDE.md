@@ -14,3 +14,11 @@
 - Dạng 2 lơ lửng hoặc có phụ kiện không phải người (xúc tu, rồng, vệ tinh, xích) vẫn phải có thân người ghép đúng khớp. Phụ kiện bám vào một khớp hợp lý (vai, lưng, cổ tay), không mọc ra từ chỗ vô lý.
 - Quần dài liền một ống từ hông tới giày, có nếp gối và lai, theo đúng khớp hông và gối.
 - Kiểm tra: soi ảnh phóng 3 lần ở các dáng thủ, đấm, đá, ngã, nhảy, biến hình, ở mọi dạng, trước khi báo xong. Thấy đoạn nào cong sai chiều, giãn dài, hở khớp hay xuyên thân thì sửa tư thế (moves) hoặc khung xương (rig) rồi soi lại.
+
+### Dáng di chuyển cho nhân vật mới
+
+Lấy dáng chạy hiện tại làm chuẩn (mẫu tham khảo: Run và Sprint của https://deadrevolver.itch.io/pixel-prototype-player-sprites, chỉ học chuyển động, không chép hình):
+
+- Chạy: đặt gót, lăn bàn, nhón mũi; rời đất thì hất gót ra sau trước, thu gối, rồi mới vươn ống chân. Người nén xuống khi chạm đất, bật lên khi bay. Dùng sẵn `CHAY` (chạy thường) hoặc `RUT` (nước rút) trong `game-pk/shared/motion.js`, không tự vẽ bước mới.
+- Số đo trong `KHUNG.RIG` (`shared/khung-xuong.js`) phải khớp đúng khớp trong hình vẽ, lệch thì người bị hụt mỗi bước.
+- Chọn kiểu theo ngoại hình: giáp nặng, vũ khí nặng thì bước nặng (`NHIP`); thần, siêu nhân, bóng ma thì bay hoặc lướt (`BAY`); võ sĩ thì nhún bước võ.
