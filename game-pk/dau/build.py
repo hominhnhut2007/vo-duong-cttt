@@ -4,18 +4,18 @@ Sửa nhân vật xong, muốn bản mở bằng file cập nhật theo thì ch�
 import base64, json, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FILES = {'duy-khuong': ['rig', 'moves', 'power', 'kiem', 'linh', 'canh', 'luc', 'vung', 'viewer'],
-         'diep-thac': ['atlas', 'rig', 'mau', 've', 'moves', 'power', 'ult', 'voice', 'audio', 'viewer'],
-         'minh-nhut': ['rig', 'moves', 'power', 'ult', 'mo', 'viewer'],
-         'silent-ragebaiter': ['rig', 'dang2', 'moves', 'power', 'lua', 'ult', 'bien', 'viewer'],
-         'nhat-minh': ['rig', 'moves', 'power', 'ult', 'mo', 'viewer'],
-         'le-khoi': ['rig', 'moves', 'power', 'sam', 'ult', 'bien', 'viewer'],
-         'anh-khoa': ['rig', 'chua-te', 'moves', 'luc', 'loi', 'power', 'ult', 'viewer'],
-         'khoa-x': ['rig', 'vu-tru', 'than-ao.parts', 'than-ao', 'than-the', 'vu-fx', 'vu-phep', 'moves', 'power', 'ult', 'viewer'],
-         'nhiem': ['rig', 'dang2', 'moves', 'power', 'gio', 'lua', 'set', 'hon', 'phut90', 'viewer'],
-         'apollo': ['rig', 'moves', 'power', 'luc', 'ult', 'mo', 'viewer'],
-         'nguyen-nguyen': ['manh', 'rig', 'nuoc', 'kiem', 'moves', 'power', 'ult', 'viewer'],
-         'gia-tuan': ['rig', 'moves', 'power', 'luc', 'ult', 'mo', 'viewer']}
+FILES = {'duy-khuong': ['rig', 'moves', 'power', 'kiem', 'linh', 'canh', 'luc', 'vung', 'thang', 'viewer'],
+         'diep-thac': ['atlas', 'rig', 'mau', 've', 'moves', 'power', 'ult', 'voice', 'audio', 'thang', 'viewer'],
+         'minh-nhut': ['rig', 'moves', 'power', 'ult', 'mo', 'thang', 'viewer'],
+         'silent-ragebaiter': ['rig', 'dang2', 'moves', 'power', 'lua', 'ult', 'bien', 'thang', 'viewer'],
+         'nhat-minh': ['rig', 'moves', 'power', 'ult', 'mo', 'thang', 'viewer'],
+         'le-khoi': ['rig', 'moves', 'power', 'sam', 'ult', 'bien', 'thang', 'viewer'],
+         'anh-khoa': ['rig', 'chua-te', 'moves', 'luc', 'loi', 'power', 'ult', 'thang', 'viewer'],
+         'khoa-x': ['rig', 'vu-tru', 'than-ao.parts', 'than-ao', 'than-the', 'vu-fx', 'vu-phep', 'moves', 'power', 'ult', 'thang', 'viewer'],
+         'nhiem': ['rig', 'dang2', 'moves', 'power', 'gio', 'lua', 'set', 'hon', 'phut90', 'thang', 'viewer'],
+         'apollo': ['rig', 'moves', 'power', 'luc', 'ult', 'mo', 'thang', 'viewer'],
+         'nguyen-nguyen': ['manh', 'rig', 'nuoc', 'kiem', 'moves', 'power', 'ult', 'thang', 'viewer'],
+         'gia-tuan': ['rig', 'moves', 'power', 'luc', 'ult', 'mo', 'thang', 'viewer']}
 out = {}
 for folder, names in FILES.items():
     d = os.path.join(HERE, '..', folder)

@@ -345,7 +345,7 @@ function fire(a, e) {
     const [d0, d1, d2] = e.phao, BAN = 13; let goc = null, trung = 0, huy = 0;
     add(58, t => {
       if (huy) return; const [x0, y0] = goc || handOf(a), tan = clamp((56 - t) / 12, 0, 1);
-      if (goc) { const D = (t - BAN + 1) * 44, x = q => x0 + q * f, P = [[x(0), y0], [x(D / 3), y0 - 30 * Math.sin(t / 3)], [x(D * 2 / 3), y0 + 30 * Math.sin(t / 3)], [x(D), y0]], u0 = t > 36 ? Math.min(1, (t - 36) * 60 / D) : 0; voiRong(P, u0, Math.min(1, 900 / D), 11, 27, VANG, t); if (D < 900) veDau(VANG, x(D), y0, f, Math.sin(t / 3) * .15, 1.7, t); }
+      if (goc) { const D = (t - BAN + 1) * 44, x = q => x0 + q * f, P = [[x(0), y0], [x(D / 3), y0 - 30 * Math.sin(t / 3)], [x(D * 2 / 3), y0 + 30 * Math.sin(t / 3)], [x(D), y0]], u0 = t > 36 ? Math.min(1, (t - 36) * 60 / D) : 0; voiRong(P, u0, Math.min(1, 900 / D), 10, 20, VANG, t); if (D < 900) veDau(VANG, x(D), y0, f, Math.sin(t / 3) * .15, 1.95, t); }
       for (let j = 0; j < 10; j++) { const k = ease(clamp((t - j * .7) / 5, 0, 1)) * tan; if (k > 0) sat(x0 + f * (14 + j * 20 * k), y0, (.95 + .25 * Math.sin(t * .9 - j * .8)) * k * (goc ? 1.2 : 1), 1, 1.57, true); }
       if (!goc) { const r = 5 + t; disc(x0 + 12 * f, y0, r * 1.7, 'rgba(255,150,20,.3)'); disc(x0 + 12 * f, y0, r * .8, '#fff6d8'); }
       else if (t < BAN + 8) for (let i = 0; i < 3; i++) ring(x0 + 140 * f, y0, (t - BAN) * (9 + i * 5) + 8, Math.max(1, 7 - (t - BAN)), i % 2 ? '#ffc24a' : '#fff6d8');
