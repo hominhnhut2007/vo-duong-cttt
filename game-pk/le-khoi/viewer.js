@@ -13,7 +13,7 @@ class Actor {
   play(n) { this.an = n; this.landed = 0; if (FREE.includes(n)) this.chain = []; this.t = 0; this.i = -1; this.ft = 0; this.from = this.pose; }
   step() {
     const a = this.set()[this.an] || this.set().hit; this.t++;
-    if (this === me && cut && cut.t < CUT.out && this.form === 1) { this.pose = cutPose(cut.t); return; }
+    if (this === me && cut) { this.pose = cutPose(cut.t); return; }
     if (a.f) { const q = { ...this.base(), ...a.f(this.t) }; this.pose = this.t < 8 ? mix(this.pose, q, .35) : q; return; }
     if (this.i < 0 || this.ft >= a.k[this.i][0]) {
       this.i++; this.ft = 0;
@@ -214,69 +214,9 @@ function fire(a, e) {
 }
 function star(x, y, r, c) { if (r <= 0) return; g.fillStyle = c; g.beginPath(); for (let i = 0; i < 8; i++) { const q = i * .785, k = i % 2 ? r * .25 : r; g.lineTo(x + Math.cos(q) * k, y + Math.sin(q) * k); } g.fill(); }
 
-/* ---------- cảnh biến hình Asgardian Overdrive ---------- */
-// 1. cận mặt đẩy kính, tròng loé  2. trời tối, sét giáng xuống người  3. sơ mi bung vạt hoá giáp, tóc dựng ngược  4. rìu hoá Gungnir-Mjolnir Arc, thẻ tên
-const CUT = { glass: 50, strike: 100, armor: 170, out: 200, end: 262 };
-let seenCut = false;
-function transform() {
-  if (cut || me.form === 2 || over) return; const r = route();
-  if (!r) return say('Cần đầy 3 vạch năng lượng', 60);
-  me.en -= r.cost; me.alt = me.vy = 0; me.pose = { ...me.pose, x: 0, y: 0 }; me.play('idle'); me.axeOut = 0;
-  cut = { t: seenCut ? CUT.strike - 10 : 0 }; seenCut = true; fx = []; buf = null; stop = 0;
-  if (Math.abs(dm.x - me.x) < 190) dm.x = clamp(me.x + 210 * me.face, 70, W - 70); $('name').textContent = 'Asgardian Overdrive';
-}
-function goForm2() { me.form = 2; me.pose = { ...OVER }; me.play('idle'); }
-function cutPose(t) {
-  if (t < CUT.glass) return { ...IDLE, head: t > 26 ? -3 : 4, glint: t > 30 ? 1 : 0 }; // cúi rồi ngẩng, kính loé; tay để xuôi cho thấy rõ mặt
-  if (t < CUT.strike) return { ...IDLE, ...UP, head: -14, shout: t > CUT.strike - 30 ? 1 : 0 };
-  if (t < CUT.armor) { const u = (t - CUT.strike) / (CUT.armor - CUT.strike); return { ...IDLE, ...UP, head: -10, shout: 1, hot: 1 }; }
-  return { ...IDLE, ...UP, hot: 1 };
-}
-function cutStep() {
-  const t = ++cut.t; dark = 14; if (flash) flash--; if (shake) shake--;
-  if (t === 32) zapSfx(.2); if (t === CUT.strike) { flash = 16; shake = 22; thud(1); zapSfx(1); }
-  if (t > CUT.strike && t < CUT.armor && t % 9 === 0) zapSfx(.3);
-  if (t === CUT.armor) { flash = 12; shake = 16; goForm2(); me.hp = Math.min(1000, me.hp + 100); me.en = Math.max(me.en, 100); hurt(me, [40, 800, 20, 'launch', 1]); stop = 0; say('Asgard, nghe lệnh.', 100); buttons(); }
-  if (t >= CUT.end) { cut = null; $('name').textContent = ''; }
-}
-function cutBack() { // sét bao quanh người khi bước ra
-  if (!cut) return; const t = cut.t; if (t < CUT.armor || me.form !== 2) return;
-  const k = clamp((CUT.end - t) / 20, 0, 1), x = me.x, y = GY - 110;
-  g.save(); g.globalAlpha = k; for (const [r, a] of [[140, .08], [100, .12], [66, .16]]) disc(x, y, r, `rgba(120,200,255,${a})`);
-  for (let i = 0; i < 6; i++) { const q = i * 1.047 + t / 9; bolt(x + Math.cos(q) * 30, y + Math.sin(q) * 40, x + Math.cos(q) * 120, y + Math.sin(q) * 100, 2, i % 2 ? '#ffe08a' : '#8fe0ff', 5, 14); }
-  g.restore();
-}
+/* ---------- cảnh biến hình: xem bien.js ---------- */
 function cineText(s, x, y, size, col, al = 1, align = 'center') { g.globalAlpha = al; g.font = `italic 800 ${size}px Georgia,"Times New Roman",serif`; g.textAlign = align; g.fillStyle = '#05050a'; g.fillText(s, x + 2, y + 2); g.fillStyle = col; g.fillText(s, x, y); g.textAlign = 'left'; g.globalAlpha = 1; }
 function bars(k) { g.fillStyle = '#000'; g.fillRect(0, 0, W, 56 * k); g.fillRect(0, H - 56 * k, W, 56 * k); }
-function cutDraw() {
-  const t = cut.t;
-  if (t >= CUT.out) { // bước ra: thẻ tên
-    const u = clamp((t - CUT.out) / 14, 0, 1), out_ = clamp((CUT.end - t) / 12, 0, 1), x = me.x < 400 ? 600 : 200;
-    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); bars(out_ * .8);
-    line(x - 150 * u, 205, x + 150 * u, 205, 2, '#ffe08a'); cineText('Asgardian Overdrive', x, 192, 32, '#ffffff', u * out_); cineText('Lê Khôi · The Blackout', x, 230, 16, '#bfefff', u * out_);
-    g.restore(); return;
-  }
-  g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
-  g.fillStyle = `rgba(4,6,14,${clamp(t / 10, 0, .96)})`; g.fillRect(0, 0, W, H);
-  if (t < CUT.glass) { // cận mặt, tròng kính loé
-    const k = 5.6; stamp({ ...me.pose, x: 0, y: 0, air: false }, 1, 400, 225 + 155 * k, 1, k);
-    if (t > 30 && t < 44) { const q = (t - 30) / 14; g.globalAlpha = Math.sin(q * Math.PI); star(470, 215, 60, '#ffffff'); star(548, 215, 50, '#ffffff'); g.globalAlpha = 1; }
-    cineText('…', 400, 420, 34, '#bfefff', clamp((t - 6) / 8, 0, 1));
-  } else if (t < CUT.armor) { // sét giáng xuống người, áo bung hoá giáp
-    const k = 2.6, sd = t >> 1; if (t > CUT.strike) { // sét toả sau lưng, không cắt ngang mặt
-      g.fillStyle = t % 8 < 2 ? 'rgba(40,80,140,.5)' : 'rgba(20,36,70,.45)'; g.fillRect(0, 0, W, H); for (let i = 0; i < 9; i++) { const q = i * .698 + t / 16; sam(400 + Math.cos(q) * 70, 230 + Math.sin(q) * 60, 400 + Math.cos(q) * 330, 230 + Math.sin(q) * 230, { w: 4, c: VOLT[i % 2 + 1], amp: 20, seed: i * 9 + sd, fork: .35 }); } }
-    if (t >= CUT.strike && t < CUT.strike + 26) for (let i = 0; i < 3; i++) sam(330 + i * 90, -20, 400 + (i - 1) * 60, 470, { w: 9 - i * 2, c: VOLT[1], amp: 34, seed: i * 5 + sd, fork: .4 });
-    stamp(t > CUT.armor - 34 ? { ...OVER, ...UP2, torso: -8, head: -4, shout: 1, hot: 1 } : { ...me.pose, x: 0, y: 0, air: false }, t > CUT.armor - 34 ? 2 : 1, 400, 120 + 210 * k, 1, k);
-    if (t > CUT.armor - 40 && t < CUT.armor - 26) { const q = 1 - Math.abs(t - CUT.armor + 34) / 7; g.fillStyle = `rgba(230,246,255,${clamp(q, 0, .9)})`; g.fillRect(0, 0, W, H); } // loé trắng đúng lúc áo hoá giáp
-    cineText(t < CUT.strike ? 'Trời tối dần…' : 'ASGARD!', 400, 420, t < CUT.strike ? 18 : 30, t < CUT.strike ? '#bfefff' : '#ffe08a', clamp((t - CUT.glass) / 8, 0, 1));
-  } else { // rìu hoá Gungnir-Mjolnir Arc
-    const k = 2.4; stamp({ ...me.pose, x: 0, y: 0, air: false }, 2, 400, 130 + 210 * k, 1, k);
-    for (let i = 0; i < 4; i++) bolt(400 + rnd(-200, 200), -10, 470 + rnd(-30, 30), 80, 3, '#ffe08a', 8, 20);
-  }
-  if (t > CUT.out - 8) { g.fillStyle = `rgba(230,246,255,${(t - CUT.out + 8) / 8})`; g.fillRect(0, 0, W, H); }
-  bars(1); g.restore();
-}
-
 /* ---------- phím bấm ---------- */
 const key = {};
 const M1 = [['J', 'j', 'Chém (bấm liên tục, 4 nhát)'], ['S+J', 'sj', 'Quét Rìu'], ['K J', 'kj', 'Bổ Từ Trên Không'], ['U', 'u', 'Thunder Recall'], ['W+U', 'wu', 'Skyfall Cleave'], ['S+U', 'su', 'Flash Step'], ['I', 'i', 'Ragnarok Blackout'], ['W+I', 'wi', 'Lôi Bộc (xả Overcharge)'], ['S+I', 'tf', 'Asgardian Overdrive'], ['L', 'dash', 'Lôi Bộ'], ['', 'hit', 'Trúng đòn'], ['', 'stun', 'Tê liệt'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
