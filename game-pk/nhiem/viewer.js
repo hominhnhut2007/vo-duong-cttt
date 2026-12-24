@@ -3,11 +3,6 @@ const FREE = ['idle', 'run', 'guard'];
 const mix = (a, b, t) => { const o = { ...b }; for (const k in b) if (typeof a[k] === 'number') o[k] = lerp(a[k], b[k], t); return o; };
 const inOut = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 
-const rimCv = document.createElement('canvas'); rimCv.width = BW; rimCv.height = BH; const rimCx = rimCv.getContext('2d');
-function rim(s, x, y, face, col) { // dạng 2: quầng điện 1 pixel bao ngoài nét viền
-  rimCx.globalCompositeOperation = 'source-over'; rimCx.clearRect(0, 0, BW, BH); rimCx.drawImage(s, 0, 0); rimCx.globalCompositeOperation = 'source-in'; rimCx.fillStyle = col; rimCx.fillRect(0, 0, BW, BH);
-  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { g.save(); g.translate(x + dx, y + dy); g.scale(face, 1); g.drawImage(rimCv, -SX, -SY); g.restore(); }
-}
 class Actor {
   constructor(x, face, form) { this.x = x; this.face = face; this.form = form; this.vy = 0; this.alt = 0; this.hp = 1000; this.en = 100; this.ap = 0; this.chain = []; this.landed = 0; this.ult = 1; this.cd = 0; this.rescue = 1; this.life = 0; this.hist = []; this.pose = { ...IDLE }; this.play('idle'); }
   set() { return this.form === 1 ? A1 : A2; }
@@ -16,6 +11,7 @@ class Actor {
     // chiêu ẩn thân (Nhím Cuộn, Bão Gai) gắn với một hiệu ứng: hiệu ứng bị xoá giữa chừng (địch phá combo) thì hiện lại ngay
     if (this.busy && !fx.includes(this.busy)) { this.busy = null; const k = (this.set()[this.an].k || [])[this.i]; if (k && k[2] && (k[2].roll || k[2].storm || k[2].clones || k[2].zigzag)) { this.pose = { ...this.pose, al: 1 }; this.play('idle'); } }
     const a = this.set()[this.an]; this.t++; this.life++;
+    const v = (this.x - (this.lx ?? this.x)) * this.face; this.lx = this.x; this.sp = lerp(this.sp || 0, clamp((v - 1.5) / 4, 0, 1), v > 8 ? .7 : .3); // đang lao tới nhanh cỡ nào: cho sét kéo đuôi của dạng 2
     if (a.f) { const q = { ...IDLE, ...a.f(this.t) }; this.pose = this.t < 14 ? mix(this.pose, q, .22) : q; return; }
     if (this.i < 0 || this.ft >= a.k[this.i][0]) {
       this.i++; this.ft = 0;
@@ -34,13 +30,15 @@ class Actor {
   draw(tint, alpha) {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
-    const s = pixelBody(this.pose, this.form, tint), X0 = Math.round(this.x + jx), Y0 = GY - Math.round(this.alt) - s.lift, k = 1 / SPRK;
+    SO.lat = this.face < 0; const s = pixelBody(this.pose, this.form, tint), X0 = Math.round(this.x + jx), Y0 = GY - Math.round(this.alt) - s.lift, k = 1 / SPRK;
     // lớp nháp chung giữ bản phóng to như mọi nhân vật khác: cảnh tuyệt kỹ của đối thủ chép hình từ đây
     octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(X0, GY); octx.scale(this.face, 1); octx.drawImage(s, -SX * k, -SY * k, BW * k, BH * k); octx.restore();
     // trên sân dán 1:1, không qua bước thu nhỏ và gom màu, nên từng pixel là pixel của ảnh mẫu
     const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1);
-    if (!tint && this.form === 2) rim(s, X0, Y0, this.face, '#4ca1e0');
-    g.save(); g.translate(X0, Y0); g.scale(this.face, 1); g.drawImage(s, -SX, -SY); g.restore();
+    g.save(); g.translate(X0, Y0); g.scale(this.face, 1);
+    if (!tint && this.form === 2) { anhCam(); const q = haoQuang(this.life, this.sp || 0, /^(hit|launch|down|lose)$/.test(this.an) ? .3 : 1); g.drawImage(q.back, -SX, -SY); g.drawImage(s, -SX, -SY); g.drawImage(q.front, -SX, -SY); } // hào quang điện: dang2.js
+    else g.drawImage(s, -SX, -SY);
+    g.restore();
     g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
   }
 }
@@ -246,7 +244,7 @@ function act(n) {
 
 /* ---------- sân ---------- */
 const NHIEM1 = { sky: ['#2b2f4a', '#3a3a5c', '#54476b', '#7a5873', '#a86f72', '#cf8d72'], sun: [610, 212, 46, '#f3c58e'], far: '#4a3f5f', near: '#2c2a42', win: ['#e9b872', '#5e5a7c'], lit: .36, ground: ['#3a3642', '#57505c', '#48424f'] };
-const NHIEM2 = { sky: ['#060a16', '#0a1224', '#0f1b34', '#152645', '#1c3256', '#243f66'], sun: [610, 96, 30, '#bfeaff'], far: '#0f1c33', near: '#08101f', win: ['#7fd8ff', '#3f7fd6'], lit: .42, ground: ['#0b1426', '#7fd8ff', '#1c3256'], star: '#bfeaff' };
+const NHIEM2 = { sky: ['#060a16', '#0a1224', '#0f1b34', '#152645', '#1c3256', '#243f66'], sun: [610, 96, 30, '#ffe0ae'], far: '#0f1c33', near: '#08101f', win: ['#ffb45a', '#c46a2a'], lit: .42, ground: ['#0b1426', '#ff9a3c', '#1c3256'], star: '#ffe2b8' };
 const mkbg = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }, bgc = mkbg(), bgc2 = mkbg();
 function stage() { STYLE.stage(bgc, NHIEM1); STYLE.stage(bgc2, NHIEM2); } // sân chung: shared/style.js, chỉ đổi bảng màu
 function buttons() { }
@@ -255,13 +253,13 @@ function hud() { }
 IMG.decode().then(() => { stage(); reset(1); boot(); });
 
 /* ---------- trang thử riêng: sân đấu cắt bỏ từ dòng IMG.decode().then ở trên trở xuống ---------- */
-const M1 = [['J', 'j', 'Đá liên hoàn'], ['S+J', 'sj', 'Xoạc'], ['U', 'u', 'Lướt Ảnh'], ['W+U', 'wu', 'Cước Lốc Xoáy'], ['S+U', 'su', 'Nhím Cuộn'], ['I', 'i', 'Phá Rào Âm Thanh'], ['W+I', 'wi', 'Bão Gai'], ['L', 'dash', 'Lướt'], ['S+I', 'tf', 'Biến hình Nhím Bạc']];
+const M1 = [['J', 'j', 'Đá liên hoàn'], ['S+J', 'sj', 'Xoạc'], ['U', 'u', 'Lướt Ảnh'], ['W+U', 'wu', 'Cước Lốc Xoáy'], ['S+U', 'su', 'Nhím Cuộn'], ['I', 'i', 'Phá Rào Âm Thanh'], ['W+I', 'wi', 'Bão Gai'], ['L', 'dash', 'Lướt'], ['S+I', 'tf', 'Biến hình Nhím Điện']];
 const M2 = [['J', 'j', 'Siêu Thanh Cước'], ['S+J', 'sj', 'Xoạc Điện'], ['K J', 'kj', 'Cước Trên Không'], ['U', 'u', 'Âm Bạo Bộ'], ['W+U', 'wu', 'Gai Thăng Thiên'], ['S+U', 'su', 'Vạn Gai'], ['I', 'i', 'Thất Ảnh'], ['S+I', 'si', 'Tuyệt Đối Vận Tốc'], ['L', 'dash', 'Thuấn Bộ']];
 let slow = 0, acc = 0, lastT = 0, shownForm = 0;
 const reset0 = reset;
 reset = form => { reset0(form); dm.label = 'Bao cát'; dm.hp = 1000; shownForm = 0; }; // bao cát: không có AI
 buttons = function () {
-  const b = $('btns'); b.innerHTML = ''; $('ttl').textContent = me.form === 1 ? 'Nhiệm · Dạng 1: Tốc độ' : 'Nhiệm · Dạng 2: Nhím Bạc Siêu Thanh';
+  const b = $('btns'); b.innerHTML = ''; $('ttl').textContent = me.form === 1 ? 'Nhiệm · Dạng 1: Tốc độ' : 'Nhiệm · Dạng 2: Nhím Điện Siêu Thanh';
   const mk = (k, l, f) => { const e = document.createElement('button'); if (k) { const q = document.createElement('kbd'); q.textContent = k; e.append(q); } e.append(l); e.onclick = () => { f(); e.blur(); }; b.append(e); };
   (me.form === 1 ? M1 : M2).forEach(([k, n, l]) => mk(k, l, () => { if (n === 'tf') { me.ap = 100; me.en = Math.max(me.en, 100); } if (n === 'si') me.en = 300; act(n); }));
   mk('1', 'Về dạng 1', () => reset(1)); mk('2', 'Sang thẳng dạng 2', () => reset(2)); mk('3', 'Nạp đầy', () => { me.en = 300; me.ap = 100; }); mk('T', 'Xem chậm', () => { slow = !slow; });

@@ -56,10 +56,20 @@ const A1 = {
   dash: { n: 'Lướt', k: [[2, { air: 1, torso: 12, tL: -32, kL: -66, tR: 50, kR: 6, aF: -50, fF: -20 }], [8, { air: 1, torso: 22, head: -10, tL: -44, kL: -74, tR: 58, kR: 14, aB: 34, fB: 104, aF: -64, fF: -46 }, { streak: 1 }], [4, { torso: -4 }]] }
 };
 
-/* ---------- dạng 2: Nhím Bạc Siêu Thanh. Cùng bộ xương, cùng cú đá gốc nhưng nhanh hơn một phần tư; chiêu lấy hình từ gio.js ---------- */
+/* ---------- dạng 2: Nhím Điện Siêu Thanh. Cùng bộ xương, cùng cú đá gốc nhưng nhanh hơn một phần tư; chiêu lấy hình từ gio.js ---------- */
 const fast = (mv, k = .76) => ({ ...mv, k: mv.k.map(([n, p, e]) => e ? [Math.max(3, Math.round(n * k)), { eye: 1, ...p }, e] : [Math.max(2, Math.round(n * k)), { eye: 1, ...p }]) });
+/* một chu kỳ của một chân, đo theo người chạy nước rút: [thời điểm, đùi, ống chân]. Bàn chân chạm đất quét ra sau đúng bằng quãng người đi tới (18 khung một chu kỳ) nên không trượt */
+const STRIDE = [[0, 27, 10], [.13, 6, -10], [.33, -27, -40], [.47, -22, -86], [.62, 20, -84], [.78, 66, -26], [.9, 52, 14]];
+const stride = u => { // nối êm qua các mốc (Catmull-Rom), vòng khép kín
+  u = (u % 1 + 1) % 1; const n = STRIDE.length, at = i => { const q = STRIDE[(i % n + n) % n], w = Math.floor(i / n); return [q[0] + w, q[1], q[2]]; }; let i = 0; while (i + 1 < n && STRIDE[i + 1][0] <= u) i++;
+  const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)], h = c[0] - b[0], t = (u - b[0]) / h, f = k => { const m0 = (c[k] - a[k]) / (c[0] - a[0]) * h, m1 = (d[k] - b[k]) / (d[0] - b[0]) * h, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * b[k] + (t3 - 2 * t2 + t) * m0 + (3 * t2 - 2 * t3) * c[k] + (t3 - t2) * m1; }; return [f(1), f(2)];
+};
+const sprint = u => {
+  const [tR, kR] = stride(u), [tL, kL] = stride(u + .5), low = (t, k) => Math.cos(t * R) * LEN.t + Math.cos(k * R) * LEN.k, s = Math.sin((u - .03) * 6.283), hip = 39.5 + .9 * Math.cos(u * 12.566 + .6); // hông giữ độ cao, chỉ nhấp nhô 1 pixel
+  return { torso: 11, head: -5, air: 1, y: -Math.max(0, hip - Math.max(low(tR, kR), low(tL, kL))) / SPRK, tR, kR, tL, kL, aF: -4 - 48 * s, fF: 90 - 48 * s, aB: 2 + 48 * s, fB: 98 + 48 * s };
+};
 const A2 = {
-  ...BASE, run: { loop: 1, f: t => ({ ...runPose(t * 1.25), torso: 26, head: -14, aB: -62 + Math.sin(t / 3.5) * 5, fB: -46, aF: -74 - Math.sin(t / 3.5) * 5, fF: -58 }) }, // chạy kiểu nhím: đổ người, hai tay hất ra sau
+  ...BASE, run: { loop: 1, f: t => sprint(t / 18) }, // chạy nước rút đủ bước, tay đánh so le với chân
   j1: { ...fast(A1.j1), n: 'Siêu Thanh Cước 1' }, j2: { ...fast(A1.j2), n: 'Siêu Thanh Cước 2' }, j3: { ...fast(A1.j3), n: 'Siêu Thanh Cước 3' },
   j4: { n: 'Nguyệt Nha', k: [[4, { torso: 14, ...LOW, aF: -50, fF: 0, eye: 1 }], [5, { ...HIGH, air: 1, torso: -40, tR: 168, kR: 164, tL: -6, kL: -20, y: -26, x: 8, eye: 1 }, { hit: [46, 170, 6, 'launch'], lunge: 10, rise: 1 }], [7, { ...HIGH, air: 1, torso: -44, tR: 176, kR: 172, tL: 20, kL: -40, y: -34, x: 8, eye: 1 }], [9, { ...LOW, torso: 8, x: 4, eye: 1 }]] },
   sj: { ...fast(A1.sj), n: 'Xoạc Điện' }, kj: { ...fast(A1.kj, .85), n: 'Cước Trên Không' },

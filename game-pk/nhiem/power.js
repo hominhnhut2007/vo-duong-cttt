@@ -1,6 +1,6 @@
 // Lực va chạm: giật camera, chớp gai, bụi, nứt sàn, trượt người và tàn ảnh tốc độ (cùng kiểu với các nhân vật khác).
 let ult = null, cam = { k: 0, t: 0, max: 1, x: 400, y: 225 };
-const HUE = f => f === 2 ? ['#35c8ff', '#d4fbff', '#ffffff'] : ['#7fd8ff', '#e9f8ff', '#ffffff']; // màu gió theo dạng
+const HUE = f => f === 2 ? ['#ff8a1c', '#ffe6b0', '#ffffff'] : ['#7fd8ff', '#e9f8ff', '#ffffff']; // màu gió theo dạng
 
 function punch(k, t, x, y) { if (k * t >= cam.k * cam.t) cam = { k, t, max: t, x: clamp(x, 200, 600), y: clamp(y, 180, 340) }; }
 function dust(x, y, n = 10, dirX = 0, size = 7) {
@@ -46,7 +46,7 @@ function ghosts(a) {
   const h = a.trail || (a.trail = []), fast = a.an === 'run' || a.an === 'dash' || !FREE.includes(a.an) && !['hit', 'launch', 'down', 'lose', 'win'].includes(a.an);
   if (fast && !stop) for (const [i, p] of [[0, h[h.length - 6]], [1, h[h.length - 3]]]) {
     if (!p || p.form !== a.form || Math.abs(p.x + p.pose.x - a.x - a.pose.x) < 10) continue;
-    const keep = [a.x, a.pose, a.alt]; a.x = p.x; a.pose = p.pose; a.alt = p.alt; a.draw(a.form === 2 ? 'rgb(90,215,255)' : 'rgb(150,225,255)', .18 + i * .16); [a.x, a.pose, a.alt] = keep;
+    const keep = [a.x, a.pose, a.alt]; a.x = p.x; a.pose = p.pose; a.alt = p.alt; a.draw(a.form === 2 ? 'rgba(255,150,50,.6)' : 'rgb(150,225,255)', a.form === 2 ? .1 + i * .14 : .18 + i * .16); [a.x, a.pose, a.alt] = keep;
   }
   h.push({ x: a.x, pose: a.pose, form: a.form, alt: a.alt }); if (h.length > 7) h.shift();
 }
