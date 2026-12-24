@@ -1,7 +1,8 @@
 // Cảnh biến hình "Cay Thật Rồi": 1. zoom vào ngực  2. trái tim đập nhanh dần, nóng lên, bốc hơi  3. áo cháy, da nứt lộ dung nham
-// 4. kính nứt rồi gãy đôi, rớt xuống sàn  5. tóc bén lửa từ chân tóc, gầm một tiếng, mặt quỷ mở mắt  6. nổ tung, bước ra dạng 2
-const CUT = { push: 36, heart: 156, crack: 226, glass: 296, floor: 326, ignite: 378, wear: 392, end: 456 };
-const BEATS = (() => { const a = []; let t = 44, d = 27; while (t < CUT.heart - 2) { a.push(t); t += Math.round(d); d = Math.max(5, d * .845); } return a; })(); // nhịp tim ngắn dần
+// 4. kính nứt rồi gãy đôi, rớt xuống sàn  5. tối đen, tim nện một nhịp, mắt quỷ hé mở  6. tóc bén lửa, gầm, khung va chạm đen trắng đỏ
+// 7. lia máy từ chân lên mặt rồi giật ra toàn thân như ảnh mẫu, sét đánh, đá bay, chữ nện  8. nổ tung, bước ra dạng 2
+const CUT = { push: 30, heart: 146, crack: 214, glass: 280, floor: 306, hush: 328, ignite: 376, hero: 462, wear: 468, end: 528 };
+const BEATS = (() => { const a = []; let t = 38, d = 27; while (t < CUT.heart - 2) { a.push(t); t += Math.round(d); d = Math.max(5, d * .845); } return a; })(); // nhịp tim ngắn dần
 let seenCut = false;
 function transform() {
   if (cut || me.form === 2 || over) return; const r = route();
@@ -16,19 +17,24 @@ function lub(p) { // tiếng tim: hai nhịp trầm liền nhau, càng nóng cà
   if (!audioCtx()) return; for (const [d, f, v] of [[0, 62, .5], [.11, 48, .34]]) { const t = ac.currentTime + d, o = ac.createOscillator(); o.frequency.setValueAtTime(f * (1 + p * .4), t); o.frequency.exponentialRampToValueAtTime(30, t + .13); env(o, t, v * (.6 + p * .6), .15); o.start(t); o.stop(t + .16); }
 }
 function crackSfx(v = .5) { if (!audioCtx()) return; const t = ac.currentTime, n = ac.createBufferSource(); n.buffer = noise; const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3400; n.connect(hp); env(hp, t, v, .06); n.start(t); n.stop(t + .07); const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(2600, t); o.frequency.exponentialRampToValueAtTime(900, t + .09); env(o, t, v * .4, .1); o.start(t); o.stop(t + .11); }
+function roarSfx(v) { // tiếng gầm: ồn trầm quét lên rồi tụt xuống, lót hai nốt răng cưa
+  if (!audioCtx()) return; const t = ac.currentTime, n = ac.createBufferSource(); n.buffer = noise; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.4; bp.frequency.setValueAtTime(260, t); bp.frequency.linearRampToValueAtTime(620, t + .12); bp.frequency.exponentialRampToValueAtTime(170, t + .75); n.connect(bp); env(bp, t, v, .8); n.start(t); n.stop(t + .82);
+  for (const f of [74, 111]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * 1.5, t + .15); o.frequency.exponentialRampToValueAtTime(f * .6, t + .75); env(o, t, v * .16, .78); o.start(t); o.stop(t + .8); }
+}
 function cutStep() {
   const t = ++cut.t; dark = 14; if (flash) flash--; if (shake) shake--; // sân đấu dừng đồng hồ trong cảnh, phải tự tắt chớp
   if (BEATS.includes(t)) { const p = (t - CUT.push) / (CUT.heart - CUT.push); lub(p); shake = Math.max(shake, 2 + p * 9 | 0); }
   if (t === CUT.heart) { thud(1); shake = 16; } if (t > CUT.heart && t > CUT.heart + 20 && t < CUT.crack - 2 && (t - CUT.heart - 21) % 7 === 0) { crackSfx(.35); shake = Math.max(shake, 5); }
   if (t === CUT.crack + 10 || t === CUT.crack + 22 || t === CUT.crack + 32) crackSfx(.4); if (t === SNAP) { crackSfx(1); thud(.5); shake = 14; }
   if (t === CUT.glass + 9 || t === CUT.glass + 13) crackSfx(.8);
-  if (t === CUT.floor + 4) whoosh(); if (t === CUT.floor + 24) { thud(1); shake = 26; }
+  if (t === CUT.floor + 8) { lub(1.6); shake = 9; } if (t === CUT.hush + 2) whoosh(); if (t === ROAR) { thud(1); roarSfx(.9); shake = 30; }
+  if (t > CUT.ignite && t < PULL && (t - CUT.ignite) % 9 === 0) shake = Math.max(shake, 4); if (t === PULL) { thud(1); roarSfx(.7); shake = 30; } if (HITS2.includes(t - PULL)) { crackSfx(.9); thud(.7); shake = Math.max(shake, 14); }
   if (t === CUT.wear) { flash = 14; shake = 22; thud(1); goForm2(); me.hp = Math.min(1000, me.hp + 100); me.en = Math.max(me.en, 100); hurt(me, [40, 800, 20, 'launch', 1]); stop = 0; crack(me.x, true); debris(me.x, GY - 6, 12, '#7a4a38'); say('CAY THẬT RỒI!!!', 100); buttons(); }
   if (t >= CUT.end) { cut = null; $('name').textContent = ''; }
 }
 function cutBack() { // bước ra: cột lửa bùng lên, mặt quỷ to phủ sau lưng rồi thu lại
   if (!cut) return; const t = cut.t - CUT.wear; if (t < 0 || me.form !== 2) return; const out = clamp((CUT.end - cut.t) / 18, 0, 1), k = clamp(t / 6, 0, 1), x = me.x;
-  g.save(); quyDraw(x, GY + (.5 + .7 * out) * 80, 1.5 + .7 * out, .95 * k); g.globalAlpha = k; for (let i = 0; i < 6; i++) disc(x, GY - 60, (84 + 30 * out) * (1 - i * .15), 'rgba(255,90,42,.06)'); fireTongues(x, GY + 3, 56 + 34 * out, 90 + 130 * out * Math.min(1, 14 / (t + 1) + .5), 9, t); g.restore();
+  g.save(); quyDraw(x, GY + (.5 + .7 * out) * 80, 1.5 + .7 * out, .95 * k); g.globalAlpha = k; for (let i = 0; i < 6; i++) disc(x, GY - 60, (84 + 30 * out) * (1 - i * .15), 'rgba(255,90,42,.06)'); fireDraw(cutBack.F || (cutBack.F = fireNew(84, 84)), x, GY + 4, 3, t, i => { const e = Math.abs(i - 41.5) / 41.5, wd = .45 + .5 * out; return e > wd ? 0 : (1.15 - e / wd * .5) * (.75 + Math.random() * .4); }, 1 - out * .25); eyesOpen(k, x, GY + (.5 + .7 * out) * 80, 1.5 + .7 * out); g.restore();
   if (t < 26) { ring(x, GY - 60, 20 + t * 17, Math.max(1, 14 - t / 2), '#ffe08a'); ring(x, GY - 60, 8 + t * 12, Math.max(1, 10 - t / 3), '#ff5a2a'); }
 }
 function cineText(s, x, y, size, col, al = 1, align = 'center') { g.globalAlpha = al; g.font = `italic 800 ${size}px Georgia,"Times New Roman",serif`; g.textAlign = align; g.fillStyle = '#05050a'; g.fillText(s, x + 2, y + 2); g.fillStyle = col; g.fillText(s, x, y); g.textAlign = 'left'; g.globalAlpha = 1; }
@@ -38,6 +44,8 @@ function bars(k) { g.fillStyle = '#000'; g.fillRect(0, 0, W, 56 * k); g.fillRect
 const lay = (w, h, read) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d', read ? { willReadFrequently: true } : undefined); q.imageSmoothingEnabled = false; return [c, q]; };
 let LA = null, LB, LH, LT, LF; const layers = () => { if (!LA) { LA = lay(W, H); LB = lay(W, H); LH = lay(200, 113, 1); LT = lay(THANO[0], THANO[1]); LF = lay(HDW, HDH); } };
 const on = (L, f) => { const keep = g; g = L[1]; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, L[0].width, L[0].height); f(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g = keep; };
+let BF = null;
+function bigFire(t, cool, al = 1) { if (!BF) BF = fireNew(204, 86); g.save(); g.globalAlpha *= al; fireDraw(BF, 400, 404, 4, t, () => .72 + Math.random() * .4, cool); g.restore(); } // biển lửa ở đáy khung hình; cool nhỏ thì lửa cao
 const hash = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
 function heatBlit(c, amp, t, z = 1) { // dán ảnh với lớp hơi nóng rung ngang từng dải
   if (amp < .3) return g.drawImage(c, 0, 0, c.width * z, c.height * z); const st = z > 1 ? 1 : 5;
@@ -69,7 +77,7 @@ function heartArt(cx, cy, s, h, sq) { // vẽ ở khung 200x113; h: độ nóng 
   if (h > .3) { g.globalAlpha = clamp((h - .3) * 2, 0, 1); drawWeb(HWEB, clamp((h - .3) * 1.5, 0, 1), 2.6, LAVA); g.globalAlpha = 1; } g.restore();
   g.restore();
 }
-const HWEB = web(3, 2, 4, 32, 11, 1, 1), SNAP = CUT.crack + 40;
+const HWEB = web(3, 2, 4, 32, 11, 1, 1), SNAP = CUT.crack + 38, ROAR = CUT.hush + 22, PULL = CUT.ignite + 40, HITS2 = [8, 20, 31]; // ROAR: gầm; PULL: máy giật ra toàn thân; HITS2: nhịp chữ nện, sét đánh
 function heartScene(t) {
   const p = clamp((t - CUT.push) / (CUT.heart - CUT.push), 0, 1), h = p * p, last = BEATS.filter(b => b <= t).pop() ?? -99, a = t - last, sq = a < 4 ? a / 4 : Math.max(0, 1 - (a - 4) / 6), pulse = Math.max(0, 1 - a / 9);
   on(LH, () => {
@@ -106,7 +114,7 @@ function skinScene(t) {
   const u = (t - CUT.heart) / (CUT.crack - CUT.heart), a = t - CUT.heart, burn = clamp((u - .02) / .36, 0, 1), z = 8.3 + u * .9; // vết nứt đi từng đợt, mỗi đợt một tiếng rắc
   const n0 = clamp((u - .3) / .66, 0, 1) * 7, net = (Math.floor(n0) + ease(Math.min(1, (n0 % 1) * 2.2))) / 7 * 1.04, br = Math.sin(a * .36) * .5 + .5, tr = u > .35 ? rnd(-1, 1) * u * 2.5 : 0;
   const nx = 400 - 6 * z + tr, ny = 58 - u * 14; g.fillStyle = '#160507'; g.fillRect(0, 0, W, H);
-  for (let i = 6; i > 0; i--) disc(400, 220, i * 62, `rgba(255,80,30,${.03 + u * .05})`); g.globalAlpha = u; fireTongues(400, H + 20, 430, 200 + u * 130, 13, t); g.globalAlpha = 1;
+  for (let i = 6; i > 0; i--) disc(400, 220, i * 62, `rgba(255,80,30,${.03 + u * .05})`); bigFire(t, .97 - u * .2, clamp(u * 3, 0, 1));
   than2(net, t, u * .12); const q = HD2.k * z, hx = nx + 10.2 * z, hy = ny + 11.7 * z, R0 = burn * 640; // chỗ trái tim trên màn hình
   on(LA, () => { g.imageSmoothingEnabled = false; const sy = 1 + br * .012, sx = 1 + br * .008; g.translate(hx, hy); g.scale(sx, sy); g.translate(-hx, -hy); g.drawImage(LT[0], Math.round(nx + THANO[2] * z), Math.round(ny + THANO[3] * z), THANO[0] * q, THANO[1] * q); g.setTransform(1, 0, 0, 1, 0, 0);
     if (burn < 1) { const s = 8; g.globalCompositeOperation = 'destination-in'; g.fillStyle = '#000'; const M = new Path2D(); for (let y = 0; y < H; y += s) for (let x = 0; x < W; x += s) if (Math.hypot(x - hx, y - hy) + hash(x, y) * 70 < R0) M.rect(x, y, s, s); g.fill(M);
@@ -138,7 +146,7 @@ const FACEPIX = (() => { // vài vết nứt trên mặt, đi theo nếp thái d
 })();
 function glassScene(t) { // cận mặt
   const u = (t - CUT.crack) / (CUT.glass - CUT.crack), z = 4.7 + u * .5, x0 = 400 - 74 * z, y0 = 214 - 84 * z, snapped = t >= SNAP, q = t - SNAP, k = clamp((t - CUT.crack - 8) / 30, 0, 1), jit = (snapped ? 2 : u * 3) * 1;
-  g.fillStyle = '#1c0608'; g.fillRect(0, 0, W, H); quyDraw(400, 1200, 7.4, .12 + u * .3); g.globalAlpha = .75; fireTongues(400, H + 10, 430, 260 + u * 90, 13, t); g.globalAlpha = 1;
+  g.fillStyle = '#1c0608'; g.fillRect(0, 0, W, H); quyDraw(400, 1200, 7.4, .12 + u * .3); bigFire(t, .78 - u * .1);
   on(LF, () => { g.imageSmoothingEnabled = false; g.drawImage(HIMG, FACES.noglass * HDW, 0, HDW, HDH, 0, 0, HDW, HDH);
     g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(240,70,24,${.06 + u * .12})`; g.fillRect(0, 0, HDW, HDH); crackPix(FACEPIX, clamp(u * 1.35, 0, 1.05), t, 2); g.globalCompositeOperation = 'source-atop';
     const e = clamp((u - .15) * 1.6, 0, 1); for (const [ex, ey] of [[62, 79], [93, 79]]) { g.globalAlpha = e; for (const [rx, ry, c] of [[11, 5.4, '#a82a14'], [9, 4, '#ff7a2a'], [6.4, 2.6, '#ffe08a'], [3.4, 1.5, '#ffffff']]) { g.fillStyle = c; g.beginPath(); g.ellipse(ex, ey, rx, ry, 0, 0, 7); g.fill(); } g.globalAlpha = 1; } // mắt rực lên
@@ -157,28 +165,76 @@ function floorScene(t) { // hai nửa kính rớt xuống sàn, nảy rồi nằ
 }
 const FLOORWEB = web(107, 84, 4, 92, 95, 1.2, .26);
 
-/* ---------- 5. tóc bén lửa, gầm ---------- */
+/* ---------- 5. lặng ---------- */
+function eyesOpen(k, x, y, s) { // chỉ thấy đôi mắt quỷ hé dần trong bóng tối, k 0..1
+  if (k <= 0) return; const z = HD2.k * s, L = x - QUY.naturalWidth * z / 2, Y = y - FORMS2[2].FY * s; g.save(); g.beginPath();
+  for (const [ex, ey, a] of [[52, 30, .42], [143.5, 29.5, -.42]]) { g.moveTo(L + ex * z + Math.cos(a) * 15 * z, Y + ey * z + Math.sin(a) * 15 * z); g.ellipse(L + ex * z, Y + ey * z, 15 * z, 12 * z * k, a, 0, 7); } g.clip(); quyDraw(x, y, s, 1); g.restore();
+}
+const QA = [400, 1420, 8.8]; // chỗ đặt mặt quỷ ở cảnh cận mặt
+function shadowMan(col, x, y, z, kind) { // bóng đặc một màu của Khang, (x, y) là khớp cổ
+  on(LA, () => { g.imageSmoothingEnabled = false; g.setTransform(z, 0, 0, z, x, y); g.drawImage(THAN, THANO[2], THANO[3], THANO[0] * HD2.k, THANO[1] * HD2.k); head2(g, kind); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, W, H); }); g.drawImage(LA[0], 0, 0);
+}
+function inkMan(x, y, z, lt, dk) { // Khang vẽ kiểu mực: chỉ hai màu, chỗ sáng lt, chỗ tối dk; dựng ở khung 200x113 rồi phóng 4 lần
+  on(LH, () => { g.imageSmoothingEnabled = false; g.setTransform(z / 4, 0, 0, z / 4, x / 4, y / 4); g.drawImage(THAN, THANO[2], THANO[3], THANO[0] * HD2.k, THANO[1] * HD2.k); head2(g, ''); }); const d = LH[1].getImageData(0, 0, 200, 113), a = d.data, c = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), L = c(lt), D = c(dk);
+  const w = 200, src = a.slice(); for (let i = 0; i < 200 * 113; i++) { const o = i * 4; if (src[o + 3] <= 120) { a[o + 3] = 0; continue; } const l = (src[o] * 3 + src[o + 1] * 6 + src[o + 2]) / 10, edge = src[o - 1] <= 120 || src[o + 7] <= 120 || src[o - w * 4 + 3] <= 120, C = edge || l < 122 ? D : L; a[o] = C[0]; a[o + 1] = C[1]; a[o + 2] = C[2]; a[o + 3] = 255; }
+  LH[1].putImageData(d, 0, 0); const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.drawImage(LH[0], 0, 0, 800, 452); g.imageSmoothingEnabled = sm;
+}
+function hushScene(t) {
+  const q = t - CUT.floor, b = q - 8; g.fillStyle = '#000'; g.fillRect(-20, -20, W + 40, H + 40); if (b < 0) return;
+  const k = clamp(1 - b / 9, 0, 1); for (let i = 6; i > 0; i--) disc(400, 236, i * 58 + b * 9, `rgba(230,40,24,${k * .15})`);
+  if (k > 0) { ring(400, 236, 60 + b * 34, Math.max(1, 12 - b), `rgba(255,120,60,${k})`); for (const [dx, dy] of [[-4, 0], [4, 0], [0, -4]]) shadowMan('#e8381e', 400 + dx, 290 + dy, 8, 'N'); shadowMan('#050102', 400, 290, 8, 'N'); cineText('THỊCH', 400, 434, 44, '#ff5a3a', k); }
+  eyesOpen(clamp((b - 5) / 8, 0, 1), ...QA);
+}
+
+/* ---------- 6. tóc bén lửa, gầm ---------- */
+function speedLines(n, r0, t, cols, wide = 1) { for (let i = 0; i < n; i++) { const a = i / n * 6.283 + hash(i, t >> 1) * .16, r = r0 + hash(i, 3 + (t >> 1)) * 90, w = .006 * (1 + hash(i, 9) * 5) * wide; g.fillStyle = cols[i % cols.length]; g.beginPath(); g.moveTo(400 + Math.cos(a) * r, 215 + Math.sin(a) * r * .8); g.lineTo(400 + Math.cos(a - w) * 640, 215 + Math.sin(a - w) * 640); g.lineTo(400 + Math.cos(a + w) * 640, 215 + Math.sin(a + w) * 640); g.fill(); } }
 function igniteScene(t) {
-  const u = (t - CUT.floor) / (CUT.ignite - CUT.floor), roar = t >= CUT.floor + 24, burn = clamp(u / .46, 0, 1), k = 7.9 + (roar ? .7 + (t - CUT.floor - 24) * .02 : u * .5), j = roar ? 5 : 1.5, x = 400 + rnd(-j, j), y = 382 - 11.4 * k + rnd(-j, j);
-  g.fillStyle = '#1c0406'; g.fillRect(0, 0, W, H); for (let i = 6; i > 0; i--) disc(400, 200, i * 74, `rgba(255,70,24,${.05 + (roar ? .05 : 0)})`);
-  quyDraw(400, roar ? 1500 : 1420, roar ? 9.4 : 8.8, roar ? 1 : clamp(u * 1.4, 0, .5)); fireTongues(400, H + 20, 440, roar ? 420 : 200 + u * 160, 13, t, .85);
-  than2(9, t); on(LA, () => { g.imageSmoothingEnabled = false; g.setTransform(k, 0, 0, k, x, y + 8 * k); g.drawImage(LT[0], THANO[2], THANO[3], THANO[0] * HD2.k, THANO[1] * HD2.k); head2(g, roar ? '' : 'N');
+  const q = t - ROAR, roar = q >= 0, u = (t - CUT.hush) / (ROAR - CUT.hush), burn = clamp(u * 1.05, 0, 1), k = 7.9 + (roar ? .5 + 1.2 * Math.exp(-q / 3) + q * .025 : u * .5), j = roar ? 5 : 1.5, x = 400 + rnd(-j, j), y = 382 - 3.4 * k + rnd(-j, j); // (x, y): khớp cổ
+  if (roar && q < 12) { // khung va chạm: đảo đen, trắng, đỏ, mỗi khung ba nhịp
+    const [bg, lt, dk, ln] = [['#ffffff', '#ffffff', '#0a0204', '#0a0204'], ['#0a0204', '#0a0204', '#ffffff', '#ff3a1e'], ['#d81e14', '#ffe9a0', '#0a0204', '#ffe9a0'], ['#ffffff', '#ffffff', '#c81812', '#0a0204']][q / 3 | 0];
+    g.fillStyle = bg; g.fillRect(-20, -20, W + 40, H + 40); speedLines(46, 190, t, [ln], 1.5); inkMan(x, y, k, lt, dk); return; }
+  g.fillStyle = '#1c0406'; g.fillRect(-20, -20, W + 40, H + 40); for (let i = 6; i > 0; i--) disc(400, 200, i * 74, `rgba(255,70,24,${roar ? .1 : .04 * u})`);
+  if (roar) quyDraw(400, 1500 + q, 9.4, 1); else { quyDraw(...QA, clamp(u * 1.1 - .3, 0, .6)); eyesOpen(1, ...QA); } bigFire(t, roar ? .72 : .95 - u * .2, roar ? 1 : u); if (roar) eyesOpen(1, 400, 1500 + q, 9.4);
+  if (roar) for (let i = 0; i < 2; i++) if (hash(t >> 2, i) > .45) bolt(i ? 640 + hash(t >> 2, 5) * 120 : 40 + hash(t >> 2, 6) * 120, 30, i ? 600 : 200, 400, (t >> 2) + i * 13, 4);
+  than2(9, t); on(LA, () => { g.imageSmoothingEnabled = false; g.setTransform(k, 0, 0, k, x, y); g.drawImage(LT[0], THANO[2], THANO[3], THANO[0] * HD2.k, THANO[1] * HD2.k); head2(g, roar ? '' : 'N');
     if (burn < 1) { g.globalCompositeOperation = 'source-atop'; const top = HD2.y, root = HD2.y + HD2.h * HD2.k * .5; for (let i = 0; i < 30; i++) { const w = HD2.w * HD2.k / 30, bx = HD2.x + i * w, a = Math.abs(i - 14.5) / 14.5, rt = root - (1 - a * a) * 3.4 + a * 10, line_ = lerp(rt, top - 3, clamp(burn * 1.15 - hash(i, 2) * .15, 0, 1)); g.fillStyle = 'rgba(18,10,14,.9)'; g.fillRect(bx, top - 1, w + .05, Math.max(0, line_ - top + 1)); if (burn > .02) { g.fillStyle = '#ffe08a'; g.fillRect(bx, line_ - .7, w + .05, 1.2); g.fillStyle = '#ff7a2a'; g.fillRect(bx, line_ + .5, w + .05, 1.6); } } } }); // tóc đen cháy đỏ dần từ chân tóc lên ngọn
-  heatBlit(LA[0], roar ? 3 : 1.5, t); if (roar) for (const d of [-1, 1]) steamPuff(x + d * 40, y + 5 * k, d, ((t - CUT.floor - 24) % 28) / 28, 4.6);
-  if (roar) { for (let i = 0; i < 30; i++) { const a = i * .2094 + (t % 3) * .03, r0 = 250 + (i * 37 % 70); line(400 + Math.cos(a) * r0, 200 + Math.sin(a) * r0 * .8, 400 + Math.cos(a) * 620, 200 + Math.sin(a) * 560, 2 + i % 4, i % 2 ? '#ffe08a' : '#ffffff'); } cineText('GRAAAAAA!!!', 400 + rnd(-4, 4), 432, 42, '#ffe08a', 1); }
+  heatBlit(LA[0], roar ? 3 : 1.5, t); if (roar) { for (const d of [-1, 1]) steamPuff(x + d * 40, y - 3 * k, d, ((q - 12) % 26) / 26, 4.6); speedLines(26, 300, t, ['#ffe08a', '#ffffff']); cineText('GRAAAAAA!!!', 400 + rnd(-4, 4), 434, 44, '#ffe08a', 1); }
   embers(70, t, 1);
+}
+
+/* ---------- 7. toàn thân, dựng lại bức ảnh mẫu ---------- */
+function slam(text, x, y, size, q, rot) { // chữ nện vào màn hình
+  if (q < 0) return; const s = q < 5 ? 2.4 - q * .28 : 1, sh = q < 12 ? (12 - q) * .5 : .6; g.save(); g.globalAlpha = clamp((q + 1) / 3, 0, 1); g.translate(x + rnd(-sh, sh), y + rnd(-sh, sh)); g.rotate(rot); g.transform(1, 0, -.18, 1, 0, 0); g.scale(s, s); g.font = `900 ${size}px "Arial Black","Segoe UI",Arial,sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round';
+  g.lineWidth = size * .26; g.strokeStyle = '#0a0204'; g.strokeText(text, 0, 0); g.lineWidth = size * .1; g.strokeStyle = '#ff4a1e'; g.strokeText(text, 0, 0); const G = g.createLinearGradient(0, -size * .8, 0, size * .1); G.addColorStop(0, '#ffffff'); G.addColorStop(.5, '#ffe08a'); G.addColorStop(1, '#ff8a2a'); g.fillStyle = G; g.fillText(text, 0, 0); g.textAlign = 'left'; g.restore();
+}
+function heroScene(t) {
+  const q = t - CUT.ignite, p = t - PULL, pan = clamp(q / 36, 0, 1), e = pan * pan * (3 - 2 * pan), out = p >= 0, w = out ? 1 - Math.exp(-p / 2.2) : 0;
+  const z = out ? lerp(8.2, 2.28, w) + p * .004 : 8.6 - e * .4, cy = out ? lerp(-13, 24.5, w) : lerp(80, -13, e), cx = out ? lerp(1, -.8, w) : lerp(-22, 1, e), sx = 400 - cx * z, sy = 226 - cy * z; // (sx, sy): khớp cổ trên màn hình
+  g.fillStyle = '#1a0406'; g.fillRect(-20, -20, W + 40, H + 40); for (let i = 7; i > 0; i--) disc(400, 230, i * 66, `rgba(255,64,22,${out ? .08 : .06})`);
+  if (out && HITS2.some(k => p >= k && p < k + 3)) { g.fillStyle = 'rgba(255,150,90,.35)'; g.fillRect(-20, -20, W + 40, H + 40); }
+  if (out) quyDraw(400, 118 + 147 * (5.3 + w * .5) + Math.sin(t / 9) * 3, 5.3 + w * .5, 1); else quyDraw(sx + 2 * z, sy + 93 * z, z * 1.05, .9);
+  if (out) speedLines(p < 8 ? 40 : 16, p < 8 ? 170 : 330, t, ['#ffb04a', '#ff5a2a', '#ffffff'], p < 8 ? 1.4 : .7);
+  bigFire(t, out ? .78 : .7); if (out) eyesOpen(1, 400, 118 + 147 * (5.3 + w * .5) + Math.sin(t / 9) * 3, 5.3 + w * .5);
+  if (out) [[120, 170, 3], [700, 620, 8], [250, 90, 5]].forEach(([a, b, c], i) => { const k = p - HITS2[i]; if (k >= 0 && k < 9 && k % 4 < 3) bolt(a, 40, b, 404, c + (k >> 2), 4); });
+  for (let i = 0; i < 9; i++) { const v = ((t * (.9 + hash(i, 1) * .8) + hash(i, 2) * 300) % 300) / 300; rock(i, 400 + (i % 2 ? 1 : -1) * (110 + hash(i, 3) * 270), 420 - v * 420, 1.6 + hash(i, 4) * 1.6, i + t / 34 * (i % 2 ? 1 : -1)); } // đá sau lưng
+  than2(9, t); g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.ellipse(sx - 1.5 * z, sy + 92 * z, 36 * z, 3 * z, 0, 0, 7); g.fill();
+  if (out && p < 5 && p % 2 === 0) shadowMan('#fff3d0', sx, sy, z, ''); else { const c = HD2.k * z; g.save(); g.imageSmoothingEnabled = z < 4; g.imageSmoothingQuality = 'high'; g.drawImage(LT[0], sx + THANO[2] * z, sy + THANO[3] * z, THANO[0] * c, THANO[1] * c); g.translate(sx, sy); g.scale(z, z); head2(g, ''); g.restore(); }
+  for (const d of [-1, 1]) steamPuff(sx + (d * 5 + 1.5) * z, sy - 4 * z, d, (t % 40) / 40, z * .52);
+  for (let i = 0; i < 5; i++) { const v = ((t * 2.2 + hash(i, 12) * 420) % 420) / 420; rock(i + 1, (i % 2 ? 60 : 740) + (hash(i, 13) - .5) * 150, 470 - v * 520, 4 + hash(i, 14) * 3, i * 2 + t / 22); } // đá bay sát ống kính
+  embers(80, t, 1); if (out) { slam('CAY', 128, 236, 78, p - HITS2[0], -.1); slam('THẬT', 668, 190, 66, p - HITS2[1], .05); slam('RỒI!!!', 668, 276, 74, p - HITS2[2], -.05); }
+  if (p >= 0 && p < 3) { g.fillStyle = `rgba(255,250,230,${.8 - p * .25})`; g.fillRect(-20, -20, W + 40, H + 40); }
 }
 function cutDraw() {
   const t = cut.t; if (t >= CUT.wear) { // bước ra: thẻ tên
     const u = clamp((t - CUT.wear) / 14, 0, 1), out_ = clamp((CUT.end - t) / 12, 0, 1), x = me.x < 400 ? 610 : 190;
-    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); bars(out_ * .8); line(x - 140 * u, 205, x + 140 * u, 205, 3, '#ff5a2a'); cineText('Cay Thật Rồi', x, 192, 38, '#ffe08a', u * out_); cineText('Full Tilt Overdrive', x, 230, 16, '#ffb08a', u * out_); g.restore(); return;
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); bars(out_ * .8); line(x - 140 * u, 205, x + 140 * u, 205, 3, '#ff5a2a'); cineText('Full Tilt Overdrive', x, 192, 32, '#ffe08a', u * out_); cineText('Dạng 2 · Cay Thật Rồi', x, 230, 16, '#ffb08a', u * out_); g.restore(); return;
   }
   layers(); g.save(); const sh = shake ? [rnd(-shake, shake) / 2, rnd(-shake, shake) / 3] : [0, 0]; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#0a0406'; g.fillRect(0, 0, W, H); g.setTransform(1.03, 0, 0, 1.03, -12 + sh[0], -7 + sh[1]); g.imageSmoothingEnabled = false;
   if (t < CUT.push) { // zoom vào ngực trái
     const u = t / CUT.push, e = u * u * u, k = 3.1 + e * 15; g.fillStyle = `rgba(10,4,6,${clamp(t / 8, 0, 1)})`; g.fillRect(0, 0, W, H); for (let i = 5; i > 0; i--) disc(400, 210, i * 60, 'rgba(120,20,24,.10)');
     const hx = 3, hy = 104; stamp({ ...IDLE, head: 10, torso: 5, aF: 8, fF: 26, aB: -10, fB: 10, lid: 1 }, 1, 400 - hx * k * e, lerp(236 + 128 * 3.1, 212 + hy * k, Math.min(1, u * 1.6)), 1, k); const r = Math.max(0, Math.sin(t / 4)); g.globalAlpha = .25 + u * .5; disc(400, 212, (10 + r * 8) * (1 + e * 6), 'rgba(255,60,40,.5)'); g.globalAlpha = 1;
     cineText('…', 400, 420, 34, '#e8eaf0', clamp((t - 6) / 8, 0, 1) * clamp((CUT.push - t) / 8, 0, 1)); if (t > CUT.push - 6) { g.fillStyle = `rgba(60,6,10,${(t - CUT.push + 6) / 6})`; g.fillRect(0, 0, W, H); }
-  } else if (t < CUT.heart) heartScene(t); else if (t < CUT.crack) skinScene(t); else if (t < CUT.glass) glassScene(t); else if (t < CUT.floor) floorScene(t); else igniteScene(Math.min(t, CUT.ignite));
-  if (t > CUT.ignite) { g.fillStyle = `rgba(255,246,220,${clamp((t - CUT.ignite) / (CUT.wear - CUT.ignite - 2), 0, 1)})`; g.fillRect(-20, -20, W + 40, H + 40); }
+  } else if (t < CUT.heart) heartScene(t); else if (t < CUT.crack) skinScene(t); else if (t < CUT.glass) glassScene(t); else if (t < CUT.floor) floorScene(t); else if (t < CUT.hush) hushScene(t); else if (t < CUT.ignite) igniteScene(t); else heroScene(Math.min(t, CUT.hero));
+  if (t > CUT.hero - 4) { g.fillStyle = `rgba(255,246,220,${clamp((t - CUT.hero + 4) / 8, 0, 1)})`; g.fillRect(-20, -20, W + 40, H + 40); }
   g.setTransform(1, 0, 0, 1, 0, 0); bars(1); g.restore();
 }
