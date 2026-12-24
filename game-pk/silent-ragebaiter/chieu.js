@@ -1,6 +1,6 @@
 /* Chiêu mới của Nha Trang: K+U, K+I ở hai dạng, tuyệt chiêu dạng 1 (W+I), chiêu W+I dạng 2. Khung chung: shared/bo-phim.js */
 {
-  const { P, them, trung, nguc, gan, treo, lao, dan, no, giu, ten } = BOPHIM; BOPHIM.hs = [3, 3.8, 1];
+  const { P, them, trung, nguc, gan, treo, lao, dan, no, giu, ten } = BOPHIM; BOPHIM.hs = [3.25, 4.7, 1];
   const NEM = { torso: 24, aF: 54, fF: 64, aB: -50, fB: -20, x: 0, tL: -20, kL: -64, tR: 48, kR: -30 }, KHUYU = { torso: 24, tL: -62, kL: -20, tR: 68, kR: -14, aF: 40, fF: 60 };
   /* chiếc dép lê: đế xốp hai lớp, quai chéo */
   const dep = (x, y, a, s = 1) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s); const E = (rx, ry, c, oy = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(0, oy, rx, ry, 0, 0, 7); g.fill(); }; E(29, 12, '#1a1024', 1); E(26, 9.5, '#7d6a4a', 2); E(26, 8.5, '#d9c08a', -1); E(19, 5, '#ecd9ac', -2); g.strokeStyle = '#1a1024'; g.lineWidth = 9; g.beginPath(); g.moveTo(-2, 9); g.quadraticCurveTo(9, -19, 17, 6); g.stroke(); g.strokeStyle = '#3f5a3a'; g.lineWidth = 5.5; g.stroke(); g.restore(); };
@@ -32,26 +32,4 @@
       [16, P(A1, 'u', 3, { x: 0 })]] }
   });
 
-  const ban = (x, y, r, k, al) => { g.save(); g.globalAlpha *= al; g.translate(x, y); g.rotate(k); for (const [w, c] of [[1.16, '#1a1024'], [1, '#e8eaf0'], [.7, '#b9c0d0']]) { g.fillStyle = c; g.beginPath(); g.ellipse(0, 0, r * .72 * w, r * .8 * w, 0, 0, 7); g.fill(); for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(r * (.62 + .1 * (i % 3 ? 1 : 0)), (i - 1.5) * r * .36, r * .56 * w, r * .15 * w, (i - 1.5) * .1, 0, 7); g.fill(); } g.beginPath(); g.ellipse(-r * .05, -r * .86, r * .17 * w, r * .42 * w, .7, 0, 7); g.fill(); } g.restore(); }; // bàn tay gió
-  them(2, {
-    ku: { n: 'Tát Gió', k: [
-      [7, P(A2, 'kj', 0, { aF: 104, fF: 176, palm: 1 }), { fn: a => treo(a, 28) }],
-      ...[0, 1].map(i => [9, P(A2, 'kj', 0, { torso: 16 + i * 8, aF: 90 - i * 24, fF: 66 - i * 20, palm: 1, tL: -20, kL: -64, tR: 48, kR: -30 }), { fn(a) { const f = a.face, [tx, ty] = nguc(), x = a.x + 44 * f, y = GY - a.alt - 100, k = Math.atan2(Math.max(40, ty - y), Math.max(80, (tx - x) * f)); whoosh();
-        dan(a, { x, y, vx: Math.cos(k) * 15 * f, vy: Math.sin(k) * 15, r: 22, ve(x, y, t, q) { const kk = f > 0 ? q : q; ban(x - Math.cos(q) * 26, y - Math.sin(q) * 26, 24, kk, .3); ban(x, y, 30, kk, .95); }, trung(x, y) { if (trung(a, 66, { kb: 5, kind: i ? 'launch' : 0 })) { bach(x, y - 34, 'CHÁT'); shake = 8; } }, dat: x => dust(x, GY, 8, f, 7) }); } }]),
-      [10, P(A2, 'kj', 2, { x: 0 })]] },
-    ki: { n: 'Rơi Tự Do', k: [
-      [12, P(A2, 'kj', 0, { head: 16, lid: 1 }), { say: 'Mỏi quá…', fn(a) { treo(a, 12, .7); add(30, t => { for (let i = 0; i < 3; i++) chip('Z', a.x + 30 + i * 12, GY - a.alt - 190 - i * 16 - t * .5, 11 + i * 3, '#3a3d48', '#e8eaf0', pop(Math.max(0, t - i * 4), 26)); }); } }],
-      [60, P(A2, 'kj', 0, { head: 10, lid: 1, torso: 8, tL: 24, kL: -46, tR: 56, kR: -22 }), { fn: a => lao(a, { v: 18, max: 200, ve: (t, x, y) => { for (let i = 0; i < 5; i++) line(x - 36 + i * 18, y - 120, x - 36 + i * 18, y - 230 - (i % 2) * 40, 2, 'rgba(232,234,240,.85)'); }, xong(a, x) {
-        no(x, 1.1, '#e8eaf0', '#6b7284'); flash = 5; shake = 22; bubble(a, 'Ờ.'); add(24, t => { for (let i = 0; i < 3; i++) { const r = (t + i * 5) * 12; g.save(); g.translate(x, GY); g.scale(1, .22); ring(0, 0, r, Math.max(1, 8 - t / 4), `rgba(232,234,240,${clamp(1 - r / 300, 0, 1)})`); g.restore(); } }); if (gan(x, 165, 200)) { trung(a, 255, { kind: 'launch', kb: 8, tu: x }); if (dm.hp > 0) fling(dm, 9 * Math.sign(dm.x - x || 1), 9); }
-      } }) }],
-      [26, P(A2, 'sj', 0, { head: 8, lid: 1 })]] },
-    wi: { n: 'Kệ', k: [
-      [18, P(A2, 'i', 0), { say: '…', dark: 70 }],
-      [46, P(A2, 'i', 2, { lid: 1 }), { fn(a) { // chữ KỆ bằng đá rơi xuống đầu địch
-        let X = dm.x; const chu = (x, y, s, rot, al) => { g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(rot); g.textAlign = 'center'; g.lineJoin = 'round'; g.font = `900 ${s}px "Arial Black","Segoe UI",sans-serif`; for (const [dy, w, c] of [[14, 20, '#1a1024'], [14, 6, '#4c5162'], [0, 20, '#1a1024']]) { g.lineWidth = w; g.strokeStyle = c; g.strokeText('KỆ', 0, dy); } g.fillStyle = '#5d6375'; g.fillText('KỆ', 0, 12); g.fillStyle = '#c9cede'; g.fillText('KỆ', 0, 0); g.fillStyle = '#ffffff'; g.fillText('KỆ', -2, -4); g.fillStyle = '#c9cede'; g.fillText('KỆ', 1, 1); g.restore(); };
-        add(70, t => { const u = clamp((t - 6) / 14, 0, 1), y = lerp(-170, GY - 14, u * u); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(X - 96 * u | 0, GY, 192 * u | 0, 6); chu(X, y + (t > 20 && t < 28 ? Math.sin(t * 2) * 3 : 0), 128, .04, Math.min(1, (70 - t) / 14)); },
-          t => { if (t < 8) X = clamp(lerp(X, dm.x, .3), 100, W - 100); if (t === 20) { shake = 26; stop = 5; flash = 6; thud(1); no(X, 1.1, '#e8eaf0', '#6b7284'); if (gan(X, 118, 230)) { trung(a, 262, { kind: 'down', tu: X }); dm.en = Math.max(0, dm.en - 40); } } });
-      } }],
-      [10, P(A2, 'i', 0)]] }
-  });
 }

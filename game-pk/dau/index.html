@@ -9,7 +9,7 @@
 :root{--bg:#0c0a16;--fg:#eee8dc;--dim:#a3a3ad;--line:#3a3d49;--key:#2a2d37;--ac:#e9b872}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:15px/1.45 "Segoe UI",system-ui,sans-serif;overflow:hidden}
-main{height:100%;display:flex;align-items:center;justify-content:center}
+main{height:100%;max-width:none;padding:0;display:flex;align-items:center;justify-content:center}
 #stage{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;max-height:100vh;overflow:hidden;background:#000;border:0;box-shadow:none}
 canvas{width:100%;height:100%;display:block;image-rendering:pixelated;outline:none}
 .say,.name{position:absolute;width:50%;text-align:center;font-weight:700;text-shadow:0 2px 0 #000,0 0 7px #000;pointer-events:none}
@@ -33,17 +33,18 @@ button[aria-pressed=true]{background:var(--ac);color:#241a08}
 <div class="dlg" id="dlg0"></div><div class="dlg" id="dlg1"></div></div>
 <div id="btns"></div>
 <p id="err"></p>
-<script>window.VER="202612242104";</script>
+<script>window.VER="202612242253";</script>
 <script>if (/[?&]dev\b/.test(location.search)) document.body.classList.add('dev');</script>
-<script>if (location.protocol === 'file:') document.write('<script src="bundle.js?v=202612242104"><\/script>');</script>
-<script src="../shared/am.js?v=202612242104"></script>
-<script src="../shared/style.js?v=202612242104"></script>
-<script src="../shared/motion.js?v=202612242104"></script>
-<script src="../shared/doll.js?v=202612242104"></script>
-<script src="../shared/khung-xuong.js?v=202612242104"></script>
-<script src="../shared/trung-don.js?v=202612242104"></script>
-<script src="../shared/chinh.js?v=202612242104"></script>
-<script src="san.js?v=202612242104"></script>
-<script src="turn.js?v=202612242104"></script>
-<script src="arena.js?v=202612242104"></script>
+<script>if (location.protocol === 'file:') document.write('<script src="bundle.js?v=202612242253"><\/script>');</script>
+<script src="../shared/am.js?v=202612242253"></script>
+<script src="../shared/style.js?v=202612242253"></script>
+<script src="../shared/motion.js?v=202612242253"></script>
+<script src="../shared/doll.js?v=202612242253"></script>
+<script src="../shared/khung-xuong.js?v=202612242253"></script>
+<script src="../shared/trung-don.js?v=202612242253"></script>
+<script src="../shared/chinh.js?v=202612242253"></script>
+<script src="san.js?v=202612242253"></script>
+<script src="menu.js?v=202612242253"></script>
+<script src="turn.js?v=202612242253"></script>
+<script src="arena.js?v=202612242253"></script>
 </main></body></html>

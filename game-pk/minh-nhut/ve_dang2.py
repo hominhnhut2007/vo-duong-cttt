@@ -2,12 +2,12 @@
 import base64, io, json, math, os, re
 from PIL import Image
 D = os.path.dirname(os.path.abspath(__file__)); P = lambda *a: os.path.join(D, *a)
-O = 0; MAU = Image.open(P('src', 'mau_2.png')).convert('RGB'); W0, H0 = MAU.size
+O = 0; MAU = Image.open(P('src', 'mau_3.png')).convert('RGB'); W0, H0 = MAU.size
 hx = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
 INK = hx('#0d0b14')
-J = {'neck': [89, 69], 'pel': [88, 107], 'hipB': [79, 109], 'kneeB': [77, 129], 'ankB': [74, 147], 'hipF': [97, 109], 'kneeF': [103, 125], 'ankF': [95, 142],
-     'shB': [71.5, 73], 'elB': [70, 88], 'wrB': [71.5, 99.5], 'shF': [101, 74], 'elF': [107.5, 88.5], 'wrF': [115, 94]}
-F = {'FX': 86, 'FY': 166, 'torso': 3, 'rel': -1, 'out': 1, 'J': J}
+J = {'neck': [80, 61], 'pel': [78, 103], 'hipB': [69, 105], 'kneeB': [52, 127], 'ankB': [44, 147], 'hipF': [88, 105], 'kneeF': [104, 126], 'ankF': [113, 147],
+     'shB': [63, 69], 'elB': [53, 80], 'wrB': [69, 77], 'shF': [92, 68], 'elF': [107, 74], 'wrF': [123, 66]}
+F = {'FX': 78, 'FY': 158, 'torso': 0, 'rel': -1, 'out': 1, 'frontB': 1, 'J': J}
 new = lambda: Image.new('RGBA', (W0, H0), (0, 0, 0, 0))
 def inside(p, X, Y):
     r = False
@@ -43,62 +43,68 @@ def hai(*ns):
 def chi(M, tren, duoi, a, b, c, r, sua=None):  # tách một chi ở khớp b, hai khúc chung hình tròn quanh khớp
     V = vien(M); T = lambda q: bone(b, c, q)[0] <= 0 or tron(q, b, r); U = lambda q: bone(a, b, q)[0] >= bone(a, b, q)[1] or tron(q, b, r)
     put(tren, anh({q for q in M if T(q)}, sua, {q for q in V if T(q)})); put(duoi, anh({q for q in M if U(q)}, sua, {q for q in V if U(q)})); hai(tren, duoi)
-# ảnh mẫu tối, nâng sáng quần áo và giày cho nổi trên sân đêm; mép giáp nền tối thì bóc rồi kẻ viền lại
-toi = lambda c: lum(c) < 21 or c[2] > c[0] * 2.2 and lum(c) < 26
+# ảnh mẫu Shang-Chi: áo khoác đỏ, quần đen, mười vòng sáng ở cẳng tay. Nền tím đêm và ô cửa sổ dính ở mép thì bóc.
+def nenc(c):
+    r, g, b = c; return b > r * 1.5 and lum(c) < 45 or b > 140 and r < 160 and g < 130
+def cua(c): r, g, b = c; return nenc(c) or r > 200 and g > 170 and b < 120   # thêm ô cửa sổ vàng (không dùng cho tay: vòng cũng vàng)
 def sang(q):
-    r, g, b = C(q); f = lambda v, k: min(255, int((v / 255) ** .74 * 255 * k)); return (f(r, 1), f(g, 1), f(b, 1.03), 255)
-def nen(p, bo=toi): return vung(p, bo)
-# ---- chân: quần jean ống ôm
-LB = nen([(75.5, 104), (90, 104), (90, 110), (88, 113), (86, 116), (85, 121), (83.5, 125), (82.5, 129), (82.5, 133), (80, 137), (78, 141), (77, 147.5), (70, 147.5), (70, 143), (69, 139), (69, 134), (70, 130), (70, 125), (71, 119), (71, 112), (74.5, 108)])
-LF = nen([(87, 104), (104, 104), (104, 112), (106, 118), (107.5, 121), (107, 126), (105, 130), (103, 135), (101, 139), (98, 142.5), (91, 142.5), (90, 140), (90.5, 133), (93, 129), (94, 125), (93, 121), (91, 117), (88, 112)])
-def quan(q): return sang(q) if lum(C(q)) < 120 else hx('#5a6c80')
-chi(LB, 'thighB', 'shinB', 'hipB', 'kneeB', 'ankB', 6.6, quan); chi(LF, 'thighF', 'shinF', 'hipF', 'kneeF', 'ankF', 6.8, quan)
+    r, g, b = C(q)
+    if lum((r, g, b)) > 70: return (r, g, b, 255)
+    f = lambda v: min(255, int(255 * (v / 255) ** .8)); return (f(r), f(g), f(b), 255)
+def nen(p, bo=cua): return vung(p, bo)
+quang = lambda c: nenc(c) or lum(c) < 50   # quầng tối quanh vòng tay
+# ---- chân: quần đen
+LB = nen([(62, 101), (78, 101), (80, 110), (75, 114), (70, 117), (64, 121), (59, 127), (55, 132), (53, 137), (50, 142), (49, 147.5), (40, 147.5), (40, 142), (42, 135), (43, 129), (45, 121), (49, 114), (55, 107)])
+LF = nen([(77, 101), (93, 101), (100, 107), (106, 113), (110, 119), (112, 126), (113.5, 132), (116, 139), (118.5, 147.5), (107, 148), (105, 141), (102, 134), (100, 129), (96, 123), (90, 118), (84, 113), (79, 110)])
+def quan(q): return sang(q) if lum(C(q)) < 90 else hx('#2b2933')
+chi(LB, 'thighB', 'shinB', 'hipB', 'kneeB', 'ankB', 7.6, quan); chi(LF, 'thighF', 'shinF', 'hipF', 'kneeF', 'ankF', 7.6, quan)
 im = new()
-for y in range(101, 116):
-    for x in range(72, 105):
-        d = math.hypot(max(0, abs(x + .5 - 88) - 8), y + .5 - 108)
-        if d < 7: im.putpixel((x, y), quan((x, y)) if (x, y) in LB | LF else hx('#34455a'))
+for y in range(97, 116):
+    for x in range(60, 98):
+        d = math.hypot(max(0, abs(x + .5 - 78.5) - 9), y + .5 - 105)
+        if d < 7: im.putpixel((x, y), quan((x, y)) if (x, y) in LB | LF else hx('#25232d'))
 put('pelvis', im); hai('pelvis')
-FB = nen([(70, 146.5), (77, 146.5), (78, 150), (78, 157), (76, 161), (74.5, 165), (67, 165), (66, 161), (66, 157), (68, 153), (70, 150)]); FF = nen([(90.5, 141), (97, 141), (98, 145), (98, 148.5), (101, 152), (103, 155), (103, 159), (100, 160.5), (96, 159.5), (92, 156), (89, 152), (86, 149.5), (87, 146), (89, 143.5)])
-put('footB', anh(FB, sang, vien(FB))); put('footF', anh(FF, sang, vien(FF))); hai('footB', 'footF'); i, x, y = OUT['footF']; OUT['footBrm'] = (i, x - 21, y + 5)
-# ---- áo khoác, cổ sơ mi trắng
-T_ = vung([(72, 68), (76, 66), (81, 65.5), (82, 62), (86, 64), (95, 65), (96, 69), (99, 67.5), (102, 68), (104, 71), (102.5, 76), (102.5, 82), (101.5, 89), (102, 95), (104, 98), (104, 103), (100, 105), (94, 106.5), (82, 106.5), (76, 104), (75, 100), (74, 96), (73, 90), (73, 80), (72, 73)])
-DAU = vung([(83, 60), (84, 62.5), (86, 65), (88, 67.5), (91, 69), (95, 69), (98, 66), (100.8, 63), (101.5, 58), (102, 55.5), (104, 53), (105, 50), (106, 47), (105, 43), (103, 40), (101, 37), (98.5, 37), (97.5, 35), (88.5, 35), (87, 36.5), (82.5, 37.5), (80, 40), (77.5, 43), (76, 48), (77.5, 52), (75.7, 53), (75, 56), (75.7, 60), (77, 61.2), (80, 61.2), (82, 60)])
+FB = nen([(40, 145.5), (50, 145.5), (49.5, 150), (48, 154), (47, 157), (41, 158.5), (31, 158.5), (30, 155), (33, 152), (38, 150)])
+FF = nen([(107, 146), (118.5, 145.5), (120, 150), (124, 152), (127, 155), (126.5, 158.5), (112, 158.5), (109, 156), (107.5, 152)])
+def giay(q): r, g, b, _ = sang(q); return (r, g, b, 255)
+put('footB', anh(FB, giay, vien(FB))); put('footF', anh(FF, giay, vien(FF))); hai('footB', 'footF'); i, x, y = OUT['footF']; OUT['footBrm'] = (i, x - 69, y)
+# ---- tay (cắt trước để biết chỗ nào che thân)
+AB = nen([(62, 62.5), (66.5, 64), (66, 72), (64, 77), (60, 82), (55, 85.5), (50, 84), (48.5, 79), (49.5, 74), (55, 68)], nenc)
+FB_ = nen([(48.5, 76), (53, 73), (60, 72.5), (66, 74), (69.5, 73), (70.5, 81), (67, 85), (61, 88), (55, 88), (50, 85), (48, 80)], quang)
+NAM = nen([(67, 72.5), (71.5, 70), (76, 70.5), (79.5, 74), (78.5, 79), (74, 81.5), (68, 80.5)], nenc)
+# ---- áo khoác đỏ: chỗ bị tay sau và nắm tay che thì chép vải bên dưới lên
+T_ = vung([(73, 59.5), (79, 63), (84, 60), (89, 61), (93, 63), (95.5, 68), (93.5, 74), (91.5, 80), (93, 88), (94, 96), (97.5, 101), (95, 104.5), (91, 101.5), (86, 99.5), (78, 100.5), (70, 99.5), (62.5, 104), (59, 102), (61.5, 98), (64, 92), (65, 86), (63, 76), (62, 69), (62.5, 63.5), (66, 61)])
 def than(q):
-    x, y = q; r, g, b = C(q)
-    if 81 <= x < 97 and y < 71 and (r > b + 12 or q in DAU): return hx('#7d4a35') if q in DAU else (min(255, r + 10), g + 6, b + 6, 255)  # cổ: chỗ khuất sau cằm là bóng
+    x, y = q
+    if q in FB_ | NAM:  # vải khuất: đỏ sẫm, có đường khuy giữa
+        base = hx('#b02c38') if (x + y) % 2 else hx('#9c2432')
+        return hx('#2a1018') if 77 <= x <= 78 else base
     return sang(q)
 put('torso', anh(T_, than, vien(T_)))
-AB = nen([(74, 67.5), (71, 69.5), (68, 74), (66, 79), (65, 85), (65.5, 92), (67, 98), (69, 101), (74, 100.5), (74, 92), (74.5, 84), (75, 76)], lambda c: lum(c) < 17); chi(AB, 'upB', 'foreB', 'shB', 'elB', 'wrB', 4.8, lambda q: sang(q) if lum(C(q)) < 130 else hx('#5a5b6e'))
-G_ = nen([(68.8, 100), (73, 100), (76, 101.5), (76, 105), (74, 107.5), (71, 107.5), (69, 104.5)], lambda c: lum(c) < 110); put('handB', anh(G_, None, vien(G_)))
-AF = nen([(98.5, 69), (103, 69), (106, 73), (109, 79.5), (111, 86), (110.5, 88.5), (118, 89.5), (118, 97.5), (114, 97), (109, 94), (104, 92.5), (102, 88), (101, 80), (99, 75)], lambda c: lum(c) < 17 or lum(c) > 125)
-def tayF(q):
-    r, g, b, _ = sang(q); l = (r * 3 + g * 6 + b) / 10; return (int(l * .93), int(l * .97), min(255, int(l * 1.18)), 255) if q[0] > 107 and q[1] > 87 else (r, g, b, 255)  # bỏ ánh xanh của điện thoại in trên ống tay
-chi(AF, 'upF', 'foreF', 'shF', 'elF', 'wrF', 5.4, tayF)
-DT = vung([(117.6, 89), (124.4, 89), (124.4, 100), (117.6, 100)]); TAY = vung([(112.5, 90.5), (118, 90), (118, 98.5), (114.5, 97.5), (112.5, 95)]); M = DT | TAY
-def dt(q):
-    x, y = q
-    if q not in DT: return hx('#d9dbe8') if y < 94 else hx('#a9adc4')                          # găng trắng như tay sau
-    if x in (118, 123) or y in (89, 99): return hx('#1f4a5c')
-    return hx('#ffffff') if x < 121 and y < 93 else hx('#a6f3ff') if x < 122 else hx('#62cfe6')
-put('hand', anh(M, dt, vien(M)))
-a = math.radians(math.degrees(math.atan2(J['wrF'][0] - J['elF'][0], J['wrF'][1] - J['elF'][1]))); im = new(); g_ = anh(G_, None, vien(G_))  # nắm tay sau xoay theo hướng cẳng tay trước (doll.js lấy hướng đó làm gốc)
-for y in range(80, 112):
-    for x in range(104, 132):
+put('upB', anh(AB, sang, vien(AB))); put('foreB', anh(FB_, sang, vien(FB_))); hai('upB', 'foreB')  # khuỷu gập sát: chi() sẽ cắt mất cẳng tay, nên cắt hai khúc riêng
+put('handB', anh(NAM, sang, vien(NAM)))
+AF = nen([(90, 63), (96, 62), (101, 63.5), (107, 67.5), (110, 66.5), (116, 63), (123, 62.5), (127.5, 66), (127, 73.5), (121, 78), (113, 80.5), (107.5, 79), (102, 77), (96, 75), (91, 73)], quang)
+chi(AF, 'upF', 'foreF', 'shF', 'elF', 'wrF', 6.2, sang)
+M = nen([(120.5, 67), (121.5, 61), (125, 59.5), (125, 54), (129, 52.5), (133.5, 56), (135, 63.5), (132, 67.5), (128, 71), (123.5, 70.5)], nenc)
+put('hand', anh(M, sang, vien(M)))
+a = math.radians(math.degrees(math.atan2(J['wrF'][0] - J['elF'][0], J['wrF'][1] - J['elF'][1])) - math.degrees(math.atan2(J['wrB'][0] - J['elB'][0], J['wrB'][1] - J['elB'][1]))); im = new(); g_ = anh(NAM, sang, vien(NAM))  # nắm đấm tay sau xoay theo hướng cẳng tay trước (doll.js lấy hướng đó làm gốc)
+for y in range(48, 92):
+    for x in range(105, 142):
         dx, dy = x + .5 - J['wrF'][0], y + .5 - J['wrF'][1]; u, v = int(J['wrB'][0] + dx * math.cos(a) - dy * math.sin(a)), int(J['wrB'][1] + dx * math.sin(a) + dy * math.cos(a))
         c = g_.getpixel((u, v)) if 0 <= u < W0 and 0 <= v < H0 else (0, 0, 0, 0)
         if c[3]: im.putpixel((x, y), c)
 put('fistB', im)
-# ---- đầu
+# ---- đầu, tai nghe và cổ
+DAU = vung([(80, 28.5), (89, 29), (94, 33.5), (96.5, 40), (95.5, 45), (93.5, 47), (93.5, 54), (90.5, 58), (87, 61), (83, 62), (80, 63), (77, 62), (74.5, 57), (73.5, 54), (68, 53.5), (66.5, 49), (68, 45), (69.5, 43), (70, 37), (73, 33), (76, 30)], cua)
 def dau(sua={}):
     def f(q):
         if q in sua: return hx(sua[q])
         r, g, b = C(q)
-        if lum((r, g, b)) < 60 and r < g + 14: return (min(255, int(r * 1.35 + 8)), min(255, int(g * 1.3 + 7)), min(255, int(b * 1.3 + 10)), 255)
+        if lum((r, g, b)) < 60 and r < g + 14: return (min(255, int(r * 1.3 + 8)), min(255, int(g * 1.25 + 7)), min(255, int(b * 1.2 + 8)), 255)
     return anh(DAU, f, vien(DAU))
 o = lambda x0, y0, x1, y1, c: {(x, y): c for y in range(y0, y1) for x in range(x0, x1)}
-MAT = {**o(88, 56, 92, 58, '#f3ece4'), **o(89, 56, 91, 58, '#1c1012'), (89, 56): '#6b4a3a', **o(97, 56, 100, 58, '#f3ece4'), **o(97, 56, 99, 58, '#1c1012'), (97, 56): '#6b4a3a'}  # mắt nét hơn bản nén jpeg
-DA = '#d09c70'; put('head', dau(MAT)); put('headB', dau({**o(88, 55, 93, 58, DA), **o(96, 55, 100, 58, DA), **o(88, 57, 92, 58, '#4a2a20'), **o(97, 57, 100, 58, '#4a2a20')})); put('headS', dau({**MAT, **o(91, 63, 97, 67, DA), **o(92, 63, 97, 66, '#4a1a18'), **o(92, 63, 97, 64, '#f4efe8'), **o(92, 66, 97, 67, '#b56a55')}))
+MAT = {**o(80, 49, 84, 51, '#f3ece4'), **o(81, 49, 83, 51, '#1c1012'), **o(88, 49, 92, 51, '#f3ece4'), **o(89, 49, 91, 51, '#1c1012')}
+DA = '#c89070'; put('head', dau(MAT)); put('headB', dau({**o(80, 49, 84, 51, DA), **o(88, 49, 92, 51, DA), **o(80, 50, 84, 51, '#4a2a20'), **o(88, 50, 92, 51, '#4a2a20')})); put('headS', dau({**MAT, **o(83, 55, 89, 59, DA), **o(84, 55, 89, 58, '#4a1a18'), **o(84, 55, 89, 56, '#f4efe8')}))
 # ---- ảnh xem thử ghép lại
 vs = new()
 for n in ('upB', 'foreB', 'handB', 'footB', 'shinB', 'thighB', 'pelvis', 'footF', 'shinF', 'thighF', 'torso', 'head', 'upF', 'foreF', 'hand'): vs.alpha_composite(OUT[n][0], OUT[n][1:])
@@ -118,3 +124,14 @@ khoi = '/* <parts2> dạng 2: tờ mảnh và bảng vị trí, sinh bởi ve_da
 if '<parts2>' in s: a = s.index('/* <parts2>'); b = s.index('/* </parts2> */\n') + len('/* </parts2> */\n'); s = s[:a] + khoi + s[b:]
 else: a = s.index('const $ = id'); s = s[:a] + khoi + s[a:]
 open(P('rig.js'), 'w', encoding='utf8').write(s); print(sh.size, len(buf.getvalue()))
+
+# ---- dạng 1 dùng chung mặt với dạng 2: chép ba đầu sang tờ mảnh dạng 1 (đặt theo cổ), chạy lại nhiều lần vẫn đúng
+s = open(P('rig.js'), encoding='utf8').read()
+m1 = re.search(r'const FORM1 = (\{.*?\});', s); F1 = json.loads(m1.group(1)); i1 = re.search(r"IMG1.src = 'data:image/png;base64,([^']+)'", s)
+s1 = Image.open(io.BytesIO(base64.b64decode(i1.group(1)))).convert('RGBA'); cao = F1.setdefault('H1', s1.height); n1 = F1['J']['neck']
+heads = [OUT[n] for n in ('head', 'headB', 'headS')]; m = Image.new('RGBA', (s1.width, cao + max(i.height for i, _, _ in heads) + 2), (0, 0, 0, 0)); m.paste(s1.crop((0, 0, s1.width, cao)), (0, 0)); X = 1
+for n, (i, x, y) in zip(('head', 'headB', 'headS'), heads):
+    m.paste(i, (X, cao + 1)); F1['tab'][n] = [X, cao + 1, i.width, i.height, round(n1[0] + x - J['neck'][0]), round(n1[1] + y - J['neck'][1])]; X += i.width + 1
+buf = io.BytesIO(); m.save(buf, 'PNG'); s = s[:i1.start(1)] + base64.b64encode(buf.getvalue()).decode() + s[i1.end(1):]
+s = s[:m1.start(1)] + json.dumps(F1, separators=(',', ':')) + s[m1.end(1):]
+open(P('rig.js'), 'w', encoding='utf8').write(s)

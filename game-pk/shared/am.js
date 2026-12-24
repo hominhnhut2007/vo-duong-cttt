@@ -122,7 +122,7 @@ window.AM = (() => {
   }
 
   /* ---------- trúng đòn: trọng tài gọi. dmg là sát thương thật, tức đã nhân cân bằng ---------- */
-  const OWN = { nhut: 1, rage: 1, khoi: 1, tuan: 1, khoa: 1, khoax: 1, nguyen: 1 }; // viewer.js của họ đã có tiếng va chạm: ở đây chỉ thêm phần nền
+  const OWN = { nhut: 1, rage: 1, khoi: 1, tuan: 1, khoa: 1, khoax: 1, apollo: 1, nguyen: 1 }; // viewer.js của họ đã có tiếng va chạm: ở đây chỉ thêm phần nền
   const BODY = { khuong: (m, k) => m.form === 1 ? 'chem' : k < 2 ? 'chem' : 'nang', long: () => 'go' };
   let boomAt = 0;
   function hit(A, D, { dmg, kind, block, armor, parry, dead, x }) {

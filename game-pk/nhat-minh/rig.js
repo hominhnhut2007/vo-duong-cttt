@@ -68,9 +68,7 @@ const LEN = { tL: lenOf('hipB', 'kneeB'), kL: lenOf('kneeB', 'ankB'), tR: lenOf(
 const FOOTB = FY - JT.ankB[1], FOOTF = FY - JT.ankF[1];
 const r1 = v => Math.round(v * 10) / 10;
 const IDLE = { x: 0, y: 0, rot: 0, torso: 6, head: 0, aB: r1(REFA.aB), fB: r1(REFA.fB), aF: r1(REFA.aF), fF: r1(REFA.fF), tL: r1(REFA.tL), kL: r1(REFA.kL), tR: r1(REFA.tR), kR: r1(REFA.kR), al: 1, sw: 0, eye: 0, n: 143.3, m: 5.2, g: 0 };
-const spr = document.createElement('canvas'); spr.width = LOW_W; spr.height = LOW_H;
-const sctx = spr.getContext('2d', { willReadFrequently: true });
-const lay = document.createElement('canvas'); lay.width = LOW_W; lay.height = LOW_H; const lctx = lay.getContext('2d', { willReadFrequently: true }); // lớp nháp cho từng chi, để kẻ viền riêng
+const sctx = STYLE.soft(LOW_W, LOW_H), lctx = STYLE.soft(LOW_W, LOW_H); // người và lớp nháp cho từng chi (để kẻ viền riêng), ghép trong bộ nhớ: shared/style.js
 const VIO = '#8b4fe0', VIO_H = '#d2adff'; let SPOTS = [];
 /* phóng mảnh lên 8 lần kiểu Scale2x (giữ mép gọn) rồi mới xoay: xoay xong mép vẫn sạch, không răng cưa */
 const BIG = {}, NEAR = 40;
@@ -86,7 +84,7 @@ function big(n) {
     }
     s = o; w *= 2; h *= 2;
   }
-  c = document.createElement('canvas'); c.width = w; c.height = h; x = c.getContext('2d'); x.putImageData(new ImageData(new Uint8ClampedArray(s.buffer), w, h), 0, 0); return BIG[n] = c;
+  c = document.createElement('canvas'); c.width = w; c.height = h; x = c.getContext('2d'); x.putImageData(new ImageData(new Uint8ClampedArray(s.buffer), w, h), 0, 0); c.px = s; return BIG[n] = c;
 }
 IMG.addEventListener('load', () => { for (const n in PT) big(n); });
 // dán mảnh n sao cho khớp j của ảnh mẫu nằm ở (x, y); da: xoay thêm bao nhiêu độ so với ảnh mẫu, dương là đưa ra trước (với tay, chân)
@@ -110,14 +108,6 @@ function skel(p) {
 function handPos(p) { const h = skel(p).grip; return [h[0] / SPRK, h[1] / SPRK]; } // nắm tay trước, đơn vị khung cũ (vệt mực, xích côn)
 const HOLD = 13.8, HOLDA = 8.3, CHAIN = [[4.6, -8.5], [7.1, -9.5], [8.2, -5.5], [8.6, -.6], [8.6, 6], [10.6, 28]]; // đầu thanh cầm cách nắm tay; xích và thanh treo lúc đứng yên, tính từ nắm tay
 const ROPE = CHAIN.slice(1).map((q, i) => Math.hypot(q[0] - CHAIN[i][0], q[1] - CHAIN[i][1]) / SPRK);
-// viền cho chi: chỗ ruột sáng kề nền trống mà chưa có viền thì kẻ thêm 1 điểm ảnh
-function edge(c, cx, cy) {
-  const x0 = clamp(Math.round(cx) - 95, 0, LOW_W - 1), y0 = clamp(Math.round(cy) - 105, 0, LOW_H - 1), w = Math.min(190, LOW_W - x0), h = Math.min(190, LOW_H - y0), im = c.getImageData(x0, y0, w, h), d = im.data, A = [];
-  const lit = i => d[i + 3] > 127 && d[i] * 3 + d[i + 1] * 6 + d[i + 2] > 740;
-  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = (y * w + x) * 4; if (d[i + 3] > 127) continue; if (lit(i - 4) || lit(i + 4) || lit(i - w * 4) || lit(i + w * 4)) A.push(i); }
-  const u = sctx.getImageData(x0, y0, w, h).data; // viền rơi lên thân người thì chỉ là nếp bóng, rơi ra ngoài mới là viền đen
-  for (const i of A) { const on = u[i + 3] > 127 && u[i] + u[i + 1] + u[i + 2] > 200; for (let k = 0; k < 3; k++) d[i + k] = on ? u[i + k] * .58 : [31, 19, 34][k]; d[i + 3] = 255; } c.putImageData(im, x0, y0);
-}
 function chainLine(c, P, form, t) { // xích: mỗi bước một mắt, sáng tối so le như ảnh mẫu; dạng 2 thêm viền đen
   const Q = []; for (let i = 0; i + 1 < P.length; i++) { const [a, b] = [P[i], P[i + 1]], n = Math.max(1, Math.round(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])))); for (let k = 0; k < n; k++) Q.push([Math.round(lerp(a[0], b[0], k / n)), Math.round(lerp(a[1], b[1], k / n)), Math.abs(b[0] - a[0]) > Math.abs(b[1] - a[1])]); }
   if (form === 2) { c.fillStyle = '#120c14'; for (const [x, y] of Q) c.fillRect(x - 1, y - 1, 3, 3); Q.forEach(([x, y], i) => { c.fillStyle = ['#cfcdd6', '#8d8b98', '#4a4754', '#17111a'][i % 4]; c.fillRect(x, y, 1, 1); }); return; } // xích bạc viền đen như ảnh mẫu dạng 2
@@ -143,11 +133,11 @@ function hole(x, y, r, t, seed = 0) { // lỗ xoáy đen, viền vảy rồng s�
 
 /* opt.bare: cởi trần dù đang ở số liệu dạng 1 (cảnh chuyển dạng). opt.still: dáng đứng, dán đúng ảnh mẫu; opt.bob, opt.nod, opt.sway: nhịp thở của thân, đầu và côn (0 hoặc 1 điểm ảnh) */
 function pixelBody(p, form, tint, holes = {}, t = 0, opt = {}) {
-  sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.clearRect(0, 0, LOW_W, LOW_H); sctx.imageSmoothingEnabled = lctx.imageSmoothingEnabled = false;
-  const still = !!opt.still, bob = still ? opt.bob || 0 : 0, two = form === 2, bare = two || !!opt.bare, K = skel(p), at = q => [SX + q[0], SY + q[1]], up = q => [SX + q[0], SY + q[1] + bob], hip = at(K.pel);
+  sctx.clear();
+  const still = !!opt.still, bob = still ? opt.bob || 0 : 0, two = form === 2, bare = two || !!opt.bare, K = skel(p), at = q => [SX + q[0], SY + q[1]], up = q => [SX + q[0], SY + q[1] + bob], hip = at(K.pel), ex = clamp(Math.round(hip[0]) - 95, 0, LOW_W - 1), ey = clamp(Math.round(hip[1]) - 105, 0, LOW_H - 1);
   const layer = (fn, rim = true) => { // vẽ một chi lên lớp nháp, kẻ viền, rồi chồng lên người
-    lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, LOW_W, LOW_H); if (p.rot) { lctx.translate(...hip); lctx.rotate(p.rot * R); lctx.translate(-hip[0], -hip[1]); }
-    fn(lctx); lctx.setTransform(1, 0, 0, 1, 0, 0); if (rim) edge(lctx, ...hip); sctx.drawImage(lay, 0, 0);
+    lctx.clear(); lctx.save(); if (p.rot) { lctx.translate(...hip); lctx.rotate(p.rot * R); lctx.translate(-hip[0], -hip[1]); }
+    fn(lctx); lctx.restore(); if (rim) lctx.edge(sctx, ex, ey, Math.min(190, LOW_W - ex), Math.min(190, LOW_H - ey), 740, 200, .58, [31, 19, 34]); sctx.over(lctx);
   };
   const L2 = two ? '2' : '', U2 = bare ? '2' : '', air = Math.max(0, -p.y * SPRK - 2) / 8;
   const leg = s => layer(c => {
@@ -175,8 +165,7 @@ function pixelBody(p, form, tint, holes = {}, t = 0, opt = {}) {
   { const q = at(K.neck); layer(c => piece(c, 'head' + U2, 'neck', q[0], q[1] + (still ? opt.nod || 0 : 0), -(K.dT * .35 + p.head)), false); }
   arm('F', opt.unarmed ? null : (c, h) => nunchaku(c, h, p, form, t, still, opt.sway || 0));
   SPOTS.forEach((s, i) => { if (s.type === 'arm' && holes.arm) hole(s.x, s.y, s.r, t, i); });
-  if (tint) { sctx.globalCompositeOperation = 'source-atop'; sctx.fillStyle = tint; sctx.fillRect(0, 0, LOW_W, LOW_H); sctx.globalCompositeOperation = 'source-over'; }
-  return spr;
+  return sctx.flush(tint);
 }
 /* đầu cho cảnh cận mặt */
 const HW = 64, HH = 66, HEADS = { 1: [Object.assign(document.createElement('canvas'), { width: HW, height: HH })] };

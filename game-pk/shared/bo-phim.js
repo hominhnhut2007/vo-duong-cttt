@@ -94,7 +94,7 @@ const BOPHIM = (() => {
       if (n === 'tf' || n === 'cap') { if (me.an === 'j1' && me.t < 9 || me.an === 'jump' && me.t < 12) { me.alt = me.vy = 0; me.play('idle'); } return goc(n); }
       if (n === 'vi' && !S.vi) n = S.qz ? 'qz' : 'wi'; if (n === 'wi' && !S.wi) n = 'i';
       const m = S[n]; if (!m || !m.moi || me.bkx) return goc(n);
-      if (me.axeOut) return;
+      if (me.axeOut || me.away) return; // rìu, cầu, giáo còn đang bay
       const free = FREE.includes(me.an), khong = KHONG.includes(n);
       if (khong && free) { me.nku = me.nki = 0; me.vy = 8.4; go('jump'); } // nút bấm ở trang xem: tự nhảy rồi ra chiêu
       if (khong) { if (me.an !== 'jump' || (n === 'ku' ? me.nku >= 2 : me.nki >= 1)) return; } // một lần rời đất: hai K+U, một K+I

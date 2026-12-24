@@ -1,6 +1,6 @@
 /* Chiêu mới của Hồ Bố: K+U, K+I ở hai dạng, tuyệt chiêu dạng 1 (W+I), chiêu W+I dạng 2. Khung chung: shared/bo-phim.js */
 {
-  const { P, them, trung, nguc, gan, treo, lao, dan, no, giu, ten } = BOPHIM; BOPHIM.hs = [1.53, 1.8, 1];
+  const { P, them, trung, nguc, gan, treo, lao, dan, no, giu, ten } = BOPHIM; BOPHIM.hs = [1.53, 3.8, 1];
   const KHUYU = { torso: 28, tL: -46, kL: -64, tR: 60, kR: 4, x: 0 }, VANG = '#ffd94a', LAM = '#6fd8ff';
   const NEM = { torso: 26, aF: 50, fF: 58, aB: -60, fB: -20, x: 0, tL: -20, kL: -64, tR: 48, kR: -30 };
 
