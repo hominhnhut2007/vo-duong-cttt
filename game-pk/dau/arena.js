@@ -885,9 +885,11 @@ function hushDom() { for (const k of ['say0', 'say1', 'name0', 'name1']) if (el(
 function toMenu() { if (NET.role) netLeave(); hushDom(); if (window.AM) AM.leave(); scene = 'menu'; overlay = menuGo = null; pick = null; for (const k in held) held[k] = 0; }
 // step: 0, 1 võ sinh của P1, P2 · 2, 3 hỗ trợ của P1, P2 · 4 sàn đấu
 const newPick = () => ({ step: 0, cur: [IDS.indexOf(p1), Math.max(0, IDS.indexOf(p2))], cs: [IDS.length + 1, IDS.length + 1], sup: [null, null], chosen: [null, null], map: mapIdx });
-function launch() { // chốt chọn: nạp hai võ sinh rồi vào trận
+let trip = null; // chuyến bay tới sàn đấu: done/of là số võ sinh đã nạp, ok là nạp xong hết
+function launch() { // chốt chọn: nạp võ sinh trong lúc màn chờ bay tới hành tinh, drawLoad mở trận khi cả hai xong
   p1 = pick.chosen[0]; p2 = pick.chosen[1]; sps = [0, 1].map(i => pick.sup && pick.sup[i] || null); mapIdx = pick.map; scene = 'load'; ready = false;
-  start().then(() => { ready = true; scene = 'fight'; }).catch(e => { el('err').textContent = 'Không mở được sân đấu: ' + e.message; console.error(e); toMenu(); });
+  for (const k in stood) delete stood[k]; const L = trip = { done: 0, of: 2 + sps.filter(Boolean).length, bar: 0 };
+  start().then(() => { L.ok = true; }).catch(e => { el('err').textContent = 'Không mở được sân đấu: ' + e.message; console.error(e); toMenu(); });
 }
 function uiKey(code, who = 'local') { // tiếng bấm: so trước và sau, có đổi gì mới kêu
   const look = () => [menuGo ? 'go' : scene, overlay, menuSel, optSel, pick && [pick.step, pick.map, pick.cur.join(), pick.chosen.join(), pick.cs].join('|'), RULES.hp.join() + RULES.sec, slowMo, !!STYLE.fast], a = look(), done = uiKey0(code, who), b = look(), diff = i => a[i] !== b[i];
@@ -899,7 +901,7 @@ function uiKey0(code, who) {
   const up = ['KeyW', 'ArrowUp'].includes(code), dn = ['KeyS', 'ArrowDown'].includes(code), lf = ['KeyA', 'ArrowLeft'].includes(code), rt = ['KeyD', 'ArrowRight'].includes(code);
   const ok = ['KeyJ', 'Enter', 'Space', 'Numpad1', 'Comma'].includes(code), back = ['KeyK', 'Escape', 'Backspace', 'Numpad2', 'Period'].includes(code);
   if (!(up || dn || lf || rt || ok || back)) return false;
-  if (scene === 'load') return true;
+  if (scene === 'load') { if (ok) trip.skip = true; return true; }
   if (overlay === 'online') { if (up || dn) optSel = 1 - optSel; if (ok) { if (optSel === 0) { overlay = 'host'; netHost(); } else { overlay = 'join'; NET.input = ''; NET.msg = ''; } } if (back) overlay = null; return true; }
   if (overlay === 'host' || overlay === 'join') { if (back) { netLeave(); overlay = 'online'; } return true; }
   if (overlay === 'netmsg') { if (ok || back) overlay = null; return true; }
@@ -948,16 +950,15 @@ function panel(x, y, w, h, on) { // khung gỗ sơn mài viền vàng, bốn gó
 let fadeOf = 'menu', fadeAt = -1e9;
 function drawUI(ts) {
   uiT++; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
-  if (scene === 'menu' || scene === 'load' && !pick) drawMenu(ts); else drawSelect(ts);
-  if (scene !== fadeOf && scene !== 'load') { fadeOf = scene; fadeAt = ts; }
+  if (scene === 'load') return drawLoad(ts); if (scene === 'menu') drawMenu(ts); else drawSelect(ts);
+  if (scene !== fadeOf) { fadeOf = scene; fadeAt = ts; }
   if (overlay) drawOverlay();
   if (ts - fadeAt < 350) { ctx.fillStyle = `rgba(6,4,12,${1 - (ts - fadeAt) / 350})`; ctx.fillRect(0, 0, 800, 450); }
-  if (scene === 'load') { ctx.fillStyle = 'rgba(10,8,24,.55)'; ctx.fillRect(0, 0, 800, 450); outlined('ĐANG VÀO TRẬN…', 400, 230, 22, '#ffe04a', 'center'); }
 }
-function plate(y, now) { // bảng tên dưới bệ xoay, hai mũi tên nhấp nhô
+function plate(y, now, tip = 'A/D xoay bệ') { // bảng tên dưới bệ xoay, hai mũi tên nhấp nhô
   const a = Math.round(Math.abs(Math.sin(now * 3)) * 4); ctx.globalAlpha = 1; panel(250, y, 300, 44);
   for (const d of [-1, 1]) { ctx.fillStyle = '#ffe04a'; for (let i = 0; i < 6; i++) ctx.fillRect(400 + d * (176 + a - i * 2) - 1, y + 21 - i * 2, 2, i * 4 + 2); }
-  outlined('A/D xoay bệ', 14, y + 38, 11, '#e8d8c0');
+  outlined(tip, 14, y + 38, 11, '#e8d8c0');
 }
 function drawMenu(ts) {
   if (overlay) DIEN.skip(); const q = DIEN.draw(ctx, ts, menuSel, menuGo ? 2 : overlay ? 1 : 0), m = MENU[q.i];
@@ -972,14 +973,24 @@ function drawTop(title, col) {
   ctx.fillStyle = '#2c1118'; ctx.fillRect(0, 0, 800, 36); ctx.fillStyle = '#c79a3a'; ctx.fillRect(0, 35, 800, 2); ctx.fillStyle = '#14090e'; ctx.fillRect(0, 37, 800, 2);
   outlined(title, 20, 25, 17, col); outlined(NET.role === 'host' ? 'ĐẤU ONLINE · PHÒNG ' + NET.code : MODE_NAME[mode] || '', 780, 24, 12, '#ffe04a', 'right');
 }
-function drawMaps(ts) { // chọn sàn: mỗi sàn một mô hình trên bệ xoay, sàn đang chọn làm nền phía sau
+const mini = document.createElement('canvas'); mini.width = 144; mini.height = 81;
+function drawMaps(ts) { // chọn sàn: mỗi sàn một hành tinh trên quỹ đạo, khung nhỏ góc trên cho xem trước sàn
   const q = DIEN.spin(ts, pick.map), m = MAPS[q.i]; if (q.clear === 1) DIEN.warm();
   if (m.live) SAN.draw(ctx, .35); else SAN.wide(ctx, m.id, Math.sin(uiT / 260) * 300, 0, .3);
-  ctx.fillStyle = `rgba(14,8,20,${.9 - .42 * q.clear})`; ctx.fillRect(0, 0, 800, 450); // nền đổi đúng lúc tối nhất, giữa hai tượng
-  DIEN.ring(ctx, q); drawTop('CHỌN SÀN', '#fff6e0');
+  const g = mini.getContext('2d'); g.drawImage(cv, 0, 0, 144, 81); g.fillStyle = `rgba(14,8,20,${1 - q.clear})`; g.fillRect(0, 0, 144, 81);
+  DIEN.space(ctx, q); panel(14, 50, 152, 89); ctx.drawImage(mini, 18, 54); drawTop('CHỌN SÀN', '#fff6e0');
   const team = sl => CHARS[pick.chosen[sl]].name + (pick.sup[sl] ? ' + ' + CHARS[pick.sup[sl]].name : ''); outlined(team(0), 384, 24, 12, COLORS[pick.chosen[0]], 'right'); outlined('VS', 400, 24, 11, '#fff6e0', 'center'); outlined(team(1), 416, 24, 12, COLORS[pick.chosen[1]]);
-  plate(402, q.now); outlined('J vào trận · K quay lại', 786, 440, 11, '#e8d8c0', 'right');
+  plate(402, q.now, 'A/D đổi hành tinh'); outlined('J vào trận · K quay lại', 786, 440, 11, '#e8d8c0', 'right');
   ctx.globalAlpha = q.clear; outlined(m.name, 400, 421, 16, '#ffe04a', 'center'); outlined(m.desc, 400, 439, 10, '#fff6e0', 'center'); ctx.globalAlpha = 1;
+}
+function drawLoad(ts) { // màn chờ: bay tới hành tinh của sàn, thanh tải chạy theo số võ sinh nạp xong, ngắn nhất 2 giây (J bỏ qua)
+  const L = trip, m = MAPS[mapIdx], t = (ts - (L.at ||= ts)) / 1000; L.bar = Math.min(L.ok ? 1 : L.done / L.of * .95, L.skip ? 1 : t / 2, L.bar + Math.min(50, ts - last) / 400); if (L.bar >= 1) L.end ||= ts;
+  const go = L.end ? Math.min(1, (ts - L.end) / 420) : 0, u = 1 - (1 - Math.min(1, t / 2)) ** 3; DIEN.fly(ctx, mapIdx, ts / 1000, 142 + 4 * u + 250 * go ** 3, 47 + 11 * u + 270 * go ** 3, Math.min(1, t) + go * 2);
+  drawTop('VÀO TRẬN', '#fff6e0'); outlined(m.name, 400, 66, 24, '#ffe04a', 'center');
+  [p1, p2].forEach((id, sl) => { const r = sl === 1, al = r ? 'right' : 'left', tx = r ? 780 : 20, s = sps[sl]; if (s) stand(s, sl, true, true, ts); stand(id, sl, false, true, ts); panel(r ? 606 : 10, 388, 184, 34); outlined(CHARS[id].name, tx, s ? 403 : 410, 14, COLORS[id], al); if (s) outlined('Hỗ trợ: ' + CHARS[s].name, tx, 417, 10, COLORS[s], al); });
+  panel(220, 396, 360, 18); ctx.fillStyle = '#14090e'; ctx.fillRect(224, 400, 352, 10); const w = Math.floor(L.bar * 44) * 8; ctx.fillStyle = '#d0942e'; ctx.fillRect(224, 400, w, 10); ctx.fillStyle = '#ffe07a'; ctx.fillRect(224, 400, w, 4);
+  outlined(L.ok ? 'Sẵn sàng!' : `Đang gọi võ sinh ${Math.min(L.of, L.done + 1)}/${L.of}`, 400, 432, 12, '#fff6e0', 'center');
+  if (go) { ctx.fillStyle = `rgba(${DIEN.air(mapIdx)},${go ** 2})`; ctx.fillRect(0, 0, 800, 450); } if (go === 1) { ready = true; scene = 'fight'; }
 }
 const stood = {}; // võ sinh vừa đổi ở từng chỗ đứng thì bước vào từ mép màn
 function stand(id, sl, back, sure, ts) { // võ sinh cỡ thật ở góc dưới, mặt nhìn vào giữa. back: người hỗ trợ, đứng sau lưng, lùi vào trong và tối hơn
@@ -1163,7 +1174,7 @@ addEventListener('keydown', e => { if (overlay === 'host' && e.code === 'KeyC' &
 /* ---------- mở trận ---------- */
 async function start() {
   SIDES.length = 0; held.length = 0; wins = [0, 0];
-  const list = await Promise.all([loadChar(p1, 0), loadChar(p2, 1), ...sps.map((id, i) => id ? loadChar(id, 2 + i) : null)]);
+  const L = trip, one = (id, slot) => loadChar(id, slot).then(s => { L.done++; return s; }), list = await Promise.all([one(p1, 0), one(p2, 1), ...sps.map((id, i) => id ? one(id, 2 + i) : null)]);
   SIDES.push(...list.slice(0, 2)); SUPS[0] = list[2]; SUPS[1] = list[3]; spawn(); render(); buttons();
   const th = SIDES.find(s => s.id === 'thac'); thacAudio = th && th.audioOn || null;
 }
