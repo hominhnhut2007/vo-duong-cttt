@@ -17,12 +17,12 @@ const POINT = { torso: 6, aF: 92, fF: 92, aB: -44, fB: -30 }; // chỉ tay ra l�
 
 const A1 = {
   ...HURT, jump: JUMP, guard: GUARD,
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 24); return { torso: 7 + s, head: -4, aF: 38 + s * 2, fF: 84 + s * 3, aB: -34 - s, fB: 38 + s * 2, tL: -48, kL: -2 + s, tR: 50, kR: 10 - s }; } },
+  idle: { loop: 1, f: () => ({}) }, // đứng yên = đúng ảnh mẫu, nhịp thở do Actor.draw lo
   run: { loop: 1, f: t => runPose(t, 20) },
   j1: { n: 'Móc Phải', k: [[3, { torso: -6, aF: -20, fF: 80 }], [4, { torso: 18, aF: 84, fF: 96, x: 16 }, { arc: [44, -122, 50, -70, 50], hit: [20, 120, 2] }], [6, { torso: 14, aF: 76, fF: 100, x: 16 }]] },
   j2: { n: 'Đá Vòng', k: [[4, { torso: -8, ...CROUCH, x: 16 }], [5, { flip: 0, torso: -34, y: -14, tR: 112, kR: 100, fR: 20, tL: -12, kL: -8, aF: -30, fF: 20, aB: -90, fB: -60, x: 36 }, { arc: [36, -112, 76, -90, 70], hit: [22, 135, 2], streak: 1 }], [7, { torso: -16, tR: 50, kR: 20, x: 36 }]] },
   j3: { n: 'Lốc Xích', k: [[5, { torso: -10, aF: 150, fF: 190, aB: -120, fB: -160, x: 36, red: 1, cast: 1 }, { whirl: 26 }], [8, { torso: 8, aF: 100, fF: 100, aB: -100, fB: -100, x: 46, red: 1, cast: 1 }, { hit: [14, 200, 1] }], [9, { torso: 4, aF: 120, fF: 150, aB: -80, fB: -60, x: 52, red: 1, cast: 1 }, { hit: [14, 260, 1], shake: 4 }]] },
-  j4: { n: 'Móc Trời', k: [[6, { torso: 34, ...CROUCH, aF: 30, fF: 10, x: 52, red: 1 }], [7, { flip: 0, torso: -20, head: -16, y: -46, aF: 164, fF: 186, aB: -40, fB: -10, tR: 70, kR: -20, tL: -10, kL: -40, x: 64, red: 1, cast: 1 }, { lift: 1, shake: 8 }], [16, { flip: 0, torso: -12, head: -14, y: -40, aF: 156, fF: 180, tR: 60, kR: -10, tL: -12, kL: -36, x: 64, red: 1, cast: 1 }]] },
+  j4: { n: 'Móc Trời', k: [[6, { torso: 34, ...CROUCH, aF: 30, fF: 10, x: 52, red: 1 }], [7, { flip: 0, torso: -20, head: -16, y: -46, aF: 146, fF: 172, aB: -40, fB: -10, tR: 70, kR: -20, tL: -10, kL: -40, x: 64, red: 1, cast: 1 }, { lift: 1, shake: 8 }], [16, { flip: 0, torso: -12, head: -14, y: -40, aF: 140, fF: 166, tR: 60, kR: -10, tL: -12, kL: -36, x: 64, red: 1, cast: 1 }]] },
   j5: { n: 'Đập Trời', k: [[7, { flip: 0, y: -120, torso: -26, aF: 186, fF: 210, aB: 160, fB: 196, tR: 66, kR: -30, tL: 20, kL: -70, x: 70, red: 1, cast: 1 }], [5, { flip: 0, y: -84, torso: 40, aF: 44, fF: 20, aB: 40, fB: 16, tR: 70, kR: 30, tL: -30, kL: -80, x: 76, red: 1, cast: 1 }, { slam: 1 }], [16, { torso: 30, ...CROUCH, aF: 40, fF: 20, x: 76, red: 1 }]] },
   sj: { n: 'Quét Xích', k: [[8, { torso: 26, ...CROUCH, aF: -70, fF: -40, red: 1 }], [7, { torso: 40, ...CROUCH, aF: 60, fF: 66, x: 18, red: 1, cast: 1 }, { sweep: 1, hit: [40, 200, 4, 'down'], shake: 6 }], [13, { torso: 34, ...CROUCH, x: 16 }]] },
   kj: { n: 'Cước Không', air: 1, k: [[8, { flip: 0, torso: -6, tL: 10, kL: -70, tR: 60, kR: -40, aF: 60, fF: 130, aB: -40, fB: 10, red: 1 }], [12, { flip: 0, torso: -20, tR: 66, kR: 62, fR: 20, tL: -20, kL: -70, aF: -10, fF: 30, aB: -90, fB: -70, x: 24, red: 1 }, { arc: [40, -74, 90, -40, 90], hit: [45, 125, 7, 'down'] }], [10, { flip: 0, torso: -8, tR: 40, kR: 10, tL: -18, kL: -40, x: 24 }]] },
@@ -43,11 +43,11 @@ const A1 = {
 
 const LOW = { tL: -66, kL: -30, tR: 74, kR: -6 };
 const FLY = { flip: 0, air: true, tL: -40, kL: -86, tR: 56, kR: 6, fL: 30, fR: 10 };
-const F = { air: true, flip: 0, tL: -5, kL: -12, tR: 9, kR: -4, fL: 18, fR: 22 };
+const F = { air: true, flip: 0, tL: AGILE.tL, kL: AGILE.kL, tR: AGILE.tR, kR: AGILE.kR, fL: 0, fR: 0 }; // chân thả lỏng đúng ảnh mẫu
 const CMD = { torso: 1, head: -2, aF: 74, fF: 96, aB: -16, fB: -4 }; // nâng điện thoại ra lệnh
 const A2 = {
   ...HURT, jump: JUMP, guard: { k: [[1e9, { ...F, y: -18, torso: -3, aF: 50, fF: 140, aB: 20, fB: 120 }]] },
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 34), c = Math.sin(t / 34 - .9); return { ...F, y: -6 + s * 3, torso: 3 + c, head: -2, aF: 22 + c * 2, fF: 66 + c * 3, aB: -10 - c * 2, fB: 6 + c * 3, tL: -7 + c, kL: -13 + c, tR: 9 - c, kR: 3 - c, fL: 22, fR: 18 }; } },
+  idle: { loop: 1, f: t => ({ ...F, y: -9 + Math.sin(t / 26) * 4 }) }, // lơ lửng nhấp nhô, dáng người đúng ảnh mẫu
   run: { loop: 1, f: t => { const s = Math.sin(t / 10), c = Math.sin(t / 10 - .9); return { ...F, y: -20 + s * 3, torso: 13 + s * 2, head: -8 - s, tL: -14 - s * 7, kL: -32 - c * 10, tR: 4 + s * 7, kR: -22 + c * 9, aF: 28 + s * 7, fF: 80 + c * 11, aB: -32 - s * 9, fB: -14 - c * 10 }; } }, // lướt: tay chân đong đưa trễ theo thân
   j1: { n: 'Điểm Xạ', k: [[4, { ...F, y: -24, torso: -4, aF: 40, fF: 140 }], [4, { ...F, y: -24, torso: 8, aF: 92, fF: 92, aB: -40, fB: -20, x: 8 }, { combo: 1, hit2: 0 }], [10, { ...F, y: -24, torso: 4, aF: 84, fF: 96, x: 8 }]] },
   j2: { n: 'Chéo Hoả', k: [[4, { ...F, y: -30, torso: -6, aF: -20, fF: 30, aB: 120, fB: 170, x: 8 }], [5, { ...F, y: -30, torso: 14, aF: 130, fF: 150, aB: 40, fB: 60, tL: -20, kL: -40, x: 16 }, { combo: 2 }], [12, { ...F, y: -28, torso: 8, aF: 110, fF: 130, x: 16 }]] },

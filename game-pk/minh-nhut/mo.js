@@ -38,9 +38,9 @@ function cutBack() { // cột sáng quỹ đạo và vầng ngắm sau lưng lú
 
 /* ---------- đồ nghề vẽ ---------- */
 function fig(p, form, x, y, k, o = {}) { // người phóng to; o.mirror: bóng lật dưới vũng nước
-  const s = pixelBody(p, form, o.tint); g.save(); g.imageSmoothingEnabled = false; const al = g.globalAlpha * (o.al ?? 1);
-  if (o.mirror) { g.globalAlpha = al * .22; g.save(); g.translate(Math.round(x + (o.wob || 0)), Math.round(y)); g.scale(k, -k * .55); g.drawImage(s, -SX, -SY); g.restore(); }
-  g.globalAlpha = al; g.translate(Math.round(x), Math.round(y)); if (o.rot) g.rotate(o.rot); g.scale(k, k); g.drawImage(s, -SX, -SY); g.restore(); return EYES;
+  const s = than(p, form, o.tint, { min: 1 }), ox = BODY1.SX, oy = BODY1.SY, E_ = EYES; k /= SPRK; /* khung vẽ đã ở cỡ sân */ g.save(); g.imageSmoothingEnabled = false; const al = g.globalAlpha * (o.al ?? 1);
+  if (o.mirror) { g.globalAlpha = al * .22; g.save(); g.translate(Math.round(x + (o.wob || 0)), Math.round(y)); g.scale(k, -k * .55); g.drawImage(s, -ox, -oy); g.restore(); }
+  g.globalAlpha = al; g.translate(Math.round(x), Math.round(y)); if (o.rot) g.rotate(o.rot); g.scale(k, k); g.drawImage(s, -ox, -oy); g.restore(); return E_;
 }
 function rainFall(t, v, n, ang = -.3, al = 1) { // mưa hai lớp; t đứng yên thì giọt treo lơ lửng
   for (let i = 0; i < n; i++) { const near = i % 4 === 0, sp = (near ? 25 : 15) * v, l = (near ? 34 : 18) * Math.max(.18, v), x = ((i * 97.3 + t * sp * ang) % 900 + 900) % 900 - 50, y = (i * 61.7 + t * sp + i * i * 3.1) % 500 - 30; line(x, y, x - l * ang, y - l, near ? 2 : 1, `rgba(${near ? '200,222,255' : '140,170,215'},${(near ? .55 : .35) * al})`); }
@@ -116,10 +116,9 @@ function cutDraw() {
 const easeIn3 = k => k * k * k;
 /* cận mặt: thở, chớp mắt, mấp máy môi khi nói, ngẩng dần đầu lên; sóng âm chạy theo giọng người gọi */
 function faceShot(t, quake) {
-  const on = CUT, q = t - on.face, ask = '"Cậu còn muốn thua thêm lần nữa không?"', sayNo = q > 45, up = sm3(cq(q, 43, 54)), k = 5.2 + q * .008 + up * .5, em = eyeMid(), br = Math.sin(t * .17), jaw = sayNo && q < 58 ? Math.abs(Math.sin(q * .75)) : 0; g.save(); quake(); all('#030a16'); for (let i = 0; i < 26; i++) { const x = h1(i) * W, y = (h1(i * 3) * 500 + t * (3 + h1(i * 5) * 5)) % 500 - 20; disc(x, y, 7 + h1(i * 7) * 16, `rgba(70,130,200,${.05 + h1(i * 9) * .07})`); }
-  const E = fig({ ...EYE_POSE, torso: 5 - up * 7 + br * .8, head: 15 - up * 20 + br * .9 }, 1, 400 - em.x * k - 10 + up * 6, 226 - em.y * k + br * 3 + (1 - up) * 6, k), X = 400 - em.x * k - 10 + up * 6, Y = 226 - em.y * k + br * 3 + (1 - up) * 6, at = e => [Math.round(X + (e.x - SX) * k), Math.round(Y + (e.y - SY) * k)];
-  const bl = [q - 12, q - 34, q - 43].find(v => v >= 0 && v < 5), shut = bl === undefined ? 0 : bl === 0 || bl === 4 ? .5 : 1; if (shut) for (const [i, e] of E.entries()) { const [x0, y0] = at(e), w = i ? 6 : 5.4, x = x0 + (i ? -.7 : 4.3) * k, y = y0 + (i ? 0 : 1.5) * k; g.fillStyle = '#bd8056'; g.fillRect(Math.round(x - w * k / 2), Math.round(y - 2.2 * k), Math.round(w * k), Math.round(4 * k * shut)); g.fillStyle = '#2a1a16'; g.fillRect(Math.round(x - w * k / 2), Math.round(y - 2.2 * k + 4 * k * shut), Math.round(w * k), Math.round(k * .8)); } // mi mắt
-  if (jaw > .35) { const [x, y] = [at(E[0]), at(E[1])].reduce((a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); cut.mouth = [x, y]; g.fillStyle = '#3a1714'; g.fillRect(Math.round(x + 1.6 * k), Math.round(y + 9.6 * k), Math.round(3.6 * k), Math.round((.6 + jaw) * k)); }
+  const on = CUT, q = t - on.face, ask = '"Cậu còn muốn thua thêm lần nữa không?"', sayNo = q > 45, up = sm3(cq(q, 43, 54)), k = 5.04 + q * .008 + up * .5, em = eyeMid1(), br = Math.sin(t * .17), jaw = sayNo && q < 58 ? Math.abs(Math.sin(q * .75)) : 0; g.save(); quake(); all('#030a16'); for (let i = 0; i < 26; i++) { const x = h1(i) * W, y = (h1(i * 3) * 500 + t * (3 + h1(i * 5) * 5)) % 500 - 20; disc(x, y, 7 + h1(i * 7) * 16, `rgba(70,130,200,${.05 + h1(i * 9) * .07})`); }
+  const shut = [q - 12, q - 34, q - 43].some(v => v >= 0 && v < 4) ? 1 : 0; // chớp mắt và mấp máy môi bằng mảnh đầu riêng
+  const E = fig({ ...EYE_POSE, torso: 5 - up * 7 + br * .8, head: 15 - up * 20 + br * .9, blink: shut, shout: jaw > .35 }, 1, 400 - em.x * k - 10 + up * 6, 226 - em.y * k + br * 3 + (1 - up) * 6, k), X = 400 - em.x * k - 10 + up * 6, Y = 226 - em.y * k + br * 3 + (1 - up) * 6, at = e => [Math.round(X + (e.x - SX) * k), Math.round(Y + (e.y - SY) * k)];
   const lit = .5 + .5 * Math.sin(t * .9) * (sayNo ? .3 : 1), gr = g.createLinearGradient(0, 0, 620, 0); gr.addColorStop(0, `rgba(60,160,240,${.12 + lit * .16 + up * .06})`); gr.addColorStop(1, 'rgba(4,10,24,.16)'); g.fillStyle = gr; g.fillRect(-90, -90, W + 180, H + 180); rainFall(t, 1, 22, -.3, .8);
   if (up > 0) { const r = Math.sin(cq(q, 52, 64) * Math.PI) * 90; if (r > 1) for (const e of E) { const [x, y] = at(e); g.fillStyle = '#dff8ff'; g.fillRect(x - r, y - 1.5, r * 2, 3); g.fillRect(x - 1.5, y - r * .45, 3, r * .9); } focus_(400, 226, 330 - up * 60, 44, t >> 1, `rgba(111,216,255,${up * .4})`); } g.restore();
   g.fillStyle = 'rgba(2,8,18,.78)'; g.fillRect(0, 312, W, 90); const talk = !sayNo ? type_(ask, t, on.face + 3, 400, 382, 21, '#dff6ff', 1, 1.15) : 0; if (sayNo) type_('"...Không."', t, on.face + 47, 400, 382, 28, '#ffffff', 1, .8);

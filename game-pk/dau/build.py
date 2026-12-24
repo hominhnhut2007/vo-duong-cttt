@@ -14,6 +14,7 @@ FILES = {'duy-khuong': ['rig', 'moves', 'power', 'kiem', 'linh', 'canh', 'luc', 
          'khoa-x': ['rig', 'hac-vuong', 'hac-phep', 'moves', 'power', 'ult', 'viewer'],
          'nhiem': ['rig', 'dang2', 'moves', 'power', 'gio', 'lua', 'set', 'hon', 'phut90', 'viewer'],
          'apollo': ['rig', 'moves', 'power', 'luc', 'ult', 'mo', 'viewer'],
+         'nguyen-nguyen': ['manh', 'rig', 'nuoc', 'kiem', 'moves', 'power', 'ult', 'viewer'],
          'gia-tuan': ['rig', 'moves', 'power', 'luc', 'ult', 'mo', 'viewer']}
 out = {}
 for folder, names in FILES.items():
