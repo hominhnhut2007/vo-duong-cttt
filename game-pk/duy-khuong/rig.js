@@ -178,7 +178,7 @@ function kBody(p0, form) { // ghép cả người vào spr, hông nằm ở (CX,
   let elF = exact(shF, p.aF === BIND.aF, 8, 15) || go2(shF, p.aF, LEN.aF), haF = exact(elF, p.fF === BIND.fF, 13, 8) || go2(elF, p.fF, LEN.fF);
   const bao = form === 1 && !p.noBao ? baoGeom(p) : null, inBao = bao && (p.sh ?? 1) < 1 && !p.noSword; let elB = exact(shB, p.aB === BIND.aB, -14, 8) || go2(shB, p.aB, LEN.aB);
   if (bao) { // đuôi bao không thọc xuống sàn (lúc ngã, nằm): nằm nghiêng theo mặt đất
-    const rt = p.rot || 0, m = turn(O[0] + bao.M[0], CY + bao.M[1]), k = clamp((CY + up - 3 - m[1]) / 53, -.3, 1), lim = Math.acos(k) / R, f = ((bao.th - rt + 180) % 360 + 360) % 360 - 180; if (Math.abs(f) < lim) { bao.th = (f < 0 ? -lim : lim) + rt; bao.d = dir(bao.th, 1); const w = BAO.tsuba + BAO.grip - BAO.mouth + bao.out; bao.hand = [bao.M[0] - bao.d[0] * w, bao.M[1] - bao.d[1] * w]; }
+    const rt = p.rot || 0, m = turn(O[0] + bao.M[0], CY + bao.M[1]), k = clamp((CY + up - (p.rot ? (p.y || 0) * SPRK : 0) - 3 - m[1]) / 53, -.3, 1), lim = Math.acos(k) / R, f = ((bao.th - rt + 180) % 360 + 360) % 360 - 180; if (Math.abs(f) < lim) { bao.th = (f < 0 ? -lim : lim) + rt; bao.d = dir(bao.th, 1); const w = BAO.tsuba + BAO.grip - BAO.mouth + bao.out; bao.hand = [bao.M[0] - bao.d[0] * w, bao.M[1] - bao.d[1] * w]; }
   }
   let gF = 0, gB = 0; // gF, gB: tay đang ở thế nắm trong ảnh mẫu, dùng mảnh cắt từ ảnh đó
   if (inBao) { const w = p.gr ?? 1, A = baoArm(p); gF = w > .7 && p.sh < .5; p.aF = lerp(p.aF, A.aF, w); p.fF = lerp(p.fF, A.fF, w); p.sa = bao.th; if (w >= 1) { elF = [CX + A.el[0], CY + A.el[1]]; haF = [CX + A.ha[0], CY + A.ha[1]]; } else { elF = go2(shF, p.aF, LEN.aF); haF = go2(elF, p.fF, LEN.fF); } }
