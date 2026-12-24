@@ -100,7 +100,7 @@ function skel(p) {
   const kL = knee(p.tL, p.kL), kR = knee(p.tR, p.kR), fB = elbow(p.aB, p.fB), fF = elbow(p.aF, p.fF), dT = p.torso - REFA.torso;
   const dB = Math.cos(p.tL * R) * LEN.tL + Math.cos(kL * R) * LEN.kL + FOOTB, dF = Math.cos(p.tR * R) * LEN.tR + Math.cos(kR * R) * LEN.kR + FOOTF, drop = p.rot ? 50 : Math.max(dB, dF);
   const pel = [p.x * SPRK, p.y * SPRK - drop], J = (n, a = dT) => plus(pel, rotBy(JT[n][0] - JT.pel[0], JT[n][1] - JT.pel[1], a)), o = { pel, kL, kR, fB, fF, dT, dB, dF, drop };
-  o.hipB = J('hipB', 0); o.hipF = J('hipF', 0); o.shB = J('shB'); o.shF = J('shF'); o.neck = J('neck');
+  o.hipB = J('hipB', 0); o.hipF = J('hipF', 0); if (p.hn) { const m = (o.hipB[0] + o.hipF[0]) / 2; for (const k of ['hipB', 'hipF']) o[k] = [m + (o[k][0] - m) * (1 - .78 * p.hn), o[k][1]]; } o.shB = J('shB'); o.shF = J('shF'); o.neck = J('neck');
   o.kneeB = plus(o.hipB, dir(p.tL, LEN.tL)); o.ankB = plus(o.kneeB, dir(kL, LEN.kL)); o.kneeF = plus(o.hipF, dir(p.tR, LEN.tR)); o.ankF = plus(o.kneeF, dir(kR, LEN.kR));
   o.elB = plus(o.shB, dir(p.aB, LEN.aB)); o.wrB = plus(o.elB, dir(fB, LEN.fB)); o.elF = plus(o.shF, dir(p.aF, LEN.aF)); o.wrF = plus(o.elF, dir(fF, LEN.fF));
   o.grip = plus(o.wrF, [.4, 0]); return o;
@@ -135,17 +135,18 @@ function hole(x, y, r, t, seed = 0) { // lỗ xoáy đen, viền vảy rồng s�
 function pixelBody(p, form, tint, holes = {}, t = 0, opt = {}) {
   sctx.clear();
   const still = !!opt.still, bob = still ? opt.bob || 0 : 0, two = form === 2, bare = two || !!opt.bare, K = skel(p), at = q => [SX + q[0], SY + q[1]], up = q => [SX + q[0], SY + q[1] + bob], hip = at(K.pel), ex = clamp(Math.round(hip[0]) - 95, 0, LOW_W - 1), ey = clamp(Math.round(hip[1]) - 105, 0, LOW_H - 1);
-  const layer = (fn, rim = true) => { // vẽ một chi lên lớp nháp, kẻ viền, rồi chồng lên người
+  const layer = (fn, rim = true, dark = 1) => { // vẽ một chi lên lớp nháp, kẻ viền, rồi chồng lên người
     lctx.clear(); lctx.save(); if (p.rot) { lctx.translate(...hip); lctx.rotate(p.rot * R); lctx.translate(-hip[0], -hip[1]); }
-    fn(lctx); lctx.restore(); if (rim) lctx.edge(sctx, ex, ey, Math.min(190, LOW_W - ex), Math.min(190, LOW_H - ey), 740, 200, .58, [31, 19, 34]); sctx.over(lctx);
+    fn(lctx); lctx.restore(); if (rim) lctx.edge(sctx, ex, ey, Math.min(190, LOW_W - ex), Math.min(190, LOW_H - ey), 740, 200, .58, [31, 19, 34]); if (dark < 1) lctx.shade(dark); sctx.over(lctx);
   };
   const L2 = two ? '2' : '', U2 = bare ? '2' : '', air = Math.max(0, -p.y * SPRK - 2) / 8;
-  const leg = s => layer(c => {
+  const run = CHAN.on(p) && IMG.naturalWidth && CHAN.ref('long' + L2, () => ({ leg: ['shinFE', 'thighFE', 'shinF', 'thighF'].filter(n => PT[n + L2]).map(n => [IMG, ...PT[n + L2]]), foot: [[IMG, ...PT['footF' + L2]]], hip: JT.hipF, knee: JT.kneeF, ank: JT.ankF }));
+  const leg = s => run ? sctx.dan(CHAN.ve(run, at(K['hip' + s]), s === 'B' ? p.tL : p.tR, s === 'B' ? K.kL : K.kR, s === 'B' ? LEN.tL : LEN.tR, s === 'B' ? LEN.kL : LEN.kR, CHAN.rot(p, s === 'B' ? 'L' : 'R'), s === 'B' ? 1 - .2 * p.hn : 1)) : layer(c => {
     const B = s === 'B', T = B ? p.tL : p.tR, Kn = B ? K.kL : K.kR, dT = T - REFA[B ? 'tL' : 'tR'], dK = Kn - REFA[B ? 'kL' : 'kR'], h = at(K['hip' + s]), k = at(K['knee' + s]), a = at(K['ank' + s]);
     const bent = Math.abs(dK) > 9 ? 't' : '', free = p.rot ? 1 : clamp((K.drop - (B ? K.dB : K.dF)) / 7 + air, 0, 1); // chân nhấc khỏi đất thì bàn chân theo ống chân, chân trụ thì bàn chân nằm bằng
     piece(c, 'foot' + s + L2, 'ank' + s, a[0], a[1], clamp(dK * free * .85, -60, 80)); if (B && !still) scan(c, oval(hip[0], hip[1] + 1, 9, 7), two ? '#241f33' : '#231f1c');
     piece(c, 'thigh' + s + 'E' + L2, 'hip' + s, h[0], h[1], dT); piece(c, 'shin' + s + bent + 'E' + L2, 'knee' + s, k[0], k[1], dK); piece(c, 'thigh' + s + L2, 'hip' + s, h[0], h[1], dT); piece(c, 'shin' + s + bent + L2, 'knee' + s, k[0], k[1], dK);
-  }, false);
+  }, false, s === 'B' ? 1 - .2 * (p.hn || 0) : 1);
   const arm = (s, held) => layer(c => {
     const B = s === 'B', a = B ? p.aB : p.aF, f = B ? K.fB : K.fF, dA = a - REFA['a' + s], dF_ = f - REFA['f' + s], sh = up(K['sh' + s]), el = up(K['el' + s]), wr = up(K['wr' + s]), moved = !still && (Math.abs(dA) > 5 || Math.abs(K.dT) > 5);
     if (moved) piece(c, 'cap' + s + U2, 'sh' + s, sh[0], sh[1], dA);

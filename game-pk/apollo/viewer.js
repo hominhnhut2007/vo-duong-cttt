@@ -20,7 +20,7 @@ class Actor {
       this.i++; this.ft = 0;
       if (this.i >= a.k.length) {
         if (a.next) this.play(a.next);
-        else { this.x = clamp(this.x + this.pose.x * this.face, 70, W - 70); this.pose = { ...this.pose, x: 0 }; this.play('idle'); }
+        else { this.x = clamp(this.x + this.pose.x * SPRK * this.face, 70, W - 70); this.pose = { ...this.pose, x: 0 }; this.play('idle'); }
         return this.step();
       }
       this.from = this.pose; if (a.k[this.i][2]) fire(this, a.k[this.i][2]);
@@ -29,14 +29,14 @@ class Actor {
     this.pose = STYLE.tween(mix, this.from, { ...this.base(), ...k[1] }, this.ft, k[0], k[2]); // đường đi giữa hai dáng: shared/style.js
     if (a.air) this.pose.air = true;
   }
-  still() { const own = (((window.CHINH || {}).apollo || {})[this.form] || {}).idle, p = this.pose; return !own && this.an === 'idle' && !this.away && (p.ball ?? 1) > .5 && (p.sp ?? 1) > .5 && BODY.near(p, this.form); } // đã về dáng đứng: dán đúng ảnh mẫu
+  still() { const own = (((window.CHINH || {}).apollo || {})[this.form] || {}).idle, p = this.pose; return !own && this.an === 'idle' && !this.away && (p.ball ?? 1) > .5 && (p.sp ?? 1) > .5 && (window.MOTION ? MOTION.hold(this, BODY.near(p, this.form) && Math.abs(this.cape || 0) < 7) : BODY.near(p, this.form) && Math.abs(this.cape || 0) < 7); } // đã về dáng đứng: dán đúng ảnh mẫu
   draw(tint, alpha) {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
     const f = this.form, p = this.pose, hot = (this.heat || 0) >= 3, keepL = p.laugh, keepS = p.sp;
     if (f === 2 && this.cT !== T) { const X = this.x + (p.x || 0) * SPRK * this.face, Y = this.alt || 0, v = clamp((X - (this.cX ?? X)) * this.face, -9, 9), u = clamp(Y - (this.cY ?? Y), -9, 9); this.cX = X; this.cY = Y; this.cT = T; this.cape = lerp(this.cape || 0, -v * 5 + u * 3 - (this.an === 'run' ? 12 + Math.sin(T / 4) * 7 : 0) - 2 + Math.sin(T / 22) * 3, .22); } // áo choàng bay ngược hướng đi, đứng yên thì phất nhẹ
     if (this.laughT > 0) p.laugh = 1; if (this.away && f === 2) p.sp = 0;
-    const st = this.still() && Math.abs(this.cape || 0) < 7 && !hot, ph = st && this._mo ? this._mo.ph : 0, w = v => Math.sin(v) > .25 ? 1 : 0; const s = pixelBody(st ? Object.assign(p, IDLES[f], { x: p.x }) : p, f, tint, { still: st, bob: w(ph), nod: w(ph - .7), cape: this.cape || 0, hot }); p.laugh = keepL; p.sp = keepS;
+    const st = this.still() && !hot, ph = st && this._mo ? this._mo.ph : 0, w = v => Math.sin(v) > .25 ? 1 : 0; const s = pixelBody(st ? Object.assign(p, IDLES[f], { x: p.x }) : p, f, tint, { still: st, bob: w(ph), nod: w(ph - .7), cape: this.cape || 0, hot }); p.laugh = keepL; p.sp = keepS;
     octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); octx.scale(this.face, 1); octx.drawImage(s, -BODY.SX, -BODY.SY); octx.restore();
     if (alpha === undefined && !this.away) { const k = g; g = octx; octx.globalAlpha = 1; // quả cầu trong tay, lửa ở mũi giáo
       if (f === 1 && (p.ball ?? 1) > .5) { const [x, y] = orbAt(this); orb(x + jx, y, 9 + (this.lau === 3 ? Math.round(Math.sin(T / 4) + .5) : 0), this.lau || 0, this.el || 0); if (tint && this.hurtT > 4) { g.globalCompositeOperation = 'source-atop'; } g.globalCompositeOperation = 'source-over'; }
@@ -180,7 +180,7 @@ function canCancel(n) { // nối đòn đang đánh sang chiêu khác
   return (jab || sp) && (n === 'dash' || n === 'wj' || SP.includes(n) || ['i', 'si'].includes(n));
 }
 const aim = () => { if (Math.abs(dm.x - me.x) > 20) me.face = dm.x > me.x ? 1 : -1; };
-const settle = () => { me.x = clamp(me.x + me.pose.x * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0 }; };
+const settle = () => { me.x = clamp(me.x + me.pose.x * SPRK * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0 }; };
 function act(n) {
   if (cut || over || ult) return; const free = FREE.includes(me.an);
   if (n === 'tf') return free || canCancel('i') ? transform() : undefined;

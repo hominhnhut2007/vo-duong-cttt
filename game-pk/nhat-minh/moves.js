@@ -10,7 +10,7 @@ const AIR = { tL: -10, kL: -65, tR: 55, kR: -20 };
 const FALL = { rot: -88, x: -70, y: 60, tL: 6, kL: -8, tR: 22, kR: 6, aB: 70, fB: 100, aF: 60, fF: 100 };
 const BASE = {
   idle: { loop: 1, f: () => ({}) }, // dáng đứng là IDLE trong rig.js, đúng ảnh mẫu; nhịp thở do shared/motion.js và Actor.draw lo
-  run: { loop: 1, f: runPose },
+  run: { loop: 1, f: t => { const q = runPose(t), s = Math.sin(t / 2.8); return { ...q, torso: 9, head: -4, aB: 18 + s * 3, fB: 128 + s * 4, aF: 22 + s * 3, fF: 74 + s * 3 }; } }, // nhún bước kiểu võ, tay sau thủ, tay trước cầm côn
   guard: { k: [[1e9, { n: 160, g: .6, torso: -6, head: 5, aF: 55, fF: 150, aB: 40, fB: 140, ...LOW }]] },
   jump: { air: 1, k: [[8, AIR], [22, { ...AIR, aF: 120, fF: 160 }], [14, { tL: -18, kL: -34, tR: 32, kR: 12 }]] },
   hit: { n: 'Trúng đòn', k: [[4, { eye: 2, torso: -22, head: -14, aB: 20, fB: 60, aF: 60, fF: 140, x: -8 }], [12, { eye: 2, torso: -13, x: -10 }]] },

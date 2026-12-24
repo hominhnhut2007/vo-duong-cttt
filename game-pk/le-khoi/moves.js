@@ -60,7 +60,7 @@ const sp = (mv, k = .65) => ({ ...mv, k: mv.k.map(([n, p, e]) => e ? [Math.max(2
 const A2 = fitSet({
   ...HURT, jump: JUMP, guard: GUARD,
   idle: { loop: 1, f: () => ({}) }, // đứng yên = đúng ảnh mẫu, nhịp thở do Actor.draw lo
-  run: { loop: 1, f: t => runPose(t * 1.3, 16) },
+  run: { loop: 1, f: t => { const s = Math.sin(t / 15); return { torso: 13 + s * 1.5, head: -6, y: -30 - s * 3 }; } }, // Lôi Thần: đứng trên mây sét lướt đi, không chạy bộ
   j1: { n: 'Lôi Trảm 1', k: sp(A1.j1).k.map(([n, p, e]) => [n, p, e && { ...e, hit: [26, 180, 3] }]) },
   j2: { n: 'Lôi Trảm 2', k: sp(A1.j2).k.map(([n, p, e]) => [n, p, e && { ...e, hit: [28, 180, 4] }]) },
   j3: { n: 'Lôi Trảm 3', k: sp(A1.j3).k.map(([n, p, e]) => [n, p, e && { ...e, hit: [34, 185, 5] }]) },

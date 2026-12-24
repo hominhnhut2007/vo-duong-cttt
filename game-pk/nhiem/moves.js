@@ -96,7 +96,7 @@ const A2 = {
   ...BASE,
   idle: { loop: 1, f: (t, a) => calmIdle(HIP_, t, a) },
   guard: { k: [[1e9, { ...HIP_, torso: -12, head: 4, tL: 4, kL: 1, tR: 110, kR: 22, eye: 1 }]] },
-  run: { loop: 1, f: t => sprint(t / 18) }, // chạy nước rút đủ bước, tay đánh so le với chân
+  run: { loop: 1, f: t => ({ ...sprint(t / 18), torso: 32, head: -19 }) }, // chạy nước rút đủ bước, tay đánh so le với chân
   gq: { n: 'Giác Quan Gai', k: COUNTER },
   j1: { n: 'Vô Ảnh Cước 1', k: [[3, { ...HIP_, torso: 2, ...STANCE, eye: 1 }], unseen({ ...HIP_, torso: -2, ...STANCE, eye: 1 }, { hit: [33, 165, 1], lunge: 10 }), [4, volt(132, 124, -22, 10), { show: 1 }], [3, volt(70, 0, -6, 10)]] },
   j2: { n: 'Vô Ảnh Cước 2', k: [[3, volt(66, -10, -4)], unseen(volt(60, -14, -4), { hit: [37, 165, 1], lunge: 10 }), [4, volt(102, 96, -34, 12), { show: 1 }], [3, volt(62, -8, -4, 10)]] },

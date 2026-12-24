@@ -96,6 +96,7 @@ function stick(name, x, y, deg, gid, flip = 1) { // đặt một mảnh: điểm
 }
 function grow(a, b, c, d) { if (a < BX[0]) BX[0] = Math.max(1, a); if (b < BX[1]) BX[1] = Math.max(1, b); if (c > BX[2]) BX[2] = Math.min(BW - 2, c); if (d > BX[3]) BX[3] = Math.min(BH - 2, d); }
 const T_ID = 1, light = v => (v & 255) + (v >>> 8 & 255) + (v >>> 16 & 255) > 150;
+function toi(gid, k) { if (k > .99) return; for (let y = BX[1]; y <= BX[3]; y++) for (let x = BX[0]; x <= BX[2]; x++) { const i = y * BW + x; if (GID[i] !== gid) continue; const v = BUF[i]; BUF[i] = (v & 0xff000000 | (v >>> 16 & 255) * k << 16 | (v >>> 8 & 255) * k << 8 | (v & 255) * k) >>> 0; } } // làm tối một chi (chân phía trong lúc chạy)
 function edge(gid) { // tay hoặc chân đè lên mảnh sáng khác thì có nét viền ngăn, đè lên áo đen thì thôi (như ảnh mẫu)
   const E = []; for (let y = BX[1]; y <= BX[3]; y++) for (let x = BX[0]; x <= BX[2]; x++) { const i = y * BW + x, q = GID[i]; if (!q || q === gid || q === T_ID || !light(BUF[i])) continue; if (GID[i - 1] === gid || GID[i + 1] === gid || GID[i - BW] === gid || GID[i + BW] === gid) E.push(i); }
   for (const i of E) BUF[i] = INK;
@@ -129,7 +130,7 @@ function pixelBody(p0, form, tint, hot = 0, only = 0) { // hot: chân đang đá
   const still = !p.rot && !p.air && lift > -1 && U && ['tL', 'kL', 'tR', 'kR'].every(k => p[k] === STAND[k]) && !(sink > .5); // hai chân đúng ảnh dáng đứng
   if (still) H[1] = gy - 40;
   if (still && !p.by && !p.hy && !p.hd && !p.eye && !p.head && ['torso', 'aF', 'fF', 'aB', 'fB'].every(k => p[k] === STAND[k])) { stick(u + 'full', cx, H[1], 0, 1); return flush(tint, 1); } // dán nguyên ảnh dáng đứng
-  const legs = [['L', H, p.tL, p.kL, eL], ['R', [H[0] + (U ? 10 : 4), H[1] - (U ? 0 : 2)], p.tR, p.kR, eR]].map(([id, h, t, k, e], i) => {
+  const legs = [['L', [H[0] + (U ? 3.9 : 0) * (p.hn || 0), H[1]], p.tL, p.kL, eL], ['R', [H[0] + (U ? 10 - 3.9 * (p.hn || 0) : 4), H[1] - (U ? 0 : 2)], p.tR, p.kR, eR]].map(([id, h, t, k, e], i) => {
     const h0 = [h[0], hy - (i && !U ? 2 : 0)], foot = go2(go2(h0, t, LEN.t), k, LEN.k), floor = both ? Math.min(eL, eR) : Math.max(eL, eR), onGround = !p.rot && lift > -1 && !p.air && floor - e < 9 && t < 75;
     if (onGround && !still && Math.abs(go2(go2(h, t, LEN.t), k, LEN.k)[1] - gy) > .6) [t, k] = plant(h, [foot[0], gy]);
     if (!U && (id === 'L' || t < 75)) { t = snap(t, BIND.tS, 4); if (k < 62) k = snap(k, BIND.kS, 4); }
@@ -137,6 +138,7 @@ function pixelBody(p0, form, tint, hot = 0, only = 0) { // hot: chân đang đá
   });
   spr.legs = legs; { const l = p.hk || legs[1].k >= legs[0].k ? legs[1] : legs[0]; spr.hipAt = turn(...l.h); } const kicking = legs.some(l => l.up && l.k > 40); // thS0: đầu đùi chân trụ chừa chỗ cho chân đang đá
   const leg = (l, gid) => {
+    if (CHAN.on(p) && !p.zap) { const f1 = 1, s = l.id, r = CHAN.ref('nhiem' + f1, () => { const q = (n, x, y, f) => { const s = PIX[n]; return [s, x - (f ? s.w - 1 - s.px : s.px), y - s.py, f]; }, K = go2([0, 0], BIND.tS, LEN.t), A = go2(K, BIND.kS, LEN.k); return PIX.shS && { leg: [q('shS', ...K), q('thS', 0, 0)], foot: [q('ftS', ...A, 1)], hip: [0, 0], knee: K, ank: A }; }); if (r) { const z = CHAN.ve(r, l.h, l.t, l.k, LEN.t, LEN.k, CHAN.rot(p, s), gid === 4 ? 1 - .2 * p.hn : 1); for (let j = 0; j < z.h; j++) for (let i = 0; i < z.w; i++) { const v = z.d[j * z.w + i], X = z.x + i, Y = z.y + j; if (v && X > 0 && Y > 0 && X < BW - 1 && Y < BH - 1) { BUF[Y * BW + X] = v; GID[Y * BW + X] = gid; } } grow(z.x, z.y, z.x + z.w, z.y + z.h); return; } }
     const { h, t, k } = l, K = t > 75, KS = k > 62, [knee, ank] = still ? (l.id === 'L' ? [[h[0] - 6, h[1] + 19], [h[0] - 13, h[1] + 40]] : [[h[0] + 8, h[1] + 18], [h[0] + 9, h[1] + 40]]) : (q => [q, go2(q, k, LEN.k)])(go2(h, t, LEN.t));
     if (KS) put('ftK', ank, BIND.kK - k, gid); else {
       const pivot = l.onGround && kicking, room = p.rot ? 90 : Math.asin(clamp((gy - ank[1] + Math.max(0, -lift)) / 11, 0, 1)) / R, rot = l.onGround ? 0 : k > 0 ? -clamp(k - 20, 0, 60) : clamp(-k * .8, 0, p.alt ? 100 : room); // mũi dép không chúc xuyên sàn. // chân trụ khi đá thì xoay gót như ảnh mẫu
@@ -157,7 +159,7 @@ function pixelBody(p0, form, tint, hot = 0, only = 0) { // hot: chân đang đá
   else if (!U && near(p.aB, BIND.aB, 26) && near(p.fB, BIND.fB, 34) && Math.abs(td) < 34) { const e = go2(shB, p.aB, LEN.aB); put('foreB', e, BIND.fB - p.fB, 2); put('sleeveB', shB, BIND.aB - p.aB, 2); }
   else fore(shB, p.aB, p.fB, 2, 'sleeveF');
   const [L, Q] = legs, high = l => l.up && l.t > 134; // đùi giơ quá thắt lưng thì nằm trước áo
-  if (!high(Q)) { leg(Q, 4); edge(4); }
+  if (!high(Q)) { leg(Q, 4); if (!CHAN.on(p)) toi(4, 1 - .2 * (p.hn || 0)); edge(4); }
   if (!high(L)) { leg(L, 3); if (!Q.up) edge(3); } // chân trụ nối liền háng với chân đang đá, như ảnh mẫu
   put(U ? u + 'torso' : 'torso', O, td, T_ID); if (pk) put('sleeveF', shF, BIND.aF - p.aF, 6);
   if (high(L)) { leg(L, 3); edge(3); } if (high(Q)) { leg(Q, 4); edge(4); }

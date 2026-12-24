@@ -29,7 +29,7 @@ class Actor {
       this.i++; this.ft = 0;
       if (this.i >= a.k.length) {
         if (a.next) this.play(a.next);
-        else { this.x = clamp(this.x + this.pose.x * this.face, 70, W - 70); this.pose = { ...this.pose, x: 0, y: 0 }; this.play('idle'); }
+        else { this.x = clamp(this.x + this.pose.x * SPRK * this.face, 70, W - 70); this.pose = { ...this.pose, x: 0, y: 0 }; this.play('idle'); }
         return this.step();
       }
       this.from = this.pose; const ev = a.k[this.i][2]; this.blow = 0; HITDIR = null;
@@ -43,7 +43,7 @@ class Actor {
     if (a.air || k[1].air) this.pose.air = true;
   }
   still() { // dạng 2 đã về dáng đứng: vẽ đúng ảnh mẫu từng điểm ảnh
-    const own = (((window.CHINH || {}).khoi || {})[2] || {}).idle; return this.form === 2 && !own && this.an === 'idle' && !this.axeOut && !this.pose.noAxe && BODY2.near(this.pose, 2);
+    const own = (((window.CHINH || {}).khoi || {})[2] || {}).idle; return this.form === 2 && !own && this.an === 'idle' && !this.axeOut && !this.pose.noAxe && (window.MOTION ? MOTION.hold(this, BODY2.near(this.pose, 2)) : BODY2.near(this.pose, 2));
   }
   draw(tint, alpha) {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;
@@ -242,7 +242,7 @@ function canCancel(n) {
   return (jab || sp_) && (n === 'dash' || SP.includes(n) || ['i', 'wi', 'si'].includes(n));
 }
 const aim = () => { if (Math.abs(dm.x - me.x) > 20) me.face = dm.x > me.x ? 1 : -1; };
-const settle = () => { me.x = clamp(me.x + me.pose.x * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0, y: 0 }; };
+const settle = () => { me.x = clamp(me.x + me.pose.x * SPRK * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0, y: 0 }; };
 function act(n) {
   if (cut || over || ult) return; const free = FREE.includes(me.an);
   if (n === 'tf') return free || canCancel('i') ? transform() : undefined;
