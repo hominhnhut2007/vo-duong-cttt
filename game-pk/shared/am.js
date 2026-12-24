@@ -71,6 +71,7 @@ window.AM = (() => {
     tim: (c, o, t) => { O(c, o, t, { f: 62, f1: 38, v: .9, at: .01, len: .13 }); O(c, o, t, { f: 54, f1: 34, v: .65, at: .01, len: .15, d: .19 }); },
     vach: (c, o, t, p) => { O(c, o, t, { f: 880 * p, v: .16, len: .25 }); O(c, o, t, { f: 1320 * p, v: .12, len: .35, d: .05 }); }, // đầy thêm một vạch năng lượng
     san: (c, o, t) => { [587, 784, 880, 1175].forEach((f, i) => { O(c, o, t, { f, v: .15, len: .45, d: i * .06 }); O(c, o, t, { f: f * 2, v: .05, len: .3, d: i * .06 }); }); N(c, o, t, { f: 3000, f1: 7000, q: 2, v: .08, at: .15, len: .4 }); }, // đủ điều kiện biến hình
+    khoi: (c, o, t, p) => { N(c, o, t, { type: 'lowpass', f: 1500 * p, f1: 240, v: .75, at: .006, len: .2 }); O(c, o, t, { f: 210 * p, f1: 60, v: .5, len: .1 }); N(c, o, t, { f: 2600 * p, f1: 900, q: .7, v: .16, at: .03, len: .34 }); }, // bụp: khói triệu hồi
     gong: (c, o, t) => { N(c, o, t, { f: 160, f1: 2600, q: 1.1, v: .22, at: .75, len: .15 }); O(c, o, t, { type: 'sawtooth', f: 48, f1: 190, v: .2, at: .75, len: .12, lp: 700 }); }, // gồng: mở đầu cảnh biến hình, tuyệt kỹ
     // võ đường
     trong: (c, o, t, p) => { O(c, o, t, { f: 104 * p, f1: 55 * p, v: 1.1, len: .42 }); O(c, o, t, { f: 166 * p, f1: 92 * p, v: .35, len: .16 }); N(c, o, t, { type: 'lowpass', f: 1500 * p, f1: 160, v: .45, len: .07 }); },
@@ -181,6 +182,9 @@ window.AM = (() => {
     const lost = now.reduce((q, n, k) => q + Math.max(0, O_[k].hp - n.hp), 0); heat = clamp(heat * .9965 + lost / 900, 0, 1); hum(cine ? .25 : .3 + heat * .7);
     if (heat > .55 && ++clapT > 420) { clapT = 0; play('vo', { v: cheer(.5), p: .7 }); }
   }
+  function sup(q) { // người hỗ trợ: chỉ ba người chưa có tiếng riêng mới cần phát tiếng ra đòn ở đây
+    const m = q.me(), f = VOICE_OF[q.id], key = m.an + m.i; if (!f || q.amKey === key) return; q.amKey = key; const st = m.set()[m.an], e = st && st.k && st.k[m.i] && st.k[m.i][2]; if (!ACTS(e)) return; const r = f(m, m.an, m.i, e); play(r[0], { v: r[1], p: r[2], x: m.x });
+  }
   function hum(k) { // tiếng rì rầm liên tục
     const want = ready() ? cheer(.16) * k : 0; if (!crowdG) {
       if (!want) return; const n = ac.createBufferSource(), a = ac.createBiquadFilter(), b = ac.createBiquadFilter(), l = ac.createOscillator(), lg = ac.createGain(); crowdG = ac.createGain(); crowdG.gain.value = 0; n.buffer = noiseOf(ac); n.loop = true; n.playbackRate.value = .8; a.type = 'bandpass'; a.frequency.value = 520; a.Q.value = .7; b.type = 'peaking'; b.frequency.value = 1100; b.gain.value = 6; l.frequency.value = .37; lg.gain.value = 130; l.connect(lg).connect(a.frequency); n.connect(a).connect(b).connect(crowdG).connect(bus); n.start(); l.start();
@@ -190,7 +194,7 @@ window.AM = (() => {
   function leave() { P = null; roll = []; heat = 0; if (crowdG) crowdG.gain.setTargetAtTime(0, ac.currentTime, .1); } // rời sân đấu
 
   const AM = {
-    play, hit, watch, leave, wake, S, cfg, wire, got: log, log: 0, get ctx() { return ac; }, set quiet(v) { quiet = v; },
+    play, hit, watch, sup, leave, wake, S, cfg, wire, got: log, log: 0, get ctx() { return ac; }, set quiet(v) { quiet = v; },
     step(d) { cfg.vol = clamp(cfg.vol + d * 10, 0, 100); cfg.mute = 0; save(); apply(); play('chot', { v: .8 }); }, get volume() { return cfg.mute ? 'TẮT' : cfg.vol + '%'; },
     fans() { cfg.crowd = cfg.crowd ? 0 : 1; save(); if (cfg.crowd) play('vo', { v: .8, p: .5 }); }, mute() { cfg.mute = cfg.mute ? 0 : 1; save(); apply(); return cfg.mute; },
     /* đấu online: tiếng của chủ phòng đi kèm hình sang máy khách. Lấy trước nút âm lượng, nên chủ phòng tắt tiếng thì khách vẫn nghe */

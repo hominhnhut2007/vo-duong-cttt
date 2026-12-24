@@ -51,7 +51,7 @@ function ultDraw() {
   if (t < UT.intro) { // cận mặt, vòng rune quay sau đầu, mắt kéo vệt sáng
     const k = 2.3 + t * .006; g.fillStyle = '#020a06'; g.fillRect(-40, -40, W + 80, H + 80); for (let i = 0; i < 6; i++) disc(400, 215, 320 - i * 44, `rgba(31,196,118,${.03 + i * .014})`);
     rune(400, 215, 190 + t, 1, 1, t * 2, .8); for (let i = 0; i < 26; i++) { const q = (t * 7 + i * 37) % 480; hcell(400 + Math.sin(i * 7.3) * 380, 450 - q, i % 3 ? 6 : 10, i % 5 ? HC.g : HC.p); }
-    stamp({ ...me.base(), y: 0, torso: 0, head: 4, aF: 10, fF: 40, aB: -20, fB: 0, glow: t > 14 ? 1 : 0, shout: t > 30 ? 1 : 0, cp: 1 }, 2, 400 - 20 * f, 212 + 192 * k, f, k);
+    stamp({ ...me.base(), y: 0, torso: 0, head: 4, aF: 10, fF: 40, aB: -20, fB: 0, glow: t > 14 ? 1 : 0, shout: t > 30 ? 1 : 0, cp: 1 }, 2, 400 - 20 * f, 212 + 220 * k, f, k);
     if (t > 14) { const e = ease(clamp((t - 14) / 10, 0, 1)); g.globalAlpha = .8 * (1 - clamp((t - 34) / 14, 0, 1)); for (const s of [-1, 1]) poly([[400, 214], [400 + s * 420 * e, 211], [400, 209]], HC.l); g.globalAlpha = 1; }
     g.setTransform(1, 0, 0, 1, 0, 0); bars(1); cineText(t < 26 ? 'Ngươi đã chọc giận bóng tối…' : 'HẮC NHẬT!', 400, 432, t < 26 ? 26 : 36, '#e6fff0', clamp(t / 6, 0, 1) * clamp((UT.intro - t) / 6, 0, 1)); // phụ đề vẽ sau, nằm gọn trong viền đen dưới
     if (t > UT.intro - 4) { g.fillStyle = `rgba(255,255,255,${(t - UT.intro + 4) / 4})`; g.fillRect(0, 0, W, H); } return;

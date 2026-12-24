@@ -4,6 +4,7 @@ const mix = (a, b, t) => {
   for (const k in b) if (typeof b[k] === 'number' && typeof a[k] === 'number') o[k] = lerp(a[k], b[k], t);
   o.air = b.air; return o;
 };
+const SPRING = ['torso', 'head', 'aB', 'fB', 'aF', 'fF', 'tL', 'kL', 'tR', 'kR', 'fL', 'fR', 'y', 'cp', 'sh', 'hov', 'fist'];
 const FREE = ['idle', 'run', 'guard'];
 const vform = a => a.form === 1 ? 1 : 2; // dạng vẽ trong rig
 const ghostTint = a => a.form === 1 ? 'rgb(57,224,138)' : 'rgb(15,92,60)';
@@ -16,7 +17,7 @@ class Actor {
   step() {
     const a = this.set()[this.an] || this.set().hit; this.t++;
     if (this === me && cut && cut.t < CUT.wear && this.form === 1) { this.pose = cutPose(cut.t); return; } // cảnh biến hình tự điều khiển dáng
-    if (a.f) { const q = { ...this.base(), ...a.f(this.t) }; this.pose = this.t < 8 ? mix(this.pose, q, .35) : q; return; }
+    if (a.f) { const q = { ...this.base(), ...a.f(this.t) }; if (this.form === 2) { const old = this.pose; this.pose = q; this.flow(old, q, this.an === 'run' ? .4 : .3, .85); } else this.pose = this.t < 8 ? mix(this.pose, q, .35) : q; return; }
     if (this.i < 0 || this.ft >= a.k[this.i][0]) {
       this.i++; this.ft = 0;
       if (this.i >= a.k.length) {
@@ -27,10 +28,17 @@ class Actor {
       this.from = this.pose; if (a.k[this.i][2]) fire(this, a.k[this.i][2]);
     }
     const k = a.k[this.i]; this.ft++;
-    const to = { ...this.base(), ...k[1] }, cham = this.form === 2 && k[2] && ['hit', 'shock', 'stomp', 'upper', 'ball'].some(n => k[2][n]);
-    this.pose = STYLE.tween(mix, this.from, to, cham ? Math.min(k[0], this.ft + 3) : this.ft, k[0], k[2]); // đường đi giữa hai dáng: shared/style.js
-    if (cham) this.pose.snap = this.ft < 3; // dạng 2: khung trúng đòn đã vươn gần hết tay chân, lúc khựng hình thấy rõ cú đánh
+    const to = { ...this.base(), ...k[1] }, old = this.pose;
+    this.pose = STYLE.tween(mix, this.from, to, this.ft, k[0], k[2]); // đường đi giữa hai dáng: shared/style.js
+    if (this.form === 2 && !HURT[this.an]) { // dạng 2: khớp đi bằng lò xo nên tốc độ liền mạch qua mọi đoạn; hai khung trước khi chạm đã bắt đầu vung
+      const danh = e => e && ['hit', 'shock', 'stomp', 'upper', 'ball', 'shade'].some(n => e[n]), nx = a.k[this.i + 1], con = k[0] - this.ft, cham = danh(k[2]);
+      if (cham) this.flow(old, to, this.ft === 1 ? 1.5 : 1.05, .95); else if (nx && danh(nx[2]) && con < 2) this.flow(old, { ...this.base(), ...nx[1] }, con ? .42 : .8, 1); else this.flow(old, to, nx && danh(nx[2]) ? clamp(4.2 / k[0], .4, 1) : .34, .82);
+      this.pose.snap = cham && this.ft < 3;
+    } else this.sp = null;
     if (a.air) this.pose.air = true;
+  }
+  flow(old, to, w, z) { // lò xo cho từng khớp: w độ gắt mỗi khung, z độ hãm (nhỏ hơn 1 thì trôi quá một chút rồi về). Chỗ đứng x và độ hiện al giữ đường cũ vì ảnh hưởng luật chơi
+    const V = this.sp || (this.sp = {}), n = 4, h = 1 / n; for (const k of SPRING) { if (typeof to[k] !== 'number') continue; let x = typeof old[k] === 'number' ? old[k] : to[k], v = V[k] || 0; for (let i = 0; i < n; i++) { v += (w * w * (to[k] - x) - 2 * z * w * v) * h; x += v * h; } V[k] = v; this.pose[k] = x; }
   }
   draw(tint, alpha) {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;

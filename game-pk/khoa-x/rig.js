@@ -120,10 +120,10 @@ function build(p0, form = 1) {
   FORM = form; const two = form === 2, hov = two && (p0.hov ?? 1) > .5;
   const p = { ...IDLE, ...p0 }; for (const k of ['aB', 'fB', 'aF', 'fF']) p[k] += p.torso; p.flip = p.flip >= .5 ? 1 : 0; p.fB = Math.max(p.fB, p.aB); p.fF = Math.max(p.fF, p.aF); if (!p.flip) p.kL = Math.min(p.kL, p.tL + 2); p.kR = Math.min(p.kR, p.tR + 2); // khuỷu chỉ gập ra trước, gối chỉ gập ra sau
   BUF.fill(0); GID.fill(0); BX = [BW, BH, 0, 0];
-  for (const k in BIND) p[k] = snap(p[k], BIND[k], k === 'torso' ? 4 : /^[tk]/.test(k) ? 6 : SNAP);
-  if (Math.abs(p.head) < 4) p.head = 0; for (const k of ['by', 'hy', 'hd']) p[k] = Math.round(p[k] || 0);
+  for (const k in BIND) p[k] = snap(p[k], BIND[k], two ? .8 : k === 'torso' ? 4 : /^[tk]/.test(k) ? 6 : SNAP); // dạng 2 không hút góc: khớp đi liền, không nhảy cóc
+  if (Math.abs(p.head) < 4 && !two) p.head = 0; for (const k of ['by', 'hy', 'hd']) p[k] = Math.round(p[k] || 0);
   const legs0 = ['tL', 'kL', 'tR', 'kR'].every(k => p[k] === BIND[k]), free = p.air || p.rot || hov, still = legs0 && !free && p.flip && !(p.y > 0);
-  let up = hipUp(p); if (still) up = STANDH;
+  let up = hipUp(p); if (still) up = STANDH; if (two && !p.air && !p.rot) up = lerp(Math.max(legDown(p, 'L'), legDown(p, 'R')), 56, clamp(p0.hov ?? 1, 0, 1)); // lơ lửng: hông không phụ thuộc bàn chân nên người không nảy khi đổi thế chân
   if (!two && still && !p.by && !p.hy && !p.hd && !p.eye && !p.shout && !p.blink && !p.glow && !p.head && Object.keys(BIND).every(k => p[k] === BIND[k])) { stick('full', CX, CY, 0, 1); flush(1); return up; } // đúng dáng trong ảnh: dán nguyên ảnh
   const c0 = Math.cos((p.rot || 0) * R), s0 = Math.sin((p.rot || 0) * R), turn = (x, y) => p.rot ? [CX + (x - CX) * c0 - (y - CY) * s0, CY + (x - CX) * s0 + (y - CY) * c0] : [x, y];
   const put = (n, q, deg, gid) => { const [x, y] = turn(q[0], q[1]); stick(n, x, y, deg + (p.rot || 0), gid); };
@@ -146,7 +146,7 @@ function build(p0, form = 1) {
   leg('R', 4); edge(4); leg('L', 3); edge(3); put('torso', O, td, T_ID); edge(T_ID);
   if (front) arm('B', p.aB, p.fB, shB, elB, 2);
   if (two) { put('upF', shF, BIND.aF - p.aF, 6); edge(6); } // dạng 2: giáp vai nằm dưới đầu, gai không đè lên mặt
-  const ha = clamp(td * .35 + p.head, -36, 44); put(p.blink || p.eye === 2 ? 'headH' : p.shout ? 'headS' : p.glow ? 'headG' : 'head', [neck[0], neck[1] + p.hd], Math.abs(ha) < 6 ? 0 : ha, 5);
+  const ha = clamp(td * .35 + p.head, -36, 44); put(p.blink || p.eye === 2 ? 'headH' : p.shout ? 'headS' : p.glow ? 'headG' : 'head', [neck[0], neck[1] + p.hd], two ? Math.round(ha) : Math.abs(ha) < 6 ? 0 : ha, 5);
   if (two) { put('foreF' + (p.fist < .5 ? 'o' : ''), elF, BIND.fF - p.fF, 6); edge(6); } else arm('F', p.aF, p.fF, shF, elF, 6);
   p0.hand = toHand(turn(...go2(elF, p.fF, LEN.fF + 7)), up, p); p0.hand2 = toHand(turn(...go2(elB, p.fB, LEN.fB + 7)), up, p);
   flush(0, 0, two && u32('#14694a')); return up;

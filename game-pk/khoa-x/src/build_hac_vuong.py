@@ -45,8 +45,9 @@ OUT = {}
 def put(n, im, px, py): OUT[n] = (im, px, py)
 
 # ---------- đầu: mặt KhoaX da tái, mắt sáng, tóc hất ngược ngọn ngọc, sừng đá đen ----------
+MASK = Image.open(D + '/mat_na.png').convert('RGBA')   # mặt nạ nanh và giáp tai, cắt từ ảnh mẫu Khương gửi
 def head(n, src):
-    im, px, py = part(src, (13, 17, 4, 0)); base = im.copy(); B = base.load(); P = im.load(); W, H = im.size
+    im, px, py = part(src, (13, 17, 4, 6)); base = im.copy(); B = base.load(); P = im.load(); W, H = im.size
     hair = [[0] * W for _ in range(H)]
     for y in range(H):
         for x in range(W):
@@ -87,7 +88,11 @@ def head(n, src):
             q.dot((x0 + x1) // 2 + 1, y0, EM[4]); q.dot((x0 + x1) // 2 + 1, y0 + 1, EM[4])
         q.dot(15, 25, EM[2]); q.dot(14, 24, EM[1])
         if n == 'headG': q.line([(15, 25), (11, 21)], EM[3]); q.dot(34, 25, EM[3]); q.dot(35, 24, EM[2])
-    # viền ngoài
+    im.alpha_composite(MASK)
+    if n == 'headS':   # gầm: hàm dưới mặt nạ mở xuống 2 điểm, kẽ răng rực sáng
+        jaw = im.crop((34, 55, 53, im.height - 2)); im.paste((0, 0, 0, 0), (34, 55, 53, im.height)); im.paste(jaw, (34, 57)); P2 = im.load()
+        for x in range(37, 47):
+            for y in (55, 56): P2[x, y] = EM[4] if y == 55 and x % 3 else EM[3]
     ol(im); put(n, im, px, py)
 def ol(im):
     P = im.load(); A = []
