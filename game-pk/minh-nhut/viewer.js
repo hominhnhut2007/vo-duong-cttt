@@ -327,45 +327,11 @@ function warpDir(a, tg) {
   return d;
 }
 
-/* ---------- cảnh biến hình: khởi động hệ thống đầu pháo ---------- */
-let seenCut = false;
-function transform() {
-  if (cut || me.form === 2 || over) return; const r = route();
-  if (!r) return say(me.full || me.ap >= 100 ? 'Cần thêm 1 vạch năng lượng' : 'Chưa mở khoá dạng 2', 60);
-  me.en -= r.cost; if (r.id === 'low') me.rescue = 0;
-  me.alt = me.vy = 0; me.pose = { ...me.pose, x: 0 }; me.play('idle'); cut = { t: seenCut ? 160 : -STORY }; seenCut = true; fx = []; buf = null; stop = 0;
-  if (Math.abs(dm.x - me.x) < 190) dm.x = clamp(me.x + 210 * me.face, 70, W - 70); $('name').textContent = 'Khởi Động Hệ Thống';
-}
 function goForm2() { me.form = 2; me.ap = 0; me.full = 0; me.pose = { ...AGILE }; me.play('idle'); }
-function cutStep() {
-  const t = ++cut.t; dark = 12; if (flash) flash--; if (shake) shake--; // sân đấu dừng đồng hồ trong cảnh, phải tự tắt chớp
-  if (t === -158 || t === -18) thud(.5, true);
-  if (t === 46) { say(''); flash = 8; shake = 8; }
-  if (t === 130 && me.form === 1) { flash = 10; goForm2(); }
-  if (t === 161) { if (me.form === 1) goForm2(); flash = 8; say(''); }
-  if (t === 216) { flash = 16; shake = 14; me.hp = Math.min(1000, me.hp + 100); me.en = Math.max(me.en, 100); fire(me, { nova: 260 }); hurt(me, [40, 800, 20, 'launch', 1]); stop = 0; say('Đầu pháo đã sẵn sàng.', 100); buttons(); $('name').textContent = ''; }
-  if (t >= 270) cut = null;
-}
-function cutBack() { // vầng sáng vàng sau lưng lúc bước ra (trong suốt, không có mảng tối)
-  if (!cut) return; const t = cut.t; if (t < 161 || me.form !== 2) return;
-  const k = clamp((t - 161) / 30, 0, 1) * clamp((262 - t) / 20, 0, 1), x = me.x - 4 * me.face, y = GY - 100;
-  g.save(); g.globalAlpha = k; for (const [r, a] of [[120, .07], [92, .09], [66, .12]]) disc(x, y, r, `rgba(111,216,255,${a})`);
-  ring(x, y, 104 + Math.sin(t / 8) * 3, 2, '#2b8fd6'); ring(x, y, 116, 1, '#bfefff');
-  for (let i = 0; i < 24; i++) { const q = i * .2618 + t / 90; line(x + Math.cos(q) * 108, y + Math.sin(q) * 108, x + Math.cos(q) * (i % 2 ? 118 : 132), y + Math.sin(q) * (i % 2 ? 118 : 132), 1.6, '#6fd8ff'); }
-  g.restore();
-}
-function zoom(x, y, k) { stamp({ ...me.pose, x: 0, air: false, noPet: 1 }, me.form, x, y, me.face, k); }
 function cineText(s, x, y, size, col, al = 1, align = 'center') { g.globalAlpha = al; g.font = `italic 800 ${size}px Georgia,"Times New Roman",serif`; g.textAlign = align; g.fillStyle = '#05050a'; g.fillText(s, x + 2, y + 2); g.fillStyle = col; g.fillText(s, x, y); g.textAlign = 'left'; g.globalAlpha = 1; }
 function bars(k) { g.fillStyle = '#000'; g.fillRect(0, 0, W, 56 * k); g.fillRect(0, H - 56 * k, W, 56 * k); }
 function cracks(cx, cy, k) { // kính nứt lan ra
   for (let i = 0; i < 13; i++) { let x = cx, y = cy, a = i * .483 + .2; for (let j = 0; j < 6 * k; j++) { const nx = x + Math.cos(a) * (34 + j * 14), ny = y + Math.sin(a) * (34 + j * 14); line(x, y, nx, ny, Math.max(1, 4 - j * .6), '#ffffff'); if (j === 2) line(nx, ny, nx + Math.cos(a + 1.3) * 60, ny + Math.sin(a + 1.3) * 60, 1.4, '#c9ccd6'); x = nx; y = ny; a += ((i * 7 + j * 3) % 5 - 2) * .14; } }
-}
-// cận cảnh trong một khung cắt: phóng to một phần cơ thể
-function panel_(y, h, cx, cy, k, slide, form) {
-  g.save(); g.beginPath(); g.moveTo(slide, y); g.lineTo(slide + W, y - 26); g.lineTo(slide + W, y + h - 26); g.lineTo(slide, y + h); g.closePath(); g.fillStyle = '#12121c'; g.fill(); g.clip();
-  for (let i = 0; i < 18; i++) line(slide, y - 30 + i * 13, slide + W, y - 56 + i * 13, 1, 'rgba(255,255,255,.08)');
-  stamp({ ...AGILE, torso: 0, head: 0, aF: 40, fF: 150, aB: -20, fB: 40, x: 0, noBlade: 1 }, form, slide + 400 - cx * k, y + h / 2 - 13 - cy * k, 1, k);
-  g.restore(); line(slide, y, slide + W, y - 26, 3, '#6fd8ff'); line(slide, y + h, slide + W, y + h - 26, 3, '#6fd8ff');
 }
 function hudText(s, x, y, size, col, al = 1, align = 'left') { g.globalAlpha = al; g.font = `700 ${size}px Consolas,"Courier New",monospace`; g.textAlign = align; g.fillStyle = '#04121f'; g.fillText(s, x + 1, y + 1); g.fillStyle = col; g.fillText(s, x, y); g.textAlign = 'left'; g.globalAlpha = 1; }
 function techBg(t, a = 1) { // nền lưới phối cảnh và dòng mã chạy
@@ -374,88 +340,6 @@ function techBg(t, a = 1) { // nền lưới phối cảnh và dòng mã chạy
   for (let i = 0; i < 9; i++) { const y = 250 + ((i * 24 + t * 2) % 216) ** 1.25 * .25; line(0, y, W, y, 1, 'rgba(111,216,255,.26)'); }
   for (let c = 0; c < 8; c++) for (let r = 0; r < 9; r++) { const n = (c * 977 + r * 131 + (t >> 2) * (c % 3 + 1)) % 4096; hudText(n.toString(16).padStart(3, '0').toUpperCase(), c < 4 ? 14 + c * 42 : 626 + (c - 4) * 42, 92 + r * 30 + (c % 2) * 10, 12, '#6fd8ff', .25 + (n % 5) * .1); }
 }
-const STORY = 236; // số khung của đoạn truyện trước khi hệ thống khởi động
-function typed(s, k, from, x, y, size, col, al = 1) { const n = Math.floor(clamp((k - from) * .8, 0, s.length)); if (n) hudText(s.slice(0, n), x, y, size, col, al, 'center'); }
-function storyDraw(k) { // k: 0 → STORY. Thua sấp mặt → một cuộc gọi lạ → nhận lời → hệ thống mở
-  g.fillStyle = '#02050c'; g.fillRect(0, 0, W, H);
-  for (let i = 0; i < 70; i++) { const x = (i * 97 + k * 3) % (W + 60) - 30, y = (i * 61 + k * (11 + i % 5)) % H; line(x, y, x - 5, y + 18, 1, 'rgba(150,180,220,.28)'); }
-  const buzz = k > 78 && k < 128 && k % 22 < 12 ? Math.sin(k * 2.6) * 3 : 0;
-  if (k < 78) { // một mình trong mưa, gục đầu
-    const sl = ease(clamp(k / 30, 0, 1));
-    g.globalAlpha = sl; stamp({ ...IDLE, x: 0, y: 0, air: false, torso: 26, head: 26, aF: 16, fF: 24, aB: -6, fB: 8, tL: -58, kL: -8, tR: 66, kR: -4, cast: 1 }, 1, 400, 372, 1, 1.35); g.globalAlpha = 1;
-    typed('Hết xích. Hết sức. Hết cả cách.', k, 16, 400, 108, 19, '#c9d4e8');
-  } else if (k < 128) { // điện thoại rung
-    g.save(); g.translate(400 + buzz, 222);
-    g.fillStyle = '#0a1220'; g.strokeStyle = '#6fd8ff'; g.lineWidth = 3; g.beginPath(); g.roundRect(-105, -158, 210, 316, 22); g.fill(); g.stroke();
-    for (let i = 0; i < 3; i++) { const q = (k * 2 + i * 30) % 90; ring(0, -52, 40 + q, 2, `rgba(111,216,255,${1 - q / 90})`); }
-    disc(0, -52, 38, '#13294a'); hudText('?', 0, -34, 52, '#bfefff', 1, 'center');
-    hudText('CUỘC GỌI ĐẾN', 0, 42, 16, '#ffffff', 1, 'center'); hudText('số không tồn tại', 0, 66, 13, '#6fd8ff', 1, 'center');
-    disc(-48, 116, 22, '#e0484f'); disc(48, 116, 22, k > 116 && k % 8 < 4 ? '#bfffd9' : '#2fbf71');
-    g.restore();
-  } else if (k < 200) { // đối thoại, cận mặt
-    { const em = eyeMid(); stamp(EYE_POSE, 1, 400 - em.x * 5.4, 214 - em.y * 5.4, 1, 5.4); }
-    g.fillStyle = 'rgba(2,5,12,.45)'; g.fillRect(0, 0, W, H);
-    for (let y = (k * 5) % 12; y < H; y += 12) line(0, y, W, y, 1, 'rgba(111,216,255,.08)');
-    if (k < 166) { hudText('???', 400, 352, 13, '#6fd8ff', 1, 'center'); typed('"Cậu còn muốn thua thêm lần nữa không?"', k, 130, 400, 378, 18, '#bfefff'); }
-    else { hudText('NHỰT', 400, 352, 13, '#ffb01f', 1, 'center'); typed('"...Không."', k, 168, 400, 378, 22, '#ffffff'); }
-  } else { // cấp quyền
-    const u = ease(clamp((k - 200) / 12, 0, 1)), hit = k > 218;
-    techBg(k);
-    hudText('"Vậy thì ngẩng đầu lên."', 400, 138, 18, '#bfefff', u, 'center');
-    g.globalAlpha = u; g.fillStyle = hit ? '#6fd8ff' : 'rgba(111,216,255,.14)'; g.strokeStyle = '#6fd8ff'; g.lineWidth = 2; g.beginPath(); g.roundRect(250, 196, 300, 58, 12); g.fill(); g.stroke(); g.globalAlpha = 1;
-    hudText(hit ? 'ĐÃ CẤP QUYỀN' : 'CẤP QUYỀN QUỸ ĐẠO', 400, 232, 19, hit ? '#04121f' : '#ffffff', u, 'center');
-    if (hit) for (let i = 0; i < 3; i++) ring(400, 225, (k - 218) * (18 + i * 9), 3, '#bfefff');
-  }
-  bars(1);
-  for (const cutAt_ of [0, 78, 128, 200]) { const d = Math.abs(k - cutAt_); if (d < 7) { g.fillStyle = `rgba(0,0,0,${1 - d / 7})`; g.fillRect(0, 0, W, H); } }
-  if (k > STORY - 8) { g.fillStyle = `rgba(210,240,255,${(k - STORY + 8) / 8})`; g.fillRect(0, 0, W, H); }
-}
-function cutDraw() {
-  const t = cut.t;
-  if (t >= 216) return;
-  g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
-  if (t < 0) { storyDraw(t + STORY); g.restore(); return; }
-  if (t < 46) { // cận mặt: tai nghe bật, kính ngắm khoá vào mắt, chữ khởi động
-    g.fillStyle = `rgba(3,9,20,${clamp(t / 10, 0, .96)})`; g.fillRect(0, 0, W, H);
-    { const em = eyeMid(); zoom(400 - em.x * 6.4 * me.face, 214 + t * .5 - em.y * 6.4, 6.4); }
-    for (let y = (t * 9) % 14; y < H; y += 14) line(0, y, W, y, 1, 'rgba(111,216,255,.14)');
-    if (t > 16) reticle(400, 214 + t * .5, 120 - ease(clamp((t - 16) / 14, 0, 1)) * 70, t);
-    ['> TAI NGHE ........ KẾT NỐI', '> QUỸ ĐẠO ........ ĐỒNG BỘ', '> ĐẦU PHÁO 04/04 ... SẴN SÀNG'].forEach((s, i) => { const n = Math.floor(clamp((t - 6 - i * 10) * 3, 0, s.length)); if (n) hudText(s.slice(0, n), 34, 328 + i * 22, 15, '#bfefff'); });
-    bars(clamp(t / 12, 0, 1));
-  } else if (t < 101) { // lao qua đường truyền dữ liệu
-    techBg(t);
-    for (let i = 0; i < 10; i++) { const u = ((i * 10 + (t - 46) * 2.4) % 100) / 100, r = 20 + u * u * 520; g.strokeStyle = `rgba(111,216,255,${u})`; g.lineWidth = 1 + u * 6; g.beginPath(); for (let k = 0; k <= 6; k++) { const q = k * 1.0472 + i * .3 + t / 70; g.lineTo(400 + Math.cos(q) * r, 215 + Math.sin(q) * r * .68); } g.stroke(); }
-    for (let i = 0; i < 22; i++) { const q = i * 2.4, d = ((t - 46) * (7 + i % 4) + i * 41) % 440; line(400 + Math.cos(q) * d, 215 + Math.sin(q) * d * .68, 400 + Math.cos(q) * (d + 30), 215 + Math.sin(q) * (d + 30) * .68, 2, i % 3 ? '#bfefff' : '#ffffff'); }
-    const k = 1.35 - (t - 46) / 150; stamp({ ...me.pose, x: 0, y: 0, tL: -5, kL: -12, tR: 9, kR: -4, aF: 26, fF: 60, aB: -20, fB: -6, air: true }, me.form, 400, 320 + Math.sin(t / 7) * 6, me.face, k);
-    bars(1);
-  } else if (t < 131) { // vòng quét từ chân lên đầu: đi tới đâu đổi sang đồ mới tới đó
-    techBg(t);
-    const u = ease(clamp((t - 101) / 26, 0, 1)), k = 1.7, feet = 420, y = feet - u * 340, pose = { ...me.pose, x: 0, y: 0, air: false, tL: -8, kL: -6, tR: 10, kR: 2, torso: 0, head: 0, aF: 26, fF: 60, aB: -16, fB: -4, noBlade: 1 };
-    g.save(); g.beginPath(); g.rect(0, 0, W, y); g.clip(); stamp(pose, me.form === 2 ? 2 : 1, 400, feet, 1, k); g.restore();
-    g.save(); g.beginPath(); g.rect(0, y, W, H - y); g.clip(); stamp(pose, 2, 400, feet, 1, k); g.restore();
-    for (const [w, c] of [[190, 'rgba(111,216,255,.3)'], [150, '#6fd8ff'], [120, '#ffffff']]) { g.strokeStyle = c; g.lineWidth = w > 180 ? 12 : 3; g.beginPath(); g.ellipse(400, y, w, w * .16, 0, 0, 6.284); g.stroke(); }
-    line(120, y, 680, y, 1, 'rgba(191,239,255,.6)');
-    hudText(`TẢI TRANG PHỤC  ${String(Math.round(u * 100)).padStart(3, ' ')}%`, 560, y - 8, 14, '#bfefff');
-    bars(1);
-  } else if (t < 161) { // bốn đầu pháo lắp ráp, bật mắt rồi há hàm
-    techBg(t);
-    const spots = [[150, 130], [650, 130], [215, 300], [585, 300]];
-    stamp({ ...me.pose, x: 0, y: -14, air: true, tL: -5, kL: -12, tR: 9, kR: -4, fL: 18, fR: 22, aF: 74, fF: 96, aB: -16, fB: -4 }, 2, 400, 400, 1, 1.6);
-    spots.forEach(([x, y], i) => { const q = t - 131 - i * 4; if (q < 0) return; const u = ease(clamp(q / 9, 0, 1));
-      if (u < 1) for (let n = 0; n < 9; n++) { const a = n * .7 + i, d = (1 - u) * 130; g.fillStyle = n % 2 ? '#f4f4f7' : '#6fd8ff'; g.fillRect(x + Math.cos(a) * d - 5, y + Math.sin(a) * d - 5, 10, 10); }
-      sat(x, y, 2.2 * u, u, 0, q > 16); if (q > 9 && q < 16) ring(x, y, (q - 9) * 16, 3, '#bfefff'); if (q > 9) hudText(`PHÁO 0${i + 1} ONLINE`, x, y + 72, 13, '#bfefff', 1, 'center'); });
-    bars(1);
-  } else { // bước ra: thẻ tên
-    const u = clamp((t - 161) / 14, 0, 1);
-    g.fillStyle = `rgba(3,9,20,${.55 * clamp((216 - t) / 12, 0, 1)})`; g.fillRect(0, 0, W, H);
-    bars(clamp((216 - t) / 10, 0, 1));
-    const x = me.x < 400 ? 640 : 160;
-    line(x - 130 * u, 205, x + 130 * u, 205, 2, '#6fd8ff'); hudText('MINH NHỰT', x, 192, 36, '#ffffff', u, 'center'); hudText('[ HỆ THỐNG ĐẦU PHÁO: TRỰC TUYẾN ]', x, 228, 13, '#6fd8ff', u, 'center');
-    stamp({ ...me.pose, x: 0 }, 2, me.x, GY, me.face, 1);
-  }
-  g.restore();
-}
-
 /* ---------- phím bấm ---------- */
 const key = {};
 const M1 = [['J', 'j', 'Liên Hoàn Xích (5 nhịp)'], ['S+J', 'sj', 'Quét Xích'], ['K J', 'kj', 'Cước Không'], ['U', 'u', 'Móc Xích / Giật Lại'], ['W+U', 'wu', 'Lốc Trời / Quăng Vòng'], ['S+U', 'su', 'Đu Xích / Sóng Dây'], ['I', 'i', 'Ly Tâm'], ['W+I', 'wi', 'Loạn Quyền'], ['S+I', 'tf', 'Khởi Động Hệ Thống'], ['L', 'dash', 'Bộ Pháp'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
