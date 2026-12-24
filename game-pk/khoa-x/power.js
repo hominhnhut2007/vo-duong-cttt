@@ -82,10 +82,12 @@ function handWisps(a) {
   }
   g.globalAlpha = 1;
 }
-// dạng 2: tàn lửa ngọc mảnh bốc từ vuốt, dày hơn khi ra chiêu; hai mắt để vệt sáng khi lướt
+// dạng 2: hai mắt cháy lửa xanh, vòng lửa trước chân; tay chỉ rắc bụi sao khi đang ra chiêu
 function handGlow(a) {
-  if (!a.pose.hand || ['down', 'lose'].includes(a.an) || (a.pose.al ?? 1) < .5) return; const busy = !FREE.includes(a.an), n = busy ? 5 : 3;
-  for (const [h, s] of [[a.pose.hand, 0], [a.pose.hand2, 9]]) { if (!h) continue; const [x, y] = toStage(a, h); for (let i = 0; i < n; i++) { const q = (T * 1.1 + i * 22 / n + s) % 22; g.globalAlpha = .9 * (1 - q / 22); hcell(x + Math.sin(T / 6 + i * 2.3 + s) * (3 + q * .2) - (a.sw || 0) * q * .5 * a.face, y - q * .9, q < 9 ? 4 : 2, q < 6 ? HC.l : i % 3 === 2 ? HC.p : HC.g); } }
+  if (['down', 'lose'].includes(a.an) || (a.pose.al ?? 1) < .5) return; const busy = !FREE.includes(a.an);
+  if (a.pose.eyes && a.an !== 'hit') a.pose.eyes.forEach((h, i) => { const [x, y] = toStage(a, h); lick(x - (i ? -2 : 3) * a.face, y - 2, 9 + 3 * Math.sin(T * .3 + i * 2) + (a.pose.glow ? 5 : 0), 5, T, i * 3, (i ? .35 : -.5) * a.face - (a.sw || 0) * .5 * a.face); });
+  if (a.form === 2 && !(a.alt > 6) && !a.pose.rot && (a.pose.hov ?? 1) > .5 && !(ult && ult.nova)) fireRing(a.x + (a.pose.x || 0) * SPRK * a.face, GY + 1, 34, T, true, a.pose.lit ? 1.5 : 1);
+  if (busy && a.pose.hand) for (const [h, s] of [[a.pose.hand, 0], [a.pose.hand2, 9]]) { if (!h) continue; const [x, y] = toStage(a, h); for (let i = 0; i < 4; i++) { const q = (T * 1.1 + i * 5.5 + s) % 22; g.globalAlpha = .9 * (1 - q / 22); hcell(x + Math.sin(T / 6 + i * 2.3 + s) * (4 + q * .3) - (a.sw || 0) * q * .5 * a.face, y - q * .8, q < 9 ? 3 : 2, q < 6 ? HC.w : i % 3 === 2 ? HC.p : HC.l); } }
   g.globalAlpha = 1;
 }
 // dạng 2 trúng đòn: đòn thường chỉ toé vài mảnh đá và một vết cào nhỏ; chưởng (người đánh là bóng thay mặt, không có tên động tác) mới có vạch tốc độ
@@ -95,15 +97,13 @@ function impact2(v, a, d, y, dmg, kind, soft, big) {
   if (spell) add(6, t => { g.fillStyle = `rgba(1,8,5,${.45 - t * .07})`; g.fillRect(-60, -60, W + 120, H + 120); for (let i = 0; i < 16; i++) { const n = i * .3927 + .1, r0 = 170 + (i * 37 % 110) + t * 10; line(v.x + Math.cos(n) * r0, y + Math.sin(n) * r0, v.x + Math.cos(n) * 620, y + Math.sin(n) * 620, i % 3 ? 1.5 : 3, i % 2 ? HC.g : HC.w); } }, null, 1);
   if (kind === 'down' || kind === 'launch') crack(v.x, spell, HC.l); return clamp(4 + dmg / 14, 4, 13) | 0;
 }
-// vết cào ở chỗ trúng: ba đường xé chéo, mảnh đá văng
+// chỗ trúng đòn: chùm sao nhỏ, một nhát trăng chéo. Đòn càng nặng càng to
 function rend(x, y, dmg) {
-  const k0 = clamp(dmg / 60, .7, 1.7), n = 3 + clamp(dmg / 22, 0, 4) | 0, rot = rnd(-.95, -.6), p = Array.from({ length: n }, () => [rnd(0, 6.28), rnd(.5, 1), rnd(6, 11), rnd(0, 6)]); thud(clamp(dmg / 110, .1, 1)); punch(clamp(dmg / 600, .03, .12), 9, x, y);
-  add(13, t => { const k = ease(Math.min(1, (t + 1) / 3)), w = Math.max(0, 1 - t / 12), c = Math.cos(rot), s = Math.sin(rot);
-    for (const j of [-1, 0, 1]) { const ox = x - s * j * 11 * k0, oy = y + c * j * 11 * k0, L = (j ? 26 : 38) * k0 * k; for (const [q, h] of [[HC.k, 7], [HC.l, 4.6], [HC.w, 2]]) poly([[ox - c * L, oy - s * L], [ox - s * h * w, oy + c * h * w], [ox + c * L, oy + s * L], [ox + s * h * w, oy - c * h * w]], q); }
-    g.globalAlpha = Math.min(1, w * 1.8); for (const [a, v, L, r] of p) crystal(x + Math.cos(a) * 46 * k0 * v * ease(t / 13), y + Math.sin(a) * 40 * k0 * v * ease(t / 13) + t * t * .12, L, L * .32, r + t * .25, t < 4); g.globalAlpha = 1; });
+  const k0 = clamp(dmg / 60, .6, 1.5), an = rnd(-.95, -.6), f = me.face; thud(clamp(dmg / 110, .1, 1)); punch(clamp(dmg / 600, .03, .12), 9, x, y); fxBurst('pop', x, y, .55 * k0 + .12, 2, .9); if (dmg >= 40) stardust(x, y, 6 + dmg / 12 | 0, 46 * k0, f * .4);
+  add(11, t => { const k = ease(Math.min(1, (t + 1) / 3)), w = Math.max(0, 1 - t / 10), c = Math.cos(an) * f, s = Math.sin(an), L = 34 * k0 * k; for (const [q, h] of [[HC.m, 6], [HC.l, 3.6], [HC.w, 1.6]]) poly([[x - c * L, y - s * L], [x - s * h * w, y + c * h * w], [x + c * L, y + s * L], [x + s * h * w, y - c * h * w]], q); });
 }
-// khí nền dạng 2: sương đen là là dưới chân, tàn ngọc bay lên
+// khí nền dạng 2: vòng lửa xanh dưới chân, lửa mảnh và tàn xanh bay lên
 function mist(a, x, y) {
-  if (!(a.alt > 6)) for (let i = 0; i < 5; i++) { const px = x + Math.sin(T / 38 + i * 1.9) * 24, w = 20 + 7 * Math.sin(T / 21 + i * 2.2); g.globalAlpha = .28; g.fillStyle = i % 2 ? HC.d : HC.k; g.beginPath(); g.ellipse(px, y - 1, w, 4 + i % 3, 0, 0, 6.283); g.fill(); }
-  for (let i = 0; i < 7; i++) { const q = (T * .9 + i * 17) % 90; g.globalAlpha = .9 * (1 - q / 90); hcell(x + Math.sin(i * 2.6 + T / 26) * 42 - (a.sw || 0) * q * .4 * a.face, y - 8 - q * 1.2, q < 40 && i % 3 ? 4 : 2, i % 4 === 3 ? HC.p : i % 2 ? HC.l : HC.g); } g.globalAlpha = 1;
+  const lit = a.pose.lit ? 1 : 0; if (a.an === 'wi') return; if (!(a.alt > 6) && !a.pose.rot && (a.pose.hov ?? 1) > .5) fireRing(x, GY + 1, 34, T, false, lit ? 1.5 : 1);
+  for (let i = 0; i < 6; i++) { const q = (T * .9 + i * 17) % 90; g.globalAlpha = .9 * (1 - q / 90); hcell(x + Math.sin(i * 2.6 + T / 26) * 40 - (a.sw || 0) * q * .4 * a.face, y - 8 - q * 1.2, q < 40 && i % 3 ? 3 : 2, i % 4 === 3 ? HC.w : i % 2 ? FG.y : FG.l); } g.globalAlpha = 1;
 }

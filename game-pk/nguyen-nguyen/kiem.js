@@ -2,7 +2,7 @@
  * Khung va chạm (impactFrame) và rung theo hướng chém (jolt) vẽ sau cùng, đè cả khung hình: xem POST, sân đấu gọi sau mỗi lần vẽ. */
 const rage = a => a.form === 2 ? 1 - clamp(a.hp / 1000, 0, 1) : 0; // càng ít máu càng nhanh, vệt chém càng lớn
 function bladeStep(a) { // nhớ đường kiếm 8 khung gần nhất
-  if (a.form !== 2) return; const L = a.tips || (a.tips = []); if (a.sw2 == null) { L.length = 0; return; } const [x, y] = handAt(a); L.push({ x, y, s: a.sw2, f: a.face, t: T }); while (L.length > 9) L.shift();
+  if (a.form !== 2) return; const L = a.tips || (a.tips = []); if (a.sw2 == null || /^(hit|stun|launch|down|lose)$/.test(a.an)) { /* đang bị đánh, ngã: kiếm văng theo người chứ không phải chém, không có vệt */ L.length = 0; return; } const [x, y] = handAt(a); L.push({ x, y, s: a.sw2, f: a.face, t: T }); while (L.length > 9) L.shift();
 }
 function bladeTrail(a) {
   if (a.form !== 2 || !a.tips || a.sw2 == null || (a.pose.al ?? 1) < .3 || FREE.includes(a.an) && !ult) return; const [hx, hy] = handAt(a), L = [...a.tips, { x: hx, y: hy, s: a.sw2, f: a.face }]; let P = [], heat = clamp((a.heat || 0) / 100, 0, 1), big = 1 + rage(a) * .28;

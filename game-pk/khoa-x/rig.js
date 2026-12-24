@@ -1,6 +1,6 @@
 // Model của KhoaX. Dạng 1 cắt thẳng từ ảnh mẫu, đúng từng pixel (NGUOI, gần cuối file). 
-// Dạng 2 (Hắc Vương): cùng khung xương, mảnh hình và áo choàng ở hac-vuong.js.
-const IMG = { decode: () => Promise.all([IMG1.decode(), IMGH.decode()]).then(() => NGUOI.buildParts()) }; // sân đấu và trang xem thử chờ IMG.decode() rồi mới vẽ
+// Dạng 2 (Vũ Trụ): khung xương và mảnh hình riêng, ở than-ao.js.
+const IMG = { decode: () => Promise.all([IMG1.decode(), IMGV.decode(), ...[...Object.values(FXI), ...Object.values(IMGT)].map(i => i.decode())]).then(() => NGUOI.buildParts()) }; // sân đấu và trang xem thử chờ IMG.decode() rồi mới vẽ
 const FULL = {}; // KhoaX không dán ảnh đứng yên nguyên khối: mọi dáng đều ghép từ mảnh
 const $ = id => document.getElementById(id);
 const W = 800, H = 450, GY = 412;
@@ -26,7 +26,7 @@ function at(x, y, rot, f) { g.save(); g.translate(x, y); g.rotate(rot * R); f();
 /* ---------- khung xương: 0 độ = chỉ thẳng xuống, dương = về phía trước mặt ---------- */
 const dir = (a, l) => [Math.sin(a * R) * l, Math.cos(a * R) * l];
 const IDLE = { x: 0, y: 0, rot: 0, torso: 0, head: 0, aB: -35.5, fB: -16.7, aF: 45, fF: 94.8, tL: -31.8, kL: -10.8, tR: 31.8, kR: 13.4, fL: 0, fR: 0, flip: 1, al: 1, fist: 1, rock: 0, by: 0, hy: 0, hd: 0 }; // đúng dáng trong ảnh mẫu dạng 1. flip 1: chân sau xoay ra ngoài như ảnh, 0: hai chân cùng hướng (chạy, nhảy, đá)
-const GOD = { ...IDLE, torso: 4, head: -2, aB: -28, fB: 6, aF: 24, fF: 60, tL: -6, kL: -44, tR: 20, kR: -12, fL: 34, fR: 24, flip: 0, fist: 0, y: -38, hov: 1, cp: 0, sh: 0, sw: 0, lf: 0 }; // dạng 2: lơ lửng, một gối co nhẹ, vuốt buông hờ
+const GOD = { ...IDLE, torso: 3, head: 0, aB: -26, fB: -6, aF: 28, fF: 92, tL: -8, kL: -20, tR: 20, kR: -26, fL: 34, fR: 24, flip: 0, fist: 1, y: -34, hov: 1, cp: 0, sh: 0, sw: 0, lf: 0 }; // dạng 2: lơ lửng, một gối co nhẹ, vuốt buông hờ
 const OUT = '#1c1520';
 const C = { skin: '#cf8e60', skinD: '#a96f4a', skinS: '#6e4332' };
 const mk = (w, h, cpu) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: !!cpu })]; };
@@ -34,7 +34,7 @@ const BODY_GPU = [...mk(560, 380), ...mk(560, 380)];
 const SX = 280, SY = 330;
 const SHRINK = .88, SPRK = .5 * SHRINK; // một pixel gốc của ảnh mẫu = 2 đơn vị vẽ. SHRINK: cỡ người trên sân so với ảnh mẫu (1 = nguyên cỡ, cao 133 px), .88 cho cao ngang các nhân vật khác
 // thu nhỏ hình ghép dạng 1 mà không nhoè: mỗi pixel mới lấy trung bình vùng nó phủ rồi chọn đúng màu gốc gần nhất trong vùng đó, nét viền tối được ưu tiên
-const SMALL = document.createElement('canvas'); let SIM = null;
+const SMALL = document.createElement('canvas'); let SIM = null, SAO = null;
 function shrink() {
   const { BW, BH, CX, CY, BUF } = NGUOI, w = Math.ceil(BW * SHRINK), h = Math.ceil(BH * SHRINK), cx = Math.round(CX * SHRINK), cy = Math.round(CY * SHRINK), q = SMALL.getContext('2d');
   if (!SIM) { SMALL.width = w; SMALL.height = h; SIM = q.createImageData(w, h); } const out = new Uint32Array(SIM.data.buffer), K = 1 / SHRINK, V = [0, 0, 0, 0], A = [0, 0, 0, 0];
@@ -42,10 +42,11 @@ function shrink() {
     for (let x = 0; x < w; x++) { const x0 = (x - cx) * K + CX, i0 = Math.floor(x0), fx = Math.max(0, x0 + K - i0 - 1), hx = K - fx; let a = 0, r = 0, gg = 0, b = 0, all = 0;
       for (let n = 0; n < 4; n++) { const i = i0 + (n & 1), j = j0 + (n >> 1), m = (n & 1 ? fx : hx) * (n >> 1 ? fy : hy), v = i < 0 || j < 0 || i >= BW || j >= BH ? 0 : BUF[j * BW + i]; V[n] = v; A[n] = v >>> 24 ? m : 0; all += m; if (A[n]) { const e = (v & 255) + (v >>> 8 & 255) + (v >>> 16 & 255) < 110 ? m * 1.25 : m; a += m; r += (v & 255) * e; gg += (v >>> 8 & 255) * e; b += (v >>> 16 & 255) * e; A[n] = e; } }
       if (a < all * .5) { out[y * w + x] = 0; continue; } const t = A[0] + A[1] + A[2] + A[3]; r /= t; gg /= t; b /= t; let best = 1e9, c = 0;
-      for (let n = 0; n < 4; n++) if (A[n] > .08) { const v = V[n], d = Math.abs((v & 255) - r) + Math.abs((v >>> 8 & 255) - gg) + Math.abs((v >>> 16 & 255) - b); if (d < best) { best = d; c = v; } } out[y * w + x] = c; } }
+      for (let n = 0; n < 4; n++) if (A[n] > .08) { const v = V[n], d = Math.abs((v & 255) - r) + Math.abs((v >>> 8 & 255) - gg) + Math.abs((v >>> 16 & 255) - b); if (d < best) { best = d; c = v; } } if (SAO) for (let n = 0; n < 4; n++) if (A[n] > .3 && SAO.has(V[n])) c = V[n]; /* sao một điểm ảnh không bị nuốt khi thu nhỏ */ out[y * w + x] = c; } }
   q.putImageData(SIM, 0, 0); return [SMALL, cx, cy];
 }
 function pixelBody(pose, form, tint, full) { // trả về khung pixel của một tư thế, gốc chân ở (SX, SY), mặt quay phải
+    if (form === 2) { const [, , cv, c] = BODY_GPU, im = VT.build(pose); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 560, 380); c.drawImage(im, SX - VT.OX, SY - VT.OY); if (tint) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = tint; c.fillRect(0, 0, 560, 380); c.globalCompositeOperation = 'source-over'; } return cv; } // dạng 2: than-ao.js
     const [big, bc, sm1, sc1] = BODY_GPU, up = NGUOI.build(pose, form), c = full ? bc : sc1, cv = full ? big : sm1, k = full ? 2 : 1; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 560, 380); c.imageSmoothingEnabled = false;
 if (full) c.drawImage(NGUOI.spr, SX + Math.round((pose.x || 0) * .5) * k - NGUOI.CX * k, SY + (Math.round((pose.y || 0) * .5) - Math.round(up)) * k - NGUOI.CY * k, NGUOI.BW * k, NGUOI.BH * k);
     else { const [im, cx, cy] = shrink(); c.drawImage(im, SX + Math.round((pose.x || 0) * SPRK) - cx, SY + Math.round((pose.y || 0) * SPRK) - Math.round(up * SHRINK) - cy); }
@@ -74,8 +75,8 @@ function epx(s, w, h) { // Scale2x: phóng đôi, bo bậc thang, không sinh m�
 }
 function pix(w, h, px, py, d) { return { w, h, px, py, d, u: epx(epx(d, w, h), w * 2, h * 2) }; }
 const u32 = c => (0xff000000 | parseInt(c.slice(5, 7), 16) << 16 | parseInt(c.slice(3, 5), 16) << 8 | parseInt(c.slice(1, 3), 16)) >>> 0;
-let FORM = 1;
-function buildParts() { for (const [im, tab, pre] of [[IMG1, SHEET, ''], [IMGH, SHEET2, '2']]) { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(im, 0, 0); for (const k in tab) { const [x, y, w, h, px, py] = tab[k]; PIX[pre + k] = pix(w, h, px, py, new Uint32Array(q.getImageData(x, y, w, h).data.buffer)); } } }
+let FORM = 1; const FEET = [[0, 0], [0, 0]], TW = [u32('#f4f8ff'), u32('#a8c8ff'), u32('#ffe2a8')], DIM = [u32('#7f8cb8'), u32('#4d5f94'), u32('#8a7452')];
+function buildParts() { for (const [im, tab, pre] of [[IMG1, SHEET, '']]) { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(im, 0, 0); for (const k in tab) { const [x, y, w, h, px, py] = tab[k]; PIX[pre + k] = pix(w, h, px, py, new Uint32Array(q.getImageData(x, y, w, h).data.buffer)); } } }
 const BIND = { torso: 0, aB: -35.5, fB: -16.7, aF: 45, fF: 94.8, tL: -31.8, kL: -10.8, tR: 31.8, kR: 13.4 }; // góc khớp trong ảnh mẫu
 const LEN = { aB: 17.2, fB: 10.44, aF: 18.38, fF: 12.04, tL: 24.7, kL: 21.38, tR: 24.7, kR: 21.59 }, SNAP = 7, SOLE = { L: 11, R: 11 }, STANDH = 54;
 const BW = 300, BH = 300, CX = 150, CY = 150, spr = document.createElement('canvas'); spr.width = BW; spr.height = BH;
@@ -138,28 +139,28 @@ function build(p0, form = 1) {
       if (!free) { const gy = CY + up - sole, d = Math.abs(ank[1] - gy); if (d < 18) { if (d > .5) { const x0 = ank[0]; if (s === 'L' && p.flip && t < 0) { const m = plant([-h[0], h[1]], [-x0, gy], l1, l2); t = -m[0]; k = -m[1]; } else [t, k] = plant(h, [x0, gy], l1, l2); knee = go2(h, t, l1); ank = go2(knee, k, l2); } down = true; } }
     }
     const dn = free ? 30 : clamp(CY + up - sole - ank[1], 0, 30), rot = down || p.rot && !p['f' + s] ? 0 : clamp(p['f' + s] || 0, -60, clamp(dn * 6, 0, 70));
-    put(s === 'L' && p.flip ? 'ftL' : 'ftR', ank, rot, gid); put('sh' + s, knee, BIND['k' + s] - k, gid); put('th' + s, h, BIND['t' + s] - t, gid);
+    FEET[s === 'L' ? 0 : 1] = ank; put(s === 'L' && p.flip ? 'ftL' : 'ftR', ank, rot, gid); put('sh' + s, knee, BIND['k' + s] - k, gid); put('th' + s, h, BIND['t' + s] - t, gid);
   };
-  const arm = (n, a, f, sh, el, gid) => { put('fore' + n + (two && p.fist < .5 ? 'o' : ''), el, BIND['f' + n] - f, gid); put('up' + n, sh, BIND['a' + n] - a, gid); edge(gid); }, front = p.aB > 0 || p.fB > 50; // tay sau gập ra trước ngực thì vẽ đè lên thân
-  if (two) HV.back({ set: (x, y, v, id) => { x = Math.round(x); y = Math.round(y); if (x < 1 || y < 1 || x >= BW - 1 || y >= BH - 1) return; const i = y * BW + x; BUF[i] = v; GID[i] = id; if (x < BX[0]) BX[0] = x; if (x > BX[2]) BX[2] = x; if (y < BX[1]) BX[1] = y; if (y > BX[3]) BX[3] = y; }, on, turn, CX, CY, up }, p);
+  const arm = (n, a, f, sh, el, gid) => { put('fore' + n + (two && p.fist < .5 ? 'o' : ''), el, BIND['f' + n] - f, gid); put('up' + n, sh, BIND['a' + n] - a, gid); edge(gid); }, front = two || p.aB > 0 || p.fB > 50; // tay sau gập ra trước ngực thì vẽ đè lên thân
   if (!front) arm('B', p.aB, p.fB, shB, elB, 2);
-  leg('R', 4); edge(4); leg('L', 3); edge(3); put('torso', O, td, T_ID); edge(T_ID);
+  leg('R', 4); edge(4); leg('L', 3); edge(3); put(two && p.nova ? 'torsoN' : 'torso', O, td, T_ID); edge(T_ID);
   if (front) arm('B', p.aB, p.fB, shB, elB, 2);
   if (two) { put('upF', shF, BIND.aF - p.aF, 6); edge(6); } // dạng 2: giáp vai nằm dưới đầu, gai không đè lên mặt
-  const ha = clamp(td * .35 + p.head, -36, 44); put(p.blink || p.eye === 2 ? 'headH' : p.shout ? 'headS' : p.glow ? 'headG' : 'head', [neck[0], neck[1] + p.hd], two ? Math.round(ha) : Math.abs(ha) < 6 ? 0 : ha, 5);
+  const ha = clamp(td * .35 + p.head, -36, 44); put(two && p.nova ? 'headN' + ((T / 4 | 0) % 3) : p.blink || p.eye === 2 ? 'headH' : p.shout ? 'headS' : p.glow ? 'headG' : 'head', [neck[0], neck[1] + p.hd], two ? Math.round(ha) : Math.abs(ha) < 6 ? 0 : ha, 5);
   if (two) { put('foreF' + (p.fist < .5 ? 'o' : ''), elF, BIND.fF - p.fF, 6); edge(6); } else arm('F', p.aF, p.fF, shF, elF, 6);
-  p0.hand = toHand(turn(...go2(elF, p.fF, LEN.fF + 7)), up, p); p0.hand2 = toHand(turn(...go2(elB, p.fB, LEN.fB + 7)), up, p);
-  flush(0, 0, two && u32('#14694a')); return up;
+  p0.hand = toHand(turn(...go2(elF, p.fF, LEN.fF + 7)), up, p); p0.hand2 = toHand(turn(...go2(elB, p.fB, LEN.fB + 7)), up, p); if (two) { p0.feet = FEET.map(q => toHand(turn(...q), up, p)); p0.core = toHand(turn(...on(1, -26)), up, p); p0.eyes = [[17, -13], [34, -13]].map(([x, y]) => { const c = Math.cos(ha * R), s = Math.sin(ha * R); x -= 16; return toHand(turn(neck[0] + x * c - y * s, neck[1] + (p.hd || 0) + x * s + y * c), up, p); }); p0.crown = toHand(turn(...on(4, -74)), up, p); }
+  flush(0, 0, two && u32(p.nova ? '#58e84a' : p.lit ? '#2f9a4a' : '#23324a')); return up;
 }
 function flush(whole, glow, rim) {
   const [x0, y0, x1, y1] = BX, E = [], G = [];
   if (!whole) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * BW + x; if (GID[i] !== 5) continue; let n = 0; for (const d of [-1, 1, -BW, BW, -BW - 1, -BW + 1, BW - 1, BW + 1]) if (GID[i + d]) { n = 1; break; } if (!n) { BUF[i] = 0; GID[i] = 0; } } // sợi tóc rời một pixel khi đầu xoay
   if (!whole) for (let y = y0 - 1; y <= y1 + 1; y++) for (let x = x0 - 1; x <= x1 + 1; x++) { const i = y * BW + x; if (BUF[i] >>> 24) continue; let on = 0, sw = 0; for (const d of [-1, 1, -BW, BW]) if (GID[i + d]) { if (GID[i + d] === SW_ID) sw = 1; if (light(BUF[i + d])) on = 1; } if (glow && sw) G.push(i); else if (on) E.push(i); } // mép đã tối sẵn thì không viền thêm
   for (const i of E) BUF[i] = INK; if (glow) { const v = u32(glow); for (const i of G) BUF[i] = v; }
+  if (rim) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * BW + x, k = BUF[i] >>> 24 ? TW.indexOf(BUF[i]) : -1; if (k >= 0 && GID[i] !== 7 && Math.sin(T * .09 + (GID[i] * 37 + (x >> 2) * 13 + (y >> 2) * 29) % 63) < -.35) BUF[i] = DIM[k]; } // sao trên người nhấp nháy
   if (rim) { const M = []; for (let y = Math.max(2, y0 - 2); y <= Math.min(BH - 3, y1 + 2); y++) for (let x = Math.max(2, x0 - 2); x <= Math.min(BW - 3, x1 + 2); x++) { const i = y * BW + x; if (!(BUF[i] >>> 24) && (BUF[i - 1] >>> 24 || BUF[i + 1] >>> 24 || BUF[i - BW] >>> 24 || BUF[i + BW] >>> 24)) M.push(i); } for (const i of M) BUF[i] = rim; } // dạng 2: viền ánh ngọc mảnh cho người tách khỏi nền tối
   sctx.putImageData(BIM, 0, 0);
 }
-return { build, buildParts, hipUp, spr, BW, BH, CX, CY, BIND, get BUF() { return BUF; }, GID };
+return { build, buildParts, hipUp, spr, BW, BH, CX, CY, BIND, get BUF() { return BUF; }, GID, stars: new Set([...TW, ...DIM]) };
 })();
 
 /* ---------- khí: gió xanh trắng (dạng 1), lửa đỏ tím và sét (dạng 2) ---------- */
@@ -168,7 +169,7 @@ let WIND, WHITE, SKY, GOLD, EMBER, RED, CRIM, PURP, VIOLET, BLK;
 // bảng màu hiệu ứng: 1 nhiễu sóng pixel (tím, xanh lơ, hồng), 2 God (vàng, trắng)
 // bảng màu hiệu ứng: 1 dark magic xanh lá–đen + chấm Kirby hồng (WIND, WHITE, SKY, GOLD, EMBER, RED, CRIM, PURP, VIOLET, BLK)
 const THEME = { 1: ['#39e08a', '#e6fff0', '#2fb86a', '#ff9ad5', '#9dffc8', '#1fa35a', '#0f4a2a', '#1b6b44', '#6dffb0', '#04100a'],
-  2: ['#4dff9a', '#e6fff0', '#25c46d', '#ffb8e6', '#b6ffd8', '#18d06a', '#0a3a20', '#0f7a46', '#8cffc0', '#020a06'] };
+  2: ['#b79cff', '#f7f3ff', '#7f45f4', '#7fefff', '#d8c8ff', '#7f45f4', '#1d1048', '#4a24b4', '#b79cff', '#07050f'] };
 const theme = form => { [WIND, WHITE, SKY, GOLD, EMBER, RED, CRIM, PURP, VIOLET, BLK] = THEME[form === 2 ? 2 : 1]; };
 theme(1);
 // tia sét gấp khúc

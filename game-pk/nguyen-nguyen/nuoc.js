@@ -30,7 +30,7 @@ function drops(x, y, n, C, dx = 0, dy = -1, sp = 4, life = 22) {
 }
 // nét thư pháp: cung elip quanh người, vẽ ra trong vài khung rồi cuốn đuôi. o: [dx, dy, rx, ry, góc nghiêng, a0, a1, bề rộng]; góc 0 là phía trước, âm là lên
 function stroke(a, o, big = 1) {
-  const [dx, dy, rx, ry, rot, a0, a1, w] = o, f = a.face, C = wat(a), life = 17, cr = Math.cos(rot * R), sr = Math.sin(rot * R), at = (an, k = 1) => { const x = Math.cos(an * R) * rx * k, y = Math.sin(an * R) * ry * k; return [a.x + f * (dx + x * cr - y * sr), GY - a.alt + dy + x * sr + y * cr]; };
+  const [dx, dy, rx, ry, rot, a0, a1, w] = o, f = a.face, C = wat(a), life = 17, cr = Math.cos(rot * R), sr = Math.sin(rot * R), at = (an, k = 1) => { const x = Math.cos(an * R) * rx * k, y = Math.sin(an * R) * ry * k; return [a.x + f * (dx + x * cr - y * sr), GY - a.alt + dy * .82 + x * sr + y * cr]; };
   const lop = (s0, s1) => t => { const hd = ease(Math.min(1, (t + 1) / 6)), tl = clamp((t - 4) / 12, 0, 1) ** .8 * hd; if (hd - tl < .02) return; // sợi chính trước người, hai sợi phụ sau người để không che mặt
     for (let s = s0; s < s1; s++) { const P = []; for (let i = 0; i <= 18; i++) P.push(at(lerp(a0, a1, clamp(lerp(tl, hd, i / 18) - s * .045, 0, 1)), 1 - s * .15 + Math.sin(i * .6 + s * 2 + t * .3) * .02)); const wd = u => (w * big * (s ? .85 - s * .2 : .62)) * Math.sin(Math.PI * Math.min(1, u * .86 + .1)) ** .8 * (1 - t / life * .5) * .5 + .3;
       band(P, u => wd(u) + 1.3, C.deep, .2); band(P, wd, C.a, s ? .4 : .32); band(P, u => wd(u) * .45, C.b, .42, .8); band(P, u => wd(u) * .1 + .35, C.w, s ? .6 : .85, -6); } };
