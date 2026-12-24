@@ -1080,7 +1080,8 @@ function netJoin(code) {
 function showVideo(st) {
   let v = el('net');
   if (!v) { v = document.createElement('video'); v.id = 'net'; v.autoplay = v.playsInline = v.muted = true; v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;background:#000;z-index:3'; el('stage').appendChild(v); }
-  v.srcObject = st; v.volume = window.AM ? Math.max(.05, AM.cfg.vol / 100) : 1; v.muted = !!(window.AM && AM.cfg.mute); v.play().catch(() => { v.muted = true; v.play().catch(() => {}); addEventListener('keydown', () => { v.muted = !!(window.AM && AM.cfg.mute); }, { once: true }); }); // trình duyệt chưa cho phát tiếng thì phát câm trước, bấm phím là có tiếng NET.role = 'guest'; overlay = null; hushDom();
+  v.srcObject = st; v.volume = window.AM ? Math.max(.05, AM.cfg.vol / 100) : 1; v.muted = !!(window.AM && AM.cfg.mute); v.play().catch(() => { v.muted = true; v.play().catch(() => {}); addEventListener('keydown', () => { v.muted = !!(window.AM && AM.cfg.mute); }, { once: true }); }); // trình duyệt chưa cho phát tiếng thì phát câm trước, bấm phím là có tiếng
+  NET.role = 'guest'; overlay = null; hushDom();
 }
 function joinKey(code) {
   const m = /^(Key|Digit|Numpad)([A-Z0-9])$/.exec(code);
