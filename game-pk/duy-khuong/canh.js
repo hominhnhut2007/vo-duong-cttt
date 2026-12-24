@@ -44,6 +44,7 @@ function roarShot(t, f) {
   if (t >= 20 && t < 25) { g.fillStyle = `rgba(226,200,255,${.75 - (t - 20) * .15})`; g.fillRect(-40, -40, W + 80, H + 80); }
 }
 let seenCut = false;
+const RUT = 17; // cảnh 01: mấy khung đầu là rút kiếm khỏi bao, lưỡi ra tới đâu nhuộm tím tới đó
 const CT = { slam: 44, wave: 100, spin: 156, roar: 230, free: 292, hit: 376, end: 408 };
 function transform() {
   if (cut || me.form === 2 || over) return; const r = route();
@@ -54,7 +55,7 @@ function transform() {
 }
 function cutStep() {
   const t = ++cut.t; dark = 12; if (flash) flash--; if (shake) shake--; // sân đấu dừng trong cảnh, phải tự tắt chớp
-  if (t === CT.slam + 16) { shake = 16; flash = 5; } if (t === CT.wave + 8) { shake = 22; flash = 7; } if (t > CT.spin && t < CT.roar && t % 8 === 0) shake = Math.max(shake, 5); if (t === CT.roar) flash = 0; if (t === CT.roar + 20) shake = 26; if (t > CT.roar + 22 && t < CT.free) shake = Math.max(shake, 9);
+  if (t === CT.slam + 2 && window.AM) AM.play('rutkiem', { v: .9, x: me.x }); if (t === CT.slam + RUT + 16) { shake = 16; flash = 5; } if (t === CT.wave + 8) { shake = 22; flash = 7; } if (t > CT.spin && t < CT.roar && t % 8 === 0) shake = Math.max(shake, 5); if (t === CT.roar) flash = 0; if (t === CT.roar + 20) shake = 26; if (t > CT.roar + 22 && t < CT.free) shake = Math.max(shake, 9);
   if (t === CT.free && me.form === 1) { flash = 16; shake = 20; me.form = 2; me.ctx = 0; me.full = 0; me.hp = Math.min(1000, me.hp + 150); me.en = Math.max(me.en, 100); me.auto = 30; me.pose = { ...HOV }; me.play('idle'); buttons(); }
   if (t === CT.hit) { shake = 16; fire(me, { quake: [0, 0] }); hurt(me, [60, 800, 20, 'launch', 1], 0, 1); stop = 0; $('name').textContent = ''; }
   if (t >= CT.end) cut = null;
@@ -78,10 +79,15 @@ function cutDraw() {
     if (on && t < 30) { const u = (t - 20) / 10; lowres(q => { cutLine(q, 400 + 14 * f, 240, 420 * ease(u), 10 * (1 - u) + 1, 0, LILA[2]); cutLine(q, 400 + 14 * f, 240, 380 * ease(u), 4 * (1 - u) + 1, 0, '#ffffff'); }); }
     bars(clamp(t / 10, 0, 1)); cineText(on ? 'DEEKAY. Tới đây.' : 'Đủ rồi…', 400, 424, 22, on ? '#e2c8ff' : '#ffffff', clamp((on ? t - 20 : t - 4) / 6, 0, 1));
   } else if (t < CT.wave) { // 01: nhấc kiếm rồi cắm phập xuống đất
-    const q0 = t - CT.slam, down = q0 >= 16, u = ease(clamp((q0 - 12) / 4, 0, 1)), z = K + (down ? .12 * (1 - clamp((q0 - 16) / 8, 0, 1)) : 0); sky(0);
+    const q1 = t - CT.slam, q0 = Math.max(0, q1 - RUT), down = q0 >= 16, u = ease(clamp((q0 - 12) / 4, 0, 1)), z = K + (down ? .12 * (1 - clamp((q0 - 16) / 8, 0, 1)) : 0); sky(0);
     if (down) lowres(q => broken(q, X + 8 * K * f, Y, ease(clamp((q0 - 16) / 7, 0, 1)), 1.15));
     const hi = { ...STAND1, torso: -10, head: -4 }, lo = { ...STAND1, torso: 12, head: 10 }, body = q0 < 12 ? twoHands(hi, 10, 86 + Math.min(6, q0 * .8), 3) : twoHands(mix(hi, lo, u), lerp(10, 9, u), lerp(92, 60, u), 5);
-    const P1 = { ...body, sa: q0 < 12 ? 176 : lerp(150, 0, u), stab: 1, curse: 1 }; if (q0 < 12) mirrorFig(P1, 1, X, Y, f, z); g.save(); g.beginPath(); g.rect(0, 0, W, Y + 3); g.clip(); figure(P1, 1, X, Y, f, z); g.restore();
+    let P1 = { ...body, sa: q0 < 12 ? 176 : lerp(150, 0, u), stab: 1, curse: 1 };
+    if (q1 < RUT) { // nắm chuôi, kéo thẳng ra khỏi bao rồi vung lên quá đầu
+      const e = clamp((q1 - 2) / 7, 0, 1), v = easeIO(clamp((q1 - 9) / (RUT - 9), 0, 1)), b0 = { ...IDLE, ...STAND1, torso: lerp(0, 6, e), head: 2, curse: 1, hb: 1, gr: 1 };
+      if (e < 1) P1 = { ...b0, sh: Math.min(.99, e ** 1.5), pl: 4 * e }; else { const R1 = baoArm({ ...b0, sh: 1 }), H1 = twoHands(hi, 10, 86, 3); P1 = { ...b0, torso: lerp(6, -10, v), head: lerp(2, -4, v), aF: lerp(R1.aF, near360(H1.aF, 170), v), fF: lerp(R1.fF, near360(H1.fF, 200), v), sa: lerp(R1.sa + 360, 176, v ** 1.3), aB: lerp(b0.aB, H1.aB, v * v), fB: lerp(b0.fB, H1.fB, v * v), hb: 1 - clamp(v * 2.5, 0, 1), sh: 1, free: 1, stab: 1 }; }
+    }
+    if (q0 < 12) mirrorFig(P1, 1, X, Y, f, z); g.save(); g.beginPath(); g.rect(0, 0, W, Y + 3); g.clip(); figure(P1, 1, X, Y, f, z); g.restore();
     lowres(q => { const px = X + 9 * K * f; if (q0 >= 12 && q0 < 20) poly(q, [[px - 26, 40], [px + 26, 40], [px + 5, Y], [px - 5, Y]], q0 < 16 ? LILA[1] : 'rgba(181,123,255,.4)');
       if (down) { const s = q0 >> 1; for (let i = 0; i < 6; i++) { const a = -2.8 + i * .5, L = (34 + noise(s + i) * 58); zap(q, px, Y - 4, px + Math.cos(a) * L * 1.3, Y - 4 + Math.sin(a) * L, s + i * 11, 3, 9); }
         for (let i = 0; i < 12; i++) { const h = q0 - 16, vx = (noise(i) - .5) * 15, vy = 6 + noise(i + 20) * 7; const y = Y - vy * h + .5 * h * h; if (y < Y) rockAt(q, px + vx * h, y, 4 + noise(i + 7) * 6, h * .2 + i); } } ember(q, X, Y, t, 22, 300, 180); });
