@@ -74,7 +74,7 @@ function route(a = me) {
 function transform() {
   if (cut || me.form === 2 || over) return; const r = route(); if (!r) return say('Chưa đủ năng lượng', 60);
   me.en -= r.cost; if (r.id === 'low') me.rescue = 0;
-  me.alt = me.vy = 0; me.pose = { ...me.pose, x: 0 }; me.play('idle'); cut = { t: 0 }; fx = []; buf = null; stop = 0;
+  me.alt = me.vy = 0; me.pose = { ...me.pose, x: 0 }; me.play('idle'); fx = []; buf = null; stop = 0; startCut();
 }
 /* ---------- tuyệt kỹ (cảnh phim) ----------
    Phá Rào Âm Thanh: 0 ngưng thời gian · 60 chớp quanh 8 chỗ, đá treo lơ lửng · 300 quay về · 330 sóng âm, mọi cú cùng trúng · 360 chốt · 420 hết */

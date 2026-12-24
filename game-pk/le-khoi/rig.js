@@ -188,7 +188,8 @@ function bridge(x0, y0, x1, y1, r, c) {
 }
 function footDepth(p) { const a = dir(p.tL, 30), b = dir(p.kL, 35), c = dir(p.tR, 38), d = dir(p.kR, 37); return Math.max(a[1] + b[1], c[1] + d[1] + 1); }
 // khung ghép mảnh giống hệt Duy Khương: mảnh lấy từ atlas của Khương (build_parts.py), cùng độ dài xương, cùng góc gốc của từng mảnh
-function drawBody(p, form) { // gốc toạ độ: điểm chạm đất
+function drawBody(p0, form) { // gốc toạ độ: điểm chạm đất
+  const p = { ...p0 }; for (const [a, f] of [['aF', 'fF'], ['aB', 'fB']]) if (p[f] < p[a]) p[a] = p[f] = (p[a] + p[f]) / 2; // khuỷu không gập ngược: duỗi thẳng theo đúng hướng bàn tay đang chỉ
   const F = form === 2 ? 2 : p.armor ? 2 : 1, hip = p.air ? -88 : -(footDepth(p) + 20), skin = '#f0b48a', cloth = F === 2 ? '#25252f' : '#f2c22e';
   g.save(); g.translate(Math.round(p.x), Math.round(p.y + hip)); g.rotate((p.rot || 0) * R);
   const leg = (hx, t, k, f, th, sh, lt, lk, bt, bk, flip) => {
@@ -204,12 +205,13 @@ function drawBody(p, form) { // gốc toạ độ: điểm chạm đất
     const E = dir(a, l), Wv = dir(f, 22), ex = sx + E[0], ey = sy + E[1];
     bridge(sx, sy, ex, ey, 6, cloth); bridge(ex, ey, ex + Wv[0], ey + Wv[1], 4, F === 2 ? '#25252f' : skin);
     at(ex, ey, -34 - f, () => bit('fore' + F)); at(sx, sy, ba - a, () => bit(sl + F));
-    if (front) { const H2 = dir(f, 23), hx = ex + H2[0], hy = ey + H2[1], pt = g.getTransform().transformPoint(new DOMPoint(hx, hy)); p.hand = [pt.x - SX, pt.y - SY];
+    if (front) { const H2 = dir(f, 23), hx = ex + H2[0], hy = ey + H2[1], pt = g.getTransform().transformPoint(new DOMPoint(hx, hy)); p0.hand = [pt.x - SX, pt.y - SY];
       if (!p.noAxe) { g.save(); g.translate(hx, hy); const [ax_, ay_] = dir(p.axA, 1); g.rotate(Math.atan2(ay_, ax_)); const k = F === 2 ? 1.75 : 1.65; g.scale(k, -k); axeDraw(F, p.oc || 0, p.hot || 0); g.restore(); disc(hx, hy, 6, '#1a1024'); disc(hx, hy, 5, F === 2 ? '#3c3d4c' : skin); } }
   };
   if (p.aB <= 10) arm(-23, -47, p.aB, p.fB, 'sleeveB', 26, -28, false); // tay sau buông thì nằm sau thân
-  bit('torso' + F); at(1, -62, p.head, () => headPx(p, F)); // đầu: đúng từng pixel theo ảnh mẫu
-  if (p.aB > 10) arm(-23, -47, p.aB, p.fB, 'sleeveB', 26, -28, false); // tay sau gập ra trước thì vẽ đè lên thân để luôn thấy đủ hai tay
+  bit('torso' + F);
+  if (p.aB > 10) arm(-23, -47, p.aB, p.fB, 'sleeveB', 26, -28, false); // tay sau gập ra trước thì vẽ đè lên thân nhưng nằm dưới đầu, không che mặt
+  at(1, -62, p.head, () => headPx(p, F)); // đầu: đúng từng pixel theo ảnh mẫu
   arm(23, -47, p.aF, p.fF, 'sleeveF', 28, 27, true);
   g.restore();
 }

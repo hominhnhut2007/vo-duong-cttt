@@ -1,6 +1,6 @@
 // Dữ liệu animation. Mỗi frame chính: [số frame ở 60fps, tư thế thay đổi, sự kiện].
 // hit: [sát thương, tầm, đẩy lùi, kiểu ngã, đánh cả hai phía].
-// KhoaX: dạng 1 học sinh đánh tay gọn như Naruto vs Bleach, dark magic xanh lá–đen rò rỉ và chấm Kirby; dạng 2 Doctor Doom hắc ám (lướt bóng tối, chưởng cầu, cột sáng, beam quét màn).
+// KhoaX: dạng 1 học sinh đánh tay gọn như Naruto vs Bleach, dark magic xanh lá–đen rò rỉ và chấm Kirby; dạng 2 Hắc Vương (vuốt, hắc cầu, cổng rune, tinh thể đen, tuyệt kỹ Hắc Nhật).
 // BASE là bộ khung tay không dùng chung, A1/A2 thay toàn bộ chiêu.
 const runPose = (t, lean) => {
   const a = t / 5, l = q => { const h = 10 + 44 * Math.sin(q); return [h, h - 20 - 52 * Math.max(0, Math.cos(q))]; };
@@ -36,7 +36,7 @@ const BASE = {
   j2: { n: 'Móc Ngược', k: [[2, { torso: -6, aF: 20, fF: 120, aB: 60, fB: 100 }], [3, { ...CROSS, aF: 82, fF: 112 }, { hit: [32, 160, 1], gust: 1 }], [5, { ...CROSS, torso: 14 }]] },
   j3: { n: 'Đá Quét', k: [[4, { torso: -10, tR: 30, kR: -40, aF: -30, fF: 0, x: 20 }], [4, { ...KICK, x: 30 }, { hit: [38, 180, 3], streak: 1, gust: 2 }], [8, { torso: -8, tR: 40, kR: 20, x: 30 }]] },
   j4: { n: 'Trực Quyền Xung Kích', k: [[5, { torso: -10, aF: -20, fF: 40, aB: 70, fB: 110, x: 26, tL: -36, kL: -10, tR: 36, kR: 20 }], [4, { ...CROSS, x: 40, torso: 28 }, { shock: [56, 1] }], [12, { ...CROSS, x: 40, torso: 20 }]] },
-  sj: { n: 'Đạp Chấn', k: [[6, { torso: -20, y: -34, tR: 150, kR: 170, fR: -20, tL: -10, kL: -60, aF: 60, fF: 120, aB: -60, fB: -20, x: 16 }], [4, { torso: 24, ...CROUCH, tR: 60, kR: 10, aF: -20, fF: 20, aB: -50, fB: -30, x: 26 }, { stomp: 1 }], [14, { torso: 18, ...CROUCH, x: 26 }]] },
+  sj: { n: 'Đạp Chấn', k: [[6, { torso: -20, y: -34, tR: 104, kR: 52, fR: -10, tL: -10, kL: -60, aF: 60, fF: 120, aB: -60, fB: -20, x: 16 }], [4, { torso: 24, ...CROUCH, tR: 60, kR: 10, aF: -20, fF: 20, aB: -50, fB: -30, x: 26 }, { stomp: 1 }], [14, { torso: 18, ...CROUCH, x: 26 }]] },
   wj: { n: 'Thượng Quyền', air: 1, k: [[4, { ...UPPER0, x: 10 }], [5, { ...UPPER1, x: 26, torso: -16, tL: 10, kL: -50, tR: 40, kR: -10 }, { upper: [50, 1] }], [16, { ...UPPER1, x: 26, torso: -6, tL: 10, kL: -60, tR: 50, kR: -20 }]] },
   kj: { n: 'Liên Cước Trên Không', air: 1, k: [[6, { torso: -6, tL: 10, kL: -70, tR: 60, kR: -40, aF: 60, fF: 130, aB: -40, fB: 10 }], [8, { ...KICK, tL: -20, kL: -70, x: 20 }, { hit: [46, 170, 6, 'down'], gust: 2 }], [9, { torso: -8, tR: 40, kR: 10, tL: -18, kL: -40, x: 20 }]] },
   // U: Phá Không Kích, đấm vào không khí bắn sóng xung kích ngắn
@@ -89,29 +89,29 @@ const A1 = stance1({
   win: { n: 'Thắng', k: [[14, { ...JAB }], [90, { torso: 0, aF: 80, fF: 60, head: -6, aB: -10, fB: 30 }, { say: 'Mới khởi động thôi.', dots: 3 }], [16, {}]] }
 });
 
-/* ---------- dạng 2: Doctor Doom hắc ám, lơ lửng, uy lực và tầm xa hơn ---------- */
+/* ---------- dạng 2: Hắc Vương, lơ lửng, đánh bằng vuốt; uy lực và tầm xa hơn ----------
+ * Đòn có lấy đà, chạm, đà trôi. Khung bắt đầu, thời điểm trúng, tổng số khung giữ như cũ nên cân bằng không đổi. */
+const FLY = { tL: -34, kL: -62, tR: 34, kR: -8, fL: 40, fR: 16 }, BACK2 = { tL: 16, kL: -30, tR: 38, kR: -20, fL: 20, fR: 20 }, SINK = { hov: 0, y: 0, tL: -46, kL: -58, tR: 62, kR: -4, fL: 0, fR: 0 }; // lao tới; ngả ra sau; quỳ thấp chạm đất
 const A2 = {
-  ...named(BASE, { wj: 'Thăng Thiên Chưởng', dash: 'Bóng Tối Bước' }),
-  idle: { loop: 1, f: t => { const s = Math.sin(t / 22); return { ...GOD, torso: 2 + s * .6, y: -18 - s * 3, aF: 24 + s * 3, fF: 70 + s * 4, kL: -18 + s * 2, kR: -10 - s * 2 }; } },
-  run: { loop: 1, f: t => { const s = Math.sin(t / 9), c = Math.sin(t / 9 - .9); return { ...GOD, torso: 14 + s * 2, y: -16 - Math.sin(t / 6) * 2, aF: 32 + s * 9, fF: 84 + c * 13, aB: -34 - s * 9, fB: 30 - c * 13, tL: 36 + s * 8, kL: -32 + c * 11, tR: -12 - s * 8, kR: -44 - c * 11 }; } }, // lướt: tay chân đong đưa trễ theo thân
-  j1: { n: 'Chưởng Tối', k: [[3, { torso: -8, aF: 60, fF: 150 }], [4, { ...PALM }, { hit: [36, 175, 2], gust: 2, dots: 2 }], [7, { ...PALM, torso: 14 }]] },
-  j2: { n: 'Vuốt Tối', k: [[3, { torso: -10, aF: 30, fF: 140, aB: 70, fB: 100 }], [4, { ...SLASH }, { hit: [38, 180, 2], gust: 2, dots: 2 }], [7, { ...SLASH, torso: 16 }]] },
-  j3: { n: 'Cước Bóng Tối', k: [[4, { torso: -12, tR: 40, kR: -40, aF: 40, fF: 120 }], [4, { ...KICK, x: 28 }, { hit: [44, 190, 3, 'stun'], streak: 1, gust: 3, dots: 2 }], [8, { torso: -8, tR: 40, kR: 20, x: 28 }]] },
-  j4: { n: 'Chưởng Xung Kích', k: [[6, { ...CAST, torso: -14 }, { charge: 6 }], [4, { ...PALM, aB: 92, fB: 50, x: 30, torso: 22 }, { shock: [62, 1], dots: 3 }], [12, { ...PALM, x: 30, torso: 16 }]] },
-  jr: { n: 'Cầu Tối', k: [[5, { ...CAST }, { dots: 1 }], [4, { ...PALM }, { ball: [40, 12, 1] }], [10, { ...PALM, torso: 12 }]] },
-  sj: { n: 'Đất Nứt Giáng', k: [[6, { torso: -20, y: -44, aF: 80, fF: 90, aB: 70, fB: 90 }], [4, { torso: 26, ...CROUCH, aF: 20, fF: 40, aB: 20, fB: 40, x: 20 }, { stomp: 1, dots: 3 }], [14, { torso: 18, ...CROUCH, x: 20 }]] },
-  kj: { n: 'Giáng Bóng Tối', air: 1, k: [[5, { torso: -8, tL: 10, kL: -70, tR: 60, kR: -40, ...CAST }], [8, { ...KICK, tL: -20, kL: -70, x: 20 }, { hit: [52, 185, 6, 'down'], gust: 3, dots: 3 }], [8, { torso: -8, tR: 40, kR: 10, tL: -18, kL: -40, x: 20 }]] },
-  // U: chưởng cầu năng lượng lớn bay thẳng
-  u: { n: 'Chưởng Cầu Năng Lượng', k: [[8, { ...CAST, torso: -12 }, { charge: 8, dots: 2 }], [4, { ...PALM, aB: 96, fB: 60, x: 22, torso: 20 }, { ball: [64, 11, 1] }], [14, { ...PALM, x: 22, torso: 14 }]] },
-  // W+U: Cột Sáng Hủy Diệt, giáng xuống chân địch sau một nhịp báo trước
-  wu: { n: 'Cột Sáng Hủy Diệt', k: [[10, { ...RAISE2 }, { charge: 10, dots: 3 }], [8, { ...RAISE2, torso: -14 }, { pillar: [86] }], [30, { ...CAST, torso: 4 }]] },
-  // S+U: Lướt Bóng Tối, hoá bóng xuyên qua địch
-  su: { n: 'Lướt Bóng Tối', k: [[4, { torso: 24, ...CROUCH, aF: -30, fF: 30, aB: -40, fB: 30 }, { dots: 2 }], [5, { torso: 34, aF: -60, fF: 20, aB: -60, fB: 20, al: .4, x: 30 }, { shade: [380, 58] }], [12, { torso: 8, aF: 40, fF: 80, x: 10 }]] },
-  // I (1 vạch): Mưa Cầu Hắc Ám, ba quả cầu toả quạt
-  i: { n: 'Mưa Cầu Hắc Ám', k: [[10, { ...RAISE2 }, { say: 'Quỳ xuống.', charge: 10, dots: 3 }], [6, { ...CAST, torso: 8 }, { ball: [44, 10, 3] }], [8, { ...CAST }], [6, { ...CAST, torso: 12 }, { ball: [44, 12, 3] }], [14, { ...PALM }]] },
-  // S+I (3 vạch): Tia Hủy Diệt Quét Màn (đại tất sát)
-  si: { n: 'Tia Beam Quét Màn', k: [[2, {}, { ultStart: 'si' }], [10, {}]] },
-  lose: BASE.lose,
-  win: { n: 'Thắng', k: [[14, { ...CAST }], [90, { ...GOD, torso: 0, aF: 150, fF: 170, aB: 140, fB: 170, head: -8, glow: 1 }, { say: 'Quyền lực là tất cả.', dots: 4 }], [16, {}]] }
+  ...HURT, jump: { air: 1, k: [[8, { ...FLY, aF: 40, fF: 80, aB: -50, fB: -20, torso: 6 }], [18, { tL: 14, kL: -70, tR: 48, kR: -34, fL: 40, fR: 30, aF: 58, fF: 92, aB: -74, fB: -40, cp: .4, sh: .4 }], [14, { tL: -14, kL: -40, tR: 24, kR: -8, aF: 72, fF: 96, aB: -92, fB: -70, cp: .7 }]] },
+  guard: { k: [[1e9, { torso: -4, head: 6, aF: 60, fF: 158, aB: 34, fB: 138, fist: 1, tL: -14, kL: -46, tR: 32, kR: -8, sh: .6 }]] },
+  idle: { loop: 1, f: t => { const s = Math.sin(t / 22), c = Math.sin(t / 22 - .8); return { ...GOD, torso: 4 + s, head: -2 + c, y: -38 - s * 4, aF: 24 + c * 3, fF: 60 + c * 5, aB: -28 - c * 3, fB: 6 - c * 4, tL: -6 + c, kL: -44 + c * 4, tR: 20 + s, kR: -12 - c * 3 }; } },
+  run: { loop: 1, f: t => { const s = Math.sin(t / 9), c = Math.sin(t / 9 - .9); return { ...GOD, torso: 27 + s * 2, head: -13, y: -34 - Math.sin(t / 6) * 2, aF: -22 + s * 5, fF: 12 + c * 7, aB: -56 - s * 5, fB: -34 - c * 6, tL: -26 + s * 5, kL: -72 + c * 6, tR: 10 - s * 5, kR: -46 - c * 6, fL: 46, fR: 40 }; } },
+  j1: { n: 'Hắc Trảo', k: [[3, { torso: -12, head: 4, aF: 122, fF: 150, aB: 20, fB: 70, x: -4, ...BACK2 }], [4, { torso: 22, head: -8, aF: 66, fF: 78, aB: -52, fB: -20, x: 22, ...FLY }, { hit: [36, 175, 2], claw: 1 }], [7, { torso: 17, head: -5, aF: 34, fF: 52, aB: -44, fB: -12, x: 22, ...FLY }]] },
+  j2: { n: 'Nghịch Trảo', k: [[3, { torso: 24, head: -10, aF: -34, fF: 4, aB: -10, fB: 50, x: 14, ...FLY }], [4, { torso: -2, head: -4, aF: 98, fF: 106, aB: -56, fB: -24, x: 24, tL: 4, kL: -50, tR: 40, kR: -4 }, { hit: [38, 180, 2], claw: 2 }], [7, { torso: -8, head: 0, aF: 126, fF: 142, aB: -48, fB: -14, x: 24, tL: 8, kL: -46, tR: 36, kR: -10 }]] },
+  j3: { n: 'Toàn Cước', k: [[4, { torso: 12, tR: 74, kR: -30, tL: -8, kL: -26, aF: 52, fF: 120, aB: -30, fB: 20, x: 10 }], [4, { torso: -26, head: 12, tR: 98, kR: 94, fR: -14, tL: -8, kL: -20, aF: -34, fF: 20, aB: -58, fB: -28, x: 28, cp: .6 }, { hit: [44, 190, 3, 'stun'], claw: 3 }], [8, { torso: -10, tR: 52, kR: 8, tL: -8, kL: -34, aF: 10, fF: 60, aB: -40, fB: -8, x: 28, cp: .3 }]] },
+  j4: { n: 'Tinh Thích', k: [[6, { torso: -16, head: 6, aF: -28, fF: 44, aB: -46, fB: 20, x: 4, ...BACK2, cp: .3 }, { charge: 6 }], [4, { torso: 26, head: -14, aF: 68, fF: 72, aB: 56, fB: 66, x: 32, ...FLY, cp: .5 }, { shock: [62, 1] }], [12, { torso: 20, head: -10, aF: 66, fF: 78, aB: 50, fB: 70, x: 32, ...FLY, cp: .2 }]] },
+  jr: { n: 'Hắc Cầu Nhỏ', k: [[5, { torso: -10, head: 4, aF: 118, fF: 158, aB: -20, fB: 30, ...BACK2 }], [4, { torso: 16, head: -6, aF: 74, fF: 80, aB: -46, fB: -16, x: 14, tL: -26, kL: -56, tR: 32, kR: -6 }, { ball: [40, 12, 1] }], [10, { torso: 10, aF: 66, fF: 84, aB: -40, fB: -10, x: 14, tL: -18, kL: -52, tR: 28, kR: -8 }]] },
+  wj: { n: 'Thăng Trảo', air: 1, k: [[4, { torso: 22, head: -6, aF: -16, fF: 24, aB: -40, fB: 0, x: 8, tL: -20, kL: -70, tR: 60, kR: -30 }], [5, { torso: -14, head: -10, aF: 132, fF: 156, aB: -50, fB: -24, x: 24, tL: -10, kL: -52, tR: 34, kR: -30, cp: .3 }, { upper: [50, 1] }], [16, { torso: -8, head: -6, aF: 140, fF: 166, aB: -44, fB: -14, x: 24, tL: 2, kL: -58, tR: 44, kR: -24, cp: .6 }]] },
+  sj: { n: 'Địa Tinh', k: [[6, { torso: -14, head: 10, y: -84, aF: 136, fF: 160, aB: 128, fB: 150, tL: 20, kL: -66, tR: 62, kR: -40, cp: .8, sh: 1, fist: 1 }], [4, { ...SINK, torso: 32, head: -6, aF: 30, fF: 20, aB: 6, fB: 4, x: 20, cp: .6, fist: 1 }, { stomp: 1 }], [14, { ...SINK, torso: 26, head: -4, aF: 28, fF: 22, aB: 0, fB: 0, x: 20, fist: 1 }]] },
+  kj: { n: 'Giáng Trảo', air: 1, k: [[5, { torso: -16, head: 8, aF: 138, fF: 164, aB: 40, fB: 90, tL: 10, kL: -74, tR: 54, kR: -40, sh: .6 }], [8, { torso: 32, head: -14, aF: 40, fF: 44, aB: -60, fB: -40, tL: -40, kL: -78, tR: -6, kR: -52, x: 20, cp: .7 }, { hit: [52, 185, 6, 'down'], claw: 4 }], [8, { torso: 20, head: -8, aF: 14, fF: 30, aB: -50, fB: -20, tL: -24, kL: -64, tR: 12, kR: -40, x: 20, cp: .4 }]] },
+  u: { n: 'Hắc Cầu', k: [[8, { torso: -14, head: 4, aF: 58, fF: 132, aB: 36, fB: 112, ...BACK2, cp: .5, sh: .7 }, { charge: 8, circle: 26 }], [4, { torso: 22, head: -10, aF: 70, fF: 74, aB: 58, fB: 66, x: 20, ...FLY, cp: .8, sh: 1 }, { ball: [64, 11, 1, 1] }], [14, { torso: 15, head: -6, aF: 66, fF: 80, aB: 40, fB: 70, x: 20, ...FLY, cp: .3, sh: .5 }]] },
+  wu: { n: 'Hắc Quang Trụ', k: [[10, { torso: -8, head: -10, y: -52, aF: 138, fF: 164, aB: -34, fB: -6, cp: .7, sh: 1, glow: 1 }, { charge: 10 }], [8, { torso: -12, head: -14, y: -60, aF: 142, fF: 170, aB: -46, fB: -20, cp: .9, sh: 1, glow: 1 }, { pillar: [86] }], [14, { torso: -12, head: -14, y: -62, aF: 143, fF: 172, aB: -48, fB: -22, cp: 1, sh: 1, glow: 1 }], [4, { torso: 18, head: -4, y: -38, aF: 44, fF: 38, aB: -58, fB: -36, tL: -20, kL: -54, tR: 28, kR: -8, cp: .5, glow: 1 }], [12, { torso: 13, aF: 34, fF: 42, aB: -44, fB: -16, tL: -14, kL: -50, tR: 24, kR: -10 }]] },
+  su: { n: 'Ảnh Độn', k: [[4, { ...SINK, torso: 34, head: -10, aF: 10, fF: 40, aB: -50, fB: -20, cp: .3 }], [5, { torso: 36, head: -14, aF: 62, fF: 70, aB: -70, fB: -50, al: .35, x: 30, ...FLY }, { shade: [380, 58] }], [12, { torso: 14, head: -4, aF: 96, fF: 104, aB: -62, fB: -40, x: 10, ...FLY, cp: .6 }]] },
+  i: { n: 'Tam Tinh Thương', k: [[10, { torso: -6, head: -4, y: -56, aF: 98, fF: 128, aB: -92, fB: -70, cp: 1, sh: 1, glow: 1 }, { say: 'Quỳ xuống.', charge: 10 }], [6, { torso: 16, head: -8, y: -52, aF: 74, fF: 82, aB: -80, fB: -60, cp: .9, sh: 1, glow: 1 }, { ball: [44, 10, 3] }], [8, { torso: -6, y: -52, aF: 112, fF: 140, aB: -70, fB: -40, cp: .8, sh: 1, glow: 1 }], [6, { torso: 20, head: -10, y: -50, aF: 70, fF: 76, aB: -70, fB: -48, x: 8, cp: .9, sh: 1, glow: 1 }, { ball: [44, 12, 3] }], [14, { torso: 12, y: -40, aF: 58, fF: 74, aB: -50, fB: -20, x: 8, cp: .3 }]] },
+  si: { n: 'Hắc Nhật', k: [[2, {}, { ultStart: 'si' }], [10, {}]] },
+  dash: { n: 'Ảnh Bộ', k: [[2, { torso: 26, head: -10, ...FLY, aB: -60, fB: -40, aF: -30, fF: 0 }], [8, { torso: 38, head: -20, tL: -46, kL: -82, tR: -4, kR: -58, fL: 50, fR: 46, aB: -76, fB: -62, aF: -52, fF: -30, al: .75 }, { blink: 1 }], [4, { torso: 12 }]] },
+  lose: { n: 'Thua', k: BASE.lose.k.map(([n, q, e]) => [n, { ...q, hov: 0, y: 0 }, e]) },
+  win: { n: 'Thắng', k: [[14, { torso: -4, aF: 40, fF: 120, cp: .4 }], [90, { torso: -6, head: -8, y: -54, aF: 62, fF: 146, aB: -60, fB: -36, cp: 1, sh: 1, glow: 1 }, { say: 'Quyền lực là tất cả.', dots: 4 }], [16, {}]] }
 };
 const A3 = A2;
