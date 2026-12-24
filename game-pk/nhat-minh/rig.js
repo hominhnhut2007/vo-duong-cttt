@@ -140,7 +140,8 @@ function pixelBody(p, form, tint, holes = {}, t = 0, opt = {}) {
     fn(lctx); lctx.restore(); if (rim) lctx.edge(sctx, ex, ey, Math.min(190, LOW_W - ex), Math.min(190, LOW_H - ey), 740, 200, .58, [31, 19, 34]); if (dark < 1) lctx.shade(dark); sctx.over(lctx);
   };
   const L2 = two ? '2' : '', U2 = bare ? '2' : '', air = Math.max(0, -p.y * SPRK - 2) / 8;
-  const leg = s => layer(c => {
+  const run = CHAN.on(p) && IMG.naturalWidth && CHAN.ref('long' + L2, () => ({ leg: ['shinFE', 'thighFE', 'shinF', 'thighF'].filter(n => PT[n + L2]).map(n => [IMG, ...PT[n + L2]]), foot: [[IMG, ...PT['footF' + L2]]], hip: JT.hipF, knee: JT.kneeF, ank: JT.ankF }));
+  const leg = s => run ? sctx.dan(CHAN.ve(run, at(K['hip' + s]), s === 'B' ? p.tL : p.tR, s === 'B' ? K.kL : K.kR, s === 'B' ? LEN.tL : LEN.tR, s === 'B' ? LEN.kL : LEN.kR, CHAN.rot(p, s === 'B' ? 'L' : 'R'), s === 'B' ? 1 - .2 * p.hn : 1)) : layer(c => {
     const B = s === 'B', T = B ? p.tL : p.tR, Kn = B ? K.kL : K.kR, dT = T - REFA[B ? 'tL' : 'tR'], dK = Kn - REFA[B ? 'kL' : 'kR'], h = at(K['hip' + s]), k = at(K['knee' + s]), a = at(K['ank' + s]);
     const bent = Math.abs(dK) > 9 ? 't' : '', free = p.rot ? 1 : clamp((K.drop - (B ? K.dB : K.dF)) / 7 + air, 0, 1); // chân nhấc khỏi đất thì bàn chân theo ống chân, chân trụ thì bàn chân nằm bằng
     piece(c, 'foot' + s + L2, 'ank' + s, a[0], a[1], clamp(dK * free * .85, -60, 80)); if (B && !still) scan(c, oval(hip[0], hip[1] + 1, 9, 7), two ? '#241f33' : '#231f1c');

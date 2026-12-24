@@ -188,6 +188,7 @@ function kBody(p0, form) { // ghép cả người vào spr, hông nằm ở (CX,
   if (p.sb) put('sword' + (p.curse ? '3' : S2), haF, BIND.sa - p.sa, SW_ID); // kiếm gác vai: nằm sau đầu
   if (p.noSword && form === 2) put('saya3', on(-2, -10), td + (p.sya || 262), 7); // buông kiếm: kiếm tra vỏ, buộc chéo sau lưng
   const leg = (s, gid) => {
+    if (CHAN.on(p) && 1) { const r = CHAN.ref('khuong' + '', () => { const q = (n, x, y, f) => { const s = PIX[n]; return [s, x - (f ? s.w - 1 - s.px : s.px), y - s.py, f]; }; return { leg: [q('shR', 17, 16), q('thR', 0, 0)], foot: [q('ftR', 29, 34)], hip: [0, 0], knee: [17, 16], ank: [29, 34] }; }); if (r) { const z = CHAN.ve(r, [CX + (s === 'L' ? -8 : 8) * (1 - .78 * p.hn), CY], p['t' + s], p['k' + s], LEN['t' + s], LEN['k' + s], CHAN.rot(p, s), gid === 4 ? 1 - .2 * (p.hn || 0) : 1); for (let j = 0; j < z.h; j++) for (let i = 0; i < z.w; i++) { const v = z.d[j * z.w + i], X = z.x + i, Y = z.y + j; if (v && X > 0 && Y > 0 && X < BW - 1 && Y < BH - 1) { BUF[Y * BW + X] = v; GID[Y * BW + X] = gid; } } grow(z.x, z.y, z.x + z.w, z.y + z.h); return; } }
     const w = 8 * (1 - .78 * (p.hn || 0)), h = s === 'L' ? [CX - w, CY] : [CX + w, CY]; let t = p['t' + s], k = p['k' + s]; const l1 = LEN['t' + s], l2 = LEN['k' + s], sole = s === 'L' ? 12 : 13;
     let knee, ank, down = false;
     if (still) { knee = s === 'L' ? [h[0] - 14, h[1] + 14] : [h[0] + 17, h[1] + 16]; ank = s === 'L' ? [knee[0] + 3, knee[1] + 20] : [knee[0] + 12, knee[1] + 18]; down = true; }
@@ -199,7 +200,7 @@ function kBody(p0, form) { // ghép cả người vào spr, hông nằm ở (CX,
     if (s === 'L' && !p.flip) put('ftR', ank, rot, gid); else put('ft' + s, ank, rot, gid);
     put('sh' + s, knee, BIND['k' + s] - k, gid); put('th' + s, h, BIND['t' + s] - t, gid);
   };
-  leg('R', 4); toi(4, 1 - .2 * (p.hn || 0)); edge(4); leg('L', 3); edge(3);
+  leg('R', 4); if (!CHAN.on(p)) toi(4, 1 - .2 * (p.hn || 0)); edge(4); leg('L', 3); edge(3);
   put('torso' + S2, O, td, T_ID);
   // tay sau
   const joint = (e, a, f, n, gid, ba, bf) => { if (near(f - a, bf - ba, 16)) put('fore' + n + S2, e, bf - f, gid); else { put('up' + n + S2, n === 'B' ? shB : shF, ba - a, gid); put('fore' + n + 'x' + S2, e, bf - f, gid); } };

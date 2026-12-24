@@ -245,6 +245,7 @@
         if (bx < ex) S.box = [Math.max(0, bx - 1), Math.max(0, by - 1), Math.min(w, ex + 1), Math.min(h, ey + 1)];
       },
       shade(k) { for (let y = S.box[1]; y < S.box[3]; y++) for (let i = (y * w + S.box[0]) * 4, z = (y * w + S.box[2]) * 4; i < z; i += 4) { rgba[i] *= k; rgba[i + 1] *= k; rgba[i + 2] *= k; } }, // làm tối cả lớp
+      dan(z) { for (let j = 0; j < z.h; j++) { const y = z.y + j; if (y < 0 || y >= h) continue; for (let i = 0; i < z.w; i++) { const x = z.x + i, v = z.d[j * z.w + i]; if (v && x >= 0 && x < w) px[y * w + x] = v; } } const o = S.box; S.box = [Math.max(0, Math.min(o[0], z.x)), Math.max(0, Math.min(o[1], z.y)), Math.min(w, Math.max(o[2], z.x + z.w)), Math.min(h, Math.max(o[3], z.y + z.h))]; }, // dán một mảng điểm ảnh
       flush(tint) { // chỉ cập nhật phần có hình (kể cả chỗ hình cũ vừa xoá)
         const [a, b, c, d] = S.shown, [x0, y0, x1, y1] = S.box; if (a < c) cx.clearRect(a, b, c - a, d - b); if (x0 < x1) cx.putImageData(im, 0, 0, x0, y0, x1 - x0, y1 - y0); S.shown = [...S.box];
         if (tint) { cx.globalCompositeOperation = 'source-atop'; cx.fillStyle = tint; cx.fillRect(0, 0, w, h); cx.globalCompositeOperation = 'source-over'; } return canvas;

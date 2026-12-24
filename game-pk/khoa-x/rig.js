@@ -133,6 +133,7 @@ function build(p0, form = 1) {
   const shB = on(-18, -33), shF = on(20, -31), neck = on(3, -41); shB[1] += p.hy; shF[1] += p.hy;
   const elB = p.aB === BIND.aB ? [shB[0] - 10, shB[1] + 14] : go2(shB, p.aB, LEN.aB), elF = p.aF === BIND.aF ? [shF[0] + 13, shF[1] + 13] : go2(shF, p.aF, LEN.aF);
   const leg = (s, gid) => {
+    if (CHAN.on(p) && !two) { const r = CHAN.ref('khoax' + '', () => { const q = (n, x, y, f) => { const s = PIX[n]; return [s, x - (f ? s.w - 1 - s.px : s.px), y - s.py, f]; }; return { leg: [q('shR', 13, 21), q('thR', 0, 0)], foot: [q('ftR', 18, 42)], hip: [0, 0], knee: [13, 21], ank: [18, 42] }; }); if (r) { const z = CHAN.ve(r, [CX + (s === 'L' ? -9 : 9) * (1 - .78 * p.hn), CY + 1], p['t' + s], p['k' + s], LEN['t' + s], LEN['k' + s], CHAN.rot(p, s), gid === 4 ? 1 - .2 * (p.hn || 0) : 1); for (let j = 0; j < z.h; j++) for (let i = 0; i < z.w; i++) { const v = z.d[j * z.w + i], X = z.x + i, Y = z.y + j; if (v && X > 0 && Y > 0 && X < BW - 1 && Y < BH - 1) { BUF[Y * BW + X] = v; GID[Y * BW + X] = gid; } } grow(z.x, z.y, z.x + z.w, z.y + z.h); return; } }
     const w = 9 * (1 - .78 * (p.hn || 0)), h = s === 'L' ? [CX - w, CY + 1] : [CX + w, CY + 1], l1 = LEN['t' + s], l2 = LEN['k' + s], sole = footOf(p, s); let t = p['t' + s], k = p['k' + s], knee, ank, down = false;
     if (still) { knee = s === 'L' ? [h[0] - 13, h[1] + 21] : [h[0] + 13, h[1] + 21]; ank = s === 'L' ? [knee[0] - 4, knee[1] + 21] : [knee[0] + 5, knee[1] + 21]; down = true; }
     else {
@@ -144,7 +145,7 @@ function build(p0, form = 1) {
   };
   const arm = (n, a, f, sh, el, gid) => { put('fore' + n + (two && p.fist < .5 ? 'o' : ''), el, BIND['f' + n] - f, gid); put('up' + n, sh, BIND['a' + n] - a, gid); edge(gid); }, front = two || p.aB > 0 || p.fB > 50; // tay sau gập ra trước ngực thì vẽ đè lên thân
   if (!front) arm('B', p.aB, p.fB, shB, elB, 2);
-  leg('R', 4); toi(4, 1 - .2 * (p.hn || 0)); edge(4); leg('L', 3); edge(3); put(two && p.nova ? 'torsoN' : 'torso', O, td, T_ID); edge(T_ID);
+  leg('R', 4); if (!CHAN.on(p)) toi(4, 1 - .2 * (p.hn || 0)); edge(4); leg('L', 3); edge(3); put(two && p.nova ? 'torsoN' : 'torso', O, td, T_ID); edge(T_ID);
   if (front) arm('B', p.aB, p.fB, shB, elB, 2);
   if (two) { put('upF', shF, BIND.aF - p.aF, 6); edge(6); } // dạng 2: giáp vai nằm dưới đầu, gai không đè lên mặt
   const ha = clamp(td * .35 + p.head, -36, 44); put(two && p.nova ? 'headN' + ((T / 4 | 0) % 3) : p.blink || p.eye === 2 ? 'headH' : p.shout ? 'headS' : p.glow ? 'headG' : 'head', [neck[0], neck[1] + p.hd], two ? Math.round(ha) : Math.abs(ha) < 6 ? 0 : ha, 5);

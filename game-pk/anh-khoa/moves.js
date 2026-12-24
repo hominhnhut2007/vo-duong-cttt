@@ -67,7 +67,7 @@ const SLAP = { torso: 24, aF: 74, fF: 92, aB: -30, fB: 10, x: 14, rock: 0 }; // 
 const BASE_K = {
   ...BASE,
   idle: { loop: 1, f: () => ({ ...IDLE }) }, // đứng yên: đúng dáng ảnh mẫu, nhịp thở do shared/motion.js lo
-  run: { loop: 1, f: t => ({ ...runPose(t, 18), rock: 1, aF: 52 - Math.sin(t / 5) * 13, fF: 136 - Math.sin(t / 5) * 15 }) }
+  run: { loop: 1, f: t => ({ ...runPose(t, 18), rock: 1, aF: 34 - Math.sin(t / 5) * 14, fF: 98 - Math.sin(t / 5) * 14 }) }
 };
 
 /* ---------- dạng 1: Anh Khoa, áo khoác chống nắng, tay cầm đá ---------- */

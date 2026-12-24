@@ -141,6 +141,7 @@ function build(p0) {
   const shB = on(-21, -34), shF = on(18, -34), neck = on(0, -38); shB[1] += p.hy; shF[1] += p.hy;
   const elB = p.aB === BIND.aB ? [shB[0] - 5, shB[1] + 13] : go2(shB, p.aB, LEN.aB), elF = p.aF === BIND.aF ? [shF[0] + 9, shF[1] + 15] : go2(shF, p.aF, LEN.aF);
   const leg = (s, gid) => {
+    if (CHAN.on(p) && 1) { const r = CHAN.ref('thac' + '', () => { const q = (n, x, y, f) => { const s = PIX[n]; return [s, x - (f ? s.w - 1 - s.px : s.px), y - s.py, f]; }; return { leg: [q('shR', 16, 14), q('thR', 0, 0)], foot: [q('ftR', 24, 39)], hip: [0, 0], knee: [16, 14], ank: [24, 39] }; }); if (r) { const z = CHAN.ve(r, [CX + (s === 'L' ? -9 : 8) * (1 - .78 * p.hn), CY + 1], p['t' + s], p['k' + s], LEN['t' + s], LEN['k' + s], CHAN.rot(p, s), gid === 4 ? 1 - .2 * (p.hn || 0) : 1); for (let j = 0; j < z.h; j++) for (let i = 0; i < z.w; i++) { const v = z.d[j * z.w + i], X = z.x + i, Y = z.y + j; if (v && X > 0 && Y > 0 && X < BW - 1 && Y < BH - 1) { BUF[Y * BW + X] = v; GID[Y * BW + X] = gid; } } grow(z.x, z.y, z.x + z.w, z.y + z.h); return; } }
     const w = 1 - .78 * (p.hn || 0), h = s === 'L' ? [CX - 9 * w, CY + 1] : [CX + 8 * w, CY + 1], l1 = LEN['t' + s], l2 = LEN['k' + s], sole = footOf(p, s); let t = p['t' + s], k = p['k' + s], knee, ank, down = false;
     if (still) { knee = s === 'L' ? [h[0] - 16, h[1] + 13] : [h[0] + 16, h[1] + 14]; ank = s === 'L' ? [knee[0] + 2, knee[1] + 23] : [knee[0] + 8, knee[1] + 25]; down = true; }
     else {
@@ -150,7 +151,7 @@ function build(p0) {
     const dn = free ? 30 : clamp(CY + up - sole - ank[1], 0, 30), rot = down || p.rot && !p['f' + s] ? 0 : clamp(p['f' + s] || 0, -60, clamp(dn * 6, 0, 70));
     put(s === 'L' && p.flip ? 'ftL' : 'ftR', ank, rot, gid); put('sh' + s, knee, BIND['k' + s] - k, gid); put('th' + s, h, BIND['t' + s] - t, gid);
   };
-  leg('R', 4); toi(4, 1 - .2 * (p.hn || 0)); edge(4); leg('L', 3); edge(3);
+  leg('R', 4); if (!CHAN.on(p)) toi(4, 1 - .2 * (p.hn || 0)); edge(4); leg('L', 3); edge(3);
   put('torso', O, td, T_ID); put('bag', on(-9, -16), clamp(td * .4 + (p.bag || 0), -50, 50), 7);
   put('foreB', elB, BIND.fB - p.fB, 2); put('sleeveB', shB, BIND.aB - p.aB, 2); edge(2);
   const ha = clamp(td * .35 + p.head, -36, 44); put(p.eye === 2 ? 'headH' : p.shout ? 'headS' : 'head', [neck[0], neck[1] + p.hd], Math.abs(ha) < 6 ? 0 : ha, 5); edge(5); // đầu nằm trên tay sau, không bị che mặt
