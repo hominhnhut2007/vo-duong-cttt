@@ -85,7 +85,7 @@ function buildParts() {
 const dir = (a, l) => [Math.sin(a * R) * l, Math.cos(a * R) * l];
 const BIND = { torso: 0, aB: -60.3, fB: 63.4, aF: 28.1, fF: 58.4, sa: 147.6, tL: -45, kL: 8.5, tR: 46.7, kR: 33.7 };
 const LEN = { aB: 16.12, fB: 13.42, aF: 17, fF: 15.26, tL: 19.8, kL: 20.22, tR: 23.35, kR: 21.63 }, SNAP = 7, BLADE = 62; // BLADE: từ nắm tay tới mũi kiếm
-const IDLE = { x: 0, y: 0, dip: 0, by: 0, hy: 0, hd: 0, rot: 0, ...BIND, head: 0, fL: 0, fR: 0, flip: 1, al: 1, eye: 0 };
+const IDLE = { x: 0, y: 0, dip: 0, by: 0, hy: 0, hd: 0, rot: 0, ...BIND, head: 0, fL: 0, fR: 0, flip: 1, al: 1, eye: 0, roll: 1 };
 const BW = 300, BH = 300, CX = 150, CY = 150; // khung ghép; (CX, CY) là giữa hông
 const spr = document.createElement('canvas'); spr.width = BW; spr.height = BH;
 const sctx = spr.getContext('2d'), BIM = sctx.createImageData(BW, BH), BUF = new Uint32Array(BIM.data.buffer), GID = new Uint8Array(BW * BH), INK = u32(INKC); let BX = [0, 0, 0, 0];
@@ -126,6 +126,15 @@ const STANDH = 46, legDown = (p, s) => Math.cos(p['t' + s] * R) * LEN['t' + s] +
 function hipUp(p) { const lie = Math.min(1, Math.abs(p.rot || 0) / 45); if (lie === 1) return 40; const l = legDown(p, 'L'), r = legDown(p, 'R'), both = !p.air && Math.abs(l - r) < 12; const up = both ? Math.min(l, r) + .2 : Math.max(l, r); return up + (40 - up) * lie; } // người đang nằm: hông cao 40; đang bật dậy thì trộn dần về chiều cao đứng, không thọc chân xuống sàn
 // lưỡi kiếm chạm đất thì nằm nghiêng theo mặt đất, không xuyên sàn. h: nắm tay cao bao nhiêu pixel
 function floorSword(sa, h) { const d = ((sa + 180) % 360 + 360) % 360 - 180, m = Math.acos(clamp((h - 1) / (BLADE + 1), -.2, 1)) / R; return Math.abs(d) < m ? (d < 0 ? -m : m) : sa; }
+/* kiếm nhìn xiên: len < 1 là lưỡi đang chĩa về phía người xem nên ngắn lại (quét qua trước chân), roll 1 → -1 là xoay cổ tay lật cạnh sắc sang phía kia */
+function bladeCut(sa, h) { const c = Math.cos(sa * R); return c <= 0 ? 1 : clamp((h - 1) / (c * (BLADE + 1)), .3, 1); }
+const SWV = new Map();
+function swordV(name, len, roll) {
+  len = Math.round(len * 10) / 10; roll = Math.round(roll * 4) / 4; if (Math.abs(roll) < .5) roll = roll < 0 ? -.5 : .5; if (len === 1 && roll === 1) return name;
+  const key = name + '|' + len + '|' + roll; if (SWV.has(key)) return key; const s = PIX[name], n = s.w + 40, m = s.h + 40, ox = s.px + 20, oy = s.py + 20, d = new Uint32Array(n * m), ax = Math.sin(BIND.sa * R), ay = Math.cos(BIND.sa * R);
+  for (let y = 0; y < m; y++) for (let x = 0; x < n; x++) { const dx = x - ox, dy = y - oy, u = (dx * ax + dy * ay) / len, v = (dx * ay - dy * ax) / roll, X = Math.round(u * ax + v * ay) + s.px, Y = Math.round(u * ay - v * ax) + s.py; if (X >= 0 && Y >= 0 && X < s.w && Y < s.h) d[y * n + x] = s.d[Y * s.w + X]; }
+  PIX[key] = pix(n, m, ox, oy, d); SWV.set(key, 1); return key;
+}
 function kBody(p0, form) { // ghép cả người vào spr, hông nằm ở (CX, CY). Trả về độ cao hông trên mặt đất. Hai dạng chung một khung xương, dạng 2 khác áo và kiếm
   const p = { ...IDLE, ...p0 }; if (p.free) p.kR = Math.min(p.kR, p.tR + 2); else { p.fB = Math.max(p.fB, p.aB); p.fF = Math.max(p.fF, p.aF); p.kL = p.flip ? p.kL : Math.min(p.kL, p.tL); p.kR = Math.min(p.kR, p.tR + 2); }
   SOFT = form === 2; BUF.fill(0); GID.fill(0); BX = [BW, BH, 0, 0];
@@ -139,7 +148,7 @@ function kBody(p0, form) { // ghép cả người vào spr, hông nằm ở (CX,
   const hand = p.hy, shB = on(-17, -33), shF = on(16, -29), neck = on(0, -34); shB[1] += hand; shF[1] += hand;
   const exact = (q, a, x, y) => a ? [q[0] + x, q[1] + y] : null;
   const elF = exact(shF, p.aF === BIND.aF, 8, 15) || go2(shF, p.aF, LEN.aF), haF = exact(elF, p.fF === BIND.fF, 13, 8) || go2(elF, p.fF, LEN.fF);
-  if (Math.abs(p.rot || 0) < 20 && !p.air && !p.noSword && !p.stab && p.sa !== BIND.sa) p.sa = floorSword(p.sa, CY + up - haF[1]);
+  if (Math.abs(p.rot || 0) < 20 && !p.air && !p.noSword && !p.stab && p.sa !== BIND.sa) { if (p.swing) p.len = bladeCut(p.sa, CY + up - haF[1]); else p.sa = floorSword(p.sa, CY + up - haF[1]); }
   const elB = exact(shB, p.aB === BIND.aB, -14, 8) || go2(shB, p.aB, LEN.aB);
   if (p.sb) put('sword' + (p.curse ? '3' : S2), haF, BIND.sa - p.sa, SW_ID); // kiếm gác vai: nằm sau đầu
   if (p.noSword && form === 2) put('saya3', on(-2, -10), td + (p.sya || 262), 7); // buông kiếm: kiếm tra vỏ, buộc chéo sau lưng
@@ -163,7 +172,7 @@ function kBody(p0, form) { // ghép cả người vào spr, hông nằm ở (CX,
   const joint = (e, a, f, n, gid, ba, bf) => { if (near(f - a, bf - ba, 16)) put('fore' + n + S2, e, bf - f, gid); else { put('up' + n + S2, n === 'B' ? shB : shF, ba - a, gid); put('fore' + n + 'x' + S2, e, bf - f, gid); } };
   const armB = () => { joint(elB, p.aB, p.fB, 'B', 2, BIND.aB, BIND.fB); put('sleeveB' + S2, shB, BIND.aB - p.aB, 2); edge(2); };
   const armF = () => {
-    if (!p.noSword && !p.sb) { put('sword' + (p.curse ? '3' : S2), haF, BIND.sa - p.sa, SW_ID); edge(SW_ID); }
+    if (!p.noSword && !p.sb) { put(swordV('sword' + (p.curse ? '3' : S2), p.len ?? 1, p.roll ?? 1), haF, BIND.sa - p.sa, SW_ID); edge(SW_ID); }
     joint(elF, p.aF, p.fF, 'F', 6, BIND.aF, BIND.fF);
     put('sleeveF' + S2, shF, BIND.aF - p.aF, 6); edge(6);
   };
@@ -186,7 +195,7 @@ function draw1(p) { const up = kBody(p, 1); paste(p.x || 0, Math.min(p.rot ? 1e9
 /* vị trí nắm tay và mũi kiếm trên sân, tính thẳng từ dáng (không cần vẽ trước) */
 function swordAt(a, p = a.pose, x = a.x, face = a.face) {
   p = { ...IDLE, ...(a.form === 2 ? pose2(p) : p) }; const c = Math.cos((p.rot || 0) * R), s = Math.sin((p.rot || 0) * R), tc = Math.cos(p.torso * R), ts = Math.sin(p.torso * R), sh = [16 * tc + 29 * ts, 16 * ts - 29 * tc];
-  const h = go2(go2(sh, p.aF, LEN.aF), p.fF, LEN.fF), up = hipUp(p) - (p.dip || 0), t = go2(h, Math.abs(p.rot || 0) >= 20 || p.air || a.alt > 2 ? p.sa : floorSword(p.sa, up - h[1]), BLADE), X = x + face * (p.x || 0) * SPRK, Y = GY - a.alt - up + (p.y || 0) * SPRK;
+  const h = go2(go2(sh, p.aF, LEN.aF), p.fF, LEN.fF), up = hipUp(p) - (p.dip || 0), fly = Math.abs(p.rot || 0) >= 20 || p.air || a.alt > 2, t = go2(h, fly || p.swing ? p.sa : floorSword(p.sa, up - h[1]), BLADE * (p.swing && !fly ? bladeCut(p.sa, up - h[1]) : 1)), X = x + face * (p.x || 0) * SPRK, Y = GY - a.alt - up + (p.y || 0) * SPRK;
   const w = q => ({ x: X + face * (q[0] * c - q[1] * s), y: Y + q[0] * s + q[1] * c }); return { hand: w(h), tip: w(t), mid: w([(h[0] + t[0]) / 2, (h[1] + t[1]) / 2]), hip: { x: X, y: Y } };
 }
 /* ---------- dạng 2: người đứng đất cầm katana, DEEKAY bay sau lưng. t = [tay sau, tay trước] của DEEKAY: [x, y, …], y tính từ mặt đất (linh.js) ---------- */

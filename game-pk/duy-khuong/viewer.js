@@ -17,12 +17,15 @@ class Actor {
   base() { return this.form === 1 ? IDLE : HOV; }
   set() { return this.form === 1 ? A1 : A2; }
   play(n) { if (this.armor && this.hp > 0 && ['hit', 'launch', 'down'].includes(n)) { this.armorHit = 10; return; } // giáp: đang gồng chiêu thì vẫn mất máu nhưng không bị ngắt
-    this.an = n; this.landed = 0; if (FREE.includes(n)) this.chain = []; this.t = 0; this.i = -1; this.ft = 0; this.from = this.pose;
+    this.an = n; this.landed = 0; if (FREE.includes(n)) this.chain = []; this.t = 0; this.i = -1; this.ft = 0; this.from = this.pose; swingStart(this);
     const h = this === me && HAN[this.form][n]; if (h && !ult && !cut) stamp1(this, h, this.set()[n].n); } // con dấu chữ Hán (luc.js)
-  step() {
+  step() { // đo đà (độ mỗi khung) của từng khớp, đòn sau nối tiếp từ đà này
+    const b = this.pose; this.step1(); const q = this.pose, v = {}; for (const k of SWK) { const d = (q[k] || 0) - (b[k] || 0); v[k] = Math.abs(d) < 90 ? d : 0; } this.vel = v;
+  }
+  step1() {
     const a = this.set()[this.an]; this.t++;
     if (this === me) passive(this);
-    if (a.f) { const q = { ...this.base(), ...a.f(this.t) }; this.pose = this.t < 8 ? mix(this.pose, q, .35) : q; return; }
+    if (a.f) { const q = { ...this.base(), ...a.f(this.t) }; if (this.an === 'idle' && this.from.sa !== undefined && this.t < 13) { const u = this.t / 13; this.pose = mix(this.from, q, u * u * (3 - 2 * u)); } /* thu kiếm về thế thủ êm */ else this.pose = this.t < 8 ? mix(this.pose, q, .35) : q; return; }
     if (this.i < 0 || this.ft >= a.k[this.i][0]) {
       this.i++; this.ft = 0;
       if (this.i >= a.k.length) {
@@ -44,6 +47,9 @@ class Actor {
     this.pose = mix(this.from, q, q.flurry ? .6 : a.smooth && this.i > 0 ? easeIO(clamp(this.ft / k[0], 0, 1)) : ease(clamp(this.ft / Math.min(k[0], k[0] > 30 ? 14 : this.form === 2 && k[0] < 9 ? 4 : 7), 0, 1)));
     if (!q.flurry && !(a.smooth && this.i > 0)) this.pose = STYLE.tween(mix, this.from, q, this.ft, k[0], k[2]); // đường đi giữa hai dáng: shared/style.js
     if (this.form === 1 && k[0] > 14 && this.ft > 6 && !HOLDSTILL.includes(this.an)) { const w = Math.min(1, (this.ft - 6) / 8), s1 = Math.sin(this.t / 7), s2 = Math.sin(this.t / 5 + 1); this.pose = { ...this.pose, torso: this.pose.torso + s1 * 1.6 * w, head: (this.pose.head || 0) + s2 * 2 * w, aB: this.pose.aB + s2 * 4 * w, fB: this.pose.fB + s1 * 5 * w, y: (this.pose.y || 0) + Math.abs(s1) * -1.5 * w }; } // giữ dáng lâu thì vẫn thở, không đứng đơ
+    if (this.sw && this.sw.an === this.an) { // tay kiếm: đường cong liền (vung.js)
+      swingAt(this, this.t, this.pose); if (this.spk) { this.spk = 0; const s = swordAt(this); sparks(lerp(s.mid.x, s.tip.x, .7), lerp(s.mid.y, s.tip.y, .7), this.form === 2 ? '#d9b8ff' : '#ffcfa8', this.form === 2 ? 4 : 5); } for (const r of this.sw.d.tr || []) if (this.t === Math.ceil(r[0] + .01)) swingTrail(this, r);
+    }
     this.pose.air = !!a.air || this.alt > 2;
   }
   draw(tint, alpha) {
@@ -170,8 +176,8 @@ function fire(a, e) {
     const col = a.form === 2 ? '#9d63f5' : '#50c8ff'; add(9, t => { for (let i = 0; i < 3; i++) { const x = a.x - a.face * (24 + i * 8 + t * 5); line(x, GY - a.alt - 34 - i * 30, x - a.face * (58 - t * 5), GY - a.alt - 34 - i * 30, 2, col); } });
   }
   if (e.boom) sparks(X(e.boom[1]), Y(e.boom[2]), e.boom[0], 12);
-  if (e.spark) sparks(X(e.spark[0]), Y(e.spark[1]), a.form === 2 ? '#d9b8ff' : '#ffcfa8', a.form === 2 ? 4 : 5);
-  if (e.trail) bladeTrail(a, NGUYEN, 9);
+  if (e.spark && a.sw && a.sw.d.tr) a.spk = 1; /* tia lửa nổ ở lưỡi kiếm, sau khi có dáng của khung này */ else if (e.spark) sparks(X(e.spark[0]), Y(e.spark[1]), a.form === 2 ? '#d9b8ff' : '#ffcfa8', a.form === 2 ? 4 : 5);
+  if (e.trail && !(a.sw && a.sw.d.tr)) bladeTrail(a, NGUYEN, 9);
   if (e.kit) KIT[e.kit](a, e);
   if (e.agents) {
     const C = [['#eafff8', '#10a37f'], ['#eef2ff', '#4285f4'], ['#fdf0e6', '#d97757']], cx = dm.x, P = [[-112, -256], [-30, -294], [52, -256]];
