@@ -2,7 +2,7 @@
 // Dáng gốc (IDLE trong rig.js) là nguyên ảnh dáng đứng, mỗi dạng một ảnh. KICK là nguyên ảnh dáng đá.
 // Nhiệm chỉ đánh bằng chân: tay đút túi (POCK), chống hông (HIP_), chống đất hoặc giữ thăng bằng, không bao giờ chạm vào địch.
 const POCK = { pk: 1, aF: -30, fF: 50, aB: -12, fB: -6 };
-const HIP_ = { hip: 1, aF: -47, fF: 54, aB: 46, fB: 96 };
+const HIP_ = { hip: 1, aF: -58, fF: 40, aB: 58, fB: -44 };
 const BAL = { aF: -52, fF: -34, aB: 58, fB: 84 };                    // dang tay giữ thăng bằng
 const runPose = t => { // chạy nước rút: thân đổ trước, gối nâng cao, tay đánh mạnh
   const a = t / 4.4, l = q => { const h = 12 + 46 * Math.sin(q); return [h, h - 20 - 66 * Math.max(0, Math.cos(q))]; };
@@ -17,7 +17,7 @@ const LOW = { tL: -30, kL: -30, tR: 48, kR: -4 };
 const STANCE = { tL: -18, kL: -19, tR: 24.6, kR: 2.5 }; // hai chân trong ảnh dáng đứng
 const WIDE = { tL: -34, kL: -34, tR: 38, kR: 26 };      // CR7: hai chân dang rộng
 const AIR = { air: 1, tL: 6, kL: -58, tR: 58, kR: -18 };
-const FALL = { rot: -88, torso: -4, x: -60, y: 74, tL: 6, kL: -8, tR: 20, kR: 2, aB: 40, fB: 70, aF: -30, fF: 20 };
+const FALL = { rot: -88, torso: -4, x: -60, y: 74, tL: 6, kL: -8, tR: 20, kR: 2, aB: 12, fB: 38, aF: -16, fF: 16 };
 const SIU = { torso: -9, head: -7, ...WIDE, aF: -44, fF: -38, aB: 46, fB: 52 };
 const SPIDER = { torso: 76, head: -34, tL: 86, kL: -76, tR: 80, kR: 74, aF: -4, fF: 2, aB: -76, fB: -58 }; // đáp kiểu Người Nhện: một chân gập, một chân duỗi, một tay chống đất, tay kia vung ra sau
 const calmIdle = (rest, t, a) => { // xa địch thì thong thả (dạng 1 đút túi, dạng 2 chống hông), địch tới gần thì vào thế thủ như ảnh mẫu
@@ -82,11 +82,21 @@ const volt = (tR, kR, torso, x = 0, o) => ({ ...KICK, ...HIP_, torso, tR, kR, x,
 const DIVE = { air: 1, torso: -26, head: 4, tR: 58, kR: 54, tL: 64, kL: -58, ...BAL, eye: 1 };       // phi cước kiểu Kamen Rider
 const TROT = { torso: 24, head: -16, ...LOW, tL: -50, kL: -76, tR: 44, kR: -10, aF: -70, fF: -40, aB: -40, fB: -8, eye: 1 };
 const unseen = (p, h) => [4, { ...p }, { ...h, unseen: 1 }];
+/* một chu kỳ của một chân, đo theo người chạy nước rút: [thời điểm, đùi, ống chân]. Bàn chân chạm đất quét ra sau đúng bằng quãng người đi tới (18 khung một chu kỳ) nên không trượt */
+const STRIDE = [[0, 27, 10], [.13, 6, -10], [.33, -27, -40], [.47, -22, -86], [.62, 20, -84], [.78, 66, -26], [.9, 52, 14]];
+const stride = u => { // nối êm qua các mốc (Catmull-Rom), vòng khép kín
+  u = (u % 1 + 1) % 1; const n = STRIDE.length, at = i => { const q = STRIDE[(i % n + n) % n], w = Math.floor(i / n); return [q[0] + w, q[1], q[2]]; }; let i = 0; while (i + 1 < n && STRIDE[i + 1][0] <= u) i++;
+  const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)], h = c[0] - b[0], t = (u - b[0]) / h, f = k => { const m0 = (c[k] - a[k]) / (c[0] - a[0]) * h, m1 = (d[k] - b[k]) / (d[0] - b[0]) * h, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * b[k] + (t3 - 2 * t2 + t) * m0 + (3 * t2 - 2 * t3) * c[k] + (t3 - t2) * m1; }; return [f(1), f(2)];
+};
+const sprint = u => {
+  const [tR, kR] = stride(u), [tL, kL] = stride(u + .5), low = (t, k) => Math.cos(t * R) * LEN.t + Math.cos(k * R) * LEN.k, s = Math.sin((u - .03) * 6.283), hip = 39.5 + .9 * Math.cos(u * 12.566 + .6); // hông giữ độ cao, chỉ nhấp nhô 1 pixel
+  return { torso: 11, head: -5, air: 1, y: -Math.max(0, hip - Math.max(low(tR, kR), low(tL, kL))) / SPRK, tR, kR, tL, kL, aF: -4 - 48 * s, fF: 90 - 48 * s, aB: 2 + 48 * s, fB: 98 + 48 * s };
+};
 const A2 = {
   ...BASE,
   idle: { loop: 1, f: (t, a) => calmIdle(HIP_, t, a) },
   guard: { k: [[1e9, { ...HIP_, torso: -12, head: 4, tL: 4, kL: 1, tR: 110, kR: 22, eye: 1 }]] },
-  run: { loop: 1, f: t => ({ ...runPose(t * 1.25), torso: 26, head: -14, aB: -62 + Math.sin(t / 3.5) * 5, fB: -46, aF: -74 - Math.sin(t / 3.5) * 5, fF: -58 }) }, // đổ người, hai tay hất ra sau
+  run: { loop: 1, f: t => sprint(t / 18) }, // chạy nước rút đủ bước, tay đánh so le với chân
   gq: { n: 'Giác Quan Gai', k: COUNTER },
   j1: { n: 'Vô Ảnh Cước 1', k: [[3, { ...HIP_, torso: 2, ...STANCE, eye: 1 }], unseen({ ...HIP_, torso: -2, ...STANCE, eye: 1 }, { hit: [33, 165, 1], lunge: 10 }), [4, volt(132, 124, -22, 10), { show: 1 }], [3, volt(70, 0, -6, 10)]] },
   j2: { n: 'Vô Ảnh Cước 2', k: [[3, volt(66, -10, -4)], unseen(volt(60, -14, -4), { hit: [37, 165, 1], lunge: 10 }), [4, volt(102, 96, -34, 12), { show: 1 }], [3, volt(62, -8, -4, 10)]] },

@@ -3,11 +3,6 @@ const FREE = ['idle', 'run', 'guard'];
 const mix = (a, b, t) => { const o = { ...b }; for (const k in b) if (typeof a[k] === 'number') o[k] = lerp(a[k], b[k], t); return o; };
 const inOut = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 
-const rimCv = document.createElement('canvas'); rimCv.width = BW; rimCv.height = BH; const rimCx = rimCv.getContext('2d');
-function rim(s, x, y, face, col) { // dạng 2: quầng điện 1 pixel bao ngoài nét viền
-  rimCx.globalCompositeOperation = 'source-over'; rimCx.clearRect(0, 0, BW, BH); rimCx.drawImage(s, 0, 0); rimCx.globalCompositeOperation = 'source-in'; rimCx.fillStyle = col; rimCx.fillRect(0, 0, BW, BH);
-  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { g.save(); g.translate(x + dx, y + dy); g.scale(face, 1); g.drawImage(rimCv, -SX, -SY); g.restore(); }
-}
 class Actor {
   constructor(x, face, form) { this.x = x; this.face = face; this.form = form; this.vy = 0; this.alt = 0; this.hp = 1000; this.en = 100; this.ap = 0; this.chain = []; this.landed = 0; this.ult = 1; this.cd = 0; this.rescue = 1; this.life = 0; this.hist = []; this.pose = { ...IDLE }; this.da = 0; this.calm = 1; this.hot = 0; this.play('idle'); }
   set() { return this.form === 1 ? A1 : this.bkx ? A2X : A2; }
@@ -15,7 +10,7 @@ class Actor {
   step() {
     // chiêu ẩn thân (Một Mình Một Đội, Trói Điện, Thất Ảnh) gắn với một hiệu ứng: hiệu ứng bị xoá giữa chừng (địch phá combo) thì hiện lại ngay
     if (this.busy && !fx.includes(this.busy)) { this.busy = null; const k = (this.set()[this.an].k || [])[this.i]; if (k && k[2] && (k[2].solo || k[2].wrap || k[2].seven7 || k[2].meteor)) { this.pose = { ...this.pose, al: 1 }; this.play('idle'); } }
-    const a = this.set()[this.an]; this.t++; this.life++; const q0 = this === me ? dm : me, gap = q0 ? Math.abs(q0.x - this.x) : 0; this.near = gap < (this.near ? 270 : 220); this.calm += clamp((this.near ? 0 : 1) - this.calm, -.09, .09);
+    const a = this.set()[this.an]; this.t++; this.life++; { const v = (this.x - (this.lx ?? this.x)) * this.face; this.lx = this.x; this.sp = lerp(this.sp || 0, clamp((v - 1.5) / 4, 0, 1), v > 8 ? .7 : .3); } const q0 = this === me ? dm : me, gap = q0 ? Math.abs(q0.x - this.x) : 0; this.near = gap < (this.near ? 270 : 220); this.calm += clamp((this.near ? 0 : 1) - this.calm, -.09, .09);
     { const busy = !FREE.includes(this.an) && !['jump', 'win', 'dash', ...HURT_].includes(this.an), want = busy ? 1 : this.form === 1 ? this.da >= 100 ? .8 : this.da >= 50 ? .5 : 0 : this.bu ? .7 : 0; this.hot += clamp(want - this.hot, -.06, .25); }
     if (a.f) { const q = { ...IDLE, ...a.f(this.t, this) }; this.pose = this.t < 14 ? mix(this.pose, q, .22) : q; return; }
     if (this.i < 0 || this.ft >= a.k[this.i][0]) {
@@ -40,8 +35,10 @@ class Actor {
     octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(X0, GY); octx.scale(this.face, 1); octx.drawImage(s, -SX * k, -SY * k, BW * k, BH * k); octx.restore();
     // trên sân dán 1:1, không qua bước thu nhỏ và gom màu, nên từng pixel là pixel của ảnh mẫu
     const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1);
-    if (!tint && this.form === 2 && !this.bare) rim(s, X0, Y0, this.face, this.bu ? '#fff2b8' : this.bkx ? '#7f9bff' : '#ff9a2a');
-    g.save(); g.translate(X0, Y0); g.scale(this.face, 1); g.drawImage(s, -SX, -SY); g.restore();
+    g.save(); g.translate(X0, Y0); g.scale(this.face, 1);
+    if (!tint && this.form === 2 && !this.bare) { anhCam(); const q = haoQuang(this.life, this.sp || 0, /^(hit|launch|down|lose)$/.test(this.an) ? .3 : 1); g.drawImage(q.back, -SX, -SY); g.drawImage(s, -SX, -SY); g.drawImage(q.front, -SX, -SY); } // hào quang điện: dang2.js
+    else g.drawImage(s, -SX, -SY);
+    g.restore();
     g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
   }
 }

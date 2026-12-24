@@ -14,7 +14,7 @@ function cutStep() {
   if (t > C_WAVE) dm.step(); if (t >= CUT_END) { cut = null; me.pose = { ...IDLE, ...HIP_ }; }
 }
 function cutBack() { }
-const chest = (pose, f) => { pixelBody({ ...IDLE, ...pose }, 2); const y = spr.hipAt[1], a = ((pose.torso ?? IDLE.torso) - STAND.torso) * R, dx = Math.sin(a) * 18, dy = -Math.cos(a) * 18; return [(dx + 1.5) * f, y - SY + dy]; }; // chỗ số 7 trên ngực, tính từ hông theo độ nghiêng thân
+const chest = (pose, f) => { pixelBody({ ...IDLE, ...pose }, 2); return [(J2.seven[0] - SX + .6) * f, J2.seven[1] - SY]; }; // chỗ số 7 trên ngực, theo đúng vị trí số in trên áo
 const posed = (pose, fn) => { const K = [me.pose, me.bare]; me.pose = { ...IDLE, ...pose }; me.bare = 1; fn(); [me.pose, me.bare] = K; };
 function sandal(x, y, a) { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = OUT; g.fillRect(-8, -3, 17, 7); g.fillStyle = '#d9cfbe'; g.fillRect(-7, -1, 15, 3); g.fillStyle = '#8a7a66'; g.fillRect(-7, 2, 15, 1); g.fillStyle = '#efe8da'; g.fillRect(-1, -4, 6, 4); g.restore(); }
 function cutDraw() {
@@ -33,7 +33,7 @@ function cutDraw() {
       if (q < 16) for (let i = 0; i < 3; i++) zap(X + (i - 1) * 14, GY - 300, X + (i - 1) * 5, GY - 40, 5 - i, t + i * 9, 26); posed(P, () => me.draw(still ? 'rgb(16,8,14)' : undefined)); // sét đánh: chỉ còn bóng đen
       if (still) for (let i = 0; i < 9; i++) slab(X - 14 + hash(i + t) * 30, GY - 96 - hash(i * 3 + t) * 16, 3, LUA[1 + i % 4]); // tóc bạc cháy thành đen
       if (t >= C_SPIKE && t < C_SPIKE + 30) { const u = uq(t, C_SPIKE, C_SPIKE + 5), v = 1 - uq(t, C_SPIKE + 16, C_SPIKE + 30); for (const s of [-1, 1]) for (let i = 0; i < 6; i++) needle(X + s * (17 + i * 1.4), GY - 50 + i * 8, s > 0 ? -.25 : 3.39, (17 + (i % 2) * 7) * u * v, 3, NGA); } // gai bật khỏi hai chân
-      if (t >= C_SEVEN && t < C_OUT + 10) { g.globalAlpha = 1 - uq(t, C_OUT - 6, C_OUT + 10); { const [cx, cy] = chest(P, f), s = lerp(30, 8, ease(uq(t, C_SEVEN + 9, C_SEVEN + 18))); seven(X + cx, GY + cy, s, uq(t, C_SEVEN, C_SEVEN + 6), uq(t, C_SEVEN + 9, C_SEVEN + 15), t >> 1); } g.globalAlpha = 1; }
+      if (t >= C_SEVEN && t < C_OUT + 10) { g.globalAlpha = 1 - uq(t, C_OUT - 6, C_OUT + 10); { const [cx, cy] = chest(P, f), s = lerp(17, 9, ease(uq(t, C_SEVEN + 9, C_SEVEN + 18))); seven(X + cx, GY + cy, s, uq(t, C_SEVEN, C_SEVEN + 6), uq(t, C_SEVEN + 9, C_SEVEN + 15), t >> 1); } g.globalAlpha = 1; }
       if (t > C_OUT - 16) for (let i = 0; i < 16; i++) { const u = uq(t, C_OUT - 16, C_CARD + 6), s = i % 2 ? 1 : -1; g.globalAlpha = .7 * (1 - u); slab(X + s * (10 + i * 4 + u * 60), GY - 6 - (i % 5) * 9 - u * 30, 22 * (1 - u * .5), i % 3 ? '#8f8494' : '#d9d2dc'); } g.globalAlpha = 1;
       if (t > C_OUT + 8) { const q2 = t - C_OUT - 8, y = q2 < 12 ? GY - 5 - 150 * (1 - (q2 / 12) ** 2) : GY - 5 - Math.max(0, 9 - Math.abs(q2 - 17) * 1.8); sandal(X + 46 * f, y, q2 < 12 ? q2 * .5 : q2 < 22 ? .4 : 0); } }
     g.restore(); if (!two && t > 40 && t % 7 < 2) { const [x, y] = at(X, GY - 50); uFocus(x, y, 120, 18, t, 'rgba(255,255,255,.35)'); }

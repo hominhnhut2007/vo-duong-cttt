@@ -8,10 +8,10 @@ function seven(cx, cy, s, k1 = 1, k2 = 1, seed = 0, al = 1) { // con số 7 chá
 const shotAt = (a, spec, x, y, an) => { HITDIR = { a: an, y, x }; const r = strike(a, spec); HITDIR = null; return r; };
 
 /* ---------- hào quang, dấu số 7, đồng hồ bù giờ ---------- */
-function auraBack(a) { // đứng yên: lửa điện cam bao quanh người như ảnh mẫu; đang đánh: gom hết về chân đá
-  if (cut || ult || a.form !== 2 || (a.pose.al ?? 1) < .3) return; const x = a.x + (a.pose.x || 0) * SPRK * a.face, y = GY - a.alt, calm = ['idle', 'guard', 'run'].includes(a.an), hot = a.bu > 0;
+function auraBack(a) { // hào quang thường ngày: haoQuang ở dang2.js. Ở đây là phần thêm khi Bất Khả Xúc và Phút Bù Giờ
+  if (cut || ult || a.form !== 2 || (a.pose.al ?? 1) < .3) return; const x = a.x + (a.pose.x || 0) * SPRK * a.face, y = GY - a.alt, hot = a.bu > 0;
   if (a.bkx) for (const d of [-1, 1]) ghostAt(a, a.x + d * (5 + 4 * Math.sin(T * .3 + d)), a.alt, a.face, a.pose, .26, 'rgba(120,150,255,.55)');
-  if (calm || hot) { const n = hot ? 7 : 4; for (let i = 0; i < n; i++) { const s = (T >> 2) * 13 + i * 7, q = hash(s) * 6.283, x0 = x + Math.cos(q) * 20, y0 = y - 52 + Math.sin(q) * 44; zap(x0, y0, x0 + Math.cos(q) * (12 + hash(s + 1) * 18), y0 + Math.sin(q) * 16 - hash(s + 2) * 14, 1, s, 8); }
+  if (hot) { const n = 7; for (let i = 0; i < n; i++) { const s = (T >> 2) * 13 + i * 7, q = hash(s) * 6.283, x0 = x + Math.cos(q) * 20, y0 = y - 52 + Math.sin(q) * 44; zap(x0, y0, x0 + Math.cos(q) * (12 + hash(s + 1) * 18), y0 + Math.sin(q) * 16 - hash(s + 2) * 14, 1, s, 8); }
     g.globalAlpha = .5; for (let i = 0; i < 7; i++) { const s = i * 3.7, u = (T * .035 + hash(s)) % 1, px = x + (hash(s + 1) - .5) * 60, py = y - 8 - u * 104; slab(px, py, 4 * (1 - u), u < .5 ? SET[2] : SET[1]); } g.globalAlpha = 1; }
 }
 function extras2(a) {
