@@ -68,7 +68,7 @@ function bladeStep(a) { // cuối mỗi khung: kiếm đang ở đâu so với v
   const loose = NOHAND.includes(an), swing = a.sw && a.sw.an === an && !(an === 'su' && a.nt), go = (k, to, v) => { a[k] = (a[k] || 0) + clamp(to - (a[k] || 0), -v, v); };
   let hb = 0, set = 0; a.wt = W && a.sh >= 1 ? (a.wt || 0) + 1 : 0; // đã rảnh tay bao lâu mà kiếm còn ở ngoài
   if (swing) { a.nt = 0; a.rl = null; if (a.sh < 1 && p.sh >= 1) a.hb = 1; a.sh = p.sh; if (a.sh < 1) { hb = 1; a.gr = 1; } }
-  else if (a.sh < 1 && !KEEPIN.includes(an)) { if (a.t <= 1 || !a.gd) a.gd = [a.sh, a.t]; const u = clamp((a.t - a.gd[1] + 1) / 3, 0, 1); a.sh = a.gd[0] + (1 - a.gd[0]) * u ** 1.4; a.gr = 1; hb = 1; a.nt = 0; if (a.sh >= 1) { a.gd = null; a.rl = { t: 0, ...baoArm({ ...IDLE, ...p, sh: 1 }) }; } }
+  else if (a.sh < 1 && !KEEPIN.includes(an)) { if (a.t <= 1 || !a.gd) a.gd = [a.sh, a.t]; const u = clamp((a.t - a.gd[1] + 1) / 3, 0, 1); a.sh = a.gd[0] + (1 - a.gd[0]) * u ** 1.4; a.gr = 1; hb = 1; a.nt = 0; if (a.sh >= 1) { a.gd = null; const q = baoArm({ ...IDLE, ...p, sh: 1 }); a.rl = { t: 0, aF: q.aF, fF: q.fF, sa: q.sa }; } }
   if (an === 'su' && a.sh >= 1 && a.t >= W[0] && !a.nt || W && an !== 'su' && a.sh >= 1 && !a.nt && a.wt > W[0]) { a.nt = 1; a.nc = { aF: a.last?.aF ?? p.aF, fF: a.last?.fF ?? p.fF, sa: a.last?.sa ?? p.sa, roll: a.last?.roll ?? 1 }; a.nw = W; }
   else if (a.nt && !loose && KEEPIN.includes(an)) a.nt++;
   if (loose) { if (a.sh > 0 && a.sh < 1) { a.sh = clamp(a.sh + (a.sh > .5 ? .25 : -.25), 0, 1); } a.nt = 0; }
@@ -77,7 +77,7 @@ function bladeStep(a) { // cuối mỗi khung: kiếm đang ở đâu so với v
   if (a.rl && a.sh >= 1) { // vừa rút xong ở thế không vung (thủ, chỉ kiếm): đưa kiếm về đúng dáng của khung chính trong 6 khung
     const K = a.set()[an]?.k?.[a.i]?.[1], u = ++a.rl.t / 6, e = u * u * (3 - 2 * u); if (!K || a.nt) a.rl = null; else { const to = { ...IDLE, ...K }; a.from = { ...a.from, aF: to.aF, fF: to.fF, sa: to.sa }; for (const k of ['aF', 'fF', 'sa']) p[k] = lerp(k === 'sa' ? near360(a.rl.sa, to.sa > 100 ? 290 : -70) : a.rl[k], to[k], Math.min(1, e)); if (u >= 1) a.rl = null; }
   }
-  if (set) a.hb = Math.max(hb, (a.hb || 0) - .2); else go('hb', hb, .25); go('gr', loose ? 0 : 1, .25); go('pl', a.sh > 0 && a.sh < 1 ? 10 * Math.min(1, a.sh * 1.25) : 0, 3.4);
+  if (set) a.hb = Math.max(hb, (a.hb || 0) - .2); else go('hb', hb, .25); go('gr', loose ? 0 : 1, .25); go('pl', a.sh > 0 && a.sh < 1 ? 4 * Math.min(1, a.sh * 1.25) : 0, 2);
   { // vỏ đung đưa theo quán tính khi không ai giữ
     const vx = (a.x - (a.px0 ?? a.x)) * a.face, vy = a.alt - (a.py0 ?? a.alt), dx = vx - (a.vx0 || 0), dy = vy - (a.vy0 || 0), tq = Math.abs(dx) > 40 ? 0 : clamp(dx * .7 - dy * .8, -5, 5) + clamp((a.vel?.torso || 0) * .12, -2, 2); a.px0 = a.x; a.py0 = a.alt; a.vx0 = Math.abs(vx) > 40 ? 0 : vx; a.vy0 = vy;
     a.bv = ((a.bv || 0) + tq - (a.bs || 0) * .12) * .86; a.bs = clamp((a.bs || 0) + a.bv, -16, 16) * (1 - a.hb * .5);
