@@ -25,7 +25,7 @@ class Actor {
     if (top) this.holes[top] = 1; this.lost = {}; this.lostSum -= 150;
   }
   step() {
-    const before = this.pose; this.advance(); this.swing(before);
+    const before = this.pose; this.advance(); this.swing(before); bongStep(this, before);
   }
   advance() {
     if (this.passT) this.passT--; if (this.phaseCd) this.phaseCd--; if (this.counter) this.counter--;
@@ -36,14 +36,14 @@ class Actor {
       this.i++; this.ft = 0;
       if (this.i >= a.k.length) {
         if (a.next) this.play(a.next);
-        else { this.x = clamp(this.x + this.pose.x * this.face, 70, W - 70); this.pose = { ...this.pose, x: 0 }; this.play('idle'); }
+        else { this.x = clamp(this.x + this.pose.x * (this.form === 2 ? SPRK : 1) * this.face, 70, W - 70); this.pose = { ...this.pose, x: 0 }; this.play('idle'); }
         return this.advance();
       }
-      this.from = this.pose; if (a.k[this.i][2]) fire(this, a.k[this.i][2]);
+      this.from = this.pose; const ev = a.k[this.i][2]; if (ev && !ev.at) fire(this, ev);
     }
-    const k = a.k[this.i]; this.ft++;
-    const e = k[2] || {}, strike = e.hit || e.claw || e.boomerang || e.whip; // đòn bung nhanh, lấy đà và thu về thì êm
-    this.pose = STYLE.tween(mix, this.from, { ...IDLE, ...k[1] }, this.ft, k[0], strike ? { hit: 1 } : null); // đường đi giữa hai dáng: shared/style.js
+    const k = a.k[this.i], at = k[2] && k[2].at; this.ft++; // at: vung tới nơi ở khung thứ mấy thì đòn mới chạm
+    const e = k[2] || {}, strike = e.hit || e.rake || e.claw || e.boomerang || e.whip; // đòn bung nhanh, lấy đà và thu về thì êm
+    this.pose = STYLE.tween(mix, this.from, { ...(this.form === 2 ? IDLE2 : IDLE), ...k[1] }, this.ft, at || k[0], strike ? { hit: 1 } : null); if (at && this.ft === at) fire(this, k[2]); // đường đi giữa hai dáng: shared/style.js
   }
   // thanh côn sau văng theo: đứng yên thì rũ xuống, quay nhanh thì duỗi thẳng theo thanh trước
   swing(before) {
@@ -53,7 +53,7 @@ class Actor {
     this.mv = (this.mv + wrap(target - this.m) * (.2 + ext * .25)) * (.68 - ext * .14); this.m += this.mv;
     this.pose = { ...p, m: this.m, ch: this.rope(p) };
     // vệt mực: lấy 4 mẫu giữa hai khung cho đường cong liền
-    const fast = speed > 9 && !(this.pose.ua > .5) && !['hit', 'launch', 'down', 'lose'].includes(this.an);
+    const fast = this.form === 1 && speed > 9 && !(this.pose.ua > .5) && !['hit', 'launch', 'down', 'lose'].includes(this.an);
     { const h_ = handPos(this.pose, this.form), c_ = this.pose.ch.pts[5], z = [this.x + (h_[0] + c_[0]) * SPRK * this.face, GY - this.alt + (h_[1] + c_[1]) * SPRK], N = this.nib = (this.nib || []).slice(-3); N.push(z);
       if (fast && N.length === 4) { const [a, b, c, d] = N; // đường cong Catmull-Rom qua mũi côn ở từng khung nên vệt mực liền, không gãy khúc
         for (let i = 1; i <= 5; i++) { const u = i / 5, f = k => .5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u ** 3); this.tips.push({ x: f(0), y: f(1), age: (5 - i) / 5 }); } } }
@@ -100,7 +100,7 @@ class Actor {
     const busy = !FREE.includes(this.an) && !['hit', 'launch', 'down', 'lose'].includes(this.an), two = this.form === 2;
     if (!two && !busy && this.ap < 100 || ['down', 'launch', 'lose'].includes(this.an)) return;
     const C = two ? ['#06030a', '#5a2ba6', '#d2adff'] : ['#161020', '#8e1f1a', '#ff6a4d'], n = two || busy ? 16 : 9, t = this.life;
-    for (let i = 0; i < n; i++) { const u = ((t * (1.6 + i % 3 * .5) + i * 29) % 110) / 110, x = this.x + this.pose.x * this.face + Math.sin(i * 2.4 + t / 17) * (42 - u * 26), y = GY - this.alt - 6 - u * 150, s = Math.round((1 - u) * (i % 3 ? 7 : 11) / 2) * 2;
+    for (let i = 0; i < n; i++) { const u = ((t * (1.6 + i % 3 * .5) + i * 29) % 110) / 110, x = this.x + this.pose.x * this.face + Math.sin(i * 2.4 + t / 17) * (42 - u * 26), y = GY - this.alt - 6 - u * 150, s = Math.round((1 - u) * (two ? (i % 3 ? 3 : 4) : i % 3 ? 7 : 11) / 2) * 2;
       if (s < 2) continue; g.globalAlpha = (1 - u) * .75; g.fillStyle = C[i % 3]; g.fillRect(Math.round(x / 2) * 2, Math.round(y / 2) * 2, s, s * 2); }
     g.globalAlpha = 1;
   }
@@ -113,12 +113,14 @@ class Actor {
     if (alpha !== undefined) return; // bỏ bóng mờ lặp sau lưng: côn đã có vệt mực riêng
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
-    if (alpha === undefined && !tint) { this.aura(); this.ink(); }
+    if (alpha === undefined && !tint) { this.aura(); this.ink(); if (this.form === 2) rakeDraw(this); }
     const st = this.still(), ph = st && this._mo ? this._mo.ph : 0, w = v => Math.sin(v) > .25 ? 1 : 0; // nhịp thở: thân, đầu, côn nhích 1 điểm ảnh, lệch pha nhau
-    const s = pixelBody(st ? { ...IDLE, x: this.pose.x } : this.pose, this.form, tint, this.holes, this.life, { unarmed: this.pose.ua > .5, still: st, bob: w(ph), nod: w(ph - .7), sway: Math.round(Math.sin(ph * .8 - 1) * .9) });
+    const s = pixelBody(st ? { ...IDLE, x: this.pose.x } : this.pose, this.form, tint, this.holes, this.life, { unarmed: this.form === 2 || this.pose.ua > .5, still: st, bob: w(ph), nod: w(ph - .7), sway: Math.round(Math.sin(ph * .8 - 1) * .9) });
     const px = Math.round(this.x + jx), py = Math.round(GY - this.alt);
-    octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(px, py); octx.scale(this.face, 1); octx.drawImage(s, -SX, -SY); octx.restore();
-    if (!tint && (this.form === 2 || !FREE.includes(this.an))) rim(s, px, py, this.face, this.form === 2 ? '#7a3fe0' : '#a8231c');
+    octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(px, py); octx.scale(this.face, 1); const cl = this.form === 2 && this.bong, bc = cl && drawClaw(1, this.pose, 'B', cl.B, this.life);
+    octx.drawImage(s, -SX, -SY); if (!tint && this.form === 2) { octx.restore(); rim(s, px, py, this.face, '#7a3fe0'); octx.save(); octx.translate(px, py); octx.scale(this.face, 1); } if (bc) octx.drawImage(bc, -SX, -SY); // bóng trùm lên cả cẳng tay nên vẽ sau người
+    if (cl) { const fc = drawClaw(0, this.pose, 'F', cl.F, this.life); if (fc) octx.drawImage(fc, -SX, -SY); } octx.restore();
+    if (!tint && this.form === 1 && !FREE.includes(this.an)) rim(s, px, py, this.face, '#a8231c');
     const cy = Math.round(GY - this.alt - (this.passT ? this.passY : 105) * SPRK);
     if (this.passT) this.twist(Math.round(this.x), cy, Math.sin(this.passT / 16 * Math.PI));
     const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1) * (this.phase ? (this.phase < 24 && this.phase % 6 < 3 ? .95 : .55) : 1); g.drawImage(off, 0, 0); // dán 1:1, không thu phóng
@@ -542,7 +544,7 @@ function fire(a, e) {
 const SP = ['u', 'wu', 'su'];
 function go(n) { buf = null; me.play(n); $('name').textContent = me.set()[n].n || ''; }
 const aim = () => { if (Math.abs(dm.x - me.x) > 20) me.face = dm.x > me.x ? 1 : -1; };
-const settle = () => { me.x = clamp(me.x + me.pose.x * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0 }; };
+const settle = () => { me.x = clamp(me.x + me.pose.x * (me.form === 2 ? SPRK : 1) * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0 }; };
 function act(n) {
   if (cut || over) return; const free = FREE.includes(me.an);
   if (n === 'tf') return free || me.hp <= 350 ? transform() : undefined;
