@@ -32,7 +32,7 @@
       [112, P(A1, 'i', 1, { x: 0 }), { fn(a) {
         const v = dm, x0 = v.x, S = 176, Y0 = GY - 112, M = [[1, -1, 1], [0, 1, -1], [2, 0, 1], [1, 1, -1], [0, -1, 1], [2, -1, -1]]; let got = 0; const C = scramble(9).C;
         const V = (t, back) => { const k = ease(Math.min(1, t / 12)), ep = t > 78 ? ease(Math.min(1, (t - 78) / 10)) : 0, s = S * (1 + (1 - k) * .8) * (1 - .52 * ep), i = clamp((t - 18) / 10 | 0, 0, 5), q = (t - 18) % 10, turn = t >= 18 && t < 78 ? [M[i][0], M[i][1], M[i][2] * Math.min(1, q / 7) * Math.PI / 2] : null; lowres(w => cube3(w, x0, Y0 + (1 - k) * -40, s, C, .42, .62 + t * .012, { back, turn, gap: back ? 0 : .02 }), (back ? 1 : t > 78 ? 1 : .62) * k); };
-        add(90, t => V(t, 1), null, 1); add(90, t => V(t, 0), t => {
+        add(90, t => V(t, 1), () => { }, 1); add(90, t => V(t, 0), t => {
           if (t === 12) { got = gan(x0, 110, 200) && trung(a, 24) ? 1 : 0; thud(.8); shake = 14; }
           if (t >= 18 && t < 78 && (t - 18) % 10 === 7) { const m = M[(t - 18) / 10 | 0]; turnCube(C, m[0], m[1], m[2]); thud(.5); shake = 8; if (got) trung(a, 17); }
           if (got && t < 88 && v.hp > 0) { giu(v); v.x = lerp(v.x, x0, .3); v.alt = lerp(v.alt, 48, .2); }
@@ -83,7 +83,7 @@
       [72, P(A3, 'su', 1, { x: 0 }), { fn(a) { // rễ cây trồi lên quấn địch, siết ba nhịp rồi quật xuống
         const v = dm, x0 = v.x; let got = 0; const f = a.face;
         const re = (t, sau) => { const u = ease(Math.min(1, t / 12)) * (t > 66 ? Math.max(0, 1 - (t - 66) / 10) : 1); for (let s = 0; s < 4; s++) { if ((s % 2 === 0) !== sau) continue; const L = [], n = 20, siet = got && t > 16 && t < 60 ? 1 - .25 * Math.max(0, Math.sin((t - 16) / 14 * Math.PI)) : 1; for (let i = 0; i <= n * u; i++) { const q = i / n, k = s * 1.57 + q * 5.2 + t * .02; L.push([x0 + Math.cos(k) * lerp(86, 24, Math.min(1, q * 2)) * siet, GY + 4 - q * (170 + (got ? v.alt : 0)) + Math.sin(k) * 7]); } goc(L, 15); } };
-        add(78, t => re(t, true), null, 1); add(78, t => re(t, false), t => {
+        add(78, t => re(t, true), () => { }, 1); add(78, t => re(t, false), t => {
           if (t === 1) { shake = 10; dust(x0, GY, 14, 0, 9); crack(x0, false); } if (t === 10) got = gan(x0, 100, 140) && trung(a, 28) ? 1 : 0; if (!got || v.hp <= 0) return;
           if (t < 60) { giu(v); v.x = lerp(v.x, x0, .2); v.alt = lerp(v.alt, 54, .12); if (t === 23 || t === 37 || t === 51) { trung(a, 40); shake = 10; sparks(...nguc(v), '#a8e070', 9); } }
           if (t === 60) { trung(a, 110, { kind: 'down', kb: 2 }); v.alt = 1; thud(1); shake = 20; flash = 4; no(x0 + 20 * f, .8, '#a8e070', '#1f6b2a'); }

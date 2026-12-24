@@ -1,6 +1,6 @@
 /* Chiêu mới của Anh Khoa: K+U, K+I ở hai dạng. W+I dạng 1 là Khoá Màn Hình (qz). Khung chung: shared/bo-phim.js */
 {
-  const { P, them, trung, nguc, gan, treo, lao, dan, no, giu } = BOPHIM; BOPHIM.hs = [2.3, 1.8, 1];
+  const { P, them, trung, nguc, gan, treo, lao, dan, no, giu } = BOPHIM; BOPHIM.hs = [2.5, 2.05, 1];
   const NEM = { torso: 26, aF: 48, fF: 60, aB: 30, fB: 50, x: 0, tL: -20, kL: -64, tR: 48, kR: -30 }, KHUYU = { torso: 28, tL: -62, kL: -20, tR: 68, kR: -14, aF: 30, fF: 44, aB: 10, fB: 30, x: 0 };
   them(1, {
     ku: { n: 'Đá Tảng Chéo Trời', k: [
@@ -11,7 +11,7 @@
     ki: { n: 'Sập Khung Hình', k: [
       [11, P(A1, 'kj', 0, { rock: 0 }), { say: 'Đang tải… rớt mạng!', fn(a) { treo(a, 11, .85); zapSfx(); add(11, t => marquee(a.x, GY - a.alt - 96, 130 + t * 3, 200, t * 3)); } }],
       [60, P(A1, 'kj', 0, { rock: 0, torso: 6, tL: 24, kL: -46, tR: 56, kR: -20, aF: 96, fF: 130, aB: -80, fB: -50 }), { fn: a => lao(a, { v: 14, ve(t, x, y) { win(x, y + 34, 190, 78, 'khung_hinh.exe', 'Không phản hồi', 1, {}); for (const d of [-70, 0, 70]) line(x + d, y - 100, x + d, y - 210, 3, d ? '#ff4fd8' : '#38e8ff'); }, under: 1, xong(a, x) {
-        thud(1); zapSfx(); flash = 6; no(x, 1, '#38e8ff', '#b14cff'); loiBlast(x, GY - 40, 110); tear(12, 30); add(20, t => { if (t < 9) win(x, GY - 40, 190, 78, 'khung_hinh.exe', 'Không phản hồi', 1, {}); else lowres(q => bits(q, x, GY - 60, 60 + t * 7, 26, 3 + (t >> 1), LCOL, 13)); }, null, 1); if (gan(x, 145, 190)) { trung(a, 246, { kind: 'launch', kb: 6, tu: x }); if (dm.hp > 0) fling(dm, 6 * Math.sign(dm.x - x || 1), 10); }
+        thud(1); zapSfx(); flash = 6; no(x, 1, '#38e8ff', '#b14cff'); loiBlast(x, GY - 40, 110); tear(12, 30); add(20, t => { if (t < 9) win(x, GY - 40, 190, 78, 'khung_hinh.exe', 'Không phản hồi', 1, {}); else lowres(q => bits(q, x, GY - 60, 60 + t * 7, 26, 3 + (t >> 1), LCOL, 13)); }, () => { }, 1); if (gan(x, 145, 190)) { trung(a, 246, { kind: 'launch', kb: 6, tu: x }); if (dm.hp > 0) fling(dm, 6 * Math.sign(dm.x - x || 1), 10); }
       } }) }],
       [22, P(A1, 'kj', 1, { ...KHUYU, rock: 0 })]] }
   });

@@ -17,7 +17,7 @@
       [10, P(A1, 'kj', 0), { say: 'Nhường đường!', fn: a => treo(a, 10, .9) }],
       [60, { ...P(A1, 'kj', 2), shout: true, torso: 8, tL: 24, kL: -52, tR: 62, kR: -18 }, { fn: a => lao(a, { v: 13, ve(t, x, y) { vehicle('car', x, y + 34, a.face, 14, 1.05); for (const d of [-50, 0, 50]) line(x + d, y - 110, x + d, y - 200, 3, '#d9fff0'); }, under: 1, xong(a, x) {
         const f = a.face; no(x, 1, '#ffcf6a', '#c8482a'); flash = 5; if (gan(x, 140, 180)) trung(a, 250, { kind: 'launch', kb: 8, tu: x });
-        add(34, t => { g.globalAlpha = Math.min(1, (34 - t) / 10); vehicle('car', x, GY + 4 - Math.max(0, Math.sin(t / 7 * 1.6) * 16 * (1 - t / 34)), f, 0, 1.05); g.globalAlpha = 1; }, null, 1);
+        add(34, t => { g.globalAlpha = Math.min(1, (34 - t) / 10); vehicle('car', x, GY + 4 - Math.max(0, Math.sin(t / 7 * 1.6) * 16 * (1 - t / 34)), f, 0, 1.05); g.globalAlpha = 1; }, () => { }, 1);
       } }) }],
       [22, { ...P(A1, 'kj', 2), ...KHUYU, shout: true }]] },
     vi: { n: 'Sập Bãi Xe', k: [
@@ -58,7 +58,7 @@
       [74, P(A2, 'wu', 1), { fn(a) {
         const v = dm, x0 = v.x; let got = 0; const R = 118;
         const nua = (t, k, sau) => { g.save(); g.beginPath(); g.rect(-400, sau ? GY - 60 : GY + 0, W + 800, 90); if (sau) { g.rect(0, 0, 0, 0); } for (let i = 7; i >= 0; i--) { const r = R * k * (i + 1) / 8; g.fillStyle = NUOC[(i + (t / 4 | 0)) % 4]; g.globalAlpha = .92; g.beginPath(); g.ellipse(x0 + Math.sin(t / 5 + i) * 3, GY + 1, r, r * .13, 0, 0, 7); g.fill(); } g.globalAlpha = 1; g.restore(); };
-        add(88, t => { const k = Math.min(1, t / 10, (88 - t) / 12); nua(t, k, 1); }, null, 1);
+        add(88, t => { const k = Math.min(1, t / 10, (88 - t) / 12); nua(t, k, 1); }, () => { }, 1);
         add(88, t => { const k = Math.min(1, t / 10, (88 - t) / 12); // ba dải nước cuộn lên quanh người
           for (let s = 0; s < 3; s++) for (let i = 0; i < 26; i++) { const u = i / 26, q = t * .3 + s * 2.09 + u * 5, r = (R * .8 - u * 44) * k, x = x0 + Math.cos(q) * r, y = GY - 6 - u * 190 * k + Math.sin(q) * r * .16; if (Math.sin(q) > -.2 || u > .8) disc(x, y, Math.max(2, (9 - u * 5) * k), NUOC[(i + s) % 3]); } },
           t => {

@@ -26,9 +26,9 @@
       [20, P(A1, 'u', 0, { x: 0, glow: '#ffffff' }), { dark: 190, fn(a) { ten('VẠN KIẾM QUY TÔNG', '#ffffff', '#3a6fd8'); const x = a.x + 24 * a.face; add(24, t => { const h = 420 * Math.min(1, t / 9); for (const [w, c] of [[26, '#3a6fd8'], [14, '#7fb4ff'], [5, '#ffffff']]) line(x, GY - 150, x, GY - 150 - h, w * (1 - t / 26), c); }); } }],
       [96, P(A1, 'u', 4, { x: 0, glow: '#cfeaff' }), { fn(a) {
         const v = dm, N = 16, cx0 = v.x, got = gan(v.x, 900, 260) && trung(a, 24); const S = Array.from({ length: N }, (_, i) => ({ k: i / N * 6.283, go: 42 + (i * 7 % N) * 2.6, hit: 0 }));
-        const vt = (s, t) => { const c = got ? nguc(v) : [cx0, GY - 104], mo = ease(Math.min(1, t / 18)), r = 150 * mo + 260 * (1 - mo), k = s.k + t * .055 + (t > 30 ? (t - 30) * .012 : 0); let q = clamp((t - s.go) / 6, 0, 1); q = q * q; return [c[0] + Math.cos(k) * r * (1 - q * .93), c[1] + Math.sin(k) * r * .72 * (1 - q * .93), huong(-Math.cos(k), -Math.sin(k)), q, k]; };
+        const vt = (s, t) => { const c = got ? nguc(v) : [cx0, GY - 74], mo = ease(Math.min(1, t / 18)), r = 150 * mo + 260 * (1 - mo), k = s.k + t * .055 + (t > 30 ? (t - 30) * .012 : 0); let q = clamp((t - s.go) / 6, 0, 1); q = q * q; return [c[0] + Math.cos(k) * r * (1 - q * .93), c[1] + Math.sin(k) * r * .72 * (1 - q * .93), huong(-Math.cos(k), -Math.sin(k)), q, k]; };
         add(112, t => {
-          const c = got ? nguc(v) : [cx0, GY - 104]; if (t < 44) { ring(c[0], c[1], 150 * Math.min(1, t / 18), 2, '#7fb4ff'); }
+          const c = got ? nguc(v) : [cx0, GY - 74]; if (t < 44) { ring(c[0], c[1], 150 * Math.min(1, t / 18), 2, '#7fb4ff'); }
           for (const s of S) { const [x, y, d, q, k] = vt(s, t); g.globalAlpha = Math.min(1, t / 8, (112 - t) / 14); if (q > 0 && q < 1) line(x + Math.cos(k) * 130, y + Math.sin(k) * 94, x, y, 5, '#cfeaff'); drawSword(x, y, d, 'real', .92); } g.globalAlpha = 1;
         }, t => {
           if (!got) return; if (t < 96 && v.hp > 0) { giu(v); v.alt = lerp(v.alt, 62, .1); }

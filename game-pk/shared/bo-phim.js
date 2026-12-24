@@ -18,7 +18,7 @@ const BOPHIM = (() => {
         if (ds) ds.push([{ ku: 'K+U', ki: 'K+I', vi: 'W+I' }[n] || (dang === 1 ? 'S+I' : 'W+I'), n, m.n + (m.gia ? ` (${m.gia / 100} vạch)` : '')]);
       }
     },
-    nguc: (v = foe()) => [v.x, GY - 104 - (v.alt || 0)],
+    nguc: (v = foe()) => [v.x, GY - 74 - (v.alt || 0)],
     foe: () => foe(),
     on: (a, n) => a.an === n && !over,
 
@@ -48,7 +48,7 @@ const BOPHIM = (() => {
         if (o.duoi) { const k = Math.atan2(cy - y, cx - x), s = Math.hypot(vx, vy); vx += (Math.cos(k) * s - vx) * o.duoi; vy += (Math.sin(k) * s - vy) * o.duoi; }
         duoi.unshift([x, y]); if (duoi.length > (o.dai || 6)) duoi.pop();
         x += vx; y += vy; vy += o.g || 0;
-        if ((!da || o.xuyen) && Math.abs(cx - x) < r + 26 && Math.abs(cy - y) < r + 74 && v.hp > 0) { if (!da) { da = 1; o.trung && o.trung(x, y); if (!o.xuyen) { het = 1; return; } } }
+        if ((!da || o.xuyen) && Math.abs(cx - x) < r + 26 && Math.abs(cy - y) < r + 62 && v.hp > 0) { if (!da) { da = 1; o.trung && o.trung(x, y); if (!o.xuyen) { het = 1; return; } } }
         if (y > GY - 6 && vy > 0) { if (o.dat) o.dat(x); het = 1; }
         if (x < -90 || x > W + 90) het = 1;
       }, o.under);

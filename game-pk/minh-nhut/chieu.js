@@ -1,7 +1,7 @@
 /* Chiêu mới của Hồ Bố: K+U, K+I ở hai dạng, tuyệt chiêu dạng 1 (W+I), chiêu W+I dạng 2. Khung chung: shared/bo-phim.js */
 {
-  const { P, them, trung, nguc, gan, treo, lao, dan, no, giu, ten } = BOPHIM; BOPHIM.hs = [1.53, 3.8, 1];
-  const KHUYU = { torso: 28, tL: -46, kL: -64, tR: 60, kR: 4, x: 0 }, VANG = '#ffd94a', LAM = '#6fd8ff';
+  const { P, them, trung, nguc, gan, treo, lao, dan, no, giu, ten } = BOPHIM; BOPHIM.hs = [1.4, 2.95, 1];
+  const KHUYU = { torso: 28, tL: -46, kL: -64, tR: 60, kR: 4, x: 0 }, VANG = '#ffd94a';
   const NEM = { torso: 26, aF: 50, fF: 58, aB: -60, fB: -20, x: 0, tL: -20, kL: -64, tR: 48, kR: -30 };
 
   them(1, {
@@ -38,28 +38,35 @@
       [22, P(A1, 'j1', 2, { x: 26 })]] }
   });
 
+  /* dạng 2: vòng Luân. sat() vẽ một vòng, tham số cuối là đang nóng sáng */
+  const bui = ['#fff6d8', '#ffc24a', '#c8641a'], vanh = (x, y, rx, ry, w, c) => { g.strokeStyle = c; g.lineWidth = Math.max(1, w); g.beginPath(); g.ellipse(x, y, Math.max(1, rx), Math.max(1, ry), 0, 0, 7); g.stroke(); };
   them(2, {
-    ku: { n: 'Song Pháo Lưng Trời', k: [
-      [8, P(A2, 'kj', 0), { fn: a => treo(a, 26) }],
-      [22, P(A2, 'kj', 1), { fn(a) { const f = a.face; [[-34, -200, 0], [56, -176, 7]].forEach(([dx, dy, d], i) => gunsat(a, clamp(a.x + dx * f, 40, W - 40), Math.max(46, GY + dy - a.alt), nguc, { charge: 9, fire: 8, width: 20, k: 1.05, delay: d, onFire: () => { if (trung(a, 66, { kind: i ? 'down' : 0 })) { shake = 9; burstFx(...nguc(), 54, '#bfefff'); } } })); } }],
-      [10, P(A2, 'kj', 2)]] },
-    ki: { n: 'Quỹ Đạo Giáng', k: [
-      [12, P(A2, 'kj', 0), { say: 'Hạ xuống.', fn(a) { treo(a, 12, .8); add(12, t => sat(a.x, GY - a.alt - 250 + t * 3, 1.6, t / 12, 0, t > 6)); } }],
-      [60, P(A2, 'kj', 1, { torso: 10, tL: -14, kL: -60, tR: 44, kR: -24 }), { fn: a => lao(a, { v: 12, ve(t, x, y) { sat(x, y - 4, 1.5, 1, 0, true); laser(x, y + 26, x, GY, 34 + t % 3 * 4); disc(x, GY - 4, 26, '#ffffff'); }, under: 1, xong(a, x) {
-        no(x, 1, '#bfefff', '#2f78dc'); flash = 6; burstFx(x, GY - 30, 170, '#bfefff'); add(18, t => { for (const d of [-96, 0, 96]) laser(x + d, 40, x + d, GY, (d ? 26 : 60) * (1 - t / 18)); }); if (gan(x, 160, 300)) trung(a, 265, { kind: 'launch', kb: 6, tu: x });
-      } }) }],
-      [22, P(A2, 'kj', 2, KHUYU)]] },
-    wi: { n: 'Lồng Laser', k: [
-      [12, P(A2, 'u', 0), { say: 'Đóng lồng.', dark: 80 }],
-      [80, P(A2, 'u', 1), { fn(a) {
-        const v = dm, x0 = v.x; let got = 0; const D = (t, i) => { const r = lerp(170, 74, ease(clamp((t - 20) / 44, 0, 1))), k = -Math.PI / 2 + i * 2.0944 + t * .03; return [x0 + Math.cos(k) * r, GY - 118 + Math.sin(k) * r * .82]; };
-        add(80, t => { const al = Math.min(1, t / 8, (80 - t) / 8), Q = [0, 1, 2].map(i => D(t, i)); if (t > 12 && t < 68) for (let i = 0; i < 3; i++) laser(...Q[i], ...Q[(i + 1) % 3], 9 + Math.sin(t) * 2); Q.forEach(([x, y], i) => sat(x, y, 1.05, al, t / 30 + i, t > 12)); if (t < 14) reticle(x0, GY - 110, 90 - t * 3, t); },
-          t => {
-            if (t === 14) got = gan(x0, 130, 220) && trung(a, 30) ? 1 : 0; if (!got || v.hp <= 0) return;
-            if (t < 66) { giu(v); v.x = lerp(v.x, x0, .2); v.alt = lerp(v.alt, 46, .1); if (t > 18 && t % 8 === 0) { trung(a, 18); sparks(...nguc(v), LAM, 7); shake = 6; } }
-            if (t === 67) { flash = 7; shake = 20; const c = nguc(v); trung(a, 128, { kind: 'launch', kb: 8 }); add(16, q => { for (let i = 0; i < 3; i++) laser(...D(67, i), ...c, 26 * (1 - q / 16)); disc(...c, 54 * (1 - q / 16), '#ffffff'); }); burstFx(...c, 150, '#bfefff'); }
-          });
+    ku: { n: 'Song Luân Phi Hạ', k: [
+      [8, P(A2, 'kj', 0, { aF: 146, fF: 176 }), { fn: a => treo(a, 28) }],
+      [24, P(A2, 'kj', 0, NEM), { fn(a) { // hai vòng bay chéo xuống, lượn hai phía rồi về tay
+        const f = a.face, [tx, ty] = nguc(), y0 = GY - a.alt - 84, x0 = a.x + 36 * f, dx = clamp((tx - x0) * f, 70, 330) * f, dy = Math.min(GY - 14, ty) - y0;
+        for (const i of [0, 1]) { let x = x0, y = y0, hit = 0; const D = [], t0 = i * 6, n = 30;
+          add(40, t => { const q = t - t0; if (q < 0 || q > n) return; D.forEach(([u, v], j) => { g.globalAlpha = .34 - j * .06; sat(u, v, 1.15, 1, j * .5 + t * .6, true); }); g.globalAlpha = 1; sat(x, y, 1.35, 1, t * .6, true); },
+            t => { const q = (t - t0) / n; if (q < 0 || q > 1) return; const u = Math.sin(q * Math.PI), s = (i ? 1 : -1) * Math.sin(q * Math.PI * 2) * 34; D.unshift([x, y]); if (D.length > 5) D.pop(); x = x0 + (a.x + 36 * f - x0) * q + dx * u; y = Math.min(GY - 12, y0 + dy * u + s); const [cx, cy] = nguc(); if (!hit && Math.abs(cx - x) < 44 && Math.abs(cy - y) < 74) { hit = 1; if (trung(a, 66, { kind: i ? 'down' : 0, kb: 3 })) { sparks(cx, cy, bui[1], 10); shake = 7; } } }); }
       } }],
-      [10, P(A2, 'u', 2)]] }
+      [10, P(A2, 'kj', 2, { x: 0 })]] },
+    ki: { n: 'Thiên Luân Giáng', k: [
+      [12, P(A2, 'kj', 0), { say: 'Hạ!', fn(a) { treo(a, 12, .8); add(12, t => { for (let i = 0; i < 5; i++) sat(a.x + Math.cos(i * 1.257 + t * .4) * (70 - t * 3), GY - a.alt - 60 + Math.sin(i * 1.257 + t * .4) * 26, 1.1, 1, t * .4 + i, true); }); } }],
+      [60, P(A2, 'kj', 0, { torso: 6, tL: 24, kL: -46, tR: 56, kR: -20, aF: 40, fF: 70, aB: -60, fB: -30, x: 0 }), { fn: a => lao(a, { v: 15, ve(t, x, y) { for (let i = 0; i < 4; i++) sat(x, y + 10 - i * 7, 2.6 - i * .35, 1, 0, true); for (const d of [-40, 0, 40]) line(x + d, y - 100, x + d, y - 200, 3, d ? bui[1] : bui[0]); }, under: 1, xong(a, x) {
+        thud(1); no(x, 1, bui[0], bui[2]); flash = 6; add(24, t => { const k = ease(t / 24); g.globalAlpha = 1 - t / 24; for (const [m, w, c] of [[1, 9, bui[2]], [1, 5, bui[1]], [.97, 2, '#ffffff'], [.64, 4, bui[1]]]) vanh(x, GY - 4, 240 * k * m, 40 * k * m, w, c); g.globalAlpha = 1; for (let i = 0; i < 6; i++) { const q = i * 1.047 + t * .25; sat(x + Math.cos(q) * 210 * k, GY - 20 - Math.sin(k * 3.1) * 60, 1.3, 1 - k, t * .6, true); } }); if (gan(x, 165, 200)) { trung(a, 262, { kind: 'launch', kb: 6, tu: x }); if (dm.hp > 0) fling(dm, 6 * Math.sign(dm.x - x || 1), 10, { bounces: 1 }); }
+      } }) }],
+      [22, P(A2, 'kj', 0, { torso: 28, tL: -62, kL: -20, tR: 68, kR: -14, aF: 30, fF: 50, x: 0 })]] },
+    wi: { n: 'Ngũ Luân Toả', k: [
+      [14, P(A2, 'u', 0), { say: 'Khoá!', dark: 80 }],
+      [72, P(A2, 'u', 1), { fn(a) { // năm vòng lớn trùm xuống quanh người, siết ba nhịp rồi nổ tung
+        const v = dm, x0 = v.x; let got = 0;
+        const V = (t, sau) => { if (t > 66) return; for (let i = 0; i < 5; i++) { const u = ease(clamp((t - i * 3) / 9, 0, 1)); if (!u) continue; const y1 = GY - v.alt * (got ? 1 : 0) - 14 - i * 24, y = lerp(-60, y1, u), siet = t > 18 ? 1 - .3 * Math.max(0, Math.sin((t - 18) / 15 * Math.PI)) : 1, rx = (62 + Math.sin(i * 1.3) * 6) * siet, ti = Math.sin(t * .12 + i) * .16; g.save(); g.translate(got ? v.x : x0, y); g.rotate(ti); g.lineCap = 'butt'; for (const [w, c] of [[13, '#1a0e0a'], [9, bui[2]], [6, bui[1]], [2, '#ffffff']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(0, 0, rx, rx * .26, 0, sau ? Math.PI : 0, sau ? Math.PI * 2 : Math.PI); g.stroke(); } g.restore(); } };
+        add(80, t => V(t, 1), () => { }, 1); add(80, t => V(t, 0), t => {
+          if (t === 13) { got = gan(x0, 90, 200) && trung(a, 30) ? 1 : 0; shake = 10; thud(.6); } if (!got || v.hp <= 0) return;
+          if (t < 66) { giu(v); v.x = lerp(v.x, x0, .2); v.alt = lerp(v.alt, 34, .1); if (t === 25 || t === 40 || t === 55) { trung(a, 40); shake = 10; sparks(...nguc(v), bui[1], 10); } }
+          if (t === 66) { flash = 7; shake = 22; thud(1); const c = nguc(v); trung(a, 122, { kind: 'launch', kb: 5 }); if (v.hp > 0) fling(v, 6 * a.face, 11, { bounces: 1 }); burstFx(...c, 150, bui[0]); add(26, q => { const k = ease(q / 26); for (let i = 0; i < 5; i++) { const n = i * 1.257 - 1.57; sat(c[0] + Math.cos(n) * 220 * k, c[1] + Math.sin(n) * 160 * k, 1.6, 1 - k, q * .5 + i, true); } }); }
+        });
+      } }],
+      [12, P(A2, 'u', 2)]] }
   });
 }

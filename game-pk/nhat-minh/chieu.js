@@ -68,7 +68,7 @@
       [16, P(A2, 'wu', 0), { say: 'Vực mở.', dark: 90 }],
       [72, P(A2, 'wu', 1), { fn(a) {
         const v = dm, x0 = v.x; let got = 0; const f = a.face;
-        add(86, t => { const k = Math.min(1, t / 9, (86 - t) / 12); for (let i = 6; i >= 0; i--) { const r = 122 * k * (i + 1) / 7; g.fillStyle = ['#050208', '#150a2a', '#2a1450', '#43207e', '#5f30ad', '#8b4fe0', '#c79bff'][i]; g.beginPath(); g.ellipse(x0, GY, r, r * .13, 0, 0, 7); g.fill(); } }, null, 1);
+        add(86, t => { const k = Math.min(1, t / 9, (86 - t) / 12); for (let i = 6; i >= 0; i--) { const r = 122 * k * (i + 1) / 7; g.fillStyle = ['#050208', '#150a2a', '#2a1450', '#43207e', '#5f30ad', '#8b4fe0', '#c79bff'][i]; g.beginPath(); g.ellipse(x0, GY, r, r * .13, 0, 0, 7); g.fill(); } }, () => { }, 1);
         add(86, t => { // ba vuốt rồng lần lượt thọc lên từ vực, cú cuối là đầu rồng đớp
           [[16, -60, 1], [30, 58, -1], [44, -8, 1]].forEach(([t0, d, s]) => { const q = t - t0; if (q < 0 || q > 16) return; const u = q < 5 ? q / 5 : 1 - (q - 5) / 11; g.save(); g.beginPath(); g.rect(-300, -100, W + 600, GY + 104); g.clip(); vuot(x0 + d, GY + 90 - 170 * u, 0, .62, t); g.restore(); });
           if (t > 58) { const q = t - 58, u = q < 7 ? q / 7 : 1 - Math.max(0, q - 14) / 12; g.save(); g.beginPath(); g.rect(-300, -200, W + 600, GY + 204); g.clip(); g.translate(x0, GY + 110 - 210 * clamp(u, 0, 1)); g.rotate(-Math.PI / 2 * f); dragonKing(0, 0, f, .6, t, q < 8 ? 1 : .15, 0, false); g.restore(); }

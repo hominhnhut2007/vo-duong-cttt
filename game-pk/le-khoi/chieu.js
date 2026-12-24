@@ -50,7 +50,7 @@
         const v = dm, x0 = v.x, sd = rnd(0, 99); let got = 0; shake = 12; crackle(a.x + 50 * a.face, 80, 2, 40);
         const R = t => lerp(168, 34, ease(clamp((t - 18) / 46, 0, 1)));
         const nua = sau => t => { if (t >= 66) return; const u = Math.min(1, t / 8); for (let i = 0; i < 6; i++) { const k = i * 1.047 + t * .045, z = Math.sin(k); if ((z < 0) !== sau) continue; const x = x0 + Math.cos(k) * R(t), y = GY + z * 13; sam(x, y - 250 * u, x, y, { w: z > 0 ? 6 : 4, c: VOLT[2], amp: 11, seed: sd + i * 13 + (t >> 1) }); disc(x, y, 6, '#ffffff'); } if (!sau && t > 10) for (const h of [60, 150]) sam(x0 - R(t), GY - h, x0 + R(t), GY - h, { w: 2, c: VOLT[2], amp: 9, seed: sd + h + (t >> 1) }); };
-        add(80, nua(true), null, 1); add(80, nua(false), t => {
+        add(80, nua(true), () => { }, 1); add(80, nua(false), t => {
           if (t === 9) got = gan(x0, 140, 240) && trung(a, 30) ? 1 : 0; if (t % 9 === 0 && t < 60) zapSfx(.3); if (!got || v.hp <= 0) return;
           if (t < 66) { giu(v); v.x = lerp(v.x, x0, .15); v.alt = lerp(v.alt, 40, .1); if (t > 14 && t % 9 === 0) { trung(a, 17); shake = 7; } }
           if (t === 66) { flash = 9; stop = 5; shake = 24; thud(1); zapSfx(1); beam(x0, 56, 28, 2); dome(x0, 150, 20, 2); crack(x0, true); trung(a, 136, { kind: 'launch', kb: 6, tu: x0 }); if (v.hp > 0) fling(v, 5 * a.face, 12); }
