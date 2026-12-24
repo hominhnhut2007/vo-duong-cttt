@@ -49,7 +49,7 @@ class Actor {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
     if (this.form === 2) {
-      const st = this.still(), ph = st && this._mo ? this._mo.ph : 0, w = v => Math.sin(v) > .25 ? 1 : 0, q = { ...(st ? { ...OVER, x: this.pose.x } : this.pose), oc: this.oc || 0, noAxe: this.axeOut || this.pose.noAxe }; // nhịp thở: thân và đầu nhích 1 điểm ảnh, lệch pha nhau
+      const st = this.still(), ph = st && this._mo ? this._mo.ph : 0, w = v => Math.sin(v) > .25 ? 1 : 0, q = { ...(st ? { ...OVER, x: this.pose.x } : this.pose), oc: this.oc || 0, hot: this.pose.hot || (this.blow && this.ft < 9 ? 1 : 0), noAxe: this.axeOut || this.pose.noAxe, noEye: ['down', 'lose', 'stun'].includes(this.an) }; // nhịp thở: thân và đầu nhích 1 điểm ảnh, lệch pha nhau
       const s = body2(q, tint, { still: st, bob: w(ph), nod: w(ph - .7), mane: alpha === undefined ? this.gioToc() : this.mane }), sm = g.imageSmoothingEnabled; this.pose.hand = q.hand;
       octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); octx.scale(this.face, 1); octx.drawImage(s, -BODY2.SX, -BODY2.SY); octx.restore(); if (alpha === undefined && !tint && !STYLE.fast) { vien(this, al); if (!q.noAxe && !cut && !q.rot) tiaThuong(this, al); }
       g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1); g.drawImage(off, 0, 0); /* dán 1:1, không thu phóng */ g.globalAlpha = 1; g.imageSmoothingEnabled = sm; return;
@@ -295,7 +295,7 @@ function vien(a, al) { // quầng sáng ôm sát người: bóng xanh của chí
   const p = .5 + .5 * Math.sin(T / 9); for (const [r, k] of [[4, .1 + .05 * p], [2, .24 + .08 * p]]) { g.globalAlpha = al * k; for (const [x, y] of [[-r, 0], [r, 0], [0, -r], [0, r]]) g.drawImage(VIEN, X + x, Y + y); } g.globalAlpha = 1;
 }
 function tiaThuong(a, al) { // điện rẽ nhánh quanh cây thương: mỗi tia sống 6 khung, mọc dần rồi tắt, lệch nhịp nhau
-  const A = axeNow(a); for (let i = 0; i < 3; i++) { const u = T + i * 4, n = (u / 12 | 0) * 7 + i * 31, v = u % 12; if (v > 7) continue; const r = [-34, 46, 88][i] + hash(n) * 22, s = hash(n + 2) < .5 ? -1 : 1, [x, y] = A.at(r), an = Math.atan2(y - A.hand[1], x - A.hand[0]) + s * 1.1, l = (12 + hash(n + 4) * 14) * Math.min(1, (v + 2) / 4); g.globalAlpha = al * (v < 5 ? 1 : (8 - v) / 3); pxl(zig(x, y, x + Math.cos(an) * l, y + Math.sin(an) * l, 6, n), 2, '#8fe0ff'); } g.globalAlpha = 1;
+  const A = axeNow(a); for (let i = 0; i < 3; i++) { const u = T + i * 4, n = (u / 12 | 0) * 7 + i * 31, v = u % 12; if (v > 7) continue; const r = [-38, 18, 56][i] + hash(n) * 22, s = hash(n + 2) < .5 ? -1 : 1, [x, y] = A.at(r), an = Math.atan2(y - A.hand[1], x - A.hand[0]) + s * 1.1, l = (12 + hash(n + 4) * 14) * Math.min(1, (v + 2) / 4); g.globalAlpha = al * (v < 5 ? 1 : (8 - v) / 3); pxl(zig(x, y, x + Math.cos(an) * l, y + Math.sin(an) * l, 6, n), 2, '#8fe0ff'); } g.globalAlpha = 1;
 }
 function auraBack(a) { // dạng 2: ngọn lửa điện ba lớp bốc quanh người, tia sét chạy trong lửa
   if (a.form !== 2 || ['down', 'lose', 'launch'].includes(a.an)) return;
