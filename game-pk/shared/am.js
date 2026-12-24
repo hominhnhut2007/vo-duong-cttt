@@ -85,6 +85,7 @@ window.AM = (() => {
     chot: (c, o, t) => { S.vanh(c, o, t, .8); O(c, o, t, { f: 98, f1: 58, v: .5, len: .16 }); },
     lui: (c, o, t) => { N(c, o, t, { f: 800, q: 6, v: .4, len: .04 }); O(c, o, t, { f: 210, f1: 130, v: .2, len: .08 }); },
     // DKDZ: kiếm
+    trakiem: (c, o, t) => { N(c, o, t, { f: 3800, q: 3, v: .22, len: .03 }); O(c, o, t, { type: 'triangle', f: 940, f1: 520, v: .2, len: .05 }); metal(c, o, t + .01, 3100, .03, .25, [1, 1.6]); }, // kiếm chạm miệng vỏ: 'cạch'
     rutkiem: (c, o, t) => { N(c, o, t, { type: 'highpass', f: 2600, f1: 6500, v: .3, at: .16, len: .07 }); metal(c, o, t + .17, 2350, .1, 1.1, [1, 1.41, 2.09, 2.83]); },
     kiem: (c, o, t, p) => { N(c, o, t, { f: 1500 * p, f1: 5200 * p, q: 1.8, v: .6, at: .035, len: .14 }); O(c, o, t, { f: 2900 * p, f1: 2300 * p, v: .035, at: .03, len: .22 }); },
     kiemkhi: (c, o, t, p) => { S.kiem(c, o, t, p * .9); O(c, o, t, { type: 'sawtooth', f: 720 * p, f1: 130 * p, v: .16, at: .02, len: .32, lp: 2400 }); N(c, o, t, { f: 2600, f1: 500, q: 1, v: .28, at: .03, len: .36 }); },
