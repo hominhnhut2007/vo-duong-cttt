@@ -124,7 +124,7 @@ const A2 = {
   su: { n: 'Giật Lag', k: [[3, { torso: 20, ...CROUCH, cl: 1.2 }, { behind: 84, glitch: 4 }], [12, CL.c[0], { lag: 1 }], [4, CL.c[1], { claw0: 1 }], [8, { ...CL.c[1], torso: 18 }]] },
   i: { n: 'Sao Chép Dán', k: [[6, TYPE, { say: 'Ctrl C…', charge: 6 }], [44, { ...LIFT, torso: -4 }, { paste: 1 }], [8, CL.d[0]], [10, { ...CL.d[1], x: 10 }]] },
   wi: { n: 'Màn Hình Xanh', k: [[5, TYPE, { say: 'Khởi động lại nào!', armor: 50 }], [34, { ...POINT, torso: 18, cl: 1.8 }, { bsod: 1 }], [8, POINT]] },
-  // J+K hoặc W+I (3 vạch): Xoá Trò Chơi
+  // S+I dạng 2 (3 vạch): Xoá Trò Chơi
   si: { n: 'Xoá Trò Chơi', k: [[2, {}, { ultStart: 'si' }], [10, {}]] },
   lose: BASE.lose,
   win: { n: 'Thắng', k: [[12, CL.d[0]], [90, { ...GOD, torso: -6, head: -10, aF: 140, fF: 170, cl: 1.8 }, { say: 'Trò chơi này là của ta.' }], [16, {}]] }

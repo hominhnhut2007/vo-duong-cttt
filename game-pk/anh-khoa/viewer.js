@@ -258,7 +258,7 @@ function act(n) {
     const justJ = me.an === 'j1' && me.t < 9, justK = me.an === 'jump' && me.t < 12;
     return free || justJ || justK || canCancel('i') ? transform() : undefined;
   }
-  if (n === 'qz' && me.form === 2) n = 'si'; // W+I ở dạng 2 là Xoá Trò Chơi
+  if (n === 'qz' && me.form === 2) n = 'si'; // dạng 2 không có qz, đổi sang Xoá Trò Chơi
   if (n === 'j') {
     const m = /^j(\d)$/.exec(me.an);
     if (me.an === 'jump') return go('kj');

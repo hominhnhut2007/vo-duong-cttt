@@ -1,5 +1,5 @@
 // Đại tất sát của Anh Khoa (3 vạch).
-// - Dạng 1, I+U "Khoá Màn Hình": màn hình bị khoá bằng một câu hỏi 2 giây, địch đứng im; rồi Anh Khoa nhấc bổng địch lên, "sát thương não" liên hoàn, quật xuống.
+// - Dạng 1, W+I "Khoá Màn Hình": màn hình bị khoá bằng một câu hỏi 2 giây, địch đứng im; rồi Anh Khoa nhấc bổng địch lên, "sát thương não" liên hoàn, quật xuống.
 const UT = { intro: 50, q: 170, end: 330 }; // intro: cận mặt; q: hết 2 giây câu hỏi
 const HITS = 8, HIT = 25, FINAL = 360 - HIT * HITS; // tổng 360 như các tuyệt kỹ khác
 const H0 = 186, HG = 14, SLAM = H0 + HITS * HG + 8;
