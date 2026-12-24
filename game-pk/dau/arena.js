@@ -6,7 +6,7 @@ const CHARS = {
   thac: { name: 'Thác Lác', dir: '../diep-thac/', files: ['atlas', 'rig', 'mau', 've', 'moves', 'power', 'ult', 'voice', 'audio', 'viewer'] },
   nhut: { name: 'Hồ Bố', dir: '../minh-nhut/', files: ['rig', 'moves', 'power', 'ult', 'mo', 'viewer'] },
   long: { name: 'Côn', vao: 'Tới rồi đây.', dir: '../nhat-minh/', files: ['rig', 'moves', 'power', 'ult', 'mo', 'viewer'] },
-  rage: { name: 'Nha Trang', vao: 'Ủa, đánh thiệt hả?', dir: '../silent-ragebaiter/', files: ['rig', 'moves', 'power', 'ult', 'viewer'] },
+  rage: { name: 'Nha Trang', vao: 'Ủa, đánh thiệt hả?', dir: '../silent-ragebaiter/', files: ['rig', 'dang2', 'moves', 'power', 'ult', 'bien', 'viewer'] },
   khoi: { name: 'Lê Khôi', vao: 'Sấm tới rồi.', dir: '../le-khoi/', files: ['rig', 'moves', 'power', 'sam', 'ult', 'bien', 'viewer'] },
   tuan: { name: 'Gia Tuấn', vao: 'Để ta lo.', dir: '../gia-tuan/', files: ['rig', 'moves', 'power', 'luc', 'ult', 'mo', 'viewer'] },
   khoa: { name: 'Anh Khoa', vao: 'Bắt đầu được chưa?', dir: '../anh-khoa/', files: ['rig', 'chua-te', 'moves', 'luc', 'loi', 'power', 'ult', 'viewer'] },
@@ -200,9 +200,9 @@ TRAITS.long = `const AURA = ['#c8342b', '#161020']; const SPEED = [3.6, 5.2], DA
   const HELPER = () => { if (me.cd) me.cd--; if (me.phase) me.phase--; };
   const EXTRA = () => { };`;
 
-TRAITS.rage = `const AURA = ['#c8d89a', '#e8eaf0']; const SPEED = [4.1, 3.8], DASH = [20, 20], GAIN = gainAp, CUTBACK = () => { cutBack(); if (!cut) auraBack(me); };
+TRAITS.rage = `const AURA = ['#c8d89a', '#ff5a2a']; const SPEED = [4.1, 3.8], DASH = [20, 20], GAIN = gainAp, CUTBACK = () => { cutBack(); if (!cut) auraBack(me); };
   const HELPER = () => { };
-  const EXTRA = () => { };
+  const EXTRA = () => steamFace(me);
   const HOOKS = { parry: (a, spec) => parry2(me, a, spec), shield: (d, k) => [d, k], atk: () => 1 }; // dạng 2: né đòn thường mỗi 4,5 giây, Đổi Vai Trò phản 120%`;
 
 TRAITS.tuan = `const AURA = ['#5ab4ff', '#ffffff']; const SPEED = [4.2, 4.4], DASH = [22, 28], GAIN = gainAp, CUTBACK = () => { cutBack(); auraBack(me); };

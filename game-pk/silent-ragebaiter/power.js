@@ -36,7 +36,7 @@ function impact(v, a, dmg, kind, soft) {
   const d = v.x >= a.x ? 1 : -1, y = GY - (v.alt || 0) - rnd(96, 128), big = !!kind || dmg >= 40;
   v.heavy = !soft && dmg >= 80; v.hurtT = soft ? 3 : 8;
   if (soft) { impactStar(v.x - 14 * d, y, 18, d, '#d8d0ff'); return 0; }
-  impactStar(v.x - 14 * d, y, clamp(22 + dmg * .55, 26, 92), d, a.form === 2 ? '#e8eaf0' : '#c8d89a');
+  impactStar(v.x - 14 * d, y, clamp(22 + dmg * .55, 26, 92), d, a.form === 2 ? '#ff7a2a' : '#c8d89a');
   v.slide = kind ? d * clamp(3 + dmg * .09, 3, 11) : 0;
   dust(v.x, GY, big ? 12 : 5, d, big ? 9 : 6);
   punch(clamp(dmg / 900, .025, .14), big ? 16 : 9, v.x, y);
@@ -57,7 +57,7 @@ function ghosts(a) {
   const h = a.trail || (a.trail = []), attacking = !FREE.includes(a.an) && !['dash', 'hit', 'launch', 'down', 'lose', 'win'].includes(a.an);
   if (attacking && a.ft < 9 && !stop) for (const [i, p] of [[0, h[h.length - 5]], [1, h[h.length - 3]]]) {
     if (!p || p.form !== a.form || Math.abs(p.x + p.pose.x - a.x - a.pose.x) + Math.abs((p.pose.aF || 0) - (a.pose.aF || 0)) / 3 + Math.abs(p.pose.torso - a.pose.torso) < 9) continue;
-    const keep = [a.x, a.pose]; a.x = p.x; a.pose = p.pose; a.draw(a.form === 2 ? 'rgb(220,224,232)' : 'rgb(170,190,120)', .2 + i * .18); [a.x, a.pose] = keep;
+    const keep = [a.x, a.pose]; a.x = p.x; a.pose = p.pose; a.draw(a.form === 2 ? 'rgb(255,84,40)' : 'rgb(170,190,120)', .2 + i * .18); [a.x, a.pose] = keep;
   }
   h.push({ x: a.x, pose: a.pose, form: a.form }); if (h.length > 7) h.shift();
 }

@@ -1,6 +1,6 @@
 // Tuyệt kỹ "Phá Phá Phá (Keyboard Smash)": dấu ?, nút Report, EZ và tiếng gõ phím dồn dập vây kín địch, khoá mọi nút né 1,5 giây,
 // rồi kết liễu bằng một cú đá dép lê thẳng mặt, đẩy văng đập tường.
-const UT = { intro: 46, type: 66, barrage: 80, kick: 182, end: 254 }; // mở đầu: cận mặt liệt, ánh màn hình hắt lên kính
+const UT = { intro: 46, type: 66, barrage: 80, kick: 182, end: 254 }; // mở đầu: cận mặt gầm, ánh lửa hắt lên, mặt quỷ sau lưng
 const HITS = 9, HIT = 20, FINAL = 360 - HIT * HITS; // tổng 360 như các tuyệt kỹ khác
 const KEYS = 'QWERTYUIOPASDFGHJKLZXCVBNM?!'.split('');
 function startUlt(a) {
@@ -9,14 +9,14 @@ function startUlt(a) {
   fx = []; dark = flash = shake = stop = 0; cam.t = 0; buf = null; say(''); $('name').textContent = 'Phá Phá Phá';
   me.alt = me.vy = 0; me.x = clamp(400 - 190 * f, 110, W - 110); me.face = f; dm.face = -f; dm.x = clamp(400 + 120 * f, 110, W - 110); ult.x0 = me.x; if (dm.hp > 0) dm.play('hit');
 }
-const TYPE = { ...DEAD, torso: 10, head: 14, aF: 60, fF: 96, aB: 50, fB: 92 }; // cúi đầu gõ phím
+const TYPE = { ...DEAD, torso: 10, head: 14, aF: 60, fF: 96, aB: 50, fB: 92, shut: 1 }; // cúi đầu gõ phím
 function ultStep() {
   const u = ult, t = ++u.t, f = u.f, alive = dm.hp > 0 && !over;
   if (t === 2 || t === 30) keySfx(); if (t === UT.intro) { shake = 8; thud(.4); }
   if (t < UT.kick - 12) { const j = t % 4 < 2 ? 4 : -4; me.pose = { ...TYPE, aF: TYPE.aF + j, aB: TYPE.aB - j }; if (t > UT.type && t % 2 === 0) keySfx(); }
   else if (t < UT.kick) { const k = ease((t - UT.kick + 12) / 12); me.x = lerp(u.x0, dm.x - 80 * f, k); me.pose = { ...DEAD, torso: 18, tL: -40, kL: -30, tR: 50, kR: 10, aF: -30, fF: 0, aB: -40, fB: -20 }; if (t % 3 === 0) dust(me.x, GY, 3, -f, 6); }
   else if (t < UT.kick + 20) me.pose = { ...DEAD, torso: -24, tR: 100, kR: 92, fR: 10, tL: -16, kL: -6, aF: -50, fF: -20, aB: -60, fB: -40, barefoot: 0 };
-  else me.pose = { ...DEAD, aF: 4, fF: -20, aB: -4, fB: 20, head: 6, smug: 1 };
+  else me.pose = { ...DEAD, head: -4 };
   me.face = f;
   if (t > UT.barrage - 10 && t < UT.kick) { dm.alt = 12 + Math.sin(t / 6) * 4; if (alive && dm.an !== 'hit') dm.play('hit'); }
   for (let i = 0; i < HITS; i++) if (t === UT.barrage + i * 11) { shake = 6; u.a.landed = 1; hurt(u.a, [HIT, 900, 0, 'soft', 1], 'ult'); thud(.25); }
@@ -34,11 +34,11 @@ function ultDraw() {
   g = main; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
   if (shake) g.translate(rnd(-shake, shake) / 2, rnd(-shake, shake) / 3);
   if (t < UT.intro) { // cận mặt: cúi nhìn màn hình, ánh xanh hắt lên, tròng kính chạy chữ
-    g.fillStyle = '#06070c'; g.fillRect(-40, -40, W + 80, H + 80); const k = 6 + t * .02;
-    stamp({ ...TYPE, head: 6, aF: 20, fF: 40, aB: -10, fB: 10, glint: t > 28 && t < 34 ? 1 : 0 }, 2, 400, 226 + 148 * k, u.f, k);
-    g.fillStyle = 'rgba(70,130,255,.16)'; g.fillRect(0, 0, W, H);
-    g.font = '900 13px Consolas,monospace'; for (let i = 0; i < 9; i++) { g.globalAlpha = .35; g.fillStyle = '#9cc4ff'; g.fillText('?? ez gg report ??? lol '.repeat(3).slice((t + i * 5) % 20, (t + i * 5) % 20 + 60), 20, 80 + i * 34 - (t * 2 % 34)); } g.globalAlpha = 1;
-    g.setTransform(1, 0, 0, 1, 0, 0); bars(1); cineText(t < 24 ? '…' : '*lạch cạch*', 400, 432, t < 24 ? 34 : 20, '#e8eaf0', clamp(t / 6, 0, 1) * clamp((UT.intro - t) / 6, 0, 1)); // phụ đề vẽ sau, nằm gọn trong viền đen dưới
+    g.fillStyle = '#120406'; g.fillRect(-40, -40, W + 80, H + 80); const k = 5.2 + t * .02 + (t > 27 ? .3 : 0); quyDraw(400, 104 + 147 * 8.6, 8.6, clamp(t / 16, 0, 1) * .9);
+    stamp({ ...IDLE2, shut: t < 27, head: t < 27 ? 4 : -2 }, 2, 400 + (t > 27 ? rnd(-3, 3) : 0), 226 + 160 * k, u.f, k); if (t > 27) for (const d of [-1, 1]) steamPuff(400 + d * 60, 330, d, clamp((t - 27) / 19, 0, 1), 4.4);
+    g.fillStyle = 'rgba(255,70,30,.1)'; g.fillRect(0, 0, W, H);
+    g.font = '900 13px Consolas,monospace'; for (let i = 0; i < 9; i++) { g.globalAlpha = .35; g.fillStyle = '#ffb08a'; g.fillText('?? ez gg report ??? lol '.repeat(3).slice((t + i * 5) % 20, (t + i * 5) % 20 + 60), 20, 80 + i * 34 - (t * 2 % 34)); } g.globalAlpha = 1;
+    g.setTransform(1, 0, 0, 1, 0, 0); bars(1); cineText(t < 27 ? '…' : 'PHÁ HẾT!!!', 400, 434, t < 27 ? 34 : 30, t < 27 ? '#e8eaf0' : '#ffb04a', clamp(t / 6, 0, 1) * clamp((UT.intro - t) / 6, 0, 1)); // phụ đề vẽ sau, nằm gọn trong viền đen dưới
     if (t > UT.intro - 4) { g.fillStyle = `rgba(245,246,250,${(t - UT.intro + 4) / 4})`; g.fillRect(0, 0, W, H); } return;
   }
   g.drawImage(bgc2, 0, 0); g.fillStyle = `rgba(8,8,14,${clamp((t - UT.intro) / 14, 0, .82)})`; g.fillRect(-40, -40, W + 80, H + 80);

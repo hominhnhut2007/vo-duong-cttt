@@ -39,7 +39,6 @@ function at(x, y, rot, f) { g.save(); g.translate(x, y); g.rotate(rot * R); f();
 const dir = (a, l) => [Math.sin(a * R) * l, Math.cos(a * R) * l];
 // dáng đứng đúng như ảnh mẫu: hai nắm tay thủ hờ, hai chân dang. torso 3 và head -2 là thẳng như ảnh
 const IDLE = { x: 0, y: 0, rot: 0, torso: 3, head: -2, aB: -16, fB: 101, aF: 20, fF: 131, tL: -19, kL: -17, tR: 29, kR: 7, fL: 0, fR: 0, flip: 0, al: 1 };
-const DEAD = { ...IDLE, lid: 1 }; // dạng 2: cùng dáng, mắt lờ đờ
 const SPRK = .66; // x, y trong bảng động tác là đơn vị cũ, nhân SPRK ra pixel sân
 const LEG = 18.4, SHIN = 16.3, FOOT = 10, UARM = 15, FARM = 10.5; // pixel sân, đo trên ảnh mẫu
 const depth = (t, k) => Math.cos(t * R) * LEG + Math.cos(k * R) * SHIN;
@@ -71,6 +70,7 @@ function headAt(p, form) { // gốc: khớp cổ
 }
 function hdHead(c, z, a) { // vẽ đầu nét cao lên lớp phủ của sân đấu, z = số điểm màn hình trên một pixel sân
   const h = a.hd; if (!h || !HIMG.complete || !HIMG.naturalWidth) return; const P = PARTS['h_' + h.k];
+  if (h.two) { c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.setTransform(z * h.face, 0, 0, z, z * h.x, z * h.y); c.transform(...h.m); head2(c, h.k); c.restore(); return; }
   c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.setTransform(z * a.hd.face, 0, 0, z, z * h.x, z * h.y); c.transform(...h.m);
   c.drawImage(HIMG, FACES[h.k] * HDW, 0, HDW, HDH, -P[4], -P[5], HDW / HDK, HDH / HDK);
   if (h.glint) { c.globalAlpha = Math.min(1, h.glint); c.fillStyle = '#ffffff'; c.fillRect(-1, -17, 5, 4); c.fillRect(8, -17, 4, 4); } c.restore();
@@ -121,6 +121,7 @@ const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; 
 const SX = 160, SY = 220, SW = 320, SHH = 270, NEAR = 4; let SC = 1; // khung một người; cận cảnh dựng ở cỡ gấp 4
 const BODY = mk(SW, SHH); let BIG = null;
 function pixelBody(pose, form, tint, full) { // trả về khung pixel của một tư thế, gốc chân ở (SX, SY), mặt quay phải
+  if (form === 2) return body2(pose, tint, full); // dang2.js
   if (full && !BIG) BIG = mk(SW * NEAR, SHH * NEAR);
   const [spr, q] = full ? BIG : BODY, keep = g; SC = full ? NEAR : 1; HDON = !!full; g = q;
   q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.clearRect(0, 0, spr.width, spr.height); q.imageSmoothingEnabled = false;
