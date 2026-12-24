@@ -1,6 +1,5 @@
 // Nhân vật, hiệu ứng và chuyển dạng của Nhật Minh. Sân đấu (dau/arena.js) gọi các hàm ở đây.
 const FREE = ['idle', 'run', 'guard'];
-const HOLE_NAME = { high: 'vai', mid: 'ngực', low: 'bụng', arm: 'bắp tay' };
 const mix = (a, b, t) => { const o = { ...b }; for (const k in b) if (typeof a[k] === 'number' && k !== 'sw') o[k] = lerp(a[k], b[k], t); return o; };
 const wrap = a => ((a + 180) % 360 + 360) % 360 - 180;
 const inOut = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
@@ -166,7 +165,8 @@ function transform() {
 }
 function cutBack() { }
 function burstOut() { // sóng đen đẩy lùi đối thủ
-  const x = me.x; add(22, t => { for (let i = 0; i < 3; i++) { const r = t * (16 - i * 3); pline(Array.from({ length: 25 }, (_, k) => [x + Math.cos(k / 24 * 6.283) * r, GY - 90 * SPRK + Math.sin(k / 24 * 6.283) * r * .6]), Math.max(2, 12 - t / 2 - i * 3), ['#06030a', '#8b4fe0', '#ffffff'][i]); } });
+  const x = me.x; add(22, t => { for (let i = 0; i < 3; i++) { const r = 46 + t * (15 - i * 3); if (t > 14) g.globalAlpha = (22 - t) / 8; pline(Array.from({ length: 25 }, (_, k) => [x + Math.cos(k / 24 * 6.283) * r, GY - 90 * SPRK + Math.sin(k / 24 * 6.283) * r * .6]), Math.max(2, 12 - t / 2 - i * 3), ['#2c1757', '#8b4fe0', '#ffffff'][i]); } g.globalAlpha = 1; });
+  for (const d of [-1, 1]) add(13, t => { const y0 = GY - 74 * SPRK; g.globalAlpha = 1 - t / 13; for (let i = 0; i < 4; i++) { const P = Array.from({ length: 9 }, (_, k) => { const a = -1.15 + k / 8 * 2.3 * Math.min(1, t / 4), R = 40 + i * 11 + t * 9; return [x + d * Math.cos(a) * R, y0 + Math.sin(a) * R * .8]; }); pline(P, 5, 'rgba(122,63,224,.55)'); pline(P, 2, '#f3e8ff'); } g.globalAlpha = 1; }); // hai tay cào bung ra hai phía
   hurt(me, [40, 420, 18, 'launch', 1]);
 }
 // màu rồng: 0 là rồng đỏ đen (dạng 1), 1 là hắc long (dạng 2); DRG khác null thì cảnh chuyển dạng tự điều khiển
@@ -331,7 +331,7 @@ function fire(a, e) {
   }
   if (e.portal) { // côn đâm vào lỗ, chui ra cạnh đối thủ
     let k = e.portal;
-    if (!a.holes[k]) { say(`Chưa có lỗ ${HOLE_NAME[k]}, dùng lỗ ngực`, 50); k = 'mid'; }
+    if (!a.holes[k]) { k = 'mid'; }
     const x = clamp(tg.x + (k === 'mid' ? 70 * f : 0), 40, W - 40), y = k === 'high' ? GY - 215 * SPRK : k === 'low' ? GY - 8 : GY - 115 * SPRK;
     const to = () => [tg.x, GY - (k === 'high' ? 150 : k === 'low' ? 30 : 110) - (tg.alt || 0)];
     portalFx(x, y, 24, 24);
@@ -340,7 +340,6 @@ function fire(a, e) {
       t => { if (t === 7) { if (inBox(tg, x0, 60, k === 'low' ? 40 : 200)) hurt(a, [90, 9999, 4, k === 'low' ? 'down' : 0, 1]); sparks(tx, ty, '#c79bff', 12); } });
   }
   if (e.tail) { // long vĩ từ lỗ bụng
-    if (!a.holes.low) { say('Chưa có lỗ bụng', 50); return; }
     add(16, t => { const x = a.x + 10 * a.face, y = GY - 70 * SPRK, q = ease(Math.min(1, t / 6)); const P = Array.from({ length: 12 }, (_, i) => { const u = i / 11; return [x + u * 230 * q * a.face, y + Math.sin(u * 3 - t / 2) * 34 * u]; }); g.globalAlpha = t > 10 ? (16 - t) / 6 : 1; for (let i = 0; i < 11; i++) pline([P[i], P[i + 1]], 22 - i * 2 + 2, '#161020'); g.globalAlpha = 1; },
       t => { if (t === 5) { hurt(a, [130, 240, 8, 'down']); shake = 12; } });
   }

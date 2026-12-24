@@ -124,14 +124,6 @@ function nunchaku(c, h, p, form, t, still, sway) {
 }
 const wrapA = a => ((a + 180) % 360 + 360) % 360 - 180, mixP = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
 const mid360 = (a, b, k) => a + (((b - a) % 360 + 540) % 360 - 180) * k; // trộn góc theo đường ngắn
-function hole(x, y, r, t, seed = 0) { // lỗ xoáy đen, viền vảy rồng sôi sục
-  const rim = Array.from({ length: 22 }, (_, i) => { const a = i / 22 * 6.283 + t / 26 + seed, k = i % 2 ? r + 1.2 + Math.sin(t / 4 + i * 2) * .6 : r; return [x + Math.cos(a) * k, y + Math.sin(a) * k]; });
-  scan(sctx, rim, '#06030a'); scan(sctx, oval(x, y, r * .86), '#4a1d8f'); scan(sctx, oval(x, y, r * .6), '#000000');
-  for (let arm = 0; arm < 2; arm++) for (let i = 0; i < 6; i++) { const a = i * .7 - t / 5 + arm * 3.14 + seed, q = r * .8 * (1 - i / 8); sctx.fillStyle = i < 3 ? VIO_H : VIO; sctx.fillRect(Math.round(x + Math.cos(a) * q), Math.round(y + Math.sin(a) * q), 1, 1); }
-  for (let i = 0; i < 3; i++) { const u = 1 - ((t * 2 + i * 13 + seed * 9) % 30) / 30, a = i * 2.1 + seed * 3; sctx.fillStyle = VIO_H; sctx.fillRect(Math.round(x + Math.cos(a) * r * (1 + u)), Math.round(y + Math.sin(a) * r * (1 + u)), 1, 1); }
-}
-
-/* opt.bare: cởi trần dù đang ở số liệu dạng 1 (cảnh chuyển dạng). opt.still: dáng đứng, dán đúng ảnh mẫu; opt.bob, opt.nod, opt.sway: nhịp thở của thân, đầu và côn (0 hoặc 1 điểm ảnh) */
 function pixelBody(p, form, tint, holes = {}, t = 0, opt = {}) {
   sctx.clear();
   const still = !!opt.still, bob = still ? opt.bob || 0 : 0, two = form === 2, bare = two || !!opt.bare, K = skel(p), at = q => [SX + q[0], SY + q[1]], up = q => [SX + q[0], SY + q[1] + bob], hip = at(K.pel), ex = clamp(Math.round(hip[0]) - 95, 0, LOW_W - 1), ey = clamp(Math.round(hip[1]) - 105, 0, LOW_H - 1);
@@ -162,10 +154,8 @@ function pixelBody(p, form, tint, holes = {}, t = 0, opt = {}) {
   if (front) arm('B');
   SPOTS = []; const mark = (type, h, side, r) => { const q = up(plus(K.pel, rotBy(side * SPRK, -h * .77, K.dT + 6))); SPOTS.push({ type, x: q[0], y: q[1], r }); }, onArm = (q, r) => { q = up(q); SPOTS.push({ type: 'arm', x: q[0], y: q[1], r }); };
   mark('mid', 36, 7, 4); mark('high', 45, -13, 3.4); mark('low', 15, -4, 3.4); onArm(plus(K.shF, dir(p.aF, 7)), 2.4); mark('mid', 25, -7, 2.8); mark('low', 7, 6, 2.4); mark('high', 46, 14, 2.4); onArm(plus(K.elF, dir(K.fF, 5)), 2);
-  SPOTS.forEach((s, i) => { if (s.type !== 'arm' && holes[s.type]) hole(s.x, s.y, s.r, t, i); });
-  { const q = at(K.neck); layer(c => piece(c, 'head' + U2, 'neck', q[0], q[1] + (still ? opt.nod || 0 : 0), -(K.dT * .35 + p.head)), false); }
+  { const q = at(K.neck); layer(c => piece(c, 'head' + (opt.toc ? '' : U2), 'neck', q[0], q[1] + (still ? opt.nod || 0 : 0), -(K.dT * .35 + p.head)), false); }
   arm('F', opt.unarmed ? null : (c, h) => nunchaku(c, h, p, form, t, still, opt.sway || 0));
-  SPOTS.forEach((s, i) => { if (s.type === 'arm' && holes.arm) hole(s.x, s.y, s.r, t, i); });
   return sctx.flush(tint);
 }
 /* đầu cho cảnh cận mặt */
