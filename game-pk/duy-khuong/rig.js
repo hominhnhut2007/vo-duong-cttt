@@ -236,7 +236,7 @@ function draw1(p) { const up = kBody(p, 1); paste(p.x || 0, Math.min(p.rot ? 1e9
 /* vị trí nắm tay và mũi kiếm trên sân, tính thẳng từ dáng (không cần vẽ trước) */
 function swordAt(a, p = a.pose, x = a.x, face = a.face) {
   p = { ...IDLE, ...(a.form === 2 ? pose2(p) : p) }; const c = Math.cos((p.rot || 0) * R), s = Math.sin((p.rot || 0) * R), tc = Math.cos(p.torso * R), ts = Math.sin(p.torso * R), sh = [16 * tc + 29 * ts, 16 * ts - 29 * tc];
-  const h = go2(go2(sh, p.aF, LEN.aF), p.fF, LEN.fF), up = hipUp(p) - (p.dip || 0), fly = Math.abs(p.rot || 0) >= 20 || p.air || a.alt > 2, t = go2(h, fly || p.swing ? p.sa : floorSword(p.sa, up - h[1]), BLADE * (p.swing && !fly ? bladeCut(p.sa, up - h[1]) : 1)), X = x + face * (p.x || 0) * SPRK, Y = GY - a.alt - up + (p.y || 0) * SPRK;
+  const h = go2(go2(sh, p.aF, LEN.aF), p.fF, LEN.fF), up = hipUp(p) - (p.dip || 0), fly = Math.abs(p.rot || 0) >= 20 || p.air || p.stab || a.alt > 2, t = go2(h, fly || p.swing ? p.sa : floorSword(p.sa, up - h[1]), BLADE * (p.swing && !fly ? bladeCut(p.sa, up - h[1]) : 1)), X = x + face * (p.x || 0) * SPRK, Y = GY - a.alt - up + (p.y || 0) * SPRK;
   if (a.form === 1 && (p.sh ?? 1) < 1) { const q = baoGeom(p), o = 11 + q.out; h[0] = q.hand[0]; h[1] = q.hand[1]; t[0] = h[0] + q.d[0] * o; t[1] = h[1] + q.d[1] * o; }
   const w = q => ({ x: X + face * (q[0] * c - q[1] * s), y: Y + q[0] * s + q[1] * c }); return { hand: w(h), tip: w(t), mid: w([(h[0] + t[0]) / 2, (h[1] + t[1]) / 2]), hip: { x: X, y: Y } };
 }
