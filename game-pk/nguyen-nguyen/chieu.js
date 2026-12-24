@@ -30,7 +30,7 @@
       } }],
       [12, P(A1, 'sj', 2, { x: 0 })]] },
     vi: { n: 'Đại Hải Quy Nguyên', k: [
-      [24, P(A1, 'sj', 0, { x: 0 }), { dark: 170, say: 'Biển, về đây.', fn(a) { const C = wat(a); ten('ĐẠI HẢI QUY NGUYÊN', '#f2fdff', '#1f7f96'); waterSfx(.6); add(26, t => { for (let i = 0; i < 4; i++) { const q = ((t + i * 7) % 26) / 26; g.globalAlpha = 1 - q; g.strokeStyle = C.b; g.lineWidth = 3; g.beginPath(); g.ellipse(a.x, GY, 230 * (1 - q), 30 * (1 - q), 0, 0, 7); g.stroke(); } g.globalAlpha = 1; }); } }],
+      [24, P(A1, 'sj', 0, { x: 0 }), { dark: 170, say: 'Biển, về đây.', fn(a) { const C = wat(a); dark = 170; ten('ĐẠI HẢI QUY NGUYÊN', '#f2fdff', '#1f7f96'); waterSfx(.6); add(26, t => { for (let i = 0; i < 4; i++) { const q = ((t + i * 7) % 26) / 26; g.globalAlpha = 1 - q; g.strokeStyle = C.b; g.lineWidth = 3; g.beginPath(); g.ellipse(a.x, GY, 230 * (1 - q), 30 * (1 - q), 0, 0, 7); g.stroke(); } g.globalAlpha = 1; }); } }],
       [44, P(A1, 'sj', 2, { x: 0 }), { fn(a) { // sóng thần tràn qua sân, cuốn địch theo
         const v = dm, f = a.face, C = wat(a); let x = a.x - 190 * f; a.cuon = 0; burstSfx();
         add(52, t => { const h = 210 * ease(Math.min(1, t / 14)) * Math.min(1, (52 - t) / 10); for (let i = 3; i > 0; i--) song(x - i * 74 * f, h * (1 - i * .2), 84, t + i * 5, C, f); song(x, h, 104, t, C, f); },

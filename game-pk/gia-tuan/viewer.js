@@ -237,7 +237,7 @@ const aim = () => { if (Math.abs(dm.x - me.x) > 20) me.face = dm.x > me.x ? 1 : 
 const settle = () => { me.x = clamp(me.x + me.pose.x * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0 }; };
 function act(n) {
   if (cut || over || ult) return; const free = FREE.includes(me.an);
-  if (n === 'tf') { // J+K (hoặc S+I): bấm cùng lúc nên cho phép khi vừa bật nhảy hoặc vừa ra cú đấm đầu
+  if (n === 'tf') { // J+K: bấm cùng lúc nên cho phép khi vừa bật nhảy hoặc vừa ra cú đấm đầu
     const justJ = me.an === 'j1' && me.t < 9, justK = me.an === 'jump' && me.t < 12;
     return free || justJ || justK || canCancel('i') ? transform() : undefined;
   }

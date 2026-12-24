@@ -55,7 +55,7 @@
       [22, P(A2, 'kj', 2, KHUYU)]] },
     wi: { n: 'Hố Nước Xoáy', k: [
       [14, P(A2, 'wu', 0), { say: 'Xuống đây.', fn: a => splash(a.x + 40 * a.face, 10, .7) }],
-      [74, P(A2, 'wu', 1), { fn(a) {
+      [74, { torso: -6, head: -10, aF: 150, fF: 176, aB: -60, fB: -40, x: 0 }, { fn(a) {
         const v = dm, x0 = v.x; let got = 0; const R = 118;
         const nua = (t, k, sau) => { g.save(); g.beginPath(); g.rect(-400, sau ? GY - 60 : GY + 0, W + 800, 90); if (sau) { g.rect(0, 0, 0, 0); } for (let i = 7; i >= 0; i--) { const r = R * k * (i + 1) / 8; g.fillStyle = NUOC[(i + (t / 4 | 0)) % 4]; g.globalAlpha = .92; g.beginPath(); g.ellipse(x0 + Math.sin(t / 5 + i) * 3, GY + 1, r, r * .13, 0, 0, 7); g.fill(); } g.globalAlpha = 1; g.restore(); };
         add(88, t => { const k = Math.min(1, t / 10, (88 - t) / 12); nua(t, k, 1); }, () => { }, 1);

@@ -283,7 +283,7 @@ function cutDraw() {
 /* ---------- phím bấm ---------- */
 const key = {};
 const M1 = [['J', 'j', 'Đấm thẳng → móc phải → đá quét → trực quyền (xa: tia nhỏ)'], ['W+J', 'wj', 'Thượng Quyền'], ['S+J', 'sj', 'Đạp Chấn Hắc Khí'], ['K J', 'kj', 'Cước Trên Không'], ['U', 'u', 'Tia Dark Magic'], ['W+U', 'wu', 'Ảnh Bộ Liên Kích'], ['S+U', 'su', 'Hút Hắc Khí'],
-  ['I', 'i', 'Liên Hoàn Hắc Quyền (1 vạch)'], ['W+I', 'wi', 'Bão Chấm Kirby (1 vạch)'], ['S+I', 'tf', 'Đổi Mệnh: biến Vũ Trụ (3 vạch, mất nửa máu)'], ['L', 'dash', 'Lướt Bóng'], ['K', '', 'Nhảy'], ['S', 'guard', 'Thủ (giữ)']];
+  ['I', 'i', 'Liên Hoàn Hắc Quyền (1 vạch)'], ['S+I', 'wi', 'Bão Chấm Kirby (1 vạch)'], ['J+K', 'tf', 'Đổi Mệnh: biến Vũ Trụ (3 vạch, mất nửa máu)'], ['L', 'dash', 'Lướt Bóng'], ['K', '', 'Nhảy'], ['S', 'guard', 'Thủ (giữ)']];
 const M2 = [['J', 'j', 'Trăng lưỡi liềm → trăng ngược → toàn nguyệt cước → tinh quyền (xa: lưỡi trăng nhỏ)'], ['W+J', 'wj', 'Thăng Nguyệt'], ['S+J', 'sj', 'Vẫn Tinh Quyền'], ['K J', 'kj', 'Giáng Nguyệt'], ['U', 'u', 'Nguyệt Trảm Tinh Vân (ba lưỡi trăng)'], ['W+U', 'wu', 'Hố Đen Giáng'], ['S+U', 'su', 'Tinh Độn'],
   ['I', 'i', 'Tam Tinh Thương (1 vạch)'], ['W+I', 'wi', 'Hố Đen Hồi Sinh: hồi máu (1 vạch)'], ['S+I', 'si', 'Diệt Thế Tinh Vân (3 vạch)'], ['L', 'dash', 'Tinh Bộ'], ['K', '', 'Nhảy'], ['S', 'guard', 'Thủ (giữ)']];
 const M3 = M2;
@@ -298,7 +298,7 @@ const aim = () => { if (Math.abs(dm.x - me.x) > 20) me.face = dm.x > me.x ? 1 : 
 const settle = () => { me.x = clamp(me.x + me.pose.x * SPRK * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0 }; };
 function act(n) {
   if (cut || over || ult) return; const free = FREE.includes(me.an);
-  if (n === 'tf') { // J+K (hoặc S+I): bấm cùng lúc nên cho phép khi vừa bật nhảy hoặc vừa ra cú đấm đầu
+  if (n === 'tf') { // J+K: bấm cùng lúc nên cho phép khi vừa bật nhảy hoặc vừa ra cú đấm đầu
     const justJ = me.an === 'j1' && me.t < 9, justK = me.an === 'jump' && me.t < 12;
     return free || justJ || justK || canCancel('i') ? transform() : undefined;
   }
@@ -357,7 +357,7 @@ function auraBack(a) { // khói dark magic rò rỉ quanh chân kèm chấm Kirb
 function world() { // năng lượng, bot, hết hiệp
   if (!over) { me.en = Math.min(300, me.en + .1); dm.en = Math.min(300, dm.en + .1); } gainAp(me);
   if (over) { if (--over === 0) { if (me.hp <= 0) reset(1); else dm.hp = 1000; } return; }
-  const r = route(); if (r && warned !== r.id) { warned = r.id; say('Đủ 3 vạch! S+I biến Vũ Trụ', 110); } if (!r) warned = '';
+  const r = route(); if (r && warned !== r.id) { warned = r.id; say('Đủ 3 vạch! J+K biến Vũ Trụ', 110); } if (!r) warned = '';
   if (!bot) { if (dm.an === 'run') dm.play('idle'); return; }
   const d = me.x - dm.x, far = Math.abs(d) > 200;
   if (FREE.includes(dm.an)) {
@@ -389,12 +389,12 @@ function hud() {
   const bar = (x, y, w, h, k, c, rev) => { box(x, y, w, h, '#1c2028'); const n = Math.round(w * clamp(k, 0, 1)); g.fillStyle = c; g.fillRect(rev ? x + w - n : x, y, n, h); };
   bar(20, 16, 330, 14, me.hp / 1000, me.hp <= 350 ? '#e8563f' : '#5fce7a'); bar(W - 350, 16, 330, 14, dm.hp / 1000, '#5fce7a', 1);
   for (let i = 0; i < 3; i++) bar(20 + i * 68, 37, 62, 7, me.en / 100 - i, me.form === 2 ? RED : (me.en >= 300 && T % 20 < 10 ? WHITE : SKY));
-  if (me.form === 1) { g.font = '800 11px "Segoe UI",sans-serif'; g.fillStyle = '#eaf8ff'; g.fillText(me.en >= 300 ? 'ĐỦ 3 VẠCH · S+I BIẾN VŨ TRỤ' : 'NĂNG LƯỢNG ' + Math.floor(me.en) + '/300', 20, 59); }
+  if (me.form === 1) { g.font = '800 11px "Segoe UI",sans-serif'; g.fillStyle = '#eaf8ff'; g.fillText(me.en >= 300 ? 'ĐỦ 3 VẠCH · J+K BIẾN VŨ TRỤ' : 'NĂNG LƯỢNG ' + Math.floor(me.en) + '/300', 20, 59); }
   if (T % 6 === 0) panel();
 }
 function panel() {
   const p = $('paths'); p.hidden = me.form !== 1; $('p2').hidden = me.form !== 2; if (p.hidden) return;
-  const e = $('p-en'), ok = me.en >= 300; e.classList.toggle('on', ok); const s = e.lastElementChild, txt = ok ? 'Bấm S+I' : `${Math.floor(me.en)}/300`; if (s.textContent !== txt) s.textContent = txt;
+  const e = $('p-en'), ok = me.en >= 300; e.classList.toggle('on', ok); const s = e.lastElementChild, txt = ok ? 'Bấm J+K' : `${Math.floor(me.en)}/300`; if (s.textContent !== txt) s.textContent = txt;
 }
 function render() {
   if (ult) return ultDraw();

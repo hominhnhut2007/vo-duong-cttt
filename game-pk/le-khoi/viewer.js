@@ -232,7 +232,7 @@ function cineText(s, x, y, size, col, al = 1, align = 'center') { g.globalAlpha 
 function bars(k) { g.fillStyle = '#000'; g.fillRect(0, 0, W, 56 * k); g.fillRect(0, H - 56 * k, W, 56 * k); }
 /* ---------- phím bấm ---------- */
 const key = {};
-const M1 = [['J', 'j', 'Chém (bấm liên tục, 4 nhát)'], ['S+J', 'sj', 'Quét Sấm'], ['K J', 'kj', 'Bổ Từ Trên Không'], ['U', 'u', 'Thunder Recall'], ['W+U', 'wu', 'Skyfall Cleave'], ['S+U', 'su', 'Flash Step'], ['I', 'i', 'Ragnarok Blackout'], ['W+I', 'wi', 'Lôi Bộc (xả Overcharge)'], ['S+I', 'tf', 'Asgardian Overdrive'], ['L', 'dash', 'Lôi Bộ'], ['', 'hit', 'Trúng đòn'], ['', 'stun', 'Tê liệt'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
+const M1 = [['J', 'j', 'Chém (bấm liên tục, 4 nhát)'], ['S+J', 'sj', 'Quét Sấm'], ['K J', 'kj', 'Bổ Từ Trên Không'], ['U', 'u', 'Thunder Recall'], ['W+U', 'wu', 'Skyfall Cleave'], ['S+U', 'su', 'Flash Step'], ['I', 'i', 'Ragnarok Blackout'], ['S+I', 'wi', 'Lôi Bộc (xả Overcharge)'], ['J+K', 'tf', 'Asgardian Overdrive'], ['L', 'dash', 'Lôi Bộ'], ['', 'hit', 'Trúng đòn'], ['', 'stun', 'Tê liệt'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
 const M2 = [['J', 'j', 'Lôi Trảm (bấm liên tục)'], ['S+J', 'sj', 'Quét Lôi'], ['K J', 'kj', 'Giáng Lôi'], ['U', 'u', 'Thunder Recall: Song Lôi'], ['W+U', 'wu', 'Skyfall Cleave: Thiên Phạt'], ['S+U', 'su', 'Flash Step: Song Ảnh'], ['I', 'i', 'Ragnarok Blackout'], ['S+I', 'si', 'Mjolnir Execution'], ['L', 'dash', 'Lôi Bộ'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
 const SP = ['u', 'wu', 'su'], COST = { 1: { i: 100, wi: 100 }, 2: { i: 100, si: 300 } };
 function go(n) { buf = null; me.play(n); $('name').textContent = me.set()[n].n || ''; }
@@ -311,7 +311,7 @@ function auraBack(a) { // dạng 2: ngọn lửa điện ba lớp bốc quanh ng
 }
 function world() {
   if (over) { if (--over === 0) { if (me.hp <= 0) reset(1); else dm.hp = 1000; } return; }
-  const r = route(); if (r && warned !== r.id) { warned = r.id; say('Đầy 3 vạch! Bấm S+I', 110); } if (!r) warned = '';
+  const r = route(); if (r && warned !== r.id) { warned = r.id; say('Đầy 3 vạch! Bấm J+K', 110); } if (!r) warned = '';
   if (!bot) { if (dm.an === 'run') dm.play('idle'); return; }
   const d = me.x - dm.x, far = Math.abs(d) > 200;
   if (FREE.includes(dm.an)) {

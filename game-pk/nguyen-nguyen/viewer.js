@@ -91,7 +91,7 @@ function num(n, x, y, s) { const st = String(n); x -= st.length * 2 * s; for (co
 
 /* ---------- phím bấm ---------- */
 const key = {};
-const M1 = [['J', 'j', 'Vân Thủy Liên Chưởng (5 nhịp)'], ['U', 'u', 'Nghịch Lưu Chuyển: gạt đòn 0,35 giây'], ['W+U', 'wu', 'Liên Hoàn Thủy Vũ'], ['S+U', 'su', 'Xung Ba Chưởng'], ['I', 'i', 'Thủy Vũ Xung Ba (1 vạch)'], ['W+J', 'wj', 'Thăng Chưởng'], ['S+J', 'sj', 'Trầm Lãng (phá đỡ)'], ['K J', 'kj', 'Giáng Thủy'], ['S+I', 'tf', 'Berserk (đầy thanh Nộ)'], ['L', 'dash', 'Lướt Sóng'], ['K', '', 'Nhảy'], ['S', 'guard', 'Thủ (giữ)']];
+const M1 = [['J', 'j', 'Vân Thủy Liên Chưởng (5 nhịp)'], ['U', 'u', 'Nghịch Lưu Chuyển: gạt đòn 0,35 giây'], ['W+U', 'wu', 'Liên Hoàn Thủy Vũ'], ['S+U', 'su', 'Xung Ba Chưởng'], ['I', 'i', 'Thủy Vũ Xung Ba (1 vạch)'], ['W+J', 'wj', 'Thăng Chưởng'], ['S+J', 'sj', 'Trầm Lãng (phá đỡ)'], ['K J', 'kj', 'Giáng Thủy'], ['J+K', 'tf', 'Berserk (đầy thanh Nộ)'], ['L', 'dash', 'Lướt Sóng'], ['K', '', 'Nhảy'], ['S', 'guard', 'Thủ (giữ)']];
 const M2 = [['J', 'j', 'Ravage: quét, húc vai hất, bổ sập'], ['U', 'u', 'Raze'], ['W+U', 'wu', 'Guillotine (dùng được trên không)'], ['S+U', 'su', 'Drag to Hell (chụp, xuyên đỡ)'], ['I', 'i', 'Raze Guillotine (1 vạch)'], ['W+J', 'wj', 'Hất Trời'], ['S+J', 'sj', 'Cắm Đất'], ['K J', 'kj', 'Bổ Không'], ['S+I', 'si', 'ECLIPSE (3 vạch)'], ['L', 'dash', 'Lao Vồ, đang trúng đòn thì Truy Kích'], ['K', '', 'Nhảy'], ['S', 'guard', 'Thủ (giữ)']];
 const SP = ['u', 'wu', 'su'], COST = { 1: { i: 100 }, 2: { i: 100, si: 300 } };
 function go(n) { buf = null; me.play(n); $('name').textContent = me.set()[n].n || ''; }

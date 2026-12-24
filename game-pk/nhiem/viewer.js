@@ -130,7 +130,7 @@ function hud() { }
 IMG.decode().then(() => { stage(); reset(1); boot(); });
 
 /* ---------- trang thử riêng: sân đấu cắt bỏ từ dòng IMG.decode().then ở trên trở xuống ---------- */
-const M1 = [['J', 'j', 'Đá Cổ, Đá Sườn, Đá Gối, Mưa Cước'], ['S+J', 'sj', 'Quét Trụ'], ['K J', 'kj', 'Búa Gót'], ['U', 'u', 'Xỏ Háng'], ['W+U', 'wu', 'Nghịch Thiên Cước'], ['S+U', 'su', 'Cối Xay Cước'], ['W+I', 'wi', 'Một Mình Một Đội'], ['I', 'i', 'Phá Rào Âm Thanh'], ['L', 'dash', 'Đạp Gió'], ['S+I', 'tf', 'Biến hình Người Nhím']];
+const M1 = [['J', 'j', 'Đá Cổ, Đá Sườn, Đá Gối, Mưa Cước'], ['S+J', 'sj', 'Quét Trụ'], ['K J', 'kj', 'Búa Gót'], ['U', 'u', 'Xỏ Háng'], ['W+U', 'wu', 'Nghịch Thiên Cước'], ['S+U', 'su', 'Cối Xay Cước'], ['S+I', 'wi', 'Một Mình Một Đội'], ['I', 'i', 'Phá Rào Âm Thanh'], ['L', 'dash', 'Đạp Gió'], ['J+K', 'tf', 'Biến hình Người Nhím']];
 const M2 = [['J', 'j', 'Vô Ảnh Cước, Ấn Số 7'], ['S+J', 'sj', 'Lằn Chớp'], ['K J', 'kj', 'Sao Băng Cước'], ['U', 'u', 'Trói Điện'], ['W+U', 'wu', 'Gai Thăng Thiên'], ['S+U', 'su', 'Vạn Gai'], ['W+I', 'wi', 'Bất Khả Xúc'], ['I', 'i', 'Thất Ảnh'], ['S+I', 'si', 'Siêu Phẩm Phút 90'], ['L', 'dash', 'Thuấn Bộ']];
 let slow = 0, acc = 0, lastT = 0, shownForm = 0;
 const reset0 = reset;

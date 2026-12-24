@@ -239,9 +239,9 @@ function cloneHit(a, x, face, pose, lift) { const P = { ...a.base(), ...pose }, 
 /* ---------- phím bấm ---------- */
 const key = {};
 const M1 = [['J', 'j', 'Đá phải → đá trái → móc vòng (xa: ném đá 2 tay)'], ['W+J', 'wj', 'Hất Đá Lên'], ['S+J', 'sj', 'Chèn Nhiễu'], ['K J', 'kj', 'Đập Đá Từ Trên'], ['U', 'u', 'Tát Gáy'], ['W+U', 'wu', 'Mưa Mảnh Pixel'], ['S+U', 'su', 'Quét Chân Nhiễu'],
-  ['I', 'i', 'Hét Siêu Thanh (1 vạch)'], ['W+I', 'wi', 'Xe Lửa Ủi (1 vạch)'], ['I+U', 'qz', 'Khoá Màn Hình (3 vạch)'], ['S+I', 'tf', 'Biến Chúa Tể Lỗi (3 vạch)'], ['L', 'dash', 'Lướt Nhiễu'], ['K', '', 'Nhảy'], ['S', 'guard', 'Thủ (giữ)']];
+  ['I', 'i', 'Hét Siêu Thanh (1 vạch)'], ['S+I', 'wi', 'Xe Lửa Ủi (1 vạch)'], ['W+I', 'qz', 'Khoá Màn Hình (3 vạch)'], ['J+K', 'tf', 'Biến Chúa Tể Lỗi (3 vạch)'], ['L', 'dash', 'Lướt Nhiễu'], ['K', '', 'Nhảy'], ['S', 'guard', 'Thủ (giữ)']];
 const M2 = [['J', 'j', 'Vuốt liên hoàn (xa: ném con trỏ)'], ['W+J', 'wj', 'Vuốt Thăng'], ['S+J', 'sj', 'Cửa Sổ Lỗi'], ['K J', 'kj', 'Sập Nguồn'], ['U', 'u', 'Kéo Thả'], ['W+U', 'wu', 'Xếp Hình'], ['S+U', 'su', 'Giật Lag'],
-  ['I', 'i', 'Sao Chép Dán (1 vạch)'], ['W+I', 'wi', 'Màn Hình Xanh (1 vạch)'], ['S+I / I+U', 'si', 'Xoá Trò Chơi (3 vạch)'], ['L', 'dash', 'Giật Khung'], ['K', '', 'Nhảy'], ['S', 'guard', 'Thủ (giữ)']];
+  ['I', 'i', 'Sao Chép Dán (1 vạch)'], ['W+I', 'wi', 'Màn Hình Xanh (1 vạch)'], ['S+I', 'si', 'Xoá Trò Chơi (3 vạch)'], ['L', 'dash', 'Giật Khung'], ['K', '', 'Nhảy'], ['S', 'guard', 'Thủ (giữ)']];
 const M3 = M2;
 const SP = ['u', 'wu', 'su'], COST = { 1: { i: 100, wi: 100, qz: 300 }, 2: { i: 100, wi: 100, si: 300 } };
 function go(n) { buf = null; me.play(n); $('name').textContent = me.set()[n].n || ''; }
@@ -254,11 +254,11 @@ const aim = () => { if (Math.abs(dm.x - me.x) > 20) me.face = dm.x > me.x ? 1 : 
 const settle = () => { me.x = clamp(me.x + me.pose.x * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0 }; };
 function act(n) {
   if (cut || over || ult) return; const free = FREE.includes(me.an);
-  if (n === 'tf') { // J+K (hoặc S+I): bấm cùng lúc nên cho phép khi vừa bật nhảy hoặc vừa ra cú đấm đầu
+  if (n === 'tf') { // J+K: bấm cùng lúc nên cho phép khi vừa bật nhảy hoặc vừa ra cú đấm đầu
     const justJ = me.an === 'j1' && me.t < 9, justK = me.an === 'jump' && me.t < 12;
     return free || justJ || justK || canCancel('i') ? transform() : undefined;
   }
-  if (n === 'qz' && me.form === 2) n = 'si'; // I+U ở dạng 2 là Xoá Trò Chơi
+  if (n === 'qz' && me.form === 2) n = 'si'; // W+I ở dạng 2 là Xoá Trò Chơi
   if (n === 'j') {
     const m = /^j(\d)$/.exec(me.an);
     if (me.an === 'jump') return go('kj');
@@ -312,7 +312,7 @@ function auraBack(a) { // dạng 1: gió xanh trắng quanh chân. Dạng 2: sao
 function world() { // năng lượng, bot, hết hiệp
   if (!over) { me.en = Math.min(300, me.en + .1); dm.en = Math.min(300, dm.en + .1); } gainAp(me);
   if (over) { if (--over === 0) { if (me.hp <= 0) reset(1); else dm.hp = 1000; } return; }
-  const r = route(); if (r && warned !== r.id) { warned = r.id; say('Đủ 3 vạch! S+I biến hình, I+U Khoá Màn Hình', 110); } if (!r) warned = '';
+  const r = route(); if (r && warned !== r.id) { warned = r.id; say('Đủ 3 vạch! J+K biến hình, W+I Khoá Màn Hình', 110); } if (!r) warned = '';
   if (!bot) { if (dm.an === 'run') dm.play('idle'); return; }
   const d = me.x - dm.x, far = Math.abs(d) > 200;
   if (FREE.includes(dm.an)) {
@@ -344,12 +344,12 @@ function hud() {
   const bar = (x, y, w, h, k, c, rev) => { box(x, y, w, h, '#1c2028'); const n = Math.round(w * clamp(k, 0, 1)); g.fillStyle = c; g.fillRect(rev ? x + w - n : x, y, n, h); };
   bar(20, 16, 330, 14, me.hp / 1000, me.hp <= 350 ? '#e8563f' : '#5fce7a'); bar(W - 350, 16, 330, 14, dm.hp / 1000, '#5fce7a', 1);
   for (let i = 0; i < 3; i++) bar(20 + i * 68, 37, 62, 7, me.en / 100 - i, me.form === 2 ? RED : (me.en >= 300 && T % 20 < 10 ? WHITE : SKY));
-  if (me.form === 1) { g.font = '800 11px "Segoe UI",sans-serif'; g.fillStyle = '#eaf8ff'; g.fillText(me.en >= 300 ? 'ĐỦ 3 VẠCH · S+I BIẾN HÌNH · I+U ULTI' : 'NĂNG LƯỢNG ' + Math.floor(me.en) + '/300', 20, 59); }
+  if (me.form === 1) { g.font = '800 11px "Segoe UI",sans-serif'; g.fillStyle = '#eaf8ff'; g.fillText(me.en >= 300 ? 'ĐỦ 3 VẠCH · J+K BIẾN HÌNH · W+I ULTI' : 'NĂNG LƯỢNG ' + Math.floor(me.en) + '/300', 20, 59); }
   if (T % 6 === 0) panel();
 }
 function panel() {
   const p = $('paths'); p.hidden = me.form !== 1; $('p2').hidden = me.form !== 2; if (p.hidden) return;
-  const e = $('p-en'), ok = me.en >= 300; e.classList.toggle('on', ok); const s = e.lastElementChild, txt = ok ? 'Bấm S+I' : `${Math.floor(me.en)}/300`; if (s.textContent !== txt) s.textContent = txt;
+  const e = $('p-en'), ok = me.en >= 300; e.classList.toggle('on', ok); const s = e.lastElementChild, txt = ok ? 'Bấm J+K' : `${Math.floor(me.en)}/300`; if (s.textContent !== txt) s.textContent = txt;
 }
 function render() {
   if (ult) return ultDraw();

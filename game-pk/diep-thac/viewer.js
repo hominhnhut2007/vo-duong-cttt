@@ -103,7 +103,7 @@ function hurt(a, [dmg, range, kb, kind, all], tag) {
 function gainAp(a, tag) {
   if (!tag) { a.ap = Math.min(100, a.ap + 4); return; }
   a.ap = Math.min(100, a.ap + (tag === a.last ? 4 : 20)); a.last = tag; a.trio[tag] = 480;
-  if (a.trio.oto && a.trio.roi && a.trio.sac && !a.full) { a.full = 600; a.trio = { oto: 0, roi: 0, sac: 0 }; if (a === me) { say('Đủ Đội Xe! Bấm S+I'); flash = 4; } }
+  if (a.trio.oto && a.trio.roi && a.trio.sac && !a.full) { a.full = 600; a.trio = { oto: 0, roi: 0, sac: 0 }; if (a === me) { say('Đủ Đội Xe! Bấm J+K'); flash = 4; } }
 }
 function route(a = me) { // đường đang mở, ưu tiên đường rẻ nhất
   if (a.form !== 1) return null;
@@ -337,7 +337,7 @@ function cutDraw() {
 
 /* ---------- phím bấm ---------- */
 const key = {};
-const M1 = [['J', 'j', 'Quát (bấm liên tục)'], ['S+J', 'sj', 'Rò Điện'], ['K J', 'kj', 'Quát Từ Trên Trời'], ['U', 'u', 'Gọi Xe Chữ V'], ['W+U', 'wu', 'Đỗ Xe Từ Trên Trời'], ['S+U', 'su', 'Trạm Sạc'], ['I', 'i', 'Đoàn Xe Chữ V'], ['W+I', 'wi', 'Bắn Áp Xê'], ['S+I', 'tf', 'Nổ Áp Xê: biến hình'], ['L', 'dash', 'Lướt Dép'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
+const M1 = [['J', 'j', 'Quát (bấm liên tục)'], ['S+J', 'sj', 'Rò Điện'], ['K J', 'kj', 'Quát Từ Trên Trời'], ['U', 'u', 'Gọi Xe Chữ V'], ['W+U', 'wu', 'Đỗ Xe Từ Trên Trời'], ['S+U', 'su', 'Trạm Sạc'], ['I', 'i', 'Đoàn Xe Chữ V'], ['S+I', 'wi', 'Bắn Áp Xê'], ['J+K', 'tf', 'Nổ Áp Xê: biến hình'], ['L', 'dash', 'Lướt Dép'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
 const M2 = [['J', 'j', 'Vây Cắt (bấm liên tục)'], ['S+J', 'sj', 'Quét Đáy'], ['K J', 'kj', 'Lao Đáy'], ['U', 'u', 'Xe Im Lặng'], ['W+U', 'wu', 'Vọt Nước'], ['S+U', 'su', 'Lặn'], ['I', 'i', 'Nhát Cắt Không Tiếng'], ['S+I', 'si', 'Thủy Quái Xuất Bến'], ['L', 'dash', 'Quẫy Đuôi (lướt)'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
 const SP = ['u', 'wu', 'su'], COST = { 1: { i: 100, wi: 100 }, 2: { i: 100, si: 300 }, 3: { i: 100, si: 300, wi: 100 } };
 function go(n) { buf = null; me.play(n); $('name').textContent = me.set()[n].n || ''; }
@@ -411,7 +411,7 @@ function world() { // năng lượng, đồng hồ Đủ Đội Xe, bot, hết h
     if (me.auto > 0) me.auto--;
     if (me.auto <= 0 && Math.abs(dm.x - me.x) < 300 && dm.an !== 'down' && !['hit', 'lose', 'win', 'i', 'si'].includes(me.an)) { me.auto = 110; fishHit(); }
   }
-  const r = route(); if (r && warned !== r.id) { warned = r.id; if (r.id !== 'full') say(r.id === 'low' ? 'Nhức quá! S+I cho xê vỡ' : 'Áp xê chín rồi! Bấm S+I', 110); } if (!r) warned = '';
+  const r = route(); if (r && warned !== r.id) { warned = r.id; if (r.id !== 'full') say(r.id === 'low' ? 'Nhức quá! J+K cho xê vỡ' : 'Áp xê chín rồi! Bấm J+K', 110); } if (!r) warned = '';
   if (!bot) { if (dm.an === 'run') dm.play('idle'); return; }
   const d = me.x - dm.x, far = Math.abs(d) > 330;
   if (FREE.includes(dm.an)) {
@@ -457,9 +457,9 @@ function panel() {
   const p = $('paths'); p.hidden = me.form !== 1; $('p2').hidden = me.form !== 2; if ($('p3')) $('p3').hidden = me.form !== 3; if (p.hidden) return; const r = route(), en = me.en >= 100, n = Object.values(me.trio).filter(Boolean).length;
   const set = (id, ok, txt) => { const e = $('p-' + id); e.classList.toggle('on', ok); const s = e.lastElementChild; if (s.textContent !== txt) s.textContent = txt; };
   const lack = 'Đủ rồi, thiếu 1 vạch năng lượng';
-  set('full', !!me.full && en, me.full ? (en ? `Bấm S+I, còn ${Math.ceil(me.full / 60)} giây` : lack) : `${n}/3 loại xe đã trúng`);
-  set('ap', me.ap >= 100 && en, me.ap >= 100 ? (en ? 'Bấm S+I' : lack) : `${Math.floor(me.ap)}/100`);
-  set('low', !!r && r.id === 'low', me.rescue && me.hp <= 350 ? 'Bấm S+I, kể cả đang bị đánh' : me.rescue ? `Máu ${me.hp}, cần còn 350` : 'Đã dùng trong hiệp này');
+  set('full', !!me.full && en, me.full ? (en ? `Bấm J+K, còn ${Math.ceil(me.full / 60)} giây` : lack) : `${n}/3 loại xe đã trúng`);
+  set('ap', me.ap >= 100 && en, me.ap >= 100 ? (en ? 'Bấm J+K' : lack) : `${Math.floor(me.ap)}/100`);
+  set('low', !!r && r.id === 'low', me.rescue && me.hp <= 350 ? 'Bấm J+K, kể cả đang bị đánh' : me.rescue ? `Máu ${me.hp}, cần còn 350` : 'Đã dùng trong hiệp này');
 }
 function render() {
   if (ult) return (ult.k3 ? ult3Draw : ultDraw)();

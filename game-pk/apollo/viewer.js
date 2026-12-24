@@ -170,7 +170,7 @@ function fire(a, e) {
 
 /* ---------- phím bấm ---------- */
 const key = {};
-const M1 = [['J', 'j', 'Đánh thường (bấm liên tục)'], ['W+J', 'wj', 'Tung Cầu'], ['S+J', 'sj', 'Bounce Ball'], ['K J', 'kj', 'Đập Cầu'], ['U', 'u', 'Sun Toss'], ['W+U', 'wu', 'Flash Pop'], ['S+U', 'su', 'Eclipse Parry'], ['I', 'i', 'Solar Flare'], ['S+I', 'tf', 'Cơn Giận Mặt Trời'], ['L', 'dash', 'Lướt Nắng'], ['', 'hit', 'Trúng đòn'], ['', 'launch', 'Văng, ngã, dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
+const M1 = [['J', 'j', 'Đánh thường (bấm liên tục)'], ['W+J', 'wj', 'Tung Cầu'], ['S+J', 'sj', 'Bounce Ball'], ['K J', 'kj', 'Đập Cầu'], ['U', 'u', 'Sun Toss'], ['W+U', 'wu', 'Flash Pop'], ['S+U', 'su', 'Eclipse Parry'], ['I', 'i', 'Solar Flare'], ['J+K', 'tf', 'Cơn Giận Mặt Trời'], ['L', 'dash', 'Lướt Nắng'], ['', 'hit', 'Trúng đòn'], ['', 'launch', 'Văng, ngã, dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
 const M2 = [['J', 'j', 'Đánh thường (bấm liên tục)'], ['W+J', 'wj', 'Bình Minh Thăng'], ['S+J', 'sj', 'Quét Trụ'], ['K J', 'kj', 'Bổ Giáo'], ['U', 'u', 'Piercing Ray'], ['W+U', 'wu', 'Helios Strike'], ['S+U', 'su', 'Dawn Dash'], ['I', 'i', 'Sunspear Throw'], ['S+I', 'si', 'Sunrise Execution'], ['L', 'dash', 'Lướt Rạng Đông'], ['', 'hit', 'Trúng đòn'], ['', 'launch', 'Văng, ngã, dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
 const SP = ['u', 'wu', 'su'], COST = { 1: { i: 100 }, 2: { i: 100, si: 300 } };
 function go(n) { buf = null; me.play(n); $('name').textContent = me.set()[n].n || ''; }
@@ -238,7 +238,7 @@ function auraBack(a) { // dạng 1: bụi nắng quanh chân; dạng 2: lửa v�
 function world() { // năng lượng, bot, hết hiệp
   if (!over) { me.en = Math.min(300, me.en + .1); dm.en = Math.min(300, dm.en + .1); } gainAp(me);
   if (over) { if (--over === 0) { if (me.hp <= 0) reset(1); else dm.hp = 1000; } return; }
-  const r = route(); if (r && warned !== r.id) { warned = r.id; say('Thanh Giận đầy! Bấm S+I', 110); } if (!r) warned = '';
+  const r = route(); if (r && warned !== r.id) { warned = r.id; say('Thanh Giận đầy! Bấm J+K', 110); } if (!r) warned = '';
   if (!bot) { if (dm.an === 'run') dm.play('idle'); return; }
   const d = me.x - dm.x, far = Math.abs(d) > 200;
   if (FREE.includes(dm.an)) {
@@ -270,12 +270,12 @@ function hud() {
   const bar = (x, y, w, h, k, c, rev) => { box(x, y, w, h, '#1c2028'); const n = Math.round(w * clamp(k, 0, 1)); g.fillStyle = c; g.fillRect(rev ? x + w - n : x, y, n, h); };
   bar(20, 16, 330, 14, me.hp / 1000, me.hp <= 350 ? '#e8563f' : '#5fce7a'); bar(W - 350, 16, 330, 14, dm.hp / 1000, '#5fce7a', 1);
   for (let i = 0; i < 3; i++) bar(20 + i * 68, 37, 62, 7, me.en / 100 - i, me.form === 2 ? RED : (me.en >= 300 && T % 20 < 10 ? WHITE : SKY));
-  if (me.form === 1) { g.font = '800 11px "Segoe UI",sans-serif'; g.fillStyle = '#eaf8ff'; g.fillText(me.ctx >= 100 ? 'GIẬN RỒI · S+I BIẾN HÌNH' : 'THANH GIẬN ' + Math.floor(me.ctx) + '/100', 20, 59); }
+  if (me.form === 1) { g.font = '800 11px "Segoe UI",sans-serif'; g.fillStyle = '#eaf8ff'; g.fillText(me.ctx >= 100 ? 'GIẬN RỒI · J+K BIẾN HÌNH' : 'THANH GIẬN ' + Math.floor(me.ctx) + '/100', 20, 59); }
   if (T % 6 === 0) panel();
 }
 function panel() {
   const p = $('paths'); p.hidden = me.form !== 1; $('p2').hidden = me.form !== 2; if (p.hidden) return;
-  const e = $('p-en'), ok = me.ctx >= 100; e.classList.toggle('on', ok); const s = e.lastElementChild, txt = ok ? 'Bấm S+I' : `${Math.floor(me.ctx)}/100`; if (s.textContent !== txt) s.textContent = txt;
+  const e = $('p-en'), ok = me.ctx >= 100; e.classList.toggle('on', ok); const s = e.lastElementChild, txt = ok ? 'Bấm J+K' : `${Math.floor(me.ctx)}/100`; if (s.textContent !== txt) s.textContent = txt;
 }
 function render() {
   if (ult) return ultDraw();
