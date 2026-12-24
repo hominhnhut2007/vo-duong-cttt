@@ -23,6 +23,7 @@
     rage: { k: .08, d: .25, arm: 1.3, head: 1.3, torso: 1, heavy: .4 },    // lờ đờ, tay chân lỏng
     khoi: { turn: 0, k: .09, d: .27, arm: .8, head: .9, torso: 1.2, heavy: .7 },    // rìu nặng kéo người theo
     tuan: { k: .20, d: .42, arm: 1, head: .9, torso: 1, heavy: .4 },       // võ sĩ: gọn, bật nhanh
+    apollo: { k: .16, d: .36, arm: 1, head: 1.1, torso: 1, heavy: .5 },    // dạng 1 nhún nhảy, dạng 2 vững
     khoa: { k: .15, d: .35, arm: .9, head: .9, torso: 1, heavy: .5 },
     khoax: { k: .14, d: .34, arm: .9, head: 1, torso: 1, heavy: .5 },
     nhiem: { turn: 0, k: .22, d: .42, arm: .9, head: 1, torso: 1.1, heavy: .35 }    // nhanh nhất
@@ -41,6 +42,8 @@
       [70, t => ({ head: S(t / 7) * 11 })]], // bẻ cổ
     rage: [[90, t => ({ aF: 128, fF: 218 + S(t / 4) * 7, head: 7, torso: 2 })], // gãi đầu
       [80, t => ({ head: 9 + S(t / 12) * 3, torso: -2 })]],
+    apollo: [[80, t => ({ aF: 46 + S(t / 6) * 14, fF: 122 + S(t / 6) * 10, head: -6 + S(t / 6) * 3, laugh: t > 14 && t < 66 ? 1 : undefined })], // tâng tâng quả cầu, cười khoái chí
+      [70, t => ({ axA: 138 + Math.min(40, t * 2), aF: 30, fF: 82, head: -5 })]], // dựng giáo
     khoi: [[70, t => ({ torso: 1, head: -6, aF: 32 + S(t / 8) * 3, fF: 100, axA: 174 })], // xốc lại rìu
       [70, t => ({ torso: 3, head: S(t / 7) * 8 })]],
     tuan: [[56, t => { const q = t % 28 < 14; return q ? { aF: 84, fF: 90, torso: 10 } : { aF: 30, fF: 128, torso: 4 }; }], // đấm gió khởi động

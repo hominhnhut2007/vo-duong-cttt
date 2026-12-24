@@ -18,6 +18,7 @@
 /game-pk/gia-tuan/src/
 !/game-pk/anh-khoa/
 /game-pk/anh-khoa/src/
+!/game-pk/apollo/
 !/game-pk/khoa-x/
 /game-pk/khoa-x/src/
 !/game-pk/nhiem/
@@ -27,6 +28,7 @@
 !/README.md
 !/HUONG-DAN-COLLAB.md
 !/game-pk/dau/build.py
+!/game-pk/apollo/src/build_apollo.py
 !/game-pk/shared/embed_atlas.py
 test.js
 __pycache__/
