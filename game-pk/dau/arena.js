@@ -1225,7 +1225,7 @@ addEventListener('keydown', e => { if (overlay === 'host' && e.code === 'KeyC' &
 
 /* ---------- mở trận ---------- */
 /* chốt cuối trước khi vào trận: vẽ thử từng võ sinh lên khung trống, ai không hiện thì nạp lại (tối đa 3 lần) */
-function thayNguoi(s) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.clearRect(0, 0, 800, 450); let ok = true; try { const m = s.me(), al = m.pose.al; m.pose.al = 1; m.draw(); m.pose.al = al; ok = coHinh(cv, 800, 450); } catch (e) { ok = false; } ctx.restore(); return ok; }
+function thayNguoi(s) { if (FROM_FILE) return true; /* mở bằng file: ảnh nền lấy từ ổ đĩa làm trình duyệt cấm đọc điểm ảnh của cv, thử là làm hỏng luôn THU */ ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.clearRect(0, 0, 800, 450); let ok = true; try { const m = s.me(), al = m.pose.al; m.pose.al = 1; m.draw(); m.pose.al = al; ok = coHinh(cv, 800, 450); } catch (e) { ok = false; } ctx.restore(); return ok; }
 async function start() {
   SIDES.length = 0; held.length = 0; wins = [0, 0];
   const L = trip, one = (id, slot) => loadChar(id, slot).then(s => { if (L) L.done++; return s; }), list = await Promise.all([one(p1, 0), one(p2, 1), ...sps.map((id, i) => id ? one(id, 2 + i) : null), SAN.load(MAPS[mapIdx].id).then(() => { if (L) L.done++; })]);
