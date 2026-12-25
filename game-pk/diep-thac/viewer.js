@@ -82,10 +82,10 @@ function hurt(a, [dmg, range, kb, kind, all], tag) {
   const block = v.an === 'guard' && v.face === -a.face;
   if (A === me && !ult) { if (combo >= 16) dmg *= .6; else if (combo >= 9) dmg *= .8; dmg *= me.ult; }
   if (A === me && !ult) dmg *= A.form === 2 ? 1.6 : A.form === 3 ? 1.25 : .9;
-  if (A.buff3 > T) dmg *= 1.2; if (A.holyT > T) dmg *= 1.2; if (A.doc3 > T) dmg *= 1.15; // dạng 3: Cắm Cờ, Thánh Chiến // cân bằng theo đấu thử với Duy Khương
+  if (A.holyT > T) dmg *= 1.2; if (A.doc3 > T) dmg *= 1.15; // dạng 3: Thánh Chiến, Học Thuyết // cân bằng theo đấu thử với Duy Khương
   if (v.form === 2) dmg *= .85; if (v.form === 3) dmg *= .75; if (block) dmg *= .15; dmg = Math.round(dmg);
   if (typeof shield3 === 'function') [dmg, kind] = shield3(v, dmg, kind); // dạng 3: Khiên Hoàng Kim, Ấn Niêm Phong, Cuồng Nộ
-  if (typeof judge3 === 'function' && A === me && A.form === 3 && !ult && !block && dmg > 0) { const b = judge3(A, v); if (b) { dmg += b; if (!((v.stunT || 0) > T) && v.set().stun) { kind = 'stun'; v.stunT = T + 260; } } } // dạng 3: Ấn Phán Xét
+  if (typeof judge3 === 'function' && A === me && A.form === 3 && !ult && !block && dmg > 0) { const b = judge3(A, v, dmg); if (b) { dmg += b; if (!((v.stunT || 0) > T) && v.set().stun) { kind = 'stun'; v.stunT = T + 260; } } } // dạng 3: Ấn Phán Xét
   v.hp = Math.max(0, v.hp - dmg); A.en = Math.min(300, A.en + 4 + dmg * .12); v.en = Math.min(300, v.en + 5);
   if (A.form === 1) gainAp(A, tag); if (v.form === 1) v.ap = Math.min(100, v.ap + (block ? 2 : 6));
   const X = v.x + rnd(-14, 14); add(34, t => num(dmg, X, GY - 206 * SPRK - t * .7, kind ? 3 : 2));
@@ -428,7 +428,7 @@ function tick() {
   stepPower();
   if (cut) (cut.k3 ? cut3Step : cutStep)(); else {
     const dx = (key.D ? 1 : 0) - (key.A ? 1 : 0), want = n => { if (me.an !== n) me.play(n); };
-    if (FREE.includes(me.an)) { if (key.S) want('guard'); else if (dx) { me.face = dx; me.x = clamp(me.x + dx * ({ 1: 3.6, 2: 5.4, 3: 3 }[me.form]) * (me.holyT > T ? 1.35 : 1), 70, W - 70); want('run'); if (me.form === 2 && T % 5 === 0) splash(me.x - 60 * me.face, 4, .55); } else want('idle'); }
+    if (FREE.includes(me.an)) { if (key.S) want('guard'); else if (dx) { me.face = dx; me.x = clamp(me.x + dx * ({ 1: 3.6, 2: 5.4, 3: 3 }[me.form]) * (me.form === 3 && me.inq3 > T ? 1.4 : me.holyT > T ? 1.35 : 1), 70, W - 70); want('run'); if (me.form === 2 && T % 5 === 0) splash(me.x - 60 * me.face, 4, .55); } else want('idle'); }
     else if ((me.an === 'jump' || me.an === 'kj') && dx) me.x = clamp(me.x + dx * 3, 70, W - 70);
     if (buf && me.i === 2 && me.ft > 1) go(buf);
     if (me.an === 'dash' && me.i === 1) me.x = clamp(me.x + me.face * ({ 1: 18, 2: 26, 3: 22 }[me.form]), 70, W - 70);
