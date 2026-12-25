@@ -37,7 +37,7 @@
   /* ---------- W+U: Ngục Thủ ---------- */
   KIT.ngucThu = a => {
     const v = foe(a), f = a.face, S = 1.62; let x = denn(a, v, 480), bat = 0, tan = 0, e = 0, hy = -120, hw = 118, ro = 0;
-    const p = () => { const b = bat && !tan ? [(v.x - x) * f, -(v.alt || 0) - 74] : [0, hy]; return { roar: ro, glow: 1, torso: 0, t: [px((b[0] - hw) / S + 7, b[1] / S), px((b[0] + hw) / S + 7, b[1] / S)] }; };
+    const p = () => { const b = bat && !tan ? [(v.x - x) * f, -(v.alt || 0) - 74] : [0, hy]; return { roar: ro, glow: 1, torso: 0, t: [[...px((b[0] - hw) / S + 7, b[1] / S).slice(0, 3), .4], [...px((b[0] + hw) / S + 7, b[1] / S).slice(0, 3), 2.7]] }; }; // hai lòng bàn tay úp vào nhau
     const ve = part => t => { if (e <= .02) return; const cy = GY - 125 * S + (1 - e) * 340; g.save(); g.beginPath(); g.rect(-400, -400, W + 800, GY + 402); g.clip(); const dy = (1 - e) * 340, q = p(); q.t = q.t.map(([m, n, k, z]) => [m, n - dy / S * SP, k, z]); bong(x, cy, f, S, q, .95, part); g.restore(); };
     add(86, t => vung(x, 122 * Math.min(1, t / 10) * Math.min(1, (86 - t) / 12), t), null, 1); add(86, ve(), null, 1); add(86, t => { if (bat && !tan) ve('front')(t); });
     add(86, () => { }, t => {
@@ -46,7 +46,7 @@
       if (t >= 16 && t < 20) { hw = lerp(hw, 34, .55); ro = .7; }
       if (t === 19) { bat = gan(x, 92, 170, v) && trung(a, 30, { tu: x }) ? 1 : 0; hw = 34; if (!bat) return; shake = 6; } if (!bat) { if (t > 19) hw = 40; return; }
       if (v.hp <= 0) { bat = 0; return; }
-      if (t < 54) { giu(v); v.x = lerp(v.x, x, .3); v.alt = lerp(v.alt, 98, .16); hw = 30 + (t === 33 || t === 43 ? -10 : 0); }
+      if (t < 54) { giu(v); v.x = lerp(v.x, x, .3); v.alt = lerp(v.alt, 34, .2); hw = 38 + (t === 33 || t === 43 ? -10 : 0); }
       if (t === 33 || t === 43) { trung(a, 32); shake = 7; ro = 1; keu('gamquy', { v: .4, p: 1.1, x }); BOPHIM.cham(...nguc(v), 30, f, '#b57bff'); }
       if (t >= 50 && t < 56) { v.alt = lerp(v.alt, 0, .5); }
       if (t === 56) { v.alt = 1; trung(a, 86, { kind: 'launch', kb: 5, tu: x - f * 30 }); shake = 11; dust(x, GY, 14, 0, 10); blast(x, GY - 24, 110, PAL.chu, {}); bat = 0; hy = -30; hw = 40; }
