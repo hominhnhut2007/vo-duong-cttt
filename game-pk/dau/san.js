@@ -208,9 +208,36 @@
     for (const x of [-150, -78, 60, 132]) { shade(g, x + 9, 24); B(g, x, x > -100 && x < 100 ? 116 : 156, 18, x > -100 && x < 100 ? 256 : 216, c); B(g, x - 4, 358, 26, 14, '#b8a890'); } B(g, -166, 174, 332, 14, '#7c2420'); roof(g, -122, 166, 62, 30); roof(g, 122, 166, 62, 30); B(g, -118, 112, 236, 46, sign); word(g, name, 0, 146, name.length > 9 ? 26 : 32, '#ffe08a', '#14204a'); roof(g, 0, 110, 136, 46); }
   function lamp(g, x, y, i, t) { const a = S(t / 40 + i) * 3; g.fillStyle = '#2c1a24'; g.fillRect(x, y, 2, 26); O(g, x + a, y + 38, 26, 'rgba(255,170,80,.25)'); O(g, x + a, y + 38, 14, i % 2 ? '#ffb03a' : '#e8352b', 2, 16); g.fillStyle = 'rgba(255,244,190,.7)'; g.fillRect(x + a - 5, y + 30, 5, 15); g.fillStyle = '#ffd23a'; g.fillRect(x + a - 1, y + 54, 3, 10); }
 
+  /* ---------- bục đứng được ----------
+   * buc: [[x, nửa bề ngang, cao, kiểu vẽ, ...màu/chữ]], x tính từ giữa sàn. arena.js (dapSan) dùng ba số đầu để đỡ chân võ sinh, nên hình phải khớp số.
+   * Chân đứng ở dòng y = 412 - cao, giữa mặt trên; chân bục lùi về y = 404 để người dưới đất đi ngang phía trước. */
+  const matBuc = (g, X, w, y, c, d) => { P(g, [[X - w + 9, y - 10], [X + w - 9, y - 10], [X + w, y + 6], [X - w, y + 6]], c, 2.5); g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(X - w + 10, y - 8, w * 2 - 20, 2); B(g, X - w, y + 6, w * 2, 8, d, 2.5); };
+  const bongBuc = (g, X, w) => O(g, X, 405, w + 6, 'rgba(16,8,26,.4)', 0, 7);
+  const BUC = {
+    dai(g, X, w, y, c = '#b8743c', d = '#7c4626', v = '#c8322c') { // đài gỗ: chân cột, diềm vải
+      bongBuc(g, X, w); g.fillStyle = 'rgba(16,8,26,.5)'; g.fillRect(X - w + 10, y + 14, w * 2 - 20, 388 - y); const n = Math.max(1, Math.round(w / 55)); for (let i = 0; i <= n; i++) B(g, X - w + 4 + (w * 2 - 18) * i / n, y + 12, 10, 392 - y, d, 2);
+      if (v) for (let x = X - w + 2; x < X + w - 8; x += 24) P(g, [[x, y + 14], [x + 22, y + 14], [x + 11, y + 27]], v, 1.5); matBuc(g, X, w, y, c, d); for (let x = X - w + 30; x < X + w - 12; x += 30) { g.fillStyle = 'rgba(40,16,10,.35)'; g.fillRect(x, y - 9, 2, 14); } },
+    khoi(g, X, w, y, c = '#3a78b8', d = '#28507e', chu = '', kieu = 0) { // khối đặc: thùng hàng, tủ, bồn hoa. kieu 0: gân tôn, 1: nan gỗ, 2: khối bê tông
+      bongBuc(g, X, w); B(g, X - w + 2, y + 8, w * 2 - 4, 396 - y, c, 2.5);
+      if (kieu === 0) for (let x = X - w + 12; x < X + w - 8; x += 14) { g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x, y + 16, 4, 380 - y); g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(x + 4, y + 16, 2, 380 - y); }
+      if (kieu === 1) { const m = Math.max(1, Math.round(w / 32)), k = (w * 2 - 4) / m; for (let i = 0; i < m; i++) { const x = X - w + 2 + i * k; B(g, x, y + 14, k, 390 - y, c, 2); g.strokeStyle = d; g.lineWidth = 6; g.beginPath(); g.moveTo(x + 5, y + 20); g.lineTo(x + k - 5, 398); g.stroke(); g.strokeStyle = d; g.strokeRect(x + 4, y + 18, k - 8, 382 - y); } }
+      if (kieu === 2) { g.fillStyle = 'rgba(0,0,0,.16)'; for (let q = y + 30, i = 0; q < 402; q += 18, i++) { g.fillRect(X - w + 3, q, w * 2 - 6, 2); for (let x = X - w + 20 + i % 2 * 24; x < X + w - 6; x += 48) g.fillRect(x, q - 16, 2, 16); } }
+      if (chu) { const z = Math.min(26, (396 - y) * .55); word(g, chu, X, (y + 410) / 2 + z * .36, z, '#fff6e0', '#1b1730'); } matBuc(g, X, w, y, c, d); },
+    mai(g, X, w, y, c = '#e8483a', d = '#fff6e0', chu = '') { // mái hiên: bốn cột mảnh, diềm sọc, bên dưới đi qua được
+      bongBuc(g, X, w); for (const k of [-1, 1]) B(g, X + k * (w - 14) - 4, y + 8, 8, 396 - y, '#8a92a8', 2); matBuc(g, X, w, y, c, c); const n = Math.round(w / 11), k = w * 2 / n; for (let i = 0; i < n; i++) { const q = i % 2 ? d : c, x = X - w + i * k; P(g, [[x, y + 13], [x + k, y + 13], [x + k, y + 26], [x + k / 2, y + 32], [x, y + 26]], q, 1.5); }
+      if (chu) { B(g, X - 60, y + 36, 120, 26, c, 2); word(g, chu, X, y + 56, 20, '#fff6e0', '#1b1730'); } },
+    da(g, X, w, y, c = '#a8a498', d = '#6e6a66') { // tảng đá: mặt trên phẳng, thân lởm chởm
+      bongBuc(g, X, w + 6); const Q = [[X - w + 4, y + 2]]; for (let i = 0; i <= 4; i++) Q.push([X - w - 2 - rnd(i + X) * 10, y + 10 + (394 - y) * i / 4]); for (let i = 4; i >= 0; i--) Q.push([X + w + 2 + rnd(i + X + 9) * 10, y + 10 + (394 - y) * i / 4]); Q.push([X + w - 4, y + 2]); P(g, Q, d, 2.5);
+      for (let i = 0; i < w / 9; i++) { const x = X - w + 8 + rnd(i + X * 3) * (w * 2 - 34), q = y + 16 + rnd(i + X * 5) * Math.max(4, 366 - y); P(g, [[x, q], [x + 14 + rnd(i) * 12, q - 5], [x + 22, q + 8], [x + 6, q + 13]], i % 2 ? c : 'rgba(30,26,40,.3)', 0); }
+      P(g, [[X - w + 8, y - 11], [X + w - 14, y - 10], [X + w, y + 1], [X + w - 12, y + 9], [X + 10, y + 7], [X - w + 14, y + 10], [X - w - 2, y + 1]], c, 2.5); g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(X - w + 12, y - 8, w * 2 - 34, 3); for (let i = 0; i < w / 16; i++) { g.fillStyle = '#7f9a4c'; g.fillRect(X - w + 6 + rnd(i + X) * (w * 2 - 20), y + 4, 9, 5 + rnd(i) * 7); } },
+    bay(g, X, w, y, c = '#8a96c4', d = '#39406a', v = '#38e8ff') { // tấm nổi: luồng sáng đẩy bên dưới
+      O(g, X, 405, w * .8, 'rgba(16,8,26,.35)', 0, 6); for (const k of [-.55, .55]) P(g, [[X + w * k - 13, y + 22], [X + w * k + 13, y + 22], [X + w * k + 24, 404], [X + w * k - 24, 404]], lin(g, 0, y + 20, 0, 404, [[0, v + 'aa'], [1, v + '00']]), 0);
+      for (const k of [-.55, .55]) B(g, X + w * k - 15, y + 12, 30, 11, d, 2); matBuc(g, X, w, y, c, d); g.fillStyle = v; for (let x = X - w + 8; x < X + w - 12; x += 22) g.fillRect(x, y + 9, 12, 3); }
+  };
   const WIDE = {
     /* sân võ đường: hai dãy nhà ngói, đình bát giác, môn sinh đứng xem sau tường thấp */
-    vo: { bac: 8, tong: [1, .92, .82], dat: [[-1400, 32], [-780, 32], [-600, 0], [600, 0], [780, 32], [1400, 32]], layers: [
+    vo: { buc: [[-1060, 110, 88, 'dai', '#c8844a', '#8a4a28'], [-905, 70, 48, 'dai', '#c8844a', '#8a4a28'], [-440, 95, 52, 'dai'], [440, 95, 52, 'dai'], [0, 105, 92, 'dai', '#c8844a', '#8a4a28'], [960, 120, 88, 'da', '#b8a890', '#7a6a5c']],
+      bac: 8, tong: [1, .92, .82], dat: [[-1400, 32], [-780, 32], [-600, 0], [600, 0], [780, 32], [1400, 32]], layers: [
       [.05, 'vo-xa'], [.3, 'vo-gan'],
       [1, null, (g, t, w, heat, on) => { SAN.crowd.forEach((p, i) => { for (const d of [-400, 520 + i, -1300 + i]) { const x = MID + d + p.x; if (Math.abs(x - MID) > 178) on(x, () => { g.translate(0, 8); SAN.pupil(g, { ...p, x }, t, heat); }); } }); }],
       [1, (g, w, on) => { on(MID, () => { g.translate(MID, 0); gate(g, 'VÕ ĐƯỜNG CTTT', '#a83226', '#4a1418'); });
@@ -221,7 +248,8 @@
     ] },
 
     /* mái nhà giữa Sài Gòn: các mái cao thấp khác nhau, bước qua bằng bậc bê tông */
-    pho: { bac: 8, tong: [.86, .66, .88], dat: [[-1400, 0], [-1120, 0], [-980, 24], [-600, 24], [-450, 0], [430, 0], [650, 40], [980, 40], [1160, 8], [1400, 8]], layers: [
+    pho: { buc: [[-1240, 90, 52, 'khoi', '#8a8494', '#5a5468', '', 2], [-800, 120, 88, 'mai', '#c84a6a', '#ffe0c8'], [-150, 95, 52, 'khoi', '#8a5a88', '#5c3a66', '', 2], [70, 95, 92, 'khoi', '#4a6a94', '#2e4468', 'BỒN NƯỚC'], [820, 110, 56, 'khoi', '#8a5a88', '#5c3a66', '', 2], [1270, 90, 88, 'mai', '#3a8fb0', '#ffe0c8']],
+      bac: 8, tong: [.86, .66, .88], dat: [[-1400, 0], [-1120, 0], [-980, 24], [-600, 24], [-450, 0], [430, 0], [650, 40], [980, 40], [1160, 8], [1400, 8]], layers: [
       [.12, 'pho-xa', (g, t, w) => { for (const [x, y] of [[w * .452, 36], [w * .33, 110], [w * .86, 104]]) if (S(t / 16 + x) > 0) O(g, x, y, 4, '#ff5a5a'); for (let i = 0; i < 16; i++) { const u = (t / 260 + i / 16) % 1; g.fillStyle = i % 2 ? '#ffe9a0' : '#ff8a5a'; g.fillRect(w * (.79 - u * .1), 372 - u * 96, 3, 3); } }],
       [1, (g, w, on) => { wall(g, on, w, 330, 40, '#8a5a78', '#d89a90');
         on(MID, () => { const c = MID; for (const d of [-150, -50, 50, 150]) B(g, c + d - 4, 286, 8, 40, '#38204a', 1.5); for (const y of [284, 304]) B(g, c - 176, y, 352, 6, '#38204a', 1.5); g.lineJoin = 'round'; g.font = '800 66px "Segoe UI",system-ui,sans-serif'; g.textAlign = 'center'; for (const [k, q] of [[16, '#1c1030'], [9, '#e0307a']]) { g.strokeStyle = q; g.lineWidth = k; g.strokeText('SÀI GÒN', c, 280); } g.fillStyle = '#ffffff'; g.fillText('SÀI GÒN', c, 280); g.textAlign = 'left'; });
@@ -235,7 +263,8 @@
     ] },
 
     /* sân thượng ký túc xá: sân bóng rổ giữa, bên phải bước lên sàn bồn nước, bên trái xuống sàn phơi đồ */
-    ktx: { bac: 8, tong: [1, .97, .92], dat: [[-1400, 0], [-700, 0], [-520, 16], [440, 16], [640, 44], [1400, 44]], layers: [
+    ktx: { buc: [[-1080, 110, 54, 'khoi', '#d8a468', '#94602e', '', 1], [-340, 95, 54, 'dai', '#3a8fc8', '#2a5a8a', ''], [120, 105, 90, 'khoi', '#9aa6ba', '#5c6a82', 'BỒN NƯỚC', 0], [330, 80, 50, 'khoi', '#d8a468', '#94602e', '', 1], [940, 110, 90, 'mai', '#3a8fd8', '#ffffff']],
+      bac: 8, tong: [1, .97, .92], dat: [[-1400, 0], [-700, 0], [-520, 16], [440, 16], [640, 44], [1400, 44]], layers: [
       [.1, 'ktx-xa'],
       [.34, (g, w) => { for (let i = 0; i < 16; i++) bush(g, i / 15 * w, 372, 130, 56, i * 9); dorm(g, 30, 392, 300, 5, '#f0d8a0', 'KHU A'); dorm(g, 430, 392, 230, 4, '#f4e4c0'); dorm(g, 760, 392, 320, 5, '#f0c898', 'KHU D'); dorm(g, w - 300, 392, 260, 4, '#f0d8a0', 'KHU E'); for (const x of [0, 380, 706, 1120, w - 20]) bush(g, x, 350, 96, 90, x + 3); }],
       [1, (g, w, on) => { wall(g, on, w, 326, 44, '#e6d2a8', '#fff2d8');
@@ -247,7 +276,8 @@
     ] },
 
     /* phòng máy chủ: bục giữa có lõi AI, dốc sắt thoải xuống hai dãy tủ */
-    server: { bac: 0, tong: [.86, .9, 1.04], dat: [[-1400, 0], [-640, 0], [-460, 28], [460, 28], [640, 0], [1400, 0]], layers: [
+    server: { buc: [[-1000, 110, 88, 'bay'], [-820, 70, 48, 'bay'], [-270, 95, 54, 'khoi', '#39508a', '#22305c', 'GPU 01', 0], [270, 95, 54, 'khoi', '#39508a', '#22305c', 'GPU 02', 0], [0, 105, 92, 'bay'], [980, 120, 88, 'khoi', '#39508a', '#22305c', 'BACKUP', 0]],
+      bac: 0, tong: [.86, .9, 1.04], dat: [[-1400, 0], [-640, 0], [-460, 28], [460, 28], [640, 0], [1400, 0]], layers: [
       [.16, 'server-xa'], [.42, 'server-gan', (g, t, w) => { for (let i = 0; i < 90; i++) if (S(t / (6 + i % 7) + i * 2.3) > .2) { g.fillStyle = LED[i % 5]; g.fillRect([-120, 200, 660, 980, 1520][i % 5] + 24 + rnd(i) * 250, 60 + rnd(i + 5) * 260, 4, 4); } }],
       [1, (g, w, on) => { const c = MID; g.fillStyle = '#080c22'; g.fillRect(0, -TOP, w, 104); for (let x = 0; x < w; x += 200) { B(g, x + 20, 4, 160, 12, '#dff6ff'); g.fillStyle = lin(g, 0, 16, 0, 300, [[0, 'rgba(160,220,255,.2)'], [1, 'rgba(160,220,255,0)']]); g.beginPath(); g.moveTo(x + 24, 16); g.lineTo(x + 176, 16); g.lineTo(x + 236, 300); g.lineTo(x - 36, 300); g.fill(); }
         B(g, -4, 24, w + 8, 10, '#3a4a80'); ['#ff8a4a', '#5ab4ff', '#ffd23a', '#c07aff', '#4af0a0'].forEach((q, k) => { for (let x = k * 130 - 60, i = k; x < w; x += 410 + k * 26, i++) for (const [lw, z] of [[7, OL], [4, q]]) { g.lineWidth = lw; g.strokeStyle = z; g.beginPath(); g.moveTo(x, 32); g.quadraticCurveTo(x + 60, 74 + rnd(i) * 44, x + 130, 32); g.stroke(); } });
@@ -262,7 +292,8 @@
     ] },
 
     /* cổng trường: con dốc thoải trước cổng, hàng phượng sau rào sắt */
-    truong: { bac: 0, tong: [1, .97, .92], dat: [[-1400, 0], [-980, 0], [-520, 22], [480, 22], [900, 48], [1400, 48]], layers: [
+    truong: { buc: [[-1180, 120, 90, 'mai', '#2a7fd0', '#ffffff', 'NHÀ XE'], [-385, 90, 88, 'dai', '#dfe8f2', '#2a7fd0', '#ffd23a'], [0, 110, 50, 'khoi', '#d8dee6', '#8a98aa', '', 2], [385, 85, 88, 'dai', '#dfe8f2', '#2a7fd0', '#ffd23a'], [1120, 120, 88, 'mai', '#2a7fd0', '#ffffff', 'NHÀ XE']],
+      bac: 0, tong: [1, .97, .92], dat: [[-1400, 0], [-980, 0], [-520, 22], [480, 22], [900, 48], [1400, 48]], layers: [
       [.06, 'truong-xa'],
       [.36, 'truong-uit'],
       [.5, 'truong-gan'],
@@ -278,7 +309,8 @@
     ] },
 
     /* hẻm Sài Gòn: nền xi măng chỗ cao chỗ thấp, bậc thềm trước quán */
-    hem: { bac: 7, tong: [1, .94, .86], dat: [[-1400, 21], [-1000, 21], [-860, 0], [420, 0], [600, 28], [960, 28], [1100, 7], [1400, 7]], layers: [
+    hem: { buc: [[-1190, 100, 54, 'khoi', '#c88a4a', '#84502a', '', 1], [-640, 110, 88, 'mai', '#2f8a4c', '#fff6e0', 'TẠP HOÁ'], [-300, 85, 50, 'khoi', '#c88a4a', '#84502a', '', 1], [160, 110, 92, 'mai', '#d8322c', '#fff6e0', 'CÀ PHÊ'], [898, 52, 54, 'khoi', '#c84a3a', '#86281f', '', 0], [1240, 90, 90, 'mai', '#3a8fd8', '#fff6e0', 'BIDA']],
+      bac: 7, tong: [1, .94, .86], dat: [[-1400, 21], [-1000, 21], [-860, 0], [420, 0], [600, 28], [960, 28], [1100, 7], [1400, 7]], layers: [
       [.5, 'hem-xa'],
       [1, (g, w, on) => { const c = MID, cart = (x, s, q, umb) => { shade(g, x, 84); B(g, x - 3, 226, 6, 90, '#dfe4ec', 1.5); const arc = () => { g.beginPath(); g.moveTo(x - 92, 244); g.quadraticCurveTo(x, 176, x + 92, 244); g.closePath(); }; g.save(); arc(); g.fillStyle = umb; g.fill(); g.clip(); for (const d of [-60, 0, 60]) P(g, [[x + d - 15, 246], [x + d * .1 - 2, 200], [x + d * .1 + 4, 200], [x + d + 15, 246]], '#fff6e0', 0); g.restore(); g.strokeStyle = OL; g.lineWidth = 2.5; arc(); g.stroke(); B(g, x - 74, 316, 148, 52, q, 2.5); B(g, x - 66, 282, 132, 36, '#dff4fc', 2); for (let k = 0; k < 6; k++) O(g, x - 52 + k * 21, 306, 11, k % 2 ? '#e8a44a' : '#d88a34', 1.6, 6); word(g, s, x, 350, 26, '#ffe04a', '#5a1418'); for (const d of [-46, 46]) { O(g, x + d, 372, 13, '#2c2a38', 2); O(g, x + d, 372, 5, '#c4ccd8'); } };
         for (const [x, ...a] of [[-20, 'BÁNH MÌ', '#d8322c', '#e8483a'], [-1080, 'BÚN RIÊU', '#2f8a4c', '#3a8fd8'], [780, 'KEM', '#3a8fd8', '#ff8ab0']]) on(c + x, () => cart(c + x, ...a));
@@ -289,7 +321,8 @@
     ] },
 
     /* đỉnh núi: võ đài trên cùng, bậc đá đi xuống hai bên có chiếu nghỉ */
-    may: { bac: 8, tong: [1, .97, .92], dat: [[-1400, 0], [-1040, 0], [-900, 24], [-680, 24], [-500, 48], [500, 48], [680, 24], [900, 24], [1040, 0], [1400, 0]], layers: [
+    may: { buc: [[-1220, 110, 88, 'da'], [-790, 90, 54, 'da'], [-330, 95, 54, 'da'], [0, 100, 94, 'da', '#b8b2a4', '#77726c'], [330, 95, 54, 'da'], [790, 90, 54, 'da'], [1220, 110, 88, 'da']],
+      bac: 8, tong: [1, .97, .92], dat: [[-1400, 0], [-1040, 0], [-900, 24], [-680, 24], [-500, 48], [500, 48], [680, 24], [900, 24], [1040, 0], [1400, 0]], layers: [
       [.12, 'may-xa', (g, t, w) => { for (let i = 0; i < 7; i++) { const x = (rnd(i) * 1100 + t * (.35 + rnd(i + 2) * .2)) % (w + 120) - 60, y = 70 + rnd(i + 5) * 90 + S(t / 50 + i) * 8, f = S(t / 7 + i * 2) * 7; g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 13, y - f); g.quadraticCurveTo(x - 5, y - 3, x, y); g.quadraticCurveTo(x + 5, y - 3, x + 13, y - f); g.stroke(); g.fillStyle = '#e84a3a'; g.fillRect(x + 4, y - 1, 5, 2); } }],
       [.3, null, (g, t, w) => cloudSea(g, t * .18, 330, w, 1)], [.42, 'may-gan'], [.75, null, (g, t, w) => cloudSea(g, -t * .3, 372, w, 2)],
       [1, (g, w, on) => { const c = MID;
@@ -301,7 +334,8 @@
     ] },
 
     /* cầu cong bên sông Hàn: mặt cầu vồng nhẹ ở giữa */
-    rong: { bac: 0, tong: [.74, .7, .98], dat: [[-1400, 0], [-1160, 6], [-880, 22], [-600, 38], [-380, 44], [380, 44], [600, 38], [880, 22], [1160, 6], [1400, 0]], layers: [
+    rong: { buc: [[-1320, 50, 50, 'khoi', '#d8a468', '#94602e', '', 1], [-908, 80, 90, 'mai', '#e8352b', '#fff6e0', 'BẮP NƯỚNG'], [-385, 80, 54, 'khoi', '#c8862a', '#7c4a1c', '', 1], [-190, 100, 90, 'dai', '#d8b04a', '#8a5a24', '#c8322c'], [240, 95, 54, 'khoi', '#c8862a', '#7c4a1c', '', 1], [890, 90, 90, 'mai', '#3fb8a8', '#fff6e0', 'NƯỚC MÍA']],
+      bac: 0, tong: [.74, .7, .98], dat: [[-1400, 0], [-1260, 0], [-1000, 24], [-720, 24], [-480, 44], [480, 44], [720, 24], [1000, 24], [1260, 0], [1400, 0]], layers: [
       [.24, 'rong-xa', (g, t, w, heat) => { fireworks(g, t, w, heat); g.fillStyle = 'rgba(255,240,210,.55)'; for (let i = 0; i < 40; i++) if (S(t / 14 + i * 1.9) > .1) g.fillRect(rnd(i) * w, 400 + rnd(i + 4) * 50, 8 + rnd(i + 1) * 16, 2);
         const X = 716, Y = 88, u = heat > .45 ? (t % 150) / 110 : (t % 560) / 130; if (u < 1) for (let i = 0; i < 46; i++) { const k = (i / 46 + t / 34) % 1, r = (6 + k * 34) * Math.min(1, u * 6) * Math.min(1, (1 - u) * 5); if (r > 1) O(g, X - k * 260, Y + S(i * 2.4 + t / 6) * k * 34 - k * k * 40, r, k < .25 ? 'rgba(255,250,210,.9)' : k < .5 ? 'rgba(255,206,70,.75)' : k < .78 ? 'rgba(255,120,30,.5)' : 'rgba(150,40,40,.28)'); } }],
       [1, (g, w, on) => { const c = MID; each(on, w, 32, (x, i) => { B(g, x, 334, 32, 7, '#e9edf6', 0); B(g, x, 362, 32, 9, '#a9b2c8', 0); g.fillStyle = OL; g.fillRect(x, 332, 32, 2); g.fillStyle = '#c8d0e2'; for (const k of [4, 20]) g.fillRect(x + k, 341, 4, 21); if (i % 4 === 0) B(g, x - 6, 326, 12, 46, '#c8d0e2', 1.5); });
@@ -312,7 +346,8 @@
     ] },
 
     /* bè gỗ trên vịnh: mấy tấm bè nối nhau bằng ván dốc, bè nổi cao thấp khác nhau */
-    halong: { bac: 0, tong: [.98, .78, .72], dat: [[-1400, 4], [-1060, 4], [-960, 20], [-560, 20], [-460, 0], [400, 0], [500, 18], [860, 18], [1000, 0], [1400, 0]],
+    halong: { buc: [[-1230, 110, 54, 'khoi', '#a8703c', '#6a4022', '', 1], [-760, 110, 90, 'mai', '#4a8a96', '#ffe0a0'], [-250, 95, 52, 'khoi', '#a8703c', '#6a4022', '', 1], [-20, 105, 92, 'dai', '#b8743c', '#6e4024', '#e8a03a'], [250, 80, 50, 'khoi', '#a8703c', '#6a4022', '', 1], [690, 110, 90, 'mai', '#c8583a', '#ffe0a0'], [1200, 110, 54, 'khoi', '#a8703c', '#6a4022', '', 1]],
+      bac: 0, tong: [.98, .78, .72], dat: [[-1400, 4], [-1060, 4], [-960, 20], [-560, 20], [-460, 0], [400, 0], [500, 18], [860, 18], [1000, 0], [1400, 0]],
       san: (g, w) => { g.fillStyle = lin(g, 0, BACK, 0, LIP, [[0, '#a87848'], [1, '#6e452c']]); g.fillRect(0, BACK, w, LIP - BACK); for (let r = 0; r < 5; r++) { const y0 = [366, 377, 390, 405, 422][r], y1 = [377, 390, 405, 422, 440][r]; for (let i = -1; i < w / 130 + 1; i++) { const x = i * 130 + (r * 47) % 130 + rnd(i + r * 9) * 20; g.fillStyle = ['rgba(255,220,160,.16)', 'rgba(60,24,14,.16)', 'rgba(0,0,0,0)'][Math.abs(i + r) % 3]; g.fillRect(x, y0, 130, y1 - y0); g.fillStyle = '#4a2a1e'; g.fillRect(x, y0, 2, y1 - y0); g.fillRect(x + 6, y0 + 4, 3, 2); } g.fillStyle = '#4a2a1e'; g.fillRect(0, y0, w, 2); } grain(g, 0, BACK, w, LIP - BACK, 700, 'rgba(60,24,14,.3)', 14);
         g.fillStyle = '#5a3422'; g.fillRect(0, LIP, w, 16); g.fillStyle = '#8a5a36'; g.fillRect(0, LIP, w, 3); g.fillStyle = '#1c4a5c'; g.fillRect(0, LIP + 16, w, 90); for (let x = 10; x < w; x += 76) { O(g, x + 26, LIP + 26, 30, '#2a6ab0', 2, 13); g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(x + 8, LIP + 18, 34, 3); } },
       layers: [
@@ -326,7 +361,8 @@
     ] },
 
     /* trạm không gian: bệ hạ cánh giữa, dốc thép lên hai khoang bên */
-    vutru: { bac: 0, dat: [[-1400, 36], [-640, 36], [-440, 0], [440, 0], [640, 36], [1400, 36]],
+    vutru: { buc: [[-1000, 120, 92, 'bay'], [-790, 70, 50, 'bay'], [-280, 95, 54, 'bay'], [0, 100, 96, 'bay', '#a8b4dc', '#454e80', '#ffb43a'], [280, 95, 54, 'bay'], [1000, 120, 92, 'bay'], [790, 70, 50, 'bay']],
+      bac: 0, dat: [[-1400, 36], [-640, 36], [-440, 0], [440, 0], [640, 36], [1400, 36]],
       san: (g, w) => { g.fillStyle = lin(g, 0, BACK, 0, LIP, [[0, '#4a5480'], [.35, '#6a76a6'], [1, '#434c78']]); g.fillRect(0, BACK, w, LIP - BACK); const Y = [366, 380, 398, 418, 440]; for (let r = 0; r < 4; r++) for (let x = (r % 2) * 50; x < w; x += 100) { g.fillStyle = '#262c4c'; g.fillRect(x, Y[r], 2, Y[r + 1] - Y[r]); g.fillRect(x, Y[r], 100, 2); g.fillStyle = 'rgba(210,226,255,.16)'; g.fillRect(x + 3, Y[r] + 2, 94, 2); g.fillStyle = '#262c4c'; for (const a of [7, 91]) g.fillRect(x + a, Y[r] + 6, 3, 3); } grain(g, 0, BACK, w, LIP - BACK, 700, 'rgba(20,24,50,.3)', 8);
         for (let x = 0; x < w; x += 28) P(g, [[x, 432], [x + 14, 432], [x + 6, 440], [x - 8, 440]], '#ffc83a', 0); g.fillStyle = '#2c3458'; g.fillRect(0, LIP, w, 90); for (let x = 0; x < w; x += 70) { B(g, x + 4, LIP + 6, 62, 34, '#39406a', 1.5); g.fillStyle = '#5a6488'; g.fillRect(x + 8, LIP + 9, 54, 2); } },
       layers: [
@@ -363,7 +399,7 @@
   }
   const half = (w, h) => { const c = mk(w >> 1, h + TOP >> 1), q = c.getContext('2d'); q.scale(.5, .5); q.translate(0, TOP); return [c, q]; };
   function build(id, L) {
-    const M = WIDE[id], w = Math.ceil(W + 2 * ROOM * L[0]), [c, q] = half(w, H); L[1](q, w, onFor(q, id)); gom(c, M); L.cv = c; if (L[0] < 1) return;
+    const M = WIDE[id], w = Math.ceil(W + 2 * ROOM * L[0]), [c, q] = half(w, H); const on = onFor(q, id); L[1](q, w, on); if (L[0] === 1) for (const [x, n, cao, kieu, ...a] of [...M.buc].sort((a, b) => b[2] - a[2])) on(MID + x, () => BUC[kieu](q, MID + x, n, 412 - cao, ...a)); gom(c, M); L.cv = c; if (L[0] < 1) return;
     // mặt đất: vẽ phẳng một tấm, rồi nhấc từng cột theo độ cao
     const [f, z] = half(w, H + 80), fw = f.width, b = BACK + TOP >> 1, l = LIP + TOP >> 1;
     if (M.san) { M.san(z, w); gom(f, M); } else { z.setTransform(1, 0, 0, 1, 0, 0); const s = pic(id + '-san'), e = pic(id + '-bo'); for (let x = 0; x < fw; x += s.width) z.drawImage(s, x, b); for (let x = 0; x < fw; x += e.width) for (const y of [l, l + e.height, l + 2 * e.height]) z.drawImage(e, x, y); }
