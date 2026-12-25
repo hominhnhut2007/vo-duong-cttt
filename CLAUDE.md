@@ -22,3 +22,11 @@ Lấy dáng chạy hiện tại làm chuẩn (mẫu tham khảo: Run và Sprint 
 - Chạy: đặt gót, lăn bàn, nhón mũi; rời đất thì hất gót ra sau trước, thu gối, rồi mới vươn ống chân. Người nén xuống khi chạm đất, bật lên khi bay. Dùng sẵn `CHAY` (chạy thường) hoặc `RUT` (nước rút) trong `game-pk/shared/motion.js`, không tự vẽ bước mới.
 - Số đo trong `KHUNG.RIG` (`shared/khung-xuong.js`) phải khớp đúng khớp trong hình vẽ, lệch thì người bị hụt mỗi bước.
 - Chọn kiểu theo ngoại hình: giáp nặng, vũ khí nặng thì bước nặng (`NHIP`); thần, siêu nhân, bóng ma thì bay hoặc lướt (`BAY`); võ sĩ thì nhún bước võ.
+
+### Luật đòn đánh (mọi nhân vật, mọi dạng, cả người hỗ trợ)
+
+- **Không gây được sát thương thì không gây được choáng.** Đối thủ đang không thể bị nhắm hoặc không mất máu (đang lướt, vừa phá combo, vừa đứng dậy, biến hình, tàng hình, Hư Hóa, Bất Khả Xúc, né hay gạt được đòn, khiên nuốt trọn đòn, nhảy qua đòn) thì đòn đó không được làm họ khựng, choáng, ngã, bị nhấc, bị kéo, bị khoá chiêu hay chói mắt. Chỉ cảnh ultimate được theo kịch bản.
+- Chiêu giữ, kéo, nhấc phải hỏi đòn mở đầu có trúng thật không (`trung()`, `grab()`, `land()` trả về đúng) rồi mới `giu()`, `play('hit')`. `proxy()` trong `dau/arena.js` là lớp chặn cuối: đừng đi vòng qua nó. Thêm kiểu bất tử mới thì khai vào `batKha()`.
+- **Ngã xong đứng dậy được bất tử 0,3 giây** (`DAY`), không đè đánh tiếp được.
+- **Không spam chiêu:** dùng lại đúng chiêu vừa ra phải chờ 2 giây (`LAP`) từ lúc chiêu đó xong, đổi sang chiêu khác chờ 0,75 giây. Nối chiêu trong combo và lần bấm tiếp của một chiêu đang mở thì không tính. Chiêu mới không được tự bỏ qua hai mốc này.
+- Kiểm tra khi thêm hoặc sửa chiêu: mở sân đấu, dán `await import('./choang.test.js')` vào console, phải ra 0 chiêu vi phạm.
