@@ -378,7 +378,7 @@ function power(A, O, me, dmg, otg, sup, tag) {
   if (A.id === 'khoax' && !A.ult()) dmg *= (window.KHOAX_BAL || [1.95, 2.6])[me.form - 1]; // cân bằng theo đấu thử
   if (A.id === 'apollo' && !A.ult()) dmg *= (window.APOLLO_BAL || APOLLO_BAL)[me.form - 1]; // cân bằng theo đấu thử
   if (A.id === 'khoi' && !A.ult()) dmg *= (window.KHOI_BAL || KHOI_BAL)[me.form - 1]; // cân bằng theo đấu thử
-  if (A.id === 'nguyen' && !A.ult()) dmg *= (window.NGUYEN_BAL || [1.75, 1.45])[me.form - 1]; // cân bằng theo đấu thử
+  if (A.id === 'nguyen' && !A.ult()) dmg *= (window.NGUYEN_BAL || [1.9, 1.55])[me.form - 1]; // cân bằng theo đấu thử
   if (sup) dmg *= SUP[A.id].k;
   return dmg;
 }
