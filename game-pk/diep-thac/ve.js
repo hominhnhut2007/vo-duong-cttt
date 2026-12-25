@@ -7,17 +7,23 @@ const sharp = im => { // phóng 3 lần không nội suy rồi mới thu về c�
 const FX3 = {}; // bản giáp thức tỉnh (thép xám Grey Knight) và bản tối cho tay phía sau
 const GREY3 = [[8, 10, 16], [30, 36, 46], [66, 76, 92], [112, 126, 144], [172, 186, 202], [238, 246, 252]]; // xám bạc ánh xanh thép; viền vàng, chữ nổi, sáp đỏ giữ nguyên
 const steel3 = (r, gg, b) => { const v = clamp((r * .3 + gg * .59 + b * .11) / 146, 0, 1) ** .86 * 4.99, i = v | 0, f = v - i; return [0, 1, 2].map(j => GREY3[i][j] + (GREY3[i + 1][j] - GREY3[i][j]) * f); };
-function sheet(M, kind) {
-  const im = HK === 2 ? M.hd : M.lo; if (!kind) return HK === 2 ? sharp(im) : im;
+const sheet = (M, kind) => { const im = raw(M, kind); return im && HK === 2 ? sharp(im) : im; };
+function raw(M, kind) { // cả tấm ở cỡ gốc, đã đổi màu theo kind
+  const im = HK === 2 ? M.hd : M.lo; if (!kind) return im;
   const k = kind + HK; if (FX3[k]) return FX3[k]; if (!im.complete || !im.naturalWidth) return null;
   const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const q = c.getContext('2d'); q.drawImage(im, 0, 0); const d = q.getImageData(0, 0, c.width, c.height), a = d.data;
   for (let i = 0; i < a.length; i += 4) { const b = a[i + 2] > a[i] + 10 && !(a[i + 1] - a[i] > 62 && a[i + 2] > 180) /* đèn điện giữ màu xanh */; if (kind.includes('s') && b) { const q = steel3(a[i], a[i + 1], a[i + 2]); a[i] = q[0]; a[i + 1] = q[1]; a[i + 2] = q[2]; } if (kind.includes('d')) for (let j = 0; j < 3; j++) a[i + j] *= .74; }
-  q.putImageData(d, 0, 0); c.complete = true; c.naturalWidth = c.width; c.naturalHeight = c.height; return FX3[k] = HK === 2 ? sharp(c) : c;
+  q.putImageData(d, 0, 0); c.complete = true; c.naturalWidth = c.width; c.naturalHeight = c.height; return FX3[k] = c;
+}
+// mỗi mảnh cắt sẵn ra một tấm nhỏ rồi dùng lại: vẽ từ tấm lớn 2000 x 3300 thì mỗi khung hình mất gấp nhiều lần
+function cell(M, n, kind) {
+  const k = n + '|' + (kind || '') + HK, C = M.cell || (M.cell = {}); if (C[k]) return C[k]; const im = raw(M, kind); if (!im || !im.complete || !im.naturalWidth) return null;
+  const P = M.P[n], z = HK === 2 ? 6 : 1, q0 = HK === 2 ? 2 : 1, c = document.createElement('canvas'); c.width = P[2] * z; c.height = P[3] * z; const q = c.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(im, P[0] * q0, P[1] * q0, P[2] * q0, P[3] * q0, 0, 0, c.width, c.height); return C[k] = c;
 }
 function mp(M, n, x, y, a, kind) { // đặt mảnh n: gốc mảnh ở (x, y), xoay tới góc a
-  const P = M.P[n], im = sheet(M, kind), k = HK === 2 ? 6 : 1; if (!im) return; const r = a === undefined ? 0 : -(a - P[6]) * R, sn = v => HK === 2 ? Math.round(v * 2) / 2 : Math.round(v);
-  if (Math.abs(r) < .035) return g.drawImage(im, P[0] * k, P[1] * k, P[2] * k, P[3] * k, sn(x - P[4]), sn(y - P[5]), P[2], P[3]);
-  g.save(); g.translate(sn(x), sn(y)); g.rotate(r); g.drawImage(im, P[0] * k, P[1] * k, P[2] * k, P[3] * k, -P[4], -P[5], P[2], P[3]); g.restore();
+  const P = M.P[n], im = cell(M, n, kind); if (!im) return; const r = a === undefined ? 0 : -(a - P[6]) * R, sn = v => HK === 2 ? Math.round(v * 2) / 2 : Math.round(v);
+  if (Math.abs(r) < .035) return g.drawImage(im, sn(x - P[4]), sn(y - P[5]), P[2], P[3]);
+  g.save(); g.translate(sn(x), sn(y)); g.rotate(r); g.drawImage(im, -P[4], -P[5], P[2], P[3]); g.restore();
 }
 const LEN = (J, a, b) => Math.hypot(J[a][0] - J[b][0], J[a][1] - J[b][1]);
 const turn = (v, t) => [v[0] * Math.cos(t) - v[1] * Math.sin(t), v[0] * Math.sin(t) + v[1] * Math.cos(t)];
