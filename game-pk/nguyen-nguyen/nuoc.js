@@ -47,12 +47,12 @@ function cong(P) {
  * tan = 1: mờ dần về đuôi (chồng các đoạn ngắn dần); 0: đều cả dải (nét vẽ tự thuôn hai đầu). [mx, my]: hướng vân trôi. */
 function dong(P, w, C, al = 1, tan = 0, mx = 1, my = .35) {
   const A = g.globalAlpha, O = g.globalCompositeOperation, n = P.length, doan = tan ? [[1, .34], [.78, .3], [.55, .22], [.32, .14]] : [[1, 1]]; if (n < 3) return;
-  const gon = u => 1 + .2 * Math.sin(u * n * .23 - T * .31) + .13 * Math.sin(u * n * .51 + T * .22 + 2), lech = u => .3 * Math.sin(u * n * .17 - T * .19 + 1) + .16 * Math.sin(u * n * .43 + T * .27); C.mau.setTransform(new DOMMatrix([.62, 0, 0, .62, -mx * T * 2.1 % 79.36, -my * T * 2.1 % 79.36]));
+  const hot = C === FIRE, gon = u => 1 + .2 * Math.sin(u * n * .23 - T * .31) + .13 * Math.sin(u * n * .51 + T * .22 + 2), lech = u => .3 * Math.sin(u * n * .17 - T * .19 + 1) + .16 * Math.sin(u * n * .43 + T * .27); C.mau.setTransform(new DOMMatrix([.62, 0, 0, .62, -mx * T * 2.1 % 79.36, -my * T * 2.1 % 79.36]));
   for (const [q, k] of doan) { const m = Math.max(3, Math.round(n * q)), S = m === n ? P : P.slice(0, m), v = q === 1 ? u => w(u) * gon(u) : u => w(u * q) * gon(u * q) * Math.min(1, (1 - u) * 3.5), l = u => lech(u * q), a = al * k; g.globalAlpha = A;
-    g.globalCompositeOperation = 'lighter'; band(S, u => v(u) * 2.3, C.vien, .1 * a, l); band(S, u => v(u) * 1.55, C.vien, .2 * a, l);
-    g.globalCompositeOperation = 'source-over'; band(S, u => v(u) * 1.12 + .5, C.vien, .6 * a, l); band(S, v, C.lot, .85 * a, l);
-    g.globalCompositeOperation = 'lighter'; band(S, v, C.than, .38 * a, l); band(S, u => v(u) * .94, C.mau, (C === FIRE ? .62 : .95) * a, l); }
-  g.globalAlpha = A; if (tan) { const S = P.slice(0, Math.max(3, n * .24 | 0)); band(S, u => w(u * .24) * .75 * (1 - u) ** .8, C === FIRE ? C.van[0] : C.van[1], .4 * al); band(S, u => w(u * .24) * .4 * (1 - u), C.loi, .8 * al); } else band(P, u => w(u) * .16 + .1, C.loi, .7 * al, u => lech(u) * 3);
+    g.globalCompositeOperation = 'lighter'; band(S, u => v(u) * 2.3, C.quang, (hot ? .05 : .1) * a, l); band(S, u => v(u) * 1.55, C.quang, (hot ? .1 : .2) * a, l);
+    g.globalCompositeOperation = 'source-over'; band(S, u => v(u) * (hot ? 1 : 1.12) + (hot ? .45 : .5), C.vien, (hot ? .5 : .6) * a, l); band(S, v, C.lot, hot ? Math.min(.96, 1.9 * a) : .85 * a, l);
+    g.globalCompositeOperation = 'lighter'; band(S, v, C.than, (hot ? .5 : .38) * a, l); band(S, u => v(u) * .94, C.mau, (hot ? .5 : .95) * a, l); }
+  g.globalAlpha = A; if (tan) { const S = P.slice(0, Math.max(3, n * .24 | 0)); band(S, u => w(u * .24) * .75 * (1 - u) ** .8, hot ? C.van[0] : C.van[1], (hot ? .28 : .4) * al); band(S, u => w(u * .24) * (hot ? .22 : .4) * (1 - u), C.loi, .8 * al); } else band(P, u => w(u) * (hot ? .09 : .16) + .1, C.loi, .7 * al, u => lech(u) * 3);
   g.globalAlpha = A; g.globalCompositeOperation = O;
 }
 function ribbonDraw(a) {
@@ -63,7 +63,7 @@ function ribbonDraw(a) {
     const P = cong(D), m = P.length - 1, dau = clamp(song * 1.15, 0, 1), w = u => { const p = P[Math.min(m, u * m | 0)], nhanh = clamp(p[2] / 20, 0, 1); return (2.6 + 3.2 * f + 4 * nhanh) * (.42 + .58 * Math.sin(Math.min(1, u * 3.2) * 1.571)) * (1 - u) ** .95 * clamp(p[3] * 1.8, 0, 1) * (.45 + .55 * dau); };
     const e = P[Math.min(m, 8)], dx = P[0][0] - e[0], dy = P[0][1] - e[1], l = Math.hypot(dx, dy) || 1; dong(P, w, C, (.86 + .14 * f) * dau, 1, -dx / l, -dy / l);
     const dai = clamp((m - 10) / 24, 0, 1) * dau; if (dai > .05) for (let j = 0; j < 2; j++) { const X = P.map(([x, y], i) => { const b = P[Math.max(0, i - 1)], c = P[Math.min(m, i + 1)], l = Math.hypot(c[0] - b[0], c[1] - b[1]) || 1, u = i / m, o = Math.sin(u * (6 + j * 2.7) - T * .16 + j * 2.6 + s) * (3 + 8 * u) * Math.min(1, u * 5); return [x - (c[1] - b[1]) / l * o, y + (c[0] - b[0]) / l * o]; }); // tia mảnh tách khỏi thân
-      band(X, u => 1.5 * (1 - u) + .1, C.vien, .5 * dai); g.globalCompositeOperation = 'lighter'; band(X, u => .7 * (1 - u) ** .8 + .1, C.van[1], .75 * dai); g.globalCompositeOperation = 'source-over'; } } g.restore();
+      band(X, u => 1.5 * (1 - u) + .1, C.quang, .5 * dai); g.globalCompositeOperation = 'lighter'; band(X, u => .7 * (1 - u) ** .8 + .1, C === FIRE ? C.van[0] : C.van[1], .75 * dai); g.globalCompositeOperation = 'source-over'; } } g.restore();
 }
 // giọt nước (dạng 3: tàn lửa bay lên) văng theo quán tính
 function drops(x, y, n, C, dx = 0, dy = -1, sp = 4, life = 22) {

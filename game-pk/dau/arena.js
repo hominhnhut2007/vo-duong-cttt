@@ -771,7 +771,7 @@ function hud() {
     const cx = X(22), cy = 22;
     ctx.beginPath(); ctx.arc(cx, cy, 19, 0, 6.283); ctx.fillStyle = '#5e1c20'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#e0b048'; ctx.stroke();
     ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, 17, 0, 6.283); ctx.clip(); ctx.fillStyle = '#f2e4c8'; ctx.fillRect(cx - 18, cy - 18, 36, 36);
-    const hx = HEAD[s.id]; face(s.id, cx - 17, cy - 17, hx - 17, (HEADY[s.id] || 0) + 2, 34, 34, 34, 34, (FACE[s.id] > 0) === r); ctx.restore();
+    const mid = matCua(s), hx = HEAD[mid]; face(mid, cx - 17, cy - 17, hx - 17, (HEADY[mid] || 0) + 2, 34, 34, 34, 34, (FACE[mid] > 0) === r); ctx.restore();
     // tên, dạng 2, sẵn sàng biến hình
     outlined(s.label + (m.form >= 2 ? ' · DẠNG ' + m.form : m.xich ? ' · DẠNG 3' : '') + (RULES.hp[s.slot] !== 100 ? ' · MÁU ' + RULES.hp[s.slot] + '%' : ''), r ? 800 - 46 : 46, 36, 10, col, r ? 'right' : 'left');
     if (s.route()) outlined('J+K BIẾN HÌNH', r ? 800 - 46 : 46, 49, 10, Date.now() % 600 < 300 ? '#ffe04a' : '#fff6e0', r ? 'right' : 'left');
@@ -779,7 +779,7 @@ function hud() {
     // góc dưới: chân dung nhỏ, cấp năng lượng, thanh năng lượng, thanh riêng dạng 1
     const px = r ? 800 - 8 - 20 : 8, py = 424;
     ctx.fillStyle = '#5e1c20'; ctx.fillRect(px - 2, py - 2, 24, 24); ctx.fillStyle = '#f2e4c8'; ctx.fillRect(px, py, 20, 20);
-    ctx.save(); ctx.beginPath(); ctx.rect(px, py, 20, 20); ctx.clip(); face(s.id, px, py, hx - 10, (THUMBY[s.id] ?? HEADY[s.id] ?? 0) + 2, 20, 20, 20, 20, (FACE[s.id] > 0) === r); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(px, py, 20, 20); ctx.clip(); face(mid, px, py, hx - 10, (THUMBY[mid] ?? HEADY[mid] ?? 0) + 2, 20, 20, 20, 20, (FACE[mid] > 0) === r); ctx.restore();
     const lv = Math.floor(m.en / 100), lx = r ? 800 - 34 - 14 : 34;
     ctx.fillStyle = '#5e1c20'; ctx.fillRect(lx - 2, py - 2, 18, 24); ctx.fillStyle = '#1a0a10'; ctx.fillRect(lx, py, 14, 20);
     outlined(String(lv), lx + 7, py + 15, 13, lv >= 3 ? '#fff6c0' : '#ffe04a', 'center');
@@ -882,8 +882,9 @@ function liveBg() {
   crowdHeat(); if (T0 % 2 || liveCv.old !== mapIdx) { SAN.draw(liveCtx, heat); liveCv.old = mapIdx; } return liveCv; // nền chạy 30 hình/giây, nhường sức máy cho hai người đấu
 }
 // tâm đầu (theo trục ngang) trong ảnh assets/vs-*.png (tính trên ảnh gốc, chưa lật) và hướng mặt của ảnh đó; thêm võ sinh mới thì thêm một dòng
-const HEAD = { khuong: 40, thac: 45, thac3: 45, nhut: 42, long: 46, rage: 27, khoi: 44, tuan: 42, khoa: 46, khoax: 47, nhiem: 30, apollo: 37, nguyen: 50 }, HEADY = { nguyen: 2, khuong: 4, nhut: 6, rage: 0, long: 6, khoi: 8 }, FACE = { khuong: 1, thac: 1, thac3: 1, nhut: -1, long: 1, rage: 1, khoi: 1, tuan: 1, khoa: 1, khoax: 1, nhiem: 1, apollo: 1, nguyen: 1 };
-const THUMBY = { apollo: 10, nguyen: 10, khuong: 13, thac: 9, long: 10, rage: 9, nhiem: 14, khoax: 15, tuan: 9, khoa: 9 }; // ô chọn nhỏ: hạ khung xuống cho thấy mặt, không chỉ thấy tóc
+const HEAD = { khuong: 40, thac: 45, thac3: 45, nhut: 42, long: 46, rage: 27, khoi: 44, tuan: 42, khoa: 46, khoax: 47, nhiem: 30, apollo: 37, nguyen: 50, nguyen2: 77, nguyen3: 50 }, HEADY = { nguyen: 2, nguyen2: 12, nguyen3: 2, khuong: 4, nhut: 6, rage: 0, long: 6, khoi: 8 }, FACE = { khuong: 1, thac: 1, thac3: 1, nhut: -1, long: 1, rage: 1, khoi: 1, tuan: 1, khoa: 1, khoax: 1, nhiem: 1, apollo: 1, nguyen: 1, nguyen2: 1, nguyen3: 1 };
+const THUMBY = { apollo: 10, nguyen: 10, nguyen2: 20, nguyen3: 10, khuong: 13, thac: 9, long: 10, rage: 9, nhiem: 14, khoax: 15, tuan: 9, khoa: 9 }; // ô chọn nhỏ: hạ khung xuống cho thấy mặt, không chỉ thấy tóc
+const matCua = s => { if (s.id !== 'nguyen') return s.id; art('vs-nguyen2'); art('vs-nguyen3'); const m = s.me(); return m.form === 2 ? 'nguyen2' : m.xich ? 'nguyen3' : 'nguyen'; }; // ô mặt trên thanh máu đổi theo dạng (Nguyên Nguyễn)
 const VS_ALIAS = { thac3: 'thac' }, vsName = id => 'vs-' + (VS_ALIAS[id] || id); // dạng khác của cùng một người dùng chung ảnh
 HEAD.thac3 = HEAD.thac; FACE.thac3 = FACE.thac;
 const MENU = DIEN.IDS, MENU_DESC = { cpu: 'Một mình đấu với máy', '2p': 'Hai người chung một bàn phím', net: 'Tạo phòng, gửi mã cho bạn ở xa', watch: 'Ngồi xem hai máy đấu nhau', train: 'Đánh mộc nhân, tập combo thoải mái', keys: 'Xem phím của người 1 và người 2', opts: 'Máu, thời gian, âm thanh, hình ảnh' };
