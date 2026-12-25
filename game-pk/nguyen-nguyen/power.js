@@ -108,7 +108,7 @@ function ghosts() { }
 
 /* ---------- khí quanh người ---------- */
 function auraBack(a) {
-  if (a.form === 1) { if (a.xich && !['down', 'lose'].includes(a.an)) for (let i = 0; i < 4; i++) { const q = (T * .8 + i * 21) % 84; g.globalAlpha = .2 * (1 - q / 84); disc(a.x + Math.sin(i * 2.6 + T / 24) * 15, GY - a.alt - 60 - q, 4 + q * .1, '#ffd2b0'); } g.globalAlpha = 1; return; }
+  if (a.form === 1) { if (a.xich && !['down', 'lose'].includes(a.an)) for (let i = 0; i < 7; i++) { const q = (T * (.7 + .3 * hash(i)) + i * 23) % 96, x = a.x + Math.sin(i * 2.6 + T / 26) * (30 - q * .12); g.globalAlpha = Math.sin(q / 96 * 3.14) * .9; cell(x, GY - a.alt - 16 - q * 1.15, i % 3 ? 2 : 3, i % 2 ? '#fb923c' : '#dc2626'); } g.globalAlpha = 1; return; }
   if (!['down', 'lose'].includes(a.an) && (a.pose.al ?? 1) > .4) { const n = 6 + rage(a) * 6 | 0, x = a.x + (a.pose.x || 0) * SPRK * a.face, y = GY - a.alt; for (let i = 0; i < n; i++) { const q = (T * (1 + rage(a)) + i * 97 / n) % 97, px = x + Math.sin(i * 2.4 + T / 22) * (26 - q * .1); g.globalAlpha = .5 * (1 - q / 97); disc(px, y - 12 - q * 1.35, 7 * (1 - q / 130), i % 3 ? BK : CRIM); } for (let i = 0; i < 4; i++) { const q = (T * 1.7 + i * 27) % 106; g.globalAlpha = 1 - q / 106; cell(x + Math.sin(i * 3.1 + T / 15) * 34, y - 8 - q * 1.2, 2, i % 2 ? EMBER : RED); } g.globalAlpha = 1; }
 }
 function auraFront(a) {

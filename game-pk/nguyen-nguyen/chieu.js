@@ -1,7 +1,7 @@
 /* Chiêu mới của Nguyên Nguyễn: K+U, K+I ở dạng 1 (Xích Lưu dùng chung) và Berserk, W+I và S+I dạng 1, W+I Berserk. Khung chung: shared/bo-phim.js */
 {
   const { P, them, trung, nguc, gan, treo, lao, no, giu, ten } = BOPHIM, bay = BOPHIM.dan; BOPHIM.hs = [1.6, 1.42, 1]; BOPHIM.wuTroi = 1; // Berserk: W+U giữa trời vẫn là Guillotine
-  const day = (Pt, w, C) => { band(Pt, u => w(u) + 2, C.deep, .55); band(Pt, w, C.a, .8); band(Pt, u => w(u) * .55, C.b, .8, .7); band(Pt, u => w(u) * .16 + .4, C.w, .95, -4); }; // dải nước ba lớp
+  const day = (Pt, w, C) => dong(Pt, u => w(u) * .95, C, g.globalAlpha); // cùng dòng nước có vân với vệt tay, xem dong() ở nuoc.js
   /* sóng nước đứng: chân ở (x, GY), cao h, cuộn đầu về phía f */
   const song = (x, h, w, t, C, f) => { if (h < 8) return; for (const [m, c, al] of [[1, C.deep, .8], [.86, C.a, .9], [.62, C.b, .75]]) { g.globalAlpha = al; g.fillStyle = c; g.beginPath(); g.moveTo(x - f * w * 1.5 * m, GY + 4); g.quadraticCurveTo(x - f * w * .5, GY - h * .5 * m, x - f * w * .1, GY - h * m); g.quadraticCurveTo(x + f * w * .7 * m, GY - h * 1.12 * m, x + f * w * .95 * m, GY - h * (.74 + Math.sin(t / 4) * .03) * m); g.quadraticCurveTo(x + f * w * .4 * m, GY - h * .8 * m, x + f * w * .34 * m, GY - h * .45 * m); g.quadraticCurveTo(x + f * w * .3, GY - h * .15, x + f * w * .8 * m, GY + 4); g.closePath(); g.fill(); } g.globalAlpha = 1; g.fillStyle = C.w; for (let i = 0; i < 9; i++) { const q = i / 8; disc(x + f * w * lerp(-.1, .95, q), GY - h * (1.04 - q * q * .28) + Math.sin(t / 2 + i * 2) * 3, 4 + (i * 7 % 4), C.w); } };
   const phun = (x, n, C, h = 5) => drops(x, GY - 10, n, C, 0, -1.4, h, 30);
