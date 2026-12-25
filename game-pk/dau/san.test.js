@@ -13,5 +13,5 @@ for (const [id, M] of Object.entries(SAN.WIDE)) {
   if (!M.san) assert(size(id + '-san')[1] === 37 && size(id + '-bo')[1] === 24, id + ': vân đất sai cỡ');
 }
 const arena = fs.readFileSync(__dirname + '/arena.js', 'utf8'), at = arena.indexOf('const MAPS = ['); assert.deepEqual([...arena.slice(at, arena.indexOf('];', at)).matchAll(/\{ id: '(\w+)'/g)].map(m => m[1]).sort(), Object.keys(SAN.WIDE).sort());
-const credit = fs.readFileSync(dir + 'NGUON-ANH.md', 'utf8'); for (const f of fs.readdirSync(__dirname + '/nen/goc')) assert(credit.includes(`| ${f.slice(0, -4)} |`), f + ': chưa ghi nguồn');
+const credit = fs.readFileSync(dir + 'NGUON-ANH.txt', 'utf8'); for (const f of fs.readdirSync(__dirname + '/nen/goc')) assert(credit.includes(`| ${f.slice(0, -4)} |`), f + ': chưa ghi nguồn');
 console.log('ok', Object.keys(SAN.WIDE).length, 'sàn');

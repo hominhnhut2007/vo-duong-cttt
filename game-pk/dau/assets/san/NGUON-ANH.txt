@@ -1,0 +1,28 @@
+# Nguồn ảnh của các sàn đấu
+
+Ảnh `.png` trong thư mục này được cắt ghép, đổi màu và chuyển sang pixel từ các ảnh dưới đây bằng `nen/san.py` (ảnh gốc thu nhỏ ở `nen/goc/`). Giấy phép CC BY và CC BY-SA yêu cầu ghi tên tác giả, nên giữ tệp này đi kèm game.
+
+Các tấm có dùng ảnh **CC BY-SA** (`may-*`, `truong-gan`, `rong-xa`, `rong-san`) cũng phải được chia sẻ theo giấy phép CC BY-SA.
+
+| Tệp | Ảnh gốc | Tác giả | Giấy phép | Dùng ở sàn |
+|---|---|---|---|---|
+| dn13 | [Da Nang Dragon Bridge](https://www.flickr.com/photos/96214671@N08/25855665262) | JingKe888 | CC BY 2.0 | ktx |
+| hem12 | [Yellow, Blue & Green](https://www.flickr.com/photos/62176343@N00/26515265590) | Joe Le Merou | CC BY 2.0 | hem; nền xi măng của pho, ktx, truong |
+| hem29 | [Urban Discovery Tour, Hanoi](https://www.flickr.com/photos/94735786@N00/7060653969) | David McKelvey | CC BY 2.0 | hem |
+| hem35 | [Cycling through the streets of Hanoi, Urban Discovery Tour.](https://www.flickr.com/photos/94735786@N00/7060652653) | David McKelvey | CC BY 2.0 | hem |
+| hl11 | [Sunset on Ha Long Bay / Vietnam](https://www.flickr.com/photos/126011817@N06/15155023914) | fotopamas | CC BY 2.0 | halong |
+| may10 | [El parque nacional de HuangShan. Un espectacular paisaje de montañas rocosas por encima de las nubes. (15732624395)](https://commons.wikimedia.org/wiki/File:El_parque_nacional_de_HuangShan._Un_espectacular_paisaje_de_monta%C3%B1as_rocosas_por_encima_de_las_nubes._%2815732624395%29.jpg) | Carlos Adampol Galindo | CC BY-SA 2.0 | may |
+| may11 | [20160422 CHINA 1321](https://commons.wikimedia.org/wiki/File:20160422_CHINA_1321.jpg) | Nicolascornet | CC BY-SA 4.0 | may |
+| pho | [Ho Chi Minh City in Vietnam during sunset](https://www.flickr.com/photos/189548575@N04/50332857462) | nhnews.ads | Public Domain Mark | pho |
+| rong1 | [Da Nang](https://www.flickr.com/photos/7138083@N04/53948807370) | xiquinhosilva | CC BY 2.0 | rong; trời của vo |
+| rong2 | [Da Nang Dragon Bridge (I)](https://commons.wikimedia.org/w/index.php?curid=90107632) | Supanut Arunoprayote | CC BY 4.0 | trời của ktx, truong |
+| rong4 | [Dragon Bridge (29780234267)](https://commons.wikimedia.org/wiki/File:Dragon_Bridge_%2829780234267%29.jpg) | Tran Anh Khoa (zorrotran) | CC BY-SA 2.0 | đầu rồng của rong |
+| sv19 | [U.S. Department of Energy - Science - 394 006 004 (9578325974)](https://commons.wikimedia.org/wiki/File:U.S._Department_of_Energy_-_Science_-_394_006_004_%289578325974%29.jpg) | U.S. Department of Energy | Public domain | server |
+| sv4 | [NOIRLab HQ Server Racks (6V6A0404-CC)](https://commons.wikimedia.org/wiki/File:NOIRLab_HQ_Server_Racks_%286V6A0404-CC%29.jpg) | NOIRLab/NSF/AURA/T. Slovinský | CC BY 4.0 | server |
+| tr0 | [FPT University administration building](https://commons.wikimedia.org/wiki/File:FPT_University_administration_building.jpg) | fklv | CC BY-SA 2.0 | mặt sân của rong |
+| tr8 | [Tree in bloom](https://commons.wikimedia.org/wiki/File:Tree_in_bloom.jpg) | David Davies | CC BY-SA 2.0 | truong |
+| uit | Ảnh toà nhà UIT do chủ dự án cung cấp | chưa rõ | **chưa rõ, cần xin phép hoặc thay ảnh tự chụp trước khi phát hành** | khu nhà của truong |
+| vo10 | [03882-Hanoi (32231069692)](https://commons.wikimedia.org/wiki/File:03882-Hanoi_%2832231069692%29.jpg) | xiquinhosilva | CC BY 2.0 | vo, bệ đá của pho, ktx, truong, hem, rong |
+| vo5 | [03828-Hanoi (32800667972)](https://commons.wikimedia.org/wiki/File:03828-Hanoi_%2832800667972%29.jpg) | xiquinhosilva | CC BY 2.0 | vo; mặt sân của vo, may |
+| vt13 | [View of the ISS as seen during fly-around](https://images.nasa.gov/details/sts098-312-025) | NASA | Public domain | vutru |
+| vt21 | [James Webb Space Telescope NIRCam Image of the “Cosmic Cliffs” in Carina Nebula](https://images.nasa.gov/details/carina_nebula) | NASA | Public domain | vutru |

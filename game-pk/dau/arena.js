@@ -883,7 +883,7 @@ const MAPS = [
   { id: 'pho', name: 'Thành phố hoàng hôn', desc: 'Mái nhà cao thấp giữa phố vừa lên đèn' },
   { id: 'ktx', name: 'Sân thượng KTX', desc: 'Sân bóng rổ, bậc lên dàn bồn nước, dây phơi' },
   { id: 'server', name: 'Phòng Server', desc: 'Bục lõi AI ở giữa, dốc sắt xuống hai dãy tủ máy' },
-  { id: 'truong', name: 'Cổng trường', desc: 'Con dốc thoải trước cổng, hoa phượng rơi, cờ bay' },
+  { id: 'truong', name: 'Sân trường UIT', desc: 'Đại học Công nghệ Thông tin, ĐHQG-HCM' },
   { id: 'hem', name: 'Hẻm Sài Gòn', desc: 'Hẻm nhỏ bậc cao bậc thấp, xe bánh mì, ghế nhựa' },
   { id: 'may', name: 'Đỉnh Linh Sơn', desc: 'Võ đài trên đỉnh, bậc đá đi xuống giữa biển mây' },
   { id: 'rong', name: 'Cầu Rồng Đà Nẵng', desc: 'Mặt cầu cong, rồng vàng phun lửa, pháo hoa' },
