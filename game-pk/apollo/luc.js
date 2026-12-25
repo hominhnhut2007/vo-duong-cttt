@@ -76,7 +76,7 @@ function pulse(a) { // gọi mỗi khung: nấc cũ thì tan, dạng 2 cạn tha
 function calm(a) { // hết giận
   a.form = 1; a.heat = a.lau = 0; a.pose = { ...IDLES[1] }; theme(1, a.el || 0); a.play('idle'); say('Phù… Ha ha!', 60); whoosh(); const x = a.x; add(26, t => { const k = t / 26; g.globalAlpha = 1 - k; ring(x, GY - 70, 90 * (1 - k) + 8, 4, WIND); for (let i = 0; i < 10; i++) disc(x + Math.cos(i * .63 + k) * 80 * (1 - k), GY - 70 + Math.sin(i * .63 + k) * 80 * (1 - k), 3, i % 2 ? GOLD : EMBER); g.globalAlpha = 1; });
 }
-const chill = foe => !!foe && me.form === 1 && me.iceT > T && T % 3 === 0; // cầu băng: đối thủ mất một phần ba số nhịp
+const chill = foe => !!foe && me.form === 1 && Math.max(me.iceT || 0, me.chamT || 0) > T && T % 3 === 0; // cầu băng: đối thủ mất một phần ba số nhịp
 function parrySun(a, by, spec, isUlt) { // Eclipse Parry: cầu hút đòn rồi trả một tia nắng
   if (a.form !== 1 || a.an !== 'su' || !(a.wardT > T) || isUlt || spec[3] === 'burn') return false; a.wardT = 0; gotHit(a); a.back = Math.min(90, 34 + spec[0] * .3); a.ctx = Math.min(100, (a.ctx || 0) + 4);
   const [x, y] = orbAt(a); thud(.6); flash = Math.max(flash, 5); stop = 5; add(14, t => { const k = 1 - t / 14; for (let i = 0; i < 12; i++) { const n = i * .524 + t * .1; line(x + Math.cos(n) * 90 * k, y + Math.sin(n) * 70 * k, x + Math.cos(n) * (90 * k + 18), y + Math.sin(n) * (70 * k + 14), 3, i % 2 ? WHITE : GOLD); } ring(x, y, 60 * k + 6, 3, '#3a1608'); });

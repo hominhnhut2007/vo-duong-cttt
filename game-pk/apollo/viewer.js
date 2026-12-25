@@ -7,8 +7,8 @@ const mix = (a, b, t) => {
 const FREE = ['idle', 'run', 'guard'];
 const ghostTint = a => a.form === 1 ? 'rgb(255,190,80)' : 'rgb(255,232,156)';
 
-// góc giáo đi đường ngắn nhất tới dáng kế; quay: xoay thêm bao nhiêu độ trên đường đi (âm là chém từ trên xuống)
-const gocGiao = (a, p, toi, quay = 0) => a.form !== 2 || p.axA === undefined ? p : { ...p, axA: toi - ((((toi - p.axA) % 360) + 540) % 360 - 180) - quay };
+// góc giáo đi đường ngắn nhất tới dáng kế; quay âm: luôn đi theo chiều chém từ trên xuống, từ 60 tới 420 độ, -720 thì thêm một vòng
+const gocGiao = (a, p, toi, quay = 0) => a.form !== 2 || p.axA === undefined ? p : { ...p, axA: quay < 0 ? toi + ((((p.axA - toi - 60) % 360) + 360) % 360 + 60) - quay - 360 : toi - ((((toi - p.axA) % 360) + 540) % 360 - 180) };
 const MUA = /^(j\d|sj|wj|kj|u|su|wu|ku|ki|i|wi)$/; // các đòn múa giáo: Nhịp Điệu Thái Dương làm nhanh dần
 class Actor {
   constructor(x, face, form) { this.x = x; this.face = face; this.form = form; this.vy = 0; this.alt = 0; this.hp = 1000; this.en = 100; this.ap = 0; this.ctx = form === 2 ? 100 : 0; this.lau = this.heat = this.laughT = this.away = this.el = this.used = 0; this.hitAt = -1e9; this.chain = []; this.landed = 0; this.ult = 1; this.pose = { ...this.base() }; this.play('idle'); }
@@ -80,7 +80,7 @@ function hurt(a, spec, tag) {
   const soft = kind === 'soft'; if (soft) kind = 0;
   if (v.an === 'down' && !kind && !all) return;
   if (v.an === 'dash' || (v === me && cut) || (v.pose.al ?? 1) < .05 || v.brk > 0) return;
-  if (parrySun(v, a, spec, !!ult)) return;
+  if (chanDon(v, a, spec, !!ult)) return;
   A.landed = 1;
   const block = v.an === 'guard' && v.face === -a.face;
   if (A === me && !ult) { if (combo >= 16) dmg *= .6; else if (combo >= 9) dmg *= .8; dmg *= me.ult; }
