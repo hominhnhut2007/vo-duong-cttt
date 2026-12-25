@@ -29,6 +29,13 @@
   const khe = (q, x, y, a, L, w, t) => { const c = Math.cos(a), s = Math.sin(a), P = []; for (let i = 0; i <= 10; i++) { const v = i / 5 - 1, h = w * (1 - v * v) * (i % 2 ? 1 : .72); P.push([x + c * v * L - s * h, y + s * v * L + c * h]); } for (let i = 9; i > 0; i--) { const v = i / 5 - 1, h = w * (1 - v * v) * (i % 2 ? .7 : 1); P.push([x + c * v * L + s * h, y + s * v * L - c * h]); } troiSao(q, P, t, TRANG, 3); }; // vết rách không gian
   /* lớp vẽ dưới chân người. Sân đấu cho lớp này chạy cả lúc khựng hình, nên nó phải đọc giờ của một hiệu ứng thường thì mới khớp với lớp trên */
   const duoi = (n, f) => { let c = 0; add(n, () => { }, t => { c = t >= n - 1 ? n : t; }); add(n + 200, () => { if (c < n) f(c); }, null, 1); };
+  const HO = (q, x, y, r, t, truoc) => { // đĩa bồi tụ nghiêng: nửa sau vẽ dưới người, nửa trước vẽ trên
+    const a0 = truoc ? 0 : Math.PI, cung = (R_, w, c, n = 0) => { q.strokeStyle = c; q.lineWidth = w; q.beginPath(); q.ellipse(x, y, R_, R_ * .27, -.16, a0 + n, a0 + Math.PI - n); q.stroke(); };
+    if (!truoc) { for (const [k, c] of [[2.35, 'rgba(47,36,104,.4)'], [1.75, 'rgba(90,75,180,.35)']]) tron(q, x, y, r * k + Math.sin(t / 4) * 3, c); for (let i = 0; i < 5; i++) { const P = []; for (let j = 0; j < 12; j++) { const n = i * 1.257 + j * .2 - t * .16, z = r * (1.15 + j * .17); P.push([x + Math.cos(n) * z, y + Math.sin(n) * z * .82]); } vach(q, P, 4, i % 2 ? TIM : XANH); } }
+    cung(r * 2.15, r * .22, TIM); cung(r * 1.85, r * .24, TO); cung(r * 1.52, r * .17, SANG); if (!truoc) { tron(q, x, y, r * 1.12, TRANG); tron(q, x, y, r * 1.04, TO); tron(q, x, y, r, '#000'); } else cung(r * 1.34, r * .1, '#fff', .12);
+    for (let i = 0; i < 9; i++) { const n = (i * .7 + t * .23) % 6.283; if ((n < Math.PI) !== truoc) continue; const z = r * (1.4 + i % 3 * .34); q.fillStyle = '#fff'; q.fillRect(x + Math.cos(n) * z, y + Math.sin(n) * z * .27 - Math.cos(n) * z * .16, 4, 4); }
+  };
+  VHK = { da, HO, troiSao, khe }; // cho cảnh biến hình (mo.js), ulti (ult.js) mượn
   const con = (a, n) => a.an === n && !over;
 
   /* ---------- J J J: cú kết ---------- */
@@ -74,12 +81,6 @@
   A2.phan = { n: 'Kính Hư Không: xé sau lưng', k: [[7, { al: 0, torso: 10 }, { fn: chuiQua, say: 'Sau lưng.' }], [6, { al: 1, torso: -14, aF: 130, fF: 166, aB: 114, fB: 150 }], [13, { torso: 30, aF: 46, fF: 44, aB: 36, fB: 34 }, { at: 3, rake: 'FB', fn: xeBa }], [16, { torso: 16, aF: 36, fF: 60 }]] };
 
   /* ---------- I: Hắc Động ---------- */
-  const HO = (q, x, y, r, t, truoc) => { // đĩa bồi tụ nghiêng: nửa sau vẽ dưới người, nửa trước vẽ trên
-    const a0 = truoc ? 0 : Math.PI, cung = (R_, w, c, n = 0) => { q.strokeStyle = c; q.lineWidth = w; q.beginPath(); q.ellipse(x, y, R_, R_ * .27, -.16, a0 + n, a0 + Math.PI - n); q.stroke(); };
-    if (!truoc) { for (const [k, c] of [[2.35, 'rgba(47,36,104,.4)'], [1.75, 'rgba(90,75,180,.35)']]) tron(q, x, y, r * k + Math.sin(t / 4) * 3, c); for (let i = 0; i < 5; i++) { const P = []; for (let j = 0; j < 12; j++) { const n = i * 1.257 + j * .2 - t * .16, z = r * (1.15 + j * .17); P.push([x + Math.cos(n) * z, y + Math.sin(n) * z * .82]); } vach(q, P, 4, i % 2 ? TIM : XANH); } }
-    cung(r * 2.15, r * .22, TIM); cung(r * 1.85, r * .24, TO); cung(r * 1.52, r * .17, SANG); if (!truoc) { tron(q, x, y, r * 1.12, TRANG); tron(q, x, y, r * 1.04, TO); tron(q, x, y, r, '#000'); } else cung(r * 1.34, r * .1, '#fff', .12);
-    for (let i = 0; i < 9; i++) { const n = (i * .7 + t * .23) % 6.283; if ((n < Math.PI) !== truoc) continue; const z = r * (1.4 + i % 3 * .34); q.fillStyle = '#fff'; q.fillRect(x + Math.cos(n) * z, y + Math.sin(n) * z * .27 - Math.cos(n) * z * .16, 4, 4); }
-  };
   const hacDong = a => {
     const v = foe(a), f = a.face, x0 = a.x + 62 * f, y0 = GY - 100, X = clamp(clamp(v.x, a.x - 430, a.x + 430), 110, W - 110), SAP = 56; let x = x0, y = y0, bat = 0; const Y = GY - 100;
     const co = t => t < 9 ? 13 : t < SAP - 6 ? lerp(13, 40, ease(Math.min(1, (t - 9) / 9))) : Math.max(3, 40 * (1 - (t - SAP + 6) / 6));

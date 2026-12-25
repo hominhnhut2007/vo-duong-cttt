@@ -179,16 +179,6 @@ function dc(c) {
   let o = '#'; for (let i = 1; i < 7; i += 2) o += Math.round(lerp(parseInt(r.substr(i, 2), 16), parseInt(c.substr(i, 2), 16), k)).toString(16).padStart(2, '0'); return o;
 }
 const dca = (r, p, al) => `rgba(${r.map((v, i) => Math.round(lerp(v, p[i], dk()))).join()},${al})`;
-function serpent(P, w) { // thân rồng: viền tím, vảy bụng, gai lưng nhọn
-  const K = i => .25 + .75 * i / P.length;
-  for (const [add_, c] of [[10, dc('#9a5cf0')], [4, dc('#06030a')]]) for (let i = 0; i + 1 < P.length; i++) pline([P[i], P[i + 1]], Math.round(w * K(i) / 2) * 2 + add_, c);
-  for (const [r, c] of [[.86, dc('#2c1757')], [.6, dc('#4a2491')], [.32, dc('#7a3fe0')]]) for (let i = 0; i + 1 < P.length; i++) pline([P[i], P[i + 1]], Math.max(2, Math.round(w * K(i) * r / 2) * 2), c);
-  P.forEach(([x, y], i) => {
-    if (i + 1 >= P.length) return; const k = K(i), [qx, qy] = P[i + 1], l = Math.hypot(qx - x, qy - y) || 1; let nx = (qy - y) / l, ny = -(qx - x) / l; if (ny > 0) { nx = -nx; ny = -ny; }
-    if (i % 2 === 0) { const sz = Math.max(3, Math.round(w * k * .16)); g.fillStyle = dc('#b98cff'); g.fillRect(Math.round(x - nx * w * k * .2 - sz / 2), Math.round(y - ny * w * k * .2 - sz / 2), sz, sz); g.fillStyle = dc('#1a0c38'); g.fillRect(Math.round(x + nx * w * k * .22 - sz / 2), Math.round(y + ny * w * k * .22 - sz / 2), sz, sz); }
-    if (i % 3 === 0) { g.fillStyle = dc('#06030a'); g.beginPath(); g.moveTo(x + nx * w * k * .4 - 5, y + ny * w * k * .4); g.lineTo(x + nx * w * k * 1.05 - (qx - x) * .6, y + ny * w * k * 1.05 - (qy - y) * .6); g.lineTo(x + nx * w * k * .4 + 5, y + ny * w * k * .4); g.fill(); g.fillStyle = dc('#d2adff'); g.fillRect(Math.round(x + nx * w * k * .52) - 1, Math.round(y + ny * w * k * .52) - 1, 3, 3); }
-  });
-}
 function speed(cx, cy, col, t, r0) { for (let i = 0; i < 46; i++) { const a = i * .137 + (t % 5) * .02 * (i % 3), r = r0 + (i * 61 + t * 23) % 120; line(cx + Math.cos(a) * r, cy + Math.sin(a) * r, cx + Math.cos(a) * 620, cy + Math.sin(a) * 620, 1 + i % 3, col); } }
 
 /* ---------- sự kiện của chiêu ---------- */
@@ -201,28 +191,6 @@ function brush(a, a0, a1, r) { // nét mực giờ do Actor.ink() vẽ theo đú
 function sealMark(x, y) {
   add(34, t => { const s = t < 5 ? 46 - t * 4 : 28; g.globalAlpha = t > 24 ? (34 - t) / 10 : 1; box(x - s / 2, y - s / 2, s, s, '#c8342b', '#7d1d17'); g.fillStyle = '#f4e6d8'; const u = s / 14; for (const [a, b, c, d] of [[3, 3, 8, 2], [6, 3, 2, 8], [3, 6, 8, 2], [3, 10, 8, 2], [9, 8, 2, 2]]) g.fillRect(x - s / 2 + a * u, y - s / 2 + b * u, c * u, d * u); g.globalAlpha = 1; });
 }
-function dragonHead(x, y, f, s = 1) {
-  if (s <= .05) return;
-  const jaw = 7 + Math.sin(T / 3.5) * 5;
-  const Q = ([px, py]) => [Math.round(x + px * f * s), Math.round(y + py * s)];
-  const P = (pts, c, o) => { g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(...Q(q)) : g.moveTo(...Q(q))); g.closePath(); if (o) { g.strokeStyle = o; g.lineWidth = Math.max(2, 3.5 * s); g.lineJoin = 'miter'; g.stroke(); } g.fillStyle = c; g.fill(); };
-  const L = (pts, w, c) => pline(pts.map(Q), Math.max(2, Math.round(w * s / 2) * 2), c);
-  g.save(); g.globalAlpha *= .9;
-  for (const [r, c] of [[72, dca([214, 51, 42], [139, 79, 224], .2)], [48, dca([255, 120, 90], [210, 173, 255], .24)]]) disc(...Q([8, -4]), r * s, c);
-  g.restore();
-  for (let i = 0; i < 5; i++) { const sway = Math.sin(T / 5 + i) * 7; P([[-22, -20 + i * 11], [-68 - i % 2 * 16, -34 + i * 17 + sway], [-24, -6 + i * 11]], i % 2 ? dc('#4c2b8f') : dc('#06030a'), dc('#9a5cf0')); } // bờm
-  P([[-10, -24], [-48, -62], [-24, -54], [-30, -76], [2, -28]], '#d9d2e6', dc('#06030a'));                 // sừng
-  P([[6, -27], [-12, -58], [20, -30]], '#a99cc0', dc('#06030a'));
-  P([[-30, -20], [0, -32], [28, -26], [58, -12], [56, 0], [22, 2], [-6, 4], [-30, 14]], dc('#120b20'), dc('#9a5cf0')); // sọ và hàm trên
-  P([[-28, -16], [0, -27], [26, -21], [8, -14], [-20, -6]], dc('#35205e'));
-  P([[-4, 4], [24, 6], [52, 14 + jaw], [44, 26 + jaw], [6, 24 + jaw * .6], [-26, 20]], dc('#0b0614'), dc('#9a5cf0')); // hàm dưới
-  P([[-2, 4], [44, 3], [42, 13 + jaw], [2, 14]], '#7d1326');
-  for (const tx of [10, 23, 36, 48]) { P([[tx, 1], [tx + 7, 1], [tx + 3.5, tx > 40 ? 17 : 11]], '#fff8ec'); P([[tx - 2, 15 + jaw * .8], [tx + 5, 16 + jaw * .9], [tx + 1, 5 + jaw * .7]], '#e8dfd0'); }
-  P([[0, -22], [20, -19], [14, -9], [2, -11]], '#ff2b3d'); P([[7, -19], [13, -18], [11, -12], [7, -13]], '#fff1a8');   // mắt
-  L([[-4, -27], [24, -23]], 4, dc('#06030a')); L([[48, -10], [52, -8]], 4, dc('#9a5cf0'));
-  const sw = Math.sin(T / 6) * 10;
-  L([[50, -6], [78, -20 + sw], [96, -44 + sw], [88, -66]], 4, dc('#d2adff')); L([[46, 16 + jaw], [74, 36 - sw], [98, 34 - sw]], 4, dc('#9a5cf0')); // râu
-}
 // rồng chúa của ultimate: vương miện sừng, mắt cháy, lỗ hư không trên trán, hàm tụ năng lượng
 const KCC = {}; // màu rồng chúa khi còn là rồng đỏ: xoay các sắc tím sang đỏ theo DRG, giữ nguyên trắng, vàng, đỏ
 function kc(c) {
@@ -230,80 +198,6 @@ function kc(c) {
   const m = c[0] === '#' ? [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16)) : c.match(/[\d.]+/g).map(Number), [R_, G_, B_] = m.map(v => v / 255), hi = Math.max(R_, G_, B_), lo = Math.min(R_, G_, B_), d = hi - lo, l = (hi + lo) / 2, sat = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
   let h = !d ? 0 : hi === R_ ? ((G_ - B_) / d + 6) % 6 : hi === G_ ? (B_ - R_) / d + 2 : (R_ - G_) / d + 4; h *= 60; if (h < 220 || h > 320) return KCC[id] = c;
   h = lerp(367, h, k / 12) % 360; return KCC[id] = `hsla(${h.toFixed(0)},${Math.min(100, sat * 100 + (1 - k / 12) * 22 * Math.min(1, sat * 4)).toFixed(0)}%,${(l * 100).toFixed(0)}%,${m[3] ?? 1})`;
-}
-function dragonKing(x, y, f, s, t, open = .5, tilt = 0, orb = true) {
-  if (s <= .05) return;
-  g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(f * s, s); g.rotate(tilt);
-  const P = (pts, c, o = '#05020a', lw = 3.5) => { g.beginPath(); pts.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.closePath(); if (o) { g.strokeStyle = kc(o); g.lineWidth = lw; g.lineJoin = 'miter'; g.stroke(); } g.fillStyle = kc(c); g.fill(); };
-  const C = (x_, y_, r, c) => { g.fillStyle = kc(c); g.beginPath(); g.arc(x_, y_, Math.max(.5, r), 0, 6.284); g.fill(); };
-  for (const [r, c] of [[230, 'rgba(90,43,166,.16)'], [170, 'rgba(139,79,224,.18)'], [120, 'rgba(210,173,255,.14)']]) C(30, 0, r + Math.sin(t / 6) * 10, c);
-  // bờm lửa hai lớp
-  for (const [k, c, o] of [[1.3, '#2c1757', '#9a5cf0'], [.9, '#5a2ba6', '#d2adff']]) for (let i = 0; i < 11; i++) {
-    const an = 1.7 + i * .27, L = (130 + (i * 37) % 70 + Math.sin(t / 4 + i * 1.7) * 26) * k, bx = -35 + Math.cos(an) * 42, by = -5 + Math.sin(an) * 52, w = Math.sin(t / 5 + i) * 24;
-    P([[bx + 26 * Math.sin(an), by - 26 * Math.cos(an)], [bx + Math.cos(an) * L * .55 + w * .4, by + Math.sin(an) * L * .55], [bx + Math.cos(an) * L + w, by + Math.sin(an) * L - 18], [bx - 26 * Math.sin(an), by + 26 * Math.cos(an)]], c, o, 2.5);
-  }
-  // cặp sừng lớn cong ngược, chóp vàng
-  const horn = (dx, dy, k, c, hi) => {
-    const Q = pts => pts.map(([px, py]) => [dx + px * k, dy + py * k]);
-    P(Q([[-5, -55], [-55, -105], [-125, -150], [-210, -165], [-255, -140], [-200, -135], [-140, -110], [-90, -70], [-45, -30]]), c);
-    P(Q([[-15, -58], [-65, -110], [-130, -148], [-195, -158], [-135, -132], [-80, -92]]), hi, null);
-    P(Q([[-200, -164], [-255, -140], [-205, -137]]), '#ffc53d', '#7a4b00', 2.5);
-    for (let i = 1; i < 5; i++) P(Q([[-40 - i * 36, -88 - i * 19], [-30 - i * 36, -84 - i * 19], [-58 - i * 33, -55 - i * 17]]), '#3a2a55', null);
-  };
-  horn(-10, -18, .82, '#8d7fa8', '#b9adcf');
-  // hàm dưới xoay theo độ há
-  g.save(); g.translate(-10, 22); g.rotate(open * .55);
-  P([[-30, -8], [50, 0], [130, 6], [182, 12], [190, 34], [150, 56], [60, 62], [-10, 48], [-55, 24]], '#100820', '#9a5cf0');
-  P([[-10, 20], [70, 30], [150, 34], [120, 48], [40, 48]], '#2c1757', null);
-  P([[-6, -2], [176, 10], [160, 22], [10, 12]], '#6d0f22', null);
-  for (const [tx, h] of [[170, 46], [140, 26], [110, 30], [80, 24], [50, 20]]) P([[tx - 13, 10], [tx + 11, 11], [tx, 10 - h]], '#fff8ec', '#3b2a33', 2);
-  for (let i = 0; i < 4; i++) P([[20 + i * 38, 56], [46 + i * 38, 58], [6 + i * 38, 104 + Math.sin(t / 5 + i) * 10]], '#3a2066', '#9a5cf0', 2.5);
-  g.restore();
-  // trong miệng
-  P([[-12, 6], [178, -6], [172, 26 + open * 55], [20, 40 + open * 30]], '#3d0713', null);
-  // sọ và hàm trên
-  P([[-80, -40], [-30, -82], [45, -78], [105, -52], [170, -38], [212, -12], [210, 10], [186, 22], [70, 12], [0, 20], [-70, 38]], '#130a24', '#9a5cf0', 4);
-  P([[-68, -38], [-26, -72], [40, -68], [92, -46], [30, -40], [-30, -20]], '#35205e', null);
-  P([[95, -40], [162, -30], [198, -10], [140, -12]], '#35205e', null);
-  for (let i = 0; i < 5; i++) P([[-52 + i * 28, -4 + i % 2 * 8], [-32 + i * 28, -14 + i % 2 * 8], [-20 + i * 28, 2 + i % 2 * 6], [-40 + i * 28, 12 + i % 2 * 6]], '#4a2491', '#05020a', 2);
-  for (const [tx, h] of [[194, 52], [160, 28], [128, 34], [96, 26], [64, 22]]) P([[tx - 14, 14], [tx + 12, 13], [tx, 14 + h]], '#fff8ec', '#3b2a33', 2);
-  // sừng mũi và gai vương miện
-  P([[158, -36], [205, -98], [188, -28]], '#d9d2e6');
-  P([[196, -100], [205, -98], [199, -78], [188, -80]], '#ffc53d', null);
-  for (const [bx, h, lean] of [[-18, 92, -40], [18, 118, -26], [55, 90, -10]]) { P([[bx - 17, -66], [bx + lean, -66 - h], [bx + 19, -70]], '#d9d2e6'); P([[bx + lean, -66 - h], [bx + lean * .7 - 8, -66 - h * .72], [bx + lean * .7 + 10, -66 - h * .72]], '#ffc53d', null); }
-  horn(12, -6, 1, '#e4dcf0', '#ffffff');
-  // cung mày và mắt cháy
-  P([[6, -62], [110, -36], [96, -16], [16, -34]], '#05020a', null);
-  for (let i = 3; i >= 1; i--) C(58, -28, 26 + i * 20, 'rgba(255,43,61,.14)');
-  P([[22, -44], [96, -26], [84, -10], [34, -18]], '#ff2b3d', '#05020a', 3);
-  P([[48, -34], [78, -26], [72, -16], [52, -20]], '#fff1a8', null);
-  P([[61, -36], [67, -34], [64, -13], [58, -15]], '#3d0713', null);
-  for (let i = 0; i < 3; i++) { const w = Math.sin(t / 3 + i * 2) * 16; P([[30, -38 + i * 8], [-50 - i * 34, -70 + w], [-120 - i * 46, -92 + w * 1.6], [-40 - i * 30, -42 + w], [28, -24 + i * 6]], `rgba(255,60,70,${.5 - i * .13})`, null); }
-  // lỗ hư không trên trán
-  C(-20, -52, 27, '#d2adff'); C(-20, -52, 23, '#000000');
-  for (let i = 0; i < 16; i++) { const an = i * .5 - t / 4, r = 21 * (1 - i / 18); C(-20 + Math.cos(an) * r, -52 + Math.sin(an) * r, 3, i < 8 ? '#d2adff' : '#8b4fe0'); }
-  // râu rồng
-  for (const [sy, amp, c, lw] of [[-6, 34, '#d2adff', 6], [30 + open * 40, -30, '#9a5cf0', 5]]) {
-    g.strokeStyle = kc(c); g.lineWidth = lw; g.lineCap = 'round'; g.beginPath(); g.moveTo(190, sy);
-    g.bezierCurveTo(275, sy - amp + Math.sin(t / 6) * 30, 300, sy + amp * 1.6, 385, sy + Math.sin(t / 5) * 55 - amp); g.stroke();
-  }
-  // khối năng lượng tụ trong miệng
-  if (orb && open > .45) {
-    const k = (open - .45) / .55, ox = 225, oy = 34 + open * 22, r = 30 + 52 * k + Math.sin(t / 2) * 6;
-    for (let i = 3; i >= 1; i--) C(ox, oy, r + i * 24, 'rgba(139,79,224,.2)');
-    C(ox, oy, r, '#d2adff'); C(ox, oy, r * .78, '#05020a'); C(ox, oy, r * .3 + Math.sin(t / 3) * 5, '#ffffff');
-    for (let i = 0; i < 12; i++) { const an = i * .524 + t / 9, r0 = r + 130 - (t * 6 + i * 29) % 130; g.strokeStyle = i % 2 ? '#d2adff' : '#ffffff'; g.lineWidth = 3; g.beginPath(); g.moveTo(ox + Math.cos(an) * r0, oy + Math.sin(an) * r0); g.lineTo(ox + Math.cos(an) * (r0 + 38), oy + Math.sin(an) * (r0 + 38)); g.stroke(); }
-  }
-  g.restore();
-}
-function dragonClaw(x, y, f, s, t) { // chân trước của rồng chúa
-  g.save(); g.translate(x, y); g.scale(f * s, s);
-  const P = (pts, c, o) => { g.beginPath(); pts.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.closePath(); if (o) { g.strokeStyle = o; g.lineWidth = 3.5; g.stroke(); } g.fillStyle = c; g.fill(); };
-  P([[-150, -90], [-60, -60], [0, -34], [40, -10], [10, 30], [-50, 10], [-160, -30]], '#130a24', '#9a5cf0');
-  P([[-130, -78], [-50, -50], [10, -20], [-40, -16], [-140, -52]], '#4a2491');
-  const grip = Math.sin(t / 7) * 8;
-  for (let i = 0; i < 4; i++) { const by = -30 + i * 24; P([[20, by], [92, by - 8 + grip], [128, by + 26 + grip], [84, by + 12 + grip], [24, by + 20]], '#1d1036', '#9a5cf0'); P([[110, by + 6 + grip], [178, by + 58 + grip], [112, by + 30 + grip]], '#ffc53d', '#7a4b00'); }
-  g.restore();
 }
 function portalFx(x, y, r, life) {
   add(life, t => { const q = r * Math.min(1, t / 5, (life - t) / 5); if (q <= 1) return; disc(x, y, q + 3, '#43207e'); disc(x, y, q, '#050208'); for (let i = 0; i < 16; i++) { const a = i * .45 + t / 4, rr = q * (1 - i / 18); g.fillStyle = i < 8 ? '#c79bff' : '#8b4fe0'; g.fillRect(x + Math.cos(a) * rr - 2, y + Math.sin(a) * rr - 2, 4, 4); } });
