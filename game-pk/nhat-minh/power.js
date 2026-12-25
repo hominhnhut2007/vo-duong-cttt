@@ -46,7 +46,7 @@ function impact(v, a, dmg, kind, soft) {
   const d = v.x >= a.x ? 1 : -1, y = GY - (v.alt || 0) - rnd(62, 88), big = !!kind || dmg >= 70, col = a.form === 2 ? '#8b4fe0' : '#d6332a';
   v.heavy = !soft && dmg >= 80; v.hurtT = soft ? 3 : 9;
   if (soft) { impactStar(v.x - 14 * d, y, 18, d, col); return 0; }
-  if (a.form === 2 && !ult) { { const r0 = big ? 17 : 11, X = v.x - 8 * d; add(6, t => disc(X, y, r0 * (1 - t / 6), t < 3 ? '#ffffff' : '#d2adff')); } clawMark(v.x - 4 * d, y, d, big); inkSplash(v.x, y, d, big ? 14 : 6, col); }
+  if (a.form === 2) { { const r0 = big ? 17 : 11, X = v.x - 8 * d; add(6, t => disc(X, y, r0 * (1 - t / 6), t < 3 ? '#ffffff' : '#d2adff')); } clawMark(v.x - 4 * d, y, d, big); inkSplash(v.x, y, d, big ? 14 : 6, col); }
   else { impactStar(v.x - 14 * d, y, clamp(30 + dmg * .7, 34, 120), d, col); inkSplash(v.x, y, d, big ? 22 : 9, col); cutLine(v.x, y, d, big ? 190 : 105, col); }
   v.slide = kind ? d * clamp(4 + dmg * .1, 4, 14) : d * 2.5;
   dust(v.x, GY, big ? 16 : 6, d, big ? 11 : 7);

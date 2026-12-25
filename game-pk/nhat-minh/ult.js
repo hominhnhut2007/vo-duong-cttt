@@ -130,30 +130,30 @@ function uLunge(u) { // con đang lao tới đớp: lấy đà chậm, xuyên qu
     g.globalAlpha = q > 11 ? (17 - q) / 6 : q < -12 ? (q + 16) / 4 : 1; serpent(P, 44 * big);
     // đầu xoay theo hướng bay
     const hd = Math.atan2(h[1] - v[1], h[0] - v[0]), s = Math.cos(hd) >= 0 ? 1 : -1; g.save(); g.translate(h[0], h[1]); g.rotate(s > 0 ? hd : hd - Math.PI); dragonHead(0, 0, s, 1.45 * big); g.restore();
-    if (q >= 0 && q < 9) { const L = (9 - q) / 9; for (const [w, c] of [[26, '#8b4fe0'], [12, '#ffffff']]) line(ox - dx * 210 * L, oy - dy * 210 * L, ox + dx * (90 + q * 34), oy + dy * (90 + q * 34), w * L * big, c); }
+    if (q >= 0 && q < 9) { const L = (9 - q) / 9; const A = [ox - dx * 230 * L, oy - dy * 230 * L], B = [ox + dx * (120 + q * 40), oy + dy * (120 + q * 40)], M_ = [(A[0] + B[0]) / 2 - dy * bend * .6, (A[1] + B[1]) / 2 + dx * bend * .6]; for (const [w, c] of [[30, '#07050f'], [22, '#8b4fe0'], [12, '#e4ccff'], [6, '#ffffff']]) { const h = w * L * big; g.fillStyle = c; g.beginPath(); g.moveTo(...A); g.quadraticCurveTo(M_[0] - dy * h, M_[1] + dx * h, ...B); g.quadraticCurveTo(M_[0] + dy * h, M_[1] - dx * h, ...A); g.fill(); } } // vệt đớp: nhát cong hai đầu nhọn
     g.globalAlpha = 1;
   });
 }
 function uKing(u, a) { // rồng chúa: trồi lên, gầm, rụt cổ lấy đà, lao tới ngoạm, lôi lên rồi quật xuống
   const t = u.t, f = u.f, [vx, vy] = uBody(); if (t < U_MERGE || t > U_BOOM) return;
-  const home = [a.x + 128 * f, 196];
+  const home = [a.x + 120 * f, 214];
   if (t < U_SWING) {
     const up = uq(t, U_MERGE, U_MERGE + 24), k = up < 1 ? 1 + 2.2 * (up - 1) ** 3 + 1.2 * (up - 1) ** 2 : 1, roar = ease(uq(t, U_ROAR, U_ROAR + 9)), back = ease(uq(t, U_WIND, U_SWING));
     const hx = home[0] - 105 * f * back - 26 * f * (1 - roar), hy = lerp(GY + 230, home[1], k) - 46 * back + Math.sin(t / 10) * 6;
-    serpent(Array.from({ length: 46 }, (_, i) => { const q = i / 45, an = q * 7.5 + t / 26; return [lerp(a.x - 80 * f, hx - 40 * f, q) + Math.sin(an) * 250 * (1 - q) * k, lerp(GY + 90, hy, q) + Math.cos(an) * 90 * (1 - q)]; }), 112 * clamp(k, .2, 1));
+    serpent(Array.from({ length: 46 }, (_, i) => { const q = i / 45, an = q * 7.5 + t / 26; return [lerp(a.x - 80 * f, hx - 40 * f, q) + Math.sin(an) * 250 * (1 - q) * k, lerp(GY + 90, hy, q) + Math.cos(an) * 90 * (1 - q)]; }), 92 * clamp(k, .2, 1));
     dragonClaw(a.x - 60 * f, lerp(GY + 260, GY - 70, k), f, .95, t); u.jaw = [hx, hy];
-    dragonKing(hx, hy, f, 1.2, t, back ? 1 - back * .8 : .15 + roar * .85, (up < 1 ? .3 * (1 - up) : 0) - roar * .16 + back * .1);
+    dragonKing(hx, hy, f, 1, t, back ? 1 - back * .8 : .15 + roar * .85, (up < 1 ? .3 * (1 - up) : 0) - roar * .16 + back * .1);
     dragonClaw(hx + 90 * f, lerp(GY + 320, GY - 25, k), f, 1.1, t + 20); return;
   }
   // lao tới: ba phần tư quãng đường nằm trong mấy khung cuối
-  const k = uq(t, U_SWING, U_BITE) ** 2.6, p0 = u.jaw || home, at = q => bez(p0, [p0[0] - 60 * f, p0[1] - 130], [vx - 330 * f, vy - 190], [vx - 118 * f, vy - 8], q);
+  const k = uq(t, U_SWING, U_BITE) ** 2.6, p0 = u.jaw || home, at = q => bez(p0, [p0[0] - 60 * f, p0[1] - 130], [vx - 330 * f, vy - 190], [vx - 134 * f, vy - 30], q);
   if (t <= U_BITE) {
     const P = Array.from({ length: 36 }, (_, i) => { const q = k - (35 - i) * .03; return q > 0 ? at(q) : [p0[0] - 210 * f * Math.min(1, -q), p0[1] + 330 * Math.min(1, -q)]; }), h = P[35], b = at(Math.max(0, k - .04));
-    serpent(P, 140); dragonKing(h[0], h[1], f, 1.25, t, t >= U_BITE ? .35 : 1, clamp(Math.atan2(h[1] - b[1], (h[0] - b[0]) * f || 1), -.7, .7) * (t >= U_BITE ? .3 : 1)); return;
+    serpent(P, 104); dragonKing(h[0], h[1], f, 1, t, t >= U_BITE ? .35 : 1, clamp(Math.atan2(h[1] - b[1], (h[0] - b[0]) * f || 1), -.7, .7) * (t >= U_BITE ? .3 : 1)); return;
   }
-  const down = uq(t, U_BITE + 17, U_BITE + 23), tilt = lerp(-.75 * ease(uq(t, U_BITE, U_BITE + 12)), 1.35, smooth(down)), L = 158, hx = vx - Math.cos(tilt) * L * f, hy = vy - Math.sin(tilt) * L - 6; // hàm luôn ngậm đúng người
+  const down = uq(t, U_BITE + 17, U_BITE + 23), tilt = lerp(-.75 * ease(uq(t, U_BITE, U_BITE + 12)), 1.35, smooth(down)), hx = vx - (Math.cos(tilt) * 134 - Math.sin(tilt) * 34) * f, hy = vy - Math.sin(tilt) * 134 - Math.cos(tilt) * 34; // hàm luôn ngậm đúng người
   const P = Array.from({ length: 30 }, (_, i) => bez([a.x - 40 * f, GY + 120], [a.x + 40 * f, 40], [hx - 260 * f * Math.cos(tilt), hy - 230 * Math.sin(tilt) - 40], [hx - 30 * f, hy], i / 29));
-  serpent(P, 140); dragonKing(hx, hy, f, 1.25, t, .35, tilt);
+  serpent(P, 104); dragonKing(hx, hy, f, 1, t, .42, tilt);
 }
 function uBlast(u) { // nổ: vòm sáng, cột hư không, sóng đất chạy hai bên
   const q = u.t - U_BOOM, x = u.bx; if (q < 0 || u.t >= U_SHATTER + 20) return;
@@ -177,7 +177,7 @@ function ultDraw() {
   const camX = inVoid ? C.x : clamp(C.x, hw, W - hw), camY = inVoid ? Math.min(C.y, H + 14 - hh) : clamp(C.y, hh, H - hh), qk = shake * (inVoid ? 1 : .6);
   const see = () => { g.translate(400 + Math.round(Math.sin(u.rt * 2.7) * qk * .42), 225 + Math.round(Math.cos(u.rt * 3.9) * qk * .5)); g.scale(z, z); g.translate(-camX, -camY); };
   const spot = ([x, y]) => [400 + (x - camX) * z, 225 + (y - camY) * z];
-  full('#000'); g.save(); see();
+  full('#000'); if (inVoid) troiHu(t, .5); g.save(); see();
   const [cx, cy] = uHeart(a), spots = holeSpots(a);
   if (!inVoid) g.drawImage(bgc2, 0, 0);
   // hư không nở ra từ lỗ ngực
@@ -191,13 +191,13 @@ function ultDraw() {
   if (t > U_EYES - 10 && t < U_SWARM + 20) for (let i = 0; i < 20; i++) {
     const born = U_EYES - 10 + i * 1.4; if (t < born || (t + i * 23) % 97 < 5) continue;
     const x = 40 + (i * 193) % 730, y = 40 + (i * 127) % 300, o = Math.min(1, (t - born) / 5) * uq(U_SWARM + 20 - t, 0, 30), s = 4 + i % 3 * 2;
-    disc(x + s * 1.6, y, s * 4, `rgba(255,43,61,${.1 * o})`);
-    for (const dx of [0, s * 3.2]) { g.fillStyle = `rgba(255,43,61,${o})`; g.fillRect(Math.round(x + dx), Math.round(y), s * 2, Math.max(1, Math.round(s * o))); g.fillStyle = `rgba(255,241,168,${o})`; g.fillRect(Math.round(x + dx + s * .7), Math.round(y), Math.max(1, s / 2), Math.max(1, Math.round(s * o))); }
+    disc(x + s * 1.6, y, s * 4, `rgba(155,92,240,${.16 * o})`);
+    for (const dx of [0, s * 3.2]) { g.fillStyle = `rgba(185,130,255,${o})`; g.fillRect(Math.round(x + dx), Math.round(y), s * 2, Math.max(1, Math.round(s * o))); g.fillStyle = `rgba(255,255,255,${o})`; g.fillRect(Math.round(x + dx + s * .7), Math.round(y), Math.max(1, s / 2), Math.max(1, Math.round(s * o))); }
   }
   for (const q of fx) if (q.under) q.draw(q.t);
   if (t > U_OUT) uSwarm(u, a, spots);
   if (t < U_SWING) uKing(u, a);
-  for (const [x, y, , s, r] of u.rocks) if (y > -60 && x > -80 && x < W + 80) { g.save(); g.translate(x, y); g.rotate(r * t); g.fillStyle = '#5a2ba6'; g.fillRect(-s / 2 - 2, -s / 2 - 2, s + 4, s + 4); g.fillStyle = '#1a1030'; g.fillRect(-s / 2, -s / 2, s, s); g.restore(); }
+  for (const [x, y, , s, r] of u.rocks) if (y > -60 && x > -80 && x < W + 80) { g.save(); g.translate(x, y); g.rotate(r * t); VHK.da(g, 0, 0, 0, s / 20, s, .8); g.restore(); }
   // ép khí: tia sáng bị hút vào ngực trước khi phóng rồng và trước khi hợp thể bung ra
   const suck = t < U_OUT ? uq(t, 6, U_OUT - 4) : 0;
   if (suck > 0 && suck < 1) for (let i = 0; i < 30; i++) { const an = i * 2.399, r = 210 - (t * (4 + suck * 8) + i * 31) % 200; line(cx + Math.cos(an) * r, cy + Math.sin(an) * r, cx + Math.cos(an) * (r + 14 + suck * 34), cy + Math.sin(an) * (r + 14 + suck * 34), i % 4 ? 2 : 4, i % 3 ? '#8b4fe0' : '#efe2ff'); }
@@ -218,7 +218,7 @@ function ultDraw() {
     else { const q = t - (U_MERGE - 4); line(cx - 150 / (q + 1), cy, cx + 150 / (q + 1), cy, 3, '#ffffff'); disc(cx, cy, 5, '#ffffff'); }
   }
   // tiếng gầm: sóng âm dội từ miệng rồng
-  if (t > U_ROAR && t < U_WIND + 6 && u.jaw) for (let i = 0; i < 4; i++) { const r = (t - U_ROAR) * 15 - i * 95; if (r < 10 || r > 620) continue; g.globalAlpha = 1 - r / 620; uRing(u.jaw[0] + 200 * f, u.jaw[1] + 50, r, i % 2 ? 6 : 12, i % 2 ? '#ffffff' : '#8b4fe0', .85); g.globalAlpha = 1; }
+  if (t > U_ROAR && t < U_WIND + 6 && u.jaw) for (let i = 0; i < 4; i++) { const r = (t - U_ROAR) * 15 - i * 95; if (r < 10 || r > 620) continue; g.globalAlpha = 1 - r / 620; uRing(u.jaw[0] + 190 * f, u.jaw[1] + 60, r, i % 2 ? 6 : 12, i % 2 ? '#ffffff' : '#8b4fe0', .85); g.globalAlpha = 1; }
   if (t >= U_SWING) uKing(u, a);
   if (front && t >= U_BITE) victim();
   if (t >= U_SWING && t < U_SWING + 9) { const q = t - U_SWING, an0 = -2.2 + q * .34; for (const [w, c] of [[22 - q * 2, '#8b4fe0'], [9 - q * .8, '#ffffff']]) pline(Array.from({ length: 12 }, (_, i) => { const an = an0 + i * .11; return [cx + Math.cos(an) * 92 * f, cy + Math.sin(an) * 92]; }), Math.max(2, w), c); } // vệt côn quật xuống

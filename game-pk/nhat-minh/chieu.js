@@ -1,7 +1,6 @@
-/* Chiêu mới của Côn: K+U, K+I ở hai dạng, tuyệt chiêu dạng 1 (W+I), chiêu W+I dạng 2. Khung chung: shared/bo-phim.js */
+/* Chiêu mới của Côn dạng 1: K+U, K+I, tuyệt chiêu W+I. Dạng 2 nằm ở hukhong.js. Khung chung: shared/bo-phim.js */
 {
   const { P, them, trung, nguc, gan, treo, lao, dan, no, giu, ten } = BOPHIM; BOPHIM.hs = [1.6, 1.7, 1];
-  const vuot = (x, y, len, s, t) => { g.save(); g.translate(x, y); g.rotate(len ? Math.PI / 2 : -Math.PI / 2); dragonClaw(0, 0, 1, s, t); g.restore(); }; // len 1: vuốt bổ xuống, 0: thọc lên
   const DAP = P(A1, 'sj', 1, { x: 0 }), MUC = ['#ff7a4a', '#7a1f1a'];
   const than = (D, w) => { if (D.length > 1) serpent([...D].reverse(), w); };
   /* rồng mực bay: đầu rồng và thân uốn theo đường đã bay */
@@ -45,41 +44,5 @@
           t => { if (t < 8) { y = lerp(-120, GY - 90, (t / 7) ** 2); giu(v); v.x = X; v.alt = Math.max(0, Math.min(v.alt, GY - y - 90)); } if (t === 8) { v.alt = 1; flash = 10; stop = 6; no(X, 1.2, MUC[0], MUC[1]); trung(a, 188, { kind: 'launch', kb: 7 }); shake = 28; for (const s of [-1, 1]) inkSplash(X, GY - 20, s, 26, '#e8543a'); add(24, q => { for (let i = 0; i < 14; i++) { const k = i * .45, r = 40 + q * 12; disc(X + Math.cos(k) * r, GY - 30 + Math.sin(k) * r * .5, Math.max(1, 12 - q / 2), i % 2 ? '#0d0912' : '#e8543a'); } }); } });
       } }],
       [18, P(A1, 'su', 4)]] }
-  });
-
-  const HU = ['#c79bff', '#43207e'];
-  them(2, {
-    ku: { n: 'Trảo Hư Không', k: [
-      [9, P(A2, 'kj', 0), { fn: a => treo(a, 28) }],
-      [22, P(A2, 'kj', 1, { torso: 8, aF: 88, fF: 104, n: 96 }), { fn(a) { // cổng mở trên đầu địch, vuốt rồng bổ xuống
-        const v = dm, x = v.x, y = Math.max(60, GY - 262 - v.alt * .5), f = a.face; portalFx(x, y, 44, 34); let ok = 0;
-        add(34, t => { if (t < 9) return; const u = t < 15 ? (t - 9) / 6 : 1 - Math.max(0, t - 21) / 12; g.save(); g.beginPath(); g.rect(-300, y, W + 600, H); g.clip(); vuot(x, y - 60 + 150 * u * u, 1, .62, t); g.restore(); if (t > 13 && t < 22) for (const d of [-26, 0, 26]) line(x + d, y + 40, x + d + 14 * f, GY - 40, 4 * (1 - (t - 13) / 9) + 1, d ? '#8b4fe0' : '#ffffff'); },
-          t => { if (t === 15 && !ok) { ok = 1; if (gan(x, 82, 260)) { trung(a, 132, { kind: 'down' }); inkSplash(v.x, GY - 110, f, 14, '#8b4fe0'); shake = 10; } } });
-      } }],
-      [10, P(A2, 'kj', 2)]] },
-    ki: { n: 'Hư Giáng', k: [
-      [8, P(A2, 'kj', 0), { say: 'Sau lưng.', fn: a => { treo(a, 14); portalFx(a.x, GY - a.alt - 90, 60, 16); } }],
-      [6, P(A2, 'kj', 0, { al: 0 }), { fn(a) { const v = dm; a.x = clamp(v.x, 80, W - 80); a.alt = Math.max(150, Math.min(230, v.alt + 150)); portalFx(a.x, GY - a.alt - 90, 66, 24); } }],
-      [60, P(A2, 'kj', 1, { torso: 30, aF: 46, fF: 28, n: 22, al: 1 }), { fn: a => lao(a, { v: 17, max: 90, ve(t, x, y) { for (const d of [-24, 0, 24]) line(x + d, y - 130, x + d, y - 260, d ? 4 : 6, d ? '#8b4fe0' : '#efe2ff'); }, xong(a, x) {
-        no(x, 1, HU[0], HU[1]); flash = 6; for (const s of [-1, 1]) inkSplash(x, GY - 10, s, 16, '#8b4fe0'); portalFx(x, GY - 14, 84, 22); if (gan(x, 150, 220)) { trung(a, 135, { kind: 'launch', kb: 5, tu: x }); add(8, () => { }, t => { if (t === 7 && dm.hp > 0) { trung(a, 125, { kind: 'launch', kb: 7, tu: x }); shake = 12; } }); }
-      } }) }],
-      [22, P(A2, 'sj', 1, { x: 0, aF: 40, fF: 26, n: 20 })]] },
-    wi: { n: 'Long Vực', k: [
-      [16, P(A2, 'wu', 0), { say: 'Vực mở.', dark: 90 }],
-      [72, P(A2, 'wu', 1), { fn(a) {
-        const v = dm, x0 = v.x; let got = 0; const f = a.face;
-        add(86, t => { const k = Math.min(1, t / 9, (86 - t) / 12); for (let i = 6; i >= 0; i--) { const r = 122 * k * (i + 1) / 7; g.fillStyle = ['#050208', '#150a2a', '#2a1450', '#43207e', '#5f30ad', '#8b4fe0', '#c79bff'][i]; g.beginPath(); g.ellipse(x0, GY, r, r * .13, 0, 0, 7); g.fill(); } }, () => { }, 1);
-        add(86, t => { // ba vuốt rồng lần lượt thọc lên từ vực, cú cuối là đầu rồng đớp
-          [[16, -60, 1], [30, 58, -1], [44, -8, 1]].forEach(([t0, d, s]) => { const q = t - t0; if (q < 0 || q > 16) return; const u = q < 5 ? q / 5 : 1 - (q - 5) / 11; g.save(); g.beginPath(); g.rect(-300, -100, W + 600, GY + 104); g.clip(); vuot(x0 + d, GY + 90 - 170 * u, 0, .62, t); g.restore(); });
-          if (t > 58) { const q = t - 58, u = q < 7 ? q / 7 : 1 - Math.max(0, q - 14) / 12; g.save(); g.beginPath(); g.rect(-300, -200, W + 600, GY + 204); g.clip(); g.translate(x0, GY + 110 - 210 * clamp(u, 0, 1)); g.rotate(-Math.PI / 2 * f); dragonKing(0, 0, f, .6, t, q < 8 ? 1 : .15, 0, false); g.restore(); }
-        }, t => {
-          if (t < 14 && v.hp > 0 && Math.abs(v.x - x0) < 170 && v.an !== 'dash') v.x = lerp(v.x, x0, .06);
-          if (t === 12) got = gan(x0, 124, 130) && trung(a, 26) ? 1 : 0; if (!got || v.hp <= 0) return;
-          if (t < 65) { giu(v); v.x = lerp(v.x, x0, .1); v.alt = lerp(v.alt, 40, .1); }
-          if (t === 21 || t === 35 || t === 49) { trung(a, 42); shake = 11; inkSplash(v.x, GY - 90, t === 35 ? -1 : 1, 12, '#8b4fe0'); }
-          if (t === 65) { trung(a, 120, { kind: 'launch', kb: 4 }); flash = 7; stop = 4; shake = 22; inkSplash(v.x, GY - 120, f, 24, '#c79bff'); }
-        });
-      } }],
-      [16, P(A2, 'wu', 2)]] }
   });
 }

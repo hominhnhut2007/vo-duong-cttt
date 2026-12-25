@@ -38,6 +38,7 @@ const A1 = {
 const IDLE2 = { ...IDLE, aB: -42, fB: -59 }; // dạng 2 không chống hông: tay sau luôn dang ra cho thấy vuốt
 const A2 = {
   ...BASE,
+  // j3, u, wu, su, phan, i, wi, ku, ki của dạng 2: hukhong.js
   // dạng 2 bỏ côn, đánh bằng Long Trảo (bong.js): bóng tối tụ trên hai tay. rake: tay nào vồ
   idle: { loop: 1, f: t => ({ torso: 5 + Math.sin(t / 25 - .8) * 1.6, head: -2 - Math.sin(t / 25 - 1.4) * 1.5, aF: 58 + Math.sin(t / 25) * 3, fF: 87 + Math.sin(t / 25 - .9) * 5, aB: -42 - Math.sin(t / 25 + .4) * 3, fB: -59 - Math.sin(t / 25 - .5) * 5, ...STANCE }) }, // lơ lửng: thân, đầu, tay thở lệch pha nhau
   run: { loop: 1, f: t => ({ torso: 27 + Math.sin(t / 14) * 1.5, head: -17, y: Math.sin(t / 14) * 2, aB: -98 + Math.sin(t / 14) * 4, fB: -84 + Math.sin(t / 14 - .8) * 6, aF: 30 + Math.sin(t / 14 + 1) * 5, fF: 66 + Math.sin(t / 14) * 7, ...STANCE }) }, // không chạy mà lướt: người đổ tới, tay sau kéo theo gió
@@ -47,15 +48,8 @@ const A2 = {
   guard: { k: [[1e9, { torso: -4, head: 5, aF: 62, fF: 148, aB: 44, fB: 134, ...LOW }]] },
   j1: { n: 'Trảo Xé', k: [[4, { torso: -10, aF: 128, fF: 168, aB: -50, fB: -6, x: 2 }], [5, { torso: 24, aF: 48, fF: 56, aB: -66, fB: -26, x: 20, ...STANCE }, { at: 2, hit: [35, 140, 2], rake: 'F' }], [7, { torso: 18, aF: 30, fF: 58, aB: -60, fB: -20, x: 20, ...STANCE }]] },
   j2: { n: 'Trảo Hất', k: [[5, { torso: 20, aF: 34, fF: 70, aB: -74, fB: -48, x: 20, ...STANCE }], [6, { torso: 8, aB: 74, fB: 106, aF: -20, fF: 30, x: 40, ...LOW }, { at: 3, hit: [45, 150, 3], rake: 'B' }], [9, { torso: 6, aB: 84, fB: 122, aF: -10, fF: 44, x: 40, ...LOW }]] },
-  j3: { n: 'Long Vĩ', k: [[12, { torso: -20, ...LOW, x: 40 }], [6, { torso: 14, aF: 60, fF: 120, x: 48 }, { tail: 1 }], [22, { torso: 8, x: 48 }]] },
   sj: { n: 'Trảo Quét', k: [[8, { torso: 22, ...LOW, aF: -58, fF: -30, aB: -40, fB: 0 }], [6, { torso: 38, ...LOW, aB: -86, fB: -50, aF: 52, fF: 62, x: 18 }, { at: 3, hit: [40, 150, 4, 'down'], rake: 'F' }], [14, { torso: 30, ...LOW, aF: 66, fF: 88, x: 18 }]] },
   kj: { n: 'Trảo Bổ', air: 1, k: [[8, { ...AIR, torso: -12, aF: 136, fF: 172, aB: 120, fB: 160 }], [12, { ...AIR, torso: 26, aF: 42, fF: 40, aB: 34, fB: 34 }, { at: 3, hit: [50, 125, 6, 'down'], rake: 'FB' }], [10, { ...AIR, aF: 30, fF: 60, aB: -30, fB: 10 }]] },
-  u: { n: 'Song Long Giáp Kích', k: [[14, { torso: -14, aF: 126, fF: 164, aB: 118, fB: 160, n: 220, ...STANCE }, { charge: 14 }], [44, { torso: 20, aF: 88, fF: 92, aB: 70, fB: 100, ua: 1, ...LOW }, { pincer: 1, say: 'Kẹp!' }], [20, { torso: 8, aF: 30, fF: 80, n: 66, ...STANCE }]] },
-  wu: { n: 'Thôn Thiên', k: [[16, { torso: 38, ...LOW, aF: 30, fF: 6, n: 10, g: 1 }, { swallow: 1, say: 'Nuốt.' }], [86, { torso: 16, aF: 100, fF: 140, n: 160, ...LOW }], [20, { torso: 6, n: 66, ...STANCE }]] },
-  su: { n: 'Phản Long', k: [[4, { torso: -10, head: 6, aF: 70, fF: 150, n: 170, g: .7, ...STANCE }, { counter: 48 }], [48, { torso: -12, head: 8, aF: 74, fF: 156, n: 176, g: .7, ...STANCE }], [24, { torso: 4, n: 66, ...STANCE }]] },
-  phan: { n: 'Phản Long: trả đòn', k: [[8, { al: 0, torso: 10 }, { riposte: 1 }], [10, { al: 1, torso: -16, aF: 134, fF: 172, aB: 118, fB: 158, ...STANCE }], [8, { torso: 38, aB: 30, fB: 26, aF: 46, fF: 30, ...LOW }, { at: 3, rake: 'FB', hit: [95, 220, 10, 'launch', 1], seal: 1, shake: 20, flash: 5 }], [26, { torso: 20, n: 40, ...LOW }]] },
-  i: { n: 'Hư Hóa', k: [[4, { torso: -8, head: -6, aF: 60, fF: 130, aB: -40, fB: 10 }, { phase: 100, say: 'Hư Hóa' }], [6, { torso: -4, aF: 40, fF: 140, aB: -50, fB: 0 }]] },
-  hut: { n: 'Hút Không Gian', k: [[14, { torso: -12, head: -8, aF: 70, fF: 160, ...LOW }, { suck: 1, say: 'Vào đi.', dark: 40 }], [10, { torso: 24, aF: 92, fF: 92, ...LOW }], [20, { torso: 8 }]] },
   si: { n: 'Vạn Long Quy Nhất', k: [[6, { torso: -10, head: -10, aF: 60, fF: 150, n: 180, g: 1, ...LOW }, { voidult: 1 }], [30, { torso: 8, n: 66, ...STANCE }]] },
   dash: { n: 'Bước Hư Không', k: [[3, { torso: 28, ...LOW, al: .4 }], [3, { al: 0 }, { warp: 1 }], [6, { torso: 14, al: 1 }]] }
 };
