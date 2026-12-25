@@ -1,5 +1,5 @@
 // Khung xương của Nguyên Nguyễn. Ba dạng cắt đúng từng pixel từ ảnh mẫu (manh.js), 1 pixel mẫu = 1 pixel trong sân.
-// Dạng 1 Thanh Lưu (áo trắng đai xanh), dạng 2 Berserk (giáp đen, đại kiếm), dạng 3 Xích Lưu (áo ngắn tay, đai cam; trong luật vẫn là form 1 kèm cờ xich).
+// Dạng 1 Thanh Lưu (áo thun đen cổ cao, quần võ trắng, đai trắng), dạng 2 Berserk (giáp đen, đại kiếm), dạng 3 Xích Lưu (áo ngắn tay, đai cam; trong luật vẫn là form 1 kèm cờ xich).
 const IMG = { decode: () => IMG0.decode().then(() => NGUOI.buildParts()) };
 const $ = id => document.getElementById(id);
 const W = 800, H = 450, GY = 412;
@@ -108,6 +108,6 @@ function stamp(pose, form, x, y, face, k = 1, tint) { // dán khung pixel phóng
 }
 
 /* ---------- màu ---------- */
-const AQUA = { deep: '#3f8fa3', a: '#8fd0de', b: '#c3e9f0', w: '#f4fdff', spark: '#ffffff', name: '#8fd0de' }, FIRE = { deep: '#a82a12', a: '#ee5a26', b: '#ffa45c', w: '#ffeccb', spark: '#ffd27a', name: '#ff8a3c' }; // nước xanh nhạt; nước sôi đỏ cam
+const AQUA = { deep: '#3f8fa3', a: '#8fd0de', b: '#c3e9f0', w: '#f4fdff', spark: '#ffffff', name: '#8fd0de', lot: '#3fa9c4', ngoai: '#67e8f9', than: '#a5f3fc', loi: '#f0fdfa' }, FIRE = { deep: '#a82a12', a: '#ee5a26', b: '#ffa45c', w: '#ffeccb', spark: '#ffd27a', name: '#ff8a3c', lot: '#c2410c', ngoai: '#dc2626', than: '#f97316', loi: '#fef08a' }; // nước xanh nhạt; nước sôi đỏ cam
 const BK = '#07070b', RED = '#e3222a', CRIM = '#8c0f16', EMBER = '#ff6a48', HOT = '#ffe2cc', WHITE = '#ffffff';
 const wat = a => a && a.xich ? FIRE : AQUA;
