@@ -1,5 +1,5 @@
 /* Bộ chiêu dạng 2 của DKDZ: DEEKAY là cái bóng của Khương. Bình thường mờ mờ theo sau lưng, ra chiêu thì rời lưng đánh thay chủ.
- *   U Quỷ Trảo · W+U Ngục Thủ · S+U Hoán Ảnh · K+J Song Quyền · K+U Câu Hồn · I Khai Thiên · W+I Thiên Thủ · K+I Quỷ Diện Giáng. S+J Phản và S+I Vực vẫn ở moves.js, luc.js.
+ *   U Quỷ Trảo · W+U Ngục Thủ · S+U Hoán Ảnh · K+J Song Quyền · K+U Quỷ Luân · I Khai Thiên · W+I Thiên Thủ · K+I Quỷ Diện Giáng. S+J Phản và S+I Vực vẫn ở moves.js, luc.js.
  * Chiêu bị ngắt (Khương trúng đòn) thì bóng tan ngay, địch được thả ra. Sát thương ghi bằng số máu mất thật (BOPHIM.trung). */
 {
   const { P, them, trung, nguc, gan, treo, lao, giu } = BOPHIM, SP = 1 / SPRK;
@@ -66,16 +66,36 @@
     }, 1);
   };
 
-  /* ---------- K+U: Câu Hồn ---------- */
-  KIT.cauHon = a => {
-    const v = foe(a), f = a.face; let bat = 0, u = 0, tx = 0, ty = 0, ax = 0, thu = 0; const vai = () => [a.x - 16 * f, GY - a.alt - 128];
-    add(44, t => { if (u <= .04) return; const [sx, sy] = vai(); g.globalAlpha = .92; tentacle(sx, sy, lerp(sx, tx, u), lerp(sy, ty, u), 0, f, 0, 1, Math.atan2(ty - sy, tx - sx)); g.globalAlpha = 1; }, t => {
-      if (!con(a, 'ku')) { thu = 1; bat = 0; } const [sx, sy] = vai();
-      if (t === 1) { const d = (v.x - a.x) * f, [cx, cy] = nguc(v); ax = d > -40 && Math.hypot(cx - sx, cy - sy) < 400 && v.hp > 0; [tx, ty] = ax ? [cx, cy] : [a.x + 220 * f, GY - 70]; }
-      if (t <= 7) { if (ax) [tx, ty] = nguc(v); u = ease(t / 7); } if (t === 7) { bat = ax && !thu && trung(a, 30) ? 1 : 0; shake = 5; if (!bat) thu = 1; }
-      if (thu) { u = Math.max(0, u - .14); return; }
-      if (t > 7 && t <= 20 && bat) { giu(v); v.x = clamp(lerp(v.x, a.x + 66 * f, .24), 40, W - 40); v.alt = lerp(v.alt, a.alt + 6, .24); [tx, ty] = nguc(v); }
-      if (t === 22 && bat) { v.vy = -13; trung(a, 108, { kind: 'down', kb: 2 }); v.vy = -13; const c = nguc(v); slashStar(c[0], c[1], 1.15 * f, NGUYEN, 100); shake = 8; thu = 1; }
+  /* ---------- K+U: Quỷ Luân ---------- */
+  /* DEEKAY cuộn tròn: sáu vuốt cong quanh mặt nạ. a: góc quay, f: chiều lăn (mũi vuốt đi trước) */
+  const luan = (x, y, r, a, f, t, al = 1) => {
+    lowres(q => {
+      const vuot = (b, r0, z, c) => { const A = [], B2 = []; for (let i = 0; i <= 8; i++) { const k = i / 8, n = (b + k * 1.2) * f; const ra = r0 * (.46 + .6 * Math.sin(k * 1.571)) + z, rb = r0 * (.34 + .72 * k ** 2.4) - z * (1 - k); A.push([x + Math.cos(n) * ra, y + Math.sin(n) * ra]); B2.unshift([x + Math.cos(n) * rb, y + Math.sin(n) * rb]); } poly(q, [...A, ...B2], c); };
+      for (const [z, c, k] of [[3.4, '#c79bff', 1], [0, '#1c0d38', 1], [-3.5, '#5a30a8', .93]]) for (let i = 0; i < 6; i++) vuot(a + i * 1.0472, r * k, z, c);
+      for (const [k, c] of [[.6, '#7d45d8'], [.54, '#0f0620']]) { q.fillStyle = c; q.beginPath(); q.arc(x, y, r * k, 0, 6.283); q.fill(); }
+    }, al);
+    const m = PIX.dmaskG, j = PIX.djaw, S = r / 46; g.save(); g.globalAlpha *= al; g.imageSmoothingEnabled = false; g.translate(Math.round(x), Math.round(y)); g.rotate(a * f); g.scale(f * S, S); g.translate(0, 9); g.drawImage(partCv('djaw'), -j.px, 3 - j.py); g.drawImage(partCv('dmaskG'), -m.px, -m.py); g.restore();
+  };
+  KIT.quyLuan = a => {
+    const v = foe(a), f = a.face, RL = 50, H = [], x0 = a.x + 58 * f; let x = x0, y = GY - a.alt - 96, r = 8, q = 0, het = 0, cham = 0, vy = 0, vx = 0, k = 0;
+    add(74, t => {
+      const al = het ? Math.max(0, 1 - (t - het) / 9) : 1; if (al <= 0) return;
+      H.forEach((h, i) => luan(h[0], h[1], h[2], h[3], f, t, al * (.3 - i * .12)));
+      if (!het && y > GY - RL - 4) { g.fillStyle = '#0a0414'; g.fillRect(Math.round(Math.min(x, x - f * 70)), GY - 1, 70, 5); g.fillStyle = '#b57bff'; g.fillRect(Math.round(Math.min(x, x - f * 54)), GY, 54, 2); } // vệt cày trên sàn
+      luan(x, y, r, q, f, t, al);
+    }, t => {
+      if (het) { r *= .93; q += .2; return; } if (t < 32 && !cham && !con(a, 'ku')) { het = t; return; }
+      H.unshift([x, y, r, q]); if (H.length > 2) H.pop(); q += .5;
+      if (t < 7) { r = lerp(8, RL, ease((t + 1) / 7)); x = a.x + 58 * f; y = GY - a.alt - 96; return; }
+      if (t === 7) { keu('gamquy', { v: .5, p: 1.4, x }); vx = 15 * f; }
+      const day = GY - RL + 3, d = (v.x - x) * f, cy = GY - 74 - (v.alt || 0);
+      if (!cham) { // lao chéo xuống sàn rồi lăn tới; địch đang trên không thì bay thẳng vào người
+        if ((v.alt || 0) > 70 && v.hp > 0 && d > 0) { const n = Math.atan2(cy - y, v.x - x); x += Math.cos(n) * 19; y += Math.sin(n) * 19; } else { x += vx; vx = f * Math.min(19, Math.abs(vx) + .6); vy += 3; y = Math.min(day, y + vy); if (y === day && vy > 6) { dust(x, GY, 8, f, 7); shake = 4; } if (y === day) vy = 0; }
+        if (Math.abs(v.x - x) < 52 && Math.abs(cy - y) < 100 && v.hp > 0) cham = t; else if (Math.abs(x - x0) > 470 || x < 20 || x > W - 20 || t > 44) het = t; return;
+      }
+      const u = t - cham; q += .22; x = lerp(x, v.x - 26 * f, .4); y = lerp(y, Math.min(day, cy + 24), .35); // nghiền tại chỗ
+      if (u % 3 === 0 && k < 5) { k++; trung(a, 16, { tu: x - f * 40 }); sparks(x + 30 * f, y - 14, '#c79bff', 7); }
+      if (u === 17) { if (Math.abs(v.x - x) < 90) trung(a, 58, { kind: 'launch', kb: 7, tu: x - f * 40 }); BOPHIM.cham(...nguc(v), 46, f, '#c79bff'); shake = 8; het = t; }
     });
   };
 
@@ -164,9 +184,9 @@
 
   const BAY = { ...DUNG, ...LEAP, aB: -56, fB: -10 };
   them(2, {
-    ku: { n: 'Câu Hồn', k: [
-      [6, { ...BAY, torso: -10, aF: 128, fF: 164, sa: 206, t: [[-70, -260, 1], [70, -250, 1], T_LB, T_LF] }, { fn: a => treo(a, 34, .46) }], [22, { ...BAY, torso: -4, aF: 150, fF: 186, sa: 226, t: [[-60, -240, 1], [84, -214, 1], T_LB, T_LF], glow: 1 }, { kit: 'cauHon' }],
-      [6, { ...BAY, torso: 26, aF: 46, fF: 42, sa: 30, t: [[60, -130, 1], [120, -110, 1], T_LB, T_LF], glow: 1 }], [10, { ...BAY, torso: 16, aF: 34, fF: 34, sa: 26 }]] },
+    ku: { n: 'Quỷ Luân', k: [
+      [7, { ...BAY, torso: -12, aF: 140, fF: 172, sa: 212, glow: 1, ...AN }, { kit: 'quyLuan', fn: a => treo(a, 30, .46) }], [6, { ...BAY, torso: 24, aF: 52, fF: 44, sa: 30, glow: 1, ...AN }],
+      [28, { ...BAY, torso: 16, aF: 60, fF: 66, sa: 58, ...AN }], [8, { ...BAY, torso: 6, aF: 36, fF: 44, sa: 40 }]] },
     ki: { n: 'Quỷ Diện Giáng', k: [
       [16, { ...BAY, torso: -12, aF: 150, fF: 178, sa: 214, glow: 1, ...AN }, { say: 'Cúi đầu.', dark: 60, fn(a) { treo(a, 16, .86); keu('gamquy', { v: .9, x: a.x }); add(16, t => { if (a.an !== 'ki') return; const u = ease(Math.min(1, t / 11)); matQuy(a.x + 6 * a.face, GY - a.alt - 40, a.face, SX * (.3 + .7 * u), 4 + t * .4, t, .95 * u); }); } }],
       [60, { ...BAY, torso: 24, aF: 28, fF: 20, sa: 8, glow: 1, ...AN }, { fn: a => lao(a, { v: 17, ve: (t, x, y) => { for (const d of [-74, -40, 44, 78]) line(x + d, y - 190, x + d, y - 330 + Math.abs(d), 4, d % 4 ? '#b57bff' : '#ffffff'); matQuy(x + 14 * a.face, y + 4, a.face, SX, 11 + Math.sin(t) * 1.5, t); }, xong(b, x) {
