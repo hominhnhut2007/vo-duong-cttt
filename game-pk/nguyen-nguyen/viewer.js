@@ -39,7 +39,7 @@ class Actor {
   }
   note(p) { this.hnd = p.hand; this.hnd2 = p.hand2; this.tipR = p.tip; this.sw2 = p.sw; this.eyeR = p.eyeAt; this.hs = p.mir >= .5 ? -1 : 1; } // chỗ hai tay, mũi kiếm, mắt vừa vẽ: hiệu ứng đọc lại
   paint(p, form, tint, al, jx, live) {
-    const s = pixelBody(p, form, tint); if (live) { this.note(p); if (this.form === 2 && !HURT[this.an]) bladeTrail(this); } const f = this.face * (p.mir >= .5 ? -1 : 1); octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); octx.scale(f, 1); octx.drawImage(s, -SX, -SY); octx.restore();
+    const s = pixelBody(p, form, tint); if (live) { this.note(p); if (this.form === 2 && !HURT[this.an]) bladeTrail(this); } const f = this.face * (p.mir >= .5 ? -1 : 1); octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(Math.round(this.x + jx), Math.round(GY - this.alt)); octx.scale(f * (p.co > 0 ? p.co : 1), 1); octx.drawImage(s, -SX, -SY); octx.restore();
     const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; const A = g.globalAlpha; g.globalAlpha = A * al; g.drawImage(off, 0, 0); g.globalAlpha = A; g.imageSmoothingEnabled = sm;
   }
 }

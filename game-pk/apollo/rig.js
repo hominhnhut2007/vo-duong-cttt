@@ -30,7 +30,7 @@ function at(x, y, rot, f) { g.save(); g.translate(x, y); g.rotate(rot * R); f();
 const SPRK = .5, BODY = DOLL.make({ img: IMG, forms: FORMS, sprk: SPRK, size: [480, 440, 240, 360] }); // 1 đơn vị dáng = 0,5 điểm ảnh trong sân
 const IDLES = {}; for (const f of [1, 2]) IDLES[f] = { x: 0, y: 0, rot: 0, fL: 0, fR: 0, al: 1, fist: 1, ...BODY.base(f) };
 IDLES[1].ball = 1; // dạng 1: dáng đứng đúng từng khớp như ảnh mẫu
-Object.assign(IDLES[2], { sp: 1, hao: 1, hai: 38, torso: 3, head: 0, aB: -30, fB: 46, axA: 103, aF: 30, fF: 84, tL: -30, kL: -6, tR: 30, kR: 10 }); // dạng 2: thế thủ giáo, hai tay trên cán, mũi giáo hướng về địch
+Object.assign(IDLES[2], { sp: 1, hao: 1, hep: 1, hai: 38, torso: 3, head: 0, aB: -30, fB: 46, axA: 103, aF: 30, fF: 84, tL: -30, kL: -6, tR: 30, kR: 10 }); // dạng 2: thế thủ giáo, hai tay trên cán, mũi giáo hướng về địch
 const IDLE = IDLES[1];
 const OUT = '#1c1520';
 /* ---------- ba quả cầu: 0 lửa mặt trời (đúng ảnh mẫu), 1 sấm sét, 2 băng. heat 0..3: hào quang càng lớn ---------- */
@@ -63,6 +63,11 @@ function vinGiao(p) {
   const X = K.wrB[0] + n[0] + Math.sin(a) * h - K.shF[0], Y = K.wrB[1] + n[1] + Math.cos(a) * h - K.shF[1], d0 = Math.hypot(X, Y), w = clamp((44 - d0) / 8, 0, 1) * clamp(Math.abs(h) / 14, 0, 1); if (!w) return p;
   const d = clamp(d0, L2 - L1 + 1.5, L1 + L2 - .5), th = Math.atan2(X, Y) / R, A = Math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1)) / R, B = Math.acos(clamp((L2 * L2 + d * d - L1 * L1) / (2 * L2 * d), -1, 1)) / R, gan = (v, m) => v - Math.round((v - m) / 360) * 360;
   const aF = gan(th - A - p.torso, 40), fF = aF + A + B; if (aF < -75 || aF > 190) return p; return { ...p, aF: lerp(p.aF, aF, w), fF: lerp(p.fF, fF, w) };
+}
+/* dời nắm tay cầm giáo (dx, dy: điểm ảnh, y xuống) mà vai đứng yên: giải lại vai và khuỷu, khuỷu vẫn gập ra trước, chiều dài tay giữ nguyên */
+function doiTay(p, dx, dy) {
+  const K = BODY.skel(p, 2), L1 = LEN2.aB, L2 = LEN2.fB, X = K.wrB[0] + dx - K.shB[0], Y = K.wrB[1] + dy - K.shB[1], d = clamp(Math.hypot(X, Y), Math.abs(L1 - L2) + 3, L1 + L2 - .4), th = Math.atan2(X, Y) / R, A = Math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1)) / R, B = Math.acos(clamp((L2 * L2 + d * d - L1 * L1) / (2 * L2 * d), -1, 1)) / R, v = th - A - p.torso, g = v - Math.round((v - p.aB) / 360) * 360;
+  if (Math.abs(g - p.aB) < 40) { p.aB = g; p.fB = g + A + B; }
 }
 function joints(pose, form) { // ghi chỗ nắm tay, quả cầu, mũi giáo vào dáng
   const K = BODY.skel(pose, form); pose.hand = K.hand.map(v => v / SPRK); pose.hand2 = K.hand2.map(v => v / SPRK);

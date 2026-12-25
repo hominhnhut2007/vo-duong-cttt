@@ -1,7 +1,7 @@
 // Luật riêng: Thủy Tích / Xích Tích, Phá Lãng, gạt đòn, Super Armor tích lửa, truy kích; và sự kiện của từng chiêu (fire).
 let ult = null, cam = { k: 0, t: 0, max: 1, x: 400, y: 225 };
 const TMAX = a => a.xich ? 3 : 5, vform = a => a.form === 2 ? 2 : a.xich ? 3 : 1, armored = a => a.form === 2 && /^(u|wu|su|su2|i|chase)$/.test(a.an);
-const tempo = a => FREE.includes(a.an) || HURT[a.an] || a.an === 'u' && a.form === 1 ? 1 : a.form === 1 ? (a.xich ? 1.13 : 1) + .035 * (a.tich || 0) : 1 + rage(a) * .1; // khung gạt đòn giữ đúng 0,35 giây
+const tempo = a => FREE.includes(a.an) || a.an === 'win' || HURT[a.an] || a.an === 'u' && a.form === 1 ? 1 : a.form === 1 ? (a.xich ? 1.13 : 1) + .035 * (a.tich || 0) : 1 + rage(a) * .1; // khung gạt đòn giữ đúng 0,35 giây
 
 function punch(k, t, x, y) { if (k * t >= cam.k * cam.t) cam = { k, t, max: t, x: clamp(x, 200, 600), y: clamp(y, 180, 340) }; }
 function dust(x, y, n = 10, dirX = 0, size = 7) { const p = Array.from({ length: n }, () => [rnd(-1, 1) + dirX * 1.6, rnd(.2, 1), rnd(3, size)]); add(24, t => { for (const [vx, vy, r] of p) { const q = Math.round(r * (1 - t / 24) + 1); disc(x + vx * t * 3.4, y - vy * t * 1.5, q, '#6a6470'); disc(x + vx * t * 3.4 - 1, y - vy * t * 1.5 - 1, Math.max(1, q - 2), '#a9a3ae'); } }); }

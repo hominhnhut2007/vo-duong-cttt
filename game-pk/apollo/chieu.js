@@ -38,13 +38,15 @@
       [18, P(A1, 'wu', 2, { x: 0 })]] }
   });
 
+  const tiaXuong = (a, i) => { // một tia nắng đâm chéo xuống; phản lực đẩy người ngược lên nên mới treo được trên không
+    const f = a.face, [x0, y0] = tipAt(a), x1 = clamp(dm.x + (i - 1) * 40 * f, 0, W), k = Math.max(50, (x1 - x0) * f), X = x0 + k * f; a.vy = Math.max(a.vy, 0) * .3 + 3.2; whoosh(); zapSfx(); tia(a, x0, y0, X, GY, 13, 13); blast(X, GY - 12, 38, PAL.sun); if (gan(X, 62, 130) && trung(a, 45, { kind: i === 2 ? 'down' : 0, kb: 2 })) { hitMark(dm.x, GY - 70 - dm.alt, 46, f, PNOW()); shake = 7; } };
   const tia = (a, x0, y0, x1, y1, w, n) => add(n, t => lowres(q => laser(q, x0, y0, x1, y1, w * (1 - t / n) + 1, t, PAL.sun)));
   them(2, {
     ku: { n: 'Nắng Xuyên Mây', k: [
-      [7, P(A2, 'kj', 0), { fn: a => treo(a, 30) }],
-      ...[0, 1, 2].map(i => [7, P(A2, 'kj', 1, { torso: 12 + i * 7, axA: 60 - i * 12, quay: -360, tL: -20, kL: -64, tR: 48, kR: -30, x: 0 }), { fn(a) { // ba tia nắng đâm chéo xuống
-        const f = a.face, [x0, y0] = tipAt(a), x1 = clamp(dm.x + (i - 1) * 40 * f, a.x + 50 * f < a.x ? 0 : 0, W), k = Math.max(50, (x1 - x0) * f), X = x0 + k * f; whoosh(); zapSfx(); tia(a, x0, y0, X, GY, 13, 13); blast(X, GY - 12, 38, PAL.sun); if (gan(X, 62, 130) && trung(a, 45, { kind: i === 2 ? 'down' : 0, kb: 2 })) { hitMark(dm.x, GY - 70 - dm.alt, 46, f, PNOW()); shake = 7; } } }]),
-      [10, P(A2, 'kj', 2, { x: 0 })]] },
+      [6, P(A2, 'kj', 0, { x: 0, axA: 200 }), { fn(a) { a.vy = Math.max(a.vy, 3); } }],
+      [8, { ...QUAT, torso: 8, aB: 74, fB: 104, axA: 0, quay: -360, tL: -20, kL: -64, tR: 48, kR: -30 }, 0, { nhip: 'vao', goc: 52, lan: 1, qua: (a, i) => tiaXuong(a, 0) }],
+      [16, { ...QUAT, torso: 14, aB: 72, fB: 102, axA: 0, quay: -720, tL: -20, kL: -64, tR: 48, kR: -30 }, 0, { nhip: 'deu', goc: 52, lan: 2, qua: (a, i) => tiaXuong(a, i + 1) }],
+      [12, { ...IDLES[2], torso: 8, axA: 70, quay: -360, tL: -18, kL: -44, tR: 36, kR: 0 }, 0, { nhip: 'ra' }]] },
     wi: { n: 'Nhật Thực', k: [
       [14, { ...OVER, axA: 190, ...STEP }, { say: 'Tắt nắng!', dark: 120 }],
       [66, { torso: -6, head: -8, aB: 142, fB: 170, axA: 184, hai: 0, aF: 70, fF: 104, ...STEP }, { fn(a) { // mặt trời đen trên đầu địch, ba cột nắng xuyên xuống rồi bừng sáng

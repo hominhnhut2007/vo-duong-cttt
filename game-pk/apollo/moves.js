@@ -47,7 +47,7 @@ const A1 = {
  * Góc tay và axA tính theo thân. U, S+U, W+U, K+I nằm ở thaiduong.js. */
 const DRAW = { torso: -8, aB: -58, fB: 30, axA: 98, hai: 52, ...STEP }, LUNGE = { torso: 24, aB: 50, fB: 62, axA: 67, hai: 12, x: 32, ...WIDE }, OVER = { torso: -12, aB: 150, fB: 176, axA: 214, hai: 0, aF: 84, fF: 110 }, CUTD = { torso: 24, aB: 38, fB: 48, axA: 40, hai: 14, x: 22, ...WIDE };
 const THROW0 = { torso: -18, head: 6, aB: 128, fB: 184, axA: 108, hai: 0, aF: 88, fF: 100, ...WIDE }, THROW1 = { torso: 28, aB: 58, fB: 62, hai: 0, aF: -30, fF: 10, x: 20, ...WIDE, sp: 0 };
-const QUAT = { torso: 6, aB: 58, fB: 82, hai: 0, aF: -34, fF: 34 }; // múa giáo xoay tròn trước người
+const QUAT = { torso: 6, aB: 66, fB: 98, hai: 0, aF: -34, fF: 34 }; // múa giáo xoay tròn trước người
 const A2 = {
   ...hurtSet({ hai: 0, axA: 122 }),
   idle: { loop: 1, f: t => { const s = Math.sin(t / 24), c = Math.sin(t / 24 - .8); return { torso: 3 + s * 1.2, head: -s * .8, aB: -30 + s * 1.6, fB: 46 + c * 1.6, axA: 103 - s * 1.4 }; } },
@@ -56,7 +56,7 @@ const A2 = {
   guard: { k: [[1e9, { torso: -4, head: 2, aB: 34, fB: 84, axA: 176, hai: 20, tL: -34, kL: -6, tR: 40, kR: 10 }]] }, // giáo dựng đứng chắn trước người, hai tay giữ
   j1: { n: 'Đâm Giáo', c: 1, k: [[3, DRAW], [3, { ...LUNGE, x: 20 }, { hit: [28, 200, 1], sp: 1 }], [6, { ...LUNGE, torso: 18, x: 20 }]] },
   j2: { n: 'Quét Ngang', k: [[3, { torso: -10, aB: 96, fB: 140, axA: 186, hai: 14 }], [4, { ...CUTD, x: 16 }, { hit: [32, 190, 2], sp: 1 }], [6, { ...CUTD, axA: 22, x: 16 }]] },
-  j3: { n: 'Hồi Giáo Xoay', k: [[3, { ...QUAT, torso: -6, axA: 40, x: 6 }], [8, { ...QUAT, torso: 12, axA: 60, quay: 360, x: 20, ...STEP }, { hit: [36, 180, 3], sp: 1 }], [6, { ...QUAT, torso: 10, axA: 86, x: 20 }]] },
+  j3: { n: 'Hồi Giáo Xoay', k: [[8, { ...QUAT, torso: -4, aB: 74, fB: 104, axA: 188, quay: -360, x: 10 }, 0, { nhip: 'vao' }], [6, { ...QUAT, torso: 14, axA: 58, x: 20, ...STEP }, { hit: [36, 180, 3], sp: 1 }], [6, { ...QUAT, torso: 10, axA: 52, x: 20 }]] }, // theo đà cú quét trước: vòng xuống, ra sau, qua đầu rồi bổ tới
   j4: { n: 'Đột Kích Rạng Đông', k: [[6, { ...DRAW, torso: 10, axA: 82, ...CROUCH }], [5, { ...LUNGE, torso: 30, axA: 60, x: 60 }, { hit: [60, 220, 11, 'launch'], sp: 1, ray: 1 }], [13, { ...LUNGE, x: 60 }]] },
   sj: { n: 'Quét Trụ', k: [[5, { torso: 14, ...CROUCH, aB: 10, fB: 70, axA: 176, hai: 20 }], [5, { torso: 26, ...CROUCH, aB: 34, fB: 46, axA: 50, hai: 14, x: 16 }, { hit: [42, 200, 5, 'down'], sp: 1, sweep: 1 }], [12, { torso: 22, ...CROUCH, aB: 34, fB: 48, axA: 56, hai: 14, x: 16 }]] },
   wj: { n: 'Bình Minh Thăng', air: 1, k: [[4, { torso: 16, ...CROUCH, aB: 0, fB: 34, axA: 26, hai: 14 }], [6, { torso: -14, aB: 140, fB: 168, axA: 186, hai: 0, aF: -20, fF: 20, x: 18, tL: 10, kL: -50, tR: 40, kR: -10 }, { upper: [52, 1], sp: 1 }], [16, { torso: -8, aB: 136, fB: 166, axA: 192, hai: 0, aF: -10, fF: 40, x: 18, tL: 10, kL: -60, tR: 50, kR: -20 }]] },

@@ -51,7 +51,7 @@ const A1 = {
   i: { n: 'Thủy Vũ Xung Ba', k: [[5, { torso: 10, aF: 20, fF: 110, aB: 30, fB: 100, palm: 0, ...CROUCH }, { close: 260, drv: [13, 6], whirl: 54 }], ...flurry(1, 10, 10), [7, PUSH0, { coil: 9 }], [4, PUSH1, { push: [84, 185] }], [18, { ...PUSH1, torso: 24 }]] },
   dash: { n: 'Lướt Sóng', k: [[2, { torso: 24, ...STEP, aB: -60, fB: -40, aF: -30, fF: 0, palm: 0 }], [8, { torso: 36, head: -18, tL: -58, kL: -80, tR: 62, kR: 14, fL: 40, aB: -80, fB: -66, aF: -56, fF: -30, palm: 0, al: .85 }, { streak: 1 }], [4, { torso: 8 }]] },
   lose: { n: 'Thua', k: [[14, { torso: 16, head: 12, x: -6, aF: 20, fF: 40, aB: 0, fB: 20, palm: 0, blink: 1 }], [14, { torso: 24, head: 16, tL: 26, kL: -84, tR: 80, kR: -8, aF: 20, fF: 34, aB: -10, fB: 10, palm: 0 }], [90, { torso: 27, head: 18, tL: 26, kL: -86, tR: 82, kR: -6, aF: 18, fF: 30, aB: -8, fB: 10, palm: 0, blink: 1 }]] },
-  win: { n: 'Thắng', k: [[26, t => circle(t, .24), { br: [[10, -84, 60, 60, 0, 180, -160, 9]] }], [80, { torso: 0, head: -4, aF: 40, fF: 122, aB: 30, fB: 116, palm: 0, tL: -14, kL: -16, tR: 14, kR: 6 }, { say: 'Nước chảy thì đá mòn.' }], [16, {}]] }
+  win: { n: 'Thắng', f: (t, a) => dangThang(t, a) } // hai màn thắng riêng của dạng 1 và dạng 3, xem thang.js
 };
 
 /* ---------- dạng 2: đại kiếm. Kiếm nặng kéo người đi trước, người theo sau; sa đi liên tục từ vung tới thu ---------- */
