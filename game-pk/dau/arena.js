@@ -8,7 +8,7 @@ const CHARS = {
   long: { name: 'Côn', vao: 'Tới rồi đây.', dir: '../nhat-minh/', files: ['rig', 'bong', 'vua', 'rong', 'moves', 'power', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu', 'hukhong'] },
   rage: { name: 'Nha Trang', vao: 'Ủa, đánh thiệt hả?', dir: '../silent-ragebaiter/', files: ['rig', 'dang2', 'moves', 'power', 'lua', 'ult', 'bien', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] },
   khoi: { name: 'Lê Khôi', vao: 'Sấm tới rồi.', dir: '../le-khoi/', files: ['rig', 'moves', 'power', 'sam', 'ult', 'bien', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] },
-  tuan: { name: 'Gia Tuấn', vao: 'Để ta lo.', dir: '../gia-tuan/', files: ['rig', 'moves', 'power', 'luc', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] },
+  tuan: { name: 'Gia Tuấn', vao: 'Để ta lo.', dir: '../gia-tuan/', files: ['rig', 'moves', 'power', 'luc', 'ran', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] },
   khoa: { name: 'Anh Khoa', vao: 'Bắt đầu được chưa?', dir: '../anh-khoa/', files: ['rig', 'chua-te', 'moves', 'luc', 'loi', 'power', 'ult', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] },
   khoax: { name: 'KhoaX', vao: 'Khởi động chút nào.', dir: '../khoa-x/', files: ['rig', 'vu-tru', 'than-ao.parts', 'than-ao', 'than-the', 'vu-fx', 'vu-phep', 'moves', 'power', 'ult', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] },
   nhiem: { name: 'Nhiệm', vao: 'Chớp mắt là trễ.', dir: '../nhiem/', files: ['rig', 'dang2', 'moves', 'power', 'gio', 'lua', 'set', 'hon', 'phut90', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] },
@@ -129,7 +129,7 @@ return {
   winDraw(t) { const V = VICTORY[me.form], part = fn => { g = main; if (!fn) return; g.save(); fn.call(V, t); g.restore(); }; part(V.back); this.under(); this.body(); part(V.draw); this.over(); },
   unwin() { if (winOld) { winOld[0].win = winOld[1]; winOld = null; } }, // trả lại dáng thắng gốc: thắng hiệp và cảnh vào sân còn dùng
   under() { for (const f of fx) if (f.under) VIEW.draw(f, () => f.draw(f.t)); },
-  body() { g = main; if (CUTBACK) CUTBACK(); if (!cut && me.form === 1 && route()) readyAura(); if (!cut) ghosts(me); me.draw(); EXTRA(); BOPHIM.veThu(AURA[0]); },
+  body() { g = main; if (CUTBACK) CUTBACK(); if (!cut && me.form === 1 && route()) readyAura(); if (!cut) ghosts(me); me.draw(me.nhuomT > 0 ? me.nhuom : undefined); EXTRA(); BOPHIM.veThu(AURA[0]); },
   over() { g = main; if (cut) (cut.k3 ? cut3Draw : cutDraw)(); for (const f of fx) if (!f.under) VIEW.draw(f, () => f.draw(f.t)); },
   ultDraw() { (ult.k3 ? ult3Draw : ultDraw)(); },
   post() { if (typeof POST === 'function') POST(); } // vẽ sau cùng, đè cả khung hình: khung va chạm, rung theo hướng chém (Nguyên Nguyễn)
@@ -298,7 +298,7 @@ function el(id) { return document.getElementById(id); }
 /* ---------- đối thủ đại diện ---------- */
 function proxy(B) {
   const p = {};
-  for (const k of ['x', 'face', 'form', 'alt', 'vy', 'an', 't', 'i', 'ft', 'pose', 'hp', 'en', 'hurtT', 'heavy', 'slide', 'trail', 'landed', 'parry', 'hand'])
+  for (const k of ['x', 'face', 'form', 'alt', 'vy', 'an', 't', 'i', 'ft', 'pose', 'hp', 'en', 'hurtT', 'heavy', 'slide', 'trail', 'landed', 'parry', 'hand', 'nhuom', 'nhuomT'])
     Object.defineProperty(p, k, { get: () => B().me()[k], set: v => { B().me()[k] = v; } });
   p.play = n => { const m = B().me(); if (B().cut() || over && n !== 'lose' && m.hp <= 0) return; m.play(m.set()[n] ? n : 'hit'); };
   p.set = () => B().me().set();
@@ -318,7 +318,7 @@ function proxy(B) {
 const APOLLO_BAL = [2, 2];
 const NHUT_BAL = [1.53, 3.8];
 const NHIEM_BAL = [2.25, 1.7]; // Nhiệm: nhân sát thương theo dạng, ngoài cảnh ultimate
-const STUN_MAX = 18; // luật: không ai bị choáng quá 0,3 giây (18 khung ở 60 fps), kể cả nhân vật có dáng choáng riêng
+const STUN_MAX = 18; // luật: không ai bị choáng quá 0,3 giây (18 khung ở 60 fps), kể cả nhân vật có dáng choáng riêng. Ngoại lệ: đòn dính táo của Gia Tuấn (Adam) choáng 2 giây, xem choangTao trong gia-tuan/luc.js
 const HAO = { giay: 12, day: 100 }; // Nha Trang dạng 2 đốt máu mình: mất bấy nhiêu máu mỗi giây (thanh đầy là 1000), dừng ở mức day, không tự chết. Đổi lại đòn dạng 2 nặng hơn (RAGE_BAL)
 const EN_GAIN = [2.5, .15], EN_TAKE = 1.5, CTX_GAIN = .11, RAGE_DRAIN = { feint: 12, glint: 10, dust: 4 }, THAC_FULL = 35, THAC_XE = 25, NO3 = { thac: 1.45, nguyen: 1.2 }, KHOI_BAL = [2.8, 2.6]; // NO3: người có dạng 3 đánh trúng được nhiều năng lượng hơn người khác bấy nhiêu lần, vì phải nạp thêm mới tới dạng cuối // RAGE_DRAIN: năng lượng Khang hút mỗi đòn chọc tức trúng // năng lượng mỗi đòn trúng: k0 + sát thương × k1. Khương: thanh biến hình += sát thương AI × CTX_GAIN
 const heard = (A, D, o) => { if (!stats && window.AM) AM.hit(A, D, o); }; // tiếng va chạm (shared/am.js); đấu nhanh để cân bằng thì im
@@ -373,7 +373,7 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   if (D.hooks && !block) [dmg, kind] = D.hooks.shield(dmg, kind); // Khiên Hoàng Kim, Ấn Niêm Phong, Cuồng Nộ
   if (A.hooks && A.hooks.judge && !A.ult() && !block && dmg > 0) { const b = A.hooks.judge(v); if (b) { dmg += b; if (!(v.stunImm > 0)) { kind = 'stun'; if (v.set().stun) v.stunImm = 330; } } } // Thác dạng 3: Ấn Phán Xét
   // choáng: nhân vật không có dáng choáng thì bị khoá ở dáng trúng đòn STUN_MAX khung, sau đó miễn choáng khoảng 5,5 giây
-  let stun = 0; if (kind === 'stun' && !v.set().stun) { kind = 0; stun = !(v.stunImm > 0); }
+  let stun = 0; const lau = me.stunPlus > 60; if (kind === 'stun' && (lau || !v.set().stun)) { kind = 0; stun = !(v.stunImm > 0); }
   if (sup) { dmg = Math.min(dmg, A.left); A.left -= dmg; }
   v.hp = Math.max(0, v.hp - matMau(dmg, 1 - slot));
   // năng lượng tăng khi đánh trúng (đỡ thì được ít), bị đánh được chút ít (EN_TAKE), không tự hồi
@@ -400,7 +400,7 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   D.me().hurtBy = { h: height, tag: me.an, heavy: !!kind || dmg > 90 }; // trúng cao, giữa hay thấp: shared/trung-don.js chọn dáng (chỉ để vẽ)
   const name = dead ? kind : (D.id === 'khuong' && v.form === 2 ? 'hit' : kind || 'hit');
   if ((!soft || D.FREE.includes(v.an)) && !(lying && !kind)) v.play(v.set()[name] ? name : 'hit');
-  v.stunMore = me.stunPlus || 0; if (stun) { v.stun3 = STUN_MAX + v.stunMore; v.stunImm = 330; } // stunPlus: Xích Lưu phản đòn choáng thêm 9 khung
+  v.stunMore = me.stunPlus || 0; if (stun) { v.stun3 = STUN_MAX + v.stunMore; v.stunImm = 330; } // stunPlus: Xích Lưu phản đòn choáng thêm 9 khung; táo của Adam thêm 102 (đủ 2 giây)
   const heavy = A.impact(v, a, dmg, kind, soft); stopT = soft ? 0 : dead ? Math.min(heavy, 10) : kind ? Math.min(heavy, 7) : Math.min(heavy, beat - lastStop < 12 ? 2 : 4); if (stopT) lastStop = beat; O.combo = O.combo + 1; heard(A, D, { dmg, kind, dead: dead && mode !== 'train', x: v.x });
   if (dead) endRound(slot, 'K.O.');
 }
@@ -703,6 +703,7 @@ function tick() {
   for (const s of SIDES) { // năng lượng, đồng hồ mở khoá, đòn tự đánh, rơi sau khi bị nhấc
     const m = s.me(), o = SIDES[1 - s.slot].me();
     if (m.brk > 0) m.brk--; if (m.brkCd > 0) m.brkCd--; if (m.hold > 0) m.hold--; // hold: đang nhấc giữ địch trên không bằng chiêu, địch không rơi
+    if (m.nhuomT > 0) m.nhuomT--; // nhuom: màu phủ lên người trong nhuomT khung (trúng độc)
     if (m.stunImm > 0) m.stunImm--; if (m.stun3 > 0) { m.stun3--; if (m.hp > 0 && (m.stun3 ? s.FREE.includes(m.an) : m.an === 'hit')) m.play(m.stun3 ? 'hit' : 'idle'); }
     if (m.an !== 'stun') m.stunLen = 0; else if ((m.stunLen = (m.stunLen || 0) + 1) >= STUN_MAX + (m.stunMore || 0)) m.play('idle');
     if (m.full) m.full--; for (const k in m.trio) if (m.trio[k]) m.trio[k]--;
