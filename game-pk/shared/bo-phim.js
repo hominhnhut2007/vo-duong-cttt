@@ -126,7 +126,7 @@ const BOPHIM = (() => {
       if (m.chan && m.chan(me)) return;
       me.en -= m.gia; me.ult = free || khong ? 1 : .85; if (me.phase) me.phase = 0;
       if (!free && !khong) { settle(); me.chain = [...(me.chain || []), n]; } aim();
-      if (khong) { me[n === 'ku' ? 'nku' : 'nki'] = (me[n === 'ku' ? 'nku' : 'nki'] || 0) + 1; me.vy = me.alt < 70 ? 7.2 : 3.2; me.fly = 0; }
+      if (khong) { me[n === 'ku' ? 'nku' : 'nki'] = (me[n === 'ku' ? 'nku' : 'nki'] || 0) + 1; me.vy = me.alt < 70 ? 7.2 : 3.2; }
       go(n);
     }
   };

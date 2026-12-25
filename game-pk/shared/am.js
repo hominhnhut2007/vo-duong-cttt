@@ -67,7 +67,6 @@ window.AM = (() => {
     dap: (c, o, t, p) => { O(c, o, t, { f: 118 * p, f1: 52, v: .55, len: .1 }); N(c, o, t, { type: 'lowpass', f: 900, f1: 200, v: .4, len: .08 }); }, // chân đáp xuống sàn gỗ
     luot: (c, o, t, p) => { N(c, o, t, { f: 900 * p, f1: 3200 * p, q: 1.1, v: .4, at: .05, len: .16 }); N(c, o, t, { type: 'lowpass', f: 500, f1: 180, v: .25, len: .18 }); },
     nga: (c, o, t) => { O(c, o, t, { f: 92, f1: 36, v: 1, len: .22 }); N(c, o, t, { type: 'lowpass', f: 1300, f1: 120, v: .7, len: .2 }); for (const [d, v] of [[.012, .3], [.05, .2]]) N(c, o, t, { f: 330, q: 7, v, len: .09, d }); O(c, o, t, { f: 80, f1: 42, v: .35, len: .12, d: .17 }); },
-    bay: (c, o, t) => N(c, o, t, { f: 380, f1: 620, q: .8, v: .13, at: .12, len: .18 }),
     tim: (c, o, t) => { O(c, o, t, { f: 62, f1: 38, v: .9, at: .01, len: .13 }); O(c, o, t, { f: 54, f1: 34, v: .65, at: .01, len: .15, d: .19 }); },
     vach: (c, o, t, p) => { O(c, o, t, { f: 880 * p, v: .16, len: .25 }); O(c, o, t, { f: 1320 * p, v: .12, len: .35, d: .05 }); }, // đầy thêm một vạch năng lượng
     san: (c, o, t) => { [587, 784, 880, 1175].forEach((f, i) => { O(c, o, t, { f, v: .15, len: .45, d: i * .06 }); O(c, o, t, { f: f * 2, v: .05, len: .3, d: i * .06 }); }); N(c, o, t, { f: 3000, f1: 7000, q: 2, v: .08, at: .15, len: .4 }); }, // đủ điều kiện biến hình
@@ -113,7 +112,7 @@ window.AM = (() => {
   }
 
   /* ---------- phát ---------- */
-  const lastAt = {}, GAP = { set: 120, to: 80, nhe: 45, vua: 55, nang: 90, do: 60, giap: 60, no: 110, gio: 60, dap: 90, reo: 1500, o: 1400, vo: 900, bay: 230, nga: 160, chem: 45, go: 45, gong: 700, ko: 900, gamquy: 900, rong: 900 }, log = [];
+  const lastAt = {}, GAP = { set: 120, to: 80, nhe: 45, vua: 55, nang: 90, do: 60, giap: 60, no: 110, gio: 60, dap: 90, reo: 1500, o: 1400, vo: 900, nga: 160, chem: 45, go: 45, gong: 700, ko: 900, gamquy: 900, rong: 900 }, log = [];
   function play(n, { v = 1, x = 400, p = 1 } = {}) {
     if (AM.log) { log.push(n); if (log.length > 4000) log.shift(); } // chỉ dùng khi kiểm tra
     if (!ready() || !S[n]) return; const now = performance.now(); if (now - (lastAt[n] || -1e9) < (GAP[n] || 30)) return; lastAt[n] = now;
@@ -152,7 +151,7 @@ window.AM = (() => {
   const cheer = v => (cfg.crowd ? v : 0) * (P ? P.fans : 0);
   const after = (n, name, o) => roll.push([n, name, o]);
   function watch(SIDES, w) { // w: { intro, introLen, over, round, fans, stats }
-    if (!SIDES[1]) return; const snap = s => { const m = s.me(), c = s.cut(), u = s.ult(); return { id: s.id, form: m.form, an: m.an, i: m.i, t: m.t, alt: m.alt, hp: m.hp, en: Math.floor(m.en / 100), go: !!s.route(), cut: !!c, ult: !!u, shake: s.shake, flash: s.flash, x: m.x, fly: m.flying, brk: m.brk > 0 }; };
+    if (!SIDES[1]) return; const snap = s => { const m = s.me(), c = s.cut(), u = s.ult(); return { id: s.id, form: m.form, an: m.an, i: m.i, t: m.t, alt: m.alt, hp: m.hp, en: Math.floor(m.en / 100), go: !!s.route(), cut: !!c, ult: !!u, shake: s.shake, flash: s.flash, x: m.x, brk: m.brk > 0 }; };
     const now = SIDES.map(snap), fresh = !P || P.round !== w.round || P.a[0].id !== now[0].id || P.a[1].id !== now[1].id || w.intro < P.intro;
     if (fresh) { roll = []; const R = w.round === 1 ? [[1, 1, 1], [16, .94, .8], [31, .94, .8], [46, 1.06, .9], [53, 1.06, .7], [60, 1, 1]] : [[1, 1, 1], [12, 1.06, .8], [22, 1, 1]]; for (const [n, p, v] of R) after(n, 'trong', { p, v }); if (w.intro >= w.introLen) after(R[R.length - 1][0] + 14, 'cong', { v: .4, p: 1.25 }); }
     const O_ = fresh ? null : P.a, was = P; P = { a: now, round: w.round, intro: w.intro, over: w.over, fans: w.fans };
@@ -181,7 +180,6 @@ window.AM = (() => {
       }
       if (n.an === 'down' && o.an !== 'down') play('nga', { v: .8, ...at }); // lưng chạm sàn
       if (o.alt > 26 && n.alt <= 0 && n.an !== 'down') play('dap', { v: .8, ...at }); if (n.alt > 0) s.amUp = 1; else if (s.amUp) { s.amUp = 0; if (o.alt <= 26 && n.an !== 'down') play('dap', { v: .6, ...at }); }
-      if (n.fly) play('bay', at);
       if (n.an === 'run' && !n.alt && n.t > 3 && n.t % 14 === 7) play('dap', { v: .16, p: 1.5, ...at });
     });
     // máu sắp cạn: tim đập, càng thấp càng dồn
