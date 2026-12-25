@@ -271,6 +271,17 @@ async function readSource(path) {
 }
 /* chờ một hình giải mã xong. Trình duyệt thỉnh thoảng báo hỏng giả khi máy đang bận, nên thử lại vài lần */
 async function giaiMa(i) { for (let n = 0; ; n++) try { return await HTMLImageElement.prototype.decode.call(i); } catch (e) { if (i.complete && i.naturalWidth) return; if (n > 4) throw new Error('Hình nhân vật không nạp được'); await new Promise(r => setTimeout(r, 120 * (n + 1))); } }
+/* Safari thỉnh thoảng báo hình đã xong mà vẽ ra vẫn rỗng. Nhân vật nào cắt mảnh đúng lúc đó thì tàng hình cả trận (DKDZ, Nhiệm, Thác Lác, KhoaX).
+ * Nên hình của nhân vật chỉ được coi là xong khi vẽ thử thấy có điểm ảnh thật; trước lúc đó complete là false và việc chờ 'load' bị giữ lại. */
+const THU = document.createElement('canvas'), thuCx = (THU.width = THU.height = 64, THU.getContext('2d', { willReadFrequently: true }));
+function coHinh(i, w, h) { thuCx.clearRect(0, 0, 64, 64); thuCx.drawImage(i, 0, 0, w, h, 0, 0, 64, 64); const d = thuCx.getImageData(0, 0, 64, 64).data; for (let k = 3; k < d.length; k += 4) if (d[k] > 8) return true; return false; }
+function hinhChac(hinh) {
+  return function (...a) {
+    const i = new Image(...a), nghe = i.addEventListener.bind(i), cho = []; let san = false, dang = null; hinh.push(i);
+    i.nap = () => dang ||= (async () => { await giaiMa(i); for (let n = 0; n < 160 && !coHinh(i, i.naturalWidth, i.naturalHeight); n++) await new Promise(r => setTimeout(r, 50)); san = true; for (const f of cho) f.call(i, { type: 'load', target: i }); })(); // chờ tối đa 8 giây
+    i.decode = i.nap; Object.defineProperty(i, 'complete', { get: () => san }); i.addEventListener = (k, f, ...o) => k !== 'load' ? nghe(k, f, ...o) : san ? f.call(i, { type: 'load', target: i }) : cho.push(f); return i;
+  };
+}
 async function loadChar(id, slot) {
   const c = CHARS[id];
   let src = '';
@@ -289,11 +300,11 @@ async function loadChar(id, slot) {
   const ROUTE = id === 'khuong' ? "\n;route = (a = me) => a.form === 1 && a.ctx >= 100 && a.en >= 100 ? { id: 'ctx', cost: 100 } : null;" // Khương: đủ thanh biến hình của 3 AI và 1 vạch
     : id === 'apollo' ? "\n;route = (a = me) => a.form === 1 && a.ctx >= 100 ? { id: 'ctx', cost: 0 } : null;" // Apollo: thanh Giận đầy vì bị đánh, không tốn năng lượng
     : "\n;route = (a = me) => a.form === 1 && a.en >= 300 ? { id: 'ap', cost: 300 } : null;"; // người khác: đầy 3 vạch năng lượng mới biến hình, tốn cả 3
-  const hinh = [], ANH = function (...a) { const i = new Image(...a); i.decode = () => giaiMa(i); hinh.push(i); return i; }; // mọi hình nhân vật tạo ra đều được ghi lại, để chờ đủ rồi mới vào trận
+  const hinh = [], ANH = hinhChac(hinh); // mọi hình nhân vật tạo ra đều được ghi lại, để chờ đủ rồi mới vào trận
   const make = new Function('document', 'addEventListener', 'requestAnimationFrame', 'REF', 'HUD', 'SIDE', 'VIEW', 'Image', src + '\n' + TRAITS[id] + ROUTE + MOTION_GLUE.replace('$ID', id) + GLUE);
   const api = make(fakeDoc, () => { }, () => { }, referee, hud, slot, VIEW, ANH);
   api.id = id; api.label = c.name; api.slot = slot; api.ai = { cool: 30, guard: 0, dx: 0 };
-  await Promise.all(hinh.filter(i => i.src).map(i => giaiMa(i))); // không chỉ IMG: thiếu hình phụ thì dạng 2 tàng hình, Lê Khôi mất đầu
+  await Promise.all(hinh.filter(i => i.src).map(i => i.nap())); // không chỉ IMG: thiếu hình phụ thì dạng 2 tàng hình, Lê Khôi mất đầu
   await api.ready();
   return api;
 }
@@ -1193,10 +1204,14 @@ function badge(slot) { // chữ "BẠN" dưới chân dung của mình, chỉ hi
 addEventListener('keydown', e => { if (overlay === 'host' && e.code === 'KeyC' && NET.code) { const u = location.origin + location.pathname + '?phong=' + NET.code; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { NET.copied = 1; }).catch(() => { NET.msg = u; }); } });
 
 /* ---------- mở trận ---------- */
+/* chốt cuối trước khi vào trận: vẽ thử từng võ sinh lên khung trống, ai không hiện thì nạp lại (tối đa 3 lần) */
+function thayNguoi(s) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.clearRect(0, 0, 800, 450); let ok = true; try { const m = s.me(), al = m.pose.al; m.pose.al = 1; m.draw(); m.pose.al = al; ok = coHinh(cv, 800, 450); } catch (e) { ok = false; } ctx.restore(); return ok; }
 async function start() {
   SIDES.length = 0; held.length = 0; wins = [0, 0];
   const L = trip, one = (id, slot) => loadChar(id, slot).then(s => { if (L) L.done++; return s; }), list = await Promise.all([one(p1, 0), one(p2, 1), ...sps.map((id, i) => id ? one(id, 2 + i) : null)]);
-  SIDES.push(...list.slice(0, 2)); SUPS[0] = list[2]; SUPS[1] = list[3]; spawn(); render(); buttons();
+  SIDES.push(...list.slice(0, 2)); SUPS[0] = list[2]; SUPS[1] = list[3]; spawn();
+  for (let n = 0; n < 3; n++) { const hong = SIDES.filter(s => !thayNguoi(s)); if (!hong.length) break; console.warn('Nạp lại hình:', hong.map(s => s.id).join()); await new Promise(r => setTimeout(r, 200 * (n + 1))); for (const s of hong) SIDES[s.slot] = await loadChar(s.id, s.slot); spawn(); }
+  render(); buttons();
   const th = SIDES.find(s => s.id === 'thac'); thacAudio = th && th.audioOn || null;
 }
 function buttons() {
