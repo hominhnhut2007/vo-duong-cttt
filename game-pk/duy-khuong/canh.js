@@ -224,4 +224,3 @@ function cutDraw() {
   g.restore();
 }
 
-const debrisRing = (q, x, y, r, t, front) => { for (let i = 0; i < 16; i++) { const a = t * .07 + i * .393 * (1 + noise(i) * .1), s = Math.sin(a); if (s > 0 !== front) continue; rockAt(q, x + Math.cos(a) * r * (1.5 + noise(i) * .5), y + s * r * .5 + (noise(i + 4) - .5) * 26, 3 + noise(i + 8) * 7, a * 2); } };
