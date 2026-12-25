@@ -340,10 +340,6 @@ function fire(a, e) {
     add(18, t => { const u = Math.sin(clamp(t / 14, 0, 1) * Math.PI), ex = lerp(x, tx, u), ey = lerp(y, ty, u); pline([[x, y], [ex, ey]], 8, '#3a262d'); pline([[ex, ey], [ex, ey]], 10, '#cfd3de'); },
       t => { if (t === 7) { if (inBox(tg, x0, 60, k === 'low' ? 40 : 200)) hurt(a, [90, 9999, 4, k === 'low' ? 'down' : 0, 1]); sparks(tx, ty, '#c79bff', 12); } });
   }
-  if (e.tail) { // long vĩ từ lỗ bụng
-    add(16, t => { const x = a.x + 10 * a.face, y = GY - 70 * SPRK, q = ease(Math.min(1, t / 6)); const P = Array.from({ length: 12 }, (_, i) => { const u = i / 11; return [x + u * 230 * q * a.face, y + Math.sin(u * 3 - t / 2) * 34 * u]; }); g.globalAlpha = t > 10 ? (16 - t) / 6 : 1; for (let i = 0; i < 11; i++) pline([P[i], P[i + 1]], 22 - i * 2 + 2, '#161020'); g.globalAlpha = 1; },
-      t => { if (t === 5) { hurt(a, [130, 240, 8, 'down']); shake = 12; } });
-  }
   if (e.charge) { // tụ khí: hạt bị hút về người trước khi ra chiêu lớn
     const c2 = a.form === 2 ? ['#8b4fe0', '#d2adff'] : ['#c8342b', '#161020'];
     add(e.charge + 6, t => { const x = a.x, y = GY - 95 * SPRK - a.alt, u = t / (e.charge + 6);
@@ -463,42 +459,6 @@ function fire(a, e) {
       body.push([hx, hy]); while (body.length > 26) body.shift();
     });
   }
-  if (e.pincer) { // Song Long Giáp Kích: hai thanh côn hóa hai rồng, ập vào từ hai phía
-    let n = 0, lx = tg.x;
-    add(58, t => {
-      for (const d of [-1, 1]) {
-        const u = t < 14 ? ease(t / 14) : 1, v = ease(clamp((t - 22) / 14, 0, 1));
-        const sx = lerp(a.x, tg.x + d * 300, u), sy = lerp(GY - 110 * SPRK, GY - 210, u), x = lerp(sx, tg.x + d * 34, v), y = lerp(sy, GY - 82 * SPRK - (tg.alt || 0), v);
-        g.globalAlpha = t > 46 ? (58 - t) / 12 : 1;
-        serpent(Array.from({ length: 18 }, (_, i) => { const q = i / 17; return [x + d * (1 - q) * 240, y + Math.sin(i * .7 - t / 3) * 20 * (1 - q)]; }), 24);
-        dragonHead(x, y, -d, .95); if (t < 22) chaku(x, y - 70, t * .8 * d, .7); g.globalAlpha = 1;
-      }
-      if (t > 36 && t < 52 && !BOPHIM.gon()) for (const [w, c] of [[14, '#06030a'], [6, '#8b4fe0'], [2, '#ffffff']]) ringFx(tg.x, GY - 82 * SPRK, (t - 35) * 16, w, c, .8);
-    }, t => {
-      if (t > 24 && t < 36 && tg.hp > 0 && n) hold(tg.x, 22);
-      if (t === 22) lx = tg.x;
-      if (t === 26) n = inBox(tg, lx, 80) && land([24, 9999, 0, 0, 1]) ? 1 : 0;
-      if (t === 36) { tg.alt = 0; flash = 8; shake = 28; if (inBox(tg, lx, 110)) land([96, 9999, 11, 'launch', 1]); }
-    });
-  }
-  if (e.swallow) { // Thôn Thiên: rồng trồi lên nuốt chửng địch, chở qua sân rồi nhổ vào tường
-    let got = 0, x0 = tg.x; const wall = tg.x < 400 ? W - 110 : 110;
-    add(104, t => {
-      if (t < 18) { g.fillStyle = `rgba(139,79,224,${.3 + (t % 6 < 3 ? .25 : 0)})`; g.beginPath(); g.ellipse(x0, GY, 90, 15, 0, 0, 6.284); g.fill(); return; }
-      if (!got) { if (t < 46) { const q = Math.sin((t - 18) / 28 * Math.PI), y = GY + 70 - q * 260; serpent(Array.from({ length: 16 }, (_, i) => [x0 + Math.sin(i * .6) * 16, y + (15 - i) * 22]), 32); dragonHead(x0, y, 1, 1.1); } return; }
-      if (t > 96) return;
-      const x = tg.x, y = GY - 80 * SPRK - tg.alt, d = wall > x0 ? 1 : -1;
-      g.globalAlpha = t > 84 ? (96 - t) / 12 : 1;
-      serpent(Array.from({ length: 26 }, (_, i) => [x - d * (25 - i) * 13, y + Math.sin(i * .6 - t / 3) * 17 + 12]), 32); dragonHead(x + d * 24, y, d, 1.15); g.globalAlpha = 1;
-    }, t => {
-      if (t < 18) { x0 = lerp(x0, tg.x, .08); return; }
-      if (t === 28 && inBox(tg, x0, 105) && land([22, 9999, 0, 0, 1])) { got = 1; shake = 18; }
-      if (got && t > 28 && t < 82) { const q = ease((t - 28) / 54); hold(lerp(x0, wall, q), 60 + Math.sin(q * Math.PI) * 150); }
-      if (got && t === 82) { tg.alt = 0; flash = 9; shake = 32; land([98, 9999, 6, 'down', 1]); crack(tg.x, true); debris(tg.x, GY - 8, 28); dust(tg.x, GY, 22, 0, 13); }
-    });
-  }
-  if (e.counter) { a.counter = e.counter; add(e.counter, t => { if (!a.counter) return; const x = a.x, y = GY - 85 * SPRK; serpent(Array.from({ length: 26 }, (_, i) => { const an = i * .28 + t / 7; return [x + Math.cos(an) * 74, y + Math.sin(an) * 30 + i * 2 - 26]; }), 14); const an = 25 * .28 + t / 7; dragonHead(x + Math.cos(an) * 74, y + Math.sin(an) * 30 + 24, Math.cos(an + 1.57) >= 0 ? 1 : -1, .55); }); }
-  if (e.riposte) { const from = a.x, side = tg.x > a.x ? 1 : -1; a.x = clamp(tg.x + side * 120, 80, W - 80); if (Math.abs(a.x - tg.x) < 60) a.x = clamp(tg.x - side * 120, 80, W - 80); a.face = tg.x > a.x ? 1 : -1; portalFx(from, GY - 90 * SPRK, 44, 20); portalFx(a.x, GY - 90 * SPRK, 44, 20); say('Trả lại cho ngươi.', 70); dark = 40; }
   if (e.torrent) { // Vạn Long Triều, phần 1: bầy rồng phun ra từ các lỗ trên người, cuốn ngang sân
     const d = f, lanes = Array.from({ length: 14 }, (_, i) => ({ at: i * 5, y: 110 + (i * 67) % 270, s: .65 + (i % 3) * .28, p: i * 1.7 }));
     add(100, t => {
@@ -526,13 +486,6 @@ function fire(a, e) {
     });
   }
   if (e.voidult) startVoid(a);
-  if (e.phase) { a.phase = e.phase; a.phaseCd = 260; portalFx(a.x, GY - 132 * SPRK, 16, 14); }
-  if (e.suck) { // hút đối thủ vào xoáy rồi nhả ra sau lưng
-    const x0 = tg.x, y0 = GY - 110 * SPRK; let got = 0;
-    add(30, t => { const u = clamp(t / 14, 0, 1), hx = a.x + 20 * a.face, hy = GY - 130 * SPRK; if (t > 15 && !got) return;
-      for (let arm = 0; arm < 4; arm++) pline(Array.from({ length: 16 }, (_, i) => { const q = i / 15, ang = arm * 1.571 + q * 5 - t * .5, r = (1 - q) * 80 * (1 - u * .5); return [lerp(x0, hx, q * u) + Math.cos(ang) * r, lerp(y0, hy, q * u) + Math.sin(ang) * r]; }), arm % 2 ? 4 : 2, arm % 2 ? '#8b4fe0' : '#06030a'); },
-      t => { if (t === 14) { const hp = tg.hp; hurt(a, [35, 270, 0, 'launch', 1]); got = tg.hp < hp; if (got) { tg.x = clamp(a.x - 100 * a.face, 80, W - 80); portalFx(tg.x, GY - 120 * SPRK, 40, 18); shake = 12; flash = 3; } } });
-  }
   if (e.warp) { // bước hư không: ra sau lưng đối thủ, hoặc lùi nếu đang giữ phím lùi
     const from = a.x, held = (key.D ? 1 : 0) - (key.A ? 1 : 0), side = tg.x > a.x ? 1 : -1;
     a.x = clamp(held && held !== side ? a.x + held * 200 : tg.x + side * 90, 70, W - 70); a.face = tg.x > a.x ? 1 : -1; a.cd = 40;
