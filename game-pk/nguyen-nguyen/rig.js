@@ -108,6 +108,6 @@ function stamp(pose, form, x, y, face, k = 1, tint) { // dán khung pixel phóng
 }
 
 /* ---------- màu ---------- */
-const AQUA = { deep: '#7dd3fc', a: '#a5f3fc', b: '#bae6fd', w: '#f0fdfa', spark: '#ffffff', name: '#7dd3fc' }; // nước nhạt, bán trong suốt: a, b thân nước; w vệt sáng và bọt
+const AQUA = { deep: '#8fcbd9', a: '#96dbee', b: '#c6ecf6', w: '#fbffff', spark: '#ffffff', name: '#a9dbe8' }; // nước nhạt, bán trong suốt: a, b thân nước; w vệt sáng và bọt
 const BK = '#07070b', RED = '#e3222a', CRIM = '#8c0f16', EMBER = '#ff6a48', HOT = '#ffe2cc', WHITE = '#ffffff';
 const wat = () => AQUA;

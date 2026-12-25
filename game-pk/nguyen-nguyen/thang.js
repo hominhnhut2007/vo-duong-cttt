@@ -34,7 +34,7 @@ const INTRO = {
     const k = clamp(t / 12, 0, 1) * clamp((146 - t) / 16, 0, 1); g.fillStyle = `rgba(4,8,22,${.5 * k})`; g.fillRect(-60, -60, W + 120, H + 120); veMo(0, t, false); me.draw(); veMo(0, t, true); veMo(1, t, true);
     const e = me.eyeR; if (e && t >= 90 && t < 106) lap(me.x + e[0] * SPRK * me.face + 5 * me.face, GY + e[1] * SPRK + 1, t - 90, 16, '#9fdcff', 34);
     if (t >= 90 && t < 130) { const u = ease(clamp((t - 90) / 9, 0, 1)), al = clamp((129 - t) / 7, 0, 1) * u, x = me.x, y = GY - 146; g.save(); g.globalAlpha = al * .8; g.translate(x, y - 8); g.rotate(-.045); band(Array.from({ length: 20 }, (_, i) => [(-128 + 256 * i / 19) * u, Math.sin(i * .5) * 3]), v => 15 * Math.sin(Math.PI * v) ** .5 + .3, AQUA.deep, .75); g.restore(); // vệt cọ sau chữ
-      g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(-.045); g.scale(1.35 - .35 * u, 1.35 - .35 * u); g.font = 'italic 900 25px "Segoe UI",Georgia,serif'; g.textAlign = 'center'; g.lineJoin = 'round'; for (const [w, c] of [[8, '#0b4a6f'], [4.5, '#7dd3fc']]) { g.lineWidth = w; g.strokeStyle = c; g.strokeText('THANH LƯU QUYỀN', 0, 0); } g.fillStyle = '#fff'; g.fillText('THANH LƯU QUYỀN', 0, 0); g.restore(); }
+      g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(-.045); g.scale(1.35 - .35 * u, 1.35 - .35 * u); g.font = 'italic 900 25px "Segoe UI",Georgia,serif'; g.textAlign = 'center'; g.lineJoin = 'round'; for (const [w, c] of [[8, '#0b4a6f'], [4.5, '#8fcbd9']]) { g.lineWidth = w; g.strokeStyle = c; g.strokeText('THANH LƯU QUYỀN', 0, 0); } g.fillStyle = '#fff'; g.fillText('THANH LƯU QUYỀN', 0, 0); g.restore(); }
   }
 };
 

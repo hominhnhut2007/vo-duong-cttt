@@ -1,4 +1,4 @@
-// Luật riêng của Nguyên Nguyễn: bất tử (btu), chém tan đạn (chem, luoi), Nuốt Đạn, Super Armor tích lửa, truy kích; và sự kiện của từng chiêu (fire).
+// Luật riêng của Nguyên Nguyễn: bất tử (btu), chém tan đạn (chem, luoi), Tích Thủy, Super Armor tích lửa, truy kích; và sự kiện của từng chiêu (fire).
 let ult = null, cam = { k: 0, t: 0, max: 1, x: 400, y: 225 };
 const vform = a => a.form === 2 ? 2 : 1, armored = a => a.form === 2 && /^(u|wu|su|su2|i|i2|wi|si|chase)$/.test(a.an);
 const tempo = a => a.form === 1 || FREE.includes(a.an) || a.an === 'win' || HURT[a.an] ? 1 : 1 + rage(a) * .1;
@@ -62,13 +62,13 @@ const HOOKS = {
   atk: () => 1
 };
 
-// Nuốt Đạn (dạng 1): né hay chém tan một đòn thì được năng lượng, chiêu hồi nhanh hơn. Đòn nhiều nhát chỉ tính một lần mỗi 0,2 giây
+// Tích Thủy (dạng 1): né hay chém tan một đòn thì được năng lượng, chiêu hồi nhanh hơn. Đòn nhiều nhát chỉ tính một lần mỗi 0,2 giây
 function nuot(m, chem) {
   if (m.nuotT > 0) return; m.nuotT = 12; const x = m.x + 34 * m.face, y = GY - 78 - (m.alt || 0); sfxChem(m);
   if (m.form === 2) { sparks(x, y, EMBER, 10); return; }
   m.en = Math.min(300, m.en + 10); if (m.skCd > 0) m.skCd = Math.max(0, m.skCd - 22);
   const p = Array.from({ length: 7 }, () => [rnd(-46, 46), rnd(-40, 40)]); add(14, t => { const k = 1 - ease(t / 14); g.globalAlpha = .8; for (const [u, v] of p) cell(m.x + u * k, GY - 76 - (m.alt || 0) + v * k, 3, AQUA.w); g.globalAlpha = 1; });
-  if (chem) splash(x, y, 34, AQUA, 6); bubble(m.x, GY - 156, 'NUỐT ĐẠN', AQUA.w);
+  if (chem) splash(x, y, 34, AQUA, 6); bubble(m.x, GY - 156, 'TÍCH THỦY', AQUA.w);
 }
 const sfxChem = m => m.form === 2 ? swingSfx(1.5) : waterSfx(1.4);
 // tốc biến: đứng ngay sang chỗ mới, chân và vệt nước tính lại từ đầu
@@ -77,7 +77,7 @@ function dich(a, x, face) { a.x = clamp(x, 70, W - 70); if (face) a.face = face;
 /* ---------- sự kiện của chiêu ---------- */
 function streaks(a) { const x = a.x, f = a.face, y = GY - a.alt, two = a.form === 2; add(10, t => { g.globalAlpha = (two ? .75 : .5) * (1 - t / 10); for (let i = 0; i < 6; i++) line(x - f * (16 + i * 8 + t * 6), y - 16 - i * 17, x - f * (96 + i * 14), y - 16 - i * 17, Math.max(.6, 3 - t / 4), two ? (i % 2 ? RED : BK) : i % 2 ? AQUA.a : AQUA.w); g.globalAlpha = 1; }); }
 function afterImage(a, life, tint, al = .5) { const x = a.x, pose = { ...a.pose, lite: 1 }, face = a.face, alt = a.alt; add(life, t => { const k = [a.x, a.pose, a.face, a.alt]; a.x = x; a.pose = pose; a.face = face; a.alt = alt; a.draw(tint, al * (1 - t / life)); [a.x, a.pose, a.face, a.alt] = k; }, null, 1); }
-const ghostTint = a => a.form === 2 ? 'rgb(74,8,14)' : 'rgb(190,235,250)';
+const ghostTint = a => a.form === 2 ? 'rgb(74,8,14)' : 'rgb(205,232,238)';
 function fire(a, e) {
   if (!e) return; const tg = foeOf(a), f = a.face, C = wat(a), d = (tg.x - a.x) * f;
   if (e.say) say(e.say); if (e.roar) { roarSfx(); rageWave(a.x, GY - 90, 120); }

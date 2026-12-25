@@ -40,9 +40,13 @@ function cong(P) {
  * tan = 1: đậm nhất ở đầu (khoảng 0,6), mờ dần về 0 ở đuôi (chồng các đoạn ngắn dần); 0: đều cả dải (nét vẽ tự thuôn hai đầu). */
 function dong(P, w, C, al = 1, tan = 0) {
   const n = P.length; if (n < 3) return; const lech = u => .22 * Math.sin(u * n * .19 - T * .2);
-  if (!tan) { band(P, w, C.a, .5 * al, lech); band(P, u => w(u) * .13 + .15, C.w, .85 * al, u => lech(u) * 4); return; }
+  if (!tan) { band(P, w, C.a, .5 * al, lech); band(P, u => w(u) * .13 + .15, C.w, .8 * al, u => lech(u) * 4); bongBot(P, w, C, al, 0); return; }
   for (const q of [1, .76, .52, .3]) { const m = Math.max(3, Math.round(n * q)); band(m === n ? P : P.slice(0, m), q === 1 ? w : u => w(u * q) * Math.min(1, (1 - u) * 3.5), C.a, .2 * al, u => lech(u * q)); }
-  const S = P.slice(0, Math.max(3, n * .7 | 0)); band(S, u => (w(u * .7) * .12 + .15) * (1 - u), C.w, .85 * al, u => lech(u * .7) * 4);
+  const S = P.slice(0, Math.max(3, n * .7 | 0)); band(S, u => (w(u * .7) * .12 + .15) * (1 - u), C.w, .8 * al, u => lech(u * .7) * 4); bongBot(P, w, C, al, 1);
+}
+// bọt trắng li ti bám hai mép nước, trôi dần về đuôi
+function bongBot(P, w, C, al, tan) {
+  const n = P.length, m = Math.min(9, n >> 2), A = g.globalAlpha; for (let i = 0; i < m; i++) { const u = (i / m + hash(i + 3) * .1 + T * .012) % 1, k = Math.min(n - 1, u * n | 0), p = P[k], q = P[Math.max(0, k - 1)], c = P[Math.min(n - 1, k + 1)], l = Math.hypot(c[0] - q[0], c[1] - q[1]) || 1, h = w(u); if (h < 1.6) continue; const o = (i % 2 ? 1 : -1) * h * (.75 + .3 * hash(i * 7)); g.globalAlpha = A * al * .85 * (tan ? 1 - u : 1); cell(p[0] - (c[1] - q[1]) / l * o, p[1] + (c[0] - q[0]) / l * o, h > 6 && i % 3 === 0 ? 3 : 2, C.w); } g.globalAlpha = A;
 }
 // lưỡi khí nén: cung mỏng cong về phía trước, tâm (x, y), xoay k
 function luoiKhi(x, y, rx, ry, k, f, day, al = 1) { const P = []; for (let i = 0; i <= 18; i++) { const a = (i / 18 - .5) * 2.5, u = Math.cos(a) * rx, v = Math.sin(a) * ry; P.push([x + (u * Math.cos(k) - v * Math.sin(k)) * f, y + u * Math.sin(k) + v * Math.cos(k)]); } dong(P, u => day * Math.sin(Math.PI * u) ** .8, AQUA, al); }

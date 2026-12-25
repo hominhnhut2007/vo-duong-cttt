@@ -61,14 +61,14 @@
       } }); } }],
       [20, P(A1, 'sj', 2, { x: 0 })]] },
     // S+I: ba cột sóng nổ nối nhau chạy dọc mặt đất, qua hết sân
-    wi: { n: 'Nghịch Lưu Chấn Địa', k: [
+    wi: { n: 'Hải Triều Phá Nham', k: [
       [9, P(A1, 'sj', 0, { x: 0, fist: 1 }), { say: 'Dậy sóng.', fn: () => waterSfx(.8) }],
       [24, P(A1, 'sj', 1, { x: 0, fist: 1 }), { fn(a) { const f = a.face, x0 = a.x; let got = 0; thud(1); burstSfx(); no(x0 + 40 * f, .6); splash(x0 + 40 * f, GY - 4, 90, AQUA, 10, .18);
         [[4, 125, 150], [10, 345, 185], [16, 565, 220]].forEach(([t0, d, h]) => { const x = x0 + d * f; add(t0 + 26, t => { const q = t - t0; if (q < -4) return; if (q < 0) { g.globalAlpha = .5; g.fillStyle = AQUA.a; g.beginPath(); g.ellipse(x, GY, 100, 8, 0, 0, 6.3); g.fill(); g.globalAlpha = 1; return; } const k = ease(Math.min(1, (q + 1) / 5)) * Math.min(1, (26 - q) / 14); for (const s of [-1, 1, 0]) cot(x + s * 54, h * k * (s ? .58 : 1), s ? 22 : 38, q + s * 5); },
           t => { if (t !== t0) return; burstSfx(); shake = Math.max(shake, 13); phun(x, 14, AQUA, 7); dust(x, GY, 5, f, 6); if (got || !gan(x, 116, 165)) return; phaDo(dm); if (trung(a, 172, { kind: 'launch', kb: 4 })) { got = 1; if (dm.hp > 0) fling(dm, 3.5 * f, 13); } }); }); } }],
       [12, P(A1, 'sj', 2, { x: 0 })]] },
     // W+I: tan khỏi mặt đất, hiện trên đầu địch rồi bổ cột nước xuống. Tốn 2 vạch
-    vi: { n: 'Thiên Trảm Toàn Phong', gia: 200, air: 1, k: [
+    vi: { n: 'Thiên Bộc Phá Thạch', gia: 200, air: 1, k: [
       [6, AN, { btu: 40, tan: 1, say: 'Trên này.' }],
       [9, { ...AN, al: .06 }, { fn(a) { a.alt = 40; a.vy = .42; treo(a, 9); const x = dm.x; add(12, t => { const k = t / 12; for (let i = 0; i < 3; i++) luoiKhi(x, GY - 200 - i * 26, 44 + i * 16, 12, t * .4 + i, 1, 5, k * .8); }); } }],
       [9, P(A1, 'kj', 0, { x: 0 }), { fn(a) { const s = f_(a); dich(a, dm.x - 4 * s, s); a.alt = 226; a.vy = .42; treo(a, 9); tanNuoc(a); whoosh(); } }],
