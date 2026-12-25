@@ -31,7 +31,7 @@
       [22, P(A2, 'kj', 1, { ...KHUYU })]] }
   });
 
-  /* S+J đánh thường; nhiễu và cửa sổ lỗi sang S+U */
-  BOPHIM.thuong(1, { n: 'Gạt Trụ', k: [[5, { torso: 20, ...CROUCH, rock: 1 }], [5, { torso: -6, tL: -60, kL: -20, tR: 90, kR: 80, fR: 20, aF: 20, fF: 60, aB: -60, fB: -20, x: 34, rock: 1 }, { hit: [38, 175, 4, 'down'], sp: 1, fn: a => BOPHIM.quet(a, '#ffffff', '#c8b0ff') }], [11, { torso: 10, ...CROUCH, x: 32, rock: 1 }]] }, ['sj', 'su', 12]);
-  BOPHIM.thuong(2, { n: 'Vuốt Quét Đất', k: [[4, { torso: 22, ...CROUCH, aF: -40, fF: -14, aB: -40, fB: 0, cl: 1.2 }], [4, { torso: 36, head: -10, ...CROUCH, aF: 44, fF: 40, aB: -60, fB: -30, x: 24, cl: 1.35 }, { hit: [48, 185, 4, 'down'], sp: 1, fn: a => BOPHIM.quet(a, '#ffffff', '#b14cff', 112) }], [11, { torso: 28, ...CROUCH, aF: 52, fF: 56, aB: -50, fB: -20, x: 24, cl: 1.2 }]] }, ['sj', 'su', 16]);
+  /* S+J đánh thường */
+  BOPHIM.thuong(1, { n: 'Gạt Trụ', k: [[5, { torso: 20, ...CROUCH, rock: 1 }], [5, { torso: -6, tL: -60, kL: -20, tR: 90, kR: 80, fR: 20, aF: 20, fF: 60, aB: -60, fB: -20, x: 34, rock: 1 }, { hit: [38, 175, 4, 'down'], sp: 1, fn: a => BOPHIM.quet(a, '#ffffff', '#c8b0ff') }], [11, { torso: 10, ...CROUCH, x: 32, rock: 1 }]] });
+  BOPHIM.thuong(2, { n: 'Vuốt Quét Đất', k: [[4, { torso: 22, ...CROUCH, aF: -40, fF: -14, aB: -40, fB: 0, cl: 1.2 }], [4, { torso: 36, head: -10, ...CROUCH, aF: 44, fF: 40, aB: -60, fB: -30, x: 24, cl: 1.35 }, { hit: [48, 185, 4, 'down'], sp: 1, fn: a => BOPHIM.quet(a, '#ffffff', '#b14cff', 112) }], [11, { torso: 28, ...CROUCH, aF: 52, fF: 56, aB: -50, fB: -20, x: 24, cl: 1.2 }]] });
 }

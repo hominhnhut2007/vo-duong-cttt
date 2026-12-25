@@ -91,7 +91,7 @@
       [22, P(A3, 'kj', 2, KHUYU)]] }
   });
 
-  /* S+J đánh thường; điện, thế phản đòn, xích sang S+U */
-  BOPHIM.thuong(1, { n: 'Quét Dép', k: [[6, { torso: 22, ...CROUCH, aF: 40, fF: 90, aB: -20, fB: 30 }], [5, { torso: 8, tL: -64, kL: -26, tR: 88, kR: 82, fR: 18, aF: -20, fF: 30, aB: -60, fB: -30, x: 24 }, { hit: [58, 175, 4, 'down'], fn: a => BOPHIM.quet(a, '#ffffff', '#c8f0d8') }], [12, { torso: 18, ...CROUCH, x: 22 }]] }, ['su', 'sj', 14]);
-  BOPHIM.thuong(3, { n: 'Gươm Quét Đất', k: [[7, { torso: 6, aF: 126, fF: 156, bl: 178, tL: -48, kL: -14, tR: 58, kR: 26 }], [5, { torso: 28, head: -10, aF: 46, fF: 44, bl: 72, x: 22, tL: -58, kL: -22, tR: 66, kR: 24 }, { hit: [72, 205, 4, 'down'], fn: a => BOPHIM.quet(a, '#ffffff', '#ffd94a', 122) }], [13, { torso: 24, head: -8, aF: 40, fF: 40, bl: 66, x: 22, tL: -58, kL: -22, tR: 66, kR: 24 }]] }, ['sj', 'su', 6]);
+  /* S+J đánh thường */
+  BOPHIM.thuong(1, { n: 'Quét Dép', k: [[6, { torso: 22, ...CROUCH, aF: 40, fF: 90, aB: -20, fB: 30 }], [5, { torso: 8, tL: -64, kL: -26, tR: 88, kR: 82, fR: 18, aF: -20, fF: 30, aB: -60, fB: -30, x: 24 }, { hit: [58, 175, 4, 'down'], fn: a => BOPHIM.quet(a, '#ffffff', '#c8f0d8') }], [12, { torso: 18, ...CROUCH, x: 22 }]] });
+  BOPHIM.thuong(3, { n: 'Gươm Quét Đất', k: [[7, { torso: 6, aF: 126, fF: 156, bl: 178, tL: -48, kL: -14, tR: 58, kR: 26 }], [5, { torso: 28, head: -10, aF: 46, fF: 44, bl: 72, x: 22, tL: -58, kL: -22, tR: 66, kR: 24 }, { hit: [72, 205, 4, 'down'], fn: a => BOPHIM.quet(a, '#ffffff', '#ffd94a', 122) }], [13, { torso: 24, head: -8, aF: 40, fF: 40, bl: 66, x: 22, tL: -58, kL: -22, tR: 66, kR: 24 }]] });
 }

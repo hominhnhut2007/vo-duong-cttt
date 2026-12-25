@@ -44,7 +44,7 @@ Nhân vật: **Duy Khương**, **Diệp Thác**, **Minh Nhựt**, **Nhật Minh*
 Nhóm `J` luôn là đòn đánh thường, nhóm `U` luôn là chiêu (người 2 thay bằng phím mũi tên tương ứng):
 
 - `J`, `S` + `J`, `W` + `J` (tùy nhân vật), nhảy rồi `J`: đấm, đá, chém
-- `U`, `W` + `U`, `S` + `U`, nhảy rồi `U`: chiêu, không tốn năng lượng. DKDZ dạng 2, Thác dạng 1 và 3, Gia Tuấn dạng 1 và Adam, Anh Khoa: bấm `S` + `U` thêm lần nữa để nối chiêu thứ hai
+- `U`, `W` + `U`, `S` + `U`, nhảy rồi `U`: chiêu, không tốn năng lượng, mỗi lần bấm ra một chiêu
 - `I`, `W` + `I`, `S` + `I`, nhảy rồi `I`: tuyệt kỹ, tốn năng lượng
 - Giữ `S` để thủ. Đang thu đòn đánh thường mà giữ `S` thì vào thế thủ luôn
 
