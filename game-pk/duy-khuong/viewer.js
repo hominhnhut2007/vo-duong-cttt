@@ -229,7 +229,7 @@ function fire(a, e) {
 
 /* ---------- dụng cụ dựng cảnh (cảnh biến hình và tuyệt kỹ: canh.js) ---------- */
 function cineText(s, x, y, size, col, al = 1, align = 'center') { g.globalAlpha = al; g.font = `800 ${size}px "Segoe UI",system-ui,sans-serif`; g.textAlign = align; g.fillStyle = '#0d0605'; g.fillText(s, x + 2, y + 2); g.fillStyle = col; g.fillText(s, x, y); g.textAlign = 'left'; g.globalAlpha = 1; }
-function bars(k) { g.fillStyle = '#000'; g.fillRect(0, 0, W, 56 * k); g.fillRect(0, H - 56 * k, W, 56 * k); }
+function bars(k) { g.fillStyle = '#000'; g.fillRect(-60, -60, W + 120, 60 + 56 * k); g.fillRect(-60, H - 56 * k, W + 120, 60 + 56 * k); }
 function stamp(pose, form, x, y, face, k) { g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(face * k, k); (form === 1 ? draw1 : draw2)(pose); g.restore(); }
 function rays(x, y, col, t, r0) { g.strokeStyle = col; g.lineCap = 'butt'; for (let i = 0; i < 26; i++) { const a = i * .2417 + t / 90, r = r0 + (i * 53 + t * 9) % 150; g.lineWidth = i % 3 ? 2 : 5; g.beginPath(); g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); g.lineTo(x + Math.cos(a) * 640, y + Math.sin(a) * 640); g.stroke(); } }
 /* ---------- phím bấm ---------- */
