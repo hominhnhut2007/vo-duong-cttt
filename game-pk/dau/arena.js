@@ -2,7 +2,7 @@
 // Đối thủ trong hộp này là bản đại diện (proxy) trỏ sang nhân vật thật ở hộp kia, còn trúng đòn do trọng tài ở đây xử.
 // vao: câu nói lúc vào sân của người chưa có cảnh INTRO riêng
 const CHARS = {
-  khuong: { name: 'DKDZ', dir: '../duy-khuong/', files: ['rig', 'moves', 'power', 'kiem', 'linh', 'canh', 'luc', 'vung', 'thang', 'viewer', '../shared/bo-phim', 'chieu', 'quy'] },
+  khuong: { name: 'DKDZ', dir: '../duy-khuong/', files: ['rig', 'moves', 'power', 'kiem', 'linh', 'canmat', 'canh', 'luc', 'vung', 'thang', 'viewer', '../shared/bo-phim', 'chieu', 'quy'] },
   thac: { name: 'Thác Lác', dir: '../diep-thac/', files: ['atlas', 'rig', 'mau', 've', 'moves', 'power', 'ult', 'voice', 'audio', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] },
   nhut: { name: 'Hồ Bố', dir: '../minh-nhut/', files: ['rig', 'moves', 'power', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] },
   long: { name: 'Côn', vao: 'Tới rồi đây.', dir: '../nhat-minh/', files: ['rig', 'bong', 'vua', 'rong', 'moves', 'power', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu', 'hukhong'] },

@@ -4,7 +4,7 @@ Sửa nhân vật xong, muốn bản mở bằng file cập nhật theo thì ch�
 import base64, json, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FILES = {'duy-khuong': ['rig', 'moves', 'power', 'kiem', 'linh', 'canh', 'luc', 'vung', 'thang', 'viewer', '../shared/bo-phim', 'chieu', 'quy'],
+FILES = {'duy-khuong': ['rig', 'moves', 'power', 'kiem', 'linh', 'canmat', 'canh', 'luc', 'vung', 'thang', 'viewer', '../shared/bo-phim', 'chieu', 'quy'],
          'diep-thac': ['atlas', 'rig', 'mau', 've', 'moves', 'power', 'ult', 'voice', 'audio', 'thang', 'viewer', '../shared/bo-phim', 'chieu'],
          'minh-nhut': ['rig', 'moves', 'power', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu'],
          'silent-ragebaiter': ['rig', 'dang2', 'moves', 'power', 'lua', 'ult', 'bien', 'thang', 'viewer', '../shared/bo-phim', 'chieu'],
