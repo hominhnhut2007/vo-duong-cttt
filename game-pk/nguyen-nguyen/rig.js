@@ -1,5 +1,5 @@
-// Khung xương của Nguyên Nguyễn. Ba dạng cắt đúng từng pixel từ ảnh mẫu (manh.js), 1 pixel mẫu = 1 pixel trong sân.
-// Dạng 1 Thanh Lưu (áo thun đen cổ cao, quần võ trắng, đai trắng), dạng 2 Berserk (giáp đen, đại kiếm), dạng 3 Xích Lưu (tóc cam, băng quấn, tên cắm lưng, cùng khung với dạng 1; trong luật vẫn là form 1 kèm cờ xich).
+// Khung xương của Nguyên Nguyễn. Hai dạng cắt đúng từng pixel từ ảnh mẫu (manh.js), 1 pixel mẫu = 1 pixel trong sân.
+// Dạng 1 Thanh Lưu (áo thun đen cổ cao, quần võ trắng, đai trắng), dạng 2 Berserk (giáp đen, đại kiếm).
 const IMG = { decode: () => IMG0.decode().then(() => NGUOI.buildParts()) };
 const $ = id => document.getElementById(id);
 const W = 800, H = 450, GY = 412;
@@ -98,7 +98,7 @@ function build(p0, form = 1) {
 return { build, buildParts, hipUp, hipX, feet, sheet: spr, FORMS };
 })();
 const deg = v => Math.round(v * 10) / 10, FORM0 = (k, o) => { const r = FORMS[k].ref; return { x: 0, y: 0, rot: 0, torso: 0, head: 0, aB: deg(r.aB), fB: deg(r.fB), aF: deg(r.aF), fF: deg(r.fF), tL: deg(r.tL), kL: deg(r.kL), tR: deg(r.tR), kR: deg(r.kR), fL: 0, fR: 0, al: 1, fist: 0, palm: 1, mir: 0, sa: 244, rest: 0, drag: 0, two: 0, sv: 0, ...o }; };
-const BASE = { 1: FORM0(1), 2: FORM0(2, { fist: 1, palm: 0, rest: 1, sv: 1, sa: deg(FORMS[2].refSa + 360) }), 3: FORM0(3) }, IDLE = BASE[1], ARMOR = BASE[2], IDLE3 = BASE[3]; // dáng đứng đúng ảnh mẫu
+const BASE = { 1: FORM0(1), 2: FORM0(2, { fist: 1, palm: 0, rest: 1, sv: 1, sa: deg(FORMS[2].refSa + 360) }) }, IDLE = BASE[1], ARMOR = BASE[2]; // dáng đứng đúng ảnh mẫu
 const BODY_GPU = mk(640, 420);
 function pixelBody(pose, form, tint) { // trả về khung pixel của một tư thế, gốc chân ở (SX, SY), mặt quay phải
   NGUOI.build(pose, form); if (!tint) return NGUOI.sheet; const [cv, c] = BODY_GPU; c.globalCompositeOperation = 'copy'; c.drawImage(NGUOI.sheet, 0, 0); c.globalCompositeOperation = 'source-atop'; c.fillStyle = tint; c.fillRect(0, 0, 640, 420); c.globalCompositeOperation = 'source-over'; return cv;
@@ -108,6 +108,6 @@ function stamp(pose, form, x, y, face, k = 1, tint) { // dán khung pixel phóng
 }
 
 /* ---------- màu ---------- */
-const AQUA = { deep: '#0a3fb8', a: '#2f95ff', b: '#8fd0ff', w: '#f0faff', spark: '#ffffff', name: '#6fb8ff', lot: '#0044d6', than: '#0066ff', vien: '#00b4ff', quang: '#00b4ff', loi: '#e6f6ff', van: ['#38bdf8', '#e0f7ff'] }, FIRE = { deep: '#8a1210', a: '#d8371c', b: '#fb923c', w: '#ffeccb', spark: '#ffd27a', name: '#ff8a3c', lot: '#8a0f12', than: '#b91c1c', vien: '#fef08a', quang: '#e0301a', loi: '#fef08a', van: ['#fb923c', '#fef08a'] }; // nước xanh dương đậm; nước sôi đỏ thẫm. lot, than, vien, loi, van: lớp lót, thân, viền sáng, chỗ sát tay, hai màu vân nước (xem dong() ở nuoc.js)
+const AQUA = { deep: '#7dd3fc', a: '#a5f3fc', b: '#bae6fd', w: '#f0fdfa', spark: '#ffffff', name: '#7dd3fc' }; // nước nhạt, bán trong suốt: a, b thân nước; w vệt sáng và bọt
 const BK = '#07070b', RED = '#e3222a', CRIM = '#8c0f16', EMBER = '#ff6a48', HOT = '#ffe2cc', WHITE = '#ffffff';
-const wat = a => a && a.xich ? FIRE : AQUA;
+const wat = () => AQUA;

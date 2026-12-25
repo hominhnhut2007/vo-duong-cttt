@@ -1,5 +1,6 @@
 import pickle,json,io,base64,numpy as np; from PIL import Image
 PIE,J,FX,FY=pickle.load(open('parts.pkl','rb')); W=512; out={}
+for q in (PIE,J,FX,FY): q.pop(3,None) # dạng 3 đã bỏ
 allc=[]
 # bỏ mẩu rời lơ lửng quanh mảnh (tính chung lớp viền E)
 from scipy.ndimage import label
@@ -29,4 +30,4 @@ for h,(x,y) in pos.items(): c=seen[h]; S[y:y+c.shape[0],x:x+c.shape[1]]=c
 F={str(k):{'FX':FX[k],'FY':FY[k],'J':{a:[round(float(v),1) for v in b] for a,b in J[k].items()},'tab':{}} for k in PIE}
 for k,n,x0,y0,c in allc: F[str(k)]['tab'][n]=[*pos[(c.shape,c.tobytes())],c.shape[1],c.shape[0],x0,y0]
 b=io.BytesIO(); Image.fromarray(S).save(b,'PNG'); Image.fromarray(S).save('to_manh.png')
-open('../manh.js','w',encoding='utf8').write('/* Mảnh hình ba dạng của Nguyên Nguyễn, cắt đúng từng pixel từ ảnh mẫu (src/mau.png), do src/dong_goi.py sinh ra, đừng sửa tay.\n * tab: tên -> [x, y, rộng, cao trong tờ mảnh, chỗ trong ảnh mẫu x, y]; đuôi E là lớp viền. J: khớp trong ảnh mẫu. FX, FY: điểm chạm đất. */\nconst FORMS = '+json.dumps(F,separators=(',',':'))+";\nconst IMG0 = new Image(); IMG0.src = 'data:image/png;base64,"+base64.b64encode(b.getvalue()).decode()+"';\n"); print(S.shape,len(b.getvalue()))
+open('../manh.js','w',encoding='utf8').write('/* Mảnh hình hai dạng của Nguyên Nguyễn, cắt đúng từng pixel từ ảnh mẫu (src/mau.png), do src/dong_goi.py sinh ra, đừng sửa tay.\n * tab: tên -> [x, y, rộng, cao trong tờ mảnh, chỗ trong ảnh mẫu x, y]; đuôi E là lớp viền. J: khớp trong ảnh mẫu. FX, FY: điểm chạm đất. */\nconst FORMS = '+json.dumps(F,separators=(',',':'))+";\nconst IMG0 = new Image(); IMG0.src = 'data:image/png;base64,"+base64.b64encode(b.getvalue()).decode()+"';\n"); print(S.shape,len(b.getvalue()))

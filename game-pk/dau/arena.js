@@ -15,7 +15,7 @@ const CHARS = {
   apollo: { name: 'Apollo', vao: 'Ha ha! Trời sáng rồi!', dir: '../apollo/', files: ['rig', 'moves', 'power', 'luc', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu', 'thaiduong', 'choiloa'] },
   nguyen: { name: 'Nguyên Nguyễn', vao: 'Mời.', dir: '../nguyen-nguyen/', files: ['manh', 'rig', 'nuoc', 'kiem', 'moves', 'power', 'ult', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] }
 };
-const IDS = Object.keys(CHARS), COLORS = { khuong: '#d97757', thac: '#3fbf8c', nhut: '#8f74e8', long: '#c8342b', rage: '#7a8a58', khoi: '#3fb8ff', tuan: '#d8342b', khoa: '#b14cff', khoax: '#39e08a', nhiem: '#ffb52e', apollo: '#ff9a2a', nguyen: '#4aa8ff' };
+const IDS = Object.keys(CHARS), COLORS = { khuong: '#d97757', thac: '#3fbf8c', nhut: '#8f74e8', long: '#c8342b', rage: '#7a8a58', khoi: '#3fb8ff', tuan: '#d8342b', khoa: '#b14cff', khoax: '#39e08a', nhiem: '#ffb52e', apollo: '#ff9a2a', nguyen: '#7dd3fc' };
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const SIDES = [];
 /* luật trận: % máu từng bên và thời gian mỗi hiệp, chỉnh trong Cài đặt, nhớ trên máy này.
@@ -73,7 +73,7 @@ return {
   sets: () => me.set(), setOver: v => { over = v; }, setStop: v => { stop = v; },
   spawn(x, face, foe, keep) { // keep: qua hiệp, chỉ hồi đầy máu; dạng, năng lượng, thanh biến hình của hiệp trước giữ nguyên
     const old = keep ? me : null; reset(old ? old.form : 1);
-    if (old) for (const k of ['en', 'ctx', 'ap', 'oc', 'codex3', 'holes', 'lost', 'lostSum', 'lau', 'heat', 'el', 'gate', 'xich', 'enK']) if (old[k] !== undefined) me[k] = old[k]; // holes, lost: các lỗ hư không của Côn
+    if (old) for (const k of ['en', 'ctx', 'ap', 'oc', 'codex3', 'holes', 'lost', 'lostSum', 'lau', 'heat', 'el', 'gate', 'enK']) if (old[k] !== undefined) me[k] = old[k]; // holes, lost: các lỗ hư không của Côn
     this.unwin(); me.x = x; me.face = face; me.pose = { ...me.pose, x: 0 }; dm = foe; fx = []; },
   gain(tag) { if (me.form === 1) GAIN(me, tag); },
   freeze() { if (ult) return (ult.k3 ? ult3Step : ultStep)(); if (cut) { T++; (cut.k3 ? cut3Step : cutStep)(); me.step(); tickFx(); } },
@@ -259,8 +259,8 @@ TRAITS.nhiem = `const AURA = ['#d8481e', '#ffb04a']; const SPEED = RUNS, DASH = 
   const HELPER = () => pulse(me);
   const EXTRA = () => extras(me);`;
 
-TRAITS.nguyen = `const AURA = { get 0() { return wat(me).a; }, get 1() { return wat(me).w; } }; const SPEED = { get 0() { return me.xich ? 4.5 : 4; }, get 1() { return 4.7 * (1 + rage(me) * .4); } }, DASH = { get 0() { return me.xich ? 27 : 24; }, get 1() { return 28 * (1 + rage(me) * .35); } }, GAIN = gainAp, CUTBACK = () => { cutBack(); if (!cut) auraBack(me); };
-  const HELPER = () => { if (me.form === 1) gainAp(me); }; // dạng 3 Xích Lưu là form 1 kèm me.xich; luật gạt đòn, giáp: HOOKS ở power.js
+TRAITS.nguyen = `const AURA = { get 0() { return wat(me).a; }, get 1() { return wat(me).w; } }; const SPEED = { 0: 4, get 1() { return 4.7 * (1 + rage(me) * .4); } }, DASH = { 0: 24, get 1() { return 28 * (1 + rage(me) * .35); } }, GAIN = gainAp, CUTBACK = () => { cutBack(); if (!cut) auraBack(me); };
+  const HELPER = () => { if (me.form === 1) gainAp(me); }; // luật bất tử, chém đạn, giáp: HOOKS ở power.js
   const EXTRA = () => { if (!cut) auraFront(me); };`;
 
 // lớp chuyển động chung (shared/motion.js): quán tính, nhún gối, cử chỉ; chỉ đổi lúc vẽ
@@ -336,7 +336,7 @@ const NHUT_BAL = [1.53, 3.8];
 const NHIEM_BAL = [2.25, 1.7]; // Nhiệm: nhân sát thương theo dạng, ngoài cảnh ultimate
 const STUN_MAX = 18; // luật: không ai bị choáng quá 0,3 giây (18 khung ở 60 fps), kể cả nhân vật có dáng choáng riêng. Ngoại lệ: đòn dính táo của Gia Tuấn (Adam) choáng 2 giây, xem choangTao trong gia-tuan/luc.js
 const HAO = { giay: 12, day: 100 }; // Nha Trang dạng 2 đốt máu mình: mất bấy nhiêu máu mỗi giây (thanh đầy là 1000), dừng ở mức day, không tự chết. Đổi lại đòn dạng 2 nặng hơn (RAGE_BAL)
-const EN_GAIN = [2.5, .15], EN_TAKE = 1.5, CTX_GAIN = .11, RAGE_DRAIN = { feint: 12, glint: 10, dust: 4 }, THAC_FULL = 35, THAC_XE = 25, NO3 = { thac: 1.45, nguyen: 1.2 }, KHOI_BAL = [2.8, 2.6]; // NO3: người có dạng 3 đánh trúng được nhiều năng lượng hơn người khác bấy nhiêu lần, vì phải nạp thêm mới tới dạng cuối // RAGE_DRAIN: năng lượng Khang hút mỗi đòn chọc tức trúng // năng lượng mỗi đòn trúng: k0 + sát thương × k1. Khương: thanh biến hình += sát thương AI × CTX_GAIN
+const EN_GAIN = [2.5, .15], EN_TAKE = 1.5, CTX_GAIN = .11, RAGE_DRAIN = { feint: 12, glint: 10, dust: 4 }, THAC_FULL = 35, THAC_XE = 25, NO3 = { thac: 1.45 }, KHOI_BAL = [2.8, 2.6]; // NO3: người có dạng 3 đánh trúng được nhiều năng lượng hơn người khác bấy nhiêu lần, vì phải nạp thêm mới tới dạng cuối // RAGE_DRAIN: năng lượng Khang hút mỗi đòn chọc tức trúng // năng lượng mỗi đòn trúng: k0 + sát thương × k1. Khương: thanh biến hình += sát thương AI × CTX_GAIN
 const heard = (A, D, o) => { if (!stats && window.AM) AM.hit(A, D, o); }; // tiếng va chạm (shared/am.js); đấu nhanh để cân bằng thì im
 /* sát thương người A tung ra: giảm theo combo, hệ số cân bằng của từng người, hệ số hỗ trợ. Chưa tính giáp hay đỡ của người nhận.
  * Đòn phản của Khang (tag 'counter') là 120% đòn vừa ăn, đã có hệ số của người đánh nên không nhân thêm hệ số của Khang. */
@@ -438,7 +438,7 @@ const SUP = {
   khoa: { an: 'u', run: 380, k: 1.2, note: 'Kéo Thả: chuột kéo địch về phía mình' },
   khoax: { an: 'wu', run: 420, k: 0.78, note: 'Hố Đen Giáng: báo trước một nhịp rồi nổ dưới chân' },
   nhiem: { an: 'wu', run: 110, k: 0.9, note: 'Gai Thăng Thiên: áp sát, gai mọc hất tung rồi giẫm xuống' },
-  nguyen: { an: 'wu', run: 230, k: 0.7, note: 'Guillotine: bật vọt tới, giáng đại kiếm phá đỡ' }
+  nguyen: { an: 'wu', run: 400, k: 0.9, note: 'Chém Xé Trời: lưỡi kiếm đỏ đen bay ngang sân' }
 };
 const SUP_CAP = 135; // một lần gọi không gây quá chừng này sát thương (trên 1000 máu)
 const SUP_CD = 720, SUP_CD_HIT = 1080, SUP_RUN = 11, HURTING = ['hit', 'launch', 'down', 'stun', 'lose']; // hồi 12 giây; bị đánh bật thì 18 giây
@@ -790,7 +790,7 @@ function hud() {
     ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, 17, 0, 6.283); ctx.clip(); ctx.fillStyle = '#f2e4c8'; ctx.fillRect(cx - 18, cy - 18, 36, 36);
     const mid = matCua(s), hx = HEAD[mid]; face(mid, cx - 17, cy - 17, hx - 17, (HEADY[mid] || 0) + 2, 34, 34, 34, 34, (FACE[mid] > 0) === r); ctx.restore();
     // tên, dạng 2, sẵn sàng biến hình
-    outlined(s.label + (m.form >= 2 ? ' · DẠNG ' + m.form : m.xich ? ' · DẠNG 3' : '') + (RULES.hp[s.slot] !== 100 ? ' · MÁU ' + RULES.hp[s.slot] + '%' : ''), r ? 800 - 46 : 46, 36, 10, col, r ? 'right' : 'left');
+    outlined(s.label + (m.form >= 2 ? ' · DẠNG ' + m.form : '') + (RULES.hp[s.slot] !== 100 ? ' · MÁU ' + RULES.hp[s.slot] + '%' : ''), r ? 800 - 46 : 46, 36, 10, col, r ? 'right' : 'left');
     if (s.route()) outlined('J+K BIẾN HÌNH', r ? 800 - 46 : 46, 49, 10, Date.now() % 600 < 300 ? '#ffe04a' : '#fff6e0', r ? 'right' : 'left');
     if (m.form === 3) s.codexHud(ctx, 46, 54, r);
     // góc dưới: chân dung nhỏ, cấp năng lượng, thanh năng lượng, thanh riêng dạng 1
@@ -899,9 +899,9 @@ function liveBg() {
   crowdHeat(); if (T0 % 2 || liveCv.old !== mapIdx) { SAN.draw(liveCtx, heat); liveCv.old = mapIdx; } return liveCv; // nền chạy 30 hình/giây, nhường sức máy cho hai người đấu
 }
 // tâm đầu (theo trục ngang) trong ảnh assets/vs-*.png (tính trên ảnh gốc, chưa lật) và hướng mặt của ảnh đó; thêm võ sinh mới thì thêm một dòng
-const HEAD = { khuong: 40, thac: 45, thac3: 45, nhut: 42, long: 46, rage: 27, khoi: 44, tuan: 42, khoa: 46, khoax: 47, nhiem: 30, apollo: 37, nguyen: 50, nguyen2: 77, nguyen3: 50 }, HEADY = { nguyen: 2, nguyen2: 12, nguyen3: 2, khuong: 4, nhut: 6, rage: 0, long: 6, khoi: 8 }, FACE = { khuong: 1, thac: 1, thac3: 1, nhut: -1, long: 1, rage: 1, khoi: 1, tuan: 1, khoa: 1, khoax: 1, nhiem: 1, apollo: 1, nguyen: 1, nguyen2: 1, nguyen3: 1 };
-const THUMBY = { apollo: 10, nguyen: 10, nguyen2: 20, nguyen3: 10, khuong: 13, thac: 9, long: 10, rage: 9, nhiem: 14, khoax: 15, tuan: 9, khoa: 9 }; // ô chọn nhỏ: hạ khung xuống cho thấy mặt, không chỉ thấy tóc
-const matCua = s => { if (s.id !== 'nguyen') return s.id; art('vs-nguyen2'); art('vs-nguyen3'); const m = s.me(); return m.form === 2 ? 'nguyen2' : m.xich ? 'nguyen3' : 'nguyen'; }; // ô mặt trên thanh máu đổi theo dạng (Nguyên Nguyễn)
+const HEAD = { khuong: 40, thac: 45, thac3: 45, nhut: 42, long: 46, rage: 27, khoi: 44, tuan: 42, khoa: 46, khoax: 47, nhiem: 30, apollo: 37, nguyen: 50, nguyen2: 77 }, HEADY = { nguyen: 2, nguyen2: 12, khuong: 4, nhut: 6, rage: 0, long: 6, khoi: 8 }, FACE = { khuong: 1, thac: 1, thac3: 1, nhut: -1, long: 1, rage: 1, khoi: 1, tuan: 1, khoa: 1, khoax: 1, nhiem: 1, apollo: 1, nguyen: 1, nguyen2: 1 };
+const THUMBY = { apollo: 10, nguyen: 10, nguyen2: 20, khuong: 13, thac: 9, long: 10, rage: 9, nhiem: 14, khoax: 15, tuan: 9, khoa: 9 }; // ô chọn nhỏ: hạ khung xuống cho thấy mặt, không chỉ thấy tóc
+const matCua = s => { if (s.id !== 'nguyen') return s.id; art('vs-nguyen2'); const m = s.me(); return m.form === 2 ? 'nguyen2' : 'nguyen'; }; // ô mặt trên thanh máu đổi theo dạng (Nguyên Nguyễn)
 const VS_ALIAS = { thac3: 'thac' }, vsName = id => 'vs-' + (VS_ALIAS[id] || id); // dạng khác của cùng một người dùng chung ảnh
 HEAD.thac3 = HEAD.thac; FACE.thac3 = FACE.thac;
 const MENU = DIEN.IDS, MENU_DESC = { cpu: 'Một mình đấu với máy', '2p': 'Hai người chung một bàn phím', net: 'Tạo phòng, gửi mã cho bạn ở xa', watch: 'Ngồi xem hai máy đấu nhau', train: 'Đánh mộc nhân, tập combo thoải mái', keys: 'Xem phím của người 1 và người 2', opts: 'Máu, thời gian, âm thanh, hình ảnh' };
