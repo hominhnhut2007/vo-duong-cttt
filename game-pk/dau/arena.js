@@ -163,6 +163,9 @@ function tickFx() { for (const f of [...fx]) VIEW.at(f, () => { f.t++; if (f.tic
  *   f.ox  CAM lúc hiệu ứng ra đời. Đạn, vết nứt, khói tính theo khung lúc đó, nên khi chạy và khi vẽ thì tạm dời hai võ sinh sang khung của nó. */
 const FLIGHT = { jump: 9.3, speed: 5, fuel: 80, rise: 3.4, lift: .3, top: 268 }; // nhảy cao, bay: giống nhau cho mọi nhân vật
 let CAM = 0, CAMY = 0, FRAME = 0; const ROOM = SAN.ROOM;
+/* địa hình: mặt đất cao thấp theo SAN.dat. Chỉ đổi chỗ vẽ, me.alt và tầm đòn vẫn tính từ mặt đất nên cân bằng không đổi. CAMH: máy quay nâng theo độ cao giữa hai người, nên hai bên chỉ lệch nhau phần chênh. */
+let CAMH = 0, flat = false; const datAt = x => SAN.dat(MAPS[mapIdx].id, CAM + x - 400), lift = x => flat ? 0 : Math.round(CAMH) - Math.round(datAt(x)), datMid = () => (datAt(SIDES[0].me().x) + datAt(SIDES[1].me().x)) / 2;
+const onDat = (x, f) => { const y = lift(x); if (!y) return f(); ctx.save(); ctx.translate(0, y); ctx.fillRect = wideFill; try { f(); } finally { delete ctx.fillRect; ctx.restore(); } };
 const EDGE = [WALL, 800 - WALL], inWall = x => Math.max(WALL, Math.min(800 - WALL, x));
 const wideFill = function (x, y, w, h) { // hiệu ứng phủ kín màn: nới ra để không hở mép khi khung lệch
   if (x <= 0 && x + w >= 800) { x -= 1200; w += 2400; if (y <= 0 && y + h >= 450) { y -= 200; h += 400; } } CanvasRenderingContext2D.prototype.fillRect.call(this, x, y, w, h); };
@@ -178,10 +181,10 @@ const VIEW = {
     }
   },
   draw(f, run) {
-    const s = CAM - (f.ox ?? CAM); ctx.fillRect = wideFill;
-    if (!s) { run(); delete ctx.fillRect; return; }
+    const s = CAM - (f.ox ?? CAM), own = ctx.fillRect === wideFill, off = () => { if (!own) delete ctx.fillRect; }; ctx.fillRect = wideFill;
+    if (!s) { run(); off(); return; }
     const M = ALL().map(q => q.me()), keep = M.map(m => m.x); M.forEach(m => { m.x += s; });
-    ctx.save(); ctx.translate(-s, 0); try { run(); } finally { ctx.restore(); delete ctx.fillRect; M.forEach((m, i) => { m.x = keep[i]; }); }
+    ctx.save(); ctx.translate(-s, 0); try { run(); } finally { ctx.restore(); off(); M.forEach((m, i) => { m.x = keep[i]; }); }
   },
   tag(ox) { for (const q of ALL()) for (const f of q.fx()) if (f.ox === undefined) f.ox = ox; }
 };
@@ -199,7 +202,7 @@ function slideView(d) { // camera trôi d px: đổi mọi vị trí đang nhớ
 function follow() { // camera theo điểm giữa hai người, có khoảng nghỉ để đứng đánh thì hình không trôi
   const [a, b] = SIDES.map(s => s.me()), off = (a.x + b.x) / 2 - 400, rest = Math.min(a.x, b.x) < 130 || Math.max(a.x, b.x) > 670 ? 0 : 26, go = Math.abs(off) <= rest ? 0 : off - Math.sign(off) * rest, R = ROOM, v = go * .13;
   slideView(Math.max(-R, Math.min(R, CAM + Math.sign(v) * Math.min(15, Math.abs(go) < 1 ? 0 : Math.ceil(Math.abs(v))))) - CAM);
-  const hi = Math.max(a.alt, b.alt), lo = Math.min(a.alt, b.alt), want = Math.max(0, Math.min(34 + Math.min(20, lo * .3), (hi - 110) * .32)); CAMY += (want - CAMY) * .09; if (CAMY < .3 && !want) CAMY = 0;
+  const hi = Math.max(a.alt, b.alt), lo = Math.min(a.alt, b.alt), want = Math.max(0, Math.min(34 + Math.min(20, lo * .3), (hi - 110) * .32)); CAMY += (want - CAMY) * .09; if (CAMY < .3 && !want) CAMY = 0; CAMH += (datMid() - CAMH) * .15;
 }
 
 const TRAITS = {
@@ -221,8 +224,8 @@ const TRAITS = {
     atk: () => (me.buff3 > T ? 1.2 : 1) * (me.holyT > T ? 1.2 : 1) * (me.doc3 > T ? 1.15 : 1),
     judge: v => me.form === 3 ? judge3(me, v) : 0 // Ấn Phán Xét, hồi năng lượng của Cuồng Nộ
   };`,
-  nhut: `const AURA = ['#8f74e8', '#ffd94a']; const SPEED = [3.8, 4.4], DASH = [18, 0], GAIN = gainAp, CUTBACK = () => { cutBack(); if (!cut) { linkDraw(me); auraBack(me); } };\n    const FRONT = () => { if (!cut) orbit(me, true); };
-    const HELPER = () => { if (me.cd) me.cd--; if (me.link) me.link--; };
+  nhut: `const AURA = ['#8f74e8', '#ffd94a']; const SPEED = [4.2, 5], DASH = [23, 0], GAIN = gainAp, CUTBACK = () => { cutBack(); if (!cut) { linkDraw(me); auraBack(me); } };\n    const FRONT = () => { if (!cut) orbit(me, true); };
+    const HELPER = () => { if (me.cd) me.cd--; if (me.link) { doatKhi(me); me.link--; } };
     const EXTRA = () => { FRONT(); };`
 };
 
@@ -332,7 +335,7 @@ function proxy(B) {
 
 /* ---------- trọng tài ---------- */
 const APOLLO_BAL = [1.42, 2];
-const NHUT_BAL = [1.53, 3.8];
+const NHUT_BAL = [1.9, 4];
 const NHIEM_BAL = [2.25, 1.7]; // Nhiệm: nhân sát thương theo dạng, ngoài cảnh ultimate
 const STUN_MAX = 18; // luật: không ai bị choáng quá 0,3 giây (18 khung ở 60 fps), kể cả nhân vật có dáng choáng riêng. Ngoại lệ: đòn dính táo của Gia Tuấn (Adam) choáng 2 giây, xem choangTao trong gia-tuan/luc.js
 const HAO = { giay: 12, day: 100 }; // Nha Trang dạng 2 đốt máu mình: mất bấy nhiêu máu mỗi giây (thanh đầy là 1000), dừng ở mức day, không tự chết. Đổi lại đòn dạng 2 nặng hơn (RAGE_BAL)
@@ -487,8 +490,8 @@ function puff(x, alt = 0, small) {
 const SMOKE = ['#8f9bb0', '#c3ccd9', '#f4f7fb'];
 function blob(x, y, r, c) { ctx.fillStyle = c; for (let j = -r; j < r; j += 3) { const w = Math.sqrt(Math.max(0, r * r - (j + 1.5) ** 2)); ctx.fillRect(Math.round((x - w) / 3) * 3, Math.round((y + j) / 3) * 3, Math.round(w * 2 / 3) * 3, 3); } } // ô vuông 3px cho hợp nét pixel
 function puffDraw() {
-  for (const p of puffs) { const s = CAM - p.ox, Q = [];
-    for (const b of p.L) { const u = Math.max(0, Math.min(1, (p.t - b.d) / (p.life - 4))); if (p.t <= b.d || u >= 1) continue; const e = 1 - (1 - u) ** 3, r = b.r * (u < .18 ? .55 + u / .18 * .45 : 1 - ((u - .18) / .82) ** 1.6); if (r > 2) Q.push([p.x - s + b.x + b.vx * e, p.y + b.y + b.vy * e, r]); }
+  for (const p of puffs) { const s = CAM - p.ox, up = lift(p.x - s), Q = [];
+    for (const b of p.L) { const u = Math.max(0, Math.min(1, (p.t - b.d) / (p.life - 4))); if (p.t <= b.d || u >= 1) continue; const e = 1 - (1 - u) ** 3, r = b.r * (u < .18 ? .55 + u / .18 * .45 : 1 - ((u - .18) / .82) ** 1.6); if (r > 2) Q.push([p.x - s + b.x + b.vx * e, p.y + up + b.y + b.vy * e, r]); }
     for (const [x, y, r] of Q) blob(x, y + 2, r + 2, SMOKE[0]); for (const [x, y, r] of Q) blob(x, y, r, SMOKE[1]); for (const [x, y, r] of Q) blob(x - r * .18, y - r * .22, r * .68, SMOKE[2]); }
 }
 /* vẽ mờ cả người lẫn đồ mang theo: nhân thêm k vào mọi độ trong suốt mà nhân vật tự đặt */
@@ -500,9 +503,9 @@ function faded(k, run) {
 }
 const supShow = q => q.st === 'in' ? Math.min(1, (q.n - 3) / 8) : q.st === 'out' ? Math.min(1, (12.5 - q.n) / 5) : q.st === 'ko' ? Math.min(1, (20.5 - q.n) / 5) : 1;
 function supDraw() {
-  SUPS.forEach((q, slot) => { if (!q || !q.st || supShow(q) <= 0) return; const m = q.me(), w = Math.round(46 * (1 - Math.min(.5, m.alt / 500))), al = Math.max(0, Math.min(1, m.pose.al ?? 1)) * supShow(q);
-    ctx.fillStyle = `rgba(0,0,0,${.3 * al})`; ctx.fillRect(m.x - w | 0, 411, w * 2, 4); ctx.fillStyle = slot ? 'rgba(255,160,130,.8)' : 'rgba(150,215,255,.8)'; for (let i = -1; i < 2; i++) ctx.fillRect((m.x + i * 14 - 4) | 0, 418, 8, 3); faded(supShow(q), q.body); });
-  for (const q of SUPS) if (q) q.over(); puffDraw();
+  SUPS.forEach((q, slot) => { if (!q || !q.st || supShow(q) <= 0) return; const m = q.me(), w = Math.round(46 * (1 - Math.min(.5, m.alt / 500))), al = Math.max(0, Math.min(1, m.pose.al ?? 1)) * supShow(q); onDat(m.x, () => {
+    ctx.fillStyle = `rgba(0,0,0,${.3 * al})`; ctx.fillRect(m.x - w | 0, 411, w * 2, 4); ctx.fillStyle = slot ? 'rgba(255,160,130,.8)' : 'rgba(150,215,255,.8)'; for (let i = -1; i < 2; i++) ctx.fillRect((m.x + i * 14 - 4) | 0, 418, 8, 3); faded(supShow(q), q.body); }); });
+  for (const q of SUPS) if (q && q.me()) onDat(q.me().x, q.over); puffDraw();
 }
 const SKEY = r => r ? '[' : 'O';
 function supHud(s, r) { // ô nhỏ cạnh thanh năng lượng: chân dung hỗ trợ, tối dần khi đang hồi
@@ -546,7 +549,7 @@ function spawn(keep) {
   SIDES[0].spawn(220, 1, proxy(() => SIDES[1]), keep); SIDES[1].spawn(580, -1, proxy(() => SIDES[0]), keep);
   SIDES.forEach(tune);
   for (const s of SIDES) { s.setOver(0); s.ai = { cool: 20 + Math.random() * 30 | 0, guard: 0, dx: 0 }; }
-  over = 0; winT = 0; stopT = 0; ended = ''; clock = fullClock(); CAM = CAMY = FRAME = 0;
+  over = 0; winT = 0; stopT = 0; ended = ''; clock = fullClock(); CAM = CAMY = FRAME = 0; CAMH = datMid();
   introT = !keep && mode !== 'train' ? 0 : INTRO_LEN; supReset();
 }
 /* chỉnh tay từ trang dau/chinh-dang.html: shared/chinh.js đặt window.CHINH = { nhân vật: { dạng: { đòn: { k: [khung chính] } hoặc { d: { khớp: độ lệch } } } } }.
@@ -634,7 +637,7 @@ function think(s) {
     if (s.id === 'thac' && m.form === 1 && d > 430) L[2][1] = 3;
     if (s.id === 'khoax' && m.form === 2) { L[6][1] = m.en >= 100 && m.hp < 850 ? (d > 230 || ['down', 'launch'].includes(o.an) ? 16 : .6) : 0; if (m.hp < 650) L[5][1] = .4; } // dạng 2 vào trận chỉ còn nửa máu: chờ lúc địch ngã hoặc ở xa thì hồi
     if (!m.alt) L.push(['ku', s.sets().ku && d > 70 && d < 330 ? 1.3 : 0], ['ki', s.sets().ki && d < 260 && m.en >= (save ? 999 : 100) ? 1.6 : 0]);
-    if (s.id === 'nhut' && m.form === 2) for (const q of L) if (q[0] === 'wi' || q[0] === 'ki') q[1] *= .2; // Hồ Bố dạng 2: vạch năng lượng để dành cho Hỏa Luân Cầu
+    if (s.id === 'nhut' && m.form === 2) for (const q of L) if (q[0] === 'wi' || q[0] === 'ki') q[1] *= .2; // Hồ Bố dạng 2: vạch năng lượng để dành cho Long Khí Đối Chưởng
     const n = pickW(L); if (n === 'ku' || n === 'ki') { ai.troi = n; s.jump(); } else if (n) { s.act(n); if (s.id === 'apollo' && m.form === 1 && m.an === 'sj' && d < 130) m.vong = Math.random() < .5 ? 1 : 0; } // chiêu trên không: nhảy lên rồi mới ra
   }
   return { dx: ai.dx, guard };
@@ -834,7 +837,7 @@ function hdHeads(show) {
   if (!hdCv) { hdCv = document.createElement('canvas'); hdCv.style.cssText = 'position:absolute;inset:0;pointer-events:none;image-rendering:auto'; cv.after(hdCv); hdCtx = hdCv.getContext('2d'); }
   const w = Math.max(800, Math.min(2400, Math.round((cv.clientWidth || 800) * (window.devicePixelRatio || 1)))), h = Math.round(w * 9 / 16);
   if (hdCv.width !== w || hdCv.height !== h) { hdCv.width = w; hdCv.height = h; }
-  hdCtx.setTransform(1, 0, 0, 1, 0, 0); hdCtx.clearRect(0, 0, w, h); if (w > 1000) for (const s of L) { const h = s.me().hd, y = h.y; h.y = y + Math.round(CAMY); s.hdHead(hdCtx, w / 800, s.me()); h.y = y; } hdOn = true;
+  hdCtx.setTransform(1, 0, 0, 1, 0, 0); hdCtx.clearRect(0, 0, w, h); if (w > 1000) for (const s of L) { const h = s.me().hd, y = h.y; h.y = y + Math.round(CAMY) + lift(s.me().x); s.hdHead(hdCtx, w / 800, s.me()); h.y = y; } hdOn = true;
 }
 function render() {
   T0++;
@@ -843,21 +846,22 @@ function render() {
   if (cine) { hdHeads(false); cine.ultDraw(); return; }
   // không rung hay zoom màn hình khi đánh thường; ultimate tự rung trong ultDraw ở trên
   const twos = SIDES.filter(s => s.me().form >= 2);
-  const M0 = MAPS[mapIdx], star = winT > WIN_FADE ? champ() : null, camY = star || SIDES.some(s => s.cut()) ? 0 : Math.round(CAMY);
-  if (M0.wide) SAN.wide(ctx, M0.id, CAM, camY, crowdHeat()); else SAN.hall(ctx, liveBg(), CAM, camY);
+  const M0 = MAPS[mapIdx], star = winT > WIN_FADE ? champ() : null; flat = !!star || SIDES.some(s => s.cut()); const camY = flat ? 0 : Math.round(CAMY); if (star) CAMH = datAt(400);
+  SIDES.forEach((q, i) => { const o = SIDES[1 - i].me(); for (const h of [q, SUPS[i]]) if (h && h.me()) h.me().lech = lift(o.x) - lift(h.me().x); }); // địch đứng cao thấp hơn mình bao nhiêu px, để chiêu trồi dưới chân địch vẽ đúng mặt đất
+  SAN.wide(ctx, M0.id, CAM, camY + Math.round(CAMH), crowdHeat());
   // có người lên dạng: giữ nguyên cảnh, chỉ tối xuống và loang màu khí của người đó
-  if (twos.length) { ctx.fillStyle = 'rgba(8,6,22,.3)'; ctx.fillRect(0, 0, 800, 450); for (const s of twos) { const x = s.me().x, y = 340 - s.me().alt + camY, k = ctx.createRadialGradient(x, y, 20, x, y, 380); k.addColorStop(0, COLORS[s.id] + '70'); k.addColorStop(1, COLORS[s.id] + '00'); ctx.fillStyle = k; ctx.fillRect(0, 0, 800, 450); } }
+  if (twos.length) { ctx.fillStyle = 'rgba(8,6,22,.3)'; ctx.fillRect(0, 0, 800, 450); for (const s of twos) { const x = s.me().x, y = 340 - s.me().alt + camY + lift(x), k = ctx.createRadialGradient(x, y, 20, x, y, 380); k.addColorStop(0, COLORS[s.id] + '70'); k.addColorStop(1, COLORS[s.id] + '00'); ctx.fillStyle = k; ctx.fillRect(0, 0, 800, 450); } }
   const dark = Math.max(SIDES[0].dark, SIDES[1].dark);
   if (dark) { ctx.fillStyle = `rgba(10,8,18,${Math.min(.72, dark / 14)})`; ctx.fillRect(-20, -20, 840, 490); }
   ctx.save(); ctx.translate(0, camY);
-  for (const s of star ? [star] : SIDES) { const m = s.me(), al = Math.max(0, Math.min(1, m.pose.al ?? 1)), w = Math.round(54 * (1 - Math.min(.5, m.alt / 500))); ctx.fillStyle = `rgba(0,0,0,${.35 * al})`; ctx.fillRect(m.x - w | 0, 411, w * 2, 4); ctx.fillStyle = s.slot ? `rgba(255,120,90,${.8 * al})` : `rgba(90,180,255,${.8 * al})`; ctx.fillRect(m.x - 22 | 0, 418, 44, 3); }
+  for (const s of star ? [star] : SIDES) { const m = s.me(), al = Math.max(0, Math.min(1, m.pose.al ?? 1)), w = Math.round(54 * (1 - Math.min(.5, m.alt / 500))), y = 411 + lift(m.x); ctx.fillStyle = `rgba(0,0,0,${.35 * al})`; ctx.fillRect(m.x - w | 0, y, w * 2, 4); ctx.fillStyle = s.slot ? `rgba(255,120,90,${.8 * al})` : `rgba(90,180,255,${.8 * al})`; ctx.fillRect(m.x - 22 | 0, y + 7, 44, 3); }
   ctx.restore(); if (star) star.winDraw(winT - WIN_FADE); else { if (introT > INTRO_SEG * 2) hud(); ctx.save(); ctx.translate(0, camY); // vẽ trước nhân vật, để nhảy cao không bị thanh máu che đầu
-  for (const s of SIDES) s.under(); const cutting = SIDES.some(s => s.cut()); if (!cutting) for (const q of SUPS) if (q) q.under();
-  for (const s of [...SIDES].sort((a, b) => (a.FREE.includes(a.me().an) ? 0 : 1) - (b.FREE.includes(b.me().an) ? 0 : 1))) { const t = introT < INTRO_LEN ? introOf(s) : INTRO_LEN; if (t > INTRO_SEG) s.body(); else if (t > 0) s.introDraw(t); }
+  for (const s of SIDES) onDat(s.me().x, s.under); const cutting = SIDES.some(s => s.cut()); if (!cutting) for (const q of SUPS) if (q && q.me()) onDat(q.me().x, q.under);
+  for (const s of [...SIDES].sort((a, b) => (a.FREE.includes(a.me().an) ? 0 : 1) - (b.FREE.includes(b.me().an) ? 0 : 1))) { const t = introT < INTRO_LEN ? introOf(s) : INTRO_LEN; onDat(s.me().x, () => { if (t > INTRO_SEG) s.body(); else if (t > 0) s.introDraw(t); }); }
   if (!cutting) supDraw();
-  const shot = SIDES.find(s => s.cut()); for (const s of shot ? [shot] : SIDES) s.over(); // đang chiếu cảnh biến hình thì hiệu ứng bên kia không đè lên
-  for (const s of SIDES) { const m = s.me(); if (m.stun3 > 0) { const y = 412 - m.alt - 150; text('CHOÁNG!', m.x, y - 22, 13, '#ffe68a', 'center'); for (let i = 0; i < 3; i++) { const q = T0 / 6 + i * 2.09, x = m.x + Math.cos(q) * 24, yy = y + Math.sin(q) * 7; ctx.fillStyle = i % 2 ? '#ffe68a' : '#ffffff'; ctx.fillRect(x - 1 | 0, yy - 5 | 0, 3, 11); ctx.fillRect(x - 5 | 0, yy - 1 | 0, 11, 3); } } }
-  for (const s of SIDES) { const m = s.me(), u = (m.fuel ?? FLIGHT.fuel) / FLIGHT.fuel; if (m.alt > 0 && u < 1) { const x = Math.round(m.x) - 20, y = Math.round(424 - m.alt); ctx.fillStyle = '#1a0a10'; ctx.fillRect(x - 1, y - 1, 42, 6); ctx.fillStyle = u < .3 ? '#ff7a4a' : '#9fe8ff'; ctx.fillRect(x, y, Math.round(40 * u), 4); } } // hơi bay còn lại
+  const shot = SIDES.find(s => s.cut()); for (const s of shot ? [shot] : SIDES) onDat(s.me().x, s.over); // đang chiếu cảnh biến hình thì hiệu ứng bên kia không đè lên
+  for (const s of SIDES) { const m = s.me(); if (m.stun3 > 0) { const y = 412 - m.alt - 150 + lift(m.x); text('CHOÁNG!', m.x, y - 22, 13, '#ffe68a', 'center'); for (let i = 0; i < 3; i++) { const q = T0 / 6 + i * 2.09, x = m.x + Math.cos(q) * 24, yy = y + Math.sin(q) * 7; ctx.fillStyle = i % 2 ? '#ffe68a' : '#ffffff'; ctx.fillRect(x - 1 | 0, yy - 5 | 0, 3, 11); ctx.fillRect(x - 5 | 0, yy - 1 | 0, 11, 3); } } }
+  for (const s of SIDES) { const m = s.me(), u = (m.fuel ?? FLIGHT.fuel) / FLIGHT.fuel; if (m.alt > 0 && u < 1) { const x = Math.round(m.x) - 20, y = Math.round(424 - m.alt) + lift(m.x); ctx.fillStyle = '#1a0a10'; ctx.fillRect(x - 1, y - 1, 42, 6); ctx.fillStyle = u < .3 ? '#ff7a4a' : '#9fe8ff'; ctx.fillRect(x, y, Math.round(40 * u), 4); } } // hơi bay còn lại
   ctx.restore(); }
   if (!star) for (const s of SIDES) if (s.combo > 1) s.num(s.combo, s.slot ? 60 : 740, 120, 6);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -875,28 +879,25 @@ const ART = {};
 function art(n) { if (n === 'vs-thac3') n = 'vs-thac'; /* dạng 3 dùng chung chân dung với Thác */ if (!ART[n]) { const i = new Image(); i.src = 'assets/' + n + '.png' + (window.VER ? '?v=' + window.VER : ''); /* số phiên bản để trình duyệt không giữ ảnh cũ */ ART[n] = i; } return ART[n]; }
 const okImg = i => i && i.complete && i.naturalWidth > 0;
 const MAPS = [
-  { id: 'vo', name: 'Võ Đường CTTT', live: 1, desc: 'Sàn động: đèn lồng, hoa đào, môn sinh cổ vũ theo trận' },
-  // wide: sàn vẽ bằng canvas nhiều lớp (cuối san.js).
-  { id: 'pho', name: 'Thành phố hoàng hôn', wide: 1, desc: 'Mái nhà lúc chiều tà, bảng đèn Sài Gòn vừa lên' },
-  { id: 'ktx', name: 'Sân thượng KTX', wide: 1, desc: 'Bồn nước, dây phơi bay trong gió, sân bóng rổ' },
-  { id: 'server', name: 'Phòng Server', wide: 1, desc: 'Lõi AI phát sáng giữa hai dãy tủ máy nhấp nháy' },
-  { id: 'truong', name: 'Cổng trường', wide: 1, desc: 'Tháp đồng hồ, hoa phượng rơi, cờ bay' },
-  { id: 'hem', name: 'Hẻm Sài Gòn', wide: 1, desc: 'Nhà ống, xe bánh mì, ghế nhựa, đèn lồng' },
-  { id: 'may', name: 'Đỉnh Linh Sơn', wide: 1, desc: 'Võ đài trên biển mây, đảo bay, thác đổ giữa trời' },
-  { id: 'rong', name: 'Cầu Rồng Đà Nẵng', wide: 1, desc: 'Rồng vàng phun lửa khi trận nóng, pháo hoa trên sông Hàn' },
-  { id: 'halong', name: 'Vịnh Hạ Long', wide: 1, desc: 'Bè gỗ giữa vịnh, thuyền buồm nâu, núi đá vôi' },
-  { id: 'vutru', name: 'Trạm CTTT-01', wide: 1, desc: 'Sàn thép ngoài quỹ đạo, Trái Đất ngay dưới chân' }
+  // nền, địa hình của từng sàn: WIDE ở cuối san.js
+  { id: 'vo', name: 'Võ Đường CTTT', desc: 'Sân gạch giữa mái ngói, môn sinh cổ vũ theo trận' },
+  { id: 'pho', name: 'Thành phố hoàng hôn', desc: 'Mái nhà cao thấp giữa phố vừa lên đèn' },
+  { id: 'ktx', name: 'Sân thượng KTX', desc: 'Sân bóng rổ, bậc lên dàn bồn nước, dây phơi' },
+  { id: 'server', name: 'Phòng Server', desc: 'Bục lõi AI ở giữa, dốc sắt xuống hai dãy tủ máy' },
+  { id: 'truong', name: 'Sân trường UIT', desc: 'Đại học Công nghệ Thông tin, ĐHQG-HCM' },
+  { id: 'hem', name: 'Hẻm Sài Gòn', desc: 'Hẻm nhỏ bậc cao bậc thấp, xe bánh mì, ghế nhựa' },
+  { id: 'may', name: 'Đỉnh Linh Sơn', desc: 'Võ đài trên đỉnh, bậc đá đi xuống giữa biển mây' },
+  { id: 'rong', name: 'Cầu Rồng Đà Nẵng', desc: 'Mặt cầu cong, rồng vàng phun lửa, pháo hoa' },
+  { id: 'halong', name: 'Vịnh Hạ Long', desc: 'Mấy tấm bè cao thấp giữa vịnh lúc hoàng hôn' },
+  { id: 'vutru', name: 'Trạm CTTT-01', desc: 'Bệ hạ cánh và hai dốc thép, Trái Đất ngay dưới chân' }
 ];
 const COLS = 7; // số ô mỗi hàng ở lưới chọn võ sinh
 let mapIdx = 0, scene = 'menu', menuSel = 0, menuGo = null /* chế độ vừa chốt, chờ máy quay tới tượng */, pick = null, overlay = null, uiT = 0;
 /* sàn động (san.js): khán giả nóng dần khi có đòn trúng, nguội dần khi hai bên đứng nhìn nhau */
-let heat = 0, heatHp = 0; const liveCv = document.createElement('canvas'); liveCv.width = 800; liveCv.height = 450; const liveCtx = liveCv.getContext('2d');
+let heat = 0, heatHp = 0;
 function crowdHeat() {
   const hp = SIDES[0].me().hp + SIDES[1].me().hp; if (hp < heatHp) heat = Math.min(1, heat + .12 + (heatHp - hp) / 400); heatHp = hp;
   return heat = over ? Math.max(heat, .9) : heat * .988;
-}
-function liveBg() {
-  crowdHeat(); if (T0 % 2 || liveCv.old !== mapIdx) { SAN.draw(liveCtx, heat); liveCv.old = mapIdx; } return liveCv; // nền chạy 30 hình/giây, nhường sức máy cho hai người đấu
 }
 // tâm đầu (theo trục ngang) trong ảnh assets/vs-*.png (tính trên ảnh gốc, chưa lật) và hướng mặt của ảnh đó; thêm võ sinh mới thì thêm một dòng
 const HEAD = { khuong: 40, thac: 45, thac3: 45, nhut: 42, long: 46, rage: 27, khoi: 44, tuan: 42, khoa: 46, khoax: 47, nhiem: 30, apollo: 37, nguyen: 50, nguyen2: 77 }, HEADY = { nguyen: 2, nguyen2: 12, khuong: 4, nhut: 6, rage: 0, long: 6, khoi: 8 }, FACE = { khuong: 1, thac: 1, thac3: 1, nhut: -1, long: 1, rage: 1, khoi: 1, tuan: 1, khoa: 1, khoax: 1, nhiem: 1, apollo: 1, nguyen: 1, nguyen2: 1 };
@@ -919,10 +920,10 @@ async function banMoi() {
   try { if (sessionStorage.getItem('ban') === v) return false; sessionStorage.setItem('ban', v); sessionStorage.setItem('vaotran', JSON.stringify({ luc: Date.now(), p1, p2, sps, mapIdx, mode })); } catch (e) { return false; } // mỗi phiên bản chỉ tải lại một lần
   const u = new URL(location.href); u.searchParams.set('ban', v); location.replace(u); return true;
 }
-let trip = null; // chuyến bay tới sàn đấu: done/of là số võ sinh đã nạp, ok là nạp xong hết
+let trip = null; // chuyến bay tới sàn đấu: done/of là số võ sinh và ảnh sàn đã nạp, ok là nạp xong hết
 function launch() { // chốt chọn: nạp võ sinh trong lúc màn chờ bay tới hành tinh, drawLoad mở trận khi cả hai xong
   p1 = pick.chosen[0]; p2 = pick.chosen[1]; sps = [0, 1].map(i => pick.sup && pick.sup[i] || null); mapIdx = pick.map; scene = 'load'; ready = false;
-  for (const k in stood) delete stood[k]; const L = trip = { done: 0, of: 2 + sps.filter(Boolean).length, bar: 0 };
+  for (const k in stood) delete stood[k]; const L = trip = { done: 0, of: 3 + sps.filter(Boolean).length, bar: 0 };
   banMoi().then(moi => moi ? new Promise(() => { }) : start()).then(() => { L.ok = true; }).catch(e => { el('err').textContent = 'Không mở được sân đấu: ' + e.message; console.error(e); toMenu(); });
 }
 function uiKey(code, who = 'local') { // tiếng bấm: so trước và sau, có đổi gì mới kêu
@@ -1010,7 +1011,7 @@ function drawTop(title, col) {
 const mini = document.createElement('canvas'); mini.width = 144; mini.height = 81;
 function drawMaps(ts) { // chọn sàn: mỗi sàn một hành tinh trên quỹ đạo, khung nhỏ góc trên cho xem trước sàn
   const q = DIEN.spin(ts, pick.map), m = MAPS[q.i]; if (q.clear === 1) DIEN.warm();
-  if (m.live) SAN.draw(ctx, .35); else SAN.wide(ctx, m.id, Math.sin(uiT / 260) * 300, 0, .3);
+  { const cam = Math.sin(uiT / 260) * 300; SAN.wide(ctx, m.id, cam, Math.round(SAN.dat(m.id, cam)), .3); }
   const g = mini.getContext('2d'); g.drawImage(cv, 0, 0, 144, 81); g.fillStyle = `rgba(14,8,20,${1 - q.clear})`; g.fillRect(0, 0, 144, 81);
   DIEN.space(ctx, q); panel(14, 50, 152, 89); ctx.drawImage(mini, 18, 54); drawTop('CHỌN SÀN', '#fff6e0');
   const team = sl => CHARS[pick.chosen[sl]].name + (pick.sup[sl] ? ' + ' + CHARS[pick.sup[sl]].name : ''); outlined(team(0), 384, 24, 12, COLORS[pick.chosen[0]], 'right'); outlined('VS', 400, 24, 11, '#fff6e0', 'center'); outlined(team(1), 416, 24, 12, COLORS[pick.chosen[1]]);
@@ -1210,7 +1211,7 @@ addEventListener('keydown', e => { if (overlay === 'host' && e.code === 'KeyC' &
 function thayNguoi(s) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.clearRect(0, 0, 800, 450); let ok = true; try { const m = s.me(), al = m.pose.al; m.pose.al = 1; m.draw(); m.pose.al = al; ok = coHinh(cv, 800, 450); } catch (e) { ok = false; } ctx.restore(); return ok; }
 async function start() {
   SIDES.length = 0; held.length = 0; wins = [0, 0];
-  const L = trip, one = (id, slot) => loadChar(id, slot).then(s => { if (L) L.done++; return s; }), list = await Promise.all([one(p1, 0), one(p2, 1), ...sps.map((id, i) => id ? one(id, 2 + i) : null)]);
+  const L = trip, one = (id, slot) => loadChar(id, slot).then(s => { if (L) L.done++; return s; }), list = await Promise.all([one(p1, 0), one(p2, 1), ...sps.map((id, i) => id ? one(id, 2 + i) : null), SAN.load(MAPS[mapIdx].id).then(() => { if (L) L.done++; })]);
   SIDES.push(...list.slice(0, 2)); SUPS[0] = list[2]; SUPS[1] = list[3]; spawn();
   for (let n = 0; n < 3; n++) { const hong = SIDES.filter(s => !thayNguoi(s)); if (!hong.length) break; console.warn('Nạp lại hình:', hong.map(s => s.id).join()); await new Promise(r => setTimeout(r, 200 * (n + 1))); for (const s of hong) SIDES[s.slot] = await loadChar(s.id, s.slot); spawn(); }
   render(); buttons();
