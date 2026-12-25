@@ -12,7 +12,7 @@ const CHARS = {
   khoa: { name: 'Anh Khoa', vao: 'Bắt đầu được chưa?', dir: '../anh-khoa/', files: ['rig', 'chua-te', 'moves', 'luc', 'loi', 'power', 'ult', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] },
   khoax: { name: 'KhoaX', vao: 'Khởi động chút nào.', dir: '../khoa-x/', files: ['rig', 'vu-tru', 'than-ao.parts', 'than-ao', 'than-the', 'vu-fx', 'vu-phep', 'moves', 'power', 'ult', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] },
   nhiem: { name: 'Nhiệm', vao: 'Chớp mắt là trễ.', dir: '../nhiem/', files: ['rig', 'dang2', 'moves', 'power', 'gio', 'lua', 'set', 'hon', 'phut90', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] },
-  apollo: { name: 'Apollo', vao: 'Ha ha! Trời sáng rồi!', dir: '../apollo/', files: ['rig', 'moves', 'power', 'luc', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] },
+  apollo: { name: 'Apollo', vao: 'Ha ha! Trời sáng rồi!', dir: '../apollo/', files: ['rig', 'moves', 'power', 'luc', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu', 'thaiduong', 'choiloa'] },
   nguyen: { name: 'Nguyên Nguyễn', vao: 'Mời.', dir: '../nguyen-nguyen/', files: ['manh', 'rig', 'nuoc', 'kiem', 'moves', 'power', 'ult', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] }
 };
 const IDS = Object.keys(CHARS), COLORS = { khuong: '#d97757', thac: '#3fbf8c', nhut: '#8f74e8', long: '#c8342b', rage: '#7a8a58', khoi: '#3fb8ff', tuan: '#d8342b', khoa: '#b14cff', khoax: '#39e08a', nhiem: '#ffb52e', apollo: '#ff9a2a', nguyen: '#4aa8ff' };
@@ -61,8 +61,9 @@ return {
   act(n) { // hồi 0,75s sau mỗi chiêu; đánh thường, lướt, biến hình không tính
     const sk = ['u', 'wu', 'su', 'i', 'wi', 'si', 'vi', 'ku', 'ki'].includes(n) || n === me.set().phu, was = me.an;
     if (n === 'dash' && me.alt > 0 && me.an === 'jump' && !me.ad && !cut && !over && !ult && DASH[me.form - 1]) { me.ad = 1; const d = (key.D ? 1 : 0) - (key.A ? 1 : 0); if (d) me.face = d; return go('dash'); } // lướt trên không, mỗi lần rời đất một lần
-    if (sk && (me.inSk || me.skCd > 0)) return;
-    act(n); if (sk && me.an !== was && !FREE.includes(me.an)) me.inSk = 1;
+    if (sk && (me.inSk || me.skCd > 0 || me.khoaT > 0)) return; // khoaT: đang trong Nhật Thực của Apollo, khoá chiêu
+    const ti = me.t; act(n); if (me.nguocT > 0 && (me.an !== was || me.t < ti) && !FREE.includes(me.an)) me.face = -me.face; // nguocT: đang chói mắt, ra đòn lệch hướng
+    if (sk && me.an !== was && !FREE.includes(me.an)) me.inSk = 1;
   },
   nut(k, K) { BOPHIM.nut(k, K, n => this.act(n), () => this.jump()); }, // phím J U I K, xem shared/bo-phim.js
   skillTimer() {
@@ -241,7 +242,7 @@ TRAITS.tuan = `const AURA = ['#5ab4ff', '#ffffff']; const SPEED = [4.2, 4.4], DA
 TRAITS.apollo = `const AURA = ['#ff9a2a', '#fff0a0']; const SPEED = [4.2, 4.8], DASH = [23, 29], GAIN = gainAp, CUTBACK = () => { cutBack(); if (!cut) auraBack(me); };
   const HELPER = () => { pulse(me); gainAp(me); if (me.away) { me.awN = (me.awN || 0) + 1; if (me.awN > 110) me.away = 0; } else me.awN = 0; }; // cầu, giáo lỡ mất hiệu ứng thì tự về tay
   const EXTRA = () => { if (!cut) handWisps(me); };
-  const HOOKS = { parry: (a, spec, u) => parrySun(me, a, spec, u), shield: (d, k) => { soak(me, d); return [d, k]; }, atk: () => 1, judge: () => { gotHit(me); return 0; }, blocked: () => gotHit(me), skip: chill }; // nhật thực đỡ đòn; bị đánh đầy thanh Giận; trúng hay đỡ đều tích nấc`;
+  const HOOKS = { parry: (a, spec, u) => chanDon(me, a, spec, u), shield: (d, k) => { soak(me, d); cuoiDoi(me); return [d, k]; }, atk: () => 1, judge: () => { gotHit(me); return 0; }, blocked: () => gotHit(me), skip: chill }; // nhật thực đỡ đòn; bị đánh đầy thanh Giận; trúng hay đỡ đều tích nấc`;
 
 TRAITS.khoa = `const AURA = ['#b14cff', '#38e8ff']; const SPEED = [3.6, 5.4], DASH = [22, 33], GAIN = gainAp, CUTBACK = () => { cutBack(); auraBack(me); };
   const HELPER = () => { if (me.form === 1) gainAp(me); }; // thanh phụ dạng 1 báo tiến độ tới 3 vạch biến hình
@@ -271,6 +272,17 @@ async function readSource(path) {
 }
 /* chờ một hình giải mã xong. Trình duyệt thỉnh thoảng báo hỏng giả khi máy đang bận, nên thử lại vài lần */
 async function giaiMa(i) { for (let n = 0; ; n++) try { return await HTMLImageElement.prototype.decode.call(i); } catch (e) { if (i.complete && i.naturalWidth) return; if (n > 4) throw new Error('Hình nhân vật không nạp được'); await new Promise(r => setTimeout(r, 120 * (n + 1))); } }
+/* Safari thỉnh thoảng báo hình đã xong mà vẽ ra vẫn rỗng. Nhân vật nào cắt mảnh đúng lúc đó thì tàng hình cả trận (DKDZ, Nhiệm, Thác Lác, KhoaX).
+ * Nên hình của nhân vật chỉ được coi là xong khi vẽ thử thấy có điểm ảnh thật; trước lúc đó complete là false và việc chờ 'load' bị giữ lại. */
+const THU = document.createElement('canvas'), thuCx = (THU.width = THU.height = 64, THU.getContext('2d', { willReadFrequently: true }));
+function coHinh(i, w, h) { thuCx.clearRect(0, 0, 64, 64); thuCx.drawImage(i, 0, 0, w, h, 0, 0, 64, 64); const d = thuCx.getImageData(0, 0, 64, 64).data; for (let k = 3; k < d.length; k += 4) if (d[k] > 8) return true; return false; }
+function hinhChac(hinh) {
+  return function (...a) {
+    const i = new Image(...a), nghe = i.addEventListener.bind(i), cho = []; let san = false, dang = null; hinh.push(i);
+    i.nap = () => dang ||= (async () => { await giaiMa(i); for (let n = 0; n < 160 && !coHinh(i, i.naturalWidth, i.naturalHeight); n++) await new Promise(r => setTimeout(r, 50)); san = true; for (const f of cho) f.call(i, { type: 'load', target: i }); })(); // chờ tối đa 8 giây
+    i.decode = i.nap; Object.defineProperty(i, 'complete', { get: () => san }); i.addEventListener = (k, f, ...o) => k !== 'load' ? nghe(k, f, ...o) : san ? f.call(i, { type: 'load', target: i }) : cho.push(f); return i;
+  };
+}
 async function loadChar(id, slot) {
   const c = CHARS[id];
   let src = '';
@@ -289,11 +301,11 @@ async function loadChar(id, slot) {
   const ROUTE = id === 'khuong' ? "\n;route = (a = me) => a.form === 1 && a.ctx >= 100 && a.en >= 100 ? { id: 'ctx', cost: 100 } : null;" // Khương: đủ thanh biến hình của 3 AI và 1 vạch
     : id === 'apollo' ? "\n;route = (a = me) => a.form === 1 && a.ctx >= 100 ? { id: 'ctx', cost: 0 } : null;" // Apollo: thanh Giận đầy vì bị đánh, không tốn năng lượng
     : "\n;route = (a = me) => a.form === 1 && a.en >= 300 ? { id: 'ap', cost: 300 } : null;"; // người khác: đầy 3 vạch năng lượng mới biến hình, tốn cả 3
-  const hinh = [], ANH = function (...a) { const i = new Image(...a); i.decode = () => giaiMa(i); hinh.push(i); return i; }; // mọi hình nhân vật tạo ra đều được ghi lại, để chờ đủ rồi mới vào trận
+  const hinh = [], ANH = hinhChac(hinh); // mọi hình nhân vật tạo ra đều được ghi lại, để chờ đủ rồi mới vào trận
   const make = new Function('document', 'addEventListener', 'requestAnimationFrame', 'REF', 'HUD', 'SIDE', 'VIEW', 'Image', src + '\n' + TRAITS[id] + ROUTE + MOTION_GLUE.replace('$ID', id) + GLUE);
   const api = make(fakeDoc, () => { }, () => { }, referee, hud, slot, VIEW, ANH);
   api.id = id; api.label = c.name; api.slot = slot; api.ai = { cool: 30, guard: 0, dx: 0 };
-  await Promise.all(hinh.filter(i => i.src).map(i => giaiMa(i))); // không chỉ IMG: thiếu hình phụ thì dạng 2 tàng hình, Lê Khôi mất đầu
+  await Promise.all(hinh.filter(i => i.src).map(i => i.nap())); // không chỉ IMG: thiếu hình phụ thì dạng 2 tàng hình, Lê Khôi mất đầu
   await api.ready();
   return api;
 }
@@ -302,7 +314,7 @@ function el(id) { return document.getElementById(id); }
 /* ---------- đối thủ đại diện ---------- */
 function proxy(B) {
   const p = {};
-  for (const k of ['x', 'face', 'form', 'alt', 'vy', 'an', 't', 'i', 'ft', 'pose', 'hp', 'en', 'hurtT', 'heavy', 'slide', 'trail', 'landed', 'parry', 'hand', 'nhuom', 'nhuomT'])
+  for (const k of ['x', 'face', 'form', 'alt', 'vy', 'an', 't', 'i', 'ft', 'pose', 'hp', 'en', 'hurtT', 'heavy', 'slide', 'trail', 'landed', 'parry', 'hand', 'nhuom', 'nhuomT', 'nguocT', 'khoaT'])
     Object.defineProperty(p, k, { get: () => B().me()[k], set: v => { B().me()[k] = v; } });
   p.play = n => { const m = B().me(); if (B().cut() || over && n !== 'lose' && m.hp <= 0) return; m.play(m.set()[n] ? n : 'hit'); };
   p.set = () => B().me().set();
@@ -319,7 +331,7 @@ function proxy(B) {
 }
 
 /* ---------- trọng tài ---------- */
-const APOLLO_BAL = [2, 2];
+const APOLLO_BAL = [1.42, 2];
 const NHUT_BAL = [1.53, 3.8];
 const NHIEM_BAL = [2.25, 1.7]; // Nhiệm: nhân sát thương theo dạng, ngoài cảnh ultimate
 const STUN_MAX = 18; // luật: không ai bị choáng quá 0,3 giây (18 khung ở 60 fps), kể cả nhân vật có dáng choáng riêng. Ngoại lệ: đòn dính táo của Gia Tuấn (Adam) choáng 2 giây, xem choangTao trong gia-tuan/luc.js
@@ -370,7 +382,7 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   const block = (v.an === 'guard' || D.id === 'khuong' && v.form === 2 && v.an === 'su') && v.face === -a.face;
   dmg = power(A, O, me, dmg, otg, sup, tag);
   if (D.id === 'long') dmg *= window.LONG_DEF || .88; // hắc long hộ thể: Nhật Minh chịu đòn lì hơn
-  const pierce = A.id === 'khoi' && me.form === 2 || A.id === 'apollo' && me.form === 2 && me.an === 'u'; // Lê Khôi dạng 2: xuyên giáp
+  const pierce = A.id === 'khoi' && me.form === 2 || A.id === 'apollo' && me.form === 2 && me.an === 'su'; // Lê Khôi dạng 2: xuyên giáp
   if (v.form === 2 && !pierce) dmg *= .85;
   if (v.form === 3 && !pierce) dmg *= .75; // giáp Thống Soái
   if (block) dmg *= me.chip || .15; dmg = Math.round(dmg); // chip: chiêu mài thế đỡ của Nguyên Nguyễn
@@ -418,10 +430,10 @@ const SUP = {
   khuong: { an: 'u', run: 380, k: 1, note: 'Quỷ Trảo: thả bóng cào xuyên người rồi bổ văng' },
   thac: { an: 'wu', run: 120, k: 1, note: 'Vọt Nước: áp sát, cột nước hất tung' },
   nhut: { an: 'u', run: 200, k: 0.68, note: 'Luân Tiên: roi vòng lôi địch về rồi hất văng' },
-  long: { an: 'wu', run: 420, k: 0.45, note: 'Tam Trụ Khai Thiên: ba cột hư không dồn tới, hất tung địch' },
+  long: { an: 'wu', run: 420, k: 0.45, note: 'Hư Trụ Khai Thiên: cột hư không trồi ngay dưới chân địch, hất tung' },
   rage: { an: 'u', run: 150, k: 0.5, note: 'Mưa Đấm: áp sát đấm liên hồi rồi hất văng' },
   khoi: { an: 'wu', run: 190, k: 0.6, note: 'Thiên Phạt: áp sát bổ sét, hất tung' },
-  apollo: { an: 'u', run: 300, k: 0.9, note: 'Piercing Ray: lao tới đâm một đường nắng xuyên giáp' },
+  apollo: { an: 'su', run: 300, k: 0.9, note: 'Piercing Dawn: lao xuyên qua địch rồi rút giáo vẽ nửa vầng dương' },
   tuan: { an: 'wu', run: 400, k: 0.8, note: 'Sao Băng Giáng: rơi thẳng xuống đầu địch' },
   khoa: { an: 'u', run: 380, k: 1.2, note: 'Kéo Thả: chuột kéo địch về phía mình' },
   khoax: { an: 'wu', run: 420, k: 0.78, note: 'Hố Đen Giáng: báo trước một nhịp rồi nổ dưới chân' },
@@ -623,7 +635,7 @@ function think(s) {
     if (s.id === 'khoax' && m.form === 2) { L[6][1] = m.en >= 100 && m.hp < 850 ? (d > 230 || ['down', 'launch'].includes(o.an) ? 16 : .6) : 0; if (m.hp < 650) L[5][1] = .4; } // dạng 2 vào trận chỉ còn nửa máu: chờ lúc địch ngã hoặc ở xa thì hồi
     if (!m.alt) L.push(['ku', s.sets().ku && d > 70 && d < 330 ? 1.3 : 0], ['ki', s.sets().ki && d < 260 && m.en >= (save ? 999 : 100) ? 1.6 : 0]);
     if (s.id === 'nhut' && m.form === 2) for (const q of L) if (q[0] === 'wi' || q[0] === 'ki') q[1] *= .2; // Hồ Bố dạng 2: vạch năng lượng để dành cho Hỏa Luân Cầu
-    const n = pickW(L); if (n === 'ku' || n === 'ki') { ai.troi = n; s.jump(); } else if (n) s.act(n); // chiêu trên không: nhảy lên rồi mới ra
+    const n = pickW(L); if (n === 'ku' || n === 'ki') { ai.troi = n; s.jump(); } else if (n) { s.act(n); if (s.id === 'apollo' && m.form === 1 && m.an === 'sj' && d < 130) m.vong = Math.random() < .5 ? 1 : 0; } // chiêu trên không: nhảy lên rồi mới ra
   }
   return { dx: ai.dx, guard };
 }
@@ -701,7 +713,8 @@ function tick() {
     if (isHuman(s.slot)) { up = M.K.some(c => held[c]); dx = (held[M.R] ? 1 : 0) - (held[M.L] ? 1 : 0); guard = !!held[M.D]; s.key.A = held[M.L]; s.key.D = held[M.R]; }
     else if (mode === 'train') { s.key.A = s.key.D = 0; } // bao cát: đứng yên chịu đòn
     else { s.key.A = s.key.D = 0; ({ dx, guard, up } = think(s)); }
-    s.frame(dx, guard, look, up);
+    if (m.nguocT > 0) { m.nguocT--; dx = -dx; } if (m.khoaT > 0) m.khoaT--; // chói mắt: ngược hướng nhìn, ngược phím trái phải
+    s.frame(dx, guard, m.nguocT > 0 ? -look : look, up);
     if (over || SIDES.some(q => q.cut() || q.ult())) return;
   }
   for (const s of SIDES) { // năng lượng, đồng hồ mở khoá, đòn tự đánh, rơi sau khi bị nhấc
@@ -1193,10 +1206,14 @@ function badge(slot) { // chữ "BẠN" dưới chân dung của mình, chỉ hi
 addEventListener('keydown', e => { if (overlay === 'host' && e.code === 'KeyC' && NET.code) { const u = location.origin + location.pathname + '?phong=' + NET.code; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { NET.copied = 1; }).catch(() => { NET.msg = u; }); } });
 
 /* ---------- mở trận ---------- */
+/* chốt cuối trước khi vào trận: vẽ thử từng võ sinh lên khung trống, ai không hiện thì nạp lại (tối đa 3 lần) */
+function thayNguoi(s) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.clearRect(0, 0, 800, 450); let ok = true; try { const m = s.me(), al = m.pose.al; m.pose.al = 1; m.draw(); m.pose.al = al; ok = coHinh(cv, 800, 450); } catch (e) { ok = false; } ctx.restore(); return ok; }
 async function start() {
   SIDES.length = 0; held.length = 0; wins = [0, 0];
   const L = trip, one = (id, slot) => loadChar(id, slot).then(s => { if (L) L.done++; return s; }), list = await Promise.all([one(p1, 0), one(p2, 1), ...sps.map((id, i) => id ? one(id, 2 + i) : null)]);
-  SIDES.push(...list.slice(0, 2)); SUPS[0] = list[2]; SUPS[1] = list[3]; spawn(); render(); buttons();
+  SIDES.push(...list.slice(0, 2)); SUPS[0] = list[2]; SUPS[1] = list[3]; spawn();
+  for (let n = 0; n < 3; n++) { const hong = SIDES.filter(s => !thayNguoi(s)); if (!hong.length) break; console.warn('Nạp lại hình:', hong.map(s => s.id).join()); await new Promise(r => setTimeout(r, 200 * (n + 1))); for (const s of hong) SIDES[s.slot] = await loadChar(s.id, s.slot); spawn(); }
+  render(); buttons();
   const th = SIDES.find(s => s.id === 'thac'); thacAudio = th && th.audioOn || null;
 }
 function buttons() {

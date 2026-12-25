@@ -55,28 +55,31 @@
   const xeKhongGian = a => { const f = a.face, v = foe(a), x = a.x + 118 * f, y = GY - 78, N = 13; add(N + 15, t => { const u = ease(Math.min(1, (t + 1) / 4)), z = t - N, w = z < 0 ? 5 + t * .4 : 24 * (1 - clamp((z - 2) / 11, 0, 1)); if (w > .4) ve(q => { for (const n of [-.75, .75]) khe(q, x, y, n, (z < 0 ? 74 : 112) * u, w, t); if (z >= 0 && z < 4) tron(q, x, y, 30 - z * 6, '#fff'); }); }, t => { if (t === N) { manh(x, y, 9, 3 * f, 1); shake = Math.max(shake, 5); if (gan(x, 105, 190, v) && trung(a, 62, { kind: 'launch', kb: 5, tu: x - 20 * f })) khacAn(a); } }); };
   A2.j3 = { n: 'Song Trảo Phá', k: [[9, { torso: -16, head: 4, aF: 132, fF: 168, aB: 118, fB: 156, x: 40 }], [6, { torso: 34, aF: 44, fF: 40, aB: 36, fB: 34, x: 58 }, { at: 3, hit: [100, 170, 6, 'down'], rake: 'FB', shake: 7, fn: xeKhongGian }], [17, { torso: 26, aF: 30, fF: 48, aB: 20, fB: 40, x: 58 }]] };
 
-  /* ---------- U: Thạch Trận ---------- */
-  const thachTran = a => { // ba vết rách mở sau lưng, chín viên đá bắn xối xả, rồi một ngọn thương đá khổng lồ xuyên qua
-    const f = a.face, v = foe(a), CG = [[-52, -128], [-14, -186], [-84, -182]], G = CG.map(([x, y]) => [a.x + x * f, GY - a.alt + y]), TH = 40, KET = 78; let dut = 0;
-    const S = Array.from({ length: 10 }, (_, i) => ({ i, to: i === 9, t0: i === 9 ? TH : 8 + i * 3, c: i === 9 ? 1 : i % 3, x: 0, y: 0, k: 0, vx: 0, vy: 0, st: 0, D: [], da: 0 }));
-    add(KET + 14, t => ve(q => {
-      const mo = Math.min(1, t / 6) * (1 - clamp((t - TH - 8) / 10, 0, 1)) * (dut && t < TH ? 0 : 1); if (mo > 0) G.forEach(([x, y], i) => { const p = i === 1 && t > 30 ? 1 + Math.min(1, (t - 30) / 10) * .7 : 1; khe(q, x, y, 1.571 - .35 * f, 54 * mo * p, 19 * mo * p, t + i * 20); });
-      for (const m of S) { if (m.st === 0 && m.to && t > 28 && !dut) { const u = (t - 28) / 12; da(q, G[1][0] + f * 16 * u, G[1][1] + 4, m.k || (f > 0 ? .3 : 2.84), 1.9 * u, 9); } if (m.st !== 1) continue; const s = m.to ? 2.3 : .84, [u, w] = m.D[m.D.length - 1] || [m.x, m.y], c = Math.cos(m.k), e = Math.sin(m.k);
-        for (const [h, z, r] of [[m.to ? 13 : 11, TO, 0], [m.to ? 7 : 5, SANG, .3], [m.to ? 3 : 0, '#fff', .5]]) if (h) da_(q, [[m.x - e * h * s, m.y + c * h * s], [lerp(u, m.x, r), lerp(w, m.y, r)], [m.x + e * h * s, m.y - c * h * s]], z); da(q, m.x, m.y, m.k, s, m.i); }
-    }), t => {
+  /* ---------- U: Quần Long Xuất Uyên ---------- */
+  /* một con rồng theo vết đã bay D (đầu ở D[0]). s: cỡ đầu, w: bề dày thân */
+  const veRong = (D, s, w, al = 1, vua = 0, t = 0) => { if (D.length < 3 || al <= 0) return; const A = g.globalAlpha; g.globalAlpha = A * al; serpent([...D].reverse(), w); const [x, y] = D[0], [u, v] = D[2], k = Math.atan2(y - v, x - u), f = Math.cos(k) >= 0 ? 1 : -1; g.save(); g.translate(x, y); g.rotate(f > 0 ? k : k - Math.PI); if (vua) dragonKing(0, 0, f, s, t, .95, 0, false); else dragonHead(0, 0, f, s); g.restore(); g.globalAlpha = A; };
+  const quanLong = a => { // ba vết rách mở sau lưng, sáu con rồng con lao ra uốn mình đuổi địch, rồi một con rồng lớn ngoạm chốt
+    const f = a.face, v = foe(a), CG = [[-52, -128], [-14, -186], [-84, -182]], G = CG.map(([x, y]) => [a.x + x * f, GY - a.alt + y]), TH = 38; let dut = 0;
+    const S = Array.from({ length: 7 }, (_, i) => ({ i, to: i === 6, t0: i === 6 ? TH : 7 + i * 4, c: i === 6 ? 1 : i % 3, st: 0, D: [], n: 0, da: 0, k: 0, x: 0, y: 0 }));
+    add(104, t => {
+      const mo = Math.min(1, t / 6) * (1 - clamp((t - TH - 10) / 10, 0, 1)) * (dut && t < TH ? 0 : 1); if (mo > 0) ve(q => G.forEach(([x, y], i) => { const p = i === 1 && t > 28 ? 1 + Math.min(1, (t - 28) / 10) * .8 : 1; khe(q, x, y, 1.571 - .35 * f, 54 * mo * p, 19 * mo * p, t + i * 20); }));
+      for (const m of S) if (m.st) veRong(m.D, m.to ? .4 : .5, m.to ? 40 : 17, m.st === 2 ? 1 - m.n / 9 : 1, m.to, t);
+    }, t => {
       if (!con(a, 'u') && t < TH) dut = 1; const [cx, cy] = nguc(v);
       for (const m of S) {
-        if (m.st === 2) continue;
-        if (!m.st) { const [x, y] = G[m.c]; let k = Math.atan2(cy - y, cx - x); if ((cx - x) * f < 20) k = f > 0 ? .3 : Math.PI - .3; m.k = k; if (t < m.t0) continue; if (dut) { m.st = 2; continue; } m.st = 1; m.x = x; m.y = y; if (!m.to) m.k += (h2(m.i, 5) - .5) * .13; const V_ = m.to ? 30 : 25; m.vx = Math.cos(m.k) * V_; m.vy = Math.sin(m.k) * V_; if (m.to) { shake = Math.max(shake, 5); } continue; }
-        m.D.unshift([m.x, m.y]); if (m.D.length > (m.to ? 8 : 5)) m.D.pop(); m.x += m.vx; m.y += m.vy;
-        if (!m.da && Math.abs(cx - m.x) < (m.to ? 52 : 34) && Math.abs(cy - m.y) < 70 && v.hp > 0 && v.an !== 'dash') { m.da = 1; if (m.to) { if (trung(a, 92, { tu: m.x - m.vx, kb: 8, kind: 'launch' })) khacAn(a); manh(cx, cy, 12, 5 * f, 1.3); shake = 5; } else { trung(a, 17, { tu: m.x - m.vx, kb: .5 }); manh(m.x, m.y, 3, m.vx * .1, .7); m.st = 2; continue; } }
-        if (m.y > GY - (m.to ? 12 : 4) || m.x < -90 || m.x > W + 90) { if (m.y > GY - 14) manh(m.x, GY - 6, m.to ? 10 : 3, 0, m.to ? 1.2 : .7); m.st = 2; }
+        if (m.st === 3) continue;
+        if (!m.st) { if (t < m.t0) continue; if (dut) { m.st = 3; continue; } m.st = 1; [m.x, m.y] = G[m.c]; m.k = Math.atan2(cy - m.y, cx - m.x) + (m.to ? 0 : (m.i % 2 ? .75 : -.75)); if ((cx - m.x) * f < 0) m.k = f > 0 ? .3 : Math.PI - .3; m.D = [[m.x, m.y], [m.x - 4 * f, m.y - 1], [m.x - 8 * f, m.y - 2]]; if (m.to) shake = Math.max(shake, 5); }
+        m.n++; const V_ = m.to ? 24 : 19; if (!m.da) { let d = Math.atan2(cy - m.y, cx - m.x) - m.k; d = Math.atan2(Math.sin(d), Math.cos(d)); if (m.n < 26) m.k += clamp(d, -.17, .17); } const uon = m.to ? 0 : Math.sin(m.n * .7 + m.i) * 3.2;
+        m.x += Math.cos(m.k) * V_ - Math.sin(m.k) * uon; m.y = Math.min(GY - (m.to ? 34 : 16), m.y + Math.sin(m.k) * V_ + Math.cos(m.k) * uon); m.D.unshift([m.x, m.y]); if (m.D.length > (m.to ? 15 : 9)) m.D.pop();
+        if (m.st === 2) { if (m.n > 8) m.st = 3; continue; }
+        if (!m.da && Math.abs(cx - m.x) < (m.to ? 62 : 36) && Math.abs(cy - m.y) < 72 && v.hp > 0 && v.an !== 'dash') { m.da = 1; if (m.to) { if (trung(a, 94, { tu: m.x - 20 * f, kb: 8, kind: 'launch' })) khacAn(a); manh(cx, cy, 12, 5 * f, 1.3); shake = 5; } else { trung(a, 26, { tu: m.x - 20 * f, kb: .5 }); manh(m.x, m.y, 3, 3 * f, .7); } }
+        if (m.da && ++m.da > (m.to ? 9 : 4) || m.n > 40 || m.x < -120 || m.x > W + 120) { m.st = 2; m.n = 0; } // bay xuyên qua rồi tan vào hư không
       }
     });
   };
-  A2.u = { n: 'Thạch Trận', k: [[8, { torso: -10, head: 4, aF: 116, fF: 150, aB: -60, fB: -84 }, { fn: thachTran }], [26, { torso: 12, head: -8, aF: 92, fF: 98, aB: -66, fB: -90 }], [6, { torso: -14, head: 4, aF: 138, fF: 164, aB: -80, fB: -104 }], [16, { torso: 24, head: -8, aF: 80, fF: 84, aB: -60, fB: -84 }]] };
+  A2.u = { n: 'Quần Long Xuất Uyên', k: [[8, { torso: -10, head: 4, aF: 116, fF: 150, aB: -60, fB: -84 }, { fn: quanLong }], [24, { torso: 12, head: -8, aF: 92, fF: 98, aB: -66, fB: -90 }], [6, { torso: -14, head: 4, aF: 138, fF: 164, aB: -80, fB: -104 }], [16, { torso: 24, head: -8, aF: 80, fF: 84, aB: -60, fB: -84 }]] };
 
-  /* ---------- W+U: Tam Trụ Khai Thiên ---------- */
+  /* ---------- W+U: Hư Trụ Khai Thiên ---------- */
   const motTru = (a, x, cho, s_, cuoi) => { // đất nứt ra, cột bóng sao phun ngược lên trời
     const v = foe(a), f = a.face, MO = 9;
     duoi(46 + cho, t0 => { const t = t0 - cho; if (t < 0) return; ve(q => { const u = Math.min(1, t / MO), tan = clamp((t - 32) / 12, 0, 1), r = 58 * s_ * u * (1 - tan); tron(q, x, GY + 2, r + 8, TO, .16); tron(q, x, GY + 2, r + 3, DEN, .16); for (let i = 0; i < 6; i++) { const d = i % 2 ? 1 : -1; vach(q, [[x, GY + 2], [x + d * r * (.7 + i * .1), GY + (i - 2) * 3], [x + d * r * (1.15 + i * .12), GY + (i - 2) * 5]], 3, i % 3 ? THAM : SANG); } }); });
@@ -86,10 +89,10 @@
         troiSao(q, luoi(0, 27 * k, h, 0), t * 9, SANG, 4); da_(q, luoi(0, 9 * k, h * .72, 0), SANG); da_(q, luoi(0, 4.5 * k, h * .6, 0), '#fff');
         for (const s of [-1, 1]) { const h = 58 * len * (1 - tan); da_(q, [[x + s * 48 - 13, GY + 3], [x + s * (74 + 8 * Math.sin(t * .6 + s)), GY - h], [x + s * 48 + 15, GY + 3]], DEN); da_(q, [[x + s * 48 - 5, GY + 3], [x + s * 68, GY - h * .6], [x + s * 48 + 7, GY + 3]], TIM); }
         for (let i = 0; i < 4; i++) { const u = (z * .05 + i * .25) % 1; da(q, x + Math.sin(i * 2.6 + z * .3) * 62, GY - 20 - u * 240 * len, z * .2 + i, .5 * (1 - tan), i); } }); },
-      t0 => { const z = t0 - cho - MO; if (z === 0) { shake = Math.max(shake, 5); } if (z === 1 && gan(x, 66 * s_, 300, v)) trung(a, cuoi ? 40 : 44, { tu: x, kb: 0 }); if (z === 5 && cuoi && gan(x, 78 * s_, 320, v)) { if (trung(a, 128, { kind: 'launch', kb: 3, tu: x - 10 * f })) khacAn(a); shake = 5; } });
+      t0 => { const z = t0 - cho - MO; if (z === 0) { shake = Math.max(shake, 5); } if (z === 1 && gan(x, 66 * s_, 300, v)) trung(a, cuoi ? 62 : 44, { tu: x, kb: 0 }); if (z === 5 && cuoi && gan(x, 78 * s_, 320, v)) { if (trung(a, 128, { kind: 'launch', kb: 3, tu: x - 10 * f })) khacAn(a); shake = 5; } });
   };
-  const tamTru = a => { const v = foe(a), f = v.x >= a.x ? 1 : -1, X = clamp(v.x, a.x - 460, a.x + 460), b = Math.max(76, Math.abs(X - a.x) / 3); motTru(a, X - 2 * b * f, 0, .72, 0); motTru(a, X - b * f, 6, .88, 0); add(13, () => { }, t => { if (t === 12) motTru(a, clamp(foe(a).x, X - 90, X + 90), 0, 1.2, 1); }); }; // ba trụ dồn tới, trụ cuối to nhất bám theo chỗ địch
-  A2.wu = { n: 'Tam Trụ Khai Thiên', k: [[9, { torso: 26, head: -10, aF: 24, fF: 44, aB: -20, fB: 6 }], [24, { torso: -12, head: -10, aF: 128, fF: 160, aB: -104, fB: -136 }, { fn: tamTru }], [18, { torso: 0, aF: 70, fF: 96 }]] };
+  const huTru = a => { const x = clamp(foe(a).x, 60, W - 60); motTru(a, x, 0, 1.3, 1); motTru(a, x - 78, 5, .74, 0); motTru(a, x + 78, 5, .74, 0); }; // trồi ngay dưới chân địch, hai cột nhỏ kẹp hai bên chặn đường lách
+  A2.wu = { n: 'Hư Trụ Khai Thiên', k: [[9, { torso: 26, head: -10, aF: 24, fF: 44, aB: -20, fB: 6 }], [24, { torso: -12, head: -10, aF: 128, fF: 160, aB: -104, fB: -136 }, { fn: huTru }], [18, { torso: 0, aF: 70, fF: 96 }]] };
 
   /* ---------- S+U: Kính Hư Không ---------- */
   const KINH = [[-6, -74], [22, -58], [30, -8], [20, 48], [-4, 72], [-24, 40], [-28, -14], [-20, -56]];
@@ -123,16 +126,31 @@
     [54, { torso: 12, head: -8, aF: 88, fF: 96, aB: -78, fB: -104 }, { fn: hacDong }], [10, { torso: -6, head: 6, aF: 104, fF: 140, aB: -90, fB: -120 }], [12, { torso: 4 }]] };
 
   /* ---------- W+I, K+U, K+I ---------- */
-  const tinhTruy = a => {
-    const v = foe(a), f = a.face, CX = clamp(v.x, 170, W - 170), CUOI = 62;
-    duoi(98, t => { const k = Math.min(1, t / 9) * (1 - clamp((t - 84) / 14, 0, 1)); ve(q => { khe(q, CX, 38, .03, 250 * k, 34 * k, t); for (let i = 0; i < 4; i++) if ((t + i * 5) % 17 < 6) xet(q, [CX + (i - 1.5) * 110, 40], [CX + (i - 1.5) * 140 + 20, 96 + i % 2 * 26], (t >> 2) + i * 9, 2); }); }); // trời rách
-    const SM = Array.from({ length: 14 }, (_, i) => ({ i, t0: 10 + i * 3.4 | 0, s: .72 + h2(i, 2) * .5, n: 1.571 + (h2(i, 6) - .5) * .7, X: 0, x: 0, y: 0, st: 0, lech: i % 3 === 2 ? (h2(i, 9) - .5) * 460 : (h2(i, 9) - .5) * 92 })); // hai phần ba bám địch, còn lại rải khắp sân
-    add(74, t => ve(q => { for (const m of SM) { if (m.st !== 1) continue; const c = Math.cos(m.n), d = Math.sin(m.n), s = m.s; da_(q, [[m.x + d * 13 * s, m.y - c * 13 * s], [m.x - c * 170, m.y - d * 170], [m.x - d * 13 * s, m.y + c * 13 * s]], TO); da_(q, [[m.x + d * 6 * s, m.y], [m.x - c * 116, m.y - d * 116], [m.x - d * 6 * s, m.y]], SANG); da(q, m.x, m.y, m.n, s, m.i); } }), t => { for (const m of SM) { const z = t - m.t0; if (z < 0 || m.st === 2) continue; if (!m.st) { m.st = 1; m.X = clamp(v.x + m.lech, 40, W - 40); } const u = Math.min(1, (z + 1) / 8) ** 1.4; m.x = m.X - Math.cos(m.n) * (1 - u) * 340; m.y = lerp(24, GY - 16, u);
-      if (u >= 1) { m.st = 2; manh(m.X, GY - 10, 3, 0, .9); if (m.i % 2) dust(m.X, GY, 4, 0, 6); shake = Math.max(shake, 8); if (gan(m.X, 62, 140, v)) trung(a, 17, { tu: m.X, kb: 0 }); } } });
-    let X = CX, xong = 0; // cột đá cuối
-    add(CUOI + 44, t => { const z = t - CUOI; if (z < -14) return; if (z < 0) return ve(q => { const u = (z + 14) / 14; tron(q, X, GY + 3, 130 * u, 'rgba(139,79,224,.5)', .15); tron(q, X, GY + 3, 112 * u, DEN, .15); }); const u = Math.min(1, z / 6) ** 1.8, y = lerp(-190, GY - 74, u), tan = clamp((z - 26) / 18, 0, 1);
-      ve(q => { if (z < 7) { da_(q, [[X - 78, y - 40], [X - 34, y - 440], [X + 34, y - 440], [X + 78, y - 40]], TO); da_(q, [[X - 40, y - 40], [X - 15, y - 440], [X + 15, y - 440], [X + 40, y - 40]], TRANG); } q.save(); q.beginPath(); q.rect(-200, -300, W + 400, 300 + GY + 6); q.clip(); da(q, X, y - 26, 1.571, 6.2, 2, .5 + .5 * Math.sin(z * .5)); q.restore(); }, 1 - tan); },
-      t => { if (t >= CUOI - 14 && t < CUOI - 2) X = t === CUOI - 14 ? clamp(v.x, 90, W - 90) : clamp(X + clamp(v.x - X, -9, 9), 90, W - 90); /* bóng đổ rượt theo địch, khoá chỗ trước lúc rơi */ if (t === CUOI + 6 && !xong) { xong = 1; flash = 9; stop = 6; shake = 34; no(X, 1.4, SANG, TIM); manh(X, GY - 20, 22, 0, 1.8); if (gan(X, 138, 300, v)) { trung(a, 84, { tu: X - f, kb: 0 }); trung(a, 160, { kind: 'launch', kb: 6, tu: X - f }); noAn(a); } } });
+  const longKhac = a => { // hố đen mở trên trời, nửa đầu rồng thò ra, há miệng khạc luồng lửa hư không xuống đầu địch, chốt bằng một cục hắc cầu
+    const v = foe(a), f = a.face, Y = 84, R_ = 80, NG = .8, CN = Math.cos(NG), SN = Math.sin(NG), SZ = .76, LO = 12, KHAC = 32, HET = 64, NO = 71, VE = 78, XONG = 98; let X = clamp(v.x, 120, W - 120), bat = 0, xong = 0;
+    const mo = t => ease(Math.min(1, t / 12)) * (1 - ease(clamp((t - VE - 6) / 14, 0, 1))), lo = t => ease(clamp((t - LO) / 12, 0, 1)) * (1 - ease(clamp((t - VE) / 10, 0, 1))), ha = t => t < KHAC - 8 ? .25 + .5 * clamp((t - LO) / 8, 0, 1) : t < KHAC ? .3 : t < HET ? 1 : t < HET + 3 ? .35 : t < NO + 4 ? 1 : .3;
+    const giat = t => t >= KHAC && t < HET ? Math.sin(t * 1.9) * 3 : t >= HET - 1 && t < HET + 4 ? -14 : 0, HX = () => X - 196 * f, ra = t => -150 + 206 * lo(t) + giat(t), goc_ = t => NG + Math.sin(t / 7) * .035, mieng = t => { const d = ra(t), k = goc_(t), u = 178 * SZ, w = (30 + 16 * ha(t)) * SZ; return [HX() + (d * CN + u * Math.cos(k) - w * Math.sin(k)) * f, Y + d * SN + u * Math.sin(k) + w * Math.cos(k)]; };
+    const hoN = (q, t, tr) => { const r = R_ * mo(t); if (r <= 3) return; q.save(); q.translate(HX(), Y); q.scale(f, 1); q.rotate(NG - 1.571); q.translate(-HX(), -Y); HO(q, HX(), Y, r * .82, t, tr); q.restore(); }; // hố đen nghiêng, miệng hố quay về phía địch
+    duoi(XONG, t => ve(q => hoN(q, t, false)));
+    add(XONG, t => {
+      if (lo(t) > .02) { const hx = HX(), r = R_ * .82 * mo(t), W2 = (u, w) => [hx + (u * CN - w * SN) * f, Y + u * SN + w * CN]; g.save(); g.beginPath(); g.ellipse(hx, Y, r, r, 0, 0, 6.284); g.closePath(); [[0, -330 * f], [620, -330 * f], [620, 330 * f], [0, 330 * f]].forEach(([u, w], n) => g[n ? 'lineTo' : 'moveTo'](...W2(u, w))); g.closePath(); g.clip(); dragonKing(hx + ra(t) * CN * f, Y + ra(t) * SN, f, SZ, t, ha(t), goc_(t), false); g.restore(); } // chỉ phần đã chui khỏi miệng hố mới hiện
+      ve(q => {
+        const r = R_ * mo(t), hx = HX(), [mx, my] = mieng(t); hoN(q, t, true); if (r > 20) for (let i = 0; i < 4; i++) if ((t + i * 5) % 15 < 5) { const n = i * 1.6 + .5; xet(q, [hx + Math.cos(n) * r, Y + Math.sin(n) * r], [hx + Math.cos(n) * (r + 76), Y + Math.sin(n) * (r + 60)], (t >> 2) + i * 9, 2); }
+        if (t >= KHAC - 12 && t < KHAC) { const u = (t - KHAC + 12) / 12; for (let i = 0; i < 14; i++) { const n = i * 2.4, d = (1 - ((t * .09 + i * .071) % 1)) * 120; vach(q, [[mx + Math.cos(n) * d, my + Math.sin(n) * d * .8], [mx + Math.cos(n) * (d + 18), my + Math.sin(n) * (d + 18) * .8]], 3, i % 3 ? TO : TRANG); } tron(q, mx, my, 22 * u + 4, TO); tron(q, mx, my, 14 * u + 2, '#fff'); } // hít hơi
+        if (t >= KHAC && t < HET + 4) { // luồng lửa: loe dần xuống đất, mép cuộn chảy xuống
+          const dau = ease(Math.min(1, (t - KHAC + 1) / 5)), day = lerp(my, GY + 4, dau), tan = clamp((t - HET) / 4, 0, 1), dinh = lerp(my - 6, GY, tan * .8);
+          const lua = (w0, w1, ph) => { const L = [], R2 = [], n = 16; for (let i = 0; i <= n; i++) { const u = i / n, y = lerp(dinh, day, u), w = lerp(w0, w1, u ** .8) * (1 + .2 * Math.sin(u * 11 - t * 1.1 + ph)) * (dau < 1 ? 1 - u ** 5 : 1) + (i % 2 ? 7 * u : 0), c = Math.sin(u * 5 - t * .6 + ph) * 7 * u; L.push([mx + (X - mx) * u + c - w, y]); R2.unshift([mx + (X - mx) * u + c + w, y]); } return [...L, ...R2]; };
+          da_(q, lua(17, 78, 0), TO); da_(q, lua(14, 70, 0), DEN); troiSao(q, lua(11, 56, .4), t * 10, SANG, 2); da_(q, lua(8, 34, .8), TO); da_(q, lua(5, 22, 1.1), SANG); da_(q, lua(3, 11, 1.4), '#fff');
+          if (dau >= 1) for (let i = 0; i < 12; i++) { const s = i % 2 ? 1 : -1, u = ((t * .07 + i * .083) % 1), x = X + s * (30 + u * 150), h = 58 * (1 - u) * (1 - tan); da_(q, [[x - 15, GY + 5], [x + s * 24, GY - h - 7], [x + 15, GY + 5]], i % 4 < 2 ? TO : DEN); da_(q, [[x - 7, GY + 5], [x + s * 17, GY - h * .6], [x + 8, GY + 5]], i % 4 < 2 ? SANG : TIM); }
+        }
+        if (t >= HET + 2 && t < NO) { const u = ((t - HET - 2) / (NO - HET - 2)) ** 1.4, y = lerp(my + 10, GY - 34, u), cx_ = X; { const X = lerp(mx, cx_, u), r = 44; for (let i = 3; i > 0; i--) tron(q, X - (cx_ - mx) * .09 * i, y - i * 24, r * (1 - i * .2), i % 2 ? TO : TIM); tron(q, X, y, r + 8, TO); tron(q, X, y, r + 3, '#fff'); tron(q, X, y, r, '#000'); vach(q, [[X - r * 1.6, y + 6], [X + r * 1.6, y - 6]], 6, SANG); } } // hắc cầu
+        if (t >= NO && t < NO + 20) { const z = t - NO, u = 1 - (1 - z / 20) ** 3, r = 50 + 130 * u, P = Array.from({ length: 40 }, (_, i) => { const n = i * .157, m = r * (.84 + h2(i, 6) ** 2 * .5); return [X + Math.cos(n) * m, GY - 44 + Math.sin(n) * m * .8]; }); q.save(); q.beginPath(); q.rect(-200, -200, W + 400, 200 + GY + 6); q.clip(); if (z < 4) da_(q, P, TRANG); else { q.beginPath(); q.rect(-200, -200, W + 400, H + 400); q.ellipse(X, GY - 44, r * u, r * u * .8, 0, 0, 6.284); q.clip('evenodd'); q.globalAlpha = 1 - clamp((z - 12) / 8, 0, 1); troiSao(q, P, t, SANG, 5); } q.restore(); }
+      });
+    }, t => {
+      if (t === LO + 4) shake = Math.max(shake, 14); if (t < NO - 3 && v.hp > 0 && !bat) X = clamp(X + clamp(v.x - X, -4, 4), 110, W - 110); // rồng rê đầu theo địch, chậm hơn người chạy
+      if (t >= KHAC + 4 && t < HET) { shake = Math.max(shake, 7); if (t % 3 === 0) dust(X + rnd(-60, 60), GY, 2, 0, 7); if (t % 4 === 0 && gan(X, 82, 330, v) && trung(a, 24, { tu: X, kb: 0 })) bat = 1; } if (bat && t < NO && v.hp > 0) { giu(v); v.x = lerp(v.x, X, .1); v.alt = lerp(v.alt || 0, 6, .3); }
+      if (t === NO && !xong) { xong = 1; flash = 9; stop = 6; shake = 34; no(X, 1.4, SANG, TIM); manh(X, GY - 20, 20, 0, 1.6); if (gan(X, 146, 300, v)) { trung(a, 84, { tu: X - f, kb: 0 }); trung(a, 160, { kind: 'launch', kb: 6, tu: X - f }); noAn(a); } }
+    });
   };
   const tinhVi = a => { // sao chổi ba nhát: người tan thành trời sao, xuyên qua địch, vòng lên bổ chéo ngược lại, rồi xuyên thêm nhát cuối
     const v = foe(a), f = a.face, x0 = a.x, h0 = a.alt, d = (v.x - x0) * f, xa = d > 0 && d < 420, N = xa ? 9 : 11, SO = xa ? 3 : 1, D = [], NO = []; let dut = 0, L_ = [];
@@ -162,6 +180,6 @@
   them(2, {
     ku: { n: 'Tinh Vĩ Tam Trảm', k: [[7, { torso: -10, aF: 104, fF: 138, aB: -96, fB: -120 }, { fn: a => treo(a, 8, .5) }], [28, { al: 0, torso: 24 }, { fn: tinhVi }], [12, { al: 1, torso: 14, aF: 60, fF: 78, aB: -84, fB: -100 }]] },
     ki: { n: 'Hắc Tinh Giáng', k: [[13, { torso: -10, head: 6, aF: 138, fF: 170, aB: -132, fB: -160 }, { dark: 74, say: 'Quỳ xuống.', fn: a => treo(a, 13, .5) }], [48, { torso: 14, head: -14, aF: 44, fF: 62, aB: -40, fB: -54 }, { fn(a) { treo(a, 48, .42); trongLuc(a); } }], [14, { torso: 4, aF: 50, fF: 70 }]] },
-    wi: { n: 'Vạn Tinh Trụy', k: [[15, { torso: -8, head: -8, aF: 142, fF: 168, aB: -60, fB: -84 }, { say: 'Sao rơi rồi.', dark: 118 }], [58, { torso: -12, head: -12, aF: 154, fF: 174, aB: -124, fB: -152 }, { fn: a => { tinhTruy(a); } }], [16, { torso: 22, head: -6, aF: 52, fF: 60, aB: -72, fB: -90 }], [14, { torso: 6 }]] }
+    wi: { n: 'Hắc Long Thổ Tức', k: [[15, { torso: -8, head: -8, aF: 142, fF: 168, aB: -60, fB: -84 }, { say: 'Thò đầu ra đi.', dark: 128 }], [32, { torso: -12, head: -12, aF: 154, fF: 174, aB: -124, fB: -152 }, { fn: longKhac }], [40, { torso: 20, head: -8, aF: 58, fF: 66, aB: -80, fB: -98 }], [14, { torso: 6 }]] }
   });
 }
