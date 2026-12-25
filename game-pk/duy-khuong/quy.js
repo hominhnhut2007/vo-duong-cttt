@@ -74,7 +74,7 @@
       for (const [z, c, k] of [[3.4, '#c79bff', 1], [0, '#1c0d38', 1], [-3.5, '#5a30a8', .93]]) for (let i = 0; i < 6; i++) vuot(a + i * 1.0472, r * k, z, c);
       for (const [k, c] of [[.6, '#7d45d8'], [.54, '#0f0620']]) { q.fillStyle = c; q.beginPath(); q.arc(x, y, r * k, 0, 6.283); q.fill(); }
     }, al);
-    const m = PIX.dmaskG, j = PIX.djaw, S = r / 46; g.save(); g.globalAlpha *= al; g.imageSmoothingEnabled = false; g.translate(Math.round(x), Math.round(y)); g.rotate(a * f); g.scale(f * S, S); g.translate(0, 9); g.drawImage(partCv('djaw'), -j.px, 3 - j.py); g.drawImage(partCv('dmaskG'), -m.px, -m.py); g.restore();
+    const m = PIX.dmaskG, j = PIX.djaw, S = r / 46; g.save(); g.globalAlpha *= al; g.imageSmoothingEnabled = false; g.translate(Math.round(x), Math.round(y)); g.rotate(a * f); g.scale(f * S, S); g.translate(0, 6); g.drawImage(partCv('djaw'), -j.px, -14 - j.py); g.drawImage(partCv('dmaskG'), -m.px, -m.py); g.restore();
   };
   KIT.quyLuan = a => {
     const v = foe(a), f = a.face, RL = 50, H = [], x0 = a.x + 58 * f; let x = x0, y = GY - a.alt - 96, r = 8, q = 0, het = 0, cham = 0, vy = 0, vx = 0, k = 0;
@@ -141,9 +141,9 @@
   /* mảnh ảnh có viền tím sáng, để tay quỷ nổi trên nền tối */
   const VIEN = {}, vien = n => VIEN[n] || (VIEN[n] = (() => { const p = partCv(n), c = document.createElement('canvas'); c.width = p.width + 2; c.height = p.height + 2; const q = c.getContext('2d'); for (const [i, j] of [[0, 1], [2, 1], [1, 0], [1, 2], [0, 0], [2, 0], [0, 2], [2, 2]]) q.drawImage(p, i, j); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#c79bff'; q.fillRect(0, 0, c.width, c.height); q.globalCompositeOperation = 'source-over'; q.drawImage(p, 1, 1); q.globalCompositeOperation = 'lighter'; q.globalAlpha = .32; q.drawImage(p, 1, 1); return c; })());
   /* một cánh tay quỷ thò từ khe bóng (x0, y0) tới (x1, y1), u: đã vươn bao nhiêu */
-  const tay = (x0, y0, x1, y1, u, S, al = 1) => { const an = Math.atan2(y1 - y0, x1 - x0), L2 = Math.hypot(x1 - x0, y1 - y0) * u, ca = Math.cos(an), sa = Math.sin(an), s = PIX.dfR, dai = 24 * S, l0 = Math.max(0, L2 - dai); g.save(); g.globalAlpha *= al;
+  const tay = (x0, y0, x1, y1, u, S, al = 1) => { const an = Math.atan2(y1 - y0, x1 - x0), L2 = Math.hypot(x1 - x0, y1 - y0) * u, ca = Math.cos(an), sa = Math.sin(an), s = PIX.dhR, Z = S * .74, dai = 26 * S, l0 = Math.max(0, L2 - dai); g.save(); g.globalAlpha *= al;
     const LL = l0 + 6 * S, n = 11, sd = x0 * .13 + y0 * .07, cong = Math.sin(sd * 9) * 15; for (const [w, o, c] of [[8.4, 0, '#c79bff'], [7.4, 0, '#1c0d38'], [6, 0, '#4a2794'], [2.6, -1.8, '#8a5be0']]) { const A = [], B2 = []; for (let i = 0; i <= n; i++) { const k = i / n, l = k * LL, h = w * S * (1.18 - k * .36 + Math.sin(i * 1.9 + sd) * .11), m = Math.sin(k * 3.14) * cong + o * S; A.push([x0 + ca * l - sa * (m - h), y0 + sa * l + ca * (m - h)]); B2.unshift([x0 + ca * l - sa * (m + h), y0 + sa * l + ca * (m + h)]); } poly(g, [...A, ...B2], c); } // cánh tay: gốc to, thon về cổ tay, có bắp thịt
-    g.imageSmoothingEnabled = false; g.translate(x0 + ca * l0, y0 + sa * l0); g.rotate(an); if (ca < 0) g.scale(1, -1); g.rotate(-Math.atan2(DK.fo[1][1], DK.fo[1][0])); g.scale(S, S); g.drawImage(vien('dfR'), -s.px - 1, -s.py - 1); g.restore(); };
+    g.imageSmoothingEnabled = false; g.translate(x0 + ca * l0, y0 + sa * l0); g.rotate(an); if (ca < 0) g.scale(1, -1); g.rotate(-DK.aH[1]); g.scale(Z, Z); g.drawImage(vien('dhR'), -s.px - 1, -s.py - 1); g.restore(); };
   const khe = (x, y, an, k, t) => lowres(q => { q.save(); q.translate(x, y); q.rotate(an); for (const [w, h, c] of [[15, 46, '#b57bff'], [12, 41, '#43207f'], [8, 34, '#0a0414']]) { q.fillStyle = c; q.beginPath(); for (let i = 0; i <= 18; i++) { const a = i / 18 * 6.283, z = 1 + (noise(i % 18 + (t >> 1)) - .5) * .22; q[i ? 'lineTo' : 'moveTo'](Math.cos(a) * w * k * z, Math.sin(a) * h * k * z); } q.fill(); } q.restore(); });
   KIT.thienThu = a => {
     const v = foe(a), f = a.face, N = 9, x0 = denn(a, v, 420), KE = Array.from({ length: N }, (_, i) => { const n = .3 - i / (N - 1) * 3.74, r = i % 2 ? 1.16 : .9; return [Math.cos(n) * 196 * r, Math.sin(n) * 142 * r, n, 0]; }), D = []; let bat = 0, tan = 0, cx = x0, cy = GY - 150, no = 0, k = 0; const CHOT = 54, VO = 63;
@@ -151,8 +151,8 @@
     add(104, t => { const A = dong(t); if (A > 0) KE.forEach(([dx, dy, n], i) => { const u = ease(clamp((t - 1 - i * .7) / 7, 0, 1)) * A; if (u > .05) khe(cx + dx, cy + dy, n, u, t + i * 3); }); }, null, 1);
     add(104, t => {
       const A = dong(t); for (const d of D) { const q = t - d.t; if (q < 0 || q > 9) continue; const u = q < 3 ? (q + 1) / 3 : 1 - (q - 3) / 7; tay(cx + d.x, cy + d.y, cx + d.ex, cy + d.ey, u, 1.75, Math.min(1, A * 1.4)); }
-      if (!tan && bat && t >= CHOT - 4 && t < VO + 18) { const u = t < VO ? ease(clamp((t - CHOT + 4) / 6, 0, 1)) : 1, z = t < VO - 5 ? 300 : lerp(300, 66, Math.min(1, ((t - VO + 6) / 6) ** 2)), al = u * Math.min(1, (VO + 18 - t) / 12), s = PIX.dfR, S = 5; g.save(); g.globalAlpha = al; g.imageSmoothingEnabled = false; // hai bàn tay khổng lồ
-        for (const m of [-1, 1]) { g.save(); g.translate(Math.round(cx + m * z + (t < VO ? (noise(t + m) - .5) * 4 : 0)), Math.round(cy)); g.scale(-m, 1); for (const [w, c] of [[92, '#c79bff'], [84, '#150a2a'], [68, '#33196a'], [30, '#4a2794']]) { g.fillStyle = c; g.fillRect(-640, -w / 2, 560, w); } g.rotate(-Math.atan2(DK.fo[1][1], DK.fo[1][0])); g.scale(S, S); g.drawImage(vien('dfR'), -s.px - 23, -s.py - 15); g.restore(); } g.restore(); }
+      if (!tan && bat && t >= CHOT - 4 && t < VO + 18) { const u = t < VO ? ease(clamp((t - CHOT + 4) / 6, 0, 1)) : 1, z = t < VO - 5 ? 300 : lerp(300, 66, Math.min(1, ((t - VO + 6) / 6) ** 2)), al = u * Math.min(1, (VO + 18 - t) / 12), s = PIX.dhR, S = 3.4; g.save(); g.globalAlpha = al; g.imageSmoothingEnabled = false; // hai bàn tay khổng lồ
+        for (const m of [-1, 1]) { g.save(); g.translate(Math.round(cx + m * z + (t < VO ? (noise(t + m) - .5) * 4 : 0)), Math.round(cy)); g.scale(-m, 1); for (const [w, c] of [[92, '#c79bff'], [84, '#150a2a'], [68, '#33196a'], [30, '#4a2794']]) { g.fillStyle = c; g.fillRect(-640, -w / 2, 560, w); } g.rotate(-DK.aH[1]); g.scale(S, S); g.drawImage(vien('dhR'), -s.px - 1, -s.py - 30); g.restore(); } g.restore(); }
     }, t => {
       if (!tan && t < VO && !con(a, 'wi')) { tan = t; bat = 0; } if (tan) return; if (t < VO) dark = Math.max(dark, 20); if (t < 9 && v.hp > 0 && Math.abs(v.x - cx) < 160) cx += clamp(v.x - cx, -7, 7);
       if (t === 10) { bat = gan(cx, 130, 210, v) && trung(a, 20, { tu: a.x }) ? 1 : 0; keu('gamquy', { v: .8, p: .9, x: cx }); } if (t > 14 && !bat) { tan = t; return; } if (v.hp <= 0) { if (t < VO) tan = t; return; }
@@ -166,7 +166,7 @@
   /* ---------- K+I: Quỷ Diện Giáng ---------- */
   const matQuy = (x, y, f, S, ham, t, al = 1) => { // mặt nạ khổng lồ, lửa bóng kéo ngược lên
     lowres(q => { for (const [w, h, c] of [[1.25, 1, '#1c0d38'], [1, .9, '#43207f'], [.74, .74, '#7d45d8'], [.42, .5, '#c79bff']]) { const p1 = [], n = 9; for (let i = 0; i <= n; i++) { const u = i / n * 2 - 1, z = 24 * S * w; p1.push([x + u * z, y - 20 * S - (i % 2 ? 26 : 62) * S * h * (1 - u * u * .55) * (.75 + noise(i + (t >> 1) * 3 + w * 9) * .5)]); } poly(q, [[x - 23 * S * w, y - 8 * S], ...p1, [x + 23 * S * w, y - 8 * S], [x, y + 4 * S]], c); } }, al);
-    const m = PIX.dmaskG, j = PIX.djaw; g.save(); g.globalAlpha *= al; g.imageSmoothingEnabled = false; g.translate(Math.round(x), Math.round(y)); g.scale(f * S, S); if (ham > 0) { g.fillStyle = '#0f0419'; g.fillRect(-7, -6, 14, ham + 4); g.fillStyle = '#a45cff'; g.fillRect(-4, -3, 8, ham); g.fillStyle = '#f2e0ff'; g.fillRect(-2, -1, 4, Math.max(1, ham - 3)); } g.drawImage(partCv('djaw'), -j.px, ham - j.py); g.drawImage(partCv('dmaskG'), -m.px, -m.py); g.restore();
+    const m = PIX.dmaskG, j = PIX.djaw; g.save(); g.globalAlpha *= al; g.imageSmoothingEnabled = false; g.translate(Math.round(x), Math.round(y)); g.scale(f * S, S); g.drawImage(partCv('djaw'), -j.px, Math.min(0, ham * 1.6 - 18) - j.py); g.drawImage(partCv('dmaskG'), -m.px, -m.py); g.restore();
   };
   const SX = 3.3;
 
