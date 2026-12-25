@@ -22,7 +22,7 @@ function dongMo(i, t) { // danh sách điểm từ đầu dòng về đuôi, kè
 }
 const vao = (t, a, b) => { const u = clamp((t - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
 function veMo(i, t, truoc) { const Q = dongMo(i, t); if (!Q) return; const [P, tan, h] = Q, n = P.length, S = truoc ? P.slice(0, i ? n : n * .55 | 0) : P, m = S.length / n, w = u => { const q = u * m; return (13.5 * tan ** .6 * Math.min(1, h * 2.4)) * (.3 + .7 * Math.sin(Math.min(1, q * 2.4) * 1.571)) * (1 - q) ** .8 * (m < 1 ? Math.min(1, (1 - u) * 6) : 1); }; if (truoc || !i) dong(S, w, wat(me), tan * (truoc ? 1 : .8), 0, me.face * (i ? 1 : -1), .4);
-  if (truoc) for (let j = 0; j < 2; j++) { const X = P.map(([x, y], k) => { const u = k / n, a = u * (8 + 3 * j) - t * .12 + j * 2.4; z = vao(h, .12, .5); return [x + Math.cos(a) * (6 + 16 * u) * z, y + Math.sin(a) * (6 + 14 * u) * z]; }); g.save(); band(X, u => 1.8 * (1 - u) + .1, AQUA.vien, .55 * tan); g.globalCompositeOperation = 'lighter'; band(X, u => .8 * (1 - u) + .1, AQUA.van[1], .8 * tan); g.restore(); } }
+}
 const INTRO = {
   step(t) {
     if (t === 1) { me.ropes = null; me.trail = []; me.tayCu = null; me.an = 'idle'; me.i = me.ft = 0; } me.t = t; me.pose = khoa(MO, t, BASE[1]); plant(me); me.trail = []; for (const i of [0, 1]) { const Q = t > 2 && dongMo(i, t); if (Q) for (let q = 0; q < (Q[1] < 1 ? 5 : 2); q++) { const [x, y] = Q[0][Math.random() * 44 | 0]; suong(x + rnd(-10, 10), y + rnd(-10, 10), rnd(-1.4, 1.4), rnd(-1.6, .8), me, Q[1] < 1 ? .9 : .5); } } const C = wat(me);
@@ -34,31 +34,19 @@ const INTRO = {
     const k = clamp(t / 12, 0, 1) * clamp((146 - t) / 16, 0, 1); g.fillStyle = `rgba(4,8,22,${.5 * k})`; g.fillRect(-60, -60, W + 120, H + 120); veMo(0, t, false); me.draw(); veMo(0, t, true); veMo(1, t, true);
     const e = me.eyeR; if (e && t >= 90 && t < 106) lap(me.x + e[0] * SPRK * me.face + 5 * me.face, GY + e[1] * SPRK + 1, t - 90, 16, '#9fdcff', 34);
     if (t >= 90 && t < 130) { const u = ease(clamp((t - 90) / 9, 0, 1)), al = clamp((129 - t) / 7, 0, 1) * u, x = me.x, y = GY - 146; g.save(); g.globalAlpha = al * .8; g.translate(x, y - 8); g.rotate(-.045); band(Array.from({ length: 20 }, (_, i) => [(-128 + 256 * i / 19) * u, Math.sin(i * .5) * 3]), v => 15 * Math.sin(Math.PI * v) ** .5 + .3, AQUA.deep, .75); g.restore(); // vệt cọ sau chữ
-      g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(-.045); g.scale(1.35 - .35 * u, 1.35 - .35 * u); g.font = 'italic 900 25px "Segoe UI",Georgia,serif'; g.textAlign = 'center'; g.lineJoin = 'round'; for (const [w, c] of [[8, '#06123a'], [4.5, '#0a6cff']]) { g.lineWidth = w; g.strokeStyle = c; g.strokeText('THANH LƯU QUYỀN', 0, 0); } g.fillStyle = '#fff'; g.fillText('THANH LƯU QUYỀN', 0, 0); g.restore(); }
+      g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(-.045); g.scale(1.35 - .35 * u, 1.35 - .35 * u); g.font = 'italic 900 25px "Segoe UI",Georgia,serif'; g.textAlign = 'center'; g.lineJoin = 'round'; for (const [w, c] of [[8, '#0b4a6f'], [4.5, '#8fcbd9']]) { g.lineWidth = w; g.strokeStyle = c; g.strokeText('THANH LƯU QUYỀN', 0, 0); } g.fillStyle = '#fff'; g.fillText('THANH LƯU QUYỀN', 0, 0); g.restore(); }
   }
 };
 
 const LUNGX = { ...DUNG, torso: -3, tL: -13, kL: -8, tR: 13, kR: 5, aF: 4, fF: 14, aB: -8, fB: 4 };
 const THANG1 = [ // Thanh Lưu: thu thế, bẻ cổ, xoay lưng rồi ngoái nhìn
   [0, {}], [40, { ...DUNG }], [50, { ...DUNG, head: 2 }], [60, { ...DUNG, torso: 2, head: 20 }], [68, { ...DUNG, torso: 1, head: 21 }], [77, { ...DUNG, torso: -2, head: -9 }], [86, { ...DUNG, co: 1 }], [95, { ...LUNGX, torso: 2, co: .3 }], [96, { ...LUNGX, torso: 2, co: .3, mir: 1, ngoai: 0 }], [106, { ...LUNGX, torso: 0, head: 4, co: 1, mir: 1, ngoai: 0 }], [107, { ...LUNGX, head: 4, co: 1, mir: 1, ngoai: 1 }], [120, { ...LUNGX, head: 7, co: 1, mir: 1, ngoai: 1, cuoi: 1 }], [400, { ...LUNGX, head: 7, co: 1, mir: 1, ngoai: 1, cuoi: 1 }]];
-const GU = { ...DUNG, torso: 24, head: 8, tL: -34, kL: -8, tR: 34, kR: 2, aF: -6, fF: 14, aB: -30, fB: -6 };
-const SAN3 = { torso: 31, head: -22, tL: -50, kL: -6, tR: 52, kR: 8, aF: -14, fF: 14, aB: -54, fB: -14, palm: 0, fist: 1 };
-const THANG3 = [ // Xích Lưu: thở dốc, quệt miệng bằng mu bàn tay, gù vai săn mồi
-  [0, {}], [22, GU], [46, GU], [58, { ...GU, torso: 8, head: 0, aF: 88, fF: 226, fist: 1 }], [63, { ...GU, torso: 7, head: -1, aF: 86, fF: 232, fist: 1 }], [71, { ...GU, torso: 6, head: -9, aF: 104, fF: 214, fist: 1 }], [79, { ...GU, torso: 11, head: -6, aF: 52, fF: 96, fist: 1 }], [98, SAN3], [400, SAN3]];
-const dangThang = (t, a) => { const B = a.base(), o = khoa(a.xich ? THANG3 : THANG1, t, B); if (a.xich) { const s = Math.sin(t / 7.5), k = t < 46 || t > 96 ? 1 : .3; o.torso += 3.4 * s * k; o.head -= 2.6 * s * k; o.aF += 3 * s * k; o.aB -= 3 * s * k; o.bob = s * k > .2 ? 1 : 0; } else if (t > 118) o.nod = Math.sin(t / 19) > 0 ? 1 : 0; return o; };
+const dangThang = (t, a) => { const o = khoa(THANG1, t, a.base()); if (t > 118) o.nod = Math.sin(t / 19) > 0 ? 1 : 0; return o; };
 const VICTORY = {
-  get 1() { return me.xich ? this.xich : this.thanh; },
-  thanh: {
+  1: {
     zoom: 1.85,
-    step(t) { const C = wat(me); if (t < 46 && t % 2 === 0) for (const s of [0, 1]) { const [x, y] = handAt(me, s); suong(x + rnd(-7, 7), y + rnd(-7, 7), rnd(-.5, .5), rnd(-2.6, -1), { xich: 0 }, .7); } if (t === 4) waterSfx(1.3); if (t === 96) waterSfx(1.5); if (t === 120) say('Nước chảy thì đá mòn.', 100); if (t > 110 && t % 9 === 0) suong(me.x + rnd(-150, 150), GY - rnd(0, 30), rnd(-.2, .2), rnd(-2.2, -1), me, .6); },
+    step(t) { const C = wat(me); if (t < 46 && t % 2 === 0) for (const s of [0, 1]) { const [x, y] = handAt(me, s); suong(x + rnd(-7, 7), y + rnd(-7, 7), rnd(-.5, .5), rnd(-2.6, -1), me, .7); } if (t === 4) waterSfx(1.3); if (t === 96) waterSfx(1.5); if (t === 120) say('Nước chảy thì đá mòn.', 100); if (t > 110 && t % 9 === 0) suong(me.x + rnd(-150, 150), GY - rnd(0, 30), rnd(-.2, .2), rnd(-2.2, -1), me, .6); },
     draw(t) { const e = me.eyeR; if (!e) return; const x = me.x + e[0] * SPRK * me.face * (me.hs || 1), y = GY + e[1] * SPRK; if (t >= 62 && t < 80) lap(x + 7, y, t - 62, 18, '#dff2ff', 22); if (t >= 122 && t < 140) lap(x + 5, y + 1, t - 122, 18, '#9fdcff', 26); }
-  },
-  xich: {
-    zoom: 1.85,
-    step(t) { const C = FIRE; if (t % 5 === 0) steam(me.x + rnd(-24, 24), GY - rnd(30, 104), 1, C, 8, 44); if (t % 4 === 0) { const x = me.x + rnd(-46, 46); suong(x, GY - rnd(4, 90), rnd(-.4, .4), rnd(-2, -.7), me, .7); } if (t === 26 || t === 50) steam(me.x + 26, GY - 92, 4, C, 5, 26); if (t === 70) whoosh();
-      if (t === 98) { shake = 7; thud(.4); roarSfx(); splash(me.x, GY - 3, 170, C, 14, .13); steam(me.x, GY - 6, 12, C, 12, 46); } if (t === 112) say('Tới nữa đi...', 100); if (t > 98 && t % 47 === 0) steam(me.x + 34, GY - 82, 3, C, 5, 26); },
-    back(t) { const k = clamp((t - 96) / 20, 0, 1); if (k <= 0) return; g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { const q = (t * .9 + i * 22) % 110; g.globalAlpha = .1 * k * Math.sin(q / 110 * 3.14); disc(me.x + Math.sin(i * 2.4 + t / 26) * 30, GY - 14 - q, 20 + q * .12, '#c8401a'); } g.restore(); },
-    draw(t) { const e = me.eyeR; if (!e || t < 100) return; const x = me.x + e[0] * SPRK * me.face, y = GY + e[1] * SPRK, q = t - 100; g.save(); g.globalCompositeOperation = 'lighter'; if (q < 24) { const u = ease(clamp(q / 7, 0, 1)), h = clamp((24 - q) / 15, 0, 1); for (const [l, w, c, al] of [[74, 4.6, '#c2260c', .7], [60, 2.4, '#ff7a2a', .95], [40, 1, '#fff2c0', 1]]) { g.globalAlpha = al * h; poly([[x - l * u, y], [x, y - w], [x + l * 1.25 * u, y], [x, y + w]], c); } } g.globalAlpha = .28 + .1 * Math.sin(t / 8); for (const d of [-5, 5]) disc(x + d, y + 1, 2.6, '#ff5a1c'); g.restore(); }
   },
   2: { // nhật thực: vầng đen viền đỏ sau lưng, giơ đại kiếm rồi gầm
     zoom: 1.25,

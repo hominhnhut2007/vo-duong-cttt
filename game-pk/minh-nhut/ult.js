@@ -70,73 +70,66 @@ function auraColumn(a, t, power = 1) { // cột khí cao vút sau lưng, hạt k
   auraParticles(t, 36, cx - 70, cx + 70, 3, '#ffb01f');
   g.save(); g.translate(cx, GY); g.scale(1, .24); for (let i = 0; i < 3; i++) ring(0, 0, 40 + (t * 3 + i * 26) % 80, 4, `rgba(255,194,74,${.6 - ((t * 3 + i * 26) % 80) / 160})`); g.restore();
 }
-/* ---------- rồng nguyên tố: đầu rồng pixel quay mặt sang phải, thân là vòi rồng xoắn quanh đường bay ---------- */
+/* ---------- rồng nguyên tố: luồng khí hình rồng. Thân là các dải khí xoắn chảy từ đầu về đuôi, đầu là khối sáng hình đầu rồng, bờm sừng râu là tua khí ---------- */
 const HE = [
   { ten: 'HỎA LONG', d: '#8a1c0c', m: '#e8481c', l: '#ffb02e', w: '#fff1b0' },
   { ten: 'THỦY LONG', d: '#0c3a7a', m: '#2a86e0', l: '#7fd6ff', w: '#eefbff' },
   { ten: 'PHONG LONG', d: '#1d5a44', m: '#3cb488', l: '#a8f0cc', w: '#f2fff8' },
   { ten: 'LÔI LONG', d: '#3a1a7a', m: '#8a4af0', l: '#ffe24a', w: '#fffbe0' }];
 const VANG = { d: '#a8480a', m: '#ff9a1f', l: '#ffd24a', w: '#fffbe6' }, longImg = new Map();
-function dauRong(c, ha) { // 150×122, cổ ở (52,58); ha: há miệng
+const MO = .55; // độ đục của rồng khí: 1 là đặc
+const khiCv = document.createElement('canvas'); khiCv.width = 500; khiCv.height = 300; const khiG = khiCv.getContext('2d');
+function khi(ve) { // vẽ khí ở nửa cỡ rồi phóng lên cho ra hạt pixel; vùng vẽ rộng hơn sân 100 điểm mỗi phía
+  const G = g; khiG.setTransform(1, 0, 0, 1, 0, 0); khiG.clearRect(0, 0, 500, 300); khiG.setTransform(.5, 0, 0, .5, 50, 50); g = khiG; try { ve(); } finally { g = G; }
+  g.save(); g.imageSmoothingEnabled = false; g.globalAlpha *= MO; g.drawImage(khiCv, -100, -100, 1000, 600); g.restore();
+}
+function dai(Q, w, c) { // dải khí dọc các điểm [x, y, pháp tuyến x, y], nửa bề rộng w(0..1, i)
+  const n = Q.length - 1; g.fillStyle = c; g.beginPath(); for (let i = 0; i <= n; i++) { const h = w(i / n, i); g.lineTo(Q[i][0] + Q[i][2] * h, Q[i][1] + Q[i][3] * h); } for (let i = n; i >= 0; i--) { const h = w(i / n, i); g.lineTo(Q[i][0] - Q[i][2] * h, Q[i][1] - Q[i][3] * h); } g.fill();
+}
+function tua(x, y, a, L, w, c, t, lac, giat) { // tua khí từ gốc (x, y) kéo theo góc a, nhọn dần, đuôi lượn sóng; giat: gãy khúc như sét
+  const Q = [], ca = Math.cos(a), sa = Math.sin(a); for (let i = 0; i <= 12; i++) { const u = i / 12, v = giat ? (i % 2 ? 1 : -1) * lac * .5 * Math.min(1, u * 3) : Math.sin(u * 5 - t * .4 + x) * lac * u; Q.push([x + ca * L * u - sa * v, y + sa * L * u + ca * v, -sa, ca]); }
+  dai(Q, u => w * (1 - u) ** .8, c);
+}
+function dauRong(c, ha) { // khối sáng đầu rồng 150×122, cổ ở (52,58); ha: há miệng. Không viền đen: rìa đậm màu hệ, lõi sáng dần
   const key = c.m + ha; if (longImg.has(key)) return longImg.get(key);
-  const a = pix(150, 122), j = ha ? 8 : 0, set = c.ten === 'LÔI LONG', D = '#1a0a14';
-  [[14, 20, 34], [1, 36, 42], [8, 52, 50], [0, 70, 58], [12, 88, 64], [28, 102, 68]].forEach(([x, y, g0], n) => { a.poly([[60, g0 - 8], [x, y], [62, g0 + 10]], n % 2 ? c.m : c.d); a.poly([[60, g0 - 6], [x + 5, y], [62, g0 + 1]], n % 2 ? c.l : c.m); }); // bờm nhọn
-  if (set) { a.poly([[60, 32], [44, 24], [48, 16], [26, 14], [32, 6], [6, 2], [36, 1], [34, 9], [56, 10], [52, 19], [74, 28]], c.w); a.poly([[60, 32], [44, 24], [48, 21], [72, 30]], c.l); } // sừng tia sét
-  else { a.poly([[60, 32], [44, 20], [24, 13], [4, 15], [24, 7], [48, 10], [74, 27]], c.w); a.poly([[44, 14], [34, 1], [54, 12]], c.w); a.poly([[60, 32], [44, 20], [24, 13], [4, 15], [26, 11], [48, 16], [68, 29]], c.l); } // sừng cong có nhánh
-  a.ell(54, 58, 20, 24, c.d); for (const [x, y] of [[74, 104], [90, 112], [106, 104]]) { a.poly([[x + 4, 82 + j / 2], [x, y + j], [x + 18, 84 + j / 2]], c.l); a.poly([[x + 4, 82 + j / 2], [x, y + j], [x + 9, 86 + j / 2]], c.m); } // râu cằm
-  a.poly([[56, 64], [74, 72 + j], [100, 76 + j], [120, 74 + j], [131, 67 + j], [134, 75 + j], [125, 85 + j], [100, 90 + j], [72, 86 + j], [50, 78]], c.m); a.poly([[52, 76], [72, 82 + j], [100, 86 + j], [128, 80 + j], [125, 85 + j], [100, 90 + j], [72, 86 + j]], c.d); // hàm dưới
-  a.poly([[66, 60], [134, 58], [128, 71 + j], [100, 77 + j], [72, 73 + j]], '#2a0614'); a.poly([[74, 72 + j], [100, 67 + j], [122, 60 + j], [112, 72 + j], [88, 77 + j]], '#e0405a'); a.poly([[78, 72 + j], [102, 68 + j], [118, 63 + j], [102, 70 + j]], '#ff8a9a');
-  for (const [x, h] of [[82, 6], [92, 6], [103, 7], [119, 13]]) a.poly([[x, 77 + j - (x > 110 ? 3 : 0)], [x + 4, 76 + j - h], [x + 8, 77 + j - (x > 110 ? 4 : 0)]], '#fffdf0'); // răng dưới
-  for (const [x, h] of [[76, 7], [86, 6], [96, 7], [106, 6], [113, 7], [125, 15], [135, 8]]) a.poly([[x, 58], [x + 3, 60 + h], [x + 8, 58]], '#fffdf0'); // răng trên, nanh dài
-  a.poly([[48, 42], [62, 29], [80, 26], [92, 35], [108, 39], [122, 35], [134, 37], [143, 47], [142, 58], [134, 62], [120, 58], [104, 61], [88, 59], [74, 66], [60, 76], [46, 70]], c.m); // sọ, mõm
-  a.poly([[74, 66], [88, 59], [104, 61], [120, 58], [134, 62], [142, 58], [143, 53], [122, 53], [104, 56], [88, 54], [72, 60]], c.d);
-  a.poly([[90, 34], [108, 39], [122, 35], [134, 37], [140, 43], [124, 40], [108, 45], [94, 41]], c.l); a.line([[98, 44], [102, 51]], 1.4, c.d); a.line([[106, 46], [110, 52]], 1.4, c.d); a.line([[114, 44], [118, 51]], 1.4, c.d); // sống mũi, nếp nhăn gầm gừ
-  a.poly([[130, 44], [138, 45], [134, 50], [130, 48]], D); a.poly([[128, 41], [138, 42], [130, 44]], c.w);
-  for (const [x, y] of [[52, 46], [60, 50], [52, 56], [62, 60], [54, 66], [66, 39]]) { a.line([[x, y], [x + 3, y + 3], [x + 7, y]], 1.2, c.d); a.rect(x + 3, y, 2, 1, c.l); } // vảy má
-  a.poly([[72, 58], [36, 60], [66, 68]], c.l); a.poly([[70, 66], [40, 80], [72, 76]], c.l); a.poly([[72, 62], [36, 60], [66, 68]], c.m); a.poly([[71, 72], [40, 80], [72, 76]], c.m); // vây má
-  a.poly([[74, 40], [99, 47], [92, 55], [78, 52]], D); a.poly([[78, 44], [96, 48], [90, 52], [80, 50]], '#fff27a'); a.rect(87, 45, 2, 7, '#c01020'); a.rect(81, 45, 3, 2, '#ffffff'); // mắt xếch
-  a.poly([[46, 24], [66, 30], [80, 30], [102, 45], [98, 48], [80, 40], [64, 40]], c.l); a.poly([[64, 40], [80, 40], [98, 48], [80, 36], [62, 36]], c.d); a.poly([[46, 24], [66, 30], [80, 30], [92, 38], [78, 33], [64, 33]], c.w); // chân mày gai
-  const im = a.edge().c; longImg.set(key, im); return im;
+  const a = pix(150, 122), j = ha ? 10 : 0;
+  a.poly([[50, 60], [74, 70 + j], [100, 75 + j], [120, 73 + j], [132, 64 + j], [135, 75 + j], [125, 86 + j], [100, 91 + j], [72, 88 + j], [46, 80]], c.m); a.poly([[56, 72], [76, 78 + j], [102, 82 + j], [126, 77 + j], [122, 83 + j], [100, 87 + j], [74, 84 + j]], c.l); // hàm dưới
+  a.poly([[64, 60], [132, 58], [126, 70 + j], [100, 75 + j], [72, 71 + j]], c.d); a.poly([[62, 62], [100, 61], [116, 63 + j / 2], [98, 71 + j], [72, 69 + j]], c.l); a.poly([[62, 63], [92, 63], [104, 65 + j / 2], [90, 69 + j], [72, 68 + j]], c.w); // khí sáng dồn trong họng
+  for (const [x, h] of [[88, 7], [102, 8], [120, 14]]) a.poly([[x, 77 + j], [x + 4, 75 + j - h], [x + 8, 77 + j]], c.w);
+  a.poly([[44, 44], [60, 29], [80, 25], [93, 34], [108, 38], [122, 34], [135, 36], [145, 47], [143, 58], [134, 62], [120, 58], [104, 61], [88, 59], [74, 66], [60, 78], [42, 74]], c.m); // sọ, mõm
+  a.poly([[50, 46], [64, 33], [80, 29], [92, 38], [108, 42], [122, 38], [133, 40], [140, 48], [136, 54], [122, 52], [104, 55], [88, 53], [72, 60], [54, 70]], c.l); a.poly([[92, 38], [108, 42], [122, 38], [133, 40], [136, 45], [122, 44], [108, 48], [96, 44]], c.w); // sống mũi rực
+  for (const [x, h] of [[84, 7], [98, 8], [111, 9], [126, 17]]) a.poly([[x, 57], [x + 4, 60 + h], [x + 9, 57]], c.w);
+  a.poly([[132, 44], [139, 46], [135, 50], [131, 48]], c.d); a.line([[104, 49], [110, 55]], 1.6, c.m); a.line([[114, 47], [119, 54]], 1.6, c.m); // lỗ mũi, nếp gầm gừ
+  a.poly([[70, 38], [101, 47], [93, 56], [76, 54]], c.d); a.poly([[76, 44], [97, 48], [90, 53], [79, 51]], '#ffffff'); a.poly([[44, 22], [66, 28], [82, 29], [104, 46], [80, 41], [62, 40]], c.w); // mắt xếch rực, chân mày gai
+  const im = a.c; longImg.set(key, im); return im;
 }
-function khucRong(c, vay) { // một khúc thân 20×64, tâm (10,40), lặp mỗi 16 điểm: gai lưng, vảy so le, bụng có đốt
-  const key = 'than' + c.m + vay; if (longImg.has(key)) return longImg.get(key);
-  const a = pix(20, 64); a.poly([[19, 21], [0, 2], [3, 21]], vay); a.poly([[10, 21], [0, 2], [3, 21]], c.d);
-  for (let y = 19; y < 62; y++) for (let x = 0; x < 20; x++) {
-    const v = (y - 40) / 21.5, h = y / 6 | 0, px = (x + h % 2 * 4) % 8 - 4, py = y % 6; let m = v < -.78 ? c.l : v < .12 ? c.m : c.d;
-    if (v > .46) m = x % 8 === 0 ? c.d : v > .86 ? c.m : x % 8 < 4 ? c.w : c.l; else if (v > .38) m = '#1a0a14'; else if (py === 5 - (px * px / 5 | 0)) m = v < .12 ? c.d : '#1a0a14'; else if (v < 0 && py === 1 && (px === 0 || px === -1)) m = c.l;
-    a.rect(x, y, 1, 1, m);
-  }
-  const im = a.edge().c; longImg.set(key, im); return im;
-}
-function chanRong(c) { // chân trước 56×46 co ra sau, vuốt chĩa tới; khớp vai ở (40,8)
-  const key = 'chan' + c.m; if (longImg.has(key)) return longImg.get(key); const a = pix(56, 46);
-  a.poly([[8, 20], [0, 8], [18, 16]], c.l); a.poly([[30, 2], [50, 6], [46, 18], [20, 26], [8, 20], [16, 12]], c.m); a.poly([[46, 18], [20, 26], [8, 20], [24, 18]], c.d); a.poly([[8, 20], [20, 20], [32, 30], [28, 36], [18, 32]], c.m); a.poly([[8, 20], [14, 21], [26, 33], [28, 36], [18, 32]], c.d);
-  for (const [x, y, e, f] of [[32, 27, 50, 26], [32, 31, 52, 35], [29, 34, 44, 44]]) { a.line([[27, 32], [x + 5, y + 2]], 5, c.m); a.poly([[x + 4, y - 1], [e, f], [x + 5, y + 5]], '#fffdf0'); }
-  const im = a.edge().c; longImg.set(key, im); return im;
-}
-function duoiRong(c) { // chùm lông đuôi 56×48, gốc ở (54,24)
-  const key = 'duoi' + c.m; if (longImg.has(key)) return longImg.get(key); const a = pix(56, 48);
-  [[8, 4], [0, 18], [4, 34], [18, 46]].forEach(([x, y], n) => { a.poly([[54, 17], [x, y], [54, 31]], n % 2 ? c.l : c.m); a.poly([[54, 24], [x, y], [54, 31]], n % 2 ? c.m : c.d); }); a.poly([[54, 20], [14, 25], [54, 28]], c.w);
-  const im = a.edge().c; longImg.set(key, im); return im;
-}
-[VANG, ...HE].forEach((c, i) => { for (const [n, ve] of [() => dauRong(c, 0), () => dauRong(c, 1), () => { khucRong(c, c.l); khucRong(VANG, c.l); chanRong(c); duoiRong(c); }].entries()) setTimeout(ve, 200 + (i * 3 + n) * 60); }); // vẽ sẵn lúc nạp để lần tung chiêu đầu không khựng
+[VANG, ...HE].forEach((c, i) => [0, 1].forEach(n => setTimeout(() => dauRong(c, n), 200 + (i * 2 + n) * 60))); // vẽ sẵn lúc nạp để lần tung chiêu đầu không khựng
 const bz = (P, u) => { const v = 1 - u, k = [v * v * v, 3 * v * v * u, 3 * v * u * u, u * u * u]; return [0, 1].map(n => P[0][n] * k[0] + P[1][n] * k[1] + P[2][n] * k[2] + P[3][n] * k[3]); };
 const huongRong = P => P[3][0] < P[0][0] ? -1 : 1; // rồng bay về phía nào thì lưng luôn ở trên
-function voiRong(P, u0, u1, r0, r1, c, t, mau) { // thân rồng từ u0 tới u1 trên đường cong P, uốn lượn; mau: gai lưng đổi màu theo bốn hệ
-  if (u1 - u0 < .01) return; const N = 48, S = [], K = [], dir = huongRong(P), sm = g.imageSmoothingEnabled;
-  for (let i = 0; i <= N; i++) { const u = lerp(u0, u1, i / N), [x, y] = bz(P, u), [x2, y2] = bz(P, u + .02), l = Math.hypot(x2 - x, y2 - y) || 1, w = Math.sin(u * 15 - t * .35) * r1 * .5 * Math.min(1, (u1 - u) * 5, u * 5); S.push([x - (y2 - y) / l * w, y + (x2 - x) / l * w]); }
-  let con = 0; for (let i = N; i > 0; i--) { const [ax, ay] = S[i], [bx, by] = S[i - 1], L = Math.hypot(bx - ax, by - ay), an = Math.atan2(ay - by, ax - bx); while (con <= L && L > 0) { const q = con / L, r = lerp(r0, r1, ((i - q) / N) ** .55); K.push([lerp(ax, bx, q), lerp(ay, by, q), an, r]); con += 16 * r / 22; } con -= L; } // cách đều theo độ dài, đếm từ đầu về đuôi
-  const dan = (im, [x, y, an], k, ox, oy) => { g.save(); g.translate(x, y); g.rotate(an); g.scale(k, k * dir); g.drawImage(im, -ox, -oy); g.restore(); };
-  for (let i = 0; i < K.length; i += 2) disc(K[i][0], K[i][1], K[i][3] + 9, c.m + '30'); for (const [x, y, , r] of K) disc(x, y, r, c.d);
-  g.imageSmoothingEnabled = false; const n = K.length - 1; if (n < 0) { g.imageSmoothingEnabled = sm; return; }
-  if (u0 > 0) dan(duoiRong(c), K[n], 1.1 * r1 / 22, 50, 24);
-  for (let i = n; i >= 0; i--) { dan(khucRong(c, mau ? mau[i % 4].l : c.l), K[i], K[i][3] / 22, 10, 40); if (n > 14 && (i === 8 || i === Math.round(n * .68))) dan(chanRong(c), K[i], K[i][3] / 20, 40, -4); }
-  g.imageSmoothingEnabled = sm;
+function voiRong(P, u0, u1, r0, r1, c, t, mau) { // thân khí từ u0 (đuôi) tới u1 (đầu) trên đường cong P; mau: các dải xoắn mang màu bốn hệ
+  if (u1 - u0 < .01) return; const N = 56, S = [], dir = huongRong(P), U = i => lerp(u0, u1, i / N), R_ = i => lerp(r0, r1, (i / N) ** .55) * Math.min(1, (i + 1) / 9);
+  for (let i = 0; i <= N; i++) { const u = U(i), [x, y] = bz(P, u), [x2, y2] = bz(P, u + .02), l = Math.hypot(x2 - x, y2 - y) || 1, w = Math.sin(u * 15 - t * .35) * r1 * .6 * Math.min(1, (u1 - u) * 5, u * 5); S.push([x - (y2 - y) / l * w, y + (x2 - x) / l * w]); }
+  S.forEach((q, i) => { const a = S[Math.max(0, i - 1)], b = S[Math.min(N, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; q.push((b[1] - a[1]) / l * dir, -(b[0] - a[0]) / l * dir); }); // pháp tuyến luôn chỉ về phía lưng
+  khi(() => {
+    dai(S, (_, i) => R_(i) + 13, c.m + '26'); dai(S, (_, i) => R_(i) + 7, c.m + '40');
+    for (let n = 0; n < 30; n++) { const i = N - (n * 2 + t * .8) % (N - 2) | 0, lung = n % 3, [x, y, nx, ny] = S[i], r = R_(i), k = lung ? 1 : -1, tx = -ny * dir, ty = nx * dir, L = r * (lung ? 1.9 : 1.2) * (.75 + .5 * h1(n)); // ngọn khí tạt ngược về đuôi: lưng dài, bụng ngắn
+      g.fillStyle = n % 2 ? c.m : c.l; g.beginPath(); g.moveTo(x + tx * r * .7 + nx * r * .6 * k, y + ty * r * .7 + ny * r * .6 * k); g.quadraticCurveTo(x + nx * r * 1.5 * k, y + ny * r * 1.5 * k, x - tx * L + nx * (r + L * .5) * k, y - ty * L + ny * (r + L * .5) * k); g.quadraticCurveTo(x - tx * r * .6 + nx * r * k, y - ty * r * .6 + ny * r * k, x - tx * r * .5 + nx * r * .5 * k, y - ty * r * .5 + ny * r * .5 * k); g.fill(); }
+    dai(S, (_, i) => R_(i) * (.94 + .1 * Math.sin(i * .9 + t * .7)), c.d); dai(S, (_, i) => R_(i) * .82, c.m);
+    for (let j = 0; j < 6; j++) { const pha = i => U(i) * 24 - t * .5 + j * 1.047, Q = S.map(([x, y, nx, ny], i) => { const o = R_(i) * .74 * Math.sin(pha(i)); return [x + nx * o, y + ny * o, nx, ny]; }); dai(Q, (u, i) => R_(i) * .15 * (1 + .6 * Math.cos(pha(i))), mau ? mau[j % 4].l : j % 3 ? c.l : c.w); } // sáu dải xoắn quanh lõi
+    dai(S, (_, i) => R_(i) * (.2 + .06 * Math.sin(i * .7 - t)), c.w);
+    if (u0 > 0) { const [x, y, nx, ny] = S[0], a = Math.atan2(-nx * dir, ny * dir); for (let n = 0; n < 5; n++) tua(x, y, a + (n - 2) * .28, r1 * (2.4 + h1(n) * 1.4), r1 * .3, n % 2 ? c.l : c.m, t + n * 5, 9); } // đuôi tan thành tua khí
+    for (let n = 0; n < 22; n++) { const i = h1(n) * N | 0, q = (t * .05 + h1(n * 3)) % 1, [x, y, nx, ny] = S[i], o = (h1(n * 7) - .5) * 2 * (R_(i) + 8 + q * 26); g.fillStyle = n % 3 ? c.l : c.w; const z = 5 * (1 - q); g.fillRect(x + nx * o + ny * dir * q * 30, y + ny * o - nx * dir * q * 30, z, z); } // bụi khí
+  });
 }
 function veDau(c, x, y, dx, dy, k, t, dir = dx < 0 ? -1 : 1) { // đầu rồng hướng theo (dx, dy)
-  const im = dauRong(c, (t >> 3) & 1), sm = g.imageSmoothingEnabled; g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(dir, 1); g.rotate(Math.atan2(dy, dx * dir)); g.scale(k * .5, k * .5); g.imageSmoothingEnabled = false;
-  const rau = (x0, y0, w) => { const Q = [[x0, y0]]; for (let i = 1; i <= 14; i++) Q.push([x0 + 14 * Math.sin(i / 3) - i * 9, y0 - w * Math.sin(i / 14 * 2.6) * 34 + Math.sin(t / 3 - i * .5) * i * .5]); for (const [d, c2] of [[4, '#120a18'], [0, c.w]]) for (let i = 0; i < 14; i++) { disc(Q[i][0], Q[i][1], (6 - i * .36 + d) / 2, c2); line(Q[i][0], Q[i][1], Q[i + 1][0], Q[i + 1][1], 6 - i * .36 + d, c2); } };
-  rau(56, -12, 1.5); rau(50, -14, 1); g.drawImage(im, -75, -58); g.restore(); g.imageSmoothingEnabled = sm; // hai sợi râu mép bay ngược ra sau
+  const giat = c.ten === 'LÔI LONG', dat = () => { g.translate(Math.round(x), Math.round(y)); g.scale(dir, 1); g.rotate(Math.atan2(dy, dx * dir)); g.scale(k * .5, k * .5); };
+  khi(() => { g.save(); dat(); disc(12, 0, 78, c.m + '22'); disc(12, 0, 60, c.m + '33');
+    for (let n = 0; n < 9; n++) tua(-4 - n % 2 * 8, -26 + n * 6.5, 3.14 + (4 - n) * .13, 74 + h1(n) * 46, 11, [c.m, c.l, c.d][n % 3], t + n * 4, 13); // bờm
+    for (let n = 0; n < 3; n++) tua(26 + n * 15, 26, 2.3 - n * .1, 36 - n * 4, 6, n % 2 ? c.m : c.l, t + n * 3, 8); // râu cằm
+    for (const [x0, w, c2] of [[2, 9, c.l], [10, 7, c.w]]) tua(x0, -28, 3.62, 84, w, c2, 0, giat ? 14 : 9, giat); // sừng
+    g.restore(); });
+  const im = dauRong(c, (t >> 3) & 1), sm = g.imageSmoothingEnabled, al = g.globalAlpha; g.save(); dat(); g.imageSmoothingEnabled = false; for (const [o, m] of [[-20, .22], [-10, .4], [0, 1]]) { g.globalAlpha = al * m * MO; g.drawImage(im, o - 75, -58); } g.restore(); g.imageSmoothingEnabled = sm; // hai bóng khí kéo sau đầu
+  khi(() => { g.save(); dat(); for (const [y0, a] of [[-8, 3.5], [2, 2.95]]) tua(60, y0, a, 128, 4.5, c.w, t, 20); g.restore(); }); // râu mép
 }
 function locXoay(x, c, t, k, truoc) { // cột vòi rồng quanh địch; truoc: nửa trước mặt
   for (let j = 0; j < 13; j++) { const y = GY - 4 - j * 15 * k, r = (16 + j * 6.5) * k; for (let n = 0; n < 9; n++) { const a = n * .698 + t * .42 - j * .5, z = Math.sin(a); if (z > 0 !== truoc) continue; disc(x + Math.cos(a) * r + Math.sin(t / 5 + j * .4) * 5, y + z * r * .24, (truoc ? 4.5 : 3) * k, n % 3 ? c.m : n % 2 ? c.l : c.w); } }
