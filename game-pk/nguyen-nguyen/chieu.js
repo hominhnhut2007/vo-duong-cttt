@@ -62,21 +62,21 @@
       [20, P(A1, 'sj', 2, { x: 0 })]] },
     // S+I: ba cột sóng nổ nối nhau chạy dọc mặt đất, qua hết sân
     wi: { n: 'Hải Triều Phá Nham', k: [
-      [9, P(A1, 'sj', 0, { x: 0, fist: 1 }), { say: 'Dậy sóng.', fn: () => waterSfx(.8) }],
-      [24, P(A1, 'sj', 1, { x: 0, fist: 1 }), { fn(a) { const f = a.face, x0 = a.x; let got = 0; thud(1); burstSfx(); no(x0 + 40 * f, .6); splash(x0 + 40 * f, GY - 4, 90, AQUA, 10, .18);
+      [9, k => ({ torso: -20 - k * .6, head: 10, aF: 166, fF: 184 + k, aB: 20, fB: 80, fist: 1, palm: 0, y: -k * 1.6, ...NGA }), { say: 'Dậy sóng.', fn: () => waterSfx(.8) }],
+      [24, k => ({ torso: 74 - Math.max(0, k - 14) * .8 + (k < 12 ? Math.sin(k * 2.2) * 1.6 : 0), head: -44, aF: -58, fF: -56, aB: -176, fB: -150, x: 16, y: 0, fist: 1, palm: 0, ...GOI }), { dam: 1, fn(a) { const f = a.face, x0 = a.x; let got = 0; thud(1); burstSfx(); no(x0 + 40 * f, .6); splash(x0 + 40 * f, GY - 4, 90, AQUA, 10, .18);
         [[4, 125, 150], [10, 345, 185], [16, 565, 220]].forEach(([t0, d, h]) => { const x = x0 + d * f; add(t0 + 26, t => { const q = t - t0; if (q < -4) return; if (q < 0) { g.globalAlpha = .5; g.fillStyle = AQUA.a; g.beginPath(); g.ellipse(x, GY, 100, 8, 0, 0, 6.3); g.fill(); g.globalAlpha = 1; return; } const k = ease(Math.min(1, (q + 1) / 5)) * Math.min(1, (26 - q) / 14); for (const s of [-1, 1, 0]) cot(x + s * 54, h * k * (s ? .58 : 1), s ? 22 : 38, q + s * 5); },
           t => { if (t !== t0) return; burstSfx(); shake = Math.max(shake, 13); phun(x, 14, AQUA, 7); dust(x, GY, 5, f, 6); if (got || !gan(x, 116, 165)) return; phaDo(dm); if (trung(a, 172, { kind: 'launch', kb: 4 })) { got = 1; if (dm.hp > 0) fling(dm, 3.5 * f, 13); } }); }); } }],
-      [12, P(A1, 'sj', 2, { x: 0 })]] },
+      [12, { torso: 34, head: -14, aF: 10, fF: 50, aB: -40, fB: 30, x: 6, fist: 1, palm: 0, ...CROUCH }]] },
     // W+I: tan khỏi mặt đất, hiện trên đầu địch rồi bổ cột nước xuống. Tốn 2 vạch
     vi: { n: 'Thiên Bộc Phá Thạch', gia: 200, air: 1, k: [
-      [6, AN, { btu: 40, tan: 1, say: 'Trên này.' }],
+      [6, tanDan, { btu: 40, tan: 1, say: 'Trên này.' }],
       [9, { ...AN, al: .06 }, { fn(a) { a.alt = 40; a.vy = .42; treo(a, 9); const x = dm.x; add(12, t => { const k = t / 12; for (let i = 0; i < 3; i++) luoiKhi(x, GY - 200 - i * 26, 44 + i * 16, 12, t * .4 + i, 1, 5, k * .8); }); } }],
-      [9, P(A1, 'kj', 0, { x: 0 }), { fn(a) { const s = f_(a); dich(a, dm.x - 4 * s, s); a.alt = 226; a.vy = .42; treo(a, 9); tanNuoc(a); whoosh(); } }],
-      [60, P(A1, 'kj', 1, { x: 0, torso: 30, aB: 34, fB: 42 }), { fn(a) { a.btu = 14; lao(a, { v: 25, lech: 0, max: 70, ve(t, x, y) { for (const s of [-1, 1]) dong(Array.from({ length: 12 }, (_, i) => [x + s * Math.sin(i * .5 + t * .6) * (10 + i * 2), y - 10 - i * 20]), u => 14 * (1 - u) + 1, AQUA, 1); }, under: 1, xong(a, x) {
+      [9, { torso: -28, head: 14, aF: 168, fF: 196, aB: 150, fB: 190, palm: 1, co: 1, tL: -20, kL: -96, tR: 60, kR: -56, fL: 30, fR: 30 }, { fn(a) { const s = f_(a); dich(a, dm.x - 4 * s, s); a.alt = 226; a.vy = .42; treo(a, 9); tanNuoc(a); whoosh(); } }],
+      [60, { torso: 66, head: -36, aF: -46, fF: -44, aB: -54, fB: -50, palm: 1, co: 1, tL: -64, kL: -116, tR: -14, kR: -84, fL: 40, fR: 40 }, { fn(a) { a.btu = 14; lao(a, { v: 25, lech: 0, max: 70, ve(t, x, y) { for (const s of [-1, 1]) dong(Array.from({ length: 12 }, (_, i) => [x + s * Math.sin(i * .5 + t * .6) * (10 + i * 2), y - 10 - i * 20]), u => 14 * (1 - u) + 1, AQUA, 1); }, under: 1, xong(a, x) {
         thud(1); burstSfx(); no(x, 1); splash(x, GY - 6, 230, AQUA, 26, .2); splash(x, GY - 60, 130, AQUA, 0); phun(x, 24, AQUA, 8); jolt(.05, 90, 10, 320);
         add(30, t => { const k = Math.min(1, (t + 2) / 5) * Math.min(1, (30 - t) / 16); for (const s of [-1, 1, 0]) cot(x + s * (34 + t * 2.4), (s ? 170 : 300) * k, s ? 18 : 40, t); });
         if (gan(x, 135, 250)) { phaDo(dm); if (trung(a, 300, { kind: 'launch', kb: 2, tu: x }) && dm.hp > 0) { dm.alt = Math.max(dm.alt, 1); fling(dm, 2.5 * a.face, -21); } } } }); } }],
-      [18, P(A1, 'sj', 2, { x: 0 })]] }
+      [18, k => ({ torso: 66 - Math.max(0, k - 8) * 2.4, head: -38 + Math.max(0, k - 8) * 1.6, aF: -48 + Math.max(0, k - 8) * 4, fF: -46 + Math.max(0, k - 8) * 7, aB: -58, fB: -50, palm: 1, co: 1, ...GOI })]] }
   });
 
   const MAU = [BK, '#8e1018', RED, WHITE];
