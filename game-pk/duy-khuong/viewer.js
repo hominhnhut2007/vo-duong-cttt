@@ -290,9 +290,8 @@ const mkbg = () => { const c = document.createElement('canvas'); c.width = W; c.
 function stage() { STYLE.stage(bgc, 'khuong1'); STYLE.stage(bgc2, 'khuong2'); } // sân chung: shared/style.js
 function autoHit(f) { // tay thứ ba của DEEKAY tự săn địch, không cần bấm
   const flip = Math.floor(T / 48) % 2 ? 1 : -1;
-  add(20, t => {
-    const u = t < 7 ? ease(t / 7) : 1 - ease((t - 7) / 13), x = me.x + me.pose.x * me.face, y = GY - 152 * SPRK + me.pose.y, D = Math.abs(dm.x - x) - 8; if (u < .06) return;
-    g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(f, 1); g.globalAlpha = BONG[1]; tentacle(-14, 0, lerp(0, D, u), lerp(-70, 152 - me.pose.y - 116 - dm.alt + flip * 22, u), 1, 1, t < 8 ? 0 : .8, 1, t < 8 ? flip * -.35 : undefined); g.restore(); g.globalAlpha = 1;
+  const kx = -f * 104, ky = flip > 0 ? -150 : -46, kieu = flip > 0 ? 1 : 0; // khe bóng mở sát địch, một cánh tay quỷ thò ra cào
+  add(22, t => { const x = dm.x, y = GY - 74 - dm.alt, m = Math.min(1, t / 4) * Math.min(1, (22 - t) / 6), u = t < 7 ? ease(clamp((t - 1) / 6, 0, 1)) : 1 - ease(clamp((t - 9) / 11, 0, 1)), s = clamp((t - 3) / 6, 0, 1); if (m <= 0) return; kheBong(x + kx, GY + ky - dm.alt, Math.atan2(y - (GY + ky - dm.alt), -kx), m * .8, t); tayKhe(x + kx, GY + ky - dm.alt, x + f * 8, y + lerp(-flip * 34, flip * 26, s), u, 1.05, .96, kieu);
   }, t => { if (t === 6 && !over && dm.an !== 'down') { const keep = me.face, l = me.landed; me.face = f; hurt(me, [14, 360, 0, 'soft']); me.face = keep; me.landed = l; } }, 1);
 }
 function world() { for (const a of [me, dm]) if (a.brk > 0) a.brk--;

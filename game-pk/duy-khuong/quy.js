@@ -1,12 +1,14 @@
 /* Bộ chiêu dạng 2 của DKDZ: DEEKAY là cái bóng của Khương. Bình thường mờ mờ theo sau lưng, ra chiêu thì rời lưng đánh thay chủ.
- *   U Quỷ Trảo · W+U Ngục Thủ · S+U Hoán Ảnh · K+J Song Quyền · K+U Quỷ Luân · I Khai Thiên · W+I Thiên Thủ · K+I Quỷ Diện Giáng. S+J Phản và S+I Vực vẫn ở moves.js, luc.js.
+ *   U Quỷ Trảo · W+U Ngục Thủ · S+U Hoán Ảnh · K+J Song Quyền · K+U Quỷ Luân · I Khai Thiên · W+I Thiên Thủ · K+I Nuốt Chửng. S+J Phản và S+I Vực vẫn ở moves.js, luc.js.
  * Chiêu bị ngắt (Khương trúng đòn) thì bóng tan ngay, địch được thả ra. Sát thương ghi bằng số máu mất thật (BOPHIM.trung). */
 {
   const { P, them, trung, nguc, gan, treo, lao, giu } = BOPHIM, SP = 1 / SPRK;
   const px = (x, y) => [x * SP, y * SP, 1, 0], AN = { grow: 0 }; // px: đích bàn tay tính bằng pixel sân, gốc ở chân bóng. AN: bóng đã rời lưng
   const keu = (n, o) => { if (window.AM && AM.play) AM.play(n, o); };
   /* vẽ DEEKAY rời chủ, giữa ngực ở (cx, cy). S: cỡ */
-  const bong = (cx, cy, f, S, p, al = .92, part) => { g.save(); g.translate(Math.round(cx + 7 * f * S), Math.round(cy + 125 * S)); g.scale(f * S, S); spiritPaint(g, { ...HOV, still: 1, ...p }, 0, 0, al, null, part); g.restore(); };
+  const BS = { an: 'bong' }; /* dáng của bóng đuổi theo dáng đích bằng lò xo: thân nghiêng, hàm, đầu, đuôi trễ theo hướng bay, nên chuyển dáng giữa chiêu không giật */
+  const muot = (cx, cy, f, S, p) => { const n = T - (BS.T ?? -99), ro = p.roar ?? .3; if (n > 6 || n < 0) { Object.assign(BS, { x: cx, y: cy, to: p.torso || 0, ro, rv: 0, sw: 0, sv: 0, nd: 0, nv: 0, dk: null, f }); BS.T = T; } else if (n > 0) { if (BS.f !== f) { BS.f = f; BS.sw *= -1; BS.dk = null; } const xo = (k, v, d, c, z) => { BS[v] = (BS[v] + (d - BS[k]) * c) * z; BS[k] += BS[v]; }; xo('sw', 'sv', clamp((cx - BS.x) * f / S * -1.1, -18, 18), .12, .78); xo('nd', 'nv', clamp((cy - BS.y) / S * -1.2, -14, 14), .12, .78); xo('ro', 'rv', ro, .3, .62); BS.to += ((p.torso || 0) - BS.to) * .34; BS.x = cx; BS.y = cy; BS.T = T; } return { ...p, torso: BS.to, roar: clamp(BS.ro, 0, 1.15), sway: BS.sw, nod: BS.nd }; };
+  const bong = (cx, cy, f, S, p, al = .92, part) => { p = muot(cx, cy, f, S, p); g.save(); g.translate(Math.round(cx + 7 * f * S), Math.round(cy + 125 * S)); g.scale(f * S, S); spiritPaint(g, { ...HOV, still: 1, ...p }, 0, 0, al, BS, part); g.restore(); };
   /* vệt bóng: chép lại hình vừa vẽ để làm tàn ảnh, khỏi vẽ lại cả con quỷ */
   const VET = [0, 1, 2].map(() => { const c = document.createElement('canvas'); c.width = 340; c.height = 330; return { c, q: c.getContext('2d') }; }); let vet = 0;
   const bongVet = (H, x, y, f, S, p, al) => {
@@ -44,7 +46,7 @@
       if (t >= 16 && t < 20) { hw = lerp(hw, 34, .55); ro = .7; }
       if (t === 19) { bat = gan(x, 92, 170, v) && trung(a, 30, { tu: x }) ? 1 : 0; hw = 34; if (!bat) return; shake = 6; } if (!bat) { if (t > 19) hw = 40; return; }
       if (v.hp <= 0) { bat = 0; return; }
-      if (t < 54) { giu(v); v.x = lerp(v.x, x, .3); v.alt = lerp(v.alt, 128, .16); hw = 30 + (t === 33 || t === 43 ? -10 : 0); }
+      if (t < 54) { giu(v); v.x = lerp(v.x, x, .3); v.alt = lerp(v.alt, 98, .16); hw = 30 + (t === 33 || t === 43 ? -10 : 0); }
       if (t === 33 || t === 43) { trung(a, 32); shake = 7; ro = 1; keu('gamquy', { v: .4, p: 1.1, x }); BOPHIM.cham(...nguc(v), 30, f, '#b57bff'); }
       if (t >= 50 && t < 56) { v.alt = lerp(v.alt, 0, .5); }
       if (t === 56) { v.alt = 1; trung(a, 86, { kind: 'launch', kb: 5, tu: x - f * 30 }); shake = 11; dust(x, GY, 14, 0, 10); blast(x, GY - 24, 110, PAL.chu, {}); bat = 0; hy = -30; hw = 40; }
@@ -138,37 +140,47 @@
     add(46, t => lowres(q => { q.save(); q.beginPath(); q.rect(-400, -200, W + 800, GY + 203); q.clip(); for (const [x, h, n, t0] of G) { const u = clamp((t - t0) / 5, 0, 1), z = h * ease(u) * (1 - clamp((t - 26 - t0) / 14, 0, 1)); if (z < 4) continue; for (const [k, c] of [[1, '#43207f'], [.86, '#150a2a']]) poly(q, [[x - 17 * k, GY + 4], [x + n * z * f * .5 - 6 * k, GY - z * .55 * k], [x + n * z * f, GY - z * k], [x + n * z * f * .45 + 9 * k, GY - z * .42 * k], [x + 17 * k, GY + 4]], c); poly(q, [[x - 13, GY + 4], [x + n * z * f * .5 - 5, GY - z * .52], [x + n * z * f, GY - z * .86], [x + n * z * f * .4 - 3, GY - z * .4]], '#a45cff'); } q.restore(); })); };
 
   /* ---------- W+I: Thiên Thủ ---------- */
-  /* mảnh ảnh có viền tím sáng, để tay quỷ nổi trên nền tối */
-  const VIEN = {}, vien = n => VIEN[n] || (VIEN[n] = (() => { const p = partCv(n), c = document.createElement('canvas'); c.width = p.width + 2; c.height = p.height + 2; const q = c.getContext('2d'); for (const [i, j] of [[0, 1], [2, 1], [1, 0], [1, 2], [0, 0], [2, 0], [0, 2], [2, 2]]) q.drawImage(p, i, j); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#c79bff'; q.fillRect(0, 0, c.width, c.height); q.globalCompositeOperation = 'source-over'; q.drawImage(p, 1, 1); q.globalCompositeOperation = 'lighter'; q.globalAlpha = .32; q.drawImage(p, 1, 1); return c; })());
-  /* một cánh tay quỷ thò từ khe bóng (x0, y0) tới (x1, y1), u: đã vươn bao nhiêu */
-  const tay = (x0, y0, x1, y1, u, S, al = 1) => { const an = Math.atan2(y1 - y0, x1 - x0), L2 = Math.hypot(x1 - x0, y1 - y0) * u, ca = Math.cos(an), sa = Math.sin(an), s = PIX.dhR, Z = S * .74, dai = 26 * S, l0 = Math.max(0, L2 - dai); g.save(); g.globalAlpha *= al;
-    const LL = l0 + 6 * S, n = 11, sd = x0 * .13 + y0 * .07, cong = Math.sin(sd * 9) * 15; for (const [w, o, c] of [[8.4, 0, '#c79bff'], [7.4, 0, '#1c0d38'], [6, 0, '#4a2794'], [2.6, -1.8, '#8a5be0']]) { const A = [], B2 = []; for (let i = 0; i <= n; i++) { const k = i / n, l = k * LL, h = w * S * (1.18 - k * .36 + Math.sin(i * 1.9 + sd) * .11), m = Math.sin(k * 3.14) * cong + o * S; A.push([x0 + ca * l - sa * (m - h), y0 + sa * l + ca * (m - h)]); B2.unshift([x0 + ca * l - sa * (m + h), y0 + sa * l + ca * (m + h)]); } poly(g, [...A, ...B2], c); } // cánh tay: gốc to, thon về cổ tay, có bắp thịt
-    g.imageSmoothingEnabled = false; g.translate(x0 + ca * l0, y0 + sa * l0); g.rotate(an); if (ca < 0) g.scale(1, -1); g.rotate(-DK.aH[1]); g.scale(Z, Z); g.drawImage(vien('dhR'), -s.px - 1, -s.py - 1); g.restore(); };
-  const khe = (x, y, an, k, t) => lowres(q => { q.save(); q.translate(x, y); q.rotate(an); for (const [w, h, c] of [[15, 46, '#b57bff'], [12, 41, '#43207f'], [8, 34, '#0a0414']]) { q.fillStyle = c; q.beginPath(); for (let i = 0; i <= 18; i++) { const a = i / 18 * 6.283, z = 1 + (noise(i % 18 + (t >> 1)) - .5) * .22; q[i ? 'lineTo' : 'moveTo'](Math.cos(a) * w * k * z, Math.sin(a) * h * k * z); } q.fill(); } q.restore(); });
   KIT.thienThu = a => {
     const v = foe(a), f = a.face, N = 9, x0 = denn(a, v, 420), KE = Array.from({ length: N }, (_, i) => { const n = .3 - i / (N - 1) * 3.74, r = i % 2 ? 1.16 : .9; return [Math.cos(n) * 196 * r, Math.sin(n) * 142 * r, n, 0]; }), D = []; let bat = 0, tan = 0, cx = x0, cy = GY - 150, no = 0, k = 0; const CHOT = 54, VO = 63;
     const dong = t => tan ? Math.max(0, 1 - (t - tan) / 9) : t > CHOT ? Math.max(0, 1 - (t - CHOT) / 7) : 1;
-    add(104, t => { const A = dong(t); if (A > 0) KE.forEach(([dx, dy, n], i) => { const u = ease(clamp((t - 1 - i * .7) / 7, 0, 1)) * A; if (u > .05) khe(cx + dx, cy + dy, n, u, t + i * 3); }); }, null, 1);
+    add(104, t => { const A = dong(t); if (A > 0) KE.forEach(([dx, dy, n], i) => { const u = ease(clamp((t - 1 - i * .7) / 7, 0, 1)) * A; if (u > .05) kheBong(cx + dx, cy + dy, n, u * 1.1, t + i * 3); }); }, null, 1);
     add(104, t => {
-      const A = dong(t); for (const d of D) { const q = t - d.t; if (q < 0 || q > 9) continue; const u = q < 3 ? (q + 1) / 3 : 1 - (q - 3) / 7; tay(cx + d.x, cy + d.y, cx + d.ex, cy + d.ey, u, 1.75, Math.min(1, A * 1.4)); }
-      if (!tan && bat && t >= CHOT - 4 && t < VO + 18) { const u = t < VO ? ease(clamp((t - CHOT + 4) / 6, 0, 1)) : 1, z = t < VO - 5 ? 300 : lerp(300, 66, Math.min(1, ((t - VO + 6) / 6) ** 2)), al = u * Math.min(1, (VO + 18 - t) / 12), s = PIX.dhR, S = 3.4; g.save(); g.globalAlpha = al; g.imageSmoothingEnabled = false; // hai bàn tay khổng lồ
-        for (const m of [-1, 1]) { g.save(); g.translate(Math.round(cx + m * z + (t < VO ? (noise(t + m) - .5) * 4 : 0)), Math.round(cy)); g.scale(-m, 1); for (const [w, c] of [[92, '#c79bff'], [84, '#150a2a'], [68, '#33196a'], [30, '#4a2794']]) { g.fillStyle = c; g.fillRect(-640, -w / 2, 560, w); } g.rotate(-DK.aH[1]); g.scale(S, S); g.drawImage(vien('dhR'), -s.px - 1, -s.py - 30); g.restore(); } g.restore(); }
+      const A = dong(t); for (const d of D) { const q = t - d.t; if (q < 0 || q > 13) continue; const u = q < 4 ? ease((q + 1) / 4) : 1 - ((q - 4) / 9) ** 1.6; tayKhe(cx + d.x, cy + d.y, cx + d.ex, cy + d.ey + (q - 3) * d.v, u, 1.25, Math.min(1, A * 1.4), d.k); }
+      if (!tan && bat && t >= CHOT - 8 && t < VO + 20) { // hai cánh tay khổng lồ thò từ hai khe lớn, ép nát rồi rút về
+        const m0 = ease(clamp((t - CHOT + 8) / 7, 0, 1)) * Math.min(1, (VO + 20 - t) / 9), u = t < VO - 6 ? .34 * ease(clamp((t - CHOT + 4) / 5, 0, 1)) : t < VO ? lerp(.34, 1, ((t - VO + 7) / 7) ** 2) : 1 - ease(clamp((t - VO - 5) / 14, 0, 1)), r = t < VO ? (noise(t) - .5) * 4 : 0;
+        for (const m of [-1, 1]) { const X = cx + m * 318, Y = cy - 36; kheBong(X, Y, m > 0 ? 0 : 3.1416, m0 * 3, t); tayKhe(X, Y + r, cx + m * 34, cy + r, u, 2.7, m0, m > 0 ? 1 : 0); } }
     }, t => {
       if (!tan && t < VO && !con(a, 'wi')) { tan = t; bat = 0; } if (tan) return; if (t < VO) dark = Math.max(dark, 20); if (t < 9 && v.hp > 0 && Math.abs(v.x - cx) < 160) cx += clamp(v.x - cx, -7, 7);
       if (t === 10) { bat = gan(cx, 130, 210, v) && trung(a, 20, { tu: a.x }) ? 1 : 0; keu('gamquy', { v: .8, p: .9, x: cx }); } if (t > 14 && !bat) { tan = t; return; } if (v.hp <= 0) { if (t < VO) tan = t; return; }
       if (t > 9 && t < VO) { giu(v); v.x = lerp(v.x, cx, .3); v.alt = lerp(v.alt, 76, .16); cy = lerp(cy, GY - 74 - v.alt, .3); }
-      const gap = t < 24 ? 3 : t < 36 ? 2 : 1; if (t >= 13 && t < CHOT - 4 && t % gap === 0) { const i = k * 4 % N, K1 = KE[i]; k++; D.push({ t, x: K1[0], y: K1[1], ex: -K1[0] * .1 + rnd(-14, 14), ey: -K1[1] * .1 + rnd(-24, 24) }); if (D.length > 10) D.shift(); }
+      const gap = t < 24 ? 3 : t < 36 ? 2 : 1; if (t >= 13 && t < CHOT - 4 && t % gap === 0) { const i = k * 4 % N, K1 = KE[i]; k++; D.push({ t, k: k & 3, v: rnd(-3, 3), x: K1[0], y: K1[1], ex: -K1[0] * .1 + rnd(-14, 14), ey: -K1[1] * .1 + rnd(-24, 24) }); if (D.length > 6) D.shift(); }
       if (t >= 16 && t < CHOT - 2 && t % 4 === 0) { trung(a, 10); shake = Math.max(shake, 7 + (t >> 3)); BOPHIM.cham(cx + rnd(-22, 22), cy + rnd(-34, 34), 34, rnd(-1, 1) > 0 ? 1 : -1, '#c79bff'); }
       if (t === VO) { no = 1; flash = 10; inv(3); stop = 6; shake = 44; punch(.12, 20, cx, cy); blast(cx, cy, 150, PAL.chu, { air: 1 }); trung(a, 168, { kind: 'launch', kb: 9 }); }
     });
   };
 
-  /* ---------- K+I: Quỷ Diện Giáng ---------- */
-  const matQuy = (x, y, f, S, ham, t, al = 1) => { // mặt nạ khổng lồ, lửa bóng kéo ngược lên
-    lowres(q => { for (const [w, h, c] of [[1.25, 1, '#1c0d38'], [1, .9, '#43207f'], [.74, .74, '#7d45d8'], [.42, .5, '#c79bff']]) { const p1 = [], n = 9; for (let i = 0; i <= n; i++) { const u = i / n * 2 - 1, z = 24 * S * w; p1.push([x + u * z, y - 20 * S - (i % 2 ? 26 : 62) * S * h * (1 - u * u * .55) * (.75 + noise(i + (t >> 1) * 3 + w * 9) * .5)]); } poly(q, [[x - 23 * S * w, y - 8 * S], ...p1, [x + 23 * S * w, y - 8 * S], [x, y + 4 * S]], c); } }, al);
-    const m = PIX.dmaskG, j = PIX.djaw; g.save(); g.globalAlpha *= al; g.imageSmoothingEnabled = false; g.translate(Math.round(x), Math.round(y)); g.scale(f * S, S); g.drawImage(partCv('djaw'), -j.px, Math.min(0, ham * 1.6 - 18) - j.py); g.drawImage(partCv('dmaskG'), -m.px, -m.py); g.restore();
+  /* ---------- K+I: Nuốt Chửng ---------- */
+  /* 0 bóng vọt lên sau lưng · 13 bổ nhào · 20 ngoạm trọn địch · 24 tha lên cao, lắc ba nhát · 50 quật xuống đất · 56 nổ */
+  KIT.nuot = a => {
+    const v = foe(a), f = a.face, S = 1.42, x0 = a.x - 7 * f, y0 = GY - a.alt - 125, tx = denn(a, v, 430), H = []; let x = x0, y = y0, p = { torso: -12, roar: .5, glow: 1 }, tan = 0, bat = 0, X = tx, A = null, xk = 0;
+    const NGOAM = 20, QUAT = 50, NO = 56, moc = [17, 27]; // moc: miệng cách giữa ngực bao xa (đã nghiêng thân)
+    const al = t => tan ? Math.max(0, 1 - (t - tan) / 8) : t > 66 ? Math.max(0, (80 - t) / 14) : Math.min(1, (t + 2) / 5);
+    add(80, t => { const k = al(t); if (k > .02) { if (t >= 13 && t < 24 || t >= QUAT && t < NO) bongVet(H, x, y, f, S, p, k * .97); else { H.length = 0; bong(x, y, f, S, p, k * .97); } } }, null, 1); add(80, t => { if (bat && t < NO + 2 && !tan) bong(x, y, f, S, p, al(t), 'tren'); });
+    add(80, t => { if (t >= 13 && t < 22 && !tan) lowres(q => { for (let i = 0; i < 7; i++) { const n = (noise(i + t) - .5) * 150, L = 70 + noise(i) * 90; cutLine(q, x - 60 * f + n * .5, y - 90 + n, L, 3, .75 * f, i % 2 ? '#c79bff' : '#ffffff'); } }); }, t => {
+      if (!tan && t < QUAT && !con(a, 'ki')) { tan = t; bat = 0; } if (tan) return; if (t < NGOAM && v.hp > 0 && Math.abs(v.x - X) < 170) X = lerp(X, v.x, .4); const cy = GY - 74 - (v.alt || 0);
+      if (t < 13) { const u = ease(t / 12); x = lerp(x0, x0 - 34 * f, u); y = lerp(y0, Math.max(120, y0 - 96), u); p = { torso: -20, roar: .35 + u * .7, glow: 1, t: [px(-96, -186), px(78, -196)] }; if (t === 5) keu('gamquy', { v: .9, p: .95, x }); return; }
+      if (t < NGOAM) { if (t === 13) A = [x, y]; const u = ((t - 12) / (NGOAM - 12)) ** 1.5; x = lerp(A[0], X - moc[0] * S * f, u); y = lerp(A[1], cy - moc[1] * S, u) - Math.sin(u * 3.14) * 18; p = { torso: 34, roar: 1.1, glow: 1, t: [px(24, -64), px(104, -74)] }; return; }
+      if (t === NGOAM) { bat = gan(X, 104, 220, v) && trung(a, 34, { tu: X - f * 40 }) ? 1 : 0; shake = 12; stop = 3; keu('gamquy', { v: .5, p: 1.5, x: X }); xk = x; if (!bat) { clawMark(X, GY - 70, f, .9); dust(X, GY, 12, f, 9); } else BOPHIM.cham(...nguc(v), 44, f, '#c79bff'); }
+      if (!bat) { if (t > NGOAM + 6) { x = lerp(x, a.x - 7 * a.face, .16); y = lerp(y, GY - a.alt - 125, .16); p = { roar: .2 }; if (t > 40) tan = t; } return; }
+      if (v.hp <= 0) { bat = 0; tan = t; return; }
+      if (t < QUAT) { const u = ease(clamp((t - NGOAM - 2) / 20, 0, 1)), lac = t > 28 ? Math.sin((t - 28) / 7 * 6.283) * Math.min(1, (t - 28) / 5) : 0; x = lerp(xk, clamp(xk + 26 * f, 90, W - 90), u) + lac * 13 * f; y = lerp(GY - 74 - moc[1] * S, GY - 252, u) + Math.abs(lac) * 5; const kep = t < 24 ? .25 : .5 + .28 * Math.cos((t - 28) / 7 * 6.283); p = { torso: 4 + lac * 24, roar: kep, glow: 1, rage: 0, t: [px(-60 - lac * 20, -120), px(82 + lac * 14, -92)] };
+        if (t === 31 || t === 38 || t === 45) { trung(a, 34, { tu: x - f * 30 }); shake = 9; BOPHIM.cham(...nguc(v), 32, t % 2 ? f : -f, '#c79bff'); } if (t === 46) A = [x, y]; }
+      else if (t <= NO) { if (t === QUAT) A = [x, y]; const u = ((t - QUAT + 1) / (NO - QUAT + 1)) ** 1.7; x = lerp(A[0], clamp(A[0] + 74 * f, 70, W - 70), u); y = lerp(A[1], GY - 88, u); p = { torso: 38, roar: .3, glow: 1, t: [px(30, -52), px(106, -60)] }; }
+      if (t < NO) { giu(v); const to = (BS.to || 0) * .45 * R, mx = 12 * Math.cos(to) + 26 * Math.sin(to), my = 26 * Math.cos(to) - 6 * Math.sin(to); v.x = lerp(v.x, x + (mx - 7) * S * f, .6); v.alt = Math.max(0, lerp(v.alt || 0, GY - 62 - (y + my * S), .6)); }
+      if (t === NO) { bat = 0; const Z = clamp(x + 30 * f, 40, W - 40); v.alt = 1; flash = 8; inv(3); stop = 5; shake = 40; punch(.12, 18, Z, GY - 60); blast(Z, GY - 30, 165, PAL.chu, {}); BOPHIM.no(Z, 1, '#b57bff', '#43207f'); dust(Z, GY, 16, 0, 12); trung(a, 139, { kind: 'launch', kb: 9, tu: Z - f * 40 }); }
+      if (t > NO) { p = { torso: t < 64 ? 24 : 0, roar: t < 64 ? 1 : .3, glow: 1, t: t < 64 ? [px(-40, -30), px(104, -30)] : HOV.t }; if (t > 62) { x = lerp(x, a.x - 7 * a.face, .14); y = lerp(y, GY - a.alt - 125, .14); } }
+    });
   };
-  const SX = 3.3;
 
   const GOC = { sj: A2.sj.k.map(k => ({ ...k[1] })), kj: A2.kj.k.map(k => ({ ...k[1] })), wu: A2.wu.k.map(k => ({ ...k[1] })), u: A2.u.k.map(k => ({ ...k[1] })), i: A2.i.k.map(k => ({ ...k[1] })) }; // dáng cũ đã đúng khớp, mượn lại
   const DUNG = { flip: 1, y: 0, x: 0, t: HOV.t, open: HOV.open, glow: 0 }, CHI = { ...DUNG, ...LUNGE, torso: 16, head: -6, aF: 86, fF: 90, sa: 90, aB: -58, fB: -34 }, CAM = { ...GOC.sj[1], x: 0, y: 0, glow: 0 }, GIO = { ...DUNG, ...LOW, torso: -10, head: -8, aF: 150, fF: 178, sa: 200, aB: 118, fB: 160 }, BO = { ...DUNG, ...LUNGE, torso: 28, head: -8, aF: 50, fF: 46, sa: 34, aB: 34, fB: 38 };
@@ -187,12 +199,9 @@
     ku: { n: 'Quỷ Luân', k: [
       [7, { ...BAY, torso: -12, aF: 140, fF: 172, sa: 212, glow: 1, ...AN }, { kit: 'quyLuan', fn: a => treo(a, 30, .46) }], [6, { ...BAY, torso: 24, aF: 52, fF: 44, sa: 30, glow: 1, ...AN }],
       [28, { ...BAY, torso: 16, aF: 60, fF: 66, sa: 58, ...AN }], [8, { ...BAY, torso: 6, aF: 36, fF: 44, sa: 40 }]] },
-    ki: { n: 'Quỷ Diện Giáng', k: [
-      [16, { ...BAY, torso: -12, aF: 150, fF: 178, sa: 214, glow: 1, ...AN }, { say: 'Cúi đầu.', dark: 60, fn(a) { treo(a, 16, .86); keu('gamquy', { v: .9, x: a.x }); add(16, t => { if (a.an !== 'ki') return; const u = ease(Math.min(1, t / 11)); matQuy(a.x + 6 * a.face, GY - a.alt - 40, a.face, SX * (.3 + .7 * u), 4 + t * .4, t, .95 * u); }); } }],
-      [60, { ...BAY, torso: 24, aF: 28, fF: 20, sa: 8, glow: 1, ...AN }, { fn: a => lao(a, { v: 17, ve: (t, x, y) => { for (const d of [-74, -40, 44, 78]) line(x + d, y - 190, x + d, y - 330 + Math.abs(d), 4, d % 4 ? '#b57bff' : '#ffffff'); matQuy(x + 14 * a.face, y + 4, a.face, SX, 11 + Math.sin(t) * 1.5, t); }, xong(b, x) {
-        const X = clamp(x + 14 * b.face, 40, W - 40); flash = 8; inv(3); stop = 5; shake = 40; punch(.12, 18, X, GY - 60); add(30, t => { if (t < 16) matQuy(X, GY + 26 + t * 1.3, b.face, SX * (1 + t * .012), Math.max(0, 9 - t * 3), t, 1 - Math.max(0, t - 6) / 10); }); // cắn phập xuống sàn rồi tan
-        blast(X, GY - 40, 165, PAL.chu, {}); BOPHIM.no(X, 1, '#b57bff', '#43207f'); if (gan(X, 175, 230)) trung(b, 275, { kind: 'launch', kb: 9, tu: X }); } }) }],
-      [26, { ...CAM, ...AN }], [8, { ...DUNG }]] },
+    ki: { n: 'Nuốt Chửng', k: [
+      [13, { ...BAY, torso: -12, aF: 150, fF: 178, sa: 214, glow: 1, ...AN }, { say: 'Ăn đi.', dark: 60, kit: 'nuot', fn: a => treo(a, 46, .9) }], [9, { ...BAY, torso: 24, aF: 52, fF: 44, sa: 30, glow: 1, ...AN }],
+      [28, { ...BAY, torso: 4, aF: 118, fF: 150, sa: 196, glow: 1, ...AN }], [10, { ...BAY, torso: 26, aF: 30, fF: 22, sa: 10, glow: 1, ...AN }], [16, { ...CAM, ...AN }], [8, { ...DUNG }]] },
     wi: { n: 'Thiên Thủ', armor: 2, k: [
       [12, { ...DUNG, ...LOW, ...SEAL2, glow: 1 }, { say: 'Nghìn tay, một ý.', dark: 90, shake: 4 }], [66, { ...DUNG, ...LOW, ...SEAL2, torso: 6, ...AN }, { kit: 'thienThu' }], [12, { ...DUNG, ...WIDE, torso: 4, aF: 40, fF: 80, aB: -40, fB: 10, noSword: 1 }], [6, { ...DUNG }]] }
   });

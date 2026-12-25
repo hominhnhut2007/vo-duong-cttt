@@ -1,5 +1,5 @@
-# DEEKAY bản mới: cắt từ ảnh mẫu src/mau_deekay.png (đã tách nền, 864x1152) thành 11 mảnh theo khớp, rút về pixel sân (K), ghép vào atlas trong rig.js thay cho con cũ.
-# Tay ba đốt: vai -> khuỷu -> cổ tay -> bàn tay vuốt. In ra khung xương DK để dán vào linh.js. Chạy lại được nhiều lần.
+# DEEKAY bản mới: cắt từ ảnh mẫu src/mau_deekay.png (đã tách nền, 864x1152) thành các mảnh: tóc, mặt nạ, hàm, thân, đuôi khói, hai cánh tay liền khối, rút về pixel sân (K), ghép vào atlas trong rig.js thay cho con cũ.
+# Cánh tay là một mảnh liền vai -> đầu vuốt, linh.js uốn cong ở khuỷu và cổ tay như da thật nên không hở khớp. In ra khung xương DK để dán vào linh.js. Chạy lại được nhiều lần.
 import re, base64, io, os, sys
 import numpy as np, cv2
 from PIL import Image
@@ -35,23 +35,29 @@ thanA = than & (fg | (che & poly((210, 300), (600, 315), (604, 395), (550, 410),
 sang = rgb.max(2) > 104; banL &= (cv2.dilate(sang.astype(np.uint8), np.ones((11, 11), np.uint8)) > 0) & ~poly((200, 880), (222, 900), (236, 960), (262, 990), (290, 985), (290, 900), (240, 850)) | poly((60, 795), (150, 795), (190, 860), (180, 920), (60, 1000)) | poly((150, 820), (215, 850), (262, 985), (236, 975), (180, 880))
 khoi = poly((192, 905), (228, 960), (290, 995), (300, 1052), (262, 1068), (225, 1040), (206, 985)); banL &= ~khoi
 HM = rgb.copy(); HM[rang & (yy > 330)] = (22, 9, 30); HM[(ham) & (yy < 392) & (xx > 432)] = (22, 9, 30)
-def cap(m, *C): # chỏm tròn ở khớp cho hai đốt chồng lên nhau, xoay không hở
-    for c, r in C: m = m | (dia(c, r) & fg)
-    return m
+# ---- đuôi khói: mọi thứ tối hoặc tím đậm từ eo trở xuống, bỏ quầng trắng của nền ảnh, bịt lỗ thủng
+lum = rgb.mean(2); sat = rgb.max(2) - rgb.min(2); tay_ = cv2.dilate(((banL & (lum > 96)) | (canL & (xx < 150))).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+vd = poly((150, 566), (404, 566), (480, 660), (520, 760), (540, 720), (560, 690), (640, 690), (690, 800), (706, 900), (706, 1010), (560, 1110), (330, 1128), (150, 1100), (140, 860), (120, 640))
+D0 = vd & (al > 40) & ~tay_ & ((lum < 88) | ((sat > 40) & (lum < 150))) & ((yy > 652) | (lum < 74)); D0 = cv2.morphologyEx(D0.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)) > 0
+goc = poly((150, 880), (290, 850), (400, 880), (480, 960), (440, 1040), (280, 1060), (170, 1030)); D0 |= goc # chỗ bàn tay che: bù khói đen để tay nhấc lên không hở
+n_, lb_, st_, _ = cv2.connectedComponentsWithStats(D0.astype(np.uint8)); D0 = np.isin(lb_, [q for q in range(1, n_) if st_[q, 4] > 240])
+n_, lb_, st_, _ = cv2.connectedComponentsWithStats((~D0).astype(np.uint8), connectivity=4); D0 |= np.isin(lb_, [q for q in range(1, n_) if st_[q, 4] < 700])
+DM = rgb.copy(); xau = D0 & ((lum > 128) | tay_ | (al < 120)); nho = cv2.resize(DM.astype(np.uint8), None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA); mn = cv2.dilate(cv2.resize(xau.astype(np.uint8), (nho.shape[1], nho.shape[0]), interpolation=cv2.INTER_NEAREST), np.ones((3, 3), np.uint8)); bu = cv2.resize(cv2.inpaint(nho, mn, 5, cv2.INPAINT_TELEA), (w, h)).astype(np.float32); DM[xau] = bu[xau] * np.minimum(1, 34 / np.maximum(1, bu[xau].mean(-1, keepdims=True))); van = np.clip((sat - 34) / 40, 0, 1)[..., None] * (~xau)[..., None]; DM = DM * (1 - van) + (DM * np.array([1.12, .82, 1.5]) + np.array([14, 0, 26])) * van # vân tím rực hơn trên nền khói đen
+fgD = D0
+taL = (bapL | canL | banL) & fg & ~((yy > 1000) & (xx > 262)); taR = (bapR | (canR & ~((yy > 664) & (xx < 600))) | banR) & fg & ~ham & ~mat
 P = { # tên: (mặt nạ, điểm xoay, ảnh)
- 'dhair': (toc & fg & ~mat, J['co'], rgb), 'dbody': (thanA, J['eo'], B), 'dmask': (mat & fg | so, J['co'], rgb), 'djaw': (ham & ~(so & (yy < 330)), J['co'], HM),
- 'duL': (cap(bapL & fg, (J['khuyuL'], 40)), J['vaiL'], rgb), 'dfL': (cap(canL & fg, (J['khuyuL'], 40), (J['coL'], 34)), J['khuyuL'], rgb), 'dhL': (banL & fg, J['coL'], rgb),
- 'duR': (cap(bapR & fg & ~ham & ~mat, (J['khuyuR'], 34)), J['vaiR'], rgb), 'dfR': (canR & fg & ~((yy > 664) & (xx < 600)), J['khuyuR'], rgb), 'dhR': (banR & fg, J['coR'], rgb) }
+ 'dhair': (toc & fg & ~mat, J['co'], rgb), 'dbody': (thanA, J['eo'], B), 'dtail': (D0, J['eo'], DM), 'dmask': (mat & fg | so, J['co'], rgb), 'djaw': (ham & ~(so & (yy < 330)), J['co'], HM),
+ 'darL': (taL, J['vaiL'], rgb), 'darR': (taR, J['vaiR'], rgb) }
 nen = cv2.resize(fg.astype(np.float32), None, fx=K, fy=K, interpolation=cv2.INTER_AREA)
 def rut(m, piv, im): # rút về pixel sân, làm nét, đậm màu tím, viền tối ở mép ngoài thật (mép cắt ở khớp thì không viền)
-    M = np.float32([[K, 0, 40.5 - piv[0] * K + 60], [0, K, 40.5 - piv[1] * K + 160]]); W = (300, 330); a = m.astype(np.float32); f = 5
+    M = np.float32([[K, 0, 40.5 - piv[0] * K + 60], [0, K, 40.5 - piv[1] * K + 160]]); W = (330, 380); a = m.astype(np.float32); f = 5
     big = cv2.warpAffine(np.dstack([im * a[..., None] / 255, a]), np.float32([[K * f, 0, M[0, 2] * f], [0, K * f, M[1, 2] * f]]), (W[0] * f, W[1] * f), flags=cv2.INTER_AREA); s = cv2.resize(big, W, interpolation=cv2.INTER_AREA)
-    A = s[..., 3]; c = s[..., :3] / np.maximum(A, .02)[..., None] * 255; bl = cv2.GaussianBlur(c, (0, 0), 1); c = np.where(A[..., None] > .4, c + .5 * (c - bl), c); c = (c - 128) * 1.1 + 120; l = c.mean(2, keepdims=True); c = np.clip(l + (c - l) * 2.0, 0, 255); on = A > .46
+    A = s[..., 3]; c = s[..., :3] / np.maximum(A, .02)[..., None] * 255; bl = cv2.GaussianBlur(c, (0, 0), 1); c = np.where(A[..., None] > .4, c + .5 * (c - bl), c); c = (c - 128) * 1.1 + 120; l = c.mean(2, keepdims=True); c = np.clip(l + (c - l) * (1.75 if m is D0 else 2.0), 0, 255); on = A > .46
     n, lb, st, _ = cv2.connectedComponentsWithStats(on.astype(np.uint8), connectivity=8)
     for i in range(1, n):
         if st[i, 4] < 24: on[lb == i] = False
     o = np.zeros((W[1], W[0], 4), np.uint8); o[..., :3] = c; o[..., 3] = on * 255
-    F = cv2.warpAffine(fg.astype(np.float32), M, W, flags=cv2.INTER_AREA) if m is not thanA else cv2.warpAffine((fg | thanA).astype(np.float32), M, W, flags=cv2.INTER_AREA)
+    F = cv2.warpAffine(fg.astype(np.float32), M, W, flags=cv2.INTER_AREA) if m is not thanA and m is not D0 else cv2.warpAffine((D0 if m is D0 else fg | thanA).astype(np.float32), M, W, flags=cv2.INTER_AREA)
     r = cv2.dilate(on.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_CROSS, (3, 3))).astype(bool) & ~on & (F < .5); o[r] = (24, 13, 34, 255); return o, 100, 200
 out = {n: rut(*v) for n, v in P.items()}
 # ---- hốc mắt: tím sáng; bản G (gầm, ra chiêu): mắt trắng, vết nứt mặt nạ rực tím
@@ -70,6 +76,7 @@ def mat_(o, G):
 crop = {}
 out['dmaskG'] = (out['dmask'][0].copy(), *out['dmask'][1:])
 for n, (a, X, Y) in out.items(): q, p = np.where(a[..., 3] > 0); x0, y0 = p.min(), q.min(); crop[n] = (a[y0:q.max() + 1, x0:p.max() + 1], int(X - x0), int(Y - y0))
+a, X, Y = crop['darL']; crop['darR'] = (a[:, ::-1].copy(), a.shape[1] - 1 - X, Y) # tay phải trong ảnh đang gập gắt, duỗi ra là méo: dùng tay trái (gần thẳng) lật gương
 # bảng màu chung cho cả con
 al_ = np.concatenate([a[a[..., 3] > 0][:, :3] for a, _, _ in crop.values()]); bang = Image.fromarray(al_[None].astype(np.uint8)).quantize(56, method=Image.Quantize.MEDIANCUT, dither=0); N = np.asarray(bang.convert('RGB'))[0]; i = 0
 for n, (a, X, Y) in crop.items(): k = a[..., 3] > 0; c = int(k.sum()); a[k, :3] = N[i:i + c]; i += c
@@ -77,7 +84,7 @@ crop['dmaskG'] = mat_(crop['dmaskG'], 1); crop['dmask'] = mat_(crop['dmask'], 0)
 # ---- ghép atlas
 s = open(RIG, encoding='utf8').read(); m = re.search(r"IMG\.src = 'data:image/png;base64,([^']+)'", s); im = Image.open(io.BytesIO(base64.b64decode(m[1]))).convert('RGBA'); mt = re.search(r"const SHEET = \{(.*?)\};", s)
 SH = {k: [int(v) for v in re.split(r',\s*', b)] for k, b in re.findall(r"(\w+): \[([^\]]+)\]", mt[1])}; A = np.asarray(im).copy()
-for n in ('dhair', 'dbody', 'dmask', 'dmaskG', 'djaw', 'duL', 'duR', 'dfL', 'dfR', 'dhL', 'dhR'):
+for n in ('dhair', 'dbody', 'dmask', 'dmaskG', 'djaw', 'dtail', 'darL', 'darR', 'duL', 'duR', 'dfL', 'dfR', 'dhL', 'dhR'):
     if n in SH: x, y, W, Q, _, _ = SH.pop(n); A[y:y + Q, x:x + W] = 0
 bot = max(v[1] + v[3] for v in SH.values()) + 1; X, Y, row = 0, bot, 0
 for n, (a, px, py) in sorted(crop.items(), key=lambda z: -z[1][0].shape[0]):
@@ -95,6 +102,6 @@ if len(sys.argv) > 1: # ảnh soi: từng mảnh, và ghép lại theo khung
         t = Image.fromarray(a, 'RGBA').resize((a.shape[1] * 4, a.shape[0] * 4), 0)
         if x + t.width > 1050: x = 8; y += r_ + 8; r_ = 0
         T.paste(t, (x, y), t); x += t.width + 8; r_ = max(r_, t.height)
-    pos = dict(dhair='co', dbody='eo', dmask='co', djaw='co', duL='vaiL', dfL='khuyuL', dhL='coL', duR='vaiR', dfR='khuyuR', dhR='coR')
-    for n in ('dhair', 'duR', 'dbody', 'djaw', 'dmask', 'dfR', 'dhR', 'duL', 'dfL', 'dhL'): a, px, py = crop[n]; c = J[pos[n]]; t = Image.fromarray(a, 'RGBA').resize((a.shape[1] * 3, a.shape[0] * 3), 0); T.paste(t, (int(1010 + round(c[0] * K - px) * 3), int(30 + round(c[1] * K - py) * 3)), t)
+    pos = dict(dhair='co', dbody='eo', dtail='eo', dmask='co', djaw='co', darL='vaiL', darR='vaiR')
+    for n in ('dhair', 'dbody', 'dtail', 'darL', 'djaw', 'dmask', 'darR'): a, px, py = crop[n]; c = J[pos[n]]; t = Image.fromarray(a, 'RGBA').resize((a.shape[1] * 3, a.shape[0] * 3), 0); T.paste(t, (int(1010 + round(c[0] * K - px) * 3), int(30 + round(c[1] * K - py) * 3)), t)
     T.save(sys.argv[1])
