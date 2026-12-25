@@ -29,7 +29,7 @@ function impactStar(x, y, r, dirX, col, two) {
   const spikes = Array.from({ length: 11 }, (_, i) => [i / 11 * 6.283 + rnd(-.2, .2), rnd(.55, 1.35)]);
   add(13, t => {
     const k = ease(Math.min(1, (t + 2) / 4)), fade = t > 5 ? 1 - (t - 5) / 8 : 1;
-    for (const [w, c, m] of [[11, two ? BLK : '#0d2a40', 1.12], [7, col, 1], [3, two ? '#ffd0c0' : WHITE, .72]]) for (const [a, len] of spikes) {
+    for (const [w, c, m] of [[11, two ? BLK : '#0d2a40', 1.12], [7, col, 1], [3, two ? '#fff0c0' : WHITE, .72]]) for (const [a, len] of spikes) {
       const R1 = r * len * k * m * (Math.cos(a) * dirX > .4 ? 1.7 : 1), i0 = t > 4 ? R1 * (t - 4) / 9 : 0;
       line(x + Math.cos(a) * i0, y + Math.sin(a) * i0, x + Math.cos(a) * R1, y + Math.sin(a) * R1, Math.max(1, Math.round(w * fade)), c);
     }
@@ -50,7 +50,7 @@ function impact(v, a, dmg, kind, soft) {
   dust(v.x, GY, big ? 12 : 5, d, big ? 9 : 6);
   punch(clamp(dmg / 900, .025, .14), big ? 16 : 9, v.x, y);
   shake = Math.max(shake, clamp(dmg / 6, 4, 22) | 0);
-  if (dmg >= 80) { debris(v.x, GY - 6, 7); add(5, t => { g.fillStyle = two ? `rgba(20,2,6,${.5 - t * .09})` : `rgba(4,10,20,${.5 - t * .09})`; g.fillRect(-60, -60, W + 120, H + 120); for (let i = 0; i < 18; i++) { const n = i * .349 + .1, r0 = 130 + (i * 37 % 90); line(v.x + Math.cos(n) * r0, y + Math.sin(n) * r0, v.x + Math.cos(n) * 620, y + Math.sin(n) * 620, i % 3 ? 2 : 5, two ? (i % 2 ? RED : '#ffe0d8') : (i % 2 ? WIND : WHITE)); } }, null, 1); }
+  if (dmg >= 80) { debris(v.x, GY - 6, 7); add(5, t => { g.fillStyle = two ? `rgba(30,14,2,${.5 - t * .09})` : `rgba(4,10,20,${.5 - t * .09})`; g.fillRect(-60, -60, W + 120, H + 120); for (let i = 0; i < 18; i++) { const n = i * .349 + .1, r0 = 130 + (i * 37 % 90); line(v.x + Math.cos(n) * r0, y + Math.sin(n) * r0, v.x + Math.cos(n) * 620, y + Math.sin(n) * 620, i % 3 ? 2 : 5, two ? (i % 2 ? RED : '#fff0c0') : (i % 2 ? WIND : WHITE)); } }, null, 1); }
   if (kind === 'down' || kind === 'launch') crack(v.x, dmg >= 60, two ? RED : WIND);
   return clamp(4 + dmg / 14, 4, 13) | 0;
 }
@@ -71,12 +71,23 @@ function ghosts(a) {
   h.push({ x: a.x, pose: a.pose, form: a.form }); if (h.length > 7) h.shift();
 }
 const toStage = (a, h) => [a.x + h[0] * SPRK * a.face, GY - a.alt + h[1] * SPRK];
+/* Vệt múa giáo: dải sáng vàng theo đường mũi giáo đi, như quỹ đạo mặt trời. Nội suy theo góc nên xoay nhanh vẫn tròn. Càng nhiều nấc vệt càng dài, đủ 5 nấc thì trắng vàng */
+function ghiVet(a) { // mỗi nhịp ghi một điểm, gọi từ Actor.step
+  const L = a.tips || (a.tips = []), p = a.pose; if (!p.tip) joints(p, 2); const on = MUA.test(a.an) && !a.away && (p.sp ?? 1) > .5 && p.goc !== undefined; L.push(on ? { x: a.x + p.hand2[0] * SPRK * a.face, y: GY - a.alt + p.hand2[1] * SPRK, a: p.goc, f: a.face } : { x: 0, y: 0, f: 0 }); while (L.length > 9 + (a.heat || 0)) L.shift();
+}
+function vetGiao(a) {
+  let L = a.tips; if (!L || !L.length) return; const p = a.pose; if (L[L.length - 1].f && p.tip) L = [...L, { x: a.x + p.hand2[0] * SPRK * a.face, y: GY - a.alt + p.hand2[1] * SPRK, a: p.goc, f: a.face }]; // nối tới đúng chỗ mũi giáo đang vẽ
+  const dau = L.findIndex(v => v.f); if (dau < 0) return; L = L.slice(dau); const n = L.length; if (n < 2) return; const hot = (a.heat || 0) >= 5, C = hot ? ['#ffb020', '#ffe07a', '#fff8d8', '#ffffff'] : ['#f79412', '#ffc02a', '#ffe48a', '#fffbe0'];
+  lowres(q => { for (let i = 1; i < n; i++) { const A = L[i - 1], B = L[i]; if (!A.f || A.f !== B.f) continue; let d = ((B.a - A.a) % 360 + 540) % 360 - 180; const go = Math.hypot(B.x - A.x, B.y - A.y); if (Math.abs(d) < 3 && go < 5) continue; const m = Math.max(1, Math.ceil(Math.abs(d) / 14));
+    for (let j = 0; j < m; j++) { const at = (u, r) => { const an = (A.a + d * u) * R; return [lerp(A.x, B.x, u) + Math.sin(an) * r * A.f, lerp(A.y, B.y, u) + Math.cos(an) * r]; }, u0 = j / m, u1 = (j + 1) / m, ue = u1 + .07 / m, k0 = (i - 1 + u0) / (n - 1), k1 = (i - 1 + u1) / (n - 1), w = z => (hot ? 40 : 30) * z; q.globalAlpha = Math.min(1, k1 * 1.15);
+      for (const [c, s, o] of [[C[k1 > .75 ? 1 : 0], 1, 0], [C[k1 > .6 ? 2 : 1], .6, 0], [C[3], .22, 0]]) poly(q, [at(u0, REACH + 1), at(ue, REACH + 1), at(ue, REACH - w(k1) * s), at(u0, REACH - w(k0) * s)], c); } } q.globalAlpha = 1; });
+}
 // hiệu ứng luôn đi theo người: vệt quét của mũi giáo, nấc Tiếng Cười / Nhiệt trên đầu, thanh Giận còn lại ở dạng 2
 function handWisps(a) {
   if ((a.pose.al ?? 1) < .3) return; const x = a.x + (a.pose.x || 0) * SPRK * a.face, top = GY - a.alt - (a.form === 2 ? 160 : 142);
-  if (a.form === 2 && !a.away) { const L = a.tips || (a.tips = []), [tx, ty] = tipAt(a), on = /^(j\d|sj|kj|wj|su|u)$/.test(a.an) && a.pose.sp !== 0; if (a.tipT !== T) { a.tipT = T; if (on) L.push({ x: tx, y: ty }); else L.shift(); if (L.length > 7) L.shift(); }
-    for (let i = 1; i < L.length; i++) { const k = i / L.length; if (Math.hypot(L[i].x - L[i - 1].x, L[i].y - L[i - 1].y) > 170) continue; g.globalAlpha = k * .75; line(L[i - 1].x, L[i - 1].y, L[i].x, L[i].y, 3 + k * 13, i % 2 ? RED : EMBER); line(L[i - 1].x, L[i - 1].y, L[i].x, L[i].y, 1 + k * 5, WHITE); } g.globalAlpha = 1; }
+  if (a.form === 2) vetGiao(a);
   if (['down', 'lose', 'launch', 'win'].includes(a.an)) return;
   if (a.form === 1) { if (a.lau) for (let i = 0; i < 3; i++) { const on = i < a.lau, px = x + (i - 1) * 15, py = top - (a.lau === 3 ? Math.abs(Math.sin(T / 6 + i)) * 4 : 0); if (on) { disc(px, py, 6, '#3a1410'); disc(px, py, 4.6, RAMP[a.el || 0][3]); disc(px - 1, py - 1, 2, RAMP[a.el || 0][5]); } else { disc(px, py, 5, 'rgba(20,10,16,.55)'); disc(px, py, 3, 'rgba(120,90,70,.6)'); } } }
-  else { const w = 54, k = clamp((a.ctx ?? 100) / 100, 0, 1), px = Math.round(x - w / 2), low = k < .25 && T % 20 < 10; g.fillStyle = '#1a0a0c'; g.fillRect(px - 2, top - 2, w + 4, 8); g.fillStyle = low ? '#ffffff' : '#f0521e'; g.fillRect(px, top, Math.round(w * k), 4); g.fillStyle = low ? '#ffffff' : '#ffb040'; g.fillRect(px, top, Math.round(w * k), 2); for (let i = 0; i < (a.heat || 0); i++) disc(px + 5 + i * 11, top - 8, 3.4, i < 3 ? '#ffb040' : '#ff5a20'); }
+  else { const w = 54, k = clamp((a.ctx ?? 100) / 100, 0, 1), px = Math.round(x - w / 2), low = k < .25 && T % 20 < 10; g.fillStyle = '#1a0a0c'; g.fillRect(px - 2, top - 2, w + 4, 8); g.fillStyle = low ? '#ffffff' : '#f79412'; g.fillRect(px, top, Math.round(w * k), 4); g.fillStyle = low ? '#ffffff' : '#ffe07a'; g.fillRect(px, top, Math.round(w * k), 2); for (let i = 0; i < 5; i++) { const X = px + 5 + i * 11, Y = top - 9, on = i < (a.heat || 0), full = a.heat >= 5; g.fillStyle = '#2a1408'; g.fillRect(X - 4, Y - 4, 9, 9); g.fillStyle = on ? full ? '#fffbe0' : '#ffd24a' : 'rgba(150,110,60,.55)'; g.fillRect(X - 2, Y - 2, 5, 5); if (on) { g.fillRect(X, Y - 5 - (full && T % 12 < 6 ? 1 : 0), 1, 11); g.fillRect(X - 5, Y, 11, 1); } } // nấc Thái Dương
+ }
 }
