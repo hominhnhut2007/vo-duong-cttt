@@ -251,7 +251,7 @@
     ] },
 
     /* mái nhà giữa Sài Gòn: các mái cao thấp khác nhau, bước qua bằng bậc bê tông */
-    pho: { buc: [[-290, 74, 154, 'gian', '#b0567e', '#5c3a66'], [-1214, 74, 150, 'gian', '#7a8ab0', '#46507a'], [888, 74, 156, 'gian', '#7a8ab0', '#46507a'], [-1240, 90, 52, 'khoi', '#8a8494', '#5a5468', '', 2], [-800, 120, 88, 'mai', '#c84a6a', '#ffe0c8'], [-150, 95, 52, 'khoi', '#8a5a88', '#5c3a66', '', 2], [70, 95, 92, 'khoi', '#4a6a94', '#2e4468', 'BỒN NƯỚC'], [820, 110, 56, 'khoi', '#8a5a88', '#5c3a66', '', 2], [1270, 90, 88, 'mai', '#3a8fb0', '#ffe0c8']],
+    pho: { buc: [[-290, 74, 154, 'gian', '#b0567e', '#5c3a66'], [-1214, 74, 150, 'gian', '#7a8ab0', '#46507a'], [888, 74, 156, 'gian', '#7a8ab0', '#46507a'], [-1240, 90, 52, 'khoi', '#8a8494', '#5a5468', '', 2], [-800, 120, 88, 'mai', '#c84a6a', '#ffe0c8'], [-150, 95, 52, 'khoi', '#c84a3a', '#7a2620', '', 2], [70, 95, 92, 'khoi', '#4a6a94', '#2e4468', 'BỒN NƯỚC'], [820, 110, 56, 'khoi', '#c84a3a', '#7a2620', '', 2], [1270, 90, 88, 'mai', '#3a8fb0', '#ffe0c8']],
       bac: 8, tong: [.86, .66, .88], dat: [[-1400, 0], [-1120, 0], [-980, 24], [-600, 24], [-450, 0], [430, 0], [650, 40], [980, 40], [1160, 8], [1400, 8]], layers: [
       [.12, 'pho-xa', (g, t, w) => { for (const [x, y] of [[w * .452, 36], [w * .33, 110], [w * .86, 104]]) if (S(t / 16 + x) > 0) O(g, x, y, 4, '#ff5a5a'); for (let i = 0; i < 16; i++) { const u = (t / 260 + i / 16) % 1; g.fillStyle = i % 2 ? '#ffe9a0' : '#ff8a5a'; g.fillRect(w * (.79 - u * .1), 372 - u * 96, 3, 3); } }],
       [1, (g, w, on) => { wall(g, on, w, 330, 40, '#8a5a78', '#d89a90');
@@ -279,7 +279,7 @@
     ] },
 
     /* phòng máy chủ: bục giữa có lõi AI, dốc sắt thoải xuống hai dãy tủ */
-    server: { buc: [[-1210, 76, 158, 'bay'], [380, 64, 156, 'bay'], [1210, 80, 152, 'gian', '#5a78c8', '#2e4078'], [-1000, 110, 88, 'bay'], [-820, 70, 48, 'bay'], [-270, 95, 54, 'khoi', '#39508a', '#22305c', 'GPU 01', 0], [270, 95, 54, 'khoi', '#39508a', '#22305c', 'GPU 02', 0], [0, 105, 92, 'bay'], [980, 120, 88, 'khoi', '#39508a', '#22305c', 'BACKUP', 0]],
+    server: { buc: [[-1210, 76, 158, 'bay', '#e0643a', '#7a2c1c'], [380, 64, 156, 'bay', '#e0643a', '#7a2c1c'], [1210, 80, 152, 'gian', '#e0643a', '#7a2c1c'], [-1000, 110, 88, 'bay', '#e0643a', '#7a2c1c'], [-820, 70, 48, 'bay', '#e0643a', '#7a2c1c'], [-270, 95, 54, 'khoi', '#e0643a', '#7a2c1c', 'GPU 01', 0], [270, 95, 54, 'khoi', '#e0643a', '#7a2c1c', 'GPU 02', 0], [0, 105, 92, 'bay', '#e0643a', '#7a2c1c'], [980, 120, 88, 'khoi', '#e0643a', '#7a2c1c', 'BACKUP', 0]],
       bac: 0, tong: [.86, .9, 1.04], dat: [[-1400, 0], [-640, 0], [-460, 28], [460, 28], [640, 0], [1400, 0]], layers: [
       [.16, 'server-xa'], [.42, 'server-gan', (g, t, w) => { for (let i = 0; i < 90; i++) if (S(t / (6 + i % 7) + i * 2.3) > .2) { g.fillStyle = LED[i % 5]; g.fillRect([-120, 200, 660, 980, 1520][i % 5] + 24 + rnd(i) * 250, 60 + rnd(i + 5) * 260, 4, 4); } }],
       [1, (g, w, on) => { const c = MID; g.fillStyle = '#080c22'; g.fillRect(0, -TOP, w, 104); for (let x = 0; x < w; x += 200) { B(g, x + 20, 4, 160, 12, '#dff6ff'); g.fillStyle = lin(g, 0, 16, 0, 300, [[0, 'rgba(160,220,255,.2)'], [1, 'rgba(160,220,255,0)']]); g.beginPath(); g.moveTo(x + 24, 16); g.lineTo(x + 176, 16); g.lineTo(x + 236, 300); g.lineTo(x - 36, 300); g.fill(); }
@@ -364,7 +364,7 @@
     ] },
 
     /* trạm không gian: bệ hạ cánh giữa, dốc thép lên hai khoang bên */
-    vutru: { buc: [[-1180, 76, 160, 'bay'], [370, 60, 158, 'bay', '#a8b4dc', '#454e80', '#ffb43a'], [1190, 76, 156, 'bay'], [-1000, 120, 92, 'bay'], [-790, 70, 50, 'bay'], [-280, 95, 54, 'bay'], [0, 100, 96, 'bay', '#a8b4dc', '#454e80', '#ffb43a'], [280, 95, 54, 'bay'], [1000, 120, 92, 'bay'], [790, 70, 50, 'bay']],
+    vutru: { buc: [[-1180, 76, 160, 'bay', '#f0a030', '#8a4a14'], [370, 60, 158, 'bay', '#f0a030', '#8a4a14'], [1190, 76, 156, 'bay', '#f0a030', '#8a4a14'], [-1000, 120, 92, 'bay', '#f0a030', '#8a4a14'], [-790, 70, 50, 'bay', '#f0a030', '#8a4a14'], [-280, 95, 54, 'bay', '#f0a030', '#8a4a14'], [0, 100, 96, 'bay', '#f0a030', '#8a4a14'], [280, 95, 54, 'bay', '#f0a030', '#8a4a14'], [1000, 120, 92, 'bay', '#f0a030', '#8a4a14'], [790, 70, 50, 'bay', '#f0a030', '#8a4a14']],
       bac: 0, dat: [[-1400, 36], [-640, 36], [-440, 0], [440, 0], [640, 36], [1400, 36]],
       san: (g, w) => { g.fillStyle = lin(g, 0, BACK, 0, LIP, [[0, '#4a5480'], [.35, '#6a76a6'], [1, '#434c78']]); g.fillRect(0, BACK, w, LIP - BACK); const Y = [366, 380, 398, 418, 440]; for (let r = 0; r < 4; r++) for (let x = (r % 2) * 50; x < w; x += 100) { g.fillStyle = '#262c4c'; g.fillRect(x, Y[r], 2, Y[r + 1] - Y[r]); g.fillRect(x, Y[r], 100, 2); g.fillStyle = 'rgba(210,226,255,.16)'; g.fillRect(x + 3, Y[r] + 2, 94, 2); g.fillStyle = '#262c4c'; for (const a of [7, 91]) g.fillRect(x + a, Y[r] + 6, 3, 3); } grain(g, 0, BACK, w, LIP - BACK, 700, 'rgba(20,24,50,.3)', 8);
         for (let x = 0; x < w; x += 28) P(g, [[x, 432], [x + 14, 432], [x + 6, 440], [x - 8, 440]], '#ffc83a', 0); g.fillStyle = '#2c3458'; g.fillRect(0, LIP, w, 90); for (let x = 0; x < w; x += 70) { B(g, x + 4, LIP + 6, 62, 34, '#39406a', 1.5); g.fillStyle = '#5a6488'; g.fillRect(x + 8, LIP + 9, 54, 2); } },
@@ -400,16 +400,9 @@
     for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; if (d[i + 3] > 200) d[i + 3] = 255; z = Math.imul(z, 1103515245) + 12345 | 0; const n = d[i + 3] > 200 ? (z >>> 16 & 15) * .8 - 6 : 0; for (let e = 0; e < 3; e++) d[i + e] = Math.round((d[i + e] * k[e] + n) / N) * N; } // thêm chút hạt cho đồ vẽ tay ăn với ảnh thật
     q.putImageData(im, 0, 0); return c;
   }
-  /* tô đậm bục cho khác hẳn đồ trang trí đứng không được: màu gắt hơn, viền tối dày, ngoài cùng một nét vàng sáng */
-  const damBuc = (q, X, w, ve) => {
-    const x0 = X - w - 40 & ~1, W0 = w * 2 + 80 & ~1, [c, g] = half(W0, H), n = c.width, h = c.height; g.translate(-x0, 0); ve(g);
-    const D = g.getImageData(0, 0, n, h), a = D.data, dac = new Uint8Array(n * h); for (let i = 0; i < n * h; i++) dac[i] = a[i * 4 + 3] > 200; // bóng đổ và luồng sáng trong mờ không tính vào viền
-    for (let y = 3; y < h - 3; y++) for (let x = 3; x < n - 3; x++) { const i = y * n + x; if (dac[i]) continue; let k = 9; for (let v = -3; v <= 3; v++) for (let u = -3; u <= 3; u++) if (dac[i + v * n + u]) k = Math.min(k, Math.hypot(u, v)); if (k < 3.2) a.set(k < 2.3 ? [22, 14, 34, 255] : [255, 214, 92, 255], i * 4); }
-    g.putImageData(D, 0, 0); q.save(); q.imageSmoothingEnabled = false; q.filter = 'saturate(1.3) contrast(1.12)'; q.drawImage(c, x0, -TOP, W0, H + TOP); q.restore();
-  };
   const half = (w, h) => { const c = mk(w >> 1, h + TOP >> 1), q = c.getContext('2d'); q.scale(.5, .5); q.translate(0, TOP); return [c, q]; };
   function build(id, L) {
-    const M = WIDE[id], w = Math.ceil(W + 2 * ROOM * L[0]), [c, q] = half(w, H); const on = onFor(q, id); L[1](q, w, on); if (L[0] === 1) for (const [x, n, cao, kieu, ...a] of [...M.buc].sort((a, b) => b[2] - a[2])) on(MID + x, () => damBuc(q, MID + x, n, g => BUC[kieu](g, MID + x, n, 412 - cao, ...a))); gom(c, M); L.cv = c; if (L[0] < 1) return;
+    const M = WIDE[id], w = Math.ceil(W + 2 * ROOM * L[0]), [c, q] = half(w, H); const on = onFor(q, id); L[1](q, w, on); if (L[0] === 1) for (const [x, n, cao, kieu, ...a] of [...M.buc].sort((a, b) => b[2] - a[2])) on(MID + x, () => { q.filter = 'brightness(.72) saturate(1.6) contrast(1.15)'; BUC[kieu](q, MID + x, n, 412 - cao, ...a); }); gom(c, M); L.cv = c; if (L[0] < 1) return;
     // mặt đất: vẽ phẳng một tấm, rồi nhấc từng cột theo độ cao
     const [f, z] = half(w, H + 80), fw = f.width, b = BACK + TOP >> 1, l = LIP + TOP >> 1;
     if (M.san) { M.san(z, w); gom(f, M); } else { z.setTransform(1, 0, 0, 1, 0, 0); const s = pic(id + '-san'), e = pic(id + '-bo'); for (let x = 0; x < fw; x += s.width) z.drawImage(s, x, b); for (let x = 0; x < fw; x += e.width) for (const y of [l, l + e.height, l + 2 * e.height]) z.drawImage(e, x, y); }
