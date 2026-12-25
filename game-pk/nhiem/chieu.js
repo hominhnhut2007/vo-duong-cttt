@@ -54,13 +54,13 @@
     /* K+U: bắn sợi tơ chéo xuống địch, chạy dọc sợi tơ, chân châm cháy dây như ngòi nổ, tới nơi đạp một cú */
     ku: { n: 'Dây Cháy Chậm', k: [
       [10, BANTO, { fn(a) {
-        const f = a.face, v = dm, BAN = 8; let Q = [v.x, GY - 58 - (v.alt || 0)], S = null, E, n = 9, dinh = 0; const L = []; toBan(); if ((Q[0] - a.x) * f > 340 || (Q[0] - a.x) * f < 40) Q = [a.x + 230 * f, GY - 30];
-        const tren = () => { const [x0, y0] = S || tay(a, 'B'), k = Math.atan2(Q[1] - y0, Q[0] - x0); return [x0 - Math.cos(k) * 460, y0 - Math.sin(k) * 460]; }; // đầu trên của sợi tơ, khuất ngoài màn
+        const f = a.face, v = dm, BAN = 8; let Q = [v.x, GY - 58 - (v.alt || 0)], S = null, E, n = 9, dinh = 0; const L = []; toBan(); const nham = (Q[0] - a.x) * f <= 340 && (Q[0] - a.x) * f >= 40, qy = () => Q[1] + (nham ? a.lech || 0 : 0); if (!nham) Q = [a.x + 230 * f, GY - 30]; // qy: chỗ vẽ đầu dây, dời theo bậc đất địch đứng (a.lech do dau/arena.js tính)
+        const tren = () => { const [x0, y0] = S || tay(a, 'B'), k = Math.atan2(qy() - y0, Q[0] - x0); return [x0 - Math.cos(k) * 460, y0 - Math.sin(k) * 460]; }; // đầu trên của sợi tơ, khuất ngoài màn
         dieu(a, { sau(t) { // sợi tơ và lửa nằm sau người
-            if (t <= BAN) return; const [fx0, fy0] = L[L.length - 1] || S, w = t % 2; thread(fx0, fy0 + 1, Q[0], Q[1], w, 2); // phía trước: dây còn nguyên
+            if (t <= BAN) return; const [fx0, fy0] = L[L.length - 1] || S, w = t % 2; thread(fx0, fy0 + 1, Q[0], qy(), w, 2); // phía trước: dây còn nguyên
             const M = tren(), k = uq(t, BAN, BAN + 20); if (k < 1) { g.globalAlpha = 1 - k; pxl([M, S], 2, '#3a2420'); g.globalAlpha = 1; } // phía sau: dây đã thành than
             L.forEach(([x, y], i) => { const u = (L.length - i) / 20; if (u < 1) tongue(x, y + 3, 34 * (1 - u) + 6, 8 * (1 - u) + 2, t * .8 + i * 2); }); disc(fx0 - 5 * f, fy0, 6, LUA[2]); disc(fx0 - 5 * f, fy0, 3, LUA[0]); },
-          ve(t) { if (t > BAN) return; const [hx, hy] = tay(a, 'B'), k = ease(Math.min(1, t / 5)), M = tren(); thread(hx, hy, lerp(hx, Q[0], k), lerp(hy, Q[1], k), 6 * (1 - k), 2); if (k >= 1) { mesh(Q[0], Q[1], 13, 8, 2); } g.globalAlpha = uq(t, 3, 7); pxl([M, [hx, hy]], 2, TO[1]); g.globalAlpha = 1; },
+          ve(t) { if (t > BAN) return; const [hx, hy] = tay(a, 'B'), k = ease(Math.min(1, t / 5)), M = tren(); thread(hx, hy, lerp(hx, Q[0], k), lerp(hy, qy(), k), 6 * (1 - k), 2); if (k >= 1) { mesh(Q[0], qy(), 13, 8, 2); } g.globalAlpha = uq(t, 3, 7); pxl([M, [hx, hy]], 2, TO[1]); g.globalAlpha = 1; },
           nhip(t) {
             if (t <= BAN) { len(a, Math.max(126, a.alt)); if (t === 5 && gan(Q[0], 62, 260) && v.an !== 'dash') dinh = 1; if (t === BAN) { S = [a.x, GY - a.alt]; if (dinh) Q = [v.x, GY - 58 - (v.alt || 0)]; n = clamp(Math.round(Math.abs(Q[0] - a.x) / 14), 8, 22); whoosh(); } return; }
             if (dinh && v.an !== 'dash') Q = [lerp(Q[0], v.x, .5), lerp(Q[1], GY - 58 - (v.alt || 0), .5)]; // tơ dính vào người thì địch đi đâu dây theo đó
@@ -146,16 +146,17 @@
       [6, { ...CUOI, torso: 8, tR: 84, kR: -40 }, { fn: a => BOPHIM.treo(a, 18) }],
       [10, CUOI, { fn(a) {
         const f = a.face, v = dm, d = (v.x - a.x) * f, KHOA = 91, TOI = 112, k0 = { ...IDLE, ...CUOI, torso: 8, tR: 84, kR: -40 }, k1 = { ...IDLE, ...CUOI }; whoosh(); kickArc(a, k0, k1, 0); a.pose = k1; const X0 = a.x, A0 = a.alt; add(16, t => ghostAt(a, X0 + 6 * f, A0, f, k1, .5 * (1 - t / 16), 'rgba(255,190,90,.6)'));
-        if (d < -40 || d > 470 || v.hp <= 0) return; let X = v.x, Y = v.alt || 0; tieng('set', v.x, .5);
-        add(TOI, t => { if (t < KHOA) return; const q = uq(t, KHOA, TOI) ** 2, gx = X - lerp(330, 52, q) * f, my = GY - Y - lerp(46, 14, q) - 46; for (let i = 0; i < 4; i++) tri([[gx + 6 * f, my - 26 + i * 6], [gx - (190 - i * 40) * f, my - 44 + i * 11], [gx + 6 * f, my + 26 - i * 6]], [SET[0], '#f07a12', SET[1], SET[2]][i]); for (const o of [-24, 4, 26]) zap(gx - 230 * f, my - 46 + o, gx - 16 * f, my + o * .6, o === 4 ? 4 : 2, t + o, 15); }, () => { }, 1); // đuôi sét sáng nằm sau mọi người: cú đá nổi hẳn khỏi nền mà không che mặt ai
-        add(TOI + 14, t => { const cho = t < TOI, x = t < KHOA ? v.x : X, y = GY - 74 - (t < KHOA ? v.alt || 0 : Y);
+        if (d < -40 || d > 470 || v.hp <= 0) return; let X = v.x, Y = v.alt || 0, dl = a.lech || 0; tieng('set', v.x, .5); // dl: địch đứng cao thấp hơn mình bao nhiêu px, khoá cùng lúc với X
+        const theoDat = ve => t => { if (t < KHOA) dl = a.lech || 0; g.save(); g.translate(0, dl); ve(t); g.restore(); };
+        add(TOI, theoDat(t => { if (t < KHOA) return; const q = uq(t, KHOA, TOI) ** 2, gx = X - lerp(330, 52, q) * f, my = GY - Y - lerp(46, 14, q) - 46; for (let i = 0; i < 4; i++) tri([[gx + 6 * f, my - 26 + i * 6], [gx - (190 - i * 40) * f, my - 44 + i * 11], [gx + 6 * f, my + 26 - i * 6]], [SET[0], '#f07a12', SET[1], SET[2]][i]); for (const o of [-24, 4, 26]) zap(gx - 230 * f, my - 46 + o, gx - 16 * f, my + o * .6, o === 4 ? 4 : 2, t + o, 15); }), () => { }, 1); // đuôi sét sáng nằm sau mọi người: cú đá nổi hẳn khỏi nền mà không che mặt ai
+        add(TOI + 14, theoDat(t => { const cho = t < TOI, x = t < KHOA ? v.x : X, y = GY - 74 - (t < KHOA ? v.alt || 0 : Y);
           if (cho) { const k = t < 8 ? 1.7 - .7 * ease(t / 8) : 1, gap = t > KHOA - 26 && t % 6 < 3; seven(x, y - 62, 34 * k, 1, 1, t >> 2, .16); seven(x, y - 62, 34 * k, uq(t, 6, 48), uq(t, 48, KHOA), t >> 1, gap ? .6 : 1); if (t % 9 < 2) shock(x, y - 62, 2, 26, 3); } // số 7 viết dần: viết xong nét chéo là cú đá tới
           if (t >= KHOA) { const u = uq(t, KHOA, TOI), q = u * u, gx = X - lerp(330, 52, q) * f, gy = Y + lerp(46, 14, q), al = cho ? Math.min(1, (t - KHOA + 1) / 4) : 1 - (t - TOI) / 14;
             if (cho && t % 4 < 2) oval(X, GY + 2, 34 - 14 * u, 6, 0, 2, SET[1]);
             for (let i = 2; i > 0; i--) if (cho) danAnh(anhSan('muonmo', f, DIVE, 'rgba(255,150,40,.7)'), gx - i * (12 + 24 * q) * f, gy + i * 4, f, .4 - i * .12);
-            danAnh(anhSan('muon', f, DIVE, null, 'rgb(255,226,140)'), gx, gy, f, al); } }, // viền sáng quanh người rõ nét
-          t => { if (t === KHOA) { X = v.x; Y = v.alt || 0; tieng('xe', X, .7); } if (t !== TOI || a.hp <= 0 || v.hp <= 0 || over) return; const l = a.landed, an = a.an; tieng('sut', X, .8); shock(X, GY - 66 - Y, 5, 46, 9);
-            if (Math.abs(v.x - X) < 54 && Math.abs((v.alt || 0) - Y) < 70 && trung(a, 140, { kind: 'down', kb: 5, tu: X - 30 * f })) { star7(X, GY - 70 - Y, 40); embers(X, GY - 70 - Y, 14, f > 0 ? 0 : 3.14, .9, 9, 2); } if (an !== 'ku') a.landed = l; }); a.muon = fx[fx.length - 1];
+            danAnh(anhSan('muon', f, DIVE, null, 'rgb(255,226,140)'), gx, gy, f, al); } }), // viền sáng quanh người rõ nét
+          t => { if (t === KHOA) { X = v.x; Y = v.alt || 0; tieng('xe', X, .7); } if (t !== TOI || a.hp <= 0 || v.hp <= 0 || over) return; const l = a.landed, an = a.an; tieng('sut', X, .8); shock(X, GY - 66 - Y + dl, 5, 46, 9);
+            if (Math.abs(v.x - X) < 54 && Math.abs((v.alt || 0) - Y) < 70 && trung(a, 140, { kind: 'down', kb: 5, tu: X - 30 * f })) { star7(X, GY - 70 - Y + dl, 40); embers(X, GY - 70 - Y + dl, 14, f > 0 ? 0 : 3.14, .9, 9, 2); } if (an !== 'ku') a.landed = l; }); a.muon = fx[fx.length - 1];
       } }],
       [9, { ...AIR, ...HIP_, eye: 1 }]] },
 
