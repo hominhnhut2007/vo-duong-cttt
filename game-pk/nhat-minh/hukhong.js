@@ -37,7 +37,7 @@
     cung(r * 2.15, r * .22, TIM); cung(r * 1.85, r * .24, TO); cung(r * 1.52, r * .17, SANG); if (!truoc) { tron(q, x, y, r * 1.12, TRANG); tron(q, x, y, r * 1.04, TO); tron(q, x, y, r, '#000'); } else cung(r * 1.34, r * .1, '#fff', .12);
     for (let i = 0; i < 9; i++) { const n = (i * .7 + t * .23) % 6.283; if ((n < Math.PI) !== truoc) continue; const z = r * (1.4 + i % 3 * .34); q.fillStyle = '#fff'; q.fillRect(x + Math.cos(n) * z, y + Math.sin(n) * z * .27 - Math.cos(n) * z * .16, 4, 4); }
   };
-  VHK = { da, HO, troiSao, khe }; // cho cảnh biến hình (mo.js), ulti (ult.js) mượn
+  VHK = { da, HO, troiSao, khe, kheP, ve, xet }; // cho cảnh biến hình (mo.js), ulti (ult.js) mượn
   const con = (a, n) => a.an === n && !over;
 
   /* ---------- Ấn Hư Không ----------
@@ -221,6 +221,7 @@
   const DANG = [{ torso: 34, head: -14, aF: 92, fF: 84, aB: -86, fB: -112 }, { torso: 26, head: -10, aF: 128, fF: 150, aB: 74, fB: 96 }], BODAP = { torso: 20, head: 16, aF: 148, fF: 172, aB: 132, fB: 158 };
   const vuotLon = (q, x, y, k, L, w, z, so = 4) => { // bốn vệt vuốt cong, thuôn hai đầu; z: 0 vừa chém, 1 tan hết
     const c = Math.cos(k), e = Math.sin(k), u = ease(Math.min(1, z * 5 + .25)), m = 1 - z; for (let n = 0; n < so; n++) { const o = (n - (so - 1) / 2) * w, l = L * (1 - Math.abs(n - (so - 1) / 2) * .13); for (const [h, col] of [[11, DEN], [8, TO], [5, SANG], [2.2, '#fff']]) { const A = [], B = []; for (let i = 0; i <= 10; i++) { const v = i / 10 * 2 - 1; if (v > u * 2 - 1) break; const b = (1 - v * v) * 20, t = h * m * (1 - v * v) + (h > 8 ? 1 : 0); A.push([x + c * v * l - e * (o + b + t), y + e * v * l + c * (o + b + t)]); B.unshift([x + c * v * l - e * (o + b - t), y + e * v * l + c * (o + b - t)]); } if (A.length > 1) da_(q, [...A, ...B], col); } } };
+  VHK.vuot = vuotLon;
   /* vết cào treo giữa không trung: bốn đường rách cong, bên trong là trời sao, mép sáng run; no_: đang nổ thì trắng loá */
   const vetTreo = (q, x, y, k, L, w, t, no_ = 0, so = 3) => { const c = Math.cos(k), e = Math.sin(k); for (let n = 0; n < so; n++) { const m = n - (so - 1) / 2, l = L * (1 - Math.abs(m) * .2), o = m * 35, duong_ = (them, r) => { const A = [], B = []; for (let i = 0; i <= 12; i++) { const v = i / 12 * 2 - 1, b = (1 - v * v) * 29, h = Math.max(0, (1 - v * v) ** .7 * (9.6 - Math.abs(m) * 2) * w * (i % 2 ? 1.2 : .78) + them * (1 - v ** 6)) * r; A.push([x + c * v * l - e * (o + b + h), y + e * v * l + c * (o + b + h)]); B.unshift([x + c * v * l - e * (o + b - h), y + e * v * l + c * (o + b - h)]); } return [...A, ...B]; };
     if (no_) { da_(q, duong_(4, 1), SANG); da_(q, duong_(0, 1), '#fff'); continue; } da_(q, duong_(7, 1), 'rgba(139,79,224,.38)'); da_(q, duong_(3.4, 1), TO); da_(q, duong_(1.6, 1), Math.sin(t * .5 + n * 2) > .6 ? '#fff' : SANG); troiSao(q, duong_(-1.2, 1), t, 0, 0); } };
