@@ -1,7 +1,7 @@
 /* Chiêu của Nguyên Nguyễn: phần vẽ, đạn bay, tốc biến của các chiêu trong moves.js (suKien), và các chiêu W+I, S+I, K+U, K+I. Khung chung: shared/bo-phim.js
  * Dạng 1: nước trong, không viền (dong, luoiKhi, splash ở nuoc.js). Dạng 2: nét cắt sắc ba tông đen, đỏ, trắng (nguyet), không nhoè. */
 {
-  const { P, them, trung, nguc, gan, treo, lao, giu, ten } = BOPHIM, no0 = BOPHIM.no, bay = BOPHIM.dan; BOPHIM.hs = [1.6, 1.42];
+  const { P, them, trung, nguc, gan, treo, lao, giu, ten } = BOPHIM, no0 = BOPHIM.no, bay = BOPHIM.dan; BOPHIM.hs = [1.6, 1.42]; /* hệ số lúc viết chiêu; NGUYEN_BAL ở arena.js cao hơn bao nhiêu thì mọi chiêu ở đây mạnh thêm bấy nhiêu */
   const day = (Pt, w, C) => dong(Pt, w, C, g.globalAlpha);
   const no = (x, k) => { shake = Math.max(shake, 8 + 10 * k); punch(.03 + .03 * k, 10, x, GY - 40); dust(x, GY, 5 + 8 * k | 0, 0, 6); }; // chạm đất dạng 1: chỉ bụi và rung, không gai
   // cột nước: thân mờ thuôn lên, một vệt sáng giữa, bọt li ti
@@ -37,8 +37,8 @@
     if (e.sauLung) { const s = f_(a), d = Math.abs(tg.x - a.x); if (d <= e.sauLung) { const sau = tg.x + 62 * s, ho = sau < 70 || sau > W - 70; dich(a, ho ? tg.x - 62 * s : sau, ho ? s : -s); } else dich(a, a.x + e.sauLung * s, s); tanNuoc(a); } // địch dựa tường thì hiện ra trước mặt
     if (e.satMat) { const s = f_(a); dich(a, tg.x - 66 * s, s); a.alt = a.vy = 0; tanNuoc(a); bubble(a.x, GY - 156, 'PHẢN KÍCH', AQUA.w); }
     if (e.song) { const y = GY - 74; waterSfx(1.3); whoosh(); bay(a, { x: a.x + 40 * f, y, vx: 17 * f, r: 22, life: 44, ve(x, y, t) { luoiKhi(x - 20 * f, y, 34, 44, 0, f, 8, Math.min(1, (45 - t) / 10)); }, trung(x, y) { if (danhXa(a, 38, { kb: 3 })) splash(x, y, 40, AQUA, 6); } }); }
-    if (e.rong) { const x0 = a.x + 46 * f, y0 = GY - 78; chan(a, x0, 21 * f, 58); burstSfx(); waterSfx(.7); shake = 5; splash(x0, y0, 50, AQUA, 10);
-      bay(a, { x: x0, y: y0, vx: 21 * f, vy: -1, r: 38, life: 58, xuyen: 1, ve(x, y, t) { rongNuoc(x + 10 * f, y, t, f, Math.min(230, 24 + t * 21), Math.min(1, (59 - t) / 12)); }, trung(x, y) { if (danhXa(a, 78, { kb: 6 })) { splash(x, y, 66, AQUA, 14); waterSfx(1.2); } } }); }
+    if (e.rong) { const x0 = a.x + 46 * f, y0 = GY - 78; chan(a, x0, 25 * f, 50); burstSfx(); waterSfx(.7); shake = 5; splash(x0, y0, 50, AQUA, 10);
+      bay(a, { x: x0, y: y0, vx: 25 * f, vy: -1.3, r: 38, life: 50, xuyen: 1, ve(x, y, t) { rongNuoc(x + 10 * f, y, t, f, Math.min(230, 24 + t * 25), Math.min(1, (51 - t) / 12)); }, trung(x, y) { if (danhXa(a, 78, { kb: 6 })) { splash(x, y, 66, AQUA, 14); waterSfx(1.2); } } }); }
     if (e.songDo) { const big = e.songDo === 3, y = GY - (big ? 44 : 72), k0 = [0, .15, -.5, .1][e.songDo] * f; bay(a, { x: a.x + 70 * f, y, vx: (big ? 15 : 17) * f, r: big ? 34 : 28, life: big ? 20 : 15, ve(x, y, t) { nguyet(x - 46 * f, y, big ? 66 : 54, f > 0 ? k0 : Math.PI + k0, Math.min(1, ((big ? 21 : 16) - t) / 5)); }, trung(x, y) { if (Math.abs(tg.x - a.x) > 200 && danhXa(a, big ? 44 : 30, { kb: 4 })) embers(x, y, 8, f); } }); }
     if (e.xeTroi) { chan(a, a.x + 60 * f, 17 * f, 62); heavySfx(1.1); shake = 8; bay(a, { x: a.x + 60 * f, y: GY - 84, vx: 17 * f, r: 58, dai: 5, life: 62, xuyen: 1, ve(x, y, t, q, D) { D.forEach(([u, v], j) => j % 2 && nguyet(u - 80 * f, v, 96, f > 0 ? 0 : Math.PI, .25)); nguyet(x - 80 * f, y, 104, f > 0 ? 0 : Math.PI); if (t % 2) line(x - 40 * f, GY - 1, x + 20 * f, GY - 1, 3, RED); }, trung(x, y) { if (danhXa(a, 104, { kb: 13 })) { cutMark(x, y, 80, 90); embers(x, y, 12, f); } } }); }
     if (e.chop) { const x0 = a.x, x1 = tg.x, y0 = GY - 60 - a.alt, y1 = GY - 76 - (tg.alt || 0), n = 7, M = Array.from({ length: n + 1 }, (_, i) => [lerp(x0, x1, i / n), lerp(y0, y1, i / n) + (i % n ? rnd(-26, 26) : 0)]); tanNuoc(a); swingSfx(1.7); // tia chớp đỏ gấp khúc nối hai chỗ
