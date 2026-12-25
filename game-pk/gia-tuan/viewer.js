@@ -61,6 +61,7 @@ function sparks(x, y, c = '#dff6ff', n = 9) {
 function hurt(a, spec, tag) {
   let [dmg, range, kb, kind, all] = spec;
   const A = a === dm ? dm : me, v = A === me ? dm : me, d = (v.x - a.x) * a.face; if ((all ? Math.abs(d) : d) < (all ? 0 : -40) || Math.abs(d) > range || over || ult && tag !== 'ult') return;
+  if (kind === 'burn') { v.hp = Math.max(1, v.hp - dmg); const X = v.x; return add(30, t => num(dmg, X + 16, GY - 120 - t * .6, 2)); }
   const soft = kind === 'soft'; if (soft) kind = 0;
   if (v.an === 'down' && !kind && !all) return;
   if (v.an === 'dash' || (v === me && cut) || (v.pose.al ?? 1) < .05 || v.brk > 0) return;
@@ -75,7 +76,7 @@ function hurt(a, spec, tag) {
   if (v.hp <= 0) kind = v.form === 1 ? 'launch' : 'lose';
   v.face = all ? (v.x > a.x ? -1 : 1) : -a.face;
   v.x = clamp(v.x - kb * 1.6 * v.face, 80, W - 70);
-  if (kind === 'stun') { v.play('stun'); kind = 0; } else if (!soft || FREE.includes(v.an)) v.play(kind || 'hit');
+  if (kind === 'stun') { v.play('stun'); if (a.stunPlus || A.stunPlus) v.choangT = 120; kind = 0; } else if (!soft || FREE.includes(v.an)) v.play(kind || 'hit');
   const heavy = impact(v, a, dmg, kind, soft); stop = soft ? 0 : heavy; if (A === me) { combo++; comboT = 90; }
   if (v.hp <= 0) { over = 150; buf = null; say(v === me ? 'Hết hiệp' : 'K.O.', 140); }
 }

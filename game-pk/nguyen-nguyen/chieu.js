@@ -1,56 +1,85 @@
-/* Chiêu mới của Nguyên Nguyễn: K+U, K+I ở dạng 1 (Xích Lưu dùng chung) và Berserk, W+I và S+I dạng 1, W+I Berserk. Khung chung: shared/bo-phim.js */
+/* Chiêu của Nguyên Nguyễn: phần vẽ, đạn bay, tốc biến của các chiêu trong moves.js (suKien), và các chiêu W+I, S+I, K+U, K+I. Khung chung: shared/bo-phim.js
+ * Dạng 1: nước trong, không viền (dong, luoiKhi, splash ở nuoc.js). Dạng 2: nét cắt sắc ba tông đen, đỏ, trắng (nguyet), không nhoè. */
 {
-  const { P, them, trung, nguc, gan, treo, lao, no, giu, ten } = BOPHIM, bay = BOPHIM.dan; BOPHIM.hs = [1.6, 1.42, 1]; BOPHIM.wuTroi = 1; // Berserk: W+U giữa trời vẫn là Guillotine
-  const day = (Pt, w, C) => { band(Pt, u => w(u) + 2, C.deep, .55); band(Pt, w, C.a, .8); band(Pt, u => w(u) * .55, C.b, .8, .7); band(Pt, u => w(u) * .16 + .4, C.w, .95, -4); }; // dải nước ba lớp
-  /* sóng nước đứng: chân ở (x, GY), cao h, cuộn đầu về phía f */
-  const song = (x, h, w, t, C, f) => { if (h < 8) return; for (const [m, c, al] of [[1, C.deep, .8], [.86, C.a, .9], [.62, C.b, .75]]) { g.globalAlpha = al; g.fillStyle = c; g.beginPath(); g.moveTo(x - f * w * 1.5 * m, GY + 4); g.quadraticCurveTo(x - f * w * .5, GY - h * .5 * m, x - f * w * .1, GY - h * m); g.quadraticCurveTo(x + f * w * .7 * m, GY - h * 1.12 * m, x + f * w * .95 * m, GY - h * (.74 + Math.sin(t / 4) * .03) * m); g.quadraticCurveTo(x + f * w * .4 * m, GY - h * .8 * m, x + f * w * .34 * m, GY - h * .45 * m); g.quadraticCurveTo(x + f * w * .3, GY - h * .15, x + f * w * .8 * m, GY + 4); g.closePath(); g.fill(); } g.globalAlpha = 1; g.fillStyle = C.w; for (let i = 0; i < 9; i++) { const q = i / 8; disc(x + f * w * lerp(-.1, .95, q), GY - h * (1.04 - q * q * .28) + Math.sin(t / 2 + i * 2) * 3, 4 + (i * 7 % 4), C.w); } };
+  const { P, them, trung, nguc, gan, treo, lao, giu, ten } = BOPHIM, no0 = BOPHIM.no, bay = BOPHIM.dan; BOPHIM.hs = [1.6, 1.42]; /* hệ số lúc viết chiêu; NGUYEN_BAL ở arena.js cao hơn bao nhiêu thì mọi chiêu ở đây mạnh thêm bấy nhiêu */
+  const day = (Pt, w, C) => dong(Pt, w, C, g.globalAlpha);
+  const no = (x, k) => { shake = Math.max(shake, 8 + 10 * k); punch(.03 + .03 * k, 10, x, GY - 40); dust(x, GY, 5 + 8 * k | 0, 0, 6); }; // chạm đất dạng 1: chỉ bụi và rung, không gai
+  // cột nước: thân mờ thuôn lên, một vệt sáng giữa, bọt li ti
+  const cot = (x, h, w, t) => { if (h < 6) return; const Q = Array.from({ length: 12 }, (_, i) => [x + Math.sin(i * .5 + t * .45) * 1.8 * i / 11, GY + 2 - i / 11 * h]); dong(Q, u => w * (1 - u ** 1.6 * .86) * (.93 + .07 * Math.sin(u * 9 + t * .6)) + .6, AQUA, 1); g.fillStyle = AQUA.w; g.globalAlpha = .7; for (let i = 0; i < 7; i++) { const q = (t * .035 + i * .143) % 1; cell(x + Math.sin(i * 2.6 + t * .1) * w * .7 * (1 - q), GY - q * h, i % 2 ? 2 : 3, AQUA.w); } g.globalAlpha = 1; };
   const phun = (x, n, C, h = 5) => drops(x, GY - 10, n, C, 0, -1.4, h, 30);
+  const f_ = a => Math.sign(foeOf(a).x - a.x) || a.face;
+  const tanNuoc = a => { const x = a.x, y = GY - 76 - a.alt; if (a.form === 1) { splash(x, y, 46, AQUA, 10); afterImage(a, 12, ghostTint(a), .5); waterSfx(1.3); } else { darkSmoke(x, y, 8, .4, 11); afterImage(a, 14, ghostTint(a), .6); whoosh(); } };
+  // đạn bay của mình còn ở giữa hai người thì chém nát đạn thường bay ngược lại (a.luoi, HOOKS.parry)
+  const chan = (a, x0, vx, n) => { const tg = foeOf(a); add(n, () => { }, t => { if ((tg.x - x0 - vx * t) * vx > 0) a.luoi = 8; }); };
+  const danhXa = (a, d, o) => /^(down|dash)$/.test(dm.an) ? 0 : trung(a, d, o);
+
+  /* rồng nước: thân uốn lượn mờ dần về đuôi, vây lưng, đầu có sừng, bờm, râu. Cả đầu là một hình duy nhất nên không chồng lớp, không viền. (x, y): đầu; dai: chiều dài thân */
+  const DAU = [[[-14, -10], [0, -14], [11, -13], [19, -8], [33, -7], [39, -3], [37, 2], [20, 3], [9, 6], [3, 12], [-14, 11]], [[3, 6], [15, 8], [30, 11], [28, 15], [13, 16], [-2, 12]], [[-1, -12], [-15, -25], [-33, -30], [-21, -18], [-11, -8]], [[6, -12], [-4, -23], [-18, -31], [-8, -17], [-2, -10]], [[-8, -8], [-30, -11], [-10, -1]], [[-8, -1], [-32, 3], [-9, 6]], [[-6, 5], [-25, 15], [-3, 12]]].map(p => { let s = 0; p.forEach((q, i) => { const r = p[(i + 1) % p.length]; s += q[0] * r[1] - r[0] * q[1]; }); return s < 0 ? [...p].reverse() : p; });
+  function rongNuoc(x, y, t, f, dai, al) {
+    const n = 34, uon = u => Math.sin(u * 8.6 - t * .42) * (3 + 19 * Math.min(1, u * 1.7)), P = Array.from({ length: n }, (_, i) => { const u = i / (n - 1); return [x - f * (8 + u * dai), y + uon(u) - uon(0)]; });
+    const w = u => (13.5 * (1 - u) ** .75 + .3) * (.8 + .2 * Math.min(1, u * 6)), A = g.globalAlpha;
+    dong(P, w, AQUA, al, 1); g.fillStyle = AQUA.a;
+    for (let i = 3; i < n - 5; i += 3) { const u = i / (n - 1), [a0, b0] = P[i], [a1, b1] = P[i + 1], h = w(u); g.globalAlpha = A * al * .42 * (1 - u); g.beginPath(); g.moveTo(a0 + f * 4, b0 - h * .95); g.lineTo(a1 - f * 7, (b0 + b1) / 2 - h * 1.75 - 3); g.lineTo(a1 - f * 2, b1 - h * .95); g.fill(); } // vây lưng
+    for (let i = 2; i < n - 8; i += 2) { const u = i / (n - 1), h = w(u); g.globalAlpha = A * al * .5 * (1 - u); g.fillStyle = AQUA.w; g.fillRect(Math.round(P[i][0]), Math.round(P[i][1] + h * .35), 3, 2); } // vảy bụng
+    const k = Math.atan2(P[0][1] - P[3][1], Math.abs(P[0][0] - P[3][0])) * .6, S = 1.22, c = Math.cos(k), s = Math.sin(k), at = ([u, v]) => [x + f * (u * c - v * s) * S, y + (u * s + v * c) * S], ha = 1.5 * Math.sin(t * .5);
+    g.globalAlpha = A * al * .62; g.fillStyle = AQUA.a; g.beginPath(); DAU.forEach((p, i) => { p.forEach((q, j) => g[j ? 'lineTo' : 'moveTo'](...at(i === 1 ? [q[0], q[1] + (q[0] > 5 ? ha : 0)] : q))); g.closePath(); }); g.fill();
+    g.globalAlpha = A * al * .9; for (const p of [[[9, -9], [18, -6], [11, -5]], [[31, 2], [33.5, 7], [36, 1.6]], [[22, 3], [24, 7], [26.5, 2.8]], [[25, 11 + ha], [27, 7 + ha], [29, 11 + ha]]]) poly(p.map(at), AQUA.w); // mắt, răng
+    g.globalAlpha = A; for (const q of [-1, 1]) band(Array.from({ length: 12 }, (_, i) => { const u = i / 11; return at([33 - u * 46, (q < 0 ? -6 : 3) + q * (4 + 15 * u) + Math.sin(u * 5 - t * .5 + q) * 5 * u]); }), u => 1.7 * (1 - u) + .15, AQUA.w, .7 * al); // râu
+    if (t % 2 === 0 && al > .5) { const p = P[4 + Math.random() * 20 | 0]; suong(p[0], p[1], rnd(-.6, .6), rnd(-1.2, .4), me, .5); }
+  }
+
+  function suKien(a, e) {
+    const tg = foeOf(a), f = a.face;
+    if (e.khung) BOPHIM.trong('i', () => impactFrame(tg.x, GY - 70, f > 0 ? e.khung : 180 - e.khung)); // khung đen, trắng, đỏ của nhát bổ sập
+    if (e.tan) tanNuoc(a);
+    if (e.hu) { const n = e.hu, un = a.an; tanNuoc(a); add(n, t => { if (a.an !== un) return; if (a.form === 2) { for (let i = 0; i < 5; i++) { const q = (t * 3 + i * 26) % 130; g.globalAlpha = .7 * (1 - q / 130); cell(a.x + Math.sin(i * 2.1 + t * .2) * 34, GY - q, 4, i % 2 ? RED : BK); } g.globalAlpha = 1; return; }
+      const k = Math.min(1, t / 5, (n - t) / 4); for (let s = 0; s < 2; s++) dong(Array.from({ length: 15 }, (_, i) => { const q = t * .22 + s * 3.14 + i * .2; return [a.x + Math.cos(q) * 40, GY - 26 - i * 7.5 + Math.sin(q) * 7]; }), u => 6 * k * Math.sin(Math.PI * u) + .2, AQUA, .9 * k); for (let i = 0; i < 6; i++) { const q = (t * .03 + i * .167) % 1; g.globalAlpha = .7 * (1 - q) * k; cell(a.x + Math.sin(i * 2.3) * 32, GY - 14 - q * 130, 3, AQUA.w); } g.globalAlpha = 1; }); }
+    if (e.sauLung) { const s = f_(a), d = Math.abs(tg.x - a.x); if (d <= e.sauLung) { const sau = tg.x + 62 * s, ho = sau < 70 || sau > W - 70; dich(a, ho ? tg.x - 62 * s : sau, ho ? s : -s); } else dich(a, a.x + e.sauLung * s, s); tanNuoc(a); } // địch dựa tường thì hiện ra trước mặt
+    if (e.satMat) { const s = f_(a); dich(a, tg.x - 66 * s, s); a.alt = a.vy = 0; tanNuoc(a); bubble(a.x, GY - 156, 'PHẢN KÍCH', AQUA.w); }
+    if (e.song) { const y = GY - 74; waterSfx(1.3); whoosh(); bay(a, { x: a.x + 40 * f, y, vx: 17 * f, r: 22, life: 44, ve(x, y, t) { luoiKhi(x - 20 * f, y, 34, 44, 0, f, 8, Math.min(1, (45 - t) / 10)); }, trung(x, y) { if (danhXa(a, 38, { kb: 3 })) splash(x, y, 40, AQUA, 6); } }); }
+    if (e.rong) { const x0 = a.x + 46 * f, y0 = GY - 78; chan(a, x0, 25 * f, 50); burstSfx(); waterSfx(.7); shake = 5; splash(x0, y0, 50, AQUA, 10);
+      bay(a, { x: x0, y: y0, vx: 25 * f, vy: -1.3, r: 38, life: 50, xuyen: 1, ve(x, y, t) { rongNuoc(x + 10 * f, y, t, f, Math.min(230, 24 + t * 25), Math.min(1, (51 - t) / 12)); }, trung(x, y) { if (danhXa(a, 78, { kb: 6 })) { splash(x, y, 66, AQUA, 14); waterSfx(1.2); } } }); }
+    if (e.songDo) { const big = e.songDo === 3, y = GY - (big ? 44 : 72), k0 = [0, .15, -.5, .1][e.songDo] * f; bay(a, { x: a.x + 70 * f, y, vx: (big ? 15 : 17) * f, r: big ? 34 : 28, life: big ? 20 : 15, ve(x, y, t) { nguyet(x - 46 * f, y, big ? 66 : 54, f > 0 ? k0 : Math.PI + k0, Math.min(1, ((big ? 21 : 16) - t) / 5)); }, trung(x, y) { if (Math.abs(tg.x - a.x) > 200 && danhXa(a, big ? 44 : 30, { kb: 4 })) embers(x, y, 8, f); } }); }
+    if (e.xeTroi) { chan(a, a.x + 60 * f, 17 * f, 62); heavySfx(1.1); shake = 8; bay(a, { x: a.x + 60 * f, y: GY - 84, vx: 17 * f, r: 58, dai: 5, life: 62, xuyen: 1, ve(x, y, t, q, D) { D.forEach(([u, v], j) => j % 2 && nguyet(u - 80 * f, v, 96, f > 0 ? 0 : Math.PI, .25)); nguyet(x - 80 * f, y, 104, f > 0 ? 0 : Math.PI); if (t % 2) line(x - 40 * f, GY - 1, x + 20 * f, GY - 1, 3, RED); }, trung(x, y) { if (danhXa(a, 104, { kb: 13 })) { cutMark(x, y, 80, 90); embers(x, y, 12, f); } } }); }
+    if (e.chop) { const x0 = a.x, x1 = tg.x, y0 = GY - 60 - a.alt, y1 = GY - 76 - (tg.alt || 0), n = 7, M = Array.from({ length: n + 1 }, (_, i) => [lerp(x0, x1, i / n), lerp(y0, y1, i / n) + (i % n ? rnd(-26, 26) : 0)]); tanNuoc(a); swingSfx(1.7); // tia chớp đỏ gấp khúc nối hai chỗ
+      add(13, t => { const k = 1 - t / 13; for (const [w, c] of [[11, BK], [6.5, RED], [2, WHITE]]) for (let i = 1; i <= n; i++) if (t * 3 >= i) line(...M[i - 1], ...M[i], w * k, c); }); }
+    if (e.truocMat) { const s = f_(a); dich(a, tg.x - 70 * s, s); a.alt = a.vy = 0; darkSmoke(a.x, GY - 60, 8, .5, 10); embers(a.x, GY - 70, 10); }
+    if (e.nhac) { const un = a.an; add(9, () => { }, () => { if (a.an !== un || tg.hp <= 0) return; if (!/^(hit|launch|down)$/.test(tg.an) || tg.an === 'down') tg.play('hit'); tg.vy = 0; tg.x = clamp(lerp(tg.x, a.x + 64 * a.face, .5), 70, W - 70); tg.alt = lerp(tg.alt || 0, 34, .4); }); }
+  }
+  { const f0 = fire; fire = function (a, e) { f0(a, e); if (e) suKien(a, e); }; }
+
   them(1, {
     ku: { n: 'Thuỷ Tiễn', k: [
       [7, P(A1, 'kj', 0), { fn: a => treo(a, 26) }],
       ...[0, 1].map(i => [9, P(A1, 'kj', 1, { x: 0, torso: 18 + i * 9 }), { fn(a) { const f = a.face, C = wat(a), [tx, ty] = nguc(), x = a.x + 40 * f, y = GY - a.alt - 78, k = Math.atan2(Math.max(36, ty - y), Math.max(80, (tx - x) * f)); waterSfx(1.1); whoosh();
-        bay(a, { x, y, vx: Math.cos(k) * 17 * f, vy: Math.sin(k) * 17, r: 15, dai: 8, ve(x, y, t, q, D) { if (D.length > 2) day([[x + Math.cos(q) * 16, y + Math.sin(q) * 16], ...D.map(([u, v], j) => [u - Math.sin(q) * Math.sin(t + j) * 5, v + Math.cos(q) * Math.sin(t + j) * 5])], u => 9 * (1 - u) + 1.5, C); disc(x, y, 7, C.b); disc(x, y, 4, C.w); }, trung(x, y) { if (trung(a, 64, { kind: i ? 'down' : 0, kb: 3 })) { splash(x, y, 54, C, 12); shake = 7; } }, dat(x) { splash(x, GY - 6, 44, C, 10); } }); } }]),
+        bay(a, { x, y, vx: Math.cos(k) * 17 * f, vy: Math.sin(k) * 17, r: 15, dai: 8, ve(x, y, t, q, D) { if (D.length > 2) day([[x + Math.cos(q) * 16, y + Math.sin(q) * 16], ...D.map(([u, v], j) => [u - Math.sin(q) * Math.sin(t + j) * 5, v + Math.cos(q) * Math.sin(t + j) * 5])], u => 9 * (1 - u) + 1.5, C); g.globalAlpha = .6; disc(x, y, 7, C.a); g.globalAlpha = .9; disc(x, y, 3, C.w); g.globalAlpha = 1; }, trung(x, y) { if (trung(a, 64, { kind: i ? 'down' : 0, kb: 3 })) { splash(x, y, 54, C, 12); shake = 7; } }, dat(x) { splash(x, GY - 6, 44, C, 10); } }); } }]),
       [9, P(A1, 'kj', 2, { x: 0 })]] },
     ki: { n: 'Thác Trời', k: [
       [10, P(A1, 'kj', 0), { say: 'Nước đổ.', fn(a) { treo(a, 10, .9); waterSfx(.8); } }],
       [60, P(A1, 'kj', 1, { x: 0, torso: 30, aB: 34, fB: 42 }), { fn(a) { const C = wat(a); lao(a, { v: 17, ve(t, x, y) { for (const s of [-1, 1]) day(Array.from({ length: 12 }, (_, i) => [x + s * Math.sin(i * .6 + t * .5) * (8 + i * 1.6), y - 20 - i * 19]), u => 10 * (1 - u) + 2, C); }, under: 1, xong(a, x) {
-        thud(1); burstSfx(); no(x, .7, C.w, C.a); flash = 4; splash(x, GY - 20, 170, C, 30); phun(x, 26, C, 7); add(28, t => { const k = Math.min(1, t / 6) * Math.min(1, (28 - t) / 14); for (const s of [-1, 0, 1]) day(Array.from({ length: 9 }, (_, i) => [x + s * (22 + t * 2) + Math.sin(i * .8 + t * .4 + s) * 6, GY - i * 26 * k * (s ? .62 : 1)]), u => (s ? 11 : 19) * k * (1 - u * .8) + 1, C); }); if (gan(x, 155, 220)) { trung(a, 248, { kind: 'launch', kb: 6, tu: x }); if (dm.hp > 0) fling(dm, 5 * Math.sign(dm.x - x || 1), 11); }
+        thud(1); burstSfx(); no(x, .7); splash(x, GY - 20, 170, C, 30); phun(x, 26, C, 7); add(28, t => { const k = Math.min(1, t / 6) * Math.min(1, (28 - t) / 14); for (const s of [-1, 0, 1]) cot(x + s * (24 + t * 2), (s ? 130 : 210) * k, s ? 11 : 20, t); }); if (gan(x, 155, 220)) { trung(a, 248, { kind: 'launch', kb: 6, tu: x }); if (dm.hp > 0) fling(dm, 5 * Math.sign(dm.x - x || 1), 11); }
       } }); } }],
       [20, P(A1, 'sj', 2, { x: 0 })]] },
-    wi: { n: 'Lao Thuỷ Cầu', k: [
-      [12, P(A1, 'sj', 0), { say: 'Nín thở.', fn: () => waterSfx(.9) }],
-      [60, P(A1, 'sj', 0, { torso: -6, aF: 92, fF: 128, aB: 70, fB: 110, tL: -30, kL: -30, tR: 34, kR: 8 }), { fn(a) { // cầu nước nhốt địch, nâng lên, nén lại rồi vỡ
-        const v = dm, x0 = v.x, C = wat(a); let got = 0;
-        const cau = (t, sau) => { if (t >= 52) return; const c = got ? nguc(v) : [x0, GY - 74], k = ease(Math.min(1, t / 10)), r = (t > 40 ? lerp(74, 46, (t - 40) / 12) : 74) * k + Math.sin(t / 3) * 2; if (sau) { g.globalAlpha = .55; disc(c[0], c[1], r, C.deep); g.globalAlpha = .4; disc(c[0], c[1], r * .9, C.a); g.globalAlpha = 1; return; } g.globalAlpha = .26; disc(c[0], c[1], r, C.b); g.globalAlpha = 1; for (let s = 0; s < 3; s++) { const q0 = t * .16 + s * 2.1; day(Array.from({ length: 14 }, (_, i) => { const q = q0 + i * .17; return [c[0] + Math.cos(q) * r, c[1] + Math.sin(q) * r * (s === 1 ? .5 : 1)]; }), u => 6 * Math.sin(u * 3.1) + 1, C); } for (let i = 0; i < 6; i++) { const q = (t * .02 + i * .17) % 1; disc(c[0] + Math.sin(i * 2.3 + t * .1) * r * .5, c[1] + r * .7 - q * r * 1.4, 2 + i % 3, C.w); } disc(c[0] - r * .42, c[1] - r * .5, r * .13, C.w); };
-        add(60, t => cau(t, 1), () => { }, 1); add(60, t => cau(t, 0), t => {
-          if (t === 9) { got = gan(x0, 110, 200) && trung(a, 28) ? 1 : 0; splash(x0, GY - 60, 80, C, 12); } if (!got || v.hp <= 0) return;
-          if (t < 52) { giu(v); v.x = lerp(v.x, x0, .2); v.alt = lerp(v.alt, 52, .08); if (t > 12 && t % 10 === 0) { trung(a, 20); waterSfx(1.2); } }
-          if (t === 52) { flash = 5; shake = 18; burstSfx(); const c = nguc(v); trung(a, 122, { kind: 'launch', kb: 5 }); splash(...c, 170, C, 34); phun(c[0], 20, C); if (v.hp > 0) fling(v, 4 * a.face, 11); }
-        });
-      } }],
+    // S+I: ba cột sóng nổ nối nhau chạy dọc mặt đất, qua hết sân
+    wi: { n: 'Hải Triều Phá Nham', k: [
+      [9, P(A1, 'sj', 0, { x: 0, fist: 1 }), { say: 'Dậy sóng.', fn: () => waterSfx(.8) }],
+      [24, P(A1, 'sj', 1, { x: 0, fist: 1 }), { fn(a) { const f = a.face, x0 = a.x; let got = 0; thud(1); burstSfx(); no(x0 + 40 * f, .6); splash(x0 + 40 * f, GY - 4, 90, AQUA, 10, .18);
+        [[4, 125, 150], [10, 345, 185], [16, 565, 220]].forEach(([t0, d, h]) => { const x = x0 + d * f; add(t0 + 26, t => { const q = t - t0; if (q < -4) return; if (q < 0) { g.globalAlpha = .5; g.fillStyle = AQUA.a; g.beginPath(); g.ellipse(x, GY, 100, 8, 0, 0, 6.3); g.fill(); g.globalAlpha = 1; return; } const k = ease(Math.min(1, (q + 1) / 5)) * Math.min(1, (26 - q) / 14); for (const s of [-1, 1, 0]) cot(x + s * 54, h * k * (s ? .58 : 1), s ? 22 : 38, q + s * 5); },
+          t => { if (t !== t0) return; burstSfx(); shake = Math.max(shake, 13); phun(x, 14, AQUA, 7); dust(x, GY, 5, f, 6); if (got || !gan(x, 116, 165)) return; phaDo(dm); if (trung(a, 172, { kind: 'launch', kb: 4 })) { got = 1; if (dm.hp > 0) fling(dm, 3.5 * f, 13); } }); }); } }],
       [12, P(A1, 'sj', 2, { x: 0 })]] },
-    vi: { n: 'Đại Hải Quy Nguyên', k: [
-      [24, P(A1, 'sj', 0, { x: 0 }), { dark: 170, say: 'Biển, về đây.', fn(a) { const C = wat(a); dark = 170; ten('ĐẠI HẢI QUY NGUYÊN', '#f2fdff', '#1f7f96'); waterSfx(.6); add(26, t => { for (let i = 0; i < 4; i++) { const q = ((t + i * 7) % 26) / 26; g.globalAlpha = 1 - q; g.strokeStyle = C.b; g.lineWidth = 3; g.beginPath(); g.ellipse(a.x, GY, 230 * (1 - q), 30 * (1 - q), 0, 0, 7); g.stroke(); } g.globalAlpha = 1; }); } }],
-      [44, P(A1, 'sj', 2, { x: 0 }), { fn(a) { // sóng thần tràn qua sân, cuốn địch theo
-        const v = dm, f = a.face, C = wat(a); let x = a.x - 190 * f; a.cuon = 0; burstSfx();
-        add(52, t => { const h = 210 * ease(Math.min(1, t / 14)) * Math.min(1, (52 - t) / 10); for (let i = 3; i > 0; i--) song(x - i * 74 * f, h * (1 - i * .2), 84, t + i * 5, C, f); song(x, h, 104, t, C, f); },
-          t => { x += (t < 10 ? 7 : 15) * f; shake = Math.max(shake, 8); if (t % 2 === 0) drops(x + 60 * f, GY - rnd(20, 190), 3, C, f, -.6, 5, 20); if (t % 3 === 0) dust(x + 60 * f, GY, 2, f, 6);
-            if (!a.cuon && t < 40 && v.hp > 0 && (x + 80 * f - v.x) * f > 0 && (x - v.x) * f < 120 && v.alt < 230) { a.cuon = trung(a, 70) ? 1 : 0; if (a.cuon) { flash = 4; splash(v.x, GY - 80, 130, C, 20); } }
-            if (a.cuon && v.hp > 0 && t < 50) { giu(v); v.x = clamp(lerp(v.x, x + 34 * f, .5), 60, W - 60); v.alt = lerp(v.alt, 118 + Math.sin(t / 3) * 16, .16); if (t % 9 === 0) trung(a, 13); } });
-      } }],
-      [26, P(A1, 'sj', 0, { x: 0 }), { fn(a) { // cột nước đẩy địch lên cao
-        const v = dm, C = wat(a); if (!a.cuon || v.hp <= 0) return; const x0 = clamp(v.x, 90, W - 90); waterSfx(.8);
-        add(32, t => { const k = Math.min(1, t / 6, (32 - t) / 7), h = v.alt + 30; for (const s of [-1, 0, 1]) day(Array.from({ length: 11 }, (_, i) => [x0 + s * 26 + Math.sin(i * .7 + t * .5 + s * 2) * 13, GY - i / 10 * h]), u => (s ? 13 : 24) * k * (1 - u * .35) + 1, C); }, t => { if (t < 26 && v.hp > 0) { giu(v); v.x = lerp(v.x, x0, .2); v.alt = lerp(v.alt, 196, .13); if (t % 8 === 0) trung(a, 14); } }, 1);
-      } }],
-      [26, P(A1, 'sj', 1, { x: 0 }), { fn(a) { // biển ép xuống
-        const v = dm, C = wat(a); if (!a.cuon || v.hp <= 0) return; const x0 = clamp(v.x, 90, W - 90), a0 = v.alt; whoosh();
-        add(36, t => { if (t < 8) { const y = lerp(-80, GY - 40, (t / 7) ** 2); for (const s of [-2, -1, 0, 1, 2]) day(Array.from({ length: 9 }, (_, i) => [x0 + s * 24 + Math.sin(i + t + s) * 5, y - i * 34]), u => 17 * (1 - u * .5) + 2, C); return; } const k = 1 - (t - 8) / 28; for (const s of [-1, 1]) song(x0 + s * (40 + (t - 8) * 9), 130 * k, 60, t, C, s); },
-          t => { if (t < 7) { giu(v); v.alt = lerp(a0, 6, (t / 7) ** 2); } if (t === 8) { v.alt = 1; flash = 10; stop = 5; shake = 30; thud(1); burstSfx(); no(x0, 1.1, C.w, C.a); splash(x0, GY - 20, 240, C, 44); phun(x0, 40, C, 9); trung(a, 200, { kind: 'launch', kb: 5 }); if (v.hp > 0) fling(v, 4 * (v.x > a.x ? 1 : -1), 9); } });
-      } }],
+    // W+I: tan khỏi mặt đất, hiện trên đầu địch rồi bổ cột nước xuống. Tốn 2 vạch
+    vi: { n: 'Thiên Bộc Phá Thạch', gia: 200, air: 1, k: [
+      [6, AN, { btu: 40, tan: 1, say: 'Trên này.' }],
+      [9, { ...AN, al: .06 }, { fn(a) { a.alt = 40; a.vy = .42; treo(a, 9); const x = dm.x; add(12, t => { const k = t / 12; for (let i = 0; i < 3; i++) luoiKhi(x, GY - 200 - i * 26, 44 + i * 16, 12, t * .4 + i, 1, 5, k * .8); }); } }],
+      [9, P(A1, 'kj', 0, { x: 0 }), { fn(a) { const s = f_(a); dich(a, dm.x - 4 * s, s); a.alt = 226; a.vy = .42; treo(a, 9); tanNuoc(a); whoosh(); } }],
+      [60, P(A1, 'kj', 1, { x: 0, torso: 30, aB: 34, fB: 42 }), { fn(a) { a.btu = 14; lao(a, { v: 25, lech: 0, max: 70, ve(t, x, y) { for (const s of [-1, 1]) dong(Array.from({ length: 12 }, (_, i) => [x + s * Math.sin(i * .5 + t * .6) * (10 + i * 2), y - 10 - i * 20]), u => 14 * (1 - u) + 1, AQUA, 1); }, under: 1, xong(a, x) {
+        thud(1); burstSfx(); no(x, 1); splash(x, GY - 6, 230, AQUA, 26, .2); splash(x, GY - 60, 130, AQUA, 0); phun(x, 24, AQUA, 8); jolt(.05, 90, 10, 320);
+        add(30, t => { const k = Math.min(1, (t + 2) / 5) * Math.min(1, (30 - t) / 16); for (const s of [-1, 1, 0]) cot(x + s * (34 + t * 2.4), (s ? 170 : 300) * k, s ? 18 : 40, t); });
+        if (gan(x, 135, 250)) { phaDo(dm); if (trung(a, 300, { kind: 'launch', kb: 2, tu: x }) && dm.hp > 0) { dm.alt = Math.max(dm.alt, 1); fling(dm, 2.5 * a.face, -21); } } } }); } }],
       [18, P(A1, 'sj', 2, { x: 0 })]] }
   });
 
-  const MAU = ['#2a0508', '#8e1a1a', '#ff5a3a', '#fff0d8'];
+  const MAU = [BK, '#8e1018', RED, WHITE];
   const nguyet = (x, y, r, k, al = 1, m = 1) => { const A = g.globalAlpha; g.globalAlpha = A * al; g.save(); g.translate(x, y); g.rotate(k); for (const [e, c] of [[.4, MAU[0]], [.32, MAU[1]], [.17, MAU[2]], [.06, MAU[3]]]) { g.fillStyle = c; g.beginPath(); g.arc(0, 0, r, -1.35, 1.35); g.quadraticCurveTo(r * (1.78 - 2 * e * m), 0, Math.cos(-1.35) * r, Math.sin(-1.35) * r); g.fill(); } g.restore(); g.globalAlpha = A; };
   them(2, {
     ku: { n: 'Huyết Nguyệt', k: [
@@ -64,17 +93,14 @@
         const X = x + 40 * a.face; heavySfx(.8); thud(1); flash = 6; shake = 26; no(X, 1.1, MAU[2], MAU[0]); quake(X, 210, 1); scorch(X - 130, X + 130); rageWave(X, GY - 30, 190); darkSmoke(X, GY - 10, 18, 1.4, 9); if (gan(X, 165, 200)) { trung(a, 274, { kind: 'launch', kb: 7, tu: x }); cutMark(...nguc(), 110, 90); if (dm.hp > 0) fling(dm, 6 * Math.sign(dm.x - x || 1), 11); }
       } }) }],
       [24, P(A2, 'sj', 2, { x: 0 })]] },
-    wi: { n: 'Huyết Lộ Ngũ Trảm', k: [
-      [14, P(A2, 'i', 1, { x: 0 }), { say: 'Tránh… ra…', dark: 90, fn: a => darkSmoke(a.x, GY - 30, 12) }],
-      [46, P(A2, 'i', 0, { al: 0 }), { fn(a) { // hoá vệt máu, chém xuyên qua địch năm lượt
-        const v = dm, f = a.face, x0 = v.x; let got = 0; swingSfx(); a.huyet = 0; const K = [.2, 2.7, -.5, 3.6, 1.57];
-        K.forEach((k, i) => { const t0 = 2 + i * 8; add(t0 + 14, t => { const q = t - t0; if (q < 0) return; const c = got ? nguc(v) : [x0, GY - 74], u = ease(Math.min(1, (q + 1) / 5)), al = 1 - q / 15, L = 190, xx = c[0] + Math.cos(k) * L * (u * 2 - 1), yy = c[1] + Math.sin(k) * L * (u * 2 - 1) * .8, x1 = c[0] - Math.cos(k) * L, y1 = c[1] - Math.sin(k) * L * .8; g.globalAlpha = al; const nx = -Math.sin(k), ny = Math.cos(k), mx = (x1 + xx * 2) / 3, my = (y1 + yy * 2) / 3; for (const [w, cc] of [[15, MAU[0]], [10, MAU[1]], [5.5, MAU[2]], [2, MAU[3]]]) { g.fillStyle = cc; g.beginPath(); g.moveTo(x1, y1); g.lineTo(mx + nx * w * al, my + ny * w * al); g.lineTo(xx, yy); g.lineTo(mx - nx * w * al, my - ny * w * al); g.fill(); } g.globalAlpha = 1; },
-          t => { if (t === t0 + 3) { if (i === 0) got = gan(x0, 200, 220) && trung(a, 40) ? 1 : 0; else if (got && v.hp > 0) trung(a, 36); a.huyet = got; if (got) { swingSfx(1 + i * .1); shake = 10; embers(...nguc(v), 8, Math.cos(k)); } } }); });
-        add(44, () => { }, () => { if (got && v.hp > 0) { giu(v); v.alt = lerp(v.alt, 30, .1); } });
-      } }],
-      [7, P(A2, 'j1', 0, { al: 1, x: 0 }), { fn(a) { const v = dm; if (!a.huyet || v.hp <= 0) return; a.x = clamp(v.x - 96 * a.face, 40, W - 40); if ((v.x - a.x) * a.face < 40) a.face *= -1; } }],
-      [8, P(A2, 'j1', 1), { fn(a) { const v = dm, c = nguc(v); heavySfx(1); if (!a.huyet || v.hp <= 0) return; flash = 7; stop = 4; shake = 22; nguyetFx(a.x + 30 * a.face, GY - 76, a.face); trung(a, 112, { kind: 'launch', kb: 9 }); cutMark(...c, 130, 80); embers(...c, 26, a.face); fling(v, 11 * a.face, 8); } }],
-      [16, P(A2, 'j1', 2)]] }
+    // W+I: khoá chỗ địch đang đứng, cột năng lượng nổ ngay dưới chân. Có một nhịp vệt đỏ báo trước để né
+    wi: { n: 'Fajin', k: [
+      [10, P(A2, 'sj', 0), { say: 'Nát!', dark: 60, fn(a) { roarSfx(); darkSmoke(a.x, GY - 30, 8); } }],
+      [26, P(A2, 'sj', 1), { fn(a) { const x = dm.x; heavySfx(.9); thud(1); shake = 14; crack(a.x + 60 * a.face, false); jolt(.04, 90, 7);
+        add(9, t => { const k = t / 9; for (const [w, h, c] of [[78, 9, BK], [66, 6, RED], [40, 2.5, WHITE]]) { g.fillStyle = c; g.beginPath(); g.ellipse(x, GY, w * (.4 + .6 * k), h, 0, 0, 6.3); g.fill(); } }, t => { if (t !== 8) return;
+          heavySfx(.6); thud(1); shake = 26; flash = 4; jolt(.1, 90, 16, 420); impactFrame(x, GY - 90, 90); quake(x, 170, 1); embers(x, GY - 20, 24, 0, -1.2, 11);
+          add(24, t => { const k = Math.min(1, (t + 2) / 4), w = clamp((24 - t) / 17, 0, 1), y = GY - 380 * k; for (const [m, c] of [[1, BK], [.74, '#8e1018'], [.5, RED], [.17, WHITE]]) poly([[x - 66 * w * m, GY + 3], [x - 40 * w * m, y + 50], [x - 14 * w * m, y - 20 * m], [x + 20 * w * m, y + 24], [x + 44 * w * m, y + 60], [x + 66 * w * m, GY + 3]], c); for (let i = 0; i < 6; i++) { const s = i % 2 ? 1 : -1, h = (90 - i * 9) * w; poly([[x + s * (50 + i * 13), GY + 2], [x + s * (66 + i * 17), GY - h], [x + s * (64 + i * 13), GY + 2]], i % 3 ? BK : RED); } });
+          if (gan(x, 88, 330)) { phaDo(dm); if (trung(a, 214, { kind: 'launch', kb: 3 })) { a.hs = 9; if (dm.hp > 0) fling(dm, 3 * a.face, 14.5); } } }); } }],
+      [16, P(A2, 'sj', 2)]] }
   });
-  function nguyetFx(x, y, f) { add(14, t => nguyet(x + f * t * 5, y, 84 + t * 3, f > 0 ? 0 : Math.PI, 1 - t / 15)); }
 }

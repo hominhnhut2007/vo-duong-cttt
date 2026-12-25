@@ -8,14 +8,14 @@ FILES = {'duy-khuong': ['rig', 'moves', 'power', 'kiem', 'linh', 'canh', 'luc', 
          'diep-thac': ['atlas', 'rig', 'mau', 've', 'moves', 'power', 'ult', 'voice', 'audio', 'thang', 'viewer', '../shared/bo-phim', 'chieu'],
          'minh-nhut': ['rig', 'moves', 'power', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu'],
          'silent-ragebaiter': ['rig', 'dang2', 'moves', 'power', 'lua', 'ult', 'bien', 'thang', 'viewer', '../shared/bo-phim', 'chieu'],
-         'nhat-minh': ['rig', 'bong', 'vua', 'moves', 'power', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu'],
+         'nhat-minh': ['rig', 'bong', 'vua', 'rong', 'moves', 'power', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu', 'hukhong'],
          'le-khoi': ['rig', 'moves', 'power', 'sam', 'ult', 'bien', 'thang', 'viewer', '../shared/bo-phim', 'chieu'],
          'anh-khoa': ['rig', 'chua-te', 'moves', 'luc', 'loi', 'power', 'ult', 'thang', 'viewer', '../shared/bo-phim', 'chieu'],
          'khoa-x': ['rig', 'vu-tru', 'than-ao.parts', 'than-ao', 'than-the', 'vu-fx', 'vu-phep', 'moves', 'power', 'ult', 'thang', 'viewer', '../shared/bo-phim', 'chieu'],
          'nhiem': ['rig', 'dang2', 'moves', 'power', 'gio', 'lua', 'set', 'hon', 'phut90', 'thang', 'viewer', '../shared/bo-phim', 'chieu'],
-         'apollo': ['rig', 'moves', 'power', 'luc', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu'],
+         'apollo': ['rig', 'moves', 'power', 'luc', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu', 'thaiduong', 'choiloa'],
          'nguyen-nguyen': ['manh', 'rig', 'nuoc', 'kiem', 'moves', 'power', 'ult', 'thang', 'viewer', '../shared/bo-phim', 'chieu'],
-         'gia-tuan': ['rig', 'moves', 'power', 'luc', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu']}
+         'gia-tuan': ['rig', 'moves', 'power', 'luc', 'ran', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu']}
 out = {}
 for folder, names in FILES.items():
     d = os.path.join(HERE, '..', folder)
@@ -33,3 +33,4 @@ V = time.strftime('%Y%m%d%H%M')
 p = os.path.join(HERE, 'index.html'); h = open(p, encoding='utf8').read()
 h = re.sub(r'\?v=\d+', '?v=' + V, h); h = re.sub(r'window\.VER="\d+"', f'window.VER="{V}"', h)
 open(p, 'w', encoding='utf8').write(h); print('phiên bản', V)
+open(os.path.join(HERE, 'version.txt'), 'w').write(V + '\n') # trang đang mở so số này trước mỗi trận để biết đã có bản mới (banMoi trong arena.js)

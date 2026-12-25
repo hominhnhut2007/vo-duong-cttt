@@ -1,10 +1,10 @@
 // Đại Tất Sát của Gia Tuấn dạng 2 (S+I hoặc W+I, 3 vạch). Mỗi giấc mơ một cảnh phim riêng, tổng sát thương như nhau:
 // - Anh Hùng Trái Đất, "Pháo Quỹ Đạo": ngoài vũ trụ sáu vệ tinh ráp thành vòng pháo, nạp năng lượng rồi bắn xuống; máy quay lao theo tia xuyên mây; cột sáng khổng lồ dội trúng địch, cả Trái Đất loé lên.
-// - Adam, "Vườn Địa Đàng": cây trái cấm mọc cao tới trời, mãng xà quấn địch nhấc bổng, cận mặt rắn há miệng ngoạm, rồi cả khu vườn nổ hoa.
+// - Adam, "Vườn Địa Đàng": cây trái cấm mọc cao tới trời, táo rụng như mưa (ba quả đầu nện trúng đầu địch), mãng xà (ran.js) quấn địch nhấc bổng, cận mặt rắn há miệng ngoạm, rồi cả khu vườn nổ hoa.
 const HITS = 8, HIT = 25, FINAL = 360 - HIT * HITS; // tổng 360 như các tuyệt kỹ khác
 const isAdam = () => DREAM === 'adam';
 const HU = { intro: 56, dock: 70, load: 112, fire: 158, dive: 166, land: 186, hit: 192, gap: 11, boom: 284, orbit: 304, back: 334, end: 366 }; // Pháo Quỹ Đạo
-const AU = { intro: 56, tree: 60, snake: 104, lift: 134, hit: 150, gap: 11, face: 240, bite: 262, boom: 270, end: 344 }; // Vườn Địa Đàng
+const AU = { intro: 56, tree: 60, rain: 92, hit: 112, gap: 13, snake: 146, lift: 164, face: 218, bite: 240, boom: 248, end: 322 }; // Vườn Địa Đàng
 const UQ = () => isAdam() ? AU : HU;
 function startUlt(a) {
   const f = dm.x >= me.x ? 1 : -1;
@@ -26,13 +26,13 @@ function ultStep() {
   } else {
     me.pose = t < Q.snake ? { ...I, torso: -4, aF: 100, fF: 112, aB: 100, fB: 112, cube: 0, fist: 0, y: Math.sin(t / 10) * 2 } : t < Q.boom ? { ...I, torso: -8, head: -8, aF: 150, fF: 160, aB: 130, fB: 150, cube: 0, fist: 0, tL: -34, kL: -4, tR: 38, kR: 14 } : { ...I, torso: 14, aF: 60, fF: 50, aB: 30, fB: 30, cube: 0, fist: 0, tL: -30, kL: -6, tR: 36, kR: 20 };
     if (alive && t > Q.lift && t < Q.boom) dm.alt = ease(clamp((t - Q.lift) / 30, 0, 1)) * 128 + Math.sin(t / 5) * 4;
-    if (t > Q.tree && t < Q.lift && t % 7 === 0) { shake = Math.max(shake, 7); thud(.2); } if (t === Q.snake) { shake = 26; thud(1); crack(dm.x, true, '#3cae4a'); debris(dm.x, GY - 6, 12); whoosh(); } if (t === Q.bite) { flash = 8; shake = 30; thud(1); }
+    if (t > Q.tree && t < Q.lift && t % 7 === 0) { shake = Math.max(shake, 7); thud(.2); } if (t > Q.rain && t < Q.snake && t % 4 === 0) shake = Math.max(shake, 4); if (t === Q.hit + 2 * Q.gap) { shake = 24; flash = 4; thud(1); dust(dm.x, GY, 14, 0, 10); crack(dm.x, true, '#d8342b'); } if (t === Q.snake) { shake = 26; thud(1); crack(dm.x, true, '#3cae4a'); debris(dm.x, GY - 6, 12); whoosh(); } if (t === Q.bite) { flash = 8; shake = 30; thud(1); }
   }
   for (let i = 0; i < HITS; i++) if (t === Q.hit + i * Q.gap) { u.a.landed = 1; hurt(u.a, [HIT, 900, 0, 'soft', 1], 'ult'); thud(.35); shake = Math.max(shake, 14); if (!isAdam()) zapSfx(); }
   if (t === Q.boom) { flash = 12; shake = 54; thud(1); dm.alt = 0; hurt(u.a, [FINAL, 900, 26, 'launch', 1], 'ult'); stop = 0; blast(dm.x, GY - 70, 250, isAdam() ? PAL.sin : PAL.hero, { up: 1, bits: isAdam() ? ['#f8a8c8', '#ffffff', '#ffd24a', '#9be07a'] : undefined }); fling(dm, 14 * f, 13, { bounces: 2 }); }
   if (shake) shake--; if (flash) flash--; if (sayT && !--sayT) say(''); dm.step(); stepPower();
   for (const q of [...fx]) { q.t++; if (q.tick) q.tick(q.t); } fx = fx.filter(q => q.t < q.life);
-  if (t >= Q.end) { ult = null; me.alt = 0; dm.alt = 0; me.face = f; punch(0, 1, 400, 225); me.play('idle'); }
+  if (t >= Q.end) { ult = null; me.alt = 0; dm.alt = 0; me.face = f; punch(0, 1, 400, 225); me.play('idle'); if (me.doc > 0) trungDoc(me, me.doc); }
 }
 function sceneAct() { for (const q of fx) if (q.under) q.draw(q.t); }
 
@@ -76,22 +76,19 @@ function eden(q, t, k) { // trời hoàng hôn hồng, tia nắng, cây trái c�
   const kk = clamp((k - .45) / .55, 0, 1); if (kk > 0) for (const [c, z, d] of [['#0a2410', 1.12, 0], ['#1f6a2c', 1, 0], ['#3cae4a', .8, -14], ['#8fe06a', .42, -30]]) for (let i = 0; i < 13; i++) { const x = 400 + (i - 6) * 58, y = 98 - Math.cos((i - 6) * .26) * 58 + (i % 2) * 34; poly(q, blob(x + d * .4, y + d, 70 * z * kk, .3, i * 3 + (t >> 4), 16), c); } if (kk > .7) for (let i = 0; i < 11; i++) { const x = 90 + i * 62, y = 112 + (i * 47 % 60) + Math.sin(t / 14 + i) * 4; dot(q, x, y, 20, 'rgba(255,226,120,.3)'); bigApple(q, x, y, 11, Math.sin(t / 14 + i) * .2); }
   for (let i = 0; i < 40; i++) { const x = i * 21 - 8, hh = (12 + hash(i) * 26) * k; poly(q, [[x - 5, GY + 8], [x + Math.sin(t / 12 + i) * 5, GY - hh], [x + 6, GY + 8]], i % 3 ? '#2a7a30' : '#5ac84a'); if (i % 4 === 0) { const y = GY - hh - 6; for (let j = 0; j < 5; j++) dot(q, x + Math.cos(j * 1.257) * 6 * k, y + Math.sin(j * 1.257) * 6 * k, 4 * k, i % 8 ? '#f8a8c8' : '#ffd24a'); dot(q, x, y, 3 * k, '#ffffff'); } }
 }
-function coil(q, t, k, front, cx) { // rắn quấn quanh địch, đầu vươn cao phía trên
-  const n = 52, H0 = 300 * k, P = i => { const v = i / n; return [cx + Math.sin(v * 17 - t / 8) * (66 - 26 * v), GY + 14 - v * H0, Math.cos(v * 17 - t / 8), 27 - v * 8]; }; for (const [d, c] of [[4, 1], [0, 0]]) for (let i = 0; i < n; i++) { const [x, y, z, r] = P(i); if (z > 0 !== front) continue; dot(q, x, y, r + d, c ? '#0a2410' : i % 4 < 2 ? '#3cae4a' : '#2a8a38'); if (!c) { dot(q, x - 3, y - r * .36, r * .5, i % 4 < 2 ? '#8fe06a' : '#5ac84a'); if (i % 4 === 0) poly(q, [[x - 9, y - 4], [x, y - 14], [x + 9, y - 4], [x, y + 5]], '#ffd24a'); } }
-  if (front && k > .4) { const [x, y] = P(n - 1); const f = ult.f; serpHead(q, x, y - 18, f > 0 ? Math.PI - .35 : .35, 1.75, .35 + Math.max(0, Math.sin(t / 5)) * .45, t); }
-}
 function adamUltDraw(u, t) {
-  const Q = AU, f = u.f, k = ease(clamp((t - Q.tree) / 46, 0, 1));
+  const Q = AU, f = u.f, k = ease(clamp((t - Q.tree) / 36, 0, 1));
   if (t >= Q.face && t < Q.boom) { // cận: đầu mãng xà lao tới, há miệng rồi ngoạm sập
-    const q0 = t - Q.face, o = t < Q.bite ? ease(clamp((q0 - 4) / 12, 0, 1)) : Math.max(0, 1 - (t - Q.bite) / 2.5), z = 4.4 + ease(q0 / 22) * 1.6; lowres(q => { q.fillStyle = '#14041a'; q.fillRect(-60, -60, W + 120, H + 120); for (let i = 0; i < 24; i++) { const n = i * .262 + t * .02; poly(q, [[400, 220], [400 + Math.cos(n) * 900, 220 + Math.sin(n) * 900], [400 + Math.cos(n + .1) * 900, 220 + Math.sin(n + .1) * 900]], i % 2 ? '#3a1030' : '#1f3a1c'); } for (let i = 0; i < 22; i++) { const n = hash(i + (t >> 1)) * 6.284; shard(q, 400 + Math.cos(n) * 370, 225 + Math.sin(n) * 230, 90, 5, n, i % 2 ? '#ffffff' : '#9be07a'); } q.save(); q.translate(400, 225); q.scale(f, 1); q.translate(-400, -225); const P = []; for (let i = 0; i < 10; i++) P.push([330 - i * 42 - z * 8, 240 + i * 13 + Math.sin(t / 4 + i) * 8]); serpBody(q, P, 27 * z * .82, 27 * z * .74, t); serpHead(q, 346 + q0 * 1.6, 228, -.04 + Math.sin(t) * .02, z, o, t); q.restore(); });
+    const q0 = t - Q.face, o = t < Q.bite ? ease(clamp((q0 - 4) / 12, 0, 1)) : Math.max(0, 1 - (t - Q.bite) / 2.5), z = 4.4 + ease(q0 / 22) * 1.6; lowres(q => { q.fillStyle = '#14041a'; q.fillRect(-60, -60, W + 120, H + 120); for (let i = 0; i < 24; i++) { const n = i * .262 + t * .02; poly(q, [[400, 220], [400 + Math.cos(n) * 900, 220 + Math.sin(n) * 900], [400 + Math.cos(n + .1) * 900, 220 + Math.sin(n + .1) * 900]], i % 2 ? '#3a1030' : '#1f3a1c'); } for (let i = 0; i < 22; i++) { const n = hash(i + (t >> 1)) * 6.284; shard(q, 400 + Math.cos(n) * 370, 225 + Math.sin(n) * 230, 90, 5, n, i % 2 ? '#ffffff' : '#9be07a'); } q.save(); q.translate(400, 225); q.scale(f, 1); q.translate(-400, -225); const P = []; for (let i = 0; i < 10; i++) P.push([330 - i * 42 - z * 8, 240 + i * 13 + Math.sin(t / 4 + i) * 8]); serpBody(q, P, 27 * z * .74, 27 * z * .7, t); serpHead(q, 346 + q0 * 1.6, 228, -.04 + Math.sin(t) * .02, z, o, t); q.restore(); });
     if (t >= Q.bite) { g.fillStyle = `rgba(255,255,255,${.25 + (t - Q.bite) * .09})`; g.fillRect(-40, -40, W + 80, H + 80); } return;
   }
-  const out = t > Q.end - 26 ? (Q.end - t) / 26 : 1; if (out < 1) g.drawImage(bgc2, 0, 0); g.save(); g.globalAlpha = out; lowres(q => eden(q, t, k)); g.restore(); sceneAct(); const sk = t < Q.boom ? ease(clamp((t - Q.snake) / 26, 0, 1)) : 0;
+  const out = t > Q.end - 26 ? (Q.end - t) / 26 : 1; if (out < 1) g.drawImage(bgc2, 0, 0); g.save(); g.globalAlpha = out; lowres(q => eden(q, t, k)); g.restore(); sceneAct(); if (t >= Q.rain && t < Q.end - 20) lowres(q => muaTao(q, t, dm.x, false), out); const sk = t < Q.boom ? ease(clamp((t - Q.snake) / 26, 0, 1)) : 0;
   if (sk) lowres(q => { q.beginPath(); q.rect(-60, -60, W + 120, GY + 66); q.clip(); coil(q, t, sk, false, dm.x); }); me.draw(); dm.draw(t >= Q.hit && t < Q.boom && (t - Q.hit) % Q.gap < 3 ? 'rgba(255,220,230,.85)' : undefined);
   if (sk) lowres(q => { q.beginPath(); q.rect(-60, -60, W + 120, GY + 66); q.clip(); coil(q, t, sk, true, dm.x); });
+  if (t >= Q.rain) lowres(q => muaTao(q, t, dm.x, true), out);
   lowres(q => { for (let i = 0; i < 44; i++) { const v = (t * (.006 + hash(i) * .006) + hash(i + 50)) % 1; shard(q, (hash(i + 90) * 900 + t * 1.6 + Math.sin(v * 9 + i) * 40) % 860 - 30, v * 470 - 20, 8, 4, t * .08 + i, i % 3 ? '#f8a8c8' : i % 2 ? '#ffffff' : '#9be07a'); } if (t > Q.lift && t < Q.boom) for (let i = 0; i < 5; i++) { const n = hash(i + (t >> 2)) * 6.284; shard(q, dm.x + Math.cos(n) * 120, GY - 190 + Math.sin(n) * 90, 34, 4, n, '#ffffff'); } });
   for (const q of fx) if (!q.under) q.draw(q.t);
-  if (t > Q.tree + 6 && t < Q.snake + 2) { const c = clamp((t - Q.tree - 6) / 10, 0, 1) * clamp((Q.snake + 2 - t) / 6, 0, 1); cineText('VƯỜN ĐỊA ĐÀNG', 400, 232, 46, '#ffffff', c); }
+  if (t > Q.tree + 6 && t < Q.hit) { const c = clamp((t - Q.tree - 6) / 8, 0, 1) * clamp((Q.hit - t) / 6, 0, 1); cineText('VƯỜN ĐỊA ĐÀNG', 400, 232, 46, '#ffffff', c); }
 }
 function ultDraw() {
   const u = ult, t = u.t, Q = UQ();
