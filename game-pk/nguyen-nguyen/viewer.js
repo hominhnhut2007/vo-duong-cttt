@@ -1,7 +1,7 @@
 // Nhân vật, phím bấm, trang xem thử của Nguyên Nguyễn. Dạng 1 Thanh Lưu Quyền; dạng 2 Berserk.
 const mix = (a, b, t) => { const o = { ...b }; for (const k in b) if (typeof b[k] === 'number' && typeof a[k] === 'number' && k !== 'mir') o[k] = lerp(a[k], b[k], t); o.air = b.air; return o; };
 const SPRING = ['torso', 'head', 'aB', 'fB', 'aF', 'fF', 'tL', 'kL', 'tR', 'kR', 'fL', 'fR', 'y', 'sa', 'rest', 'drag', 'two', 'fist', 'palm'];
-const HIT_EV = ['hit', 'flurry', 'push', 'counter', 'wave'], cham = e => e && HIT_EV.some(n => e[n]);
+const HIT_EV = ['hit', 'flurry', 'push', 'counter', 'wave', 'rong', 'dam'], cham = e => e && HIT_EV.some(n => e[n]);
 class Actor {
   constructor(x, face, form) { Object.assign(this, { x, face, form, vy: 0, alt: 0, hp: 1000, en: 100, ap: 0, chain: [], landed: 0, ult: 1, heat: 0, chip: .15, enK: 1, acc: 0 }); this.pose = { ...this.base() }; this.play('idle'); }
   base() { return BASE[vform(this)]; }

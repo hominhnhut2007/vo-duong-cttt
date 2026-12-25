@@ -454,43 +454,45 @@ function drawArmor0(p) {
 
 /* ---------- đòn đánh ---------- */
 // Bộ chiêu không dùng lại xe của dạng 1. Đủ các kiểu:
-//   cận chiến: J (combo Gươm Hoàng Đế), K J (giáng kiếm từ trên không)
-//   phòng thủ: S+J Thế Thủ: đỡ đòn đánh tới từ trước mặt, phản đòn làm CHOÁNG
-//   đánh xa:   U Súng Điện (4 cầu điện)
-//   áp sát:    W+U Dịch Chuyển Chiến Thuật (biến mất, hiện ra sau lưng địch, giáng gươm làm ngã)
-//   áp sát:    S+U Xích Điện (móc trúng thì kéo địch về sát mặt, CHOÁNG)
+//   cận chiến: J (trường đao Nemesis của Grey Knight, rìu Sói Tuyết, thương Sẹo Trắng, búa Kỳ Nhông Lửa), K J (cưa xích và cánh Thiên Thần Máu)
+//   phòng thủ: S+J Khiên Hoàng Đế của Lion El'Jonson: đỡ đòn đánh tới từ trước mặt, phản đòn làm CHOÁNG
+//   đánh xa:   U Súng Plasma của Thiên Thần Tối (4 phát)
+//   áp sát:    W+U Vuốt Sét của Quạ Đen (biến mất, hiện ra sau lưng địch, cào làm ngã)
+//   áp sát:    S+U Hàm Kẹp Xích của Tay Sắt (móc trúng thì kéo địch về sát mặt, CHOÁNG)
 //   tăng sức:  I Khiên Hoàng Kim (5 giây: khiên đỡ 160 máu, không bị khựng/ngã/choáng; vỡ thì nổ), W+I Cắm Cờ Chữ V
 //   W+I Cắm Cờ Chữ V: 6 giây đòn mạnh hơn 20%, hồi năng lượng nhanh gấp 2,5
 //   tuyệt kỹ:  S+I Phụ Hoàng Giáng Thế: cảnh chiếu riêng trong thánh đường, Hoàng Đế V hiện về, xong thì hồi 100 máu và Thánh Chiến 6 giây
 // Choáng: địch lảo đảo khoảng 1,2 giây, đánh thường không làm tỉnh, sau đó miễn choáng khoảng 4 giây.
 const STUN = { n: 'Choáng', k: [[8, { torso: -14, head: -12, aF: 60, fF: 120, aB: 20, fB: 60, x: -6 }], [64, { torso: -5, head: 12, aF: 18, fF: 36, aB: -8, fB: 8, tL: -20, kL: 4, tR: 24, kR: 12 }, { dizzy: 64 }]] };
 A1.stun = A2.stun = STUN;
-const IDLE3 = { ...IDLE, torso: -2, head: -3, aB: -14, fB: 26, aF: 33, fF: 86, bl: 172, tL: -21, kL: -29, tR: 27, kR: -7, flip: 1, flow: 0, glow3: 0, muzzle: 0 }; // đúng dáng trong ảnh mẫu dạng 3, hai tay cầm gươm
+const IDLE3 = { ...IDLE, torso: 2, head: -5, aB: -2, fB: 20, aF: 22, fF: 92, bl: 166, tL: -24, kL: -13, tR: 27, kR: 5, flip: 1, flow: 0, glow3: 0, muzzle: 0 }; // thế đứng giáp Terminator: một tay cầm gươm, một tay là Power Fist gắn súng
 const RAISE = { aF: 140, fF: 150, bl: 178, glow3: 1 }; // giơ gươm lên trời
-const SHOOT = { gun: 1, torso: -6, aB: 94, fB: 90, aF: 8, fF: 40, bl: 56 }; // giơ súng, hạ gươm
+const SHOOT = { gun: 1, torso: -6, aB: 30, fB: 84, aF: 8, fF: 40, bl: 64 }; // giơ súng, hạ trường đao
+// Kho vũ khí quân đoàn: mỗi chiêu rút một món (wp: tay cầm gươm, gear: lắp lên Power Fist, wing: cánh). Mỗi món một bộ màu vệt chém: viền tối, thân, lõi, mép.
+const PSY3 = ['#0a1a4a', '#2f7cf0', '#f2fcff', '#8fdcff'], ICE3 = ['#123048', '#5cb4e0', '#eafaff', '#98d2ea'], LAVA3 = ['#3a0e04', '#e0501a', '#ffe9a0', '#ff9a3c'], BLOOD3 = ['#2a0406', '#b81e24', '#ffd0c0', '#ff5a4a'], RAVEN3 = ['#0a1a3c', '#2c93e6', '#ffffff', '#6ccbff'];
 const A3 = {
   ...HURT2, jump: JUMP, stun: STUN,
-  guard: { k: [[1e9, { torso: -4, head: 2, aF: 62, fF: 150, bl: 96, aB: 44, fB: 140, tL: -36, kL: -2, tR: 48, kR: 14 }]] },
+  guard: { k: [[1e9, { torso: -4, head: 2, aF: 62, fF: 140, bl: 110, aB: 14, fB: 98, tL: -36, kL: -2, tR: 48, kR: 14 }]] },
   idle: { loop: 1, f: () => ({}) }, // đứng yên dán ảnh mẫu, nhịp thở ở ve.js
   run: { loop: 1, f: t => ({ ...runPose(t, 10), aF: 26 + Math.sin(t / 5.6) * 10, fF: 104, bl: 160, aB: -30 - Math.sin(t / 5.6) * 12, fB: 0, flow: .7 }) },
-  j1: { n: 'Gươm Hoàng Đế 1', k: [[5, { torso: -8, aF: 150, fF: 172, bl: 200 }], [4, { torso: 14, aF: 84, fF: 62, bl: 40, x: 10 }, { slash: [70, -130, 110, -70, 60], hit: [30, 190, 4] }], [8, { torso: 10, aF: 74, fF: 56, bl: 30, x: 10 }]] },
-  j2: { n: 'Gươm Hoàng Đế 2', k: [[4, { torso: 12, aF: 44, fF: 24, bl: -10, x: 10 }], [4, { torso: -6, aF: 140, fF: 152, bl: 168, x: 22 }, { slash: [60, -130, 110, -80, 60], hit: [30, 190, 4] }], [8, { torso: -4, aF: 132, fF: 146, bl: 160, x: 22 }]] },
-  j3: { n: 'Gươm Hoàng Đế 3', k: [[5, { torso: -10, aF: 120, fF: 150, bl: 150, x: 22 }], [4, { torso: 18, aF: 96, fF: 94, bl: 96, x: 34 }, { slash: [70, -110, 120, -40, 40], hit: [34, 195, 5] }], [9, { torso: 14, aF: 92, fF: 92, bl: 92, x: 34 }]] },
-  j4: { n: 'Hỏa Trảm', k: [[8, { torso: -12, aF: 150, fF: 176, bl: 205, glow3: 1, x: 34 }], [5, { torso: 22, aF: 86, fF: 58, bl: 30, x: 56, glow3: 1, tL: -50, kL: -10, tR: 60, kR: 30 }, { slash: [70, -120, 130, -80, 70], flame: 1, hit: [62, 230, 12, 'launch'], shake: 9, call: ['HỎA TRẢM', 'HẤT VĂNG'] }], [16, { torso: 12, aF: 76, fF: 50, bl: 24, x: 56 }]] },
-  sj: { n: 'Bất Khuất', k: [[4, { torso: -8, head: 4, aF: 66, fF: 156, bl: 100, aB: 40, fB: 130, tL: -40, kL: -4, tR: 50, kR: 16, glow3: 1 }, { parry: 34, call: ['BẤT KHUẤT', 'ĐỠ ĐÒN'] }], [34, { torso: -8, head: 4, aF: 66, fF: 156, bl: 100, aB: 40, fB: 130, tL: -40, kL: -4, tR: 50, kR: 16, glow3: 1 }], [10, {}]] },
-  pc: { n: 'Phản Kích', k: [[3, { torso: -8, aF: 150, fF: 172, bl: 200, glow3: 1 }], [4, { torso: 16, aF: 84, fF: 62, bl: 40, x: 12, glow3: 1 }, { slash: [70, -130, 120, -70, 60], flame: 1, hit: [48, 220, 6, 'stun'] }], [14, { torso: 10, aF: 74, fF: 56, bl: 30, x: 12 }]] },
-  kj: { n: 'Thiên Giáng', air: 1, k: [[8, { flip: 0, tL: 10, kL: -60, tR: 60, kR: -30, aF: 150, fF: 176, bl: 200 }], [10, { flip: 0, torso: 20, aF: 80, fF: 40, bl: 20, tL: -20, kL: -40, tR: 30, kR: 0, glow3: 1 }, { slash: [60, -100, 120, -60, 80], hit: [56, 180, 8, 'down'] }], [10, { flip: 0, torso: 14, aF: 70, fF: 30, bl: 10 }]] },
-  u: { n: 'Lôi Đạn', k: [[8, { ...SHOOT, torso: -4 }], [30, { ...SHOOT, muzzle: 1 }, { bolter: 4, call: ['LÔI ĐẠN', 'ĐÁNH XA'] }], [10, {}]] },
-  wu: { n: 'Thuấn Di', k: [[10, { torso: 12, ...CROUCH, aF: 60, fF: 150, bl: 100, glow3: 1 }, { warp: 1, say: 'Dịch chuyển!', call: ['THUẤN DI', 'ÁP SÁT · SAU LƯNG'] }], [14, { torso: 12, ...CROUCH, aF: 60, fF: 150, bl: 100, al: 0 }], [4, { ...RAISE, y: -40, tL: -10, kL: -40, tR: 40, kR: -20 }, { behind: 70, warpOut: 1 }], [5, { torso: 30, ...CROUCH, aF: 72, fF: 20, bl: 0, glow3: 1 }, { slash: [60, -100, 120, -60, 80], stomp: 1, hit: [62, 180, 8, 'down'], shake: 12 }], [18, { torso: 22, ...CROUCH, aF: 70, fF: 20, bl: 0 }]] },
-  su: { n: 'Lôi Xích', k: [[8, { ...SHOOT, torso: 4 }], [30, { ...SHOOT, torso: -10, muzzle: 1 }, { chain: 1, say: 'Lại đây!', call: ['LÔI XÍCH', 'KÉO VỀ · CHOÁNG'] }], [10, {}]] },
-  i: { n: 'Kim Thuẫn', k: [[10, { ...RAISE, head: -10 }], [6, { torso: 24, ...CROUCH, aF: 70, fF: 20, bl: 0, glow3: 1 }, { aegis: 1, say: 'Hoàng Đế V che chở!', call: ['KIM THUẪN', 'CHẶN 160 MÁU'] }], [22, { torso: 22, ...CROUCH, aF: 70, fF: 20, bl: 0, glow3: 1 }], [10, {}]] },
-  wi: { n: 'Chiến Kỳ', k: [[10, { torso: 10, aF: 120, fF: 150, bl: 180, aB: 100, fB: 160 }], [8, { torso: 24, ...CROUCH, aF: 70, fF: 30, bl: 10, aB: 60, fB: 10 }, { banner: 1, say: 'Đứng vững! Vì Hoàng Đế V!', call: ['CHIẾN KỲ', '+20% SÁT THƯƠNG'] }], [16, {}]] },
+  j1: { n: 'Trường Đao Nemesis', k: [[5, { torso: -8, aF: 150, fF: 172, bl: 200 }], [4, { torso: 14, aF: 84, fF: 62, bl: 52, x: 10 }, { slash: [70, -130, 118, -70, 60], hit: [30, 190, 4] }], [8, { torso: 10, aF: 74, fF: 56, bl: 44, x: 10 }]] },
+  j2: { n: 'Rìu Băng (Sói Tuyết)', k: [[4, { wp: 'axe', torso: 12, aF: 44, fF: 24, bl: -10, x: 10 }, { arm: '#98d2ea' }], [4, { wp: 'axe', torso: -6, aF: 140, fF: 152, bl: 168, x: 22 }, { slash: [60, -130, 110, -80, 60], col: ICE3, frost: 1, hit: [30, 190, 4] }], [8, { wp: 'axe', torso: -4, aF: 132, fF: 146, bl: 160, x: 22 }]] },
+  j3: { n: 'Thương Sét (Sẹo Trắng)', k: [[5, { wp: 'lance', torso: -10, aF: 6, fF: 84, bl: 82, x: 22 }, { arm: '#fff6e0' }], [4, { wp: 'lance', torso: 18, aF: 102, fF: 108, bl: 108, x: 34, tL: -46, kL: -10, tR: 54, kR: 22 }, { thrust: 1, hit: [34, 195, 5] }], [9, { wp: 'lance', torso: 14, aF: 97, fF: 104, bl: 104, x: 34, tL: -46, kL: -10, tR: 54, kR: 22 }]] },
+  j4: { n: 'Búa Lò Rèn (Kỳ Nhông Lửa)', k: [[8, { wp: 'hammer', torso: -12, aF: 150, fF: 176, bl: 205, x: 34 }, { arm: '#ff7a1c' }], [5, { wp: 'hammer', torso: 22, aF: 86, fF: 58, bl: 66, x: 56, tL: -50, kL: -10, tR: 60, kR: 30 }, { slash: [70, -120, 130, -80, 70], col: LAVA3, flame: 1, stomp: 88, hit: [62, 230, 12, 'launch'], shake: 9, call: ['BÚA LÒ RÈN', 'KỲ NHÔNG LỬA · HẤT VĂNG'] }], [16, { wp: 'hammer', torso: 20, aF: 82, fF: 54, bl: 64, x: 56, tL: -50, kL: -10, tR: 60, kR: 30 }]] },
+  sj: { n: 'Khiên Hoàng Đế (Lion El\'Jonson)', k: [[4, { gear: 'shd', torso: -8, head: 4, aF: 66, fF: 140, bl: 112, aB: 24, fB: 92, tL: -40, kL: -4, tR: 50, kR: 16, glow3: 1 }, { arm: '#ffd86a', parry: 34, call: ['KHIÊN HOÀNG ĐẾ', 'LION EL\'JONSON · ĐỠ ĐÒN'] }], [34, { gear: 'shd', torso: -8, head: 4, aF: 66, fF: 140, bl: 112, aB: 24, fB: 92, tL: -40, kL: -4, tR: 50, kR: 16, glow3: 1 }], [10, {}]] },
+  pc: { n: 'Phản Kích', k: [[3, { gear: 'shd', torso: -8, aF: 150, fF: 172, bl: 200, aB: 24, fB: 92, glow3: 1 }], [4, { gear: 'shd', torso: 16, aF: 84, fF: 62, bl: 40, aB: 30, fB: 88, x: 12, glow3: 1 }, { slash: [70, -130, 120, -70, 60], flame: 1, hit: [48, 220, 6, 'stun'] }], [14, { gear: 'shd', torso: 10, aF: 74, fF: 56, bl: 30, aB: 26, fB: 84, x: 12 }]] },
+  kj: { n: 'Cưa Xích Giáng Thiên (Thiên Thần Máu)', air: 1, k: [[8, { wp: 'saw', wing: 1, flip: 0, tL: 10, kL: -60, tR: 60, kR: -30, aF: 150, fF: 176, bl: 200 }, { arm: '#ff5a4a', feather: 1 }], [10, { wp: 'saw', wing: .82, flip: 0, torso: 20, aF: 80, fF: 40, bl: 20, tL: -20, kL: -40, tR: 30, kR: 0 }, { slash: [60, -100, 120, -60, 80], col: BLOOD3, feather: 1, hit: [56, 180, 8, 'down'], call: ['CƯA XÍCH GIÁNG THIÊN', 'THIÊN THẦN MÁU · QUẬT NGÃ'] }], [10, { wp: 'saw', wing: .9, flip: 0, torso: 14, aF: 70, fF: 30, bl: 10 }]] },
+  u: { n: 'Súng Plasma (Thiên Thần Tối)', k: [[8, { ...SHOOT, gear: 'plas', torso: -4 }, { arm: '#5ff0b4' }], [30, { ...SHOOT, gear: 'plas', muzzle: 1 }, { bolter: 4, call: ['PLASMA', 'THIÊN THẦN TỐI · ĐÁNH XA'] }], [10, { gear: 'plas' }]] },
+  wu: { n: 'Vuốt Sét (Quạ Đen)', k: [[10, { gear: 'claw', torso: 12, ...CROUCH, aF: 40, fF: 110, bl: 150, aB: 20, fB: 100 }, { arm: '#6ccbff', warp: 1, say: 'Dịch chuyển!', call: ['VUỐT SÉT', 'QUẠ ĐEN · HIỆN RA SAU LƯNG'] }], [14, { gear: 'claw', torso: 12, ...CROUCH, aF: 40, fF: 110, bl: 150, aB: 20, fB: 100, al: 0 }], [4, { gear: 'claw', torso: -8, head: -4, aF: 20, fF: 70, bl: 140, aB: 168, fB: 178, y: -40, tL: -10, kL: -40, tR: 40, kR: -20 }, { behind: 70, warpOut: 1 }], [5, { gear: 'claw', torso: 28, ...CROUCH, aF: 14, fF: 60, bl: 130, aB: 58, fB: 74 }, { claws: [66, -112, 120, -60, 70], stomp: 1, hit: [62, 180, 8, 'down'], shake: 12 }], [18, { gear: 'claw', torso: 22, ...CROUCH, aF: 14, fF: 60, bl: 130, aB: 44, fB: 58 }]] },
+  su: { n: 'Hàm Kẹp Xích (Tay Sắt)', k: [[8, { ...SHOOT, gear: 'grip', torso: 4 }, { arm: '#c8d4e0' }], [30, { ...SHOOT, torso: -10 }, { chain: 1, say: 'Lại đây!', call: ['HÀM KẸP XÍCH', 'TAY SẮT · KÉO VỀ, CHOÁNG'] }], [10, { gear: 'grip' }]] },
+  i: { n: 'Kim Thuẫn Chiến Kỳ', k: [[10, { ...RAISE, head: -10 }], [6, { torso: 24, ...CROUCH, aF: 70, fF: 20, bl: 0, glow3: 1 }, { banner: 1, aegis: 1, say: 'Đứng vững! Hoàng Đế V che chở!', call: ['KIM THUẪN CHIẾN KỲ', 'KHIÊN 160 · HỒI MÁU · HỒI NĂNG LƯỢNG'] }], [22, { torso: 22, ...CROUCH, aF: 70, fF: 20, bl: 0, glow3: 1 }], [10, {}]] },
+  wi: { n: 'Thánh Ấn Thẩm Tra', k: [[9, { torso: 6, head: 4, aF: 40, fF: 96, bl: 172, aB: 10, fB: 60 }], [16, { torso: -8, head: -10, aF: 128, fF: 150, bl: 178, aB: 40, fB: 96, flow: .6, glow3: 1, eyes: 1 }, { inq: 1, say: 'Nhân danh Toà Thẩm Tra!', call: ['THÁNH ẤN THẨM TRA', 'TỐC ĐỘ · HÚT MÁU · ĐỐT NĂNG LƯỢNG'] }], [14, { torso: -4, head: -4, aF: 60, fF: 110, bl: 174, aB: 20, fB: 60, glow3: 1 }], [8, {}]] },
   si: { n: 'Vì Bác Vượng', k: [[2, {}, { ult3: 1 }], [10, {}]] },
   dash: { n: 'Phản Lực', k: [[2, { flip: 0, torso: 16, tL: -30, kL: -60, tR: 50, kR: 10 }], [8, { flip: 0, torso: 22, tL: -40, kL: -60, tR: 50, kR: 10, aF: 40, fF: 92, bl: 130, flow: 1 }, { blink: 1, jet: 1 }], [4, {}]] },
   lose: { n: 'Thua', k: [[14, { torso: 16, head: 12, x: -6, aF: 20, fF: 40, bl: 20 }, { say: 'Thần… có lỗi với Hoàng Đế V…' }], [14, { flip: 0, torso: 22, head: 16, tL: 30, kL: -86, tR: 80, kR: -10, aF: 20, fF: 14, bl: 0 }], [90, { flip: 0, torso: 25, head: 18, tL: 30, kL: -88, tR: 82, kR: -8, aF: 18, fF: 10, bl: 0 }]] },
   win: { n: 'Thắng', k: [[14, {}], [90, { ...RAISE, head: -6, flow: .5 }, { say: 'Chiến thắng này, dâng Hoàng Đế V!' }], [16, {}]] }
 };
-const M3 = [['J', 'j', 'Gươm Hoàng Đế (bấm liên tục)'], ['S+J', 'sj', 'Bất Khuất (đỡ, phản choáng)'], ['K J', 'kj', 'Thiên Giáng'], ['U', 'u', 'Lôi Đạn (xa)'], ['W+U', 'wu', 'Thuấn Di (áp sát, sau lưng)'], ['S+U', 'su', 'Lôi Xích (kéo về, choáng)'], ['I', 'i', 'Kim Thuẫn (khiên, đẩy lùi)'], ['W+I', 'wi', 'Chiến Kỳ (tăng sức)'], ['S+I', 'si', 'Vì Bác Vượng (tuyệt kỹ)'], ['L', 'dash', 'Phản Lực'], ['', 'pc', 'Phản Kích'], ['', 'stun', 'Bị choáng'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
+const M3 = [['J', 'j', 'Bốn Vũ Khí: trường đao, rìu, thương, búa (bấm liên tục)'], ['S+J', 'sj', 'Khiên Hoàng Đế của Lion (đỡ, phản choáng)'], ['K J', 'kj', 'Cưa Xích Giáng Thiên'], ['U', 'u', 'Súng Plasma (xa)'], ['W+U', 'wu', 'Vuốt Sét (áp sát, sau lưng)'], ['S+U', 'su', 'Hàm Kẹp Xích (kéo về, choáng)'], ['I', 'i', 'Kim Thuẫn Chiến Kỳ (khiên, đẩy lùi, hồi máu và năng lượng)'], ['W+I', 'wi', 'Thánh Ấn Thẩm Tra (tốc độ, hút máu, đốt năng lượng địch, lì đòn)'], ['S+I', 'si', 'Vì Bác Vượng (tuyệt kỹ)'], ['L', 'dash', 'Phản Lực'], ['', 'pc', 'Phản Kích'], ['', 'stun', 'Bị choáng'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
 
 /* ---------- sự kiện riêng của dạng 3 ---------- */
 // Thế Thủ: đòn tới từ trước mặt bị gạt đi, người đỡ phản đòn ngay (Phản Đòn làm choáng). Gọi từ hurt() trong viewer.js.
@@ -503,6 +505,7 @@ function parry3(v, A) {
 }
 // Khiên Hoàng Kim: hurt() trong viewer.js gọi hàm này với sát thương đã tính xong. Trả về [sát thương còn lại, kiểu ngã].
 function shield3(v, dmg, kind) {
+  if (v.inq3 > T) { dmg = Math.round(dmg * .85); if (kind === 'stun') kind = 0; } // Thánh Ấn: chịu đòn nhẹ hơn, không bị choáng
   if (v.doc3 > T) dmg = Math.round(dmg * .85); // Học Thuyết Hoàn Hảo: chịu đòn nhẹ hơn
   if (!(v.shieldT > T) || v.shieldHP <= 0) {
     if (v.seals3 > 0 && v.silver3 && dmg >= 30) { // Ấn Niêm Phong: một dấu sáp bung ra, chặn trọn đòn
@@ -547,7 +550,12 @@ function codexHud3(c, x, y, r, a) {
 // Ấn Phán Xét (và hồi năng lượng của Cuồng Nộ): gọi mỗi khi đòn thường của Thác dạng 3 trúng, trả về sát thương cộng thêm.
 // Mỗi đòn in một vạch chữ V lên địch; đủ 6 vạch thì nổ chữ V vàng. Vạch tự mất nếu 4 giây không đánh trúng.
 const JUDGE3 = { need: 6, dmg: 35, keep: 240 };
-function judge3(A, v) {
+function judge3(A, v, dealt = 0) {
+  if (A.inq3 > T && A.hp > 0) { // Thánh Ấn: hút 15% số máu địch vừa mất, đốt 4 năng lượng của địch
+    const n = Math.min(1000 - A.hp, dealt * .15), burn = Math.min(v.en || 0, 4); A.hp += n; v.en = Math.max(0, (v.en || 0) - burn); const x0 = A.x, vx = v.x, y0 = GY - 150;
+    if (n >= 1) add(34, q => { g.globalAlpha = Math.min(1, (34 - q) / 10); cineText('+' + Math.round(n), x0, y0 - q * 1.1, 15, '#9dffb0', 1); for (let i = 0; i < 3; i++) { const x = x0 - 26 + i * 26, y = y0 + 40 - q * (1.2 + i * .3); g.fillStyle = '#7dffa0'; g.fillRect(x - 1 | 0, y - 4 | 0, 3, 9); g.fillRect(x - 4 | 0, y - 1 | 0, 9, 3); } g.globalAlpha = 1; });
+    if (burn > 0) add(16, q => { g.globalAlpha = 1 - q / 16; for (let i = 0; i < 2; i++) bolt(vx, GY - 120, vx + (i ? 34 : -34), GY - 170 - q, '#8fdcff'); g.globalAlpha = 1; });
+  }
   if (A.zeal3 > T) A.en = Math.min(300, A.en + 3); if (A.doc3 > T) A.en = Math.min(300, A.en + 2); codex3(A, CODEX3[A.an]);
   if (!(A.judgeT > T)) A.judgeN = 0; A.judgeT = T + JUDGE3.keep;
   if (++A.judgeN < JUDGE3.need) return 0;
@@ -560,7 +568,7 @@ function judge3(A, v) {
 // sóng lửa nhỏ phóng ra từ mỗi nhát gươm khi đang Thánh Chiến
 function flameWave(a, x0, f, dmg) {
   const tg = () => a === dm ? me : dm; let x = x0, hit = 0;
-  add(26, t => { const h = 70 - t; for (let i = 0; i < 6; i++) disc(x - f * i * 6, GY - 20 - (i * 37 % 1) - Math.abs(Math.sin(t / 2 + i)) * h * .9, Math.max(2, 10 - i), i < 2 ? '#fff0a0' : '#ffb04a'); }, () => {
+  add(26, t => { const h = 70 - t; for (let i = 0; i < 6; i++) disc(x - f * i * 6, GY - 20 - (i * 37 % 1) - Math.abs(Math.sin(t / 2 + i)) * h * .9, Math.max(2, 10 - i), i < 2 ? '#e8f8ff' : '#4fa8ff'); }, () => {
     x += 15 * f; if (!hit && Math.abs(tg().x - x) < 30 && (tg().alt || 0) < 120) { hit = 1; hurt(a, [dmg, 9999, 2, 0, 1]); }
   });
 }
@@ -580,23 +588,36 @@ function fire3(a, e, tg, f, X, Y) {
   if (e.call) callout3(a, e.call[0], e.call[1]);
   const k = SPRK * S3;
   if (e.slash) { // nhát chém vàng có viền mint
-    const [x, y, r, a0, a1] = e.slash, px = X(x * k), py = Y(y * k); sfx('bonk'); if (a.holyT > T) flameWave(a, X(60), f, 12);
-    add(14, t => { g.save(); g.translate(Math.round(px), Math.round(py)); g.scale(f, 1); const R1 = r * (1.1 + t * .03), fade = 1 - t / 14; arc(0, 0, R1 * .45, R1 + 5, a0 - 8, a1 + 8, '#3a2608', fade); arc(0, 0, R1 * .55, R1, a0 - 4, a1 + 4, '#d9a636', fade); arc(0, 0, R1 * .78, R1 - 3, a0, a1, '#fff6c8', fade); arc(0, 0, R1 - 3, R1, a0, a1, '#7dc4ff', fade); g.restore(); });
+    const [x, y, r, a0, a1] = e.slash, [c0, c1, c2, c3] = e.col || PSY3, px = X(x * k), py = Y(y * k); sfx('bonk'); if (a.holyT > T) flameWave(a, X(60), f, 12);
+    add(14, t => { g.save(); g.translate(Math.round(px), Math.round(py)); g.scale(f, 1); const R1 = r * (1.1 + t * .03), fade = 1 - t / 14; arc(0, 0, R1 * .45, R1 + 5, a0 - 8, a1 + 8, c0, fade); arc(0, 0, R1 * .55, R1, a0 - 4, a1 + 4, c1, fade); arc(0, 0, R1 * .78, R1 - 3, a0, a1, c2, fade); arc(0, 0, R1 - 3, R1, a0, a1, c3, fade); if (t < 10) for (let i = 0; i < 3; i++) { const an = lerp(a0, a1, (i + h01(t + i * 9)) / 3) * R, n = (t / 2 | 0) + i * 37; zap(Math.cos(an) * R1 * .5, Math.sin(an) * R1 * .5, Math.cos(an + .25) * (R1 + 26), Math.sin(an + .25) * (R1 + 26), c3, n, 9, 1.6, fade); } g.restore(); }); // sét văng ra theo vệt chém
   }
-  if (e.thrust) { // đâm thẳng rồi vặn khoá: tia mint và vòng "tách"
+  if (e.arm) { // vũ khí dịch chuyển tới tay: chớp sáng màu quân đoàn
+    sfx('pop'); add(12, t => { const w = 1 - t / 12, x = a.x + 46 * a.face, y = GY - (a.alt || 0) - 118; g.globalAlpha = w; star4(x, y, 8 + t * 2.4, '#ffffff'); ring(x, y, 8 + t * 4, Math.max(1, 5 - t / 3), e.arm); for (let i = 0; i < 6; i++) { const n = i * 1.05; line(x + Math.cos(n) * (12 + t * 3), y + Math.sin(n) * (12 + t * 3), x + Math.cos(n) * (18 + t * 5), y + Math.sin(n) * (18 + t * 5), 2, e.arm); } g.globalAlpha = 1; });
+  }
+  if (e.frost) { // rìu băng: gai băng mọc dọc mặt đất theo hướng chém
+    const x0 = X(56); add(30, t => { for (let i = 0; i < 6; i++) { const h = (18 + (i * 7 % 4) * 7) * clamp((t - i) / 4, 0, 1) * clamp((30 - t) / 9, 0, 1); if (h < 1) continue; const x = x0 + i * 19 * f, y = GY + 2; for (const [w, c] of [[8, ICE3[0]], [6, ICE3[1]], [2.4, ICE3[2]]]) { g.fillStyle = c; g.beginPath(); g.moveTo(x - w, y); g.lineTo(x + (6 + i) * f, y - h - (w > 7 ? 3 : 0)); g.lineTo(x + w, y); g.fill(); } } });
+  }
+  if (e.feather) { // lông vàng rơi từ đôi cánh
+    const p = Array.from({ length: 7 }, () => [rnd(-70, 70), rnd(-170, -90), rnd(-1.4, 1.4), rnd(0, 6)]), x0 = a.x, h0 = a.alt || 0; add(40, t => { g.globalAlpha = Math.min(1, (40 - t) / 12); for (const [x, y, v, q] of p) { g.save(); g.translate(x0 + x + v * t, GY - h0 + y + t * 1.7); g.rotate(Math.sin(t / 6 + q)); g.fillStyle = P3.o; g.fillRect(-7, -2.5, 14, 5); g.fillStyle = '#ffd86a'; g.fillRect(-6, -1.5, 12, 3); g.fillStyle = '#ffffff'; g.fillRect(-6, -1.5, 5, 1); g.restore(); } g.globalAlpha = 1; });
+  }
+  if (e.claws) { // bốn vết vuốt song song
+    const [x, y, r, a0, a1] = e.claws, px = X(x * k), py = Y(y * k); sfx('bonk'); if (a.holyT > T) flameWave(a, X(60), f, 12);
+    add(16, t => { g.save(); g.translate(Math.round(px), Math.round(py)); g.scale(f, 1); const fade = 1 - t / 16; for (let i = 0; i < 4; i++) { const R1 = r * (.5 + i * .2 + t * .02); arc(0, 0, R1 - 8, R1 + 3, a0 - 4 + i * 4, a1 + i * 4, RAVEN3[0], fade); arc(0, 0, R1 - 6, R1, a0 + i * 4, a1 - 4 + i * 4, RAVEN3[1], fade); arc(0, 0, R1 - 4, R1 - 1, a0 + 4 + i * 4, a1 - 10 + i * 4, RAVEN3[2], fade); if (t < 10) zap(Math.cos(a1 * R) * R1 * .6, Math.sin(a1 * R) * R1 * .6, Math.cos((a0 + a1) / 2 * R) * (R1 + 14), Math.sin((a0 + a1) / 2 * R) * (R1 + 14), RAVEN3[3], (t / 2 | 0) + i * 41, 9, 1.4, fade); } g.restore(); });
+  }
+  if (e.thrust) { // thương đâm thẳng: tia sét và vòng "tách"
     const y = Y(-118); sfx('rev');
     add(16, t => { const x0 = X(60), x1 = X(60 + 220 * ease(Math.min(1, t / 5))); line(x0, y, x1, y, Math.max(1, 12 - t * .7), '#7dc4ff'); line(x0, y, x1, y, Math.max(1, 5 - t * .3), '#fff6e0'); if (t > 4) ring(x1, y, 10 + (t - 4) * 4, Math.max(1, 5 - t / 4), '#ffd24a'); });
   }
-  if (e.stomp) { const x = X(50); crack(x, true); dust(x, GY, 14, 0, 9); debris(x, GY - 6, 9, '#6b4a30'); sfx('bonkBig'); add(26, t => { for (let i = 0; i < 2; i++) ring(x, GY - 4, 30 + t * (10 - i * 3), Math.max(1, 8 - t / 4), i ? '#fff6e0' : '#ffd24a'); }); }
-  if (e.bolter) for (let i = 0; i < e.bolter; i++) { // cầu điện mint bắn ra từ nòng súng, kéo theo tia sét
+  if (e.stomp) { const x = X(e.stomp > 1 ? e.stomp : 50); crack(x, true); dust(x, GY, 14, 0, 9); debris(x, GY - 6, 9, '#6b4a30'); sfx('bonkBig'); add(26, t => { for (let i = 0; i < 2; i++) ring(x, GY - 4, 30 + t * (10 - i * 3), Math.max(1, 8 - t / 4), i ? '#fff6e0' : '#ffd24a'); }); }
+  if (e.bolter) for (let i = 0; i < e.bolter; i++) { // cầu plasma xanh lục bắn ra từ nòng súng, kéo theo tia điện
     const wait = i * 7, last = i === e.bolter - 1; let x, y, done = 0;
-    add(wait + 70, t => { if (done || t <= wait) return; for (let j = 4; j >= 0; j--) disc(x - f * j * 9, y, Math.max(2, (last ? 13 : 9) - j * 2), j ? '#379ae3' : '#eaf4ff'); bolt(x - f * 50, y + rnd(-6, 6), x, y, '#7dc4ff'); }, t => {
-      if (done || t <= wait) return; if (t === wait + 1) { x = X(70); y = Y(-120); sfx('phut'); shake = 3; }
+    add(wait + 70, t => { if (done || t <= wait) return; for (let j = 4; j >= 0; j--) disc(x - f * j * 9, y, Math.max(2, (last ? 13 : 9) - j * 2), j ? '#22b07a' : '#e6fff2'); bolt(x - f * 50, y + rnd(-6, 6), x, y, '#5ff0b4'); }, t => {
+      if (done || t <= wait) return; if (t === wait + 1) { x = X(70); y = Y(-113); sfx('phut'); shake = 3; }
       x += 13 * f; if (x < -40 || x > W + 40) { done = 1; return; }
-      if (Math.abs(tg.x - x) < 28 && y > GY - (tg.alt || 0) - 170) { done = 1; sfx('pop'); sparks(x, y, '#7dc4ff', 12); const bx = x, by = y; add(12, q => { bolt(bx, by, bx + rnd(-40, 40), by + rnd(-40, 40), '#7dc4ff'); ring(bx, by, 6 + q * 3, 2, '#eaf4ff'); }); hurt(a, [last ? 34 : 20, 9999, 3, last ? 'launch' : 0, 1]); }
+      if (Math.abs(tg.x - x) < 28 && y > GY - (tg.alt || 0) - 170) { done = 1; sfx('pop'); sparks(x, y, '#5ff0b4', 12); const bx = x, by = y; add(12, q => { bolt(bx, by, bx + rnd(-40, 40), by + rnd(-40, 40), '#5ff0b4'); ring(bx, by, 6 + q * 3, 2, '#e6fff2'); }); hurt(a, [last ? 34 : 20, 9999, 3, last ? 'launch' : 0, 1]); }
     });
   }
-  if (e.flame) { const px = X(80), py = Y(-90); add(26, t => { for (let i = 0; i < 12; i++) { const ang = -1.2 + i * .22, r = 40 + t * 3 + (i % 3) * 10; disc(px + Math.cos(ang) * r * f, py + Math.sin(ang) * r - t * 1.5, Math.max(1, 9 - t / 3), i % 3 ? '#ffb04a' : '#fff0a0'); } }); }
+  if (e.flame) { const px = X(80), py = Y(-90); add(26, t => { for (let i = 0; i < 12; i++) { const ang = -1.2 + i * .22, r = 40 + t * 3 + (i % 3) * 10; disc(px + Math.cos(ang) * r * f, py + Math.sin(ang) * r - t * 1.5, Math.max(1, 9 - t / 3), e.col === LAVA3 ? (i % 3 ? '#ffb04a' : '#fff0a0') : i % 3 ? '#4fa8ff' : '#e8f8ff'); } }); }
   if (e.dizzy) add(24, t => cineText('CHOÁNG!', a.x, GY - (a.alt || 0) - (a.form === 3 ? 200 : 160) - t, 18, '#ffe68a', 1 - t / 24));
   if (e.dizzy) add(e.dizzy, t => { if (a.an !== 'stun') return; const hy = GY - (a.alt || 0) - (a.form === 3 ? 172 : 132); for (let i = 0; i < 3; i++) { const q = t / 6 + i * 2.09; star4(a.x + Math.cos(q) * 24, hy + Math.sin(q) * 7, 6, i % 2 ? '#ffe68a' : '#ffffff'); } });
   if (e.parry) { a.parryT = T + e.parry; add(e.parry, t => { if (!(a.parryT > T)) return; g.save(); g.translate(Math.round(a.x + 46 * a.face), GY - 120); g.scale(a.face, 1); arc(0, 0, 40, 52, -70, 70, t % 6 < 3 ? '#ffe68a' : '#fff6c8', 1); g.restore(); }); }
@@ -611,16 +632,18 @@ function fire3(a, e, tg, f, X, Y) {
   }
   if (e.warpOut) { const x = a.x; flash = 4; sfx('pop'); sparks(x, GY - 110, '#eaf4ff', 14); add(16, t => { ring(x, GY - 100, 10 + t * 8, Math.max(1, 6 - t / 3), '#eaf4ff'); for (let i = 0; i < 2; i++) bolt(x, GY - 100, x + rnd(-80, 80), GY - 100 + rnd(-80, 80), '#7dc4ff'); }); }
   if (e.chain) { // móc xích điện bay tới tối đa khoảng 430 px; móc trúng thì kéo địch về sát mặt rồi choáng
-    const x0 = X(70), y = Y(-120); let hx = x0, st = 0, from = 0, sx0 = 0; sfx('rev');
+    const x0 = X(70), y = Y(-113); let hx = x0, st = 0, from = 0, sx0 = 0; sfx('rev');
     add(64, t => {
-      if (st === 2) return; const hy = st === 1 ? GY - (tg.alt || 0) - 110 : y, sx = X(70);
-      bolt(sx, y, hx, hy, '#7dc4ff'); line(sx, y, hx, hy, 2, '#eaf4ff'); box(hx - 6, hy - 6, 12, 12, P3.gold[2]); disc(hx + f * 7, hy, 4, '#7dc4ff');
+      if (st === 2) return; const hy = st === 1 ? GY - (tg.alt || 0) - 110 : y, sx = X(38);
+      const n = Math.max(1, Math.round(Math.hypot(hx - sx, hy - y) / 9)); line(sx, y, hx, hy, 3, P3.o); // xích sắt, đầu là hàm kẹp của Tay Sắt
+      for (let i = 0; i < n; i++) { const lx = lerp(sx, hx, i / n), ly = lerp(y, hy, i / n) + Math.sin(i / n * 3.14) * (st === 1 ? 0 : 5); g.fillStyle = P3.o; g.fillRect(lx - 5 | 0, ly - 4 | 0, 10, i % 2 ? 4 : 8); g.fillStyle = i % 2 ? '#8a9aac' : '#c8d4e0'; g.fillRect(lx - 4 | 0, ly - 3 | 0, 8, i % 2 ? 2 : 6); if (i % 2 === 0) { g.fillStyle = P3.o; g.fillRect(lx - 2 | 0, ly - 1 | 0, 4, 2); } }
+      const hk = HK; HK = 1; g.save(); g.translate(Math.round(hx - f * 8), Math.round(hy)); g.scale(f * 1.3, 1.3); mp(MAU[3], 'grip', 0, 0, 90); g.restore(); HK = hk;
     }, t => {
       if (st === 0) { hx += 22 * f; if (Math.abs(hx - x0) > 470 || hx < 0 || hx > W) { st = 2; return; } if (Math.abs(tg.x - hx) < 30 && (tg.alt || 0) < 150 && tg.an !== 'down') { st = 1; from = t; sx0 = tg.x; sfx('bonk'); hurt(a, [16, 9999, 0, 0, 1]); } }
       else if (st === 1) { const q = Math.min(1, (t - from) / 14); tg.x = lerp(sx0, clamp(a.x + 95 * f, 70, W - 70), ease(q)); hx = tg.x; if (q >= 1) { st = 2; shake = 8; hurt(a, [40, 9999, 0, 'stun', 1]); sparks(tg.x, GY - 110, '#7dc4ff', 12); } }
     });
   }
-  if (e.banner) { // cờ chữ V cắm xuống đất 6 giây: đòn mạnh hơn 20%, hồi năng lượng nhanh
+  if (e.banner) { // cờ chữ V cắm xuống đất 6 giây: hồi máu và năng lượng đều đều
     codex3(a, 3);
     const bx = clamp(X(-30), 60, W - 60), top = GY - 210; a.buff3 = T + 360; sfx('bonkBig'); shake = 8; dust(bx, GY, 10);
     add(360, t => {
@@ -628,7 +651,12 @@ function fire3(a, e, tg, f, X, Y) {
       line(bx, GY, bx, GY - 210 * h, 6, P3.o); line(bx, GY, bx, GY - 210 * h, 3, P3.gold[2]); disc(bx, GY - 212 * h, 6, P3.gold[3]);
       if (h >= 1) { for (let y = 0; y < 90; y += 3) { const len = Math.round(70 - y * .1 + Math.sin(y / 14 - t / 7) * 5); g.fillStyle = P3.o; g.fillRect(bx + 2, top + 6 + y, len + 2, 3); g.fillStyle = y > 80 ? P3.gold[2] : P3.navy[2]; g.fillRect(bx + 3, top + 6 + y, len, 3); } vmark(bx + 36, top + 36, 14, P3.gold[3]); leafMark(bx + 36, top + 70, 10, P3.mint[2], P3.mint[0]); }
       if (t % 30 < 15) ring(bx, GY + 2, 40 + (t % 30) * 3, 2, 'rgba(255,214,90,.5)'); g.globalAlpha = 1;
-    }, () => { if (a.buff3 > T) a.en = Math.min(300, a.en + .07); }, 1);
+    }, () => { if (a.buff3 > T && a.hp > 0) { a.en = Math.min(300, a.en + .07); a.hp = Math.min(1000, a.hp + .1); } }, 1);
+  }
+  if (e.inq) { // Thánh Ấn Thẩm Tra: chữ I ba vạch giáng xuống sau lưng, sét tâm linh đánh dọc hai bên, rồi tự cường 8 giây (không cộng sát thương)
+    codex3(a, 3); a.inq3 = T + INQ3; sfx('rev'); sfx('bonkBig'); shake = 10; flash = 4; const x = a.x;
+    add(70, t => { const k = ease(Math.min(1, t / 10)), al = Math.min(1, (70 - t) / 24), y = lerp(-140, GY - 150, k); g.globalAlpha = al; inqMark(x, y, 210 - 30 * k, '#fff2c0', '#c8303a'); g.globalAlpha = 1; }, null, 1);
+    add(30, t => { if (t < 9) return; for (let i = 0; i < 2; i++) { ring(x, GY - 4, (t - 8) * (8 + i * 4), Math.max(1, 8 - t / 4), i ? '#fff2c0' : '#c8303a'); bolt(x + (i ? 70 : -70), -10, x + (i ? 58 : -58), GY, '#8fdcff'); } });
   }
   if (e.aegis) { // cắm gươm xuống đất: sóng vàng đẩy lùi cả hai bên, rồi khiên vàng bọc người 5 giây
     a.shieldHP = 160; a.shieldT = T + 300; a.shieldBreak = 0; sfx('bonkBig'); shake = 12; flash = 5; crack(a.x, true);
@@ -643,17 +671,25 @@ function fire3(a, e, tg, f, X, Y) {
   if (e.ult3 && a === me) startUlt3(a);
   if (e.jet) add(12, t => { for (let i = 0; i < 5; i++) disc(a.x - f * (24 + i * 14 + t * 2), GY - 8 - rnd(0, 8), Math.max(1, 8 - i - t / 3), i < 2 ? '#fff0a0' : i < 4 ? '#ffb04a' : '#c84a2a'); });
 }
+// biểu tượng Toà Thẩm Tra: chữ I có chân và ba vạch ngang. h: chiều cao, c: màu nét, o: màu viền
+const INQ3 = 480;
+function inqMark(x, y, h, c, o) {
+  const L = [[-.27, -.5, .54, .1], [-.27, .4, .54, .1], [-.08, -.5, .16, 1], [-.27, -.23, .54, .09], [-.27, -.045, .54, .09], [-.27, .14, .54, .09]], b = Math.max(1, h * .035);
+  g.fillStyle = o; for (const [a, q, w, l] of L) g.fillRect(Math.round(x + a * h - b), Math.round(y + q * h - b), Math.round(w * h + 2 * b), Math.round(l * h + 2 * b));
+  g.fillStyle = c; for (const [a, q, w, l] of L) g.fillRect(Math.round(x + a * h), Math.round(y + q * h), Math.max(1, Math.round(w * h)), Math.max(1, Math.round(l * h)));
+}
 // hào quang dạng 3: vòng vàng dưới chân, tàn lửa vàng bay lên
 function aura3(a, front, al) {
   const t = performance.now() / 16.7, y0 = GY - (a.alt || 0);
   if (front && a.shieldT > T) { g.globalAlpha = .35 + .15 * Math.sin(t / 5); g.strokeStyle = '#ffe68a'; g.lineWidth = 3; g.beginPath(); g.ellipse(a.x, y0 - 95, 78, 112, 0, 0, 6.284); g.stroke(); g.globalAlpha = .12; g.fillStyle = '#ffd24a'; g.fill(); g.globalAlpha = 1; }
-  if (front && a.holyT > T) for (let i = 0; i < 8; i++) { const u = (t * 2 + i * 13) % 90; g.globalAlpha = (1 - u / 90) * .8; disc(a.x + Math.sin(i * 2.3 + t / 9) * 44, y0 - 10 - u * 2, Math.max(2, 7 - u / 15), i % 2 ? '#ffb04a' : '#fff0a0'); }
+  if (front && a.holyT > T) for (let i = 0; i < 8; i++) { const u = (t * 2 + i * 13) % 90; g.globalAlpha = (1 - u / 90) * .8; disc(a.x + Math.sin(i * 2.3 + t / 9) * 44, y0 - 10 - u * 2, Math.max(2, 7 - u / 15), i % 2 ? '#4fa8ff' : '#e8f8ff'); }
   if (front && a.doc3 > T) for (let i = 0; i < 4; i++) { const an = t / 28 + i * 1.571; page3(a.x + Math.cos(an) * 56, y0 - 120 + Math.sin(an) * 22, Math.sin(t / 20 + i) * .4); }
   if (front && a.zeal3 > T) { for (let i = 0; i < 10; i++) { const u = (t * 3 + i * 11) % 60; g.globalAlpha = (1 - u / 60) * .85; disc(a.x + Math.sin(i * 1.7 + t / 6) * 34, y0 - 30 - u * 2.6, Math.max(2, 6 - u / 12), i % 2 ? '#ff5a4a' : '#ffe68a'); } g.globalAlpha = .25 + .15 * Math.sin(t / 3); g.strokeStyle = '#ff5a4a'; g.lineWidth = 3; g.beginPath(); g.ellipse(a.x, y0 - 95, 64, 104, 0, 0, 6.284); g.stroke(); g.globalAlpha = 1; }
   if (front && a.judgeN > 0 && a.judgeT > T) { const v = a === me ? dm : me; if (v) { const n = a.judgeN, yy = GY - (v.alt || 0) - 190; for (let i = 0; i < JUDGE3.need; i++) { const xx = v.x + (i - (JUDGE3.need - 1) / 2) * 14; vmark(xx, yy, 5, P3.o); vmark(xx, yy, 4, i < n ? (n === JUDGE3.need - 1 && t % 8 < 4 ? '#ffffff' : '#ffd24a') : '#4a4258'); } } }
-  if (front) { g.globalAlpha = 1; let y = y0 - 205; for (const [on, k, c] of [[a.shieldT > T, a.shieldHP / 160, '#ffd24a'], [a.holyT > T, (a.holyT - T) / 480, '#ff8a4a'], [a.buff3 > T, (a.buff3 - T) / 360, '#7dc4ff'], [a.zeal3 > T, (a.zeal3 - T) / 240, '#ff5a4a'], [a.doc3 > T, (a.doc3 - T) / DOC3, '#a8c8ff']]) if (on) { box(a.x - 30, y, 60, 4, '#2b2734'); g.fillStyle = c; g.fillRect(a.x - 30, y, Math.round(60 * clamp(k, 0, 1)), 4); g.font = '700 9px "Segoe UI",sans-serif'; g.textAlign = 'right'; g.fillText(c === '#ffd24a' ? 'KHIÊN' : c === '#ff8a4a' ? 'THÁNH CHIẾN' : c === '#ff5a4a' ? 'CUỒNG NỘ' : c === '#a8c8ff' ? 'CODEX' : 'CỜ', a.x - 34, y + 5); g.textAlign = 'left'; y -= 10; } }
-  if (!front) { for (let i = 0; i < 2; i++) { const r = (t * 1.1 + i * 60) % 120 + 30; g.strokeStyle = `rgba(255,214,90,${(1 - r / 150) * .6 * al})`; g.lineWidth = 2; g.beginPath(); g.ellipse(a.x, GY + 2, r, r * .16, 0, 0, 6.284); g.stroke(); } return; }
-  for (let i = 0; i < 6; i++) { const u = (t * .8 + i * 23) % 120; g.globalAlpha = (1 - u / 120) * .7 * al; disc(a.x + Math.sin(i * 1.9 + t / 23) * 50, y0 - 20 - u * 1.4, 1 + i % 2, i % 3 ? '#ffd24a' : '#fff0a0'); }
+  if (front) { g.globalAlpha = 1; let y = y0 - 205; for (const [on, k, c] of [[a.shieldT > T, a.shieldHP / 160, '#ffd24a'], [a.holyT > T, (a.holyT - T) / 480, '#4fa8ff'], [a.buff3 > T, (a.buff3 - T) / 360, '#7dffa0'], [a.inq3 > T, (a.inq3 - T) / INQ3, '#f0d8a0'], [a.zeal3 > T, (a.zeal3 - T) / 240, '#ff5a4a'], [a.doc3 > T, (a.doc3 - T) / DOC3, '#a8c8ff']]) if (on) { box(a.x - 30, y, 60, 4, '#2b2734'); g.fillStyle = c; g.fillRect(a.x - 30, y, Math.round(60 * clamp(k, 0, 1)), 4); g.font = '700 9px "Segoe UI",sans-serif'; g.textAlign = 'right'; g.fillText(c === '#ffd24a' ? 'KHIÊN' : c === '#4fa8ff' ? 'THÁNH CHIẾN' : c === '#ff5a4a' ? 'CUỒNG NỘ' : c === '#a8c8ff' ? 'CODEX' : c === '#f0d8a0' ? 'THÁNH ẤN' : 'CỜ', a.x - 34, y + 5); g.textAlign = 'left'; y -= 10; } }
+  if (!front && a.inq3 > T) { const q = t % 90; g.globalAlpha = Math.min(1, (a.inq3 - T) / 40) * (.16 + (q < 24 ? .3 * (1 - q / 24) : 0)); inqMark(a.x, y0 - 150, 170, '#fff2c0', '#c8303a'); g.globalAlpha = 1; }
+  if (!front) { for (let i = 0; i < 2; i++) { const r = (t * 1.1 + i * 60) % 120 + 30; g.strokeStyle = `rgba(110,196,255,${(1 - r / 150) * .6 * al})`; g.lineWidth = 2; g.beginPath(); g.ellipse(a.x, GY + 2, r, r * .16, 0, 0, 6.284); g.stroke(); } return; }
+  for (let i = 0; i < 6; i++) { const u = (t * .8 + i * 23) % 120; g.globalAlpha = (1 - u / 120) * .7 * al; disc(a.x + Math.sin(i * 1.9 + t / 23) * 50, y0 - 20 - u * 1.4, 1 + i % 2, i % 3 ? '#6ccbff' : '#f0fbff'); }
   g.globalAlpha = 1;
 }
 // sân dạng 3: bình minh vàng đỏ
@@ -740,15 +776,16 @@ function cut3Draw() {
     stamp({ ...IDLE3, head: lerp(14, 4, B), aF: 30, fF: 70, aB: -30, fB: -10, bl: 150, build: B }, 3, 400, 366, 1, lerp(.95, 1.08, B));
     if ((t - CT.armor) % 10 < 3) { const y = 360 - [40, 110, 170, 200, 230, 210, 260][Math.min(6, (t - CT.armor) / 10 | 0)] * 1.1; for (let i = 0; i < 12; i++) { const a = i * .52, r = rnd(20, 60); line(400, y, 400 + Math.cos(a) * r, y + Math.sin(a) * r, 3, i % 2 ? '#ffe68a' : '#ffffff'); } disc(400, y, 10, '#fff6e0'); }
     for (const [x0, i] of [[0, 0], [W, 1]]) robotArm(x0, 40 + i * 60, 400 + (x0 ? 40 : -40), 220 + Math.sin(t / 5 + i) * 60, t, i);
-    const parts = ['Ủng giáp kiểu dép ✔', 'Giáp ngực lá ✔', 'Súng Điện Chữ V ✔', 'Vai chữ V ✔', 'Áo choàng ✔', 'Gươm Hoàng Đế ✔'];
+    const parts = ['Ủng giáp kiểu dép ✔', 'Giáp ngực lá ✔', 'Súng Điện Chữ V ✔', 'Vai chữ V ✔', 'Áo choàng ✔', 'Trường Đao Nemesis ✔'];
     console3(['GIAI ĐOẠN 2/2: LẮP GIÁP', ...parts.slice(0, Math.min(6, Math.floor(B * 6.4)))], .55 + B * .45, t);
     bars(1); cineText('Cái gì… đang gắn vô người tui vậy…?', 400, 422, 20, '#eaf6ff');
   } else if (t < CT.show) { // 4. thức tỉnh: cận mặt, mắt sáng lên
     const q = t - CT.wake, lit = q > 22 ? 1 : q > 16 ? (q % 2) : 0;
     g.fillStyle = lit ? '#0f1a16' : '#020403'; g.fillRect(0, 0, W, H);
     if (lit) rays(400, 200, 'rgba(88,199,154,.25)', t, 160);
-    const k = 3.1, hy = 200, footY = hy + 173 * S3 * k;
-    stamp({ ...IDLE3, head: 0, torso: 0, eyes: clamp((q - 6) / 8, 0, 1), aF: 22, fF: 90, bl: 150 }, 3, 400 - 20 * S3 * k * f, footY, f, k);
+    const k = 3.1, hy = 250, footY = hy + 152 * S3 * k;
+    if (q === 33) { shake = 12; sfx('bonkBig'); } // gương mặt dạng 1 hiện lại, mắt loé sáng, sét tâm linh chạy khắp giáp
+    stamp({ ...IDLE3, head: 0, torso: 0, eyes: clamp((q - 6) / 8, 0, 1), aF: 22, fF: 90, bl: 150 }, 3, 400 + 6 * S3 * k * f, footY, f, k);
     if (!lit) { g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, 0, W, H); }
     bars(1);
     console3(['HỆ THỐNG: THỐNG SOÁI ĐÃ SẴN SÀNG'], 1, t);
@@ -773,15 +810,15 @@ function cut3Draw() {
    3. Thác đứng dậy nhận ánh sáng, xả Súng Điện; bàn tay ánh sáng của Hoàng Đế tóm địch giữ trên không.
    4. Hai cha con cùng giơ gươm, trời tối sầm, sét nối hai thanh gươm; Hoàng Đế chém xuống, màn hình bị xẻ đôi.
    Mạch truyện (lấy ý cảnh đấu kinh điển kiểu Heresy): giao chiến bằng gươm thép trơn, Thác bị kiếm địch đâm xuyên rồi quỳ gục,
-   tim đập chậm, Ngai Vàng hiện về, Thác thức tỉnh: gươm bùng lửa, khoác Giáp Định Mệnh của Guilliman; Hoàng Đế tóm địch, chém liên hoàn, nhát cuối, địch gục.
+   tim đập chậm, Ngai Vàng hiện về, Thác thức tỉnh: đội mũ Grey Knight, giáp hoá thép xám Grey Knight; Hoàng Đế tóm địch, chém liên hoàn, nhát cuối, địch gục.
    Tổng sát thương 348 như các tuyệt kỹ khác. Xong cảnh: hồi 100 máu và Thánh Chiến 6 giây. */
 const UT3 = { rush: 10, cut1: 30, cut2: 52, stab: 74, pull: 110, kneel: 128, come: 196, wake: 262, stand: 276, grab: 294, slash: 326, raise: 402, boom: 430, end: 506 };
 const CUTS3 = 5, CUT3 = 20, GRAB3 = 30, FINAL3 = 348 - 2 * 18 - CUTS3 * CUT3 - GRAB3; // tổng 348 như các tuyệt kỹ khác
 const BEATS3 = [146, 168, 190]; // nhịp tim lúc quỳ
-const KNEEL3 = { torso: 6, head: 26, tL: -5, kL: -95, tR: 88, kR: 0, aF: 60, fF: 170, aB: 75, fB: 140, bl: -4, noGun: 1, flow: .1 };
+const KNEEL3 = { torso: 6, head: 26, tL: -5, kL: -95, tR: 88, kR: 0, aF: 60, fF: 170, aB: 24, fB: 40, bl: -4, noGun: 1, flow: .1 };
 function startUlt3(a) {
   const f = dm.x >= me.x ? 1 : -1;
-  ult = { k3: 1, t: 0, a, f, lift: 0, shards: [], ghosts: [], x0: me.x, ex: 0, motes: Array.from({ length: 26 }, (_, i) => [rnd(-40, 40), rnd(0, 260), rnd(.3, .9), i]) };
+  ult = { k3: 1, t: 0, a, f, again: !!me.silver3, halo0: !!me.halo3, lift: 0, shards: [], ghosts: [], x0: me.x, ex: 0, motes: Array.from({ length: 26 }, (_, i) => [rnd(-40, 40), rnd(0, 260), rnd(.3, .9), i]) };
   fx = []; dark = flash = shake = stop = 0; cam.t = 0; buf = null; say(''); $('name').textContent = 'Vì Bác Vượng';
   me.alt = me.vy = 0; me.face = f; dm.face = -f;
   dm.x = clamp(dm.x, 260, W - 260); me.x = clamp(me.x, 90, W - 90); if (Math.abs(dm.x - me.x) < 200) me.x = clamp(dm.x - f * 240, 90, W - 90);
@@ -801,7 +838,7 @@ function ult3Step() {
       : t < UT3.stab ? (t < UT3.cut2 ? { ...IDLE3, torso: 14, aF: 84, fF: 62, bl: 40, cold } : { ...IDLE3, torso: -6, aF: 140, fF: 152, bl: 168, cold })
         : t < UT3.pull ? { ...IDLE3, torso: -12, head: 22, aF: 22, fF: 30, bl: 12, aB: 10, fB: 20, tL: -14, kL: -6, tR: 20, kR: 10, flow: .2, cold }
           : t < UT3.kneel ? { ...IDLE3, torso: 14, head: 30, aF: 30, fF: 40, bl: 20, aB: 20, fB: 30, ...CROUCH, cold }
-            : t < UT3.stand ? { ...IDLE3, ...KNEEL3, cold, glow3: t >= UT3.wake ? 1 : 0, eyes: t > UT3.come + 24 ? Math.min(1, (t - UT3.come - 24) / 30) : 0, head: t >= UT3.wake ? -6 : 26 }
+            : t < UT3.stand ? { ...IDLE3, ...KNEEL3, cold, glow3: t >= UT3.wake ? 1 : 0, visor: u.again ? 1 : ease(clamp((t - UT3.wake - 10) / 14, 0, 1)), halo: u.halo0 ? 1 : ease(clamp((t - UT3.wake - 6) / 18, 0, 1)), eyes: t > UT3.come + 24 ? Math.min(1, (t - UT3.come - 24) / 30) : 0, head: t >= UT3.wake ? -6 : 26 }
               : t < UT3.slash ? { ...IDLE3, eyes: 1, head: -8, flow: .6, glow3: 1 }
                 : t < UT3.raise ? (SL ? { ...IDLE3, torso: 16, aF: 84, fF: 62, bl: 40, glow3: 1, eyes: 1, flow: 1 } : { ...IDLE3, torso: -8, aF: 140, fF: 152, bl: 168, glow3: 1, eyes: 1, flow: 1 })
                   : t < UT3.boom ? { ...IDLE3, ...RAISE, eyes: 1, head: -10, flow: .9 }
@@ -819,8 +856,9 @@ function ult3Step() {
   if (t === UT3.come) { u.ex = clamp(me.x - f * 120, 150, W - 150); flash = 14; shake = 26; sfx('bonkBig'); sfx('pop');
     for (const wx of [80, 240, 560, 720]) for (let i = 0; i < 16; i++) u.shards.push({ x: wx + rnd(-30, 30), y: rnd(60, 290), vx: rnd(-5, 5) + (wx < 400 ? -2 : 2), vy: rnd(-6, 1), c: ['#7a1a22', '#d9a636', '#1e3a6b', '#1d4fae', '#ffe68a'][i % 5], s: rnd(3, 8) | 0 }); }
   for (const q of u.shards) { q.x += q.vx; q.y += q.vy; q.vy += .35; if (q.y > GY) { q.y = GY; q.vy *= -.25; q.vx *= .6; } }
-  // 4. thức tỉnh: gươm bùng lửa, khoác Giáp Định Mệnh của Guilliman
-  if (t === UT3.wake) { flash = 18; shake = 24; sfx('bonkBig'); sfx('pop'); me.silver3 = 1; me.seals3 = 3; fire3(me, { flame: 1 }, dm, me.face, X, Y); }
+  // 4. thức tỉnh: đội mũ Grey Knight, giáp xanh hoá thép xám Grey Knight
+  if (t === UT3.wake) { flash = 18; shake = 24; sfx('bonkBig'); sfx('pop'); if (u.again) me.halo3 = 1; /* giáp đã xám sẵn: thêm vòng halo sau đầu, giữ tới hết hiệp */ me.silver3 = 1; me.seals3 = 3; fire3(me, { flame: 1 }, dm, me.face, X, Y); }
+  if (t === UT3.wake + 24 && !u.again) { shake = 12; sfx('bonk'); sparks(me.x, GY - 150, '#bfe6ff', 14); } // mũ Grey Knight sập xuống khoá vào cổ giáp
   if (t === UT3.stand) { shake = 10; sfx('bonkBig'); }
   // 5. bàn tay Hoàng Đế tóm địch, chém liên hoàn
   if (t === UT3.grab + 14) { shake = 16; flash = 4; sfx('bonkBig'); hit(GRAB3, 0, 'soft'); }
@@ -1053,7 +1091,7 @@ function ult3Draw() {
   g.fillStyle = '#000'; const bar = (t >= UT3.stab && t < C ? 48 : 38) * Math.min(1, t / 10, (UT3.end - t) / 12); g.fillRect(0, 0, W, bar); g.fillRect(0, H - bar, W, bar);
   const L = (a, b, txt, col) => { if (t > a && t < b) line3(txt, col, Math.min(1, (t - a) / 8, (b - t) / 8)); };
   L(C + 24, UT3.wake - 4, '“Đứng dậy, con trai ta.”', '#ffe68a');
-  slam3('THỨC TỈNH', null, t - UT3.wake, 120, 64, '#ffb04a', 34);
+  slam3(u.again ? 'THĂNG THÁNH' : 'THỨC TỈNH', null, t - UT3.wake, 120, 64, '#ffb04a', 34);
   slam3('VÌ BÁC VƯỢNG!!!', null, t - UT3.raise - 2, 118, 56, t % 6 < 3 ? '#ffe68a' : '#ffffff', UT3.boom - UT3.raise + 8);
   if (t >= UT3.boom + 30) { const q = t - UT3.boom - 30, a = Math.min(1, q / 8, (UT3.end - t) / 8), x = lerp(-420, 30, ease(Math.min(1, q / 8)));
     g.globalAlpha = a; g.fillStyle = 'rgba(4,6,12,.88)'; g.beginPath(); g.moveTo(x, H - 128); g.lineTo(x + 420, H - 128); g.lineTo(x + 390, H - 56); g.lineTo(x, H - 56); g.closePath(); g.fill(); g.fillStyle = P3.gold[2]; g.fillRect(x, H - 132, 420, 4); g.fillRect(x, H - 56, 390, 4); g.fillStyle = P3.mint[2]; g.fillRect(x, H - 128, 8, 72); g.globalAlpha = 1;

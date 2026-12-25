@@ -229,7 +229,7 @@ const TRAITS = {
       if (me.pose.glow && !cut) bladeGlow(me);
     };
     const HOOKS = { parry: (a, spec) => parryK(me, a, spec), shield: (d, k) => [d, k], atk: () => 1 }; // dạng 1: thủ đúng lúc thì gạt kiếm, chém trả`,
-  thac: `const AURA = ['#3fbf8c', '#c8ff8a']; const SPEED = [3.6, 5.4, 3], DASH = [18, 26, 22], GAIN = gainAp, CUTBACK = () => cutBack();
+  thac: `const AURA = ['#3fbf8c', '#c8ff8a']; const SPEED = { 0: 3.6, 1: 5.4, get 2() { return me.inq3 > T ? 4.2 : 3; } }, DASH = [18, 26, 22], GAIN = gainAp, CUTBACK = () => cutBack();
     const HELPER = () => { if (me.form !== 2) return; if (me.auto > 0) me.auto--; if (me.auto <= 0 && Math.abs(dm.x - me.x) < 300 && dm.an !== 'down' && !['hit', 'lose', 'win', 'i', 'si', 'down', 'launch'].includes(me.an)) { me.auto = 110; fishHit(); } };
     const EXTRA = () => {
       if (me.form === 2 && me.an === 'run') for (let i = -108; i < 92; i += 4) { const u = (i + 108) / 200, h = Math.sin(Math.PI * Math.pow(u, 1.7)) * 24; if (h < 1) continue; g.fillStyle = 'rgba(63,118,133,.8)'; g.fillRect(Math.round(me.x + i * me.face), Math.round(GY + 5 - h), 4, Math.ceil(h)); g.fillStyle = '#d6f1f4'; g.fillRect(Math.round(me.x + i * me.face), Math.round(GY + 5 - h), 4, 2); }
@@ -237,8 +237,8 @@ const TRAITS = {
   const HOOKS = { // dạng 3: nối Thế Thủ, Khiên, Cờ, Thánh Chiến của dạng 3 (ult.js) vào trọng tài
     parry: a => me.form === 3 && me.parryT > T && parry3(me, a),
     shield: (dmg, kind) => me.form === 3 ? shield3(me, dmg, kind) : [dmg, kind],
-    atk: () => (me.buff3 > T ? 1.2 : 1) * (me.holyT > T ? 1.2 : 1) * (me.doc3 > T ? 1.15 : 1),
-    judge: v => me.form === 3 ? judge3(me, v) : 0 // Ấn Phán Xét, hồi năng lượng của Cuồng Nộ
+    atk: () => (me.holyT > T ? 1.2 : 1) * (me.doc3 > T ? 1.15 : 1),
+    judge: (v, dmg) => me.form === 3 ? judge3(me, v, dmg) : 0 // Ấn Phán Xét, hồi năng lượng của Cuồng Nộ
   };`,
   nhut: `const AURA = ['#8f74e8', '#ffd94a']; const SPEED = [4.2, 5], DASH = [23, 0], GAIN = gainAp, CUTBACK = () => { cutBack(); if (!cut) { linkDraw(me); auraBack(me); } };\n    const FRONT = () => { if (!cut) orbit(me, true); };
     const HELPER = () => { if (me.cd) me.cd--; if (me.link) { doatKhi(me); me.link--; } };
@@ -407,7 +407,7 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   if (v.form === 3 && !pierce) dmg *= .75; // giáp Thống Soái
   if (block) dmg *= me.chip || .15; dmg = Math.round(dmg); // chip: chiêu mài thế đỡ của Nguyên Nguyễn
   if (D.hooks && !block) [dmg, kind] = D.hooks.shield(dmg, kind); // Khiên Hoàng Kim, Ấn Niêm Phong, Cuồng Nộ
-  if (A.hooks && A.hooks.judge && !A.ult() && !block && dmg > 0) { const b = A.hooks.judge(v); if (b) { dmg += b; if (!(v.stunImm > 0)) { kind = 'stun'; if (v.set().stun) v.stunImm = 330; } } } // Thác dạng 3: Ấn Phán Xét
+  if (A.hooks && A.hooks.judge && !A.ult() && !block && dmg > 0) { const b = A.hooks.judge(v, matMau(dmg, 1 - slot)); if (b) { dmg += b; if (!(v.stunImm > 0)) { kind = 'stun'; if (v.set().stun) v.stunImm = 330; } } } // Thác dạng 3: Ấn Phán Xét
   // choáng: nhân vật không có dáng choáng thì bị khoá ở dáng trúng đòn STUN_MAX khung, sau đó miễn choáng khoảng 5,5 giây
   let stun = 0; const lau = me.stunPlus > 60; if (kind === 'stun' && (lau || !v.set().stun)) { kind = 0; stun = !(v.stunImm > 0); }
   if (sup) { dmg = Math.min(dmg, A.left); A.left -= dmg; }
