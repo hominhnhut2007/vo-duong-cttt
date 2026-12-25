@@ -39,18 +39,19 @@ Nhân vật: **Duy Khương**, **Diệp Thác**, **Minh Nhựt**, **Nhật Minh*
 | Phá combo (khi đang bị đánh, 1 vạch) | `O` | `/` hoặc numpad 3 |
 | Chiêu | `U` | `;` hoặc numpad 4 |
 | Tuyệt kỹ | `I` | `'` hoặc numpad 5 |
+| Biến hình | `J` + `K` cùng lúc | hai phím đánh và nhảy cùng lúc |
 
-Kết hợp hướng để ra chiêu khác (với người 2 thì thay bằng phím mũi tên tương ứng):
+Nhóm `J` luôn là đòn đánh thường, nhóm `U` luôn là chiêu (người 2 thay bằng phím mũi tên tương ứng):
 
-- `S` + `J`: đòn thấp
-- `W` + `U`, `S` + `U`: hai chiêu khác của `U`
-- `W` + `I`: tuyệt kỹ thứ hai (dạng 1)
-- `S` + `I`: biến hình sang dạng 2, hoặc tuyệt kỹ cuối khi đã ở dạng 2
+- `J`, `S` + `J`, `W` + `J` (tùy nhân vật), nhảy rồi `J`: đấm, đá, chém
+- `U`, `W` + `U`, `S` + `U`, nhảy rồi `U`: chiêu, không tốn năng lượng, mỗi lần bấm ra một chiêu
+- `I`, `W` + `I`, `S` + `I`, nhảy rồi `I`: tuyệt kỹ, tốn năng lượng
+- Giữ `S` để thủ. Đang thu đòn đánh thường mà giữ `S` thì vào thế thủ luôn
 
 ## Mẹo chơi
 
 - Đánh trúng rồi bấm tiếp `U`, `W`+`U`, `S`+`U`, `I` hoặc `L` để nối combo. Combo càng dài thì sát thương càng giảm.
-- Mỗi nhân vật có **dạng 2** mạnh hơn, mở bằng `S` + `I` khi đủ điều kiện. Điều kiện nằm ở trang xem thử riêng của từng nhân vật (bên dưới).
+- Mỗi nhân vật có **dạng 2** mạnh hơn, mở bằng `J` + `K` khi đầy thanh năng lượng (hoặc thanh riêng của nhân vật). Điều kiện nằm ở trang xem thử riêng của từng nhân vật (bên dưới).
 - Đòn nặng mới làm khựng được nhân vật ở dạng 2.
 
 ## Xem thử từng nhân vật

@@ -33,7 +33,7 @@ function strike(a, spec, tag = 'j', o = {}) {
   if (boom) { dmg += 24; if (!kind || kind === 'soft') kind = 'stun'; }
   hurt(a, [Math.round(dmg), range, kb, kind, all], tag); a.hs = 0; a.stunPlus = 0; if (tg.hp >= hp0) return false;
   const clean = tg.an !== 'guard'; a.tichT = 420;
-  if (a.form === 1) { if (boom) { a.tich = 0; a.en = Math.min(300, a.en + (a.xich ? 44 : 36)); phaLang(a, tg); } else if (clean || o.gs) a.tich = Math.min(TMAX(a), (a.tich || 0) + 1); }
+  if (a.form === 1) { if (boom) { a.tich = 0; a.en = Math.min(300, a.en + (a.xich ? 20 : 16)); phaLang(a, tg); } else if (clean || o.gs) a.tich = Math.min(TMAX(a), (a.tich || 0) + 1); }
   else if (fire) { a.heat = 0; embers(tg.x, GY - 80 - (tg.alt || 0), 20, a.face, -.5, 10); }
   if (clean && o.toss && !/^(guard|dash)$/.test(tg.an)) fling(tg, o.toss[0] * a.face * (1 + fire * .004), o.toss[1] * (1 + fire * .002), { bounces: 1, wall: o.wall });
   return clean;
@@ -54,7 +54,7 @@ const HOOKS = {
   parry(a, spec, isUlt) {
     const m = me, tg = foeOf(m); if (isUlt || cut || ult) return 0; const shot = a.an === undefined;
     if (m.form === 1 && m.an === 'u' && m.i === 1) { // Nghịch Lưu Chuyển: lái trượt đòn, luồn vào phản chưởng
-      m.face = tg.x >= m.x ? 1 : -1; m.tich = Math.min(TMAX(m), (m.tich || 0) + 1); m.tichT = 420; m.en = Math.min(300, m.en + 16); const C = wat(m), x = m.x + 40 * m.face, y = GY - 78; splash(x, y, 62, C, 16); stroke(m, [30, -80, 70, 46, 0, 40, -200, 13]); waterSfx(1.4, m.xich); bubble(m.x, GY - 156, 'GẠT ĐÒN', C.w); m.play('pc'); return 1; }
+      m.face = tg.x >= m.x ? 1 : -1; m.tich = Math.min(TMAX(m), (m.tich || 0) + 1); m.tichT = 420; m.en = Math.min(300, m.en + 7); const C = wat(m), x = m.x + 40 * m.face, y = GY - 78; splash(x, y, 62, C, 16); stroke(m, [30, -80, 70, 46, 0, 40, -200, 13]); waterSfx(1.4, m.xich); bubble(m.x, GY - 156, 'GẠT ĐÒN', C.w); m.play('pc'); return 1; }
     if (shot && m.form === 1 && m.low > 0) { stroke(m, [0, -60, 70, 14, 0, 0, 180, 8]); return 1; }
     if (shot && m.form === 2 && m.cutshot > 0) { sparks(m.x + 50 * m.face, GY - 60, EMBER, 12); darkSmoke(m.x + 50 * m.face, GY - 60, 4); heavySfx(1.5); return 1; } // Raze chém phăng đòn tầm xa
     return 0;
