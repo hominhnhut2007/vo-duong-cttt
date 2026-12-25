@@ -538,8 +538,11 @@ const champ = () => matchOver() ? SIDES[wins[0] >= WIN_AT ? 0 : 1] : null;
 function winCam(s) {
   const t = winT - WIN_FADE, u = Math.max(0, Math.min(1, t / 40)), z = s.winZoom() * (1.12 - .12 * u * u * (3 - 2 * u)), w = 800 / z, h = 450 / z;
   ctx.drawImage(cv, 400 - w / 2, 450 - h, w, h, 0, 0, 800, 450);
-  const k = Math.max(0, Math.min(1, (t - 24) / 14)), col = COLORS[s.id]; ctx.globalAlpha = k; ctx.fillStyle = 'rgba(12,6,18,.72)'; ctx.fillRect(0, 396, 800, 54); ctx.fillStyle = col; ctx.fillRect(0, 394, 800, 2);
-  outlined(s.label.toUpperCase(), 390 - (1 - k) * 60, 434, 30, col, 'right'); outlined('CHIẾN THẮNG', 410 + (1 - k) * 60, 434, 30, '#ffe08a'); ctx.globalAlpha = 1;
+  const k = Math.max(0, Math.min(1, (t - 22) / 12)), m = 1 - (1 - k) ** 3, col = COLORS[s.id], ten = s.label, T = 'CHIẾN THẮNG', a = CHU.rong(ten, 38), b = CHU.rong(T, 52), x0 = 400 - (a + b + 26) / 2; if (!k) return;
+  /* dải nền xéo quét từ trái sang, mép viền màu nhân vật */
+  const xeo = (y0, y1, c, d) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-60, y0); ctx.lineTo(920 * m - 40 + d, y0); ctx.lineTo(920 * m - 60 + d, y1); ctx.lineTo(-60, y1); ctx.fill(); };
+  ctx.globalAlpha = k; xeo(390, 396, CHU.dai(col)[3], 24); xeo(396, 450, 'rgba(12,6,18,.82)', 0); xeo(399, 401, CHU.dai(col)[5], -30); ctx.globalAlpha = 1;
+  CHU.viet(ctx, ten, x0 + a / 2, 440, 38, { mau: col, vien: '#1c0f28', t: t - 28 }); CHU.viet(ctx, T, x0 + a + 26 + b / 2, 441, 52, { t: t - 34, loe: 74 });
 }
 let round = 1; const WIN_AT = 2; // thắng bấy nhiêu hiệp là thắng trận
 const matchOver = () => Math.max(...wins) >= WIN_AT;
@@ -869,7 +872,7 @@ function render() {
   if (flash > 8) { ctx.fillStyle = `rgba(255,246,230,${Math.min(.75, (flash - 8) / 8)})`; ctx.fillRect(0, 0, 800, 450); }
   el('stage').classList.toggle('vao', introT < INTRO_LEN || !!star); if (introT < INTRO_LEN) introCam(); if (star) winCam(star);
   for (const s of SIDES) s.post();
-  if (ended && !star) text(ended, 400, 160, 36, '#ffe08a', 'center');
+  if (ended && !star) { const m = /^(K\.O\.|Hết giờ)/i.exec(ended), s = m ? m[1] : ended; CHU.viet(ctx, s, 400, 190, s.length > 8 ? 60 : s.length > 4 ? 84 : 124, { t: 180 - over, tre: 3, loe: 34 }); } // ai thắng thì xem chấm hiệp và dải chiến thắng
   if (winT) { const a = winT <= WIN_FADE ? winT / WIN_FADE : Math.max(1 - (winT - WIN_FADE) / 14, (winT - WIN_LEN + 14) / 14); if (a > 0) { ctx.fillStyle = `rgba(6,3,10,${Math.min(1, a)})`; ctx.fillRect(0, 0, 800, 450); } }
   hdHeads(introT >= INTRO_LEN && !winT);
 }
