@@ -308,7 +308,7 @@ function auraBack(a) { // dạng 2: mặt quỷ đỏ sau lưng, đá vụn bay 
   a.rage = clamp((a.rage ?? 0) + (low ? -.06 : .04), 0, 1); const k = a.rage; if (k <= 0) return; const big = /^(i|si|win)$/.test(a.an) ? 1 : 0; a.roar = lerp(a.roar || 0, big, .12);
   g.save(); g.globalAlpha = k; quyDraw(x, y + 18 + a.roar * 50, 1.25 + a.roar * .6, .72 + .14 * Math.sin(T / 11) + a.roar * .2);
   for (let i = 0; i < 5; i++) { g.globalAlpha = k * .045; disc(x, y - 60, 74 - i * 12 + Math.sin(T / 9) * 3, i > 2 ? '#ffb04a' : '#ff5a2a'); }
-  if ((T + (a.x | 0)) % 74 < 7) { const s = (T / 74 | 0) + (a === me ? 0 : 9) + (T % 7 > 3 ? .5 : 0), d = Math.sin(s * 5) > 0 ? 1 : -1; g.globalAlpha = k; bolt(x + d * 14, y - 128, x + d * 58, y - 6, s, 2); } // thỉnh thoảng nhá một tia sét đỏ
+  if (T % 28 < 7) { const n = T / 28 | 0, r = q => { const v = Math.sin(n * 12.9898 + q * 78.233) * 43758.5; return v - Math.floor(v); }, d = r(1) > .5 ? 1 : -1, top = 128 - r(2) * 52; g.globalAlpha = k; bolt(x + d * (30 + r(3) * 14), y - top, x + d * (50 + r(4) * 16), y - Math.max(4, top - 74 - r(5) * 16), n + (T % 7 > 3 ? .5 : 0), 2, undefined, 2); } // tia sét nhỏ, nhá liên tục, mỗi lần một chỗ khác quanh người
   for (let i = 0; i < 6; i++) { const u = ((T * .9 + i * 41) % 150) / 150, s = 3 + i % 3 * 2, px = x + (i % 2 ? 1 : -1) * (34 + i * 7) + Math.sin(T / 30 + i) * 4, py = y - u * 128; g.globalAlpha = k * clamp((1 - u) * 3, 0, 1) * clamp(u * 8, 0, 1); rock(i, px, py, i % 3 ? .75 : 1, i + T / 40); }
   for (let i = 0; i < 12; i++) { const u = (T * 1.7 + i * 31) % 120; g.globalAlpha = k * (1 - u / 120); g.fillStyle = i % 3 ? '#ffb04a' : '#fff0a0'; g.fillRect(Math.round(x + Math.sin(i * 2.3 + T / 24) * (46 - u * .12)), Math.round(y - u), 2, i % 2 ? 4 : 2); }
   g.restore();
