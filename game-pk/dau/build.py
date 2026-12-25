@@ -15,7 +15,7 @@ FILES = {'duy-khuong': ['rig', 'moves', 'power', 'kiem', 'linh', 'canh', 'luc', 
          'nhiem': ['rig', 'dang2', 'moves', 'power', 'gio', 'lua', 'set', 'hon', 'phut90', 'thang', 'viewer', '../shared/bo-phim', 'chieu'],
          'apollo': ['rig', 'moves', 'power', 'luc', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu'],
          'nguyen-nguyen': ['manh', 'rig', 'nuoc', 'kiem', 'moves', 'power', 'ult', 'thang', 'viewer', '../shared/bo-phim', 'chieu'],
-         'gia-tuan': ['rig', 'moves', 'power', 'luc', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu']}
+         'gia-tuan': ['rig', 'moves', 'power', 'luc', 'ran', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu']}
 out = {}
 for folder, names in FILES.items():
     d = os.path.join(HERE, '..', folder)

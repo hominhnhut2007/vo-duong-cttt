@@ -70,12 +70,12 @@
   them(3, {
     ku: { n: 'Chùm Táo', k: [
       [7, P(A3, 'kj', 0, { aF: 146, fF: 176 }), { fn: a => treo(a, 28) }],
-      ...[0, 1, 2].map(i => [6, P(A3, 'kj', 0, { ...NEM, torso: 14 + i * 6, aF: 76 - i * 10, fF: 86 - i * 10 }), { fn(a) { whoosh(); cheo(a, { r: 14, dy: i * 12 - 12, lech: i * 16 - 16, v: 14, ve: (x, y, t) => lowres(q => bigApple(q, x, y, 13, t * .35)), trung(x, y) { if (trung(a, 44, { kind: i === 2 ? 'down' : 0, kb: 3 })) { sparks(x, y, '#ff6a5a', 10); shake = 6; } }, dat(x) { dust(x, GY, 4, 0, 6); sparks(x, GY - 8, '#d8342b', 7); } }); } }]),
+      ...[0, 1, 2].map(i => [6, P(A3, 'kj', 0, { ...NEM, torso: 14 + i * 6, aF: 76 - i * 10, fF: 86 - i * 10 }), { fn(a) { whoosh(); cheo(a, { r: 14, dy: i * 12 - 12, lech: i * 16 - 16, v: 14, ve: (x, y, t) => lowres(q => bigApple(q, x, y, 13, t * .35)), trung(x, y) { if (choangTao(a, () => trung(a, 44, { kind: 'stun', kb: 2 }))) { sparks(x, y, '#ff6a5a', 10); shake = 6; } }, dat(x) { dust(x, GY, 4, 0, 6); sparks(x, GY - 8, '#d8342b', 7); } }); } }]),
       [10, P(A3, 'kj', 2, { x: 0 })]] },
     ki: { n: 'Trái Cấm Nghìn Cân', k: [
       [10, P(A3, 'kj', 0), { say: 'Né ra kìa!', fn: a => treo(a, 10, .9) }],
       [60, P(A3, 'kj', 0, DUNG), { fn: a => lao(a, { v: 13, ve: (t, x, y) => lowres(q => bigApple(q, x, y + 40, 46, Math.sin(t / 4) * .1)), under: 1, xong(a, x) {
-        thud(1); no(x, 1, '#ff8a7a', '#8e1a1a'); flash = 5; const p = Array.from({ length: 22 }, (_, i) => [rnd(-9, 9), rnd(-11, -2), rnd(4, 11), i % 3]); add(36, t => { for (const [u, v, r, c] of p) { const y = GY - 40 + v * t + .42 * t * t; if (y < GY) disc(x + u * t, y, r, ['#d8342b', '#fff0c8', '#8e1a1a'][c]); } }); if (gan(x, 135, 180)) { trung(a, 248, { kind: 'launch', kb: 6, tu: x }); if (dm.hp > 0) fling(dm, 6 * Math.sign(dm.x - x || 1), 10); }
+        thud(1); no(x, 1, '#ff8a7a', '#8e1a1a'); flash = 5; const p = Array.from({ length: 22 }, (_, i) => [rnd(-9, 9), rnd(-11, -2), rnd(4, 11), i % 3]); add(36, t => { for (const [u, v, r, c] of p) { const y = GY - 40 + v * t + .42 * t * t; if (y < GY) disc(x + u * t, y, r, ['#d8342b', '#fff0c8', '#8e1a1a'][c]); } }); if (gan(x, 135, 180)) choangTao(a, () => trung(a, 248, { kind: 'stun', kb: 3, tu: x })); // táo nện trúng: choáng tại chỗ, không hất văng
       } }) }],
       [22, P(A3, 'kj', 0, KHUYU)]] },
     wi: { n: 'Rễ Địa Đàng', k: [
@@ -86,7 +86,7 @@
         add(78, t => re(t, true), () => { }, 1); add(78, t => re(t, false), t => {
           if (t === 1) { shake = 10; dust(x0, GY, 14, 0, 9); crack(x0, false); } if (t === 10) got = gan(x0, 100, 140) && trung(a, 28) ? 1 : 0; if (!got || v.hp <= 0) return;
           if (t < 60) { giu(v); v.x = lerp(v.x, x0, .2); v.alt = lerp(v.alt, 54, .12); if (t === 23 || t === 37 || t === 51) { trung(a, 40); shake = 10; sparks(...nguc(v), '#a8e070', 9); } }
-          if (t === 60) { trung(a, 110, { kind: 'down', kb: 2 }); v.alt = 1; thud(1); shake = 20; flash = 4; no(x0 + 20 * f, .8, '#a8e070', '#1f6b2a'); }
+          if (t === 60) { trung(a, 110, { kind: 'down', kb: 2 }); if (v.hp > 0) trungDoc(a); v.alt = 1; thud(1); shake = 20; flash = 4; no(x0 + 20 * f, .8, '#a8e070', '#1f6b2a'); }
         });
       } }],
       [12, P(A3, 'su', 2, { x: 0 })]] }
