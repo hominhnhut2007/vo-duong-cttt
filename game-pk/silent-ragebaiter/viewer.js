@@ -110,7 +110,7 @@ function parry2(v, a, spec) {
     return true;
   }
   if (/^(j\d|sj|kj)$/.test(a.an || '') && FREE.includes(v.an) && !(v.dodgeT > T)) {
-    v.dodgeT = T + DODGE_CD / (v.gate >= 8 ? 2 : 1); v.face = a.x > v.x ? 1 : -1; v.play('dodge'); a.en = Math.max(0, (a.en || 0) - 25);
+    v.dodgeT = T + DODGE_CD / (v.gate >= 8 ? 2 : 1); v.face = a.x > v.x ? 1 : -1; v.play('dodge'); a.en = Math.max(0, (a.en || 0) - 12);
     whoosh();
     return true;
   }
@@ -198,7 +198,7 @@ function fire(a, e) {
     add(7, t => line(a.x + 40 * a.face, y, a.x + 110 * a.face, y, Math.max(1, 7 - t), 'rgba(232,234,240,.8)'));
     if (strike(a, [dmg, 180, last ? 10 : 0, last ? 'launch' : 0, 1], 'flurry') && !last) tg.x = clamp(a.x + 96 * a.face, 70, W - 70); }
   // Cười Mỉm: địch đứng gần thì tụt năng lượng, thanh TILT tăng mạnh
-  if (e.smug) { if (Math.abs(tg.x - a.x) < 420) { tg.en = Math.max(0, (tg.en || 0) - 60); a.ap = Math.min(100, (a.ap || 0) + 25); }
+  if (e.smug) { if (Math.abs(tg.x - a.x) < 420) { tg.en = Math.max(0, (tg.en || 0) - 30); a.ap = Math.min(100, (a.ap || 0) + 25); }
     const x = tg.x; add(50, t => { for (let i = 0; i < 5; i++) { const q = i * 1.256 + t / 14; smirk(x + Math.cos(q) * 56, GY - 120 + Math.sin(q) * 40, 9, pop(t, 50)); } }); bubble(a, 'Hửm?'); }
   // Cầm Dép Vỗ Má
   if (e.whack) { const [dmg, last] = e.whack, [x, y] = chest(tg); slapSfx(); if (a.form === 2) sparks(x, y, '#ff8a2a', last ? 14 : 7); shake = Math.max(shake, last ? 16 : 6);

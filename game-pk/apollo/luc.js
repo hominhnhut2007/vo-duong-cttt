@@ -59,12 +59,12 @@ function glare(tg) { // chói: màn hình chớp nhẹ, quanh đầu đối th�
 }
 function gotHit(a) { // Apollo vừa đánh trúng, đỡ được hoặc phản được
   a.hitAt = T; if (a.lastStack && T - a.lastStack < 14) return; a.lastStack = T;
-  if (a.form === 2) { a.heat = Math.min(5, (a.heat || 0) + 1); a.ctx = Math.min(100, (a.ctx || 0) + 1.2); if (a.heat >= 3) burn(a, 2 + (a.heat > 4 ? 1 : 0), 3 + a.heat - 3); return; }
+  if (a.form === 2) { a.heat = Math.min(5, (a.heat || 0) + 1); a.ctx = Math.min(100, (a.ctx || 0) + .6); if (a.heat >= 3) burn(a, 2 + (a.heat > 4 ? 1 : 0), 3 + a.heat - 3); return; }
   if ((a.lau || 0) >= 3) return; a.lau = (a.lau || 0) + 1;
   if (a.lau === 3) { a.lauAt = T; a.laughT = 54; say('HA HA HA!', 50); laughFx(a); glare(foeOf(a)); burn(a, 5, 6); }
 }
 function laughFx(a) { const x = a.x, f = a.face; add(46, t => { for (let i = 0; i < 3; i++) { const k = t - i * 7; if (k < 0) continue; const y = GY - a.alt - 128 - i * 20 - k * .7, z = 15 + i * 4; g.globalAlpha = clamp((46 - t) / 12, 0, 1) * clamp(k / 3, 0, 1); g.font = `italic 800 ${z}px "Segoe UI",sans-serif`; g.textAlign = 'center'; const X = x + f * (16 + i * 20) + Math.sin(k / 3) * 2; g.fillStyle = OUT; g.fillText('HA', X + 2, y + 2); g.fillStyle = i % 2 ? '#fff6c0' : '#ffc24a'; g.fillText('HA', X, y); } g.textAlign = 'left'; g.globalAlpha = 1; }); }
-function soak(a, d) { if (a.form === 1) a.ctx = Math.min(100, (a.ctx || 0) + d * .17); else a.ctx = Math.min(100, (a.ctx || 0) + d * .03); } // bị đánh thì thanh Giận đầy lên
+function soak(a, d) { if (a.form === 1) a.ctx = Math.min(100, (a.ctx || 0) + d * .08); else a.ctx = Math.min(100, (a.ctx || 0) + d * .015); } // bị đánh thì thanh Giận đầy lên
 function pulse(a) { // gọi mỗi khung: nấc cũ thì tan, dạng 2 cạn thanh Giận thì về dạng 1
   if (a.laughT > 0) a.laughT--; if (a.f0 !== a.form) { a.f0 = a.form; if (a.form === 2 && !(a.ctx > 0)) a.ctx = 100; }
   if (a.form === 1) { if (a.used && !a.away && FREE.includes(a.an) && !(a.brk > 0)) nextBall(a); if (a.lau === 3 && T - a.lauAt > 420 || a.lau && T - a.hitAt > 480) a.lau = 0; return; }
@@ -77,7 +77,7 @@ function calm(a) { // hết giận
 }
 const chill = foe => !!foe && me.form === 1 && me.iceT > T && T % 3 === 0; // cầu băng: đối thủ mất một phần ba số nhịp
 function parrySun(a, by, spec, isUlt) { // Eclipse Parry: cầu hút đòn rồi trả một tia nắng
-  if (a.form !== 1 || a.an !== 'su' || !(a.wardT > T) || isUlt || spec[3] === 'burn') return false; a.wardT = 0; gotHit(a); a.back = Math.min(90, 34 + spec[0] * .3); a.ctx = Math.min(100, (a.ctx || 0) + 8);
+  if (a.form !== 1 || a.an !== 'su' || !(a.wardT > T) || isUlt || spec[3] === 'burn') return false; a.wardT = 0; gotHit(a); a.back = Math.min(90, 34 + spec[0] * .3); a.ctx = Math.min(100, (a.ctx || 0) + 4);
   const [x, y] = orbAt(a); thud(.6); flash = Math.max(flash, 5); stop = 5; add(14, t => { const k = 1 - t / 14; for (let i = 0; i < 12; i++) { const n = i * .524 + t * .1; line(x + Math.cos(n) * 90 * k, y + Math.sin(n) * 70 * k, x + Math.cos(n) * (90 * k + 18), y + Math.sin(n) * (70 * k + 14), 3, i % 2 ? WHITE : GOLD); } ring(x, y, 60 * k + 6, 3, '#3a1608'); });
   a.face = by.x >= a.x ? 1 : -1; a.pose = { ...a.pose, x: 0 }; buf = null; a.play('sr'); say('Trả nắng nè!', 40); return true;
 }
@@ -90,7 +90,7 @@ const hotk = a => a.form === 2 ? 1 + (a.heat || 0) * .04 : 1;
 function touch(a, x, y) { // hiệu lực của quả cầu đang dùng khi chiêu trúng
   const tg = foeOf(a), el = a.el || 0; y = y ?? GY - 76 - (tg.alt || 0); x = tg.x;
   if (el === 0) burn(a, 3, 4);
-  else if (el === 1) { a.en = Math.min(300, a.en + 8); zapSfx(); const sd = rnd(0, 99); add(16, t => { if (t < 5) return; lowres(q => zig(q, x + 40 * Math.sin(sd), -20, tg.x, GY - 20, sd + (t >> 1), 7 * (1 - (t - 5) / 11) + 1, PAL.volt, 34)); }, t => { if (t === 5) { strike(ghostAt(a, tg.x), [14, 60, 0, 'soft', 1], 'burst'); shake = Math.max(shake, 7); } }); }
+  else if (el === 1) { a.en = Math.min(300, a.en + 4); zapSfx(); const sd = rnd(0, 99); add(16, t => { if (t < 5) return; lowres(q => zig(q, x + 40 * Math.sin(sd), -20, tg.x, GY - 20, sd + (t >> 1), 7 * (1 - (t - 5) / 11) + 1, PAL.volt, 34)); }, t => { if (t === 5) { strike(ghostAt(a, tg.x), [14, 60, 0, 'soft', 1], 'burst'); shake = Math.max(shake, 7); } }); }
   else { a.iceT = T + 80; const S = Array.from({ length: 7 }, (_, i) => [(i - 3) * 9 + rnd(-3, 3), rnd(14, 30)]); add(80, t => { const k = Math.min(1, t / 5) * clamp((80 - t) / 10, 0, 1), Y = GY - (tg.alt || 0); lowres(q => { for (const [dx, h] of S) for (const [w, c, m] of [[7, PAL.ice[4], 1.12], [5, PAL.ice[2], 1], [2, '#ffffff', .8]]) poly(q, [[tg.x + dx - w, Y + 3], [tg.x + dx * 1.25, Y - h * k * m], [tg.x + dx + w, Y + 3]], c); }, .9); for (let i = 0; i < 5; i++) { const q = (t + i * 15) % 40; g.globalAlpha = k * (1 - q / 40); disc(tg.x + Math.sin(i * 2 + t / 12) * 26, Y - 20 - i * 18 + q * .5, 2, '#eafcff'); } g.globalAlpha = 1; }); }
 }
 function nextBall(a) { // chiêu xong, cầu đã về tay: đổi sang quả kế tiếp
