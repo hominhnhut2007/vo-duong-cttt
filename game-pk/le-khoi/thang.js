@@ -10,6 +10,6 @@ const VICTORY = {
     zoom: 1.2,
     k: [[0, {}], [30, { ...UP2 }], [140, { ...UP2, grin: 1, head: -6, hot: 1 }], [250, { ...UP2, grin: 1, head: -6, hot: 1 }]],
     step(t) { if (t === 40) { shake = 18; flash = 6; dome(400, 150, 34, 2); crack(400); } if (t >= 60 && t < 220 && (t - 60) % 26 === 0) { const i = (t - 60) / 26; shake = Math.max(shake, 8); for (const s of [-1, 1]) beam(400 + s * (130 + i % 3 * 58), 26, 22, 2); } if (t === 120) say('Sấm đã tắt.', 90); },
-    back(t) { g.fillStyle = `rgba(14,8,26,${.68 * vq(t, 0, 36)})`; g.fillRect(0, 0, W, GY); if (t > 40) stones(t, 20); if (t > 30) { const m = axeNow(me).tip; for (let i = 0; i < 3; i++) sam(250 + i * 150 + Math.sin(t / 20 + i) * 30, -20, m[0], m[1], { w: 3, c: VOLT[2], seed: (t >> 2) + i * 7, amp: 22, fork: 1 }); } },
+    back(t) { g.fillStyle = `rgba(14,8,26,${.68 * vq(t, 0, 36)})`; g.fillRect(0, 0, W, H); if (t > 40) stones(t, 20); if (t > 30) { const m = axeNow(me).tip; for (let i = 0; i < 3; i++) sam(250 + i * 150 + Math.sin(t / 20 + i) * 30, -20, m[0], m[1], { w: 3, c: VOLT[2], seed: (t >> 2) + i * 7, amp: 22, fork: 1 }); } },
   },
 };

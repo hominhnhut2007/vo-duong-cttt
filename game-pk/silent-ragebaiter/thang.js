@@ -11,7 +11,7 @@ const VICTORY = {
     zoom: 1.3,
     k: [[0, {}], [20, { ...FLEX }], [56, { ...FLEX }], [68, { head: -10, torso: -8, shut: 1 }], [250, { head: -8, torso: -6, shut: 1 }]],
     step(t) { if (t === 62) { lavaCrack(400, 1); roarSfx(1); shake = 20; flash = 6; fireBurst(400, GY - 90, 34, 6); } if (t > 62 && t < 120) shake = Math.max(shake, 5); if (t >= 70 && t < 220) { const i = (t - 70) / 12; if (i % 1 === 0) for (const s of [-1, 1]) firePillar(400 + s * (120 + i % 3 * 66)); } if (t === 150) say('HẾT NHỊN NỔI!', 80); },
-    back(t) { g.fillStyle = `rgba(40,4,2,${.6 * vq(t, 0, 56)})`; g.fillRect(0, 0, W, GY); },
+    back(t) { g.fillStyle = `rgba(40,4,2,${.6 * vq(t, 0, 56)})`; g.fillRect(0, 0, W, H); },
     draw(t) { for (let j = 0; j < 3; j++) { const u = (t - 68 - j * 14) / 34; if (u > 0 && u < 1) for (const s of [-1, 1]) steamPuff(400 + s * 12, GY - 134, s, u, 1.2); } },
   },
 };

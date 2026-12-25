@@ -13,7 +13,7 @@ const VICTORY = {
     k: [[0, {}], [20, { ...STANCE, ...HIP_, torso: -6, eye: 1 }], [130, { ...STANCE, ...HIP_, torso: -6, eye: 1 }], ...siuK(138)],
     step(t) { siuStep(t, 138); if (t === 44 || t === 62) { shake = 10; flash = 4; shock(400, 220, 7, 130, 12); } if (t > 80 && t < 130 && t % 16 === 0) embers(rnd(260, 540), GY - 4, 6, -1.57, .8, 6, 2); },
     nhim(t, front) { if (t < 64 || t > 134) return; const a = t * .13, z = Math.sin(a), x = 400 + Math.cos(a) * 165; if (z > 0 !== front) return; for (let i = 3; i >= 0; i--) { const b = a - i * .12; dan(conNhim(t, 1, t * .7), 400 + Math.cos(b) * 165, GY - 2 + Math.sin(b) * 8, -z > 0 ? 1 : -1, 54, 76, i ? .2 : 1); } if (t % 3 === 0) zap(x, GY - 20, x + rnd(-40, 40), GY - 70, 1, t, 10); },
-    back(t) { g.fillStyle = `rgba(6,10,30,${.7 * vq(t, 0, 36)})`; g.fillRect(0, 0, W, GY); seven(400, 268, 176, clamp((t - 34) / 10, 0, 1), clamp((t - 46) / 16, 0, 1), t >> 2, .95); this.nhim(t, false); },
+    back(t) { g.fillStyle = `rgba(6,10,30,${.7 * vq(t, 0, 36)})`; g.fillRect(0, 0, W, H); seven(400, 268, 176, clamp((t - 34) / 10, 0, 1), clamp((t - 46) / 16, 0, 1), t >> 2, .95); this.nhim(t, false); },
     draw(t) { this.nhim(t, true); },
   },
 };

@@ -13,13 +13,13 @@ const VICTORY = {
     zoom: 1.35,
     k: [[0, { ...RIDE }], [40, { ...RIDE, torso: -2, head: -4, aF: 60, fF: 150, tail: 26 }], [140, { ...RIDE, torso: 0, head: -4, aF: 58, fF: 148, tail: 10 }], [250, { ...RIDE, torso: -2, head: -4, aF: 60, fF: 150, tail: 26 }]],
     step(t) { if (t === 30) { shake = 8; for (const x of [180, 620]) splash(x, 26, 1.4); } if (t > 50 && t < 226 && t % 22 === 0) { const f = t % 44 ? 1 : -1; leapFish(400 - 190 * f, GY, 400 + 190 * f, GY, 225, .62, 44); splash(400 - 190 * f, 10, 1); } if (t > 40 && t % 12 === 0) for (const x of [180, 620]) splash(x, 5, .8); if (t === 60) say('Có nghe thấy gì đâu ha.', 100); },
-    back(t) { const k = ease(clamp(t / 34, 0, 1)); g.fillStyle = `rgba(4,18,24,${.55 * k})`; g.fillRect(0, 0, W, GY); for (const x of [180, 620]) waterfall(x, 92, t, k); pool(400, 330 * k); },
+    back(t) { const k = ease(clamp(t / 34, 0, 1)); g.fillStyle = `rgba(4,18,24,${.55 * k})`; g.fillRect(0, 0, W, H); for (const x of [180, 620]) waterfall(x, 92, t, k); pool(400, 330 * k); },
   },
   3: { // ngai vàng hiện ra sau lưng, giơ gươm rồi chống xuống, trang sách rơi
     zoom: 1.15,
     k: [[0, {}], [34, { ...RAISE }], [96, { ...RAISE }], [124, {}], [250, {}]],
     step(t) { if (t === 122) { shake = 14; flash = 4; crack(400); dust(400, GY, 20, 0, 9); } if (t === 130) say('Ngai này, trẫm ngồi.', 100); },
-    back(t) { const k = ease(clamp((t - 14) / 46, 0, 1)); g.fillStyle = `rgba(20,6,10,${.6 * k})`; g.fillRect(0, 0, W, GY); throne3(400, k, t); },
+    back(t) { const k = ease(clamp((t - 14) / 46, 0, 1)); g.fillStyle = `rgba(20,6,10,${.6 * k})`; g.fillRect(0, 0, W, H); throne3(400, k, t); },
     draw(t) { if (t < 60) return; for (let i = 0; i < 14; i++) { const u = (t * .0055 + hash(i)) % 1; page3(90 + hash(i + 7) * 620 + Math.sin(u * 9 + i) * 24, 40 + u * (GY - 50), Math.sin(u * 12 + i) * .8); } },
   },
 };

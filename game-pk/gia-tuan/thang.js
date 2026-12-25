@@ -5,7 +5,7 @@ const NGUOI_HUNG = { // Trái Đất mọc sau lưng, vệ tinh bay vòng quanh
   k: [[0, {}], [30, { ...TAY_CAO }], [250, { ...TAY_CAO }]],
   step(t) { if (t === 60) say('Trái Đất có ta canh giữ.', 110); if (t === 34) { flash = 4; shake = 6; ring(400, GY - 100, 150, '#8fd8ff', 22); } },
   sat(q, t, front) { for (let i = 0; i < 4; i++) { const a = t * .024 + i * 1.571, z = Math.sin(a), k = vq(t, 40, 80); if (z > 0 === front) satArt(q, 400 + Math.cos(a) * 262 * k, 214 + z * 52 - Math.cos(a) * 26, .8 + z * .2, t, 0); } },
-  back(t) { const k = vq(t, 6, 60); g.fillStyle = `rgba(5,8,28,${.82 * k})`; g.fillRect(0, 0, W, GY); lowres(q => { for (let i = 0; i < 60; i++) if ((t + i * 13) % 90 > 12) dot(q, hash(i) * W, hash(i + 60) * 370, 1.6, '#ffffff'); globe(q, 400, 390 - 150 * k, 150, t); this.sat(q, t, false); }, k); },
+  back(t) { const k = vq(t, 6, 60); g.fillStyle = `rgba(5,8,28,${.82 * k})`; g.fillRect(0, 0, W, H); lowres(q => { for (let i = 0; i < 60; i++) if ((t + i * 13) % 90 > 12) dot(q, hash(i) * W, hash(i + 60) * 370, 1.6, '#ffffff'); globe(q, 400, 390 - 150 * k, 150, t); this.sat(q, t, false); }, k); },
   draw(t) { lowres(q => this.sat(q, t, true), vq(t, 40, 80)); },
 };
 const DIA_DANG = { // trái cấm rơi vào tay, rắn bò ra ngóc đầu sau lưng
