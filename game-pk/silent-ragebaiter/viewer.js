@@ -48,7 +48,7 @@ class Actor {
     } else { octx.drawImage(pixelBody(this.pose, this.form, tint), -SX, -SY); const h = this.pose.headAt; hd = h && { ...h, m: [h.m[0], h.m[1], h.m[2], h.m[3], h.m[4] - SX, h.m[5] - SY] }; }
     octx.restore();
     this.hd = hd && !hd.cover && !tint && al === 1 && alpha === undefined ? { ...hd, x: X, y: Y, face: this.face } : null; // đầu nét cao: lớp phủ của sân đấu vẽ (arena.js)
-    const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1); g.drawImage(off, 0, 0); g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
+    const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1); g.drawImage(off, 0, 0); g.globalAlpha = 1; g.imageSmoothingEnabled = sm; if (alpha === undefined) vien(this, X, Y);
   }
 }
 
@@ -267,14 +267,29 @@ addEventListener('blur', () => { for (const k in key) key[k] = 0; });
 /* ---------- sân đấu + vòng lặp ---------- */
 const mkbg = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }, bgc = mkbg(), bgc2 = mkbg();
 function stage() { STYLE.stage(bgc, 'nhut1'); STYLE.stage(bgc2, { sky: ['#1a0608', '#2e090c', '#4c1010', '#741a16', '#a02c1a', '#cc4e28'], sun: [400, 262, 78, '#ff8a3a'], far: '#3a0e10', near: '#1a070a', win: ['#ffb04a', '#5a1614'], lit: .22, ground: ['#28100f', '#5c2a20', '#3a1614'] }); } // sân chung: shared/style.js
-const XANH = (() => { const S = [[8, 40, 22], [14, 78, 36], [24, 122, 48], [44, 172, 62], [92, 214, 84], [150, 240, 118], [206, 255, 164], [240, 255, 220]], O = []; for (let i = 0; i <= 36; i++) { const k = S[Math.min(7, Math.floor(i / 36 * 7.99))]; O.push(i < 3 ? 0 : (0xff000000 | k[2] << 16 | k[1] << 8 | k[0]) >>> 0); } return O; })();
-function lopXanh(a, x, y) { let F = a._xanh; if (!F) { F = a._xanh = fireNew(52, 78); F.pal = XANH; F.taper = .8; } const bay = a.alt > 10; if (bay) { g.save(); g.beginPath(); g.ellipse(x, y - 62, 50, 74, 0, 0, 7); g.clip(); } fireDraw(F, x, y + (bay ? 16 : 5), 2, T, i => { const e = Math.abs(i - 25.5) / 25.5; return e > .9 ? 0 : (1.12 - e * .6) * (.78 + Math.random() * .35); }, .5); if (bay) g.restore(); }
-function xanhTruoc(a) { if (a.form !== 1 || cut || !(a.xanh > 0)) return; g.save(); g.globalAlpha = a.xanh * .2; lopXanh(a, a.x + (a.pose.x || 0) * SPRK * a.face, GY - a.alt); g.restore(); }
-function auraXanh(a) { // dạng 1: aura xanh lá trong suốt trùm kín người, kể cả lúc nhảy; vẽ một lớp sau lưng, một lớp mỏng phủ trước mặt (xanhTruoc)
-  const low = ['down', 'launch', 'lose'].includes(a.an), x = a.x + (a.pose.x || 0) * SPRK * a.face, y = GY - a.alt; a.xanh = clamp((a.xanh ?? 0) + (low || (a.pose.al ?? 1) < .5 ? -.08 : .05), 0, 1); const k = a.xanh; if (k <= 0) return;
-  g.save(); for (let i = 0; i < 4; i++) { g.globalAlpha = k * .05; disc(x, y - 58, 62 - i * 13 + Math.sin(T / 12) * 3, i > 1 ? '#b8ff9a' : '#3fd06a'); }
-  g.globalAlpha = k * .4; lopXanh(a, x, y);
-  for (let i = 0; i < 9; i++) { const u = (T * 1.1 + i * 29) % 130; g.globalAlpha = k * (1 - u / 130); g.fillStyle = i % 3 ? '#7be86a' : '#e6ffd0'; g.fillRect(Math.round(x + Math.sin(i * 2.3 + T / 26) * (40 - u * .1)), Math.round(y - u), 2, i % 2 ? 4 : 2); }
+/* aura ôm sát người: lấy đúng bóng dáng vừa vẽ (off), loang ra ngoài vài hạt pixel theo từng đường cong tay chân, dày mỏng chạy dọc theo viền; bên trong người phủ một lớp màu mỏng.
+ * AUR: [viền trong sáng, giữa, ngoài sẫm, độ dày tính bằng hạt 2 px, độ đậm] cho từng dạng */
+const AUR = { 1: [[214, 255, 176], [98, 222, 92], [30, 138, 58], 4.6, .8], 2: [[255, 232, 140], [255, 128, 40], [206, 40, 22], 5, .85] };
+const AW = 96, AH = 100, VC = document.createElement('canvas'), VQ = (VC.width = AW, VC.height = AH, VC.getContext('2d', { willReadFrequently: true })), VD = new Float32Array(AW * AH), VI = VQ.createImageData(AW, AH);
+function vien(a, X, Y) { // (X, Y): chỗ chân đứng
+  const k = a.xanh || 0; if (a !== me || cut || ult || k <= 0) return; const [c0, c1, c2, day, dam] = AUR[a.form], L = X - AW, U = Y - AH * 2 + 30;
+  VQ.clearRect(0, 0, AW, AH); VQ.imageSmoothingEnabled = false; VQ.drawImage(off, L, U, AW * 2, AH * 2, 0, 0, AW, AH); const S = VQ.getImageData(0, 0, AW, AH).data, O = VI.data;
+  for (let i = 0; i < AW * AH; i++) VD[i] = S[i * 4 + 3] > 110 ? 0 : 99;
+  for (let y = 1; y < AH - 1; y++) for (let x = 1; x < AW - 1; x++) { const p = y * AW + x; VD[p] = Math.min(VD[p], VD[p - 1] + 1, VD[p - AW] + 1, VD[p - AW - 1] + 1.41, VD[p - AW + 1] + 1.41); } // khoảng cách tới viền người
+  for (let y = AH - 2; y > 0; y--) for (let x = AW - 2; x > 0; x--) { const p = y * AW + x; VD[p] = Math.min(VD[p], VD[p + 1] + 1, VD[p + AW] + 1, VD[p + AW + 1] + 1.41, VD[p + AW - 1] + 1.41); }
+  for (let y = 0; y < AH; y++) for (let x = 0; x < AW; x++) {
+    const p = y * AW + x, d = VD[p], o = p * 4; let c = c1, al = 0;
+    if (d === 0) { const mep = x && y && x < AW - 1 && y < AH - 1 && (VD[p - 1] || VD[p + 1] || VD[p - AW] || VD[p + AW]); c = mep ? c0 : c1; al = mep ? .34 : .13; }
+    else if (d < day + 2) { const w = day + Math.sin(y * .34 + T * .13 + x * .11) * .9 + Math.sin(y * .17 + T * .21 - x * .27) * .8; if (d < w) { const u = d / w; c = u < .3 ? c0 : u < .66 ? c1 : c2; al = u < .3 ? .8 : u < .66 ? .58 : .34; } }
+    O[o] = c[0]; O[o + 1] = c[1]; O[o + 2] = c[2]; O[o + 3] = al * 255;
+  }
+  VQ.putImageData(VI, 0, 0); const sm = g.imageSmoothingEnabled; g.save(); g.imageSmoothingEnabled = false; g.globalAlpha = k * dam * (.9 + .1 * Math.sin(T / 10)); g.drawImage(VC, L, U, AW * 2, AH * 2); g.restore(); g.imageSmoothingEnabled = sm;
+}
+function auraNhip(a) { a.xanh = clamp((a.xanh ?? 0) + ((a.pose.al ?? 1) < .5 ? -.12 : .05), 0, 1); }
+function auraXanh(a) { // dạng 1: quầng sáng xanh rất nhẹ sau lưng, vài đốm sáng bay lên; phần chính là vien()
+  const x = a.x + (a.pose.x || 0) * SPRK * a.face, y = GY - a.alt, k = a.xanh, low = ['down', 'launch', 'lose'].includes(a.an); if (k <= 0 || low) return;
+  g.save(); for (let i = 0; i < 4; i++) { g.globalAlpha = k * .04; disc(x, y - 58, 60 - i * 12 + Math.sin(T / 12) * 3, i > 1 ? '#b8ff9a' : '#3fd06a'); }
+  for (let i = 0; i < 6; i++) { const u = (T * 1.1 + i * 37) % 130; g.globalAlpha = k * .8 * (1 - u / 130); g.fillStyle = i % 3 ? '#7be86a' : '#e6ffd0'; g.fillRect(Math.round(x + Math.sin(i * 2.3 + T / 26) * (38 - u * .1)), Math.round(y - u), 2, i % 2 ? 4 : 2); }
   g.restore();
 }
 /* khói toả từ người dạng 2 (máu đang cháy): cụm khói pixel bốc từ vai, lưng, tay rồi loãng dần; lop 0 sau lưng, 1 trước mặt */
@@ -284,18 +299,18 @@ function khoiNguoi(a, lop) {
   for (let i = lop ? 0 : 3; i < (lop ? 3 : 12); i++) { const L = 92, tt = T + i * L * .618, u = (tt % L) / L, n = Math.floor(tt / L) + i * 7, r = Math.sin(n * 12.9) * .5 + .5, X = x + (Math.sin(n * 7.3) * (lop ? 24 : 32)) + Math.sin(u * 5 + n) * 7 * u - a.face * nem * u, Y = y - 58 - r * 50 - u * 84, z = 1.1 + u * 1.5 + r * .4; g.globalAlpha = (lop ? .5 : .85) * Math.min(1, u * 7) * (1 - u) ** .6; g.drawImage(KHOI[Math.min(2, u * 3 | 0)], Math.round(X - 8 * z), Math.round(Y - 8 * z), Math.round(16 * z), Math.round(16 * z)); }
   g.imageSmoothingEnabled = sm; g.restore();
 }
-function auraBack(a) { // dạng 2: mặt quỷ đỏ sau lưng, lửa bốc quanh người, đá vụn bay lên, khói phì hai bên má
-  if (a.form !== 2) return auraXanh(a); const low = ['down', 'launch', 'lose'].includes(a.an), x = a.x + (a.pose.x || 0) * SPRK * a.face, y = GY - a.alt;
+function auraBack(a) { // dạng 2: mặt quỷ đỏ sau lưng, đá vụn bay lên, khói phì hai bên má
+  auraNhip(a); if (a.form !== 2) return auraXanh(a); const low = ['down', 'launch', 'lose'].includes(a.an), x = a.x + (a.pose.x || 0) * SPRK * a.face, y = GY - a.alt;
   a.rage = clamp((a.rage ?? 0) + (low ? -.06 : .04), 0, 1); const k = a.rage; if (k <= 0) return; const big = /^(i|si|win)$/.test(a.an) ? 1 : 0; a.roar = lerp(a.roar || 0, big, .12);
   g.save(); g.globalAlpha = k; quyDraw(x, y + 18 + a.roar * 50, 1.25 + a.roar * .6, .72 + .14 * Math.sin(T / 11) + a.roar * .2);
-  for (let i = 0; i < 5; i++) { g.globalAlpha = k * .045; disc(x, y - 60, 74 - i * 12 + Math.sin(T / 9) * 3, i > 2 ? '#ffb04a' : '#ff5a2a'); } g.globalAlpha = k * .86; const F = a._fire || (a._fire = fireNew(40, 46)); if (a.alt < 14) fireDraw(F, x, y + 4, 2, T, i => { const e = Math.abs(i - 19.5) / 19.5; return e > .86 ? 0 : (1.1 - e * .85) * (.72 + Math.random() * .4); }, 1.05 - a.roar * .3);
+  for (let i = 0; i < 5; i++) { g.globalAlpha = k * .045; disc(x, y - 60, 74 - i * 12 + Math.sin(T / 9) * 3, i > 2 ? '#ffb04a' : '#ff5a2a'); }
   if ((T + (a.x | 0)) % 74 < 7) { const s = (T / 74 | 0) + (a === me ? 0 : 9) + (T % 7 > 3 ? .5 : 0), d = Math.sin(s * 5) > 0 ? 1 : -1; g.globalAlpha = k; bolt(x + d * 14, y - 128, x + d * 58, y - 6, s, 2); } // thỉnh thoảng nhá một tia sét đỏ
   for (let i = 0; i < 6; i++) { const u = ((T * .9 + i * 41) % 150) / 150, s = 3 + i % 3 * 2, px = x + (i % 2 ? 1 : -1) * (34 + i * 7) + Math.sin(T / 30 + i) * 4, py = y - u * 128; g.globalAlpha = k * clamp((1 - u) * 3, 0, 1) * clamp(u * 8, 0, 1); rock(i, px, py, i % 3 ? .75 : 1, i + T / 40); }
   for (let i = 0; i < 12; i++) { const u = (T * 1.7 + i * 31) % 120; g.globalAlpha = k * (1 - u / 120); g.fillStyle = i % 3 ? '#ffb04a' : '#fff0a0'; g.fillRect(Math.round(x + Math.sin(i * 2.3 + T / 24) * (46 - u * .12)), Math.round(y - u), 2, i % 2 ? 4 : 2); }
   g.restore(); khoiNguoi(a, 0);
 }
 function steamFace(a) { // khói phì ra hai bên má lúc đứng gầm; vẽ trước mặt
-  xanhTruoc(a); khoiNguoi(a, 1); rageFront(a); gatePips(a); if (a.form !== 2 || a.an !== 'idle' || cut || (a.pose.al ?? 1) < 1) return; const u = (T % 96) / 44; if (u >= 1) return; const x = a.x + (NECK2[0] + 1) * a.face, y = GY - a.alt + NECK2[1] - 4;
+  khoiNguoi(a, 1); rageFront(a); gatePips(a); if (a.form !== 2 || a.an !== 'idle' || cut || (a.pose.al ?? 1) < 1) return; const u = (T % 96) / 44; if (u >= 1) return; const x = a.x + (NECK2[0] + 1) * a.face, y = GY - a.alt + NECK2[1] - 4;
   steamPuff(x - 4, y, -1, u, .62); steamPuff(x + 8, y, 1, u, .62);
 }
 function world() { // năng lượng, bot, hết hiệp
