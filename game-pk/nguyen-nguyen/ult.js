@@ -3,10 +3,10 @@
 const CUT = { bow: 34, burst: 54, wear: 104, eye: 134, draw: 158, end: 206 };
 function transform() {
   if (cut || me.form === 2 || over) return; const r = route(); if (!r) return say('Chưa đầy thanh Nộ', 60); me.en -= r.cost;
-  const syn = (me.tich || 0) >= (me.xich ? 2 : 4); me.alt = me.vy = 0; me.drv = null; me.pose = { ...me.pose, x: 0 }; me.play('idle'); cut = { t: 0, syn, from: me.xich ? 3 : 1 }; fx = []; buf = null; roarSfx();
+  me.alt = me.vy = 0; me.drv = null; me.pose = { ...me.pose, x: 0 }; me.play('idle'); cut = { t: 0, from: 1 }; fx = []; buf = null; roarSfx();
   if (Math.abs(dm.x - me.x) < 96) { dm.x = clamp(me.x + 96 * me.face, 70, W - 70); if (Math.abs(dm.x - me.x) < 90) me.x = clamp(dm.x - 96 * me.face, 70, W - 70); } $('name').textContent = 'Berserk';
 }
-function goForm2() { Object.assign(me, { form: 2, xich: 0, tich: 0, heat: 0, tips: [], trail: null, ap: 0, enK: 1 }); me.sp = null; me.pose = { ...ARMOR, sv: 0, rest: 0, sa: 150 }; me.play('idle'); }
+function goForm2() { Object.assign(me, { form: 2, heat: 0, tips: [], trail: null, ap: 0, enK: 1 }); me.sp = null; me.pose = { ...ARMOR, sv: 0, rest: 0, sa: 150 }; me.play('idle'); }
 const BOW = { torso: 40, head: 26, aF: 6, fF: 30, aB: -6, fB: 20, palm: 0, ...DEEP };
 function cutPose(t) {
   if (t < CUT.bow) return { ...IDLE, ...BOW, torso: 40 + Math.sin(t / 5) * 2, blink: 1 };
@@ -22,7 +22,7 @@ function cutStep() {
   if (t < CUT.burst && t % 5 === 0) { embers(x + rnd(-30, 30), GY - 4, 2, 0, -1.2, 6); darkSmoke(x + rnd(-24, 24), GY - 8, 1, 1.4, 8); }
   if (t === CUT.bow) { thud(.6); crack(x, false, RED); }
   if (t === CUT.burst) { flash = 14; rageWave(x, GY - 84, 330); rageWave(x, GY - 84, 190); quake(x, 230, true); heavySfx(.7); roarSfx(); jolt(.1, 90, 16, 420); impactFrame(x, GY - 84, 90);
-    const syn = cut.syn, tg = dm, near = Math.abs(tg.x - x) < 330; if (near && tg.hp > 0) { if (syn) { phaLang(me, tg); if (tg.an === 'guard') tg.play('hit'); } if (tg.an !== 'down' || !syn) hurt(me, [syn ? 70 : 44, 340, syn ? 0 : 12, syn ? 'stun' : 'launch', 1], 'burst'); if (!syn && tg.an !== 'guard') fling(tg, (tg.x >= x ? 1 : -1) * 11, 10); } stop = 0; goForm2(); }
+    const tg = dm; if (Math.abs(tg.x - x) < 330 && tg.hp > 0) { hurt(me, [44, 340, 12, 'launch', 1], 'burst'); if (tg.an !== 'guard') fling(tg, (tg.x >= x ? 1 : -1) * 11, 10); } stop = 0; goForm2(); }
   if (t > CUT.burst && t < CUT.wear) { const y = revealY(t); if (t % 2 === 0) embers(x + rnd(-34, 34), y, 2, 0, -.4, 5); if (t % 11 === 0) { thud(.3); tick2(1.2); } }
   if (t === CUT.wear) { tick2(.8); thud(.6); } if (t === CUT.eye + 5) { swingSfx(.7); tick2(.6); flash = 6; darkSmoke(x + 20 * me.face, GY - 190, 14, .5, 16); rageWave(x + 20 * me.face, GY - 210, 110); }
   if (t === CUT.draw + 10) { heavySfx(.85); jolt(.05, 90, 9, 260); crack(x, true, RED); dust(x, GY, 14, 0, 9); say('BERSERK', 60); }
@@ -43,12 +43,12 @@ function cutDraw() {
     if (lit > 0) { const e = ease(lit); g.globalAlpha = k * (1 - clamp((q - 20) / 10, 0, 1)); for (const s of [-1, 1]) { poly([[400, 218], [400 + s * 430 * e, 223], [400, 229]], RED); poly([[400, 221], [400 + s * 330 * e, 223], [400, 226]], HOT); } g.globalAlpha = 1; } }
   if (t > CUT.eye + 4 && t < CUT.eye + 16) { const k = 1 - (t - CUT.eye - 4) / 12, X = x + 24 * me.face; g.globalAlpha = k; poly([[X - 16 * k, GY - 120], [X, -10], [X + 16 * k, GY - 120]], RED); poly([[X - 6 * k, GY - 120], [X, -10], [X + 6 * k, GY - 120]], HOT); g.globalAlpha = 1; }
   bars(clamp(t / 14, 0, 1) * clamp((CUT.end - t) / 12, 0, 1)); if (t > 6 && t < CUT.burst) cineText('Đủ rồi…', 400, 432, 20, '#ffd9cf', clamp((t - 6) / 8, 0, 1));
-  if (t >= CUT.draw + 8) { const u = clamp((t - CUT.draw - 8) / 5, 0, 1), o = clamp((CUT.end - t) / 10, 0, 1); cineText('BERSERK', 400, 150, 66 + 40 * (1 - u), '#ff3a3f', u * o); if (cut.syn) cineText('PHÁ LÃNG KÍCH NỔ', 400, 178, 15, '#ffe2cc', u * o); } g.restore();
+  if (t >= CUT.draw + 8) { const u = clamp((t - CUT.draw - 8) / 5, 0, 1), o = clamp((CUT.end - t) / 10, 0, 1); cineText('BERSERK', 400, 150, 66 + 40 * (1 - u), '#ff3a3f', u * o); } g.restore();
 }
 
 /* ---------- ECLIPSE (3 vạch, S+I) ----------
- * 0 chỉ còn đôi mắt đỏ, gầm · 58 lao tới chém hất lên trời · 112, 140, 168 ba nhát chéo · 206 hiện ra trên đầu địch, giơ kiếm · 236 bổ xuống · 250 cắm đất nổ đỏ cả sân · 300 giáp vỡ, sang Xích Lưu · 350 hết */
-const UT = { eyes: 48, up: 60, cuts: [112, 140, 168], over: 200, fall: 234, slam: 242, shed: 300, end: 352 }, UD = [60, 50, 50, 50, 150]; // tổng 360 như các tuyệt kỹ khác
+ * 0 chỉ còn đôi mắt đỏ, gầm · 58 lao tới chém hất lên trời · 112, 140, 168 ba nhát chéo · 206 hiện ra trên đầu địch, giơ kiếm · 236 bổ xuống · 250 cắm đất nổ đỏ cả sân · 318 hết, vẫn là Berserk */
+const UT = { eyes: 48, up: 60, cuts: [112, 140, 168], over: 200, fall: 234, slam: 242, shed: 292, end: 320 }, UD = [60, 50, 50, 50, 150]; // tổng 360 như các tuyệt kỹ khác
 const SKY = 178;
 function startUlt(a) {
   const f = dm.x >= me.x ? 1 : -1; ult = { t: 0, a, f, px: 0 }; fx = []; dark = flash = shake = stop = 0; cam.t = 0; buf = null; KICK = IMP = null; say(''); $('name').textContent = 'ECLIPSE'; me.alt = me.vy = 0; me.drv = null; me.grab = me.haul = me.chase = 0;
@@ -71,18 +71,12 @@ function ultStep() {
   if (t === UT.slam) { me.alt = 0; me.pose = { ...ARMOR, ...SLAM1 }; dm.alt = 0; if (alive) { ultHit(4, 'launch'); } dm.alt = 0; if (dm.hp > 0) dm.play('down'); flash = 20; jolt(.14, 90, 24, 700); impactFrame(dm.x, GY - 40, 90); heavySfx(.55); quake(dm.x, 420, true); rageWave(dm.x, GY - 30, 460); embers(dm.x, GY - 10, 40, 0, -1.2, 14); }
   if (t > UT.slam && t < UT.slam + 40 && t % 4 === 0) { const x = dm.x + rnd(-330, 330); quakeSpike(x); }
   if (t > UT.slam && t < UT.shed) me.pose = { ...ARMOR, ...SLAM1, torso: 40 + Math.sin(t / 5) * 2, head: 4 };
-  if (t === UT.shed) { shedArmor(me); }
-  if (t > UT.shed) me.pose = mix({ ...IDLE3, ...BOW }, me.base(), ease(clamp((t - UT.shed - 12) / 34, 0, 1)));
+  if (t >= UT.shed) me.pose = mix({ ...ARMOR, ...SLAM1, torso: 40, head: 4 }, me.base(), ease(clamp((t - UT.shed) / 24, 0, 1)));
   if (flash) flash--; if (shake) shake--; if (sayT && !--sayT) say(''); dm.step(); stepPower(); ribbonStep(me); bladeStep(me);
   for (const q of [...fx]) { q.t++; if (q.tick) q.tick(q.t); } fx = fx.filter(q => q.t < q.life);
-  if (t >= UT.end) { ult = null; me.alt = 0; dm.alt = 0; me.face = f; me.x = clamp(me.x, 70, W - 70); me.play('idle'); say('Xích Lưu', 60); $('name').textContent = ''; }
+  if (t >= UT.end) { ult = null; me.alt = 0; dm.alt = 0; me.face = f; me.x = clamp(me.x, 70, W - 70); me.play('idle'); $('name').textContent = ''; }
 }
 function quakeSpike(x) { add(20, t => { const h = 90 * Math.sin(Math.min(1, t / 6) * 1.57) * (1 - t / 20); poly([[x - 11, GY + 2], [x + 3, GY - h - 8], [x + 11, GY + 2]], BK); poly([[x - 7, GY + 2], [x + 2, GY - h], [x + 7, GY + 2]], RED); poly([[x - 3, GY + 2], [x + 1, GY - h * .7], [x + 3, GY + 2]], HOT); }); }
-function shedArmor(a) { // giáp vỡ tan, lộ áo rách, sang Xích Lưu
-  const x = a.x, y = GY - 76; flash = 7; tick2(.7); heavySfx(1.4); steam(x, y, 16, FIRE, 15, 50); const p = Array.from({ length: 34 }, () => [rnd(-24, 24), rnd(-66, 60), rnd(-5, 5), rnd(-8, -1), rnd(4, 11), rnd(0, 6), rnd(-.3, .3)]);
-  add(54, t => { g.globalAlpha = clamp((54 - t) / 16, 0, 1); for (const [i, [ox, oy, u, v, r, a0, w]] of p.entries()) { const px = x + ox + u * t, py = Math.min(GY - 2, y + oy + v * t + .3 * t * t), an = a0 + w * t, c = Math.cos(an) * r, s = Math.sin(an) * r; poly([[px - c, py - s], [px + s * .6, py - c * .6], [px + c, py + s], [px - s * .5, py + c * .5]], i % 4 ? '#15171e' : '#3a4152'); } g.globalAlpha = 1; });
-  Object.assign(a, { form: 1, xich: 1, tich: 0, heat: 0, tips: [], trail: null, enK: 1.25, sp: null }); a.pose = { ...IDLE3, ...BOW };
-}
 function eclipseSky(t) { // nhật thực: mặt trời đen viền lửa đỏ
   const k = clamp((t - UT.up) / 30, 0, 1) * clamp((UT.shed + 20 - t) / 30, 0, 1), gr = g.createLinearGradient(0, 0, 0, GY); gr.addColorStop(0, '#0a0206'); gr.addColorStop(.6, '#2c060c'); gr.addColorStop(1, '#5c0d14'); g.fillStyle = gr; g.fillRect(-60, -60, W + 120, H + 120); if (k <= 0) return;
   const x = 400, y = 118, r = 64; for (let i = 0; i < 30; i++) { const an = i * .2094 + t * .004, l = r + 14 + 46 * hash(i) + Math.sin(t / 7 + i) * 7; g.globalAlpha = .34 * k; poly([[x + Math.cos(an - .07) * r, y + Math.sin(an - .07) * r], [x + Math.cos(an) * l, y + Math.sin(an) * l], [x + Math.cos(an + .07) * r, y + Math.sin(an + .07) * r]], i % 2 ? RED : EMBER); } g.globalAlpha = k; disc(x, y, r + 5, RED); disc(x, y, r + 2, HOT); disc(x, y, r, '#050205'); g.globalAlpha = 1;
@@ -99,7 +93,7 @@ function ultDraw() {
     stamp({ ...ARMOR, sv: 0, rest: 0, torso: 0, head: 0, aF: 0, fF: 20, aB: 0, fB: 20, glow: 1, shout: t > 26 ? 1 : 0, lite: t < 27 ? 1 : 0 }, 2, 400 - 8 * k * f + sh, 225 + 108 * k, f, k); if (t < 27) { g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgb(${190},8,14)`; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
     if (t > 8) { const e = ease(clamp((t - 8) / 10, 0, 1)), al = clamp((UT.eyes - t) / 10, 0, 1) * .85; g.globalAlpha = al; for (const s of [-1, 1]) poly([[400, 210], [400 + s * 420 * e, 214], [400, 218]], RED); g.globalAlpha = 1; } bars(1); if (t > 26) cineText('ECLIPSE', 400, 434, 34, '#ff3a3f', clamp((t - 26) / 5, 0, 1)); POST(); return; }
   g.save(); eclipseSky(t); g.fillStyle = '#0b0407'; g.fillRect(-60, GY, W + 120, 80); line(-20, GY, W + 20, GY, 2.5, CRIM); for (let i = 0; i < 18; i++) { const q = (t * 1.6 + i * 41) % 420; g.globalAlpha = .8 * (1 - q / 420); cell((i * 137) % 800, GY - q, i % 3 ? 3 : 5, i % 2 ? RED : EMBER); } g.globalAlpha = 1;
-  for (const q of fx) if (q.under) q.draw(q.t); giantCleave(t); dm.draw(UT.cuts.some(c => t >= c && t < c + 4) ? 'rgba(255,60,60,.7)' : undefined); if (me.form !== 2) auraBack(me); me.draw(); if (me.form === 1) ribbonDraw(me); else auraFront(me); slashLine(t);
-  for (const q of fx) if (!q.under) q.draw(q.t); if (t > UT.slam && t < UT.slam + 34) { const q = t - UT.slam; g.globalAlpha = .55 * (1 - q / 34); g.fillStyle = RED; g.fillRect(-20, -20, W + 40, H + 40); g.globalAlpha = 1; } if (t > UT.shed + 14) cineText('XÍCH LƯU', 400, 150, 42, FIRE.a, clamp((t - UT.shed - 14) / 8, 0, 1) * clamp((UT.end - t) / 8, 0, 1));
+  for (const q of fx) if (q.under) q.draw(q.t); giantCleave(t); dm.draw(UT.cuts.some(c => t >= c && t < c + 4) ? 'rgba(255,60,60,.7)' : undefined); me.draw(); auraFront(me); slashLine(t);
+  for (const q of fx) if (!q.under) q.draw(q.t); if (t > UT.slam && t < UT.slam + 34) { const q = t - UT.slam; g.globalAlpha = .55 * (1 - q / 34); g.fillStyle = RED; g.fillRect(-20, -20, W + 40, H + 40); g.globalAlpha = 1; }
   g.restore(); g.fillStyle = '#000'; g.fillRect(0, 0, W, 16); g.fillRect(0, H - 16, W, 16); if (flash) { g.fillStyle = `rgba(255,214,200,${Math.min(.85, flash / 14)})`; g.fillRect(0, 0, W, H); } POST();
 }
