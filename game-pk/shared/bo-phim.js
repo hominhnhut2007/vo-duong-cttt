@@ -63,9 +63,12 @@ const BOPHIM = (() => {
     },
     /* đạn bay: {x, y, vx, vy, g, r, life, ve(x, y, t, goc), trung(x, y), dat(x), xuyen, duoi (độ bám địch)} */
     dan(a, o) {
-      let x = o.x, y = o.y, vx = o.vx, vy = o.vy || 0, het = 0, da = 0; const r = o.r || 16, duoi = [];
-      add(o.life || 70, t => { if (!het && t >= (o.cho || 0)) o.ve(x, y, t, Math.atan2(vy, vx), duoi); }, t => {
+      let x = o.x, y = o.y, vx = o.vx, vy = o.vy || 0, het = 0, da = 0, kep = 0; const r = o.r || 16, duoi = [];
+      add(o.life || 70, t => { if (!het && t >= (o.cho || 0) && !(kep > 20 && kep % 2)) o.ve(x, y, t, Math.atan2(vy, vx), duoi); }, t => {
         if (het || t < (o.cho || 0)) return; const v = foe(a), [cx, cy] = B.nguc(v);
+        if (v.vo && !ult && (kep || Math.hypot(cx - x, cy + 12 - y) < 64 + r + Math.hypot(vx, vy) * 1.6)) { // Vỏ Khuôn của Phôi: đạn hãm gấp ngoài vỏ, treo 0,4 giây rồi tan, không gây gì
+          if (!kep) v.voCham = Math.atan2(y - cy - 12, x - cx); vx *= .55; vy *= .55; x += vx; y += vy; if (++kep > 27) het = 1; return;
+        }
         if (o.duoi) { const k = Math.atan2(cy - y, cx - x), s = Math.hypot(vx, vy); vx += (Math.cos(k) * s - vx) * o.duoi; vy += (Math.sin(k) * s - vy) * o.duoi; }
         duoi.unshift([x, y]); if (duoi.length > (o.dai || 6)) duoi.pop();
         x += vx; y += vy; vy += o.g || 0;

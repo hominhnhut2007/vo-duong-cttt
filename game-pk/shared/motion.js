@@ -25,6 +25,7 @@
     khoi: { turn: 58, k: .09, d: .27, arm: .8, head: .9, torso: 1.2, heavy: .7 },    // rìu nặng kéo người theo
     tuan: { k: .20, d: .42, arm: 1, head: .9, torso: 1, heavy: .4 },       // võ sĩ: gọn, bật nhanh
     apollo: { k: .16, d: .36, arm: 1, head: 1.1, torso: 1, heavy: .5 },    // dạng 1 nhún nhảy, dạng 2 vững
+    phoi: { k: .11, d: .3, arm: 1, head: .9, torso: 1, heavy: .75 },      // to vai, găng đất nung nặng
     khoa: { k: .15, d: .35, arm: .9, head: .9, torso: 1, heavy: .5 },
     khoax: { k: .14, d: .34, arm: .9, head: 1, torso: 1, heavy: .5 },
     nhiem: { turn: 0, legTurn: 62, k: .22, d: .42, arm: .9, head: 1, torso: 1.1, heavy: .35 },   // nhanh nhất
@@ -36,6 +37,8 @@
   /* thở và đổi trọng tâm, luôn chạy: [biên độ (độ), nhịp, lệch pha]; mỗi khớp một pha nên sóng chuyền từ thân ra vai, khuỷu */
   const LIVE = { torso: [1.3, 1, 0], head: [1.6, 1, -1.1], aF: [3, 1, -.7], fF: [5.5, 1, -1.5], aB: [3.4, 1, -1], fB: [6, 1, -1.9], aL: [3, 1, -.7], aR: [3, 1, -1] };
   const GESTURE = {
+    phoi: [[70, t => ({ torso: 4, head: 6, aF: 26, fF: 100 + S(t / 5) * 4, aB: 34, fB: 106 - S(t / 5) * 4 })], // chà hai nắm tay đất nung
+      [70, t => ({ head: S(t / 8) * 8, aF: 30, fF: 110 + S(t / 6) * 6 })]], // nhìn nắm tay đang nóng
     thac: [[70, t => ({ aF: 56, fF: 148 + S(t / 4) * 5, head: 5, glow: t % 18 < 7 && t > 16 && t < 56 ? '#37e39a' : undefined })], // giơ chìa khoá bấm tìm xe
       [80, t => ({ tail: 6 + S(t / 5) * 24, head: -2 + S(t / 9) * 6 })]],
     nhut: [[70, t => ({ aF: 44 + S(t / 6) * 7, fF: 96 + S(t / 6) * 13, torso: 4 + S(t / 6) * 2 })], // giật thử dây xích
@@ -166,7 +169,7 @@
   const CHAY = [[-.12, -.7, 0, 14], [0, -1, 0, 25], [.22, -1.32, .72, 58], [.42, -.82, 1, 66], [.62, .12, .8, 40], [.82, .98, .36, 2], [1, 1, 0, -12], [1.12, .7, 0, -4]], RUT = [[-.12, -.7, 0, 14], [0, -1, 0, 25], [.22, -1.5, .74, 66], [.42, -1.05, 1, 78], [.62, .12, .74, 40], [.82, 1.02, .4, 4], [1, 1, 0, -12], [1.12, .7, 0, -4]];
   /* kiểu bước riêng. D: phần thời gian chân chạm đất (đi nặng > .5), S: nửa bước, H: độ cao hông, lift: nhấc chân (theo chiều dài chân), bob: nhún, W: hai chân luôn trước sau cách nhau, L: lệch nhịp chân kia.
    * thac3 giáp nặng, khoi1 vác búa: bước nặng, luôn có chân chạm đất. long: nhún bước kiểu võ, chân trước bước chân sau rút theo, không bắt chéo */
-  const NHIP = { nhiem2: { K: RUT, D: .33, S: .47, H: .86, lift: .62, bob: .05 } /* nước rút: chạm đất ngắn, bay lâu, nén rồi bật */, thac3: { K: 0, D: .58, S: .44, H: .9, lift: .19, bob: -.03 }, khoi1: { K: 0, D: .55, S: .42, H: .88, lift: .24, bob: -.035 }, long1: { K: 0, D: .58, S: .3, H: .84, lift: .15, bob: .045, W: .22, L: .4 }, long2: { K: 0, D: .58, S: .3, H: .84, lift: .15, bob: .045, W: .22, L: .4 } };
+  const NHIP = { phoi1: { K: 0, D: .55, S: .42, H: .89, lift: .24, bob: -.035 }, nhiem2: { K: RUT, D: .33, S: .47, H: .86, lift: .62, bob: .05 } /* nước rút: chạm đất ngắn, bay lâu, nén rồi bật */, thac3: { K: 0, D: .58, S: .44, H: .9, lift: .19, bob: -.03 }, khoi1: { K: 0, D: .55, S: .42, H: .88, lift: .24, bob: -.035 }, long1: { K: 0, D: .58, S: .3, H: .84, lift: .15, bob: .045, W: .22, L: .4 }, long2: { K: 0, D: .58, S: .3, H: .84, lift: .15, bob: .045, W: .22, L: .4 } };
   function gaitOf(a, c, f, id) { // đo dáng chạy có sẵn của nhân vật: chu kỳ, sải chân, độ nhấc chân, độ cao hông
     let G = GAIT.get(f); if (G) return G; const Q = []; for (let t = 60; t < 260; t++) Q.push(f(t, a)); if (!num(Q[0].tL) || !num(Q[0].kR)) { GAIT.set(f, G = { no: 1 }); return G; }
     const d = Q.map(q => q.tR - q.tL), up = []; for (let i = 1; i < d.length - 1; i++) if (d[i] > d[i - 1] && d[i] >= d[i + 1]) { const y0 = d[i - 1], y1 = d[i], y2 = d[i + 1]; up.push(60 + i + (y0 - y2) / (2 * (y0 - 2 * y1 + y2) || 1)); }
@@ -175,7 +178,7 @@
     const Z = NHIP[id] || {}; GAIT.set(f, G = { P, K: Z.K === 0 ? null : Z.K || CHAY, t0: up[0], D: Z.D || DUTY0, bob: (Z.bob ?? .035) * LL, W: (Z.W || 0) * LL, ph: Z.L || .5, S: LL * (Z.S || .46), lift: LL * (Z.lift || .4), H: LL * (Z.H || .86), LL, toe: (TOE[id] || 12.5) / c.k } /* tỷ lệ bước chạy của Nguyên Nguyễn */); return G;
   }
   /* tay lúc chạy: tay sau đưa ra trước chỉ tới ngang bụng, không vắt qua cổ che cằm; tay trước đánh ra sau thì buông cạnh sườn, không khoanh vào tay kia */
-  const TAY = { thac1: 1, nhut1: 1, nhut2: 1, tuan1: 1, tuan2: 1, rage1: 1, rage2: 1, khoa1: 1, khoax1: 1, apollo1: 1, nhiem1: 3 }; // 2: chỉ tay sau (tay kia cầm côn), 3: tay bên trái hình tên là F
+  const TAY = { phoi1: 1, phoi2: 1, thac1: 1, nhut1: 1, nhut2: 1, tuan1: 1, tuan2: 1, rage1: 1, rage2: 1, khoa1: 1, khoax1: 1, apollo1: 1, nhiem1: 3 }; // 2: chỉ tay sau (tay kia cầm côn), 3: tay bên trái hình tên là F
   function tay(w0, c, k) {
     if (!TAY[k] || !num(w0.aB) || !num(w0.aF)) return w0; if (TAY[k] === 3) { const s = tay2({ ...w0, aB: w0.aF, fB: w0.fF, aF: w0.aB, fF: w0.fB }, c, 1); return { ...w0, aF: s.aB, fF: s.fB, aB: s.aF, fB: s.fF }; } return tay2(w0, c, TAY[k]);
   }
