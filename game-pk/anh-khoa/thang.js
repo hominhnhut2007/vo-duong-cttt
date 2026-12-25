@@ -9,7 +9,7 @@ const VICTORY = {
     zoom: 1.2,
     k: [[0, {}], [22, { ...CL.d[0] }], [50, { torso: -6, head: -10, aF: 140, fF: 170, cl: 1.8 }], [250, { torso: -6, head: -10, aF: 140, fF: 170, cl: 1.8 }]],
     step(t) { if (t === 46) { shake = 10; flash = 5; glitchFx(me, 26); } if (t > 60 && t % 40 === 0) glitchFx(me, 10); if (t === 70) say('Trò chơi này là của ta.', 110); },
-    back(t) { g.fillStyle = `rgba(11,7,22,${.75 * vq(t, 0, 40)})`; g.fillRect(0, 0, W, GY); for (let i = 0; i < 22; i++) { const q = t - 48 - i * 6; if (q < 0) continue; const s = i % 2 ? 1 : -1, j = i >> 1; win(400 + s * (292 - j * 19), 128 + j * 21, 150, 84, i % 3 ? 'win.exe' : 'LỖI 0x7777', i % 3 ? 'YOU WIN' : 'KHÔNG CÓ ĐỐI THỦ', q < 5 ? q / 5 : 1, { plain: 1, size: i % 3 ? 20 : 13, col: i % 4 ? LC.v[1] : LC.md }); } },
+    back(t) { g.fillStyle = `rgba(11,7,22,${.75 * vq(t, 0, 40)})`; g.fillRect(0, 0, W, H); for (let i = 0; i < 22; i++) { const q = t - 48 - i * 6; if (q < 0) continue; const s = i % 2 ? 1 : -1, j = i >> 1; win(400 + s * (292 - j * 19), 128 + j * 21, 150, 84, i % 3 ? 'win.exe' : 'LỖI 0x7777', i % 3 ? 'YOU WIN' : 'KHÔNG CÓ ĐỐI THỦ', q < 5 ? q / 5 : 1, { plain: 1, size: i % 3 ? 20 : 13, col: i % 4 ? LC.v[1] : LC.md }); } },
     draw(t) { if (t % 34 < 3 && t > 60) for (let i = 0; i < 7; i++) { g.fillStyle = [LC.mg, LC.cy, '#ffffff'][i % 3]; g.globalAlpha = .6; g.fillRect(70 + hash(i + t) * 600, 110 + hash(i * 3 + t) * 280, 40 + hash(i) * 90, 4); } g.globalAlpha = 1; },
   },
 };

@@ -14,7 +14,7 @@ const VICTORY = {
     zoom: 1.12,
     k: [[0, { ...G, ...HOLD }], [40, { ...G, ...HOLD, aF: 92, fF: 150 }], [130, { ...G, ...HOLD, aF: 92, fF: 150 }], [160, { ...G, ...LEG_W, torso: -3, head: -5, aF: 46, fF: 150, aB: 30, fB: 140 }], [250, { ...G, ...LEG_W, torso: -3, head: -5, aF: 46, fF: 150, aB: 30, fB: 140 }]],
     step(t) { if (t > 24 && t < 80 && t % 14 === 0) { shake = 8; dust(400 + (t % 28 ? 120 : -120), GY, 12, 0, 7); } if (t === 164) say('Xin nhường.', 80); },
-    back(t) { g.fillStyle = `rgba(10,4,30,${.6 * vq(t, 0, 40)})`; g.fillRect(0, 0, W, GY); g.save(); g.beginPath(); g.rect(0, 0, W, GY + 4); g.clip();
+    back(t) { g.fillStyle = `rgba(10,4,30,${.6 * vq(t, 0, 40)})`; g.fillRect(0, 0, W, H); g.save(); g.beginPath(); g.rect(0, 0, W, GY + 4); g.clip();
       HE.forEach((c, i) => { const u = vq(t, 22 + i * 14, 90 + i * 14), s = i < 2 ? -1 : 1, o = i % 2, w = Math.sin(t / 24 + i) * 10; if (u <= .02) return; const P = [[400 + s * (60 + o * 90), GY + 60], [400 + s * (300 + o * 60), GY - 60], [400 + s * (120 + o * 220), 200 - o * 20], [400 + s * (150 + o * 130) + w, 128 + o * 92]]; voiRong(P, 0, u, 20, 13, c, t); const [x, y] = bz(P, u), [x2, y2] = bz(P, Math.max(0, u - .05)); veDau(c, x, y, u > .9 ? -s * 8 : x - x2, u > .9 ? 3 : y - y2, 1.7, t); }); g.restore(); },
   },
 };
