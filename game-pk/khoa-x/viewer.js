@@ -282,8 +282,8 @@ function cutDraw() {
 }
 /* ---------- phím bấm ---------- */
 const key = {};
-const M1 = [['J', 'j', 'Đấm thẳng → móc phải → đá quét → trực quyền (xa: tia nhỏ)'], ['W+J', 'wj', 'Thượng Quyền'], ['S+J', 'sj', 'Đạp Chấn Hắc Khí'], ['K J', 'kj', 'Cước Trên Không'], ['U', 'u', 'Tia Dark Magic'], ['W+U', 'wu', 'Ảnh Bộ Liên Kích'], ['S+U', 'su', 'Hút Hắc Khí'],
-  ['I', 'i', 'Liên Hoàn Hắc Quyền (1 vạch)'], ['S+I', 'wi', 'Bão Chấm Kirby (1 vạch)'], ['J+K', 'tf', 'Đổi Mệnh: biến Vũ Trụ (3 vạch, mất nửa máu)'], ['L', 'dash', 'Lướt Bóng'], ['K', '', 'Nhảy'], ['S', 'guard', 'Thủ (giữ)']];
+const M1 = [['J', 'j', 'Đấm thẳng → móc phải → đá quét → nắm đấm quỷ (xa: tia nhỏ)'], ['W+J', 'wj', 'Thượng Quyền'], ['S+J', 'sj', 'Đạp Chấn Hắc Khí'], ['K J', 'kj', 'Cước Trên Không'], ['U', 'u', 'Quỷ Quyền Liên Đả'], ['W+U', 'wu', 'Bóng Nuốt'], ['S+U', 'su', 'Bóng Trói'],
+  ['I', 'i', 'Quỷ Thần Giáng Thế (1 vạch)'], ['S+I', 'wi', 'Rừng Gai Bóng Đêm (1 vạch)'], ['J+K', 'tf', 'Đổi Mệnh: biến Vũ Trụ (3 vạch, mất nửa máu)'], ['L', 'dash', 'Lướt Bóng'], ['K', '', 'Nhảy'], ['S', 'guard', 'Thủ (giữ)']];
 const M2 = [['J', 'j', 'Trăng lưỡi liềm → trăng ngược → toàn nguyệt cước → tinh quyền (xa: lưỡi trăng nhỏ)'], ['W+J', 'wj', 'Thăng Nguyệt'], ['S+J', 'sj', 'Vẫn Tinh Quyền'], ['K J', 'kj', 'Giáng Nguyệt'], ['U', 'u', 'Nguyệt Trảm Tinh Vân (ba lưỡi trăng)'], ['W+U', 'wu', 'Hố Đen Giáng'], ['S+U', 'su', 'Tinh Độn'],
   ['I', 'i', 'Tam Tinh Thương (1 vạch)'], ['W+I', 'wi', 'Hố Đen Hồi Sinh: hồi máu (1 vạch)'], ['S+I', 'si', 'Diệt Thế Tinh Vân (3 vạch)'], ['L', 'dash', 'Tinh Bộ'], ['K', '', 'Nhảy'], ['S', 'guard', 'Thủ (giữ)']];
 const M3 = M2;
