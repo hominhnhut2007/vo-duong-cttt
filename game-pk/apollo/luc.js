@@ -1,6 +1,8 @@
 // Chiêu của Apollo và đồ dùng chung cho hiệu ứng: lớp vẽ pixel to, vụ nổ, cột nắng.
 // Ba cầu của dạng 1 (el) đổi luân phiên sau mỗi chiêu dùng cầu: lửa đốt thêm Hao Máu, sấm sét giật thêm một nhịp và cho năng lượng, băng làm chậm đối thủ.
 // Cơ chế: dạng 1 tích Tiếng Cười (lau 0..3, cầu sáng dần), đủ 3 thì cười lớn, đối thủ Hao Máu; Solar Flare tiêu hết nấc. Dạng 2 Nhịp Điệu Thái Dương (heat 0..5): mỗi đòn trúng thêm một nấc, múa giáo nhanh hơn, đau hơn, từ nấc 3 cháy nắng, đủ 5 nấc giáo trắng vàng và chiêu cường hoá (thaiduong.js); nghỉ đánh thì nấc giảm dần. Thanh Giận (ctx) cạn thì về dạng 1.
+const NAC = ['#ff9a2a', '#ff9a2a', '#ffe04a', '#ffffff']; // màu nấc cười: cam, vàng, trắng
+const POP = { luot: 2, hoi: 300 }, GAN1 = 160; // Flash Pop: số lượt, khung hồi một lượt. GAN1: trong tầm này coi là cận chiến
 const KIT = {}, BIG = ['u', 'wu', 'su', 'sr', 'i'];
 const LOC = document.createElement('canvas'); LOC.width = W / 2; LOC.height = H / 2; const LOX = LOC.getContext('2d');
 function lowres(paint, al = 1) { LOX.setTransform(1, 0, 0, 1, 0, 0); LOX.globalAlpha = 1; LOX.clearRect(0, 0, W / 2, H / 2); LOX.setTransform(.5, 0, 0, .5, 0, 0); LOX.save(); paint(LOX); LOX.restore(); const sm = g.imageSmoothingEnabled; g.save(); g.globalAlpha *= al; g.imageSmoothingEnabled = false; g.drawImage(LOC, 0, 0, W / 2, H / 2, 0, 0, W, H); g.restore(); g.imageSmoothingEnabled = sm; }

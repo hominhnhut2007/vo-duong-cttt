@@ -5,8 +5,6 @@
  *   S+U  Eclipse Parry đỡ trúng đòn cận chiến thì mở Nhật Thực: địch trong vòng tối mắt, khoá chiêu; bấm lướt là vòng ra sau lưng; hồi 1 lượt Flash Pop
  *   I    Solar Flare   lúc niệm có hào quang đẩy lùi, chặn đạn; lúc loé trắng thì địch đứng gần bị đảo hướng
  * Trạng thái gửi sang đối thủ (nguocT: ngược hướng, khoaT: khoá chiêu) do dau/arena.js áp dụng. */
-const NAC = ['#ff9a2a', '#ff9a2a', '#ffe04a', '#ffffff']; // màu nấc cười: cam, vàng, trắng
-const POP = { luot: 2, hoi: 300 }, GAN1 = 160; // Flash Pop: số lượt, khung hồi một lượt. GAN1: trong tầm này coi là cận chiến
 const songNguoi = v => v.hp > 0 && !['down', 'launch', 'lose'].includes(v.an), dangDanh = v => !['idle', 'run', 'guard', 'jump', 'dash', 'hit', 'launch', 'down', 'stun', 'lose', 'win'].includes(v.an);
 const tamNguc = v => [v.x, GY - 76 - (v.alt || 0)];
 const chuNho = (s, x, y, c = '#fff6c0') => add(40, t => { g.globalAlpha = clamp((40 - t) / 12, 0, 1); BOPHIM.chu(s, x, y - t * .5, c, 14); g.globalAlpha = 1; });
