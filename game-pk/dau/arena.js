@@ -59,9 +59,10 @@ return {
       ring(px, py, 16 + 84 * k, Math.max(1, 7 - t / 4), '#eaf7ff'); ring(px, py, 8 + 52 * k, Math.max(1, 5 - t / 6), '#7fb8e8'); }); }, route, say, impact, punch, sparks, num, add, ring,
   summon(x, face, foe) { reset(2); me.x = x; me.face = face; me.en = 300; dm = foe; fx = []; }, cast(n) { me.landed = 0; me.pose = { ...me.pose, x: 0 }; go(n); }, tickFx, // người hỗ trợ: luôn ở dạng 2
   act(n) { // hồi 0,75s sau mỗi chiêu; đánh thường, lướt, biến hình không tính
+    if (BOPHIM.som && BOPHIM.som(n)) return; // bấm sớm: nhớ lại, tới nhịp thì tự ra
     const sk = ['u', 'wu', 'su', 'i', 'wi', 'si', 'vi', 'ku', 'ki'].includes(n) || n === me.set().phu, was = me.an;
     if (n === 'dash' && me.alt > 0 && me.an === 'jump' && !me.ad && !cut && !over && !ult && DASH[me.form - 1]) { me.ad = 1; const d = (key.D ? 1 : 0) - (key.A ? 1 : 0); if (d) me.face = d; return go('dash'); } // lướt trên không, mỗi lần rời đất một lần
-    if (sk && (me.inSk || me.skCd > 0 || me.khoaT > 0)) return; // khoaT: đang trong Nhật Thực của Apollo, khoá chiêu
+    if (sk && ((me.inSk || me.skCd > 0) && !(BOPHIM.noi && BOPHIM.noi(n)) || me.khoaT > 0)) return; // noi: nhân vật nối được chiêu vào chiêu thì khỏi chờ hồi; // khoaT: đang trong Nhật Thực của Apollo, khoá chiêu
     const ti = me.t; act(n); if (me.nguocT > 0 && (me.an !== was || me.t < ti) && !FREE.includes(me.an)) me.face = -me.face; // nguocT: đang chói mắt, ra đòn lệch hướng
     if (sk && me.an !== was && !FREE.includes(me.an)) me.inSk = 1;
   },
@@ -82,7 +83,7 @@ return {
     T++; stepPower(); const air = me.alt > 0; me.flying = 0;
     if (!air) { me.fuel = Math.min(FLIGHT.fuel, (me.fuel ?? FLIGHT.fuel) + 3); me.dj = me.ad = 0; if (me.an !== 'ku' && me.an !== 'ki') me.nku = me.nki = 0; }
     else if (me.vy && FREE.includes(me.an)) { me.play('jump'); me.i = 0; me.ft = 1e3; } // còn trên cao mà hết đòn thì về dáng bay, không chạy bộ giữa trời
-    BOPHIM.nhip(); if (guard && !air && BOPHIM.ngatThu()) { me.x = clamp(me.x + (me.pose.x || 0) * SPRK * me.face, ${WALL}, W - ${WALL}); me.pose = { ...me.pose, x: 0 }; me.play('idle'); } // đang thu đòn thường mà giữ S: thủ luôn
+    BOPHIM.nhip(); { const n = BOPHIM.lay && BOPHIM.lay(); if (n) this.act(n); } if (guard && !air && BOPHIM.ngatThu()) { me.x = clamp(me.x + (me.pose.x || 0) * SPRK * me.face, ${WALL}, W - ${WALL}); me.pose = { ...me.pose, x: 0 }; me.play('idle'); } // đang thu đòn thường mà giữ S: thủ luôn
     const want = n => { if (me.an !== n) me.play(n); };
     if (FREE.includes(me.an)) { if (guard) { me.face = look; want('guard'); } else if (dx) { me.face = dx; me.x = clamp(me.x + dx * SPEED[me.form - 1], ${WALL}, W - ${WALL}); want('run'); } else { me.face = look; want('idle'); } }
     else if ((me.an === 'jump' || me.an === 'kj') && dx) me.x = clamp(me.x + dx * (me.an === 'jump' ? FLIGHT.speed : 3), ${WALL}, W - ${WALL});
@@ -355,7 +356,7 @@ function proxy(B) {
 
 /* ---------- trọng tài ---------- */
 const APOLLO_BAL = [1.42, 2];
-const NHUT_BAL = [1.9, 4];
+const NHUT_BAL = [1.6, 3.2];
 const NHIEM_BAL = [2.25, 1.7]; // Nhiệm: nhân sát thương theo dạng, ngoài cảnh ultimate
 const STUN_MAX = 18; // luật: không ai bị choáng quá 0,3 giây (18 khung ở 60 fps), kể cả nhân vật có dáng choáng riêng. Ngoại lệ: đòn dính táo của Gia Tuấn (Adam) choáng 2 giây, xem choangTao trong gia-tuan/luc.js
 const HAO = { giay: 18, day: 100 }; // Nha Trang dạng 2 đốt máu mình: mất bấy nhiêu máu mỗi giây (thanh đầy là 1000), dừng ở mức day, không tự chết. Đổi lại đòn dạng 2 nặng hơn (RAGE_BAL)
@@ -453,7 +454,7 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
 const SUP = {
   khuong: { an: 'u', run: 380, k: 1, note: 'Quỷ Trảo: thả bóng cào xuyên người rồi bổ văng' },
   thac: { an: 'wu', run: 120, k: 1, note: 'Vọt Nước: áp sát, cột nước hất tung' },
-  nhut: { an: 'u', run: 200, k: 0.68, note: 'Luân Tiên: roi vòng lôi địch về rồi hất văng' },
+  nhut: { an: 'uht', run: 200, k: 0.68, note: 'Luân Tiên: roi vòng lôi địch về rồi hất văng' },
   long: { an: 'wu', run: 420, k: 0.45, note: 'Hư Trụ Khai Thiên: cột hư không trồi ngay dưới chân địch, hất tung' },
   rage: { an: 'u', run: 150, k: 0.5, note: 'Mưa Đấm: áp sát đấm liên hồi rồi hất văng' },
   khoi: { an: 'wu', run: 190, k: 0.6, note: 'Thiên Phạt: áp sát bổ sét, hất tung' },
@@ -640,11 +641,11 @@ function think(s) {
     return { dx: d > 70 ? dir : 0, guard, up: ai.fly-- > 0 && (dy > -30 || d > 200) };
   }
   if (free && !m.alt && (o.alt > 110 && d < 420 ? Math.random() < .05 : d > 300 && Math.random() < .006)) { ai.fly = 20 + Math.random() * 50 | 0; s.jump(); return { dx: dir, guard, up: true }; } // địch bay thì đuổi theo, ở xa thì thỉnh thoảng bay vào
-  if (free && !m.alt && o.alt > 45 && d < 260 && !HURTING.includes(o.an) && Math.random() < .08) { ai.fly = 12; s.jump(); return { dx: d > 30 ? dir : 0, guard, up: true }; } // địch đứng trên bục: nhảy lên theo
+  if (free && !m.alt && o.alt > 45 && d < 260 && !HURTING.includes(o.an) && Math.random() < .08) { ai.fly = o.alt > 100 ? 45 : 12; s.jump(); return { dx: d > 30 ? dir : 0, guard, up: true }; } // địch đứng trên bục: nhảy lên theo
   if (free && m.san && o.alt < -45 && d < 170) return { dx: ai.xuong || (ai.xuong = dir), guard }; ai.xuong = 0; // địch ở dưới: đi tới mép rồi nhảy xuống
   if (!free) { // đang ra đòn: bấm tiếp combo, trúng thì thử nối chiêu
     if (/^j\d$/.test(m.an) && Math.random() < (rush ? .6 : .3) && (d < jr + 40 || m.landed)) s.act('j');
-    if (m.landed && Math.random() < (rush ? .16 : .07)) s.act(pickW([['u', 3], ['wu', 3], [s.sets().phu || 'su', 2], ['i', rush ? 0 : 2], ['dash', rush ? 0 : 1]]));
+    if (m.landed && Math.random() < (rush ? .16 : .07)) s.act(pickW([['u', 3], ['wu', 3], [s.sets().phu || 'su', 2], ['i', rush ? 0 : 2], ['dash', rush ? 0 : 1], ['j', s.id === 'nhut' ? 2 : 0]]));
     return { dx: 0, guard };
   }
   if (ai.guard > 0) { ai.guard--; return { dx: 0, guard: true }; }

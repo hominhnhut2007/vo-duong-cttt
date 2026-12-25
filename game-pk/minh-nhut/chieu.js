@@ -69,4 +69,25 @@
       } }],
       [12, P(A2, 'u', 2)]] }
   });
+
+  /* Nối chiêu: người chơi tự chọn thứ tự. Đòn trúng thì trong suốt phần thu bấm chiêu khác là nối; bấm sớm thì nhớ NHO khung rồi tự ra đúng nhịp, khỏi phải đập phím. */
+  const NHO = 16; let cho = null;
+  const dau = () => ['hit', 'launch', 'down', 'stun', 'lose', 'win'].includes(me.an);
+  BOPHIM.noi = n => {
+    if (FREE.includes(me.an) || !me.landed) return false; const S = me.set();
+    if (S[n] && S[n].moi) return !['ku', 'ki'].includes(n) && !me.chain.includes(n) && (/^j[1-5]$|^sj$/.test(me.an) || SP.includes(me.an) && me.i >= (CHO_NOI[me.form][me.an] ?? 1));
+    return canCancel(doiChieu(n));
+  };
+  BOPHIM.som = n => {
+    if (cut || over || ult || n === 'tf' || n === 'cap' || n === 'ku' || n === 'ki' || me.alt > 0 || dau()) { cho = null; return false; }
+    if (n === 'j' && /^j\d$/.test(me.an)) { cho = null; return false; } // chuỗi J đã có chỗ nhớ riêng
+    if (FREE.includes(me.an) ? n === 'j' || n === 'dash' || !(me.skCd > 0) : BOPHIM.noi(n)) { cho = null; return false; }
+    cho = { n, t: NHO, me }; return true;
+  };
+  BOPHIM.lay = () => {
+    if (!cho || cho.me !== me) return cho = null; // sang hiệp mới thì bỏ
+    const doi = me.landed && me.i < ((CHO_NOI[me.form] || {})[me.an] ?? 0); /* chiêu đã trúng, còn đánh dở nhịp: giữ lệnh */ if (dau() || cut || over || !doi && --cho.t < 0) return cho = null;
+    if (FREE.includes(me.an) ? !(me.skCd > 0) || cho.n === 'j' || cho.n === 'dash' : BOPHIM.noi(cho.n)) { const n = cho.n; cho = null; return n; }
+    return null;
+  };
 }

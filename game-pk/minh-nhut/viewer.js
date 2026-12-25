@@ -4,7 +4,7 @@ const mix = (a, b, t) => {
   for (const k in b) if (typeof b[k] === 'number' && typeof a[k] === 'number') o[k] = lerp(a[k], b[k], t);
   o.flip = b.flip; o.air = b.air; return o;
 };
-const BAL = [1.9, 4]; // hệ số sát thương dạng 1, dạng 2 (giống sân đấu)
+const BAL = [1.6, 3.2]; // hệ số sát thương dạng 1, dạng 2 (giống sân đấu)
 const FREE = ['idle', 'run', 'guard'];
 
 const KHOP = ['torso', 'head', 'aB', 'fB', 'aF', 'fF', 'tL', 'kL', 'tR', 'kR', 'fL', 'fR'];
@@ -16,7 +16,7 @@ class Actor {
     const V = this.sp || (this.sp = {}); for (const k of KHOP) { if (typeof to[k] !== 'number') continue; let x = typeof old[k] === 'number' ? old[k] : to[k], v = V[k] || 0; for (let i = 0; i < 4; i++) { v += (w * w * (to[k] - x) - 2 * z * w * v) / 4; x += v / 4; } V[k] = v; this.pose[k] = x; }
   }
   still() { return this.an === 'idle' && (window.MOTION ? MOTION.hold(this, BODY[this.form].near({ ...this.pose, y: 0, air: false }, this.form)) : BODY[this.form].near({ ...this.pose, y: 0, air: false }, this.form)); } // đã về dáng đứng: dán đúng ảnh mẫu từng điểm ảnh
-  play(n) { this.an = n; this.landed = 0; if (FREE.includes(n)) this.chain = []; this.t = 0; this.i = -1; this.ft = 0; this.from = this.pose; }
+  play(n) { this.an = n; this.landed = 0; if (FREE.includes(n) && !combo) this.chain = []; /* hết combo mới xoá: mỗi chiêu chỉ nối một lần trong một combo, không lặp vô tận */ this.t = 0; this.i = -1; this.ft = 0; this.from = this.pose; }
   step() {
     const a = this.set()[this.an]; this.t++;
     if (a.f) { const q = { ...this.base(), ...a.f(this.t) }; const old = this.pose; this.pose = this.an === 'guard' ? mix(old, q, .35) : q; if (this.an !== 'guard') { if (this.t < 14) this.pose.y = lerp(old.y, q.y, .3); this.flow(old, q, this.an === 'run' ? .55 : .32, .9); } return; }
@@ -463,13 +463,20 @@ function techBg(t, a = 1) { // nền lưới phối cảnh và dòng mã chạy
 /* ---------- phím bấm ---------- */
 const key = {};
 const M1 = [['J', 'j', 'Liên Hoàn Xích (5 nhịp)'], ['S+J', 'sj', 'Quét Xích'], ['K J', 'kj', 'Cước Không'], ['U', 'u', 'Móc Xích / Giật Lại'], ['W+U', 'wu', 'Lốc Trời / Quăng Vòng'], ['S+U', 'su', 'Đu Xích / Sóng Dây'], ['I', 'i', 'Xích Phán Xét'], ['S+I', 'wi', 'Loạn Xích'], ['J+K', 'tf', 'Khởi Động Hệ Thống'], ['L', 'dash', 'Bộ Pháp'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
-const M2 = [['J', 'j', 'Liên Hoàn Luân (5 nhịp)'], ['S+J', 'sj', 'Tảo Đường Thoái'], ['K J', 'kj', 'Phi Cước'], ['U', 'u', 'Luân Tiên'], ['W+U', 'wu', 'Long Luân Pháo (bắn xa)'], ['S+U', 'su', 'Luân Thuẫn (đỡ phản, không bị đánh thì ném khiên)'], ['I', 'i', 'Long Khí Đối Chưởng'], ['S+I', 'si', 'Khai Giới'], ['L', 'dash', 'Luân Bộ'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
-const LINKED = { u: 'yank', wu: 'swing', su: 'shock' }, SP = ['u', 'wu', 'su', 'yank', 'swing', 'shock'], COST = { 1: { i: 100, wi: 100 }, 2: { i: 100, si: 300 } };
+const M2 = [['J', 'j', 'Liên Hoàn Luân (5 nhịp)'], ['S+J', 'sj', 'Tảo Đường Thoái'], ['K J', 'kj', 'Phi Cước'], ['U', 'u', 'Luân Tiên, bấm tiếp U: Thúc Chỏ, Song Chưởng'], ['W+U', 'wu', 'Long Luân Pháo (bắn xa)'], ['S+U', 'su', 'Luân Thuẫn (đỡ phản; giữa combo thì ném khiên)'], ['I', 'i', 'Long Khí Đối Chưởng'], ['S+I', 'si', 'Khai Giới'], ['L', 'dash', 'Luân Bộ'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
+const NHAT = .82; // mỗi lần nối, sát thương còn chừng này
+const LINKED = { u: 'yank', wu: 'swing', su: 'shock' }, SP = ['u', 'wu', 'su', 'yank', 'swing', 'shock', 'u2', 'u3', 'khien', 'phan'], CHO_NOI = { 1: { wu: 2, shock: 2 }, 2: { wu: 4 } } /* chiêu nhiều nhịp: tới khung này mới nối tiếp được, để đánh đủ nhịp */, COST = { 1: { i: 100, wi: 100 }, 2: { i: 100, si: 300 } };
 function go(n) { buf = null; me.play(n); $('name').textContent = me.set()[n].n || ''; }
 function canCancel(n) { // nối đòn đang đánh sang chiêu khác
-  if (me.chain.includes(n)) return false;
-  const now = me.an, jab = /^j\d$|^sj$/.test(now) && me.landed, sp = SP.includes(now) && me.i >= 1 && (me.form === 1 || me.landed) && n !== now;
-  return (jab || sp) && (n === 'dash' || SP.includes(n) || ['i', 'wi', 'si'].includes(n)) && !(jab && now === 'j5');
+  if (!me.landed || me.chain.includes(n)) return false; // đánh trúng mới nối được
+  const now = me.an, jab = /^j[1-4]$|^sj$/.test(now), sp = SP.includes(now) && me.i >= (CHO_NOI[me.form][now] ?? 1) && n !== now;
+  return jab && n !== 'j' && n !== now || sp ? ['j', 'sj', 'dash', 'i', 'wi', 'si'].includes(n) || SP.includes(n) : false;
+}
+function doiChieu(n) { // phím U đổi thành đòn kế tiếp tuỳ tình huống
+  if (me.form === 1) return me.link > 0 && LINKED[n] || n; // đang móc dính thì ba chiêu U đổi thành chiêu nối dây
+  if (FREE.includes(me.an)) return n;
+  if (n === 'u') return ['u', 'u2', 'u3'].find(k => !me.chain.includes(k)) || n; // U, U, U: roi vòng, thúc chỏ, song chưởng
+  return n === 'su' && me.an !== 'su' && !me.chain.includes('su') ? 'khien' : n; // giữa combo không dựng khiên nữa mà ném luôn
 }
 const aim = () => { if (Math.abs(dm.x - me.x) > 20) me.face = dm.x > me.x ? 1 : -1; };
 const settle = () => { me.x = clamp(me.x + me.pose.x * SPRK * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0 }; };
@@ -480,14 +487,14 @@ function act(n) {
     const m = /^j(\d)$/.exec(me.an);
     if (me.an === 'jump') return go('kj');
     if (m) { if (+m[1] < 5) buf = 'j' + (+m[1] + 1); return; }
-    if (free) { me.ult = 1; aim(); go('j1'); } return;
+    if (free) { me.ult = 1; aim(); go('j1'); } else if (canCancel('j')) { settle(); me.ult = NHAT ** me.chain.length; me.chain.push('j'); aim(); go('j1'); } return; // sau chiêu quay lại đánh thường, một lần mỗi combo
   }
-  if (me.form === 1 && me.link > 0) n = LINKED[n] || n; // đang móc dính thì ba chiêu U đổi thành chiêu nối dây
+  n = doiChieu(n);
   if (!free && !canCancel(n)) return;
   if (n === 'dash' && me.form === 2 && me.cd > 0) return;
   const c = (COST[me.form] || {})[n] || 0; if (me.en < c) return say('Chưa đủ năng lượng', 50);
   if (!me.set()[n]) return; me.en -= c;
-  me.ult = !free && ['i', 'wi'].includes(n) ? .8 : 1;
+  me.ult = (['i', 'wi'].includes(n) ? free ? 1 : .8 : SP.includes(n) ? free ? .72 : 1.1 : 1) * (free ? 1 : NHAT ** me.chain.length); // chiêu tung lẻ yếu hơn chiêu nối; nối càng dài càng nhạt
   if (free) { if (n !== 'dash') aim(); } else { settle(); me.chain = [...me.chain, n]; }
   if (n === 'kj') me.vy = 8.4;
   if (SP.includes(n) && !me.chain.includes(n)) me.chain.push(n);

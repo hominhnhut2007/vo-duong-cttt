@@ -121,7 +121,7 @@ const BOPHIM = (() => {
       const free = FREE.includes(me.an), khong = KHONG.includes(n);
       if (khong && free) { me.nku = me.nki = 0; me.vy = 8.4; go('jump'); } // nút bấm ở trang xem: tự nhảy rồi ra chiêu
       if (khong) { if (me.an !== 'jump' || (n === 'ku' ? me.nku >= 2 : me.nki >= 1)) return; } // một lần rời đất: hai K+U, một K+I
-      else if (!free && !(me.landed && (/^(j\d|sj|dn|u|wu|su)$/.test(me.an)) && !(me.chain || []).includes(n))) return;
+      else if (!free && !(me.landed && (/^(j\d|sj|dn|u|wu|su|u2|u3|yank|swing|shock|khien|phan)$/.test(me.an)) && !(me.chain || []).includes(n))) return;
       if (me.en < m.gia) return say(m.gia > 100 ? 'Cần đủ ' + m.gia / 100 + ' vạch' : 'Chưa đủ năng lượng', 50);
       if (m.chan && m.chan(me)) return;
       me.en -= m.gia; me.ult = free || khong ? 1 : .85; if (me.phase) me.phase = 0;
@@ -137,7 +137,7 @@ const BOPHIM = (() => {
    * Mỗi hiệu ứng nhớ nó sinh ra từ chiêu nào (f.goc). Chiêu còn lại (J, U, W+U, S+U, K+J, K+U, lướt...) thì:
    *   không vòng sóng, tia nổ, nền tối, chớp trắng, âm bản, nứt đất, đá văng; rung và zoom rất nhẹ; bụi, tàn lửa ít lại; dấu trúng đòn là một chớp nhỏ.
    * Chỉ đổi phần nhìn: sát thương, khung khựng, chỗ đứng vẫn như cũ. Trong chieu.js, moves.js muốn biết đang gọn hay không thì hỏi BOPHIM.gon(). */
-  const GON = /^(j\d|jr|sj|dn|wj|kj|kjl|pc|u|yank|wu|swing|su|su2|shock|sr|phan|ku|dash|gq|cs|dodge|chase)$/, BO = { t: 0, life: 0, draw() { } };
+  const GON = /^(j\d|jr|sj|dn|wj|kj|kjl|pc|u|u2|u3|uht|khien|yank|wu|swing|su|su2|shock|sr|phan|ku|dash|gq|cs|dodge|chase)$/, BO = { t: 0, life: 0, draw() { } };
   let goc = null, trongVa = 0, duocVong = 0; // goc: chiêu đang sinh hiệu ứng; trongVa: đang ở trong impact()
   B.gon = () => { const n = goc ?? (typeof me !== 'undefined' && me ? me.an : ''); return GON.test(n) && !cut && !ult; };
   B.goi = f => { // add() ở viewer.js gọi vào đây
