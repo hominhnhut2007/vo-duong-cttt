@@ -7,7 +7,7 @@ const VICTORY = {
   },
   2: { // mặt trời mọc sau lưng, tia nắng quét khắp sân
     zoom: 1.2,
-    k: [[0, {}], [30, { ...OVER }], [110, { ...OVER }], [140, { torso: -4, head: -6, aF: 40, fF: 80, axA: 176, aB: -40, fB: 30 }], [250, { torso: -4, head: -6, aF: 40, fF: 80, axA: 176, aB: -40, fB: 30 }]],
+    k: [[0, {}], [30, { torso: -4, head: -8, aB: 142, fB: 170, axA: 184, hai: 0, aF: 70, fF: 104, ...STEP }], [110, { torso: -4, head: -8, aB: 142, fB: 170, axA: 184, hai: 0, aF: 70, fF: 104, ...STEP }], [140, { torso: -4, head: -6, aB: 44, fB: 78, axA: 184, hai: 0, aF: -14, fF: 26 }], [250, { torso: -4, head: -6, aB: 44, fB: 78, axA: 184, hai: 0, aF: -14, fF: 26 }]],
     step(t) { if (t === 96) { flash = 8; shake = 12; ring(400, 200, 220, '#ffe07a', 28); } if (t === 138) { shake = 8; dust(400, GY, 16, 0, 8); } if (t === 146) say('Mặt trời lên thì bóng tối phải quỳ.', 100); },
     back(t) { const k = vq(t, 10, 96), y = lerp(GY + 90, 196, k); g.fillStyle = `rgba(${40 + 90 * k | 0},${14 + 40 * k | 0},${30 | 0},${.8 * vq(t, 0, 30)})`; g.fillRect(0, 0, W, GY); g.save(); g.beginPath(); g.rect(0, 0, W, GY); g.clip(); lowres(q => { q.globalAlpha = .28 * k; rays(q, 400, y, 14, t * .006, .16, '#ffd24a'); q.globalAlpha = 1; for (const s of [-1, 1]) if (t > 96) sunPillar(q, 400 + s * 235, 22 * vq(t, 96, 116), t); sunDisc(q, 400, y, 92, t); }); g.restore(); },
     draw(t) { for (let i = 0; i < 22; i++) { const u = (t * .009 + hash(i)) % 1; g.globalAlpha = (1 - u) * vq(t, 60, 100); g.fillStyle = i % 3 ? '#ffd24a' : '#ffffff'; g.fillRect(100 + hash(i + 30) * 600 | 0, GY - u * 280 | 0, 4, 4); } g.globalAlpha = 1; },
