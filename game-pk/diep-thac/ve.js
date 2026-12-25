@@ -80,13 +80,13 @@ function fig3(p) { // giáp Terminator: chân ngắn to, thân thùng phuy, tay 
   if (!p.air && !p.rot) for (let i = 0; i < 20 && E2[1] + Math.cos(f2 * R) * 54 + Math.abs(Math.sin(f2 * R)) * 20 > G.d - 1; i++) f2 += 5; // nắm đấm to không lún xuống sàn
   const hold = () => { // tay cầm gươm nằm sau thân và vai, giơ cao cũng không che mặt
     if (on(.5)) mp(M, 'ua', S[0], S[1], a1, D); else rod(S, E);
-    if (on(.92)) { // vũ khí: mỗi giây sét tâm linh giật một nhịp, cả cây rung theo
+    if (on(.92)) { // vũ khí: thép trơn, vài giây mới có một nhịp sét tâm linh giật lên
       const wp = p.wp || 'sword', live = !p.cold, up = !p.air && !p.rot; let [wx, wy] = N; const c = Math.cos(bl * R);
       if (wp === 'sword' && up) { // cán dài: tay trượt trên cán cho lưỡi và đốc không lún sâu xuống sàn
-        const tip = wy + 141 * c - G.d - 8, butt = wy - 70 * c - G.d; const sl = c > .2 && tip > 0 ? Math.min(46, tip / c) : c < -.2 && butt > 0 ? -Math.min(30, butt / -c) : 0; const q = dir(bl, -sl); wx += q[0]; wy += q[1]; }
+        const tip = wy + 148 * c - G.d - 8, butt = wy - 92 * c - G.d; const sl = c > .2 && tip > 0 ? Math.min(46, tip / c) : c < -.2 && butt > 0 ? -Math.min(46, butt / -c) : 0; const q = dir(bl, -sl); wx += q[0]; wy += q[1]; }
       g.save(); if (up) { g.beginPath(); g.rect(-400, -600, 800, 604 + G.d); g.clip(); } // cắm xuống sàn thì phần dưới đất bị che
-      if (live) { const [jx, jy] = twitch(tm, 1); wx += jx; wy += jy; }
-      if (wake) flames(wx, wy, bl, p.glow3, tm); mp(M, wp, wx, wy, bl); if (live) psy3(wx, wy, bl, wp, tm, p.glow3 || wake); g.restore();
+      if (live) { const [jx, jy] = twitch(tm, 1, wake); wx += jx; wy += jy; }
+      mp(M, wp, wx, wy, bl); if (live) psy3(wx, wy, bl, wp, tm, wake); g.restore();
     }
     if (on(.5)) mp(M, 'fa', E[0], E[1], f1, K); else rod(E, N);
   };
@@ -101,59 +101,50 @@ function fig3(p) { // giáp Terminator: chân ngắn to, thân thùng phuy, tay 
     if (on(.5)) { mp(M, 'uaB', S2[0], S2[1], a2, K); mp(M, 'faB', E2[0], E2[1], f2, K); if (p.gear) gear3(M, p, E2, f2); if (p.muzzle && p.gear === 'plas') muzzle3(E2, f2); } else { const h2 = dir(f2, l2); rod(S2, E2); rod(E2, [E2[0] + h2[0], E2[1] + h2[1]]); }
     if (on(.65)) mp(M, 'pauN', S2[0], S2[1], -u + clamp((a2 + 4) * .2, -20, 24), K);
   };
-  { const [x, y] = T('neck'), h = u + p.head + 3, hh = Math.abs(h) < 3.5 ? 0 : h; g.save(); g.translate(Math.round(x), Math.round(y)); if (hh) g.rotate(hh * R); const V = p.visor ?? 0, eyes = Math.max(p.eyes || 0, wake ? .75 : 0); // mặt là mặt dạng 1 (từng pixel của ảnh mẫu), đội nguyệt quế; visor 1: đội mũ kín
-    if (V < 1) mp(M, p.mat || MAT3, 1, 2, 0); if (V > 0) mp(M, 'helm', 0, -(1 - V) * 46, 0);
-    if (eyes && (V === 1 || !V)) for (const [ex, ey] of V ? [[-3.6, -8.6], [15.6, -8.6]] : [[1.9, -13.6], [12.6, -13.6]]) { g.globalAlpha = eyes * .5; g.fillStyle = '#7dc4ff'; g.beginPath(); g.ellipse(ex, ey, V ? 5 : 3.6, V ? 2.6 : 2, 0, 0, 6.284); g.fill(); g.globalAlpha = eyes; g.fillStyle = '#eaf8ff'; g.beginPath(); g.ellipse(ex, ey, 1.8, 1.1, 0, 0, 6.284); g.fill(); g.globalAlpha = 1; } g.restore(); }
+  { const [x, y] = T('neck'), h = u + p.head + 3, hh = Math.abs(h) < 3.5 ? 0 : h; g.save(); g.translate(Math.round(x), Math.round(y)); if (hh) g.rotate(hh * R); const V = p.visor ?? (wake ? 1 : 0), eyes = Math.max(p.eyes || 0, wake ? .75 : 0); // mặt là mặt dạng 1 (từng pixel của ảnh mẫu), đội nguyệt quế; visor 1: đội mũ Grey Knight (tự đội khi đã thức tỉnh)
+    if (V < 1) mp(M, p.mat || (cut ? 'mat' : MAT3), 1, 2, 0); if (V > 0) mp(M, 'helm', 0, -6 - (1 - V) * 46, 0);
+    if (eyes && (V === 1 || !V)) for (const [ex, ey] of V ? [[-3.4, -13.2], [15.2, -13.4]] : [[1.9, -13.6], [12.6, -13.6]]) { g.globalAlpha = eyes * .5; g.fillStyle = '#7dc4ff'; g.beginPath(); g.ellipse(ex, ey, V ? 5 : 3.6, V ? 2.6 : 2, 0, 0, 6.284); g.fill(); g.globalAlpha = eyes; g.fillStyle = '#eaf8ff'; g.beginPath(); g.ellipse(ex, ey, 1.8, 1.1, 0, 0, 6.284); g.fill(); g.globalAlpha = 1; } g.restore(); }
   if (on(.35)) mp(M, 'collar', 0, 0, -u, K);
   if (on(.65)) mp(M, 'pauF', S[0], S[1], -u + clamp((a1 - 20) * .2, -20, 26), K);
   if (wake) { g.save(); g.translate(S[0], S[1]); g.rotate((u - clamp((a1 - 20) * .2, -20, 26)) * R); g.scale(.62, .62); [[-22, 22, 1], [0, 24, 2], [22, 22, 1]].slice(0, me.seals3 ?? 3).forEach(q => seal3(...q)); g.restore(); } // ba dấu ấn treo dưới mép vai phải: mỗi dấu chặn một đòn nặng
   fist(); if (on(.9) && !p.cold) { g.save(); g.rotate(t); psyBody(tm, wake); g.restore(); } g.restore();
 }
-function gear3(M, p, E, f) { // trang bị quân đoàn lắp lên Power Fist: vuốt sét, súng plasma, hàm kẹp, khiên bão
-  const tm = performance.now() / 16.7, [jx, jy] = twitch(tm, 2), q = p.gear === 'grip' ? dir(f, 56) : p.gear === 'shd' ? dir(f, 58) : [0, 0], x = E[0] + q[0] + jx, y = E[1] + q[1] + jy + (p.gear === 'shd' ? 22 : p.gear === 'plas' ? 8 : 0), a = p.gear === 'shd' ? -(p.torso - REST[3]) * .5 : f;
-  mp(M, p.gear, x, y, a); psy3(x, y, a, p.gear, tm, p.glow3);
+function gear3(M, p, E, f) { // trang bị quân đoàn lắp lên Power Fist: vuốt sét, súng plasma, hàm kẹp, khiên của Lion
+  const tm = performance.now() / 16.7, q = p.gear === 'grip' ? dir(f, 56) : p.gear === 'shd' ? dir(f, 58) : [0, 0], x = E[0] + q[0], y = E[1] + q[1] + (p.gear === 'shd' ? 22 : p.gear === 'plas' ? 8 : 0), a = p.gear === 'shd' ? -(p.torso - REST[3]) * .5 : f;
+  mp(M, p.gear, x, y, a); psy3(x, y, a, p.gear, tm);
 }
-/* ---------- sét tâm linh (psychic force): mỗi giây giật một nhịp dọc vũ khí và quanh giáp ---------- */
+/* ---------- sét tâm linh (psychic force): vài giây giật một nhịp dọc vũ khí và quanh giáp, giữa hai nhịp thì tắt hẳn ---------- */
 // Mọi thứ tính từ đồng hồ, không dùng số ngẫu nhiên: lớp thường và lớp nét cao vẽ ra cùng một tia.
 let MAT3 = 'mat'; // nét mặt đang dùng: mat bình thường, matS há miệng hét, matH nhăn mặt vì đau
-const BEAT3 = 60, h01 = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
-const beat3 = tm => { const q = tm % BEAT3; return q < 18 ? (1 - q / 18) * (q > 6 && q < 9 ? .35 : 1) : 0; }; // chớp, tắt, chớp lại rồi tàn
-const twitch = (tm, s) => { const k = beat3(tm), n = (tm / 2 | 0) + s * 91; return k ? [(h01(n) - .5) * 5 * k, (h01(n + 7) - .5) * 5 * k] : [0, 0]; };
+const BEAT3 = 180, h01 = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }; // 180 nhịp = 3 giây
+let ACT3 = 0; // đang ra đòn: vũ khí của các quân đoàn khác chỉ toé sét lúc này
+const beat3 = (tm, wake) => { const q = tm % (wake ? BEAT3 * 2 / 3 : BEAT3); return q < 24 ? (1 - q / 30) * (q > 5 && q < 8 || q > 14 && q < 17 ? 0 : 1) : 0; }; // giật ba cái liền rồi tắt; thức tỉnh rồi thì 2 giây một nhịp
+const twitch = (tm, s, wake) => { const k = beat3(tm, wake), n = (tm / 2 | 0) + s * 91; return k ? [(h01(n) - .5) * 5 * k, (h01(n + 7) - .5) * 5 * k] : [0, 0]; };
 // vùng phát sét trên từng món [đầu, cuối, bề ngang, màu]
-const WFX3 = { sword: [56, 141, 11, '#5fc4ff'], axe: [44, 98, 24, '#98d2ea'], lance: [84, 145, 9, '#ffe9a0'], hammer: [62, 102, 28, '#ff8a2c'], saw: [18, 106, 12, '#ff4a3a'], claw: [28, 84, 15, '#6ccbff'], plas: [0, 52, 12, '#5ff0b4', 23], shd: [-50, 48, 18, '#ffd24a'], grip: [0, 32, 15, '#c8b4ff'] };
+const WFX3 = { sword: [64, 146, 9, '#5fc4ff'], axe: [44, 98, 24, '#98d2ea'], lance: [84, 145, 9, '#ffe9a0'], hammer: [62, 102, 28, '#ff8a2c'], saw: [18, 106, 12, '#ff4a3a'], claw: [28, 84, 15, '#6ccbff'], plas: [0, 52, 12, '#5ff0b4', 23], shd: [-50, 48, 18, '#ffd24a'], grip: [0, 32, 15, '#c8b4ff'] };
 function zap(x0, y0, x1, y1, c, n, amp, w, al) { // một tia sét gãy khúc: quầng, thân, lõi trắng
   const L = Math.hypot(x1 - x0, y1 - y0), k = Math.max(3, Math.round(L / 9)), nx = -(y1 - y0) / (L || 1), ny = (x1 - x0) / (L || 1);
   g.beginPath(); g.moveTo(x0, y0); for (let i = 1; i <= k; i++) { const u = i / k, o = i < k ? (h01(n + i * 3.7) - .5) * 2 * amp : 0; g.lineTo(x0 + (x1 - x0) * u + nx * o, y0 + (y1 - y0) * u + ny * o); }
   g.lineJoin = 'miter'; for (const [d, q, a] of [[w + 4, c, .28], [w + 1.2, c, .95], [w * .55, '#ffffff', 1]]) { g.lineWidth = d; g.strokeStyle = q; g.globalAlpha = al * a; g.stroke(); } g.globalAlpha = 1;
 }
-function psy3(x, y, a, wp, tm, hot) {
-  const F = WFX3[wp]; if (!F) return; const [y0, y1, w, c, cx = 0] = F, k = beat3(tm), n = tm / 3 | 0, L = y1 - y0;
-  g.save(); g.translate(x, y); g.rotate(-a * R); g.translate(cx, 0);
-  const glow = .1 + (hot ? .1 : 0) + k * .22; g.fillStyle = c; for (const [q, m] of [[1.9, .5], [1.35, 1]]) { g.globalAlpha = glow * m; g.beginPath(); g.ellipse(0, (y0 + y1) / 2, w * q, L * .5 + w * q * .35, 0, 0, 6.284); g.fill(); }
-  // lúc thường: tia mảnh bò dọc lưỡi
-  for (let i = 0; i < (hot ? 2 : 1); i++) { const u = h01(n + i * 17), v = y0 + L * u * .7, s = h01(n + i * 5) < .5 ? -1 : 1; zap(s * w * .8, v, -s * w * .7, v + L * .3, c, n + i * 31, 4, 1, .75); }
-  if (k > .05) { // nhịp giật: tia lớn chạy suốt vũ khí, nhánh bắn ra hai bên, hạt sáng bay
-    for (let i = 0; i < 2; i++) zap((h01(n + i) - .5) * w, y0 - 6, (h01(n + i + 9) - .5) * w * .6, y1 + 4, c, n * 1.3 + i * 47, w * .75 + 5, 1.8, k);
-    for (let i = 0; i < 5; i++) { const s = i % 2 ? 1 : -1, v = y0 + L * (i + h01(n + i * 13)) / 5, r = 16 + h01(n + i * 23) * 22; zap(s * w * .6, v, s * (w * .6 + r), v + (h01(n + i * 41) - .4) * 26, c, n + i * 61, 6, 1.2, k); }
-    g.fillStyle = '#ffffff'; g.globalAlpha = k; for (let i = 0; i < 7; i++) { const q = (1 - k) * 34 + 6, an = i * .9 + h01(i) * 3; g.fillRect(Math.cos(an) * (w + q) - 1, y0 + L * h01(i + 3) + Math.sin(an) * q - 1, 2, 2); }
-  }
+function psy3(x, y, a, wp, tm, wake) {
+  const F = WFX3[wp]; if (!F) return; const [y0, y1, w, c, cx = 0] = F, n = tm / 3 | 0, L = y1 - y0, k = wp === 'sword' ? beat3(tm, wake) : ACT3 && !cut && n % 4 < 3 ? .85 : 0; if (k < .05) return;
+  g.save(); g.translate(x, y); g.rotate(-a * R); g.translate(cx, 0); // tia lớn chạy suốt lưỡi, nhánh bắn ra hai bên, hạt sáng bay
+  for (let i = 0; i < 2; i++) zap((h01(n + i) - .5) * w, y0 - (wp === 'plas' ? 0 : 6), (h01(n + i + 9) - .5) * w * .6, y1 + 6, c, n * 1.3 + i * 47, wp === 'plas' ? 6 : w * .75 + 5, 1.8, k);
+  for (let i = 0; i < 5; i++) { const s = i % 2 ? 1 : -1, v = y0 + L * (i + h01(n + i * 13)) / 5, r = (18 + h01(n + i * 23) * 26) * (wp === 'plas' ? .3 : 1) /* súng sát mặt: tia ngắn */; zap(s * w * .6, v, s * (w * .6 + r), v + (h01(n + i * 41) - .4) * 30, c, n + i * 61, 6, 1.2, k); }
+  g.fillStyle = '#ffffff'; g.globalAlpha = k; for (let i = 0; i < 7; i++) { const q = (1 - k) * 34 + 6, an = i * .9 + h01(i) * 3; g.fillRect(Math.cos(an) * (w + q) - 1, y0 + L * h01(i + 3) + Math.sin(an) * q - 1, 2, 2); }
   g.globalAlpha = 1; g.restore();
 }
 function psyRing(tm, wake) { // sau lưng: vòng lực tâm linh bung ra theo nhịp
-  const q = tm % BEAT3; if (q > 26) return; const u = q / 26, c = wake ? '#cfeaff' : '#5fc4ff'; for (const [d, w] of [[0, 5], [14, 2]]) { g.globalAlpha = (1 - u) * (wake ? .75 : .5); g.strokeStyle = c; g.lineWidth = w * (1 - u) + 1; g.beginPath(); g.ellipse(0, -34, 44 + u * 52 + d, 58 + u * 42 + d, 0, 0, 6.284); g.stroke(); } g.globalAlpha = 1;
+  const q = tm % (wake ? BEAT3 * 2 / 3 : BEAT3); if (q > 26) return; const u = q / 26, c = wake ? '#cfeaff' : '#5fc4ff'; for (const [d, w] of [[0, 5], [14, 2]]) { g.globalAlpha = (1 - u) * (wake ? .75 : .5); g.strokeStyle = c; g.lineWidth = w * (1 - u) + 1; g.beginPath(); g.ellipse(0, -34, 44 + u * 52 + d, 58 + u * 42 + d, 0, 0, 6.284); g.stroke(); } g.globalAlpha = 1;
 }
 const SPOT3 = [[-62, -56], [-34, -72], [-20, -94], [22, -94], [56, -62], [50, -34], [30, -14], [4, -30], [-28, -26], [-52, -34], [-24, 4], [26, 4], [-28, 34], [28, 34]];
-function psyBody(tm, wake) { // sét bò trên mặt giáp, thức tỉnh rồi thì dày hơn và không tắt hẳn
-  const k = Math.max(beat3(tm), wake ? .5 : 0), n = tm / 4 | 0; if (k < .05) return; const c = wake ? '#9fdcff' : '#5fc4ff';
+function psyBody(tm, wake) { // sét bò trên mặt giáp, cùng nhịp với vũ khí, thức tỉnh rồi thì dày hơn
+  const k = beat3(tm, wake), n = tm / 4 | 0; if (k < .05) return; const c = wake ? '#9fdcff' : '#5fc4ff';
   for (let i = 0; i < (wake ? 4 : 3); i++) { const a = h01(n + i * 19) * SPOT3.length | 0, A = SPOT3[a], B = SPOT3[(a + 1) % SPOT3.length]; zap(A[0], A[1], B[0], B[1], c, n + i * 71, 7, 1.2, k * .9); }
 }
 function muzzle3(E, f) { // lửa điện ở hai nòng súng gắn trên Power Fist
   if (!((performance.now() / 45 | 0) % 2)) return; g.save(); g.translate(E[0], E[1]); g.rotate(-f * R); disc(23, 56, 10, '#22b07a'); disc(23, 54, 6, '#e6fff2'); for (const a of [-.6, 0, .6]) bolt(23, 50, 23 + Math.sin(a) * 30, 50 + Math.cos(a) * 30, '#5ff0b4'); g.restore();
-}
-function flames(x, y, a, hot, t) { // lửa tâm linh xanh trắng bọc vũ khí khi đã thức tỉnh
-  g.save(); g.translate(x, y); g.rotate(-a * R); const k = hot ? 1 : .55;
-  for (let i = 0; i < 11; i++) { const yy = 60 + i * 7, w = 9 - Math.max(0, i - 6) * 1.6, fl = (Math.sin(t / 2.6 + i * 1.9) + 1) / 2; for (const s of [-1, 1]) for (const [q, c] of [[1, '#1f5fd0'], [.66, '#6ccbff'], [.36, '#f0fbff']]) { g.fillStyle = c; g.beginPath(); g.moveTo(s * (w - 3), yy - 5 * q); g.lineTo(s * (w + (5 + fl * 11) * k * q), yy + (7 + fl * 6) * q); g.lineTo(s * (w - 3), yy + 6 * q); g.fill(); } } // lưỡi lửa nhọn liếm về phía mũi đao
-  g.restore();
 }
 const lie = (p, a) => p.rot < -4 && p.rot > -130 && (!p.air || p.prone) ? Math.max(a, 118 + p.rot) * clamp((-4 - p.rot) / 16, 0, 1) : 0; // nằm ngửa thì đuôi duỗi theo chân, không chọc xuống đất
 const fig = (p, form) => form === 3 ? fig3(p) : fig2(p);
@@ -171,6 +162,7 @@ const gesturing = (m, form) => !!(m && form === 2 && window.MOTION && MOTION.on 
 const calm = a => a.an === 'idle' && !gesturing(a._mo, a.form) && !(a._mo && a._mo.idle < 3) && !a.silver3; // thức tỉnh rồi thì có áo choàng, lửa: vẽ bằng khung xương
 function paint(a) {
   if (a.form === 3) MAT3 = ['hit', 'stun', 'launch', 'down', 'lose'].includes(a.an) ? 'matH' : /^(j[1-4]|kj|pc|wu|i)$/.test(a.an) && a.i >= 1 && a.i <= (a.an === 'wu' ? 3 : 1) || a.pose.glow3 && a.pose.eyes ? 'matS' : 'mat';
+  ACT3 = a.form === 3 && a.i >= 1 && a.i <= (a.an === 'wu' ? 3 : 1) && /^(j[2-4]|kj|pc|wu|u|su)$/.test(a.an);
   calm(a) ? still(a, a.form) : fig(a.pose, a.form);
 }
 function hdHead(c, z, a) { // lớp phủ nét cao của sân đấu (arena.js): vẽ lại cả người ở độ phân giải màn hình, rồi hào quang phía trước

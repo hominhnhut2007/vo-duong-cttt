@@ -453,7 +453,7 @@ function drawArmor0(p) {
 /* ---------- đòn đánh ---------- */
 // Bộ chiêu không dùng lại xe của dạng 1. Đủ các kiểu:
 //   cận chiến: J (trường đao Nemesis của Grey Knight, rìu Sói Tuyết, thương Sẹo Trắng, búa Kỳ Nhông Lửa), K J (cưa xích và cánh Thiên Thần Máu)
-//   phòng thủ: S+J Khiên Bão của Nắm Đấm Hoàng Gia: đỡ đòn đánh tới từ trước mặt, phản đòn làm CHOÁNG
+//   phòng thủ: S+J Khiên Hoàng Đế của Lion El'Jonson: đỡ đòn đánh tới từ trước mặt, phản đòn làm CHOÁNG
 //   đánh xa:   U Súng Plasma của Thiên Thần Tối (4 phát)
 //   áp sát:    W+U Vuốt Sét của Quạ Đen (biến mất, hiện ra sau lưng địch, cào làm ngã)
 //   áp sát:    S+U Hàm Kẹp Xích của Tay Sắt (móc trúng thì kéo địch về sát mặt, CHOÁNG)
@@ -477,7 +477,7 @@ const A3 = {
   j2: { n: 'Rìu Băng (Sói Tuyết)', k: [[4, { wp: 'axe', torso: 12, aF: 44, fF: 24, bl: -10, x: 10 }, { arm: '#98d2ea' }], [4, { wp: 'axe', torso: -6, aF: 140, fF: 152, bl: 168, x: 22 }, { slash: [60, -130, 110, -80, 60], col: ICE3, frost: 1, hit: [30, 190, 4] }], [8, { wp: 'axe', torso: -4, aF: 132, fF: 146, bl: 160, x: 22 }]] },
   j3: { n: 'Thương Sét (Sẹo Trắng)', k: [[5, { wp: 'lance', torso: -10, aF: 6, fF: 84, bl: 82, x: 22 }, { arm: '#fff6e0' }], [4, { wp: 'lance', torso: 18, aF: 102, fF: 108, bl: 108, x: 34, tL: -46, kL: -10, tR: 54, kR: 22 }, { thrust: 1, hit: [34, 195, 5] }], [9, { wp: 'lance', torso: 14, aF: 97, fF: 104, bl: 104, x: 34, tL: -46, kL: -10, tR: 54, kR: 22 }]] },
   j4: { n: 'Búa Lò Rèn (Kỳ Nhông Lửa)', k: [[8, { wp: 'hammer', torso: -12, aF: 150, fF: 176, bl: 205, x: 34 }, { arm: '#ff7a1c' }], [5, { wp: 'hammer', torso: 22, aF: 86, fF: 58, bl: 66, x: 56, tL: -50, kL: -10, tR: 60, kR: 30 }, { slash: [70, -120, 130, -80, 70], col: LAVA3, flame: 1, stomp: 88, hit: [62, 230, 12, 'launch'], shake: 9, call: ['BÚA LÒ RÈN', 'KỲ NHÔNG LỬA · HẤT VĂNG'] }], [16, { wp: 'hammer', torso: 20, aF: 82, fF: 54, bl: 64, x: 56, tL: -50, kL: -10, tR: 60, kR: 30 }]] },
-  sj: { n: 'Khiên Bão (Nắm Đấm Hoàng Gia)', k: [[4, { gear: 'shd', torso: -8, head: 4, aF: 66, fF: 140, bl: 112, aB: 24, fB: 92, tL: -40, kL: -4, tR: 50, kR: 16, glow3: 1 }, { arm: '#ffd86a', parry: 34, call: ['KHIÊN BÃO', 'NẮM ĐẤM HOÀNG GIA · ĐỠ ĐÒN'] }], [34, { gear: 'shd', torso: -8, head: 4, aF: 66, fF: 140, bl: 112, aB: 24, fB: 92, tL: -40, kL: -4, tR: 50, kR: 16, glow3: 1 }], [10, {}]] },
+  sj: { n: 'Khiên Hoàng Đế (Lion El\'Jonson)', k: [[4, { gear: 'shd', torso: -8, head: 4, aF: 66, fF: 140, bl: 112, aB: 24, fB: 92, tL: -40, kL: -4, tR: 50, kR: 16, glow3: 1 }, { arm: '#ffd86a', parry: 34, call: ['KHIÊN HOÀNG ĐẾ', 'LION EL\'JONSON · ĐỠ ĐÒN'] }], [34, { gear: 'shd', torso: -8, head: 4, aF: 66, fF: 140, bl: 112, aB: 24, fB: 92, tL: -40, kL: -4, tR: 50, kR: 16, glow3: 1 }], [10, {}]] },
   pc: { n: 'Phản Kích', k: [[3, { gear: 'shd', torso: -8, aF: 150, fF: 172, bl: 200, aB: 24, fB: 92, glow3: 1 }], [4, { gear: 'shd', torso: 16, aF: 84, fF: 62, bl: 40, aB: 30, fB: 88, x: 12, glow3: 1 }, { slash: [70, -130, 120, -70, 60], flame: 1, hit: [48, 220, 6, 'stun'] }], [14, { gear: 'shd', torso: 10, aF: 74, fF: 56, bl: 30, aB: 26, fB: 84, x: 12 }]] },
   kj: { n: 'Cưa Xích Giáng Thiên (Thiên Thần Máu)', air: 1, k: [[8, { wp: 'saw', wing: 1, flip: 0, tL: 10, kL: -60, tR: 60, kR: -30, aF: 150, fF: 176, bl: 200 }, { arm: '#ff5a4a', feather: 1 }], [10, { wp: 'saw', wing: .82, flip: 0, torso: 20, aF: 80, fF: 40, bl: 20, tL: -20, kL: -40, tR: 30, kR: 0 }, { slash: [60, -100, 120, -60, 80], col: BLOOD3, feather: 1, hit: [56, 180, 8, 'down'], call: ['CƯA XÍCH GIÁNG THIÊN', 'THIÊN THẦN MÁU · QUẬT NGÃ'] }], [10, { wp: 'saw', wing: .9, flip: 0, torso: 14, aF: 70, fF: 30, bl: 10 }]] },
   u: { n: 'Súng Plasma (Thiên Thần Tối)', k: [[8, { ...SHOOT, gear: 'plas', torso: -4 }, { arm: '#5ff0b4' }], [30, { ...SHOOT, gear: 'plas', muzzle: 1 }, { bolter: 4, call: ['PLASMA', 'THIÊN THẦN TỐI · ĐÁNH XA'] }], [10, { gear: 'plas' }]] },
@@ -490,7 +490,7 @@ const A3 = {
   lose: { n: 'Thua', k: [[14, { torso: 16, head: 12, x: -6, aF: 20, fF: 40, bl: 20 }, { say: 'Thần… có lỗi với Hoàng Đế V…' }], [14, { flip: 0, torso: 22, head: 16, tL: 30, kL: -86, tR: 80, kR: -10, aF: 20, fF: 14, bl: 0 }], [90, { flip: 0, torso: 25, head: 18, tL: 30, kL: -88, tR: 82, kR: -8, aF: 18, fF: 10, bl: 0 }]] },
   win: { n: 'Thắng', k: [[14, {}], [90, { ...RAISE, head: -6, flow: .5 }, { say: 'Chiến thắng này, dâng Hoàng Đế V!' }], [16, {}]] }
 };
-const M3 = [['J', 'j', 'Bốn Vũ Khí: trường đao, rìu, thương, búa (bấm liên tục)'], ['S+J', 'sj', 'Khiên Bão (đỡ, phản choáng)'], ['K J', 'kj', 'Cưa Xích Giáng Thiên'], ['U', 'u', 'Súng Plasma (xa)'], ['W+U', 'wu', 'Vuốt Sét (áp sát, sau lưng)'], ['S+U', 'su', 'Hàm Kẹp Xích (kéo về, choáng)'], ['I', 'i', 'Kim Thuẫn (khiên, đẩy lùi)'], ['W+I', 'wi', 'Chiến Kỳ (tăng sức)'], ['S+I', 'si', 'Vì Bác Vượng (tuyệt kỹ)'], ['L', 'dash', 'Phản Lực'], ['', 'pc', 'Phản Kích'], ['', 'stun', 'Bị choáng'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
+const M3 = [['J', 'j', 'Bốn Vũ Khí: trường đao, rìu, thương, búa (bấm liên tục)'], ['S+J', 'sj', 'Khiên Hoàng Đế của Lion (đỡ, phản choáng)'], ['K J', 'kj', 'Cưa Xích Giáng Thiên'], ['U', 'u', 'Súng Plasma (xa)'], ['W+U', 'wu', 'Vuốt Sét (áp sát, sau lưng)'], ['S+U', 'su', 'Hàm Kẹp Xích (kéo về, choáng)'], ['I', 'i', 'Kim Thuẫn (khiên, đẩy lùi)'], ['W+I', 'wi', 'Chiến Kỳ (tăng sức)'], ['S+I', 'si', 'Vì Bác Vượng (tuyệt kỹ)'], ['L', 'dash', 'Phản Lực'], ['', 'pc', 'Phản Kích'], ['', 'stun', 'Bị choáng'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
 
 /* ---------- sự kiện riêng của dạng 3 ---------- */
 // Thế Thủ: đòn tới từ trước mặt bị gạt đi, người đỡ phản đòn ngay (Phản Đòn làm choáng). Gọi từ hurt() trong viewer.js.
@@ -788,7 +788,7 @@ function cut3Draw() {
    3. Thác đứng dậy nhận ánh sáng, xả Súng Điện; bàn tay ánh sáng của Hoàng Đế tóm địch giữ trên không.
    4. Hai cha con cùng giơ gươm, trời tối sầm, sét nối hai thanh gươm; Hoàng Đế chém xuống, màn hình bị xẻ đôi.
    Mạch truyện (lấy ý cảnh đấu kinh điển kiểu Heresy): giao chiến bằng gươm thép trơn, Thác bị kiếm địch đâm xuyên rồi quỳ gục,
-   tim đập chậm, Ngai Vàng hiện về, Thác thức tỉnh: trường đao bùng lửa tâm linh, giáp hoá thép xám Grey Knight; Hoàng Đế tóm địch, chém liên hoàn, nhát cuối, địch gục.
+   tim đập chậm, Ngai Vàng hiện về, Thác thức tỉnh: đội mũ Grey Knight, giáp hoá thép xám Grey Knight; Hoàng Đế tóm địch, chém liên hoàn, nhát cuối, địch gục.
    Tổng sát thương 348 như các tuyệt kỹ khác. Xong cảnh: hồi 100 máu và Thánh Chiến 6 giây. */
 const UT3 = { rush: 10, cut1: 30, cut2: 52, stab: 74, pull: 110, kneel: 128, come: 196, wake: 262, stand: 276, grab: 294, slash: 326, raise: 402, boom: 430, end: 506 };
 const CUTS3 = 5, CUT3 = 20, GRAB3 = 30, FINAL3 = 348 - 2 * 18 - CUTS3 * CUT3 - GRAB3; // tổng 348 như các tuyệt kỹ khác
@@ -816,7 +816,7 @@ function ult3Step() {
       : t < UT3.stab ? (t < UT3.cut2 ? { ...IDLE3, torso: 14, aF: 84, fF: 62, bl: 40, cold } : { ...IDLE3, torso: -6, aF: 140, fF: 152, bl: 168, cold })
         : t < UT3.pull ? { ...IDLE3, torso: -12, head: 22, aF: 22, fF: 30, bl: 12, aB: 10, fB: 20, tL: -14, kL: -6, tR: 20, kR: 10, flow: .2, cold }
           : t < UT3.kneel ? { ...IDLE3, torso: 14, head: 30, aF: 30, fF: 40, bl: 20, aB: 20, fB: 30, ...CROUCH, cold }
-            : t < UT3.stand ? { ...IDLE3, ...KNEEL3, cold, glow3: t >= UT3.wake ? 1 : 0, eyes: t > UT3.come + 24 ? Math.min(1, (t - UT3.come - 24) / 30) : 0, head: t >= UT3.wake ? -6 : 26 }
+            : t < UT3.stand ? { ...IDLE3, ...KNEEL3, cold, glow3: t >= UT3.wake ? 1 : 0, visor: ease(clamp((t - UT3.wake - 10) / 14, 0, 1)), eyes: t > UT3.come + 24 ? Math.min(1, (t - UT3.come - 24) / 30) : 0, head: t >= UT3.wake ? -6 : 26 }
               : t < UT3.slash ? { ...IDLE3, eyes: 1, head: -8, flow: .6, glow3: 1 }
                 : t < UT3.raise ? (SL ? { ...IDLE3, torso: 16, aF: 84, fF: 62, bl: 40, glow3: 1, eyes: 1, flow: 1 } : { ...IDLE3, torso: -8, aF: 140, fF: 152, bl: 168, glow3: 1, eyes: 1, flow: 1 })
                   : t < UT3.boom ? { ...IDLE3, ...RAISE, eyes: 1, head: -10, flow: .9 }
@@ -834,8 +834,9 @@ function ult3Step() {
   if (t === UT3.come) { u.ex = clamp(me.x - f * 120, 150, W - 150); flash = 14; shake = 26; sfx('bonkBig'); sfx('pop');
     for (const wx of [80, 240, 560, 720]) for (let i = 0; i < 16; i++) u.shards.push({ x: wx + rnd(-30, 30), y: rnd(60, 290), vx: rnd(-5, 5) + (wx < 400 ? -2 : 2), vy: rnd(-6, 1), c: ['#7a1a22', '#d9a636', '#1e3a6b', '#1d4fae', '#ffe68a'][i % 5], s: rnd(3, 8) | 0 }); }
   for (const q of u.shards) { q.x += q.vx; q.y += q.vy; q.vy += .35; if (q.y > GY) { q.y = GY; q.vy *= -.25; q.vx *= .6; } }
-  // 4. thức tỉnh: trường đao bùng lửa tâm linh, giáp xanh hoá thép xám Grey Knight
+  // 4. thức tỉnh: đội mũ Grey Knight, giáp xanh hoá thép xám Grey Knight
   if (t === UT3.wake) { flash = 18; shake = 24; sfx('bonkBig'); sfx('pop'); me.silver3 = 1; me.seals3 = 3; fire3(me, { flame: 1 }, dm, me.face, X, Y); }
+  if (t === UT3.wake + 24) { shake = 12; sfx('bonk'); sparks(me.x, GY - 150, '#bfe6ff', 14); } // mũ Grey Knight sập xuống khoá vào cổ giáp
   if (t === UT3.stand) { shake = 10; sfx('bonkBig'); }
   // 5. bàn tay Hoàng Đế tóm địch, chém liên hoàn
   if (t === UT3.grab + 14) { shake = 16; flash = 4; sfx('bonkBig'); hit(GRAB3, 0, 'soft'); }
