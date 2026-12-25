@@ -13,6 +13,21 @@
   const chan = (a, x0, vx, n) => { const tg = foeOf(a); add(n, () => { }, t => { if ((tg.x - x0 - vx * t) * vx > 0) a.luoi = 8; }); };
   const danhXa = (a, d, o) => /^(down|dash)$/.test(dm.an) ? 0 : trung(a, d, o);
 
+  /* rồng nước: thân uốn lượn mờ dần về đuôi, vây lưng, đầu có sừng, bờm, râu. Cả đầu là một hình duy nhất nên không chồng lớp, không viền. (x, y): đầu; dai: chiều dài thân */
+  const DAU = [[[-14, -10], [0, -14], [11, -13], [19, -8], [33, -7], [39, -3], [37, 2], [20, 3], [9, 6], [3, 12], [-14, 11]], [[3, 6], [15, 8], [30, 11], [28, 15], [13, 16], [-2, 12]], [[-1, -12], [-15, -25], [-33, -30], [-21, -18], [-11, -8]], [[6, -12], [-4, -23], [-18, -31], [-8, -17], [-2, -10]], [[-8, -8], [-30, -11], [-10, -1]], [[-8, -1], [-32, 3], [-9, 6]], [[-6, 5], [-25, 15], [-3, 12]]].map(p => { let s = 0; p.forEach((q, i) => { const r = p[(i + 1) % p.length]; s += q[0] * r[1] - r[0] * q[1]; }); return s < 0 ? [...p].reverse() : p; });
+  function rongNuoc(x, y, t, f, dai, al) {
+    const n = 34, uon = u => Math.sin(u * 8.6 - t * .42) * (3 + 19 * Math.min(1, u * 1.7)), P = Array.from({ length: n }, (_, i) => { const u = i / (n - 1); return [x - f * (8 + u * dai), y + uon(u) - uon(0)]; });
+    const w = u => (13.5 * (1 - u) ** .75 + .3) * (.8 + .2 * Math.min(1, u * 6)), A = g.globalAlpha;
+    dong(P, w, AQUA, al, 1); g.fillStyle = AQUA.a;
+    for (let i = 3; i < n - 5; i += 3) { const u = i / (n - 1), [a0, b0] = P[i], [a1, b1] = P[i + 1], h = w(u); g.globalAlpha = A * al * .42 * (1 - u); g.beginPath(); g.moveTo(a0 + f * 4, b0 - h * .95); g.lineTo(a1 - f * 7, (b0 + b1) / 2 - h * 1.75 - 3); g.lineTo(a1 - f * 2, b1 - h * .95); g.fill(); } // vây lưng
+    for (let i = 2; i < n - 8; i += 2) { const u = i / (n - 1), h = w(u); g.globalAlpha = A * al * .5 * (1 - u); g.fillStyle = AQUA.w; g.fillRect(Math.round(P[i][0]), Math.round(P[i][1] + h * .35), 3, 2); } // vảy bụng
+    const k = Math.atan2(P[0][1] - P[3][1], Math.abs(P[0][0] - P[3][0])) * .6, S = 1.22, c = Math.cos(k), s = Math.sin(k), at = ([u, v]) => [x + f * (u * c - v * s) * S, y + (u * s + v * c) * S], ha = 1.5 * Math.sin(t * .5);
+    g.globalAlpha = A * al * .62; g.fillStyle = AQUA.a; g.beginPath(); DAU.forEach((p, i) => { p.forEach((q, j) => g[j ? 'lineTo' : 'moveTo'](...at(i === 1 ? [q[0], q[1] + (q[0] > 5 ? ha : 0)] : q))); g.closePath(); }); g.fill();
+    g.globalAlpha = A * al * .9; for (const p of [[[9, -9], [18, -6], [11, -5]], [[31, 2], [33.5, 7], [36, 1.6]], [[22, 3], [24, 7], [26.5, 2.8]], [[25, 11 + ha], [27, 7 + ha], [29, 11 + ha]]]) poly(p.map(at), AQUA.w); // mắt, răng
+    g.globalAlpha = A; for (const q of [-1, 1]) band(Array.from({ length: 12 }, (_, i) => { const u = i / 11; return at([33 - u * 46, (q < 0 ? -6 : 3) + q * (4 + 15 * u) + Math.sin(u * 5 - t * .5 + q) * 5 * u]); }), u => 1.7 * (1 - u) + .15, AQUA.w, .7 * al); // râu
+    if (t % 2 === 0 && al > .5) { const p = P[4 + Math.random() * 20 | 0]; suong(p[0], p[1], rnd(-.6, .6), rnd(-1.2, .4), me, .5); }
+  }
+
   function suKien(a, e) {
     const tg = foeOf(a), f = a.face;
     if (e.khung) BOPHIM.trong('i', () => impactFrame(tg.x, GY - 70, f > 0 ? e.khung : 180 - e.khung)); // khung đen, trắng, đỏ của nhát bổ sập
@@ -22,8 +37,8 @@
     if (e.sauLung) { const s = f_(a), d = Math.abs(tg.x - a.x); if (d <= e.sauLung) { const sau = tg.x + 62 * s, ho = sau < 70 || sau > W - 70; dich(a, ho ? tg.x - 62 * s : sau, ho ? s : -s); } else dich(a, a.x + e.sauLung * s, s); tanNuoc(a); } // địch dựa tường thì hiện ra trước mặt
     if (e.satMat) { const s = f_(a); dich(a, tg.x - 66 * s, s); a.alt = a.vy = 0; tanNuoc(a); bubble(a.x, GY - 156, 'PHẢN KÍCH', AQUA.w); }
     if (e.song) { const y = GY - 74; waterSfx(1.3); whoosh(); bay(a, { x: a.x + 40 * f, y, vx: 17 * f, r: 22, life: 44, ve(x, y, t) { luoiKhi(x - 20 * f, y, 34, 44, 0, f, 8, Math.min(1, (45 - t) / 10)); }, trung(x, y) { if (danhXa(a, 38, { kb: 3 })) splash(x, y, 40, AQUA, 6); } }); }
-    if (e.chuX) { chan(a, a.x + 44 * f, 25 * f, 48); waterSfx(1.5); swingSfx(1.6); for (const s of [-1, 1]) stroke(a, [14, -84, 62, 40, s * 34, -90 * s, 40 * s, 10]);
-      bay(a, { x: a.x + 44 * f, y: GY - 80, vx: 25 * f, vy: -1.5, r: 38, life: 48, xuyen: 1, ve(x, y, t) { const al = Math.min(1, (49 - t) / 10); for (const s of [-1, 1]) luoiKhi(x - 14 * f, y, 16, 76, s * .72, f, 8.5, al); }, trung(x, y) { if (danhXa(a, 78, { kb: 6 })) splash(x, y, 62, AQUA, 12); } }); }
+    if (e.rong) { const x0 = a.x + 46 * f, y0 = GY - 78; chan(a, x0, 21 * f, 58); burstSfx(); waterSfx(.7); shake = 5; splash(x0, y0, 50, AQUA, 10);
+      bay(a, { x: x0, y: y0, vx: 21 * f, vy: -1, r: 38, life: 58, xuyen: 1, ve(x, y, t) { rongNuoc(x + 10 * f, y, t, f, Math.min(230, 24 + t * 21), Math.min(1, (59 - t) / 12)); }, trung(x, y) { if (danhXa(a, 78, { kb: 6 })) { splash(x, y, 66, AQUA, 14); waterSfx(1.2); } } }); }
     if (e.songDo) { const big = e.songDo === 3, y = GY - (big ? 44 : 72), k0 = [0, .15, -.5, .1][e.songDo] * f; bay(a, { x: a.x + 70 * f, y, vx: (big ? 15 : 17) * f, r: big ? 34 : 28, life: big ? 20 : 15, ve(x, y, t) { nguyet(x - 46 * f, y, big ? 66 : 54, f > 0 ? k0 : Math.PI + k0, Math.min(1, ((big ? 21 : 16) - t) / 5)); }, trung(x, y) { if (Math.abs(tg.x - a.x) > 200 && danhXa(a, big ? 44 : 30, { kb: 4 })) embers(x, y, 8, f); } }); }
     if (e.xeTroi) { chan(a, a.x + 60 * f, 17 * f, 62); heavySfx(1.1); shake = 8; bay(a, { x: a.x + 60 * f, y: GY - 84, vx: 17 * f, r: 58, dai: 5, life: 62, xuyen: 1, ve(x, y, t, q, D) { D.forEach(([u, v], j) => j % 2 && nguyet(u - 80 * f, v, 96, f > 0 ? 0 : Math.PI, .25)); nguyet(x - 80 * f, y, 104, f > 0 ? 0 : Math.PI); if (t % 2) line(x - 40 * f, GY - 1, x + 20 * f, GY - 1, 3, RED); }, trung(x, y) { if (danhXa(a, 104, { kb: 13 })) { cutMark(x, y, 80, 90); embers(x, y, 12, f); } } }); }
     if (e.chop) { const x0 = a.x, x1 = tg.x, y0 = GY - 60 - a.alt, y1 = GY - 76 - (tg.alt || 0), n = 7, M = Array.from({ length: n + 1 }, (_, i) => [lerp(x0, x1, i / n), lerp(y0, y1, i / n) + (i % n ? rnd(-26, 26) : 0)]); tanNuoc(a); swingSfx(1.7); // tia chớp đỏ gấp khúc nối hai chỗ
