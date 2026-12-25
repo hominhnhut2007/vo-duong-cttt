@@ -9,7 +9,8 @@ for (const [id, M] of Object.entries(SAN.WIDE)) {
     if (Math.abs(x) <= 330) assert.equal(h, SAN.dat(id, 0), id + ': giữa sàn phải phẳng cho cảnh vào sân');
     assert(Math.abs(SAN.dat(id, x + 10) - h) <= 2.01, `${id} x=${x}: dốc quá, chân sẽ hở đất`); assert(Math.abs(SAN.dat(id, x + 700) - h) <= 48, `${id} x=${x}: hai người đứng xa lệch nhau quá`);
   }
-  for (const [x, w, h] of M.buc) { for (const d of [-w - 8, 0, w + 8]) assert.equal(SAN.dat(id, x + d), SAN.dat(id, x), `${id} bục ${x}: đất dưới bục phải phẳng`); assert(h >= 48 && h <= 100 && Math.abs(x) + w < 1390, `${id} bục ${x}: cao ${h}, ngoài tầm`); }
+  for (const [x, w, h] of M.buc) { for (const d of [-w - 8, 0, w + 8]) assert.equal(SAN.dat(id, x + d), SAN.dat(id, x), `${id} bục ${x}: đất dưới bục phải phẳng`); assert(h >= 48 && h <= 160 && Math.abs(x) + w < 1390, `${id} bục ${x}: cao ${h}, ngoài tầm`); }
+  assert(M.buc.some(b => b[2] < 60) && M.buc.some(b => b[2] >= 150), `${id}: phải có cả bục thấp và bục cao`);
   for (const [p, n] of M.layers) if (typeof n === 'string') { const [w, h] = size(n); assert(h === 255 && Math.abs(w - 402 - 1000 * p) <= 1, `${n}: cỡ ${w}x${h} không khớp hệ số trôi ${p}`); }
   if (!M.san) assert(size(id + '-san')[1] === 37 && size(id + '-bo')[1] === 24, id + ': vân đất sai cỡ');
 }
