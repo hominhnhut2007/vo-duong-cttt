@@ -20,6 +20,9 @@
   const con = (a, n) => a.an === n && !over && a.hp > 0;
   const denn = (a, v, xa) => { const d = (v.x - a.x) * a.face; return d > -70 && d < xa && v.hp > 0 ? v.x : clamp(a.x + a.face * Math.min(300, xa), 60, W - 60); };
 
+  /* vòng báo trước trên sàn: cho địch thấy chỗ sắp ăn đòn để lướt ra. r: đúng bằng tầm trúng thật, n: số khung tới lúc đòn đóng xuống */
+  const bao = (x, r, n, tan) => add(n, t => { if (tan && tan()) return; const u = t / n, X = typeof x === 'function' ? x() : x; lowres(q => { for (const [z, c, w] of [[1, '#43207f', 7], [1, '#e2c8ff', 3], [1 - u * .92, '#b57bff', 3]]) { q.strokeStyle = c; q.lineWidth = w; q.beginPath(); q.ellipse(X, GY + 2, Math.max(2, r * z), Math.max(1, 13 * z), 0, 0, 6.284); q.stroke(); } }); });
+
   /* ---------- U: Quỷ Trảo ---------- */
   KIT.trao = a => {
     const v = foe(a), f = a.face, H = [], tx = denn(a, v, 460); let x = a.x - 7 * f, y = GY - 125, fx_ = f, tan = 0, p = {}, X = tx; const S = 1.08;
@@ -112,20 +115,20 @@
 
   /* ---------- I: Khai Thiên ---------- */
   KIT.khaiThien = a => {
-    const v = foe(a), f = a.face, S = 1.72, kx = clamp(a.x - f * 66, 60, W - 60), CH = 44, NO = 50; let e = 0, tan = 0, x2 = 0; const rung = t => (noise(t) - .5) * 3;
+    const TAM = [30, 430]; let da = 0; const v = foe(a), f = a.face, S = 1.72, kx = clamp(a.x - f * 66, 60, W - 60), CH = 44, NO = 50; let e = 0, tan = 0, x2 = 0; const rung = t => (noise(t) - .5) * 3;
     const pose = t => { if (t < CH) { const u = ease(clamp((t - 8) / 14, 0, 1)); return { ang: lerp(-40, -148, u) - (t > 28 ? (t - 28) * .45 : 0), hx: kx + f * lerp(112, 58, u), hy: lerp(GY - 170, GY - 272, u), to: lerp(6, -16, u) }; } const u = Math.min(1, (t - CH + 1) / 6), z = u * u * (3 - 2 * u); return { ang: lerp(-155, 15.5, z), hx: kx + f * lerp(58, 172, z), hy: lerp(GY - 272, GY - 124, z) - Math.sin(z * 3.14) * 40, to: lerp(-16, 30, z) }; };
     const L = t => 480 * ease(clamp((t - 10) / 18, 0, 1)), al = t => tan ? Math.max(0, 1 - (t - tan) / 10) : t > 78 ? Math.max(0, 1 - (t - 78) / 16) : 1;
     add(100, t => { if (e <= 0) return; const q = pose(t), dy = (1 - e) * 360, lx = (q.hx - kx) * f / S + 7, ly = (q.hy - GY) / S; g.save(); g.beginPath(); g.rect(-400, -500, W + 800, GY + 502); g.clip(); bong(kx + (t > 26 && t < CH ? rung(t) : 0), GY - 125 * S + dy, f, S, { torso: q.to, roar: t < CH ? .3 + clamp((t - 14) / 30, 0, .7) : 1, glow: 1, rage: t >= CH ? 1 : 0, t: [px(lx - 9, ly + 3), px(lx + 9, ly - 3)] }, .9 * al(t)); g.restore(); }, t => {
-      if (!tan && t < NO && !con(a, 'i')) tan = t; if (tan) return; e = Math.min(1, e + .085); if (t < CH) dark = Math.max(dark, 22); if (t === 2) { shake = 12; dust(kx, GY, 16, 0, 11); } if (t === 14) keu('gamquy', { v: 1, x: kx }); if (t > 20 && t < CH && t % 4 === 0) shake = Math.max(shake, 5 + (t - 20) / 4 | 0); }, 1);
+      if (!tan && t < NO && !con(a, 'i')) tan = t; if (tan) return; e = Math.min(1, e + .085); if (t < CH) dark = Math.max(dark, 22); if (t === 2) { shake = 12; dust(kx, GY, 16, 0, 11); add(NO - 4, z => { if (tan || z < 14) return; const u = (z - 14) / (NO - 18), x0 = a.x + f * TAM[0], L1 = (TAM[1] - TAM[0]) * Math.min(1, u * 1.8); g.globalAlpha = .35 + u * .5; g.fillStyle = '#43207f'; g.fillRect(Math.round(f > 0 ? x0 : x0 - L1), GY - 1, Math.round(L1), 7); g.fillStyle = u > .8 ? '#ffffff' : '#c79bff'; g.fillRect(Math.round(f > 0 ? x0 : x0 - L1), GY + 1, Math.round(L1), 3); g.globalAlpha = 1; }); } if (t === 14) keu('gamquy', { v: 1, x: kx }); if (t > 20 && t < CH && t % 4 === 0) shake = Math.max(shake, 5 + (t - 20) / 4 | 0); }, 1);
     add(112, t => { const A = al(t); if (A <= 0 || t < 10) return; const q = pose(t), l = L(t); g.save(); g.globalAlpha = A; lowres(o => {
       if (t < CH) for (let i = 0; i < 6; i++) stream(o, kx + (noise(i + 3) - .5) * 760, i % 2 ? GY : 20, q.hx + Math.cos(q.ang * R) * l * .3 * f, q.hy + Math.sin(q.ang * R) * l * .3, 4 + t * .08, t, i * 5.3);
       if (t >= CH && t < NO + 6) { const a0 = pose(Math.max(CH - 1, t - 4)).ang, a1 = q.ang; if (a1 - a0 > 3) for (const [c, r0, r1] of [['#43207f', .3, 1.12], ['#7d45d8', .42, 1.08], ['#c79bff', .62, 1.05], ['#ffffff', .86, 1.03]]) { const p1 = [], p2 = []; for (let i = 0; i <= 14; i++) { const k = lerp(a0, a1, i / 14) * R, z = r1 * l, y = lerp(z, r0 * l, i / 14); p1.push([q.hx + Math.cos(k) * z * f, q.hy + Math.sin(k) * z]); p2.unshift([q.hx + Math.cos(k) * y * f, q.hy + Math.sin(k) * y]); } poly(o, [...p1, ...p2], c); } }
       quyKiem(o, q.hx, q.hy, f, q.ang, l, 1, t); }); g.restore();
     }, t => {
       if (tan) return; if (t === CH) { keu('kiemkhi', { v: 1, p: .6, x: a.x }); say('KHAI THIÊN!', 60); }
-      if (t !== NO && t !== NO + 10) return; const d = (v.x - a.x) * f, tr = d > -50 && d < 520 && (v.alt || 0) < 260;
-      if (t === NO) { x2 = clamp(d > 60 && d < 520 ? v.x : a.x + f * 230, 60, W - 60); flash = 9; inv(3); shake = 46; stop = 5; punch(.13, 22, x2, GY - 70); for (let i = 0; i < 4; i++) { crack(a.x + f * (90 + i * 110), 1); dust(a.x + f * (90 + i * 110), GY, 10, f, 12); debris(a.x + f * (90 + i * 110), GY - 6, 7, '#4a3f5e'); } che(x2, f); nut(a.x + f * 60, f); if (tr) trung(a, 235, { kind: 'launch', kb: 8, tu: a.x - f * 40 }); }
-      else if (tr && (v.alt || 0) < 170) trung(a, 65, { kind: 'launch', kb: 3, tu: a.x - f * 40 });
+      if (t !== NO && t !== NO + 10) return; const d = (v.x - a.x) * f, tr = d > TAM[0] && d < TAM[1] && (v.alt || 0) < 110; // chỉ trúng dọc lưỡi kiếm: lướt qua lưng, lùi quá mũi kiếm, nhảy cao hay lướt đúng lúc kiếm đổ xuống đều thoát
+      if (t === NO) { x2 = clamp(d > 60 && d < TAM[1] ? v.x : a.x + f * 230, 60, W - 60); flash = 9; inv(3); shake = 46; stop = 5; punch(.13, 22, x2, GY - 70); for (let i = 0; i < 4; i++) { crack(a.x + f * (90 + i * 110), 1); dust(a.x + f * (90 + i * 110), GY, 10, f, 12); debris(a.x + f * (90 + i * 110), GY - 6, 7, '#4a3f5e'); } che(x2, f); nut(a.x + f * 60, f); if (tr) da = trung(a, 235, { kind: 'launch', kb: 8, tu: a.x - f * 40 }); }
+      else if (da && v.hp > 0) trung(a, 65, { kind: 'launch', kb: 3, tu: a.x - f * 40 });
     });
   };
   /* cả khung hình bị chẻ đôi theo một đường xiên, hai nửa trượt khỏi nhau rồi khép lại */
@@ -150,11 +153,11 @@
         const m0 = ease(clamp((t - CHOT + 8) / 7, 0, 1)) * Math.min(1, (VO + 20 - t) / 9), u = t < VO - 6 ? .34 * ease(clamp((t - CHOT + 4) / 5, 0, 1)) : t < VO ? lerp(.34, 1, ((t - VO + 7) / 7) ** 2) : 1 - ease(clamp((t - VO - 5) / 14, 0, 1)), r = t < VO ? (noise(t) - .5) * 4 : 0;
         for (const m of [-1, 1]) { const X = cx + m * 318, Y = cy - 36; kheBong(X, Y, m > 0 ? 0 : 3.1416, m0 * 3, t); tayKhe(X, Y + r, cx + m * 34, cy + r, u, 2.7, m0, m > 0 ? 1 : 0); } }
     }, t => {
-      if (!tan && t < VO && !con(a, 'wi')) { tan = t; bat = 0; } if (tan) return; if (t < VO) dark = Math.max(dark, 20); if (t < 9 && v.hp > 0 && Math.abs(v.x - cx) < 160) cx += clamp(v.x - cx, -7, 7);
-      if (t === 10) { bat = gan(cx, 130, 210, v) && trung(a, 20, { tu: a.x }) ? 1 : 0; keu('gamquy', { v: .8, p: .9, x: cx }); } if (t > 14 && !bat) { tan = t; return; } if (v.hp <= 0) { if (t < VO) tan = t; return; }
-      if (t > 9 && t < VO) { giu(v); v.x = lerp(v.x, cx, .3); v.alt = lerp(v.alt, 76, .16); cy = lerp(cy, GY - 74 - v.alt, .3); }
+      if (!tan && t < VO && !con(a, 'wi')) { tan = t; bat = 0; } if (tan) return; if (t < VO) dark = Math.max(dark, 20); if (t < 5 && v.hp > 0 && Math.abs(v.x - cx) < 100) cx += clamp(v.x - cx, -5, 5); if (t === 1) bao(() => cx, 84, 13, () => tan);
+      if (t === 14) { bat = gan(cx, 84, 130, v) && trung(a, 20, { tu: a.x }) ? 1 : 0; keu('gamquy', { v: .8, p: .9, x: cx }); } if (t > 17 && !bat) { tan = t; return; } if (v.hp <= 0) { if (t < VO) tan = t; return; }
+      if (t >= 14 && t < VO) { if (!bat) return; giu(v); v.x = lerp(v.x, cx, .3); v.alt = lerp(v.alt, 76, .16); cy = lerp(cy, GY - 74 - v.alt, .3); }
       const gap = t < 24 ? 3 : t < 36 ? 2 : 1; if (t >= 13 && t < CHOT - 4 && t % gap === 0) { const i = k * 4 % N, K1 = KE[i]; k++; D.push({ t, k: k & 3, v: rnd(-3, 3), x: K1[0], y: K1[1], ex: -K1[0] * .1 + rnd(-14, 14), ey: -K1[1] * .1 + rnd(-24, 24) }); if (D.length > 6) D.shift(); }
-      if (t >= 16 && t < CHOT - 2 && t % 4 === 0) { trung(a, 10); shake = Math.max(shake, 7 + (t >> 3)); BOPHIM.cham(cx + rnd(-22, 22), cy + rnd(-34, 34), 34, rnd(-1, 1) > 0 ? 1 : -1, '#c79bff'); }
+      if (t >= 16 && t < CHOT && t % 4 === 0) { trung(a, 10); shake = Math.max(shake, 7 + (t >> 3)); BOPHIM.cham(cx + rnd(-22, 22), cy + rnd(-34, 34), 34, rnd(-1, 1) > 0 ? 1 : -1, '#c79bff'); }
       if (t === VO) { no = 1; flash = 10; inv(3); stop = 6; shake = 44; punch(.12, 20, cx, cy); blast(cx, cy, 150, PAL.chu, { air: 1 }); trung(a, 168, { kind: 'launch', kb: 9 }); }
     });
   };
@@ -170,7 +173,7 @@
     const v = foe(a), f = a.face, S = 3.05, CHUP = 22, LANG = 46, PHUN = 50, NO = 68, HET = 104, cy = 196; let X = denn(a, v, 520), bat = 0, tan = 0, ro = .1, dat = 0, Z = X, dk = 0, tam = [X, GY - 74];
     let cx = clamp(X - 112 * f, 190, W - 190); const mieng = () => [cx + 20 * S * f, cy + 1 * S], len = t => ease(clamp((t - 3) / 17, 0, 1)), mo = t => tan ? Math.max(0, 1 - (t - tan) / 10) : t > 84 ? Math.max(0, (HET - 4 - t) / 16) : Math.min(1, t / 7);
     const toi = (x, y, g4) => { const q = px((x - cx - 7 * f * S) * f / S, (y - cy - 125 * S) / S); return [q[0], q[1], 1, g4]; };
-    const dang = t => { const rung = t >= PHUN && t < NO ? (noise(t * 3) - .5) * 10 : 0, om = ease(clamp((t - 8) / 11, 0, 1)), kep = t < CHUP ? lerp(250, 84, om * om) : t < PHUN ? 84 - (t >= 36 && t < 41 ? 24 : 0) : lerp(84, 215, ease(clamp((t - PHUN) / 6, 0, 1))), y = t < CHUP ? lerp(GY - 230, tam[1], om) : t < PHUN ? tam[1] : lerp(tam[1], GY - 96, ease(clamp((t - PHUN) / 7, 0, 1))), x = t < PHUN ? tam[0] : cx + 20 * f, tr = [toi(x - kep * f, y + rung, t < PHUN ? .35 : 1.2), toi(x + kep * f, y - rung, t < PHUN ? 2.75 : 1.9)];
+    const dang = t => { const rung = t >= PHUN && t < NO ? (noise(t * 3) - .5) * 10 : 0, om = ease(clamp((t - 8) / 11, 0, 1)), kep = t < CHUP ? lerp(190, 84, om * om) : t < PHUN ? 84 - (t >= 36 && t < 41 ? 24 : 0) : lerp(84, 215, ease(clamp((t - PHUN) / 6, 0, 1))), y = t < CHUP ? lerp(GY - 350, tam[1], om) : t < PHUN ? tam[1] : lerp(tam[1], GY - 96, ease(clamp((t - PHUN) / 7, 0, 1))), x = t < PHUN ? tam[0] : cx + 20 * f, tr = [toi(x - kep * f, y + rung, t < PHUN ? .35 : 1.2), toi(x + kep * f, y - rung, t < PHUN ? 2.75 : 1.9)];
       return { roar: ro, glow: 1, rage: 0, torso: t < 12 ? 10 : t < CHUP ? 4 : t < LANG ? -3 : t < PHUN ? -12 : t < NO ? 15 : 4, t: tr }; };
     const ve = (t, part) => { const A = mo(t); if (A <= .02) return; g.save(); g.beginPath(); g.rect(-60, -200, W + 120, GY + 203); g.clip(); bong(cx + (t >= PHUN && t < NO ? (noise(t) - .5) * 7 : 0), cy + (1 - len(t)) * 330, f, S, dang(t), A, part); g.restore(); };
     add(HET, t => { const A = mo(t); if (A <= .02) return; const m = mieng(), s = t >= PHUN && t < NO + 6 ? 1 : 0;
@@ -190,14 +193,15 @@
     }, t => {
       if (!tan && t < NO && !con(a, 'ki')) { tan = t; bat = 0; } if (tan) return; dark = Math.max(dark, t < 90 ? 10 : 0);
       if (t === 3) keu('gamquy', { v: .8, p: .62, x: cx }); if (t < 18 && t > 3) shake = Math.max(shake, 5);
-      if (t < CHUP && v.hp > 0 && Math.abs(v.x - X) < 170) { X = lerp(X, v.x, .4); tam = [X, GY - 74 - (v.alt || 0)]; }
+      if (t < 8 && v.hp > 0 && Math.abs(v.x - X) < 120) { X += clamp(v.x - X, -5, 5); tam = [X, GY - 74]; } // chỉ ngắm trong 8 khung đầu rồi khoá chỗ: thấy vòng báo thì lướt ra được
+      if (t === 1) bao(() => X, 84, CHUP - 1, () => tan);
       ro = lerp(ro, t < 10 ? .1 : t < CHUP ? .8 : t < LANG ? .75 : t < PHUN ? .35 : t < NO + 4 ? 1.15 : .4, .4);
-      if (t === CHUP) { bat = gan(X, 120, 260, v) && trung(a, 34, { tu: X - f * 30 }) ? 1 : 0; shake = 16; stop = 3; keu('dap', { v: 1, p: .55, x: X }); dust(X, GY, 14, 0, 11); Z = X; if (!bat) return; }
+      if (t === CHUP) { bat = gan(X, 84, 120, v) && trung(a, 34, { tu: X - f * 30 }) ? 1 : 0; shake = 16; stop = 3; keu('dap', { v: 1, p: .55, x: X }); dust(X, GY, 14, 0, 11); Z = X; if (!bat) return; }
       if (t > CHUP && t < PHUN) { if (bat && v.hp <= 0) bat = 0; const u = ease(clamp((t - 27) / 11, 0, 1)), d = clamp(X, 90, W - 90); tam = [lerp(X, d, u) + (t > 38 ? (noise(t * 5) - .5) * 5 : 0), lerp(GY - 74, 262, u)]; if (bat) { giu(v); v.x = tam[0]; v.alt = GY - 62 - tam[1]; } }
       if (t === 37 && bat) { trung(a, 34, { tu: X - f * 30 }); shake = 10; keu('gong', { v: .8, x: X }); BOPHIM.cham(...nguc(v), 40, f, '#c79bff'); }
       if (t === PHUN) { shake = 26; flash = 6; keu('no', { v: 1, p: .8, x: X }); keu('gamquy', { v: 1, p: .9, x: X }); punch(.08, 16, X, GY - 120); Z = X - 34 * f; }
-      if (t >= PHUN && t < NO) { shake = Math.max(shake, 11); Z = clamp(lerp(X - 34 * f, X + 96 * f, ease((t - PHUN) / (NO - PHUN))), 40, W - 40); if (t % 4 === 0) dust(Z, GY, 6, f, 10); if (bat && v.hp > 0) { giu(v); v.x = lerp(v.x, clamp(Z, 30, W - 30), .5); v.alt = lerp(v.alt, 8, .3); if (t === 55 || t === 61) trung(a, 34, { tu: Z - f * 40 }); } }
-      if (t === NO) { Z = clamp(Z, 60, W - 60); flash = 9; inv(3); shake = 44; stop = 5; punch(.12, 20, Z, GY - 80); blast(Z, GY - 24, 185, PAL.chu, { up: 1 }); BOPHIM.no(Z, 1, '#b57bff', '#43207f'); dust(Z, GY, 18, 0, 13); if (bat) { v.alt = 1; trung(a, 139, { kind: 'launch', kb: 9, tu: Z - f * 40 }); } else if (gan(Z, 130, 190, v)) trung(a, 80, { kind: 'launch', kb: 7, tu: Z - f * 40 }); bat = 0; } // chụp hụt mà địch vẫn đứng trong vùng nổ thì dính nhát nhẹ hơn
+      if (t >= PHUN && t < NO) { shake = Math.max(shake, 11); Z = clamp(lerp(X - 34 * f, X + (bat ? 96 : 24) * f, ease((t - PHUN) / (NO - PHUN))), 40, W - 40); if (t % 4 === 0) dust(Z, GY, 6, f, 10); if (bat && v.hp > 0) { giu(v); v.x = lerp(v.x, clamp(Z, 30, W - 30), .5); v.alt = lerp(v.alt, 8, .3); if (t === 55 || t === 61) trung(a, 34, { tu: Z - f * 40 }); } }
+      if (t === NO) { Z = clamp(Z, 60, W - 60); flash = 9; inv(3); shake = 44; stop = 5; punch(.12, 20, Z, GY - 80); blast(Z, GY - 24, 185, PAL.chu, { up: 1 }); dust(Z, GY, 18, 0, 13); if (bat) { v.alt = 1; trung(a, 139, { kind: 'launch', kb: 9, tu: Z - f * 40 }); } else if (gan(Z, 100, 150, v)) trung(a, 80, { kind: 'launch', kb: 7, tu: Z - f * 40 }); bat = 0; } // chụp hụt mà địch vẫn đứng trong vùng nổ thì dính nhát nhẹ hơn
     });
   };
 
