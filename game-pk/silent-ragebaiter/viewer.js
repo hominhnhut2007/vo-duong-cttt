@@ -269,10 +269,10 @@ const mkbg = () => { const c = document.createElement('canvas'); c.width = W; c.
 function stage() { STYLE.stage(bgc, 'nhut1'); STYLE.stage(bgc2, { sky: ['#1a0608', '#2e090c', '#4c1010', '#741a16', '#a02c1a', '#cc4e28'], sun: [400, 262, 78, '#ff8a3a'], far: '#3a0e10', near: '#1a070a', win: ['#ffb04a', '#5a1614'], lit: .22, ground: ['#28100f', '#5c2a20', '#3a1614'] }); } // sân chung: shared/style.js
 /* aura ôm sát người: lấy đúng bóng dáng vừa vẽ (off), loang ra ngoài vài hạt pixel theo từng đường cong tay chân, dày mỏng chạy dọc theo viền; bên trong người phủ một lớp màu mỏng.
  * AUR: [viền trong sáng, giữa, ngoài sẫm, độ dày tính bằng hạt 2 px, độ đậm] cho từng dạng */
-const AUR = { 1: [[214, 255, 176], [98, 222, 92], [30, 138, 58], 4.6, .8], 2: [[255, 232, 140], [255, 128, 40], [206, 40, 22], 5, .85] };
+const AUR = { 1: [[214, 255, 176], [98, 222, 92], [30, 138, 58], 4.6, .8], 2: [[255, 232, 140], [255, 128, 40], [206, 40, 22], 5, .85, [255, 196, 140], 11.5] }; // dạng 2 thêm quầng ngoài: màu nhạt, độ rộng
 const AW = 96, AH = 100, VC = document.createElement('canvas'), VQ = (VC.width = AW, VC.height = AH, VC.getContext('2d', { willReadFrequently: true })), VD = new Float32Array(AW * AH), VI = VQ.createImageData(AW, AH);
 function vien(a, X, Y) { // (X, Y): chỗ chân đứng
-  const k = a.xanh || 0; if (a !== me || cut || ult || k <= 0) return; const [c0, c1, c2, day, dam] = AUR[a.form], L = X - AW, U = Y - AH * 2 + 30;
+  const k = a.xanh || 0; if (a !== me || cut || ult || k <= 0) return; const [c0, c1, c2, day, dam, c3, rong] = AUR[a.form], L = X - AW, U = Y - AH * 2 + 30;
   VQ.clearRect(0, 0, AW, AH); VQ.imageSmoothingEnabled = false; VQ.drawImage(off, L, U, AW * 2, AH * 2, 0, 0, AW, AH); const S = VQ.getImageData(0, 0, AW, AH).data, O = VI.data;
   for (let i = 0; i < AW * AH; i++) VD[i] = S[i * 4 + 3] > 110 ? 0 : 99;
   for (let y = 1; y < AH - 1; y++) for (let x = 1; x < AW - 1; x++) { const p = y * AW + x; VD[p] = Math.min(VD[p], VD[p - 1] + 1, VD[p - AW] + 1, VD[p - AW - 1] + 1.41, VD[p - AW + 1] + 1.41); } // khoảng cách tới viền người
@@ -281,6 +281,7 @@ function vien(a, X, Y) { // (X, Y): chỗ chân đứng
     const p = y * AW + x, d = VD[p], o = p * 4; let c = c1, al = 0;
     if (d === 0) { const mep = x && y && x < AW - 1 && y < AH - 1 && (VD[p - 1] || VD[p + 1] || VD[p - AW] || VD[p + AW]); c = mep ? c0 : c1; al = mep ? .34 : .13; }
     else if (d < day + 2) { const w = day + Math.sin(y * .34 + T * .13 + x * .11) * .9 + Math.sin(y * .17 + T * .21 - x * .27) * .8; if (d < w) { const u = d / w; c = u < .3 ? c0 : u < .66 ? c1 : c2; al = u < .3 ? .8 : u < .66 ? .58 : .34; } }
+    if (rong && !al && d < rong + 2) { const w = rong + Math.sin(y * .16 + T * .08 + x * .06) * 1.1 + Math.sin(x * .13 - T * .06) * .7; if (d < w) { c = c3; al = d > w - 1.2 ? .46 : .27; } } // vòng ngoài cùng, mép hơi rõ hơn trong lòng
     O[o] = c[0]; O[o + 1] = c[1]; O[o + 2] = c[2]; O[o + 3] = al * 255;
   }
   VQ.putImageData(VI, 0, 0); const sm = g.imageSmoothingEnabled; g.save(); g.imageSmoothingEnabled = false; g.globalAlpha = k * dam * (.9 + .1 * Math.sin(T / 10)); g.drawImage(VC, L, U, AW * 2, AH * 2); g.restore(); g.imageSmoothingEnabled = sm;
@@ -292,12 +293,15 @@ function auraXanh(a) { // dạng 1: quầng sáng xanh rất nhẹ sau lưng, v�
   for (let i = 0; i < 6; i++) { const u = (T * 1.1 + i * 37) % 130; g.globalAlpha = k * .8 * (1 - u / 130); g.fillStyle = i % 3 ? '#7be86a' : '#e6ffd0'; g.fillRect(Math.round(x + Math.sin(i * 2.3 + T / 26) * (38 - u * .1)), Math.round(y - u), 2, i % 2 ? 4 : 2); }
   g.restore();
 }
-/* khói toả từ người dạng 2 (máu đang cháy): cụm khói pixel bốc từ vai, lưng, tay rồi loãng dần; lop 0 sau lưng, 1 trước mặt */
+/* khói toả từ người dạng 2 (máu đang cháy): thưa, mỏng, chỉ vài cụm một lúc */
 const KHOI = [['#7c7078', '#b9aeb4'], ['#988c94', '#ddd4d8'], ['#aaa0a6', '#f0eaec']].map(([d, l], j) => { const c = document.createElement('canvas'); c.width = c.height = 16; const q = c.getContext('2d'); for (const [px, py, r, m] of [[8, 9, 5.6, d], [5, 7, 3.4, d], [11.5, 6.5, 3.6, d], [8, 7, 4, l], [5, 6, 2, l], [11, 5.5, 2.2, l]]) { q.fillStyle = m; for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (Math.hypot(x + .5 - px, y + .5 - py) < r - (j === 2 && (x + y) % 5 === 0 ? 1 : 0)) q.fillRect(x, y, 1, 1); } return c; });
-function khoiNguoi(a, lop) {
-  if (a.form !== 2 || cut || (a.pose.al ?? 1) < .5 || ['down', 'lose'].includes(a.an)) return; const x = a.x + (a.pose.x || 0) * SPRK * a.face, y = GY - a.alt, nem = a.an === 'run' || a.an === 'dash' ? 34 : 0, sm = g.imageSmoothingEnabled; g.save(); g.imageSmoothingEnabled = false;
-  for (let i = lop ? 0 : 3; i < (lop ? 3 : 12); i++) { const L = 92, tt = T + i * L * .618, u = (tt % L) / L, n = Math.floor(tt / L) + i * 7, r = Math.sin(n * 12.9) * .5 + .5, X = x + (Math.sin(n * 7.3) * (lop ? 24 : 32)) + Math.sin(u * 5 + n) * 7 * u - a.face * nem * u, Y = y - 58 - r * 50 - u * 84, z = 1.1 + u * 1.5 + r * .4; g.globalAlpha = (lop ? .5 : .85) * Math.min(1, u * 7) * (1 - u) ** .6; g.drawImage(KHOI[Math.min(2, u * 3 | 0)], Math.round(X - 8 * z), Math.round(Y - 8 * z), Math.round(16 * z), Math.round(16 * z)); }
-  g.imageSmoothingEnabled = sm; g.restore();
+function khoiNguoi(a) { // mỗi cụm là một hạt thật trên sân: rời người rồi thì đứng lại phía sau, không chạy theo
+  const x0 = a._kx ?? a.x, v = clamp(a.x - x0, -8, 8); if (a._kt === T) return; a._kt = T; a._kx = a.x;
+  if (a.form !== 2 || cut || ult || (a.pose.al ?? 1) < .5 || ['down', 'lose'].includes(a.an) || (a._kn = (a._kn ?? 6) - 1) > 0) return; a._kn = rnd(11, 19);
+  const cho = [[-20, 88], [18, 90], [-6, 112], [6, 100]][Math.random() * 4 | 0], ph = rnd(0, 6), to = rnd(.55, .8), day = Math.random() < .7 ? 1 : 0; // bốc từ hai vai, đỉnh đầu, gáy
+  let x = a.x + (a.pose.x || 0) * SPRK * a.face + cho[0] * a.face, y = GY - a.alt - cho[1], vx = v * .3, vy = -.35;
+  add(80, t => { const u = t / 80, z = to + 1.15 * Math.sqrt(u), sm = g.imageSmoothingEnabled; g.save(); g.imageSmoothingEnabled = false; g.globalAlpha *= .9 * Math.min(1, t / 7) * (1 - u) / (.7 + z * .3); g.translate(Math.round(x), Math.round(y)); g.rotate(Math.round((ph + u * 1.2) / .4) * .4); g.drawImage(KHOI[Math.min(2, u * 3.2 | 0)], Math.round(-8 * z), Math.round(-8 * z), Math.round(16 * z), Math.round(16 * z)); g.restore(); g.imageSmoothingEnabled = sm; },
+    t => { vy += t < 24 ? -.032 : .013; vy = Math.min(vy, -.3); vx = vx * .95 + Math.sin(y * .045 + ph * .4 + T * .02) * .02 * Math.min(1, t / 20); x += vx; y += vy; }, day); // khí nóng: bốc nhanh dần, nguội thì chậm lại, càng lên cao càng nở, loãng và đung đưa theo luồng gió chung
 }
 function auraBack(a) { // dạng 2: mặt quỷ đỏ sau lưng, đá vụn bay lên, khói phì hai bên má
   auraNhip(a); if (a.form !== 2) return auraXanh(a); const low = ['down', 'launch', 'lose'].includes(a.an), x = a.x + (a.pose.x || 0) * SPRK * a.face, y = GY - a.alt;
@@ -307,10 +311,10 @@ function auraBack(a) { // dạng 2: mặt quỷ đỏ sau lưng, đá vụn bay 
   if ((T + (a.x | 0)) % 74 < 7) { const s = (T / 74 | 0) + (a === me ? 0 : 9) + (T % 7 > 3 ? .5 : 0), d = Math.sin(s * 5) > 0 ? 1 : -1; g.globalAlpha = k; bolt(x + d * 14, y - 128, x + d * 58, y - 6, s, 2); } // thỉnh thoảng nhá một tia sét đỏ
   for (let i = 0; i < 6; i++) { const u = ((T * .9 + i * 41) % 150) / 150, s = 3 + i % 3 * 2, px = x + (i % 2 ? 1 : -1) * (34 + i * 7) + Math.sin(T / 30 + i) * 4, py = y - u * 128; g.globalAlpha = k * clamp((1 - u) * 3, 0, 1) * clamp(u * 8, 0, 1); rock(i, px, py, i % 3 ? .75 : 1, i + T / 40); }
   for (let i = 0; i < 12; i++) { const u = (T * 1.7 + i * 31) % 120; g.globalAlpha = k * (1 - u / 120); g.fillStyle = i % 3 ? '#ffb04a' : '#fff0a0'; g.fillRect(Math.round(x + Math.sin(i * 2.3 + T / 24) * (46 - u * .12)), Math.round(y - u), 2, i % 2 ? 4 : 2); }
-  g.restore(); khoiNguoi(a, 0);
+  g.restore();
 }
 function steamFace(a) { // khói phì ra hai bên má lúc đứng gầm; vẽ trước mặt
-  khoiNguoi(a, 1); rageFront(a); gatePips(a); if (a.form !== 2 || a.an !== 'idle' || cut || (a.pose.al ?? 1) < 1) return; const u = (T % 96) / 44; if (u >= 1) return; const x = a.x + (NECK2[0] + 1) * a.face, y = GY - a.alt + NECK2[1] - 4;
+  khoiNguoi(a); rageFront(a); gatePips(a); if (a.form !== 2 || a.an !== 'idle' || cut || (a.pose.al ?? 1) < 1) return; const u = (T % 96) / 44; if (u >= 1) return; const x = a.x + (NECK2[0] + 1) * a.face, y = GY - a.alt + NECK2[1] - 4;
   steamPuff(x - 4, y, -1, u, .62); steamPuff(x + 8, y, 1, u, .62);
 }
 function world() { // năng lượng, bot, hết hiệp
