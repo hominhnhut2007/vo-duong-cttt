@@ -62,7 +62,7 @@ function fig3(p) { // giáp Terminator: chân ngắn to, thân thùng phuy, tay 
   const rod = (a, b) => { line(a[0], a[1], b[0], b[1], 5, P3.o); line(a[0], a[1], b[0], b[1], 3, P3.steel); }, T = j => turn(J[j], t), l1 = LEN(J, 'sN', 'eN'), l2 = LEN(J, 'eN', 'hN');
   g.save(); if (p.turn) g.scale(-1, 1); place(M, 3, p, G, 58);
   const leg = s => { const q = G[s]; if (!on(.15)) { rod(q.h, q.K); rod(q.K, q.A); return; }
-    mp(M, s === 'L' && p.flip ? 'btL' : 'btR', q.A[0], q.A[1], footRot(3, s, p, G), K); mp(M, 'th' + s, q.h[0], q.h[1], p['t' + s], K); mp(M, 'sh' + s, q.K[0], q.K[1], p['k' + s], K); mp(M, 'kn' + s, q.K[0], q.K[1], p['k' + s] * .6 + p['t' + s] * .4, K); };
+    mp(M, s === 'L' && p.flip ? 'btL' : 'btR', q.A[0], q.A[1], footRot(3, s, p, G), K); mp(M, 'th' + s, q.h[0], q.h[1], p['t' + s], K); mp(M, 'sh' + s, q.K[0], q.K[1], p['k' + s], K); };
   const dip = p.dip || 0; if (dip) g.translate(0, dip); // nhịp thở: thân hạ 0-2 px, hai chân đứng im
   if (wake && on(.8)) { g.save(); g.rotate(t); g.scale(.78, .78); SILVER3 = 1; cape(tm, p); SILVER3 = 0; g.restore(); } // thức tỉnh: áo choàng đỏ
   // khuỷu chỉ gập ra trước
@@ -72,9 +72,10 @@ function fig3(p) { // giáp Terminator: chân ngắn to, thân thùng phuy, tay 
   if (!p.air && !p.rot) for (let i = 0; i < 20 && E2[1] + Math.cos(f2 * R) * 54 + Math.abs(Math.sin(f2 * R)) * 20 > G.d - 1; i++) f2 += 5; // nắm đấm to không lún xuống sàn
   const hold = () => { // tay cầm gươm nằm sau thân và vai, giơ cao cũng không che mặt
     if (on(.5)) mp(M, 'ua', S[0], S[1], a1, D); else rod(S, E);
-    if (on(.92)) { if (wake) flames(N[0], N[1], bl, p.glow3, tm); mp(M, 'sword', N[0], N[1], bl); if (p.glow3) { g.save(); g.translate(N[0], N[1]); g.rotate(-bl * R); g.globalAlpha = .22 + .12 * Math.sin(tm / 3); g.fillStyle = '#ffe68a'; g.fillRect(-9, 32, 18, 74); g.restore(); } }
+    if (on(.92)) { const wp = p.wp || 'sword'; if (wake) flames(N[0], N[1], bl, p.glow3, tm); mp(M, wp, N[0], N[1], bl); if (p.glow3 && wp === 'sword') { g.save(); g.translate(N[0], N[1]); g.rotate(-bl * R); g.globalAlpha = .22 + .12 * Math.sin(tm / 3); g.fillStyle = '#ffe68a'; g.fillRect(-9, 32, 18, 74); g.restore(); } }
     if (on(.5)) mp(M, 'fa', E[0], E[1], f1, K); else rod(E, N);
   };
+  if (p.wing && on(.65)) { g.save(); g.rotate(t); g.scale(p.wing * 1.35, 1.35); mp(M, 'wings', 0, 10, 0); g.restore(); } // cánh vàng của Thiên Thần Máu, mọc từ ba lô
   if (on(.65)) mp(M, 'spk', 0, 0, -u, K);
   { const [x, y] = turn(J.tail, t * .5); mp(M, 'tail', x, y, lie(p, 52) - (u * .5 + (p.tail || 0))); }
   hold();
@@ -82,16 +83,21 @@ function fig3(p) { // giáp Terminator: chân ngắn to, thân thùng phuy, tay 
   if (on(.35)) mp(M, 'torso', 0, 0, -u, K); else { rod(turn([0, 4], t), turn([0, -56], t)); for (let i = 0; i < 4; i++) rod(turn([-14, -48 + i * 10], t), turn([14, -48 + i * 10], t)); }
   if (wake) { g.save(); g.rotate(t); g.scale(.62, .62); const n = me.seals3 ?? 3; [[-40, -34, 2], [52, -36, 2], [30, -28, 2]].slice(0, n).forEach(q => seal3(...q)); g.restore(); }
   const fist = () => {
-    if (on(.5)) { mp(M, 'uaB', S2[0], S2[1], a2, K); mp(M, 'faB', E2[0], E2[1], f2, K); if (p.muzzle) muzzle3(E2, f2); } else { const h2 = dir(f2, l2); rod(S2, E2); rod(E2, [E2[0] + h2[0], E2[1] + h2[1]]); }
-    if (on(.65)) mp(M, 'pauN', S2[0], S2[1], -u + clamp((a2 + 4) * .3, -26, 34), K);
+    if (on(.5)) { mp(M, 'uaB', S2[0], S2[1], a2, K); mp(M, 'faB', E2[0], E2[1], f2, K); if (p.gear) gear3(M, p, E2, f2); if (p.muzzle && p.gear === 'plas') muzzle3(E2, f2); } else { const h2 = dir(f2, l2); rod(S2, E2); rod(E2, [E2[0] + h2[0], E2[1] + h2[1]]); }
+    if (on(.65)) mp(M, 'pauN', S2[0], S2[1], -u + clamp((a2 + 4) * .2, -20, 24), K);
   };
-  { const [x, y] = T('neck'), h = u + p.head + 3, hh = Math.abs(h) < 3.5 ? 0 : h; g.save(); g.translate(Math.round(x), Math.round(y)); if (hh) g.rotate(hh * R); mp(M, 'head', 0, 0, 0); if (p.eyes) for (const [ex, ey] of [[-2.7, -15.6], [7.4, -15.2]]) { g.globalAlpha = p.eyes * .5; g.fillStyle = '#7dc4ff'; g.beginPath(); g.ellipse(ex, ey, 3.3, 1.9, 0, 0, 6.284); g.fill(); g.globalAlpha = p.eyes; g.fillStyle = '#eaf4ff'; g.beginPath(); g.ellipse(ex, ey, 1.5, 1, .2, 0, 6.284); g.fill(); g.globalAlpha = 1; } g.restore(); }
+  { const [x, y] = T('neck'), h = u + p.head + 3, hh = Math.abs(h) < 3.5 ? 0 : h; g.save(); g.translate(Math.round(x), Math.round(y)); if (hh) g.rotate(hh * R); const V = p.visor ?? 1, eye = V < 1 ? [[-2.7, -15.6], [7.4, -15.2]] : [[-3.6, -8.6], [15.6, -8.6]]; if (V < 1) mp(M, 'head', 0, 0, 0); if (V > 0) mp(M, 'helm', 0, -(1 - V) * 46, 0); /* visor: 0 còn để mặt trần, 1 mũ đã khoá kín */ if (p.eyes && (V === 1 || !V)) for (const [ex, ey] of eye) { g.globalAlpha = p.eyes * .5; g.fillStyle = '#7dc4ff'; g.beginPath(); g.ellipse(ex, ey, V ? 5 : 3.3, V ? 2.6 : 1.9, 0, 0, 6.284); g.fill(); g.globalAlpha = p.eyes; g.fillStyle = '#eaf4ff'; g.beginPath(); g.ellipse(ex, ey, 1.5, 1, .2, 0, 6.284); g.fill(); g.globalAlpha = 1; } g.restore(); }
   if (on(.35)) mp(M, 'collar', 0, 0, -u, K);
-  if (on(.65)) mp(M, 'pauF', S[0], S[1], -u + clamp((a1 - 20) * .3, -26, 36), K);
+  if (on(.65)) mp(M, 'pauF', S[0], S[1], -u + clamp((a1 - 20) * .2, -20, 26), K);
   fist(); g.restore();
 }
+function gear3(M, p, E, f) { // trang bị quân đoàn lắp lên Power Fist: vuốt sét, súng plasma, hàm kẹp, khiên bão
+  if (p.gear === 'grip') { const q = dir(f, 56); mp(M, 'grip', E[0] + q[0], E[1] + q[1], f); return; }
+  if (p.gear === 'shd') { const q = dir(f, 58); mp(M, 'shd', E[0] + q[0], E[1] + q[1] + 22, -(p.torso - REST[3]) * .5); return; }
+  mp(M, p.gear, E[0], E[1], f);
+}
 function muzzle3(E, f) { // lửa điện ở hai nòng súng gắn trên Power Fist
-  if (!((performance.now() / 45 | 0) % 2)) return; g.save(); g.translate(E[0], E[1]); g.rotate(-f * R); disc(21, 54, 10, '#379ae3'); disc(21, 52, 6, '#eaf4ff'); for (const a of [-.6, 0, .6]) bolt(21, 48, 21 + Math.sin(a) * 30, 48 + Math.cos(a) * 30, '#7dc4ff'); g.restore();
+  if (!((performance.now() / 45 | 0) % 2)) return; g.save(); g.translate(E[0], E[1]); g.rotate(-f * R); disc(23, 56, 10, '#22b07a'); disc(23, 54, 6, '#e6fff2'); for (const a of [-.6, 0, .6]) bolt(23, 50, 23 + Math.sin(a) * 30, 50 + Math.cos(a) * 30, '#5ff0b4'); g.restore();
 }
 function flames(x, y, a, hot, t) { // gươm bốc lửa khi đã thức tỉnh
   g.save(); g.translate(x, y); g.rotate(-a * R); const k = hot ? 1 : .55;
