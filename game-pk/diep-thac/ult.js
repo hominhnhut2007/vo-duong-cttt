@@ -518,7 +518,7 @@ function shield3(v, dmg, kind) {
 // CODEX ASTARTES: binh pháp của Thống Soái. Bốn nhóm chiêu: cận chiến (J, S+J, K J), đánh xa (U, S+U), áp sát (W+U),
 // phòng thủ (I, W+I). Đánh trúng bằng nhóm nào thì sáng ô nhóm đó; sáng đủ 4 ô thì bật HỌC THUYẾT HOÀN HẢO 8 giây:
 // đòn mạnh hơn 15%, chịu đòn nhẹ hơn 15%, mỗi đòn trúng hồi thêm năng lượng. Hết học thuyết thì phải gom lại từ đầu.
-const CODEX3 = { j1: 0, j2: 0, j3: 0, j4: 0, sj: 0, pc: 0, kj: 0, u: 1, su: 1, wu: 2, i: 3, wi: 3 }, DOC3 = 480;
+const CODEX3 = { j1: 0, j2: 0, j3: 0, j4: 0, sj: 0, dn: 0, pc: 0, kj: 0, u: 1, su: 1, wu: 2, i: 3, wi: 3 }, DOC3 = 480;
 function codex3(a, cat) {
   if (cat === undefined || a.doc3 > T || a.form !== 3) return;
   const bit = 1 << cat; if ((a.codex3 || 0) & bit) return; a.codex3 = (a.codex3 || 0) | bit; sfx('pop');
@@ -548,7 +548,7 @@ function codexHud3(c, x, y, r, a) {
 // Mỗi đòn in một vạch chữ V lên địch; đủ 6 vạch thì nổ chữ V vàng. Vạch tự mất nếu 4 giây không đánh trúng.
 const JUDGE3 = { need: 6, dmg: 35, keep: 240 };
 function judge3(A, v) {
-  if (A.zeal3 > T) A.en = Math.min(300, A.en + 5); if (A.doc3 > T) A.en = Math.min(300, A.en + 3); codex3(A, CODEX3[A.an]);
+  if (A.zeal3 > T) A.en = Math.min(300, A.en + 3); if (A.doc3 > T) A.en = Math.min(300, A.en + 2); codex3(A, CODEX3[A.an]);
   if (!(A.judgeT > T)) A.judgeN = 0; A.judgeT = T + JUDGE3.keep;
   if (++A.judgeN < JUDGE3.need) return 0;
   A.judgeN = 0; A.judgeT = 0; const x = v.x, y = GY - (v.alt || 0) - 120;
@@ -628,7 +628,7 @@ function fire3(a, e, tg, f, X, Y) {
       line(bx, GY, bx, GY - 210 * h, 6, P3.o); line(bx, GY, bx, GY - 210 * h, 3, P3.gold[2]); disc(bx, GY - 212 * h, 6, P3.gold[3]);
       if (h >= 1) { for (let y = 0; y < 90; y += 3) { const len = Math.round(70 - y * .1 + Math.sin(y / 14 - t / 7) * 5); g.fillStyle = P3.o; g.fillRect(bx + 2, top + 6 + y, len + 2, 3); g.fillStyle = y > 80 ? P3.gold[2] : P3.navy[2]; g.fillRect(bx + 3, top + 6 + y, len, 3); } vmark(bx + 36, top + 36, 14, P3.gold[3]); leafMark(bx + 36, top + 70, 10, P3.mint[2], P3.mint[0]); }
       if (t % 30 < 15) ring(bx, GY + 2, 40 + (t % 30) * 3, 2, 'rgba(255,214,90,.5)'); g.globalAlpha = 1;
-    }, () => { if (a.buff3 > T) a.en = Math.min(300, a.en + .1); }, 1);
+    }, () => { if (a.buff3 > T) a.en = Math.min(300, a.en + .07); }, 1);
   }
   if (e.aegis) { // cắm gươm xuống đất: sóng vàng đẩy lùi cả hai bên, rồi khiên vàng bọc người 5 giây
     a.shieldHP = 160; a.shieldT = T + 300; a.shieldBreak = 0; sfx('bonkBig'); shake = 12; flash = 5; crack(a.x, true);

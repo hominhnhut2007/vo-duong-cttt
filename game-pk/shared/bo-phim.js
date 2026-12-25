@@ -1,5 +1,7 @@
 /* Bộ phím chung cho mọi nhân vật, và khung để thêm chiêu (nạp ngay sau viewer.js, chạy trong khung riêng của từng nhân vật).
  *   J+K cùng lúc: biến hình        W+I: dạng 1 là tuyệt chiêu 3 vạch (vi), dạng 2 và 3 là chiêu 1 vạch (wi)
+ *   Nhóm J là đòn đánh thường (tay chân, vũ khí), nhóm U là chiêu. Ai có S+J vốn là chiêu phép thì B.thuong(...) đặt đòn thường (dn) vào S+J. Mỗi phím bấm một lần ra đúng một chiêu.
+ *   S (giữ): thủ. Đang thu đòn đánh thường mà giữ S thì chuyển sang thủ luôn.
  *   S+I: dạng 1 là chiêu 1 vạch (wi), dạng 2 và 3 là đại tuyệt chiêu (si)
  *   K rồi U (ku): chiêu trên không, miễn phí     K rồi I (ki): bổ nhào, 1 vạch
  * Chiêu mới của từng người nằm ở <nhân vật>/chieu.js, đăng ký bằng BOPHIM.them(bảng chiêu, {...}).
@@ -15,8 +17,27 @@ const BOPHIM = (() => {
       const set = dang === 1 ? A1 : dang === 2 ? A2 : A3, ds = dang === 1 ? typeof M1 !== 'undefined' && M1 : dang === 2 ? typeof M2 !== 'undefined' && M2 : typeof M3 !== 'undefined' && M3;
       for (const n in moves) {
         const m = moves[n]; m.moi = 1; m.gia = m.gia ?? (n === 'ku' ? 0 : n === 'vi' ? 300 : 100); set[n] = m;
-        if (ds) ds.push([{ ku: 'K+U', ki: 'K+I', vi: 'W+I' }[n] || (dang === 1 ? 'S+I' : 'W+I'), n, m.n + (m.gia ? ` (${m.gia / 100} vạch)` : '')]);
+        if (ds) ds.push([{ dn: 'S+J', ku: 'K+U', ki: 'K+I', vi: 'W+I' }[n] || (dang === 1 ? 'S+I' : 'W+I'), n, m.n + (m.gia ? ` (${m.gia / 100} vạch)` : '')]);
       }
+    },
+    /* thuong(dang, đòn thường mới cho S+J, chiêu ở S+U): chiêu phép từng nằm ở S+J không còn phím bấm, số liệu vẫn để trong bảng chiêu */
+    thuong(dang, m, phu = 'su') {
+      const set = dang === 1 ? A1 : dang === 2 ? A2 : A3, ds = dang === 1 ? M1 : dang === 2 ? M2 : typeof M3 !== 'undefined' && M3; Object.defineProperty(set, 'phu', { value: phu, configurable: true });
+      if (ds) for (let i = ds.length - 1; i >= 0; i--) if (ds[i][0] === 'S+J') ds.splice(i, 1); B.them(dang, { dn: { gia: 0, ...m } });
+    },
+    /* vệt quét sát đất của đòn thường: lưỡi liềm nằm ngang trước mặt */
+    quet(a, c1, c2, r = 96) { const f = a.face, x = a.x + 34 * f, y = GY - 13; add(9, t => { const u = Math.min(1, (t + 1) / 4), h = 1 - t / 9; for (const [c, w, z] of [[c2, 15, 1], [c1, 8, .96]]) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, r * z * u, 19 * z, 0, f > 0 ? -1.35 : 1.8, f > 0 ? 1.35 : 4.5); g.ellipse(x - w * f * h, y, Math.max(1, (r * z - w * h * 1.6) * u), Math.max(1, 19 * z - w * h * .7), 0, f > 0 ? 1.35 : 4.5, f > 0 ? -1.35 : 1.8, true); g.fill(); } }); },
+    /* chạy mỗi khung: khiên thủ hiện dần, tan dần */
+    nhip() {
+      B.thuT = me.an === 'guard' ? Math.min(6, (B.thuT || 0) + 1) : Math.max(0, (B.thuT || 0) - 2); if (me.doT > 0) me.doT--;
+    },
+    /* giữ S lúc đang thu đòn đánh thường: bỏ phần thu, vào thế thủ */
+    ngatThu() { const m = me.set()[me.an]; return /^(j\d|jr|sj|dn|wj)$/.test(me.an) && !(me.alt > 0) && !buf && m && m.k && me.i >= m.k.length - 1 && me.ft > 2 && !(me.set().phu === 'sj' && me.an === 'sj'); },
+    /* khiên thủ: hai vệt cong trước mặt, đỡ trúng đòn thì loé lên */
+    veThu(mau) {
+      if (!B.thuT || cut || ult) return;
+      const f = me.face, u = B.thuT / 6, d = (me.doT || 0) / 14, x = me.x + (22 + 8 * u - 7 * d) * f, y = GY - (me.alt || 0) - 72, r = 66 + 4 * d, cung = (w, c, al, q) => { g.globalAlpha = al * u; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(x, y, 26 + q, r + q, 0, f > 0 ? -1.12 : 2.02, f > 0 ? 1.12 : 4.26); g.stroke(); };
+      g.save(); g.lineCap = 'butt'; cung(9 + 5 * d, '#0f1626', .5, 0); cung(6 + 4 * d, mau, .75 + .25 * d, 0); cung(2 + 2 * d, '#ffffff', .55 + .45 * d, 1); if (d) cung(3, '#ffffff', d * .8, 12 * (1 - d) + 5); g.restore();
     },
     nguc: (v = foe()) => [v.x, GY - 74 - (v.alt || 0)],
     foe: () => foe(),
@@ -84,8 +105,8 @@ const BOPHIM = (() => {
         return jump();
       }
       const e0 = me.en, troi = me.an === 'jump' && !me.bkx;
-      if (k === 'J') return act(dn ? (sw ? 'su' : 'sj') : 'j');
-      if (k === 'U') act(troi && S.ku && !(B.wuTroi && f === 2 && up) ? 'ku' : up ? 'wu' : dn ? (sw ? 'sj' : 'su') : 'u');
+      if (k === 'J') return act(dn ? S.dn ? 'dn' : sw ? 'su' : 'sj' : 'j');
+      if (k === 'U') act(troi && S.ku && !(B.wuTroi && f === 2 && up) ? 'ku' : up ? 'wu' : dn ? S.phu || (sw ? 'sj' : 'su') : 'u');
       if (k === 'I') act(troi && S.ki ? 'ki' : dn ? (f === 1 ? 'wi' : 'si') : up ? (f === 1 ? 'vi' : 'wi') : 'i');
       last.gia = Math.max(0, e0 - me.en);
     },
@@ -93,12 +114,14 @@ const BOPHIM = (() => {
       if (cut || over || ult) return; const S = me.set();
       if (n === 'tf' || n === 'cap') { if (me.an === 'j1' && me.t < 9 || me.an === 'jump' && me.t < 12) { me.alt = me.vy = 0; me.play('idle'); } return goc(n); }
       if (n === 'vi' && !S.vi) n = S.qz ? 'qz' : 'wi'; if (n === 'wi' && !S.wi) n = 'i';
-      const m = S[n]; if (!m || !m.moi || me.bkx) return goc(n);
+      if (S.phu === 'sj' && n === 'sj' && !FREE.includes(me.an)) { if (!me.landed || !/^(j\d|dn|u|wu)$/.test(me.an) || (me.chain || []).includes(n)) return; settle(); me.chain = [...(me.chain || []), n]; aim(); return go(n); } // nối từ đòn thường sang
+      if (me.an === 'dn' && me.landed && !(S[n] && S[n].moi)) { me.an = 'sj'; try { return goc(n); } finally { if (me.an === 'sj') me.an = 'dn'; } } // sau đòn S+J mới nối chiêu như S+J cũ
+      const m = S[n]; if (!m || !m.moi || me.bkx) return goc(n); if (n === 'dn' && !FREE.includes(me.an)) return;
       if (me.axeOut || me.away) return; // rìu, cầu, giáo còn đang bay
       const free = FREE.includes(me.an), khong = KHONG.includes(n);
       if (khong && free) { me.nku = me.nki = 0; me.vy = 8.4; go('jump'); } // nút bấm ở trang xem: tự nhảy rồi ra chiêu
       if (khong) { if (me.an !== 'jump' || (n === 'ku' ? me.nku >= 2 : me.nki >= 1)) return; } // một lần rời đất: hai K+U, một K+I
-      else if (!free && !(me.landed && (/^(j\d|sj|u|wu|su)$/.test(me.an)) && !(me.chain || []).includes(n))) return;
+      else if (!free && !(me.landed && (/^(j\d|sj|dn|u|wu|su)$/.test(me.an)) && !(me.chain || []).includes(n))) return;
       if (me.en < m.gia) return say(m.gia > 100 ? 'Cần đủ ' + m.gia / 100 + ' vạch' : 'Chưa đủ năng lượng', 50);
       if (m.chan && m.chan(me)) return;
       me.en -= m.gia; me.ult = free || khong ? 1 : .85; if (me.phase) me.phase = 0;
@@ -114,7 +137,7 @@ const BOPHIM = (() => {
    * Mỗi hiệu ứng nhớ nó sinh ra từ chiêu nào (f.goc). Chiêu còn lại (J, U, W+U, S+U, K+J, K+U, lướt...) thì:
    *   không vòng sóng, tia nổ, nền tối, chớp trắng, âm bản, nứt đất, đá văng; rung và zoom rất nhẹ; bụi, tàn lửa ít lại; dấu trúng đòn là một chớp nhỏ.
    * Chỉ đổi phần nhìn: sát thương, khung khựng, chỗ đứng vẫn như cũ. Trong chieu.js, moves.js muốn biết đang gọn hay không thì hỏi BOPHIM.gon(). */
-  const GON = /^(j\d|jr|sj|wj|kj|kjl|pc|u|yank|wu|swing|su|su2|shock|sr|phan|ku|dash|gq|cs|dodge|chase)$/, BO = { t: 0, life: 0, draw() { } };
+  const GON = /^(j\d|jr|sj|dn|wj|kj|kjl|pc|u|yank|wu|swing|su|su2|shock|sr|phan|ku|dash|gq|cs|dodge|chase)$/, BO = { t: 0, life: 0, draw() { } };
   let goc = null, trongVa = 0, duocVong = 0; // goc: chiêu đang sinh hiệu ứng; trongVa: đang ở trong impact()
   B.gon = () => { const n = goc ?? (typeof me !== 'undefined' && me ? me.an : ''); return GON.test(n) && !cut && !ult; };
   B.goi = f => { // add() ở viewer.js gọi vào đây

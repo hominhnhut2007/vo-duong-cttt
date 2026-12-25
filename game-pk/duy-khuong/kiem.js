@@ -116,7 +116,7 @@ function hurtAt(a, spec, x, otg) { const kx = a.x, kf = a.face, v = foe(a); a.x 
 const PARRY = 10; // số khung đầu của thế thủ tính là đỡ hoàn hảo
 function parryK(m, a, spec) {
   if (m.form !== 1 || m.an !== 'guard' || m.t > PARRY || cut || ult || spec[1] >= 900 && spec[4]) return 0;
-  const f = a.x >= m.x ? 1 : -1; m.face = f; const s = swordAt(m); flash = 5; stop = 7; m.en = Math.min(300, m.en + 12); m.brk = Math.max(m.brk || 0, 16);
+  const f = a.x >= m.x ? 1 : -1; m.face = f; const s = swordAt(m); flash = 5; stop = 7; m.en = Math.min(300, m.en + 9); m.brk = Math.max(m.brk || 0, 16);
   sparks(s.mid.x, s.mid.y, '#fff3c8', 18); add(18, t => { ring(s.mid.x, s.mid.y, 10 + t * 7, Math.max(1, 7 - t / 3), '#ffe68a'); cineText('ĐỠ HOÀN HẢO!', m.x, GY - 150 - t, 16, '#ffe68a'); }); m.play('cs'); return 1;
 }
 

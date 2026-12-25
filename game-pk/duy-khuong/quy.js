@@ -196,4 +196,7 @@
     wi: { n: 'Thiên Thủ', armor: 2, k: [
       [12, { ...DUNG, ...LOW, ...SEAL2, glow: 1 }, { say: 'Nghìn tay, một ý.', dark: 90, shake: 4 }], [66, { ...DUNG, ...LOW, ...SEAL2, torso: 6, ...AN }, { kit: 'thienThu' }], [12, { ...DUNG, ...WIDE, torso: 4, aF: 40, fF: 80, aB: -40, fB: 10, noSword: 1 }], [6, { ...DUNG }]] }
   });
+
+  /* S+J đánh thường (Tảo của dạng 1, tự tay cầm kiếm quét); S+U là Hoán Ảnh */
+  BOPHIM.thuong(2, { n: 'Tảo', k: [[7, BOPHIM.P(A2, 'sj', 0, { x: -4, y: 0, al: 1, torso: 14, head: -6, aF: -46, fF: -14, sa: -84, aB: 44, fB: 84 })], [5, BOPHIM.P(A2, 'sj', 0, { x: 22, y: 0, al: 1, torso: 34, head: -16, aF: 52, fF: 58, sa: 74, aB: -70, fB: -44, tL: -72, kL: 34, tR: 82, kR: -4 }), { hit: [82, 185, 4, 'down'], fn: a => BOPHIM.quet(a, '#ffffff', '#a86cf0', 118) }], [13, BOPHIM.P(A2, 'sj', 0, { x: 22, y: 0, al: 1, torso: 30, head: -14, aF: 66, fF: 78, sa: 104, aB: -62, fB: -40, tL: -72, kL: 34, tR: 82, kR: -4 })]] }, 'sj');
 }

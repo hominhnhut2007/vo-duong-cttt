@@ -1,6 +1,6 @@
 /* Chiêu mới của Thác Lác: K+U, K+I ở ba dạng, tuyệt chiêu dạng 1 (W+I), chiêu W+I dạng 2. Khung chung: shared/bo-phim.js */
 {
-  const { P, them, trung, nguc, gan, treo, lao, dan, no, giu, ten, vet } = BOPHIM; BOPHIM.hs = [1.2, 1.45, 1.1]; BOPHIM.cap = 1;
+  const { P, them, trung, nguc, gan, treo, lao, dan, no, giu, ten, vet } = BOPHIM; BOPHIM.hs = [1.2, 1.45, 1.1] /* cố ý giữ số cũ khi hạ hệ số Thác ở arena.js: chiêu mới cũng nhẹ đi theo */; BOPHIM.cap = 1;
   const KHUYU = { torso: 24, tL: -40, kL: -58, tR: 56, kR: 6 };
 
   const tong = (a, x, d, o) => { if (gan(x, o.w || 80, 200)) trung(a, d, { ...o, tu: x }); };
@@ -90,4 +90,8 @@
       } }) }],
       [22, P(A3, 'kj', 2, KHUYU)]] }
   });
+
+  /* S+J đánh thường */
+  BOPHIM.thuong(1, { n: 'Quét Dép', k: [[6, { torso: 22, ...CROUCH, aF: 40, fF: 90, aB: -20, fB: 30 }], [5, { torso: 8, tL: -64, kL: -26, tR: 88, kR: 82, fR: 18, aF: -20, fF: 30, aB: -60, fB: -30, x: 24 }, { hit: [58, 175, 4, 'down'], fn: a => BOPHIM.quet(a, '#ffffff', '#c8f0d8') }], [12, { torso: 18, ...CROUCH, x: 22 }]] });
+  BOPHIM.thuong(3, { n: 'Gươm Quét Đất', k: [[7, { torso: 6, aF: 126, fF: 156, bl: 178, tL: -48, kL: -14, tR: 58, kR: 26 }], [5, { torso: 28, head: -10, aF: 46, fF: 44, bl: 72, x: 22, tL: -58, kL: -22, tR: 66, kR: 24 }, { hit: [72, 205, 4, 'down'], fn: a => BOPHIM.quet(a, '#ffffff', '#ffd94a', 122) }], [13, { torso: 24, head: -8, aF: 40, fF: 40, bl: 66, x: 22, tL: -58, kL: -22, tR: 66, kR: 24 }]] });
 }

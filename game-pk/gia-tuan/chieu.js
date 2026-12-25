@@ -91,4 +91,8 @@
       } }],
       [12, P(A3, 'su', 2, { x: 0 })]] }
   });
+
+  /* S+J đánh thường */
+  BOPHIM.thuong(1, { n: 'Quét Trụ', k: [[5, { torso: 18, ...CROUCH, aF: 40, fF: 110, aB: -30, fB: 20 }], [5, { torso: -6, tL: -60, kL: -20, tR: 90, kR: 80, fR: 20, aF: 20, fF: 60, aB: -60, fB: -20, x: 34 }, { hit: [37, 175, 4, 'down'], sp: 1, fn: a => BOPHIM.quet(a, '#ffffff', '#ffb0a0') }], [11, { torso: 12, ...CROUCH, x: 32 }]] });
+  BOPHIM.thuong(3, { n: 'Gạt Giò', k: [[5, { torso: 18, ...CROUCH, aF: 30, fF: 80, aB: -20, fB: 40, fist: 0 }], [5, { torso: -6, tL: -60, kL: -20, tR: 90, kR: 80, fR: 20, aF: 20, fF: 60, aB: -60, fB: -20, x: 34, fist: 0 }, { hit: [38, 175, 4, 'down'], sp: 1, fn: a => BOPHIM.quet(a, '#ffffff', '#bfe89a') }], [11, { torso: 12, ...CROUCH, x: 32, fist: 0 }]] });
 }
