@@ -108,6 +108,6 @@ function stamp(pose, form, x, y, face, k = 1, tint) { // dán khung pixel phóng
 }
 
 /* ---------- màu ---------- */
-const AQUA = { deep: '#0a3fb8', a: '#2f95ff', b: '#8fd0ff', w: '#f0faff', spark: '#ffffff', name: '#6fb8ff', lot: '#0044d6', than: '#0066ff', vien: '#00b4ff', loi: '#e6f6ff', van: ['#38bdf8', '#e0f7ff'] }, FIRE = { deep: '#a82a12', a: '#ee5a26', b: '#ffa45c', w: '#ffeccb', spark: '#ffd27a', name: '#ff8a3c', lot: '#8f1414', than: '#b91c1c', vien: '#ff7a2a', loi: '#fef08a', van: ['#fb923c', '#fef08a'] }; // nước xanh dương đậm; nước sôi đỏ thẫm. lot, than, vien, loi, van: lớp lót, thân, viền sáng, chỗ sát tay, hai màu vân nước (xem dong() ở nuoc.js)
+const AQUA = { deep: '#0a3fb8', a: '#2f95ff', b: '#8fd0ff', w: '#f0faff', spark: '#ffffff', name: '#6fb8ff', lot: '#0044d6', than: '#0066ff', vien: '#00b4ff', quang: '#00b4ff', loi: '#e6f6ff', van: ['#38bdf8', '#e0f7ff'] }, FIRE = { deep: '#8a1210', a: '#d8371c', b: '#fb923c', w: '#ffeccb', spark: '#ffd27a', name: '#ff8a3c', lot: '#8a0f12', than: '#b91c1c', vien: '#fef08a', quang: '#e0301a', loi: '#fef08a', van: ['#fb923c', '#fef08a'] }; // nước xanh dương đậm; nước sôi đỏ thẫm. lot, than, vien, loi, van: lớp lót, thân, viền sáng, chỗ sát tay, hai màu vân nước (xem dong() ở nuoc.js)
 const BK = '#07070b', RED = '#e3222a', CRIM = '#8c0f16', EMBER = '#ff6a48', HOT = '#ffe2cc', WHITE = '#ffffff';
 const wat = a => a && a.xich ? FIRE : AQUA;

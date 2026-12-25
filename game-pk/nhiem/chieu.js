@@ -32,6 +32,12 @@
   const vut = (P0, P1, life = 12) => add(life, t => { const k = t / life; g.globalAlpha = 1 - k; thread(lerp(P0[0], P1[0], k * .5), lerp(P0[1], P1[1], k * .5) + k * 16, P1[0], P1[1], 12 * k, 2); g.globalAlpha = 1; }); // sợi tơ đứt, chùng xuống rồi tan
   const mau = (h, k) => { h = h.slice(1); k = k.slice(1); return u => '#' + [0, 2, 4].map(i => Math.round(lerp(parseInt(h.substr(i, 2), 16), parseInt(k.substr(i, 2), 16), u)).toString(16).padStart(2, '0')).join(''); };
 
+  /* tàn ảnh dạng 2 vẽ sẵn một lần rồi dán lại: vẽ thẳng bằng ghostAt thì mỗi khung ghép lại cả người, mấy lớp chồng nhau là rớt khung */
+  const KHO = new Map(), anhSan = (ma, f, pose, tint, vien) => { const k = ma + (f < 0 ? 'T' : 'P'); if (KHO.has(k)) return KHO.get(k);
+    const c = document.createElement('canvas'); c.width = BW; c.height = BH; const x = c.getContext('2d'), P_ = { ...IDLE, ...pose, ...(f < 0 ? { mir: 1 } : 0) }; let s; // vien: màu viền sáng quanh người
+    if (vien) { s = pixelBody({ ...P_ }, 2, vien, 0); for (const [i, j] of [[-3, 0], [3, 0], [0, 3], [0, -3]]) x.drawImage(s, i, j); } s = pixelBody({ ...P_ }, 2, tint, tint ? 0 : 1); x.drawImage(s, 0, 0); c.lift = s.lift; KHO.set(k, c); return c; };
+  const danAnh = (c, x, alt, f, al) => { if (al <= .02) return; g.save(); g.globalAlpha = al; g.imageSmoothingEnabled = false; g.translate(Math.round(x), GY - Math.round(alt) - c.lift); g.scale(f, 1); g.drawImage(c, -SX, -SY); g.restore(); };
+
   /* ---------- quả bóng tơ của Quả Bóng Vàng: kín đặc, trắng tơ rồi nóng dần thành vàng ---------- */
   const B_TOI = mau('#6f7c9a', '#a34a06'), B_VUA = mau('#c3cee4', '#ffb01e'), B_SANG = mau('#f6f9ff', '#fff3a0'), B_MIENG = mau('#3d4560', '#7a2a04');
   const bongTo = (x, y, r, quay, nong, dai = 1) => { // dai: gai đã cắm vào tới đâu (0 chưa có)
@@ -52,11 +58,11 @@
         const tren = () => { const [x0, y0] = S || tay(a, 'B'), k = Math.atan2(Q[1] - y0, Q[0] - x0); return [x0 - Math.cos(k) * 460, y0 - Math.sin(k) * 460]; }; // đầu trên của sợi tơ, khuất ngoài màn
         dieu(a, { sau(t) { // sợi tơ và lửa nằm sau người
             if (t <= BAN) return; const [fx0, fy0] = L[L.length - 1] || S, w = t % 2; thread(fx0, fy0 + 1, Q[0], Q[1], w, 2); // phía trước: dây còn nguyên
-            const M = tren(), k = uq(t, BAN, BAN + 14); if (k < 1) { g.globalAlpha = 1 - k; pxl([M, S], 2, '#3a2420'); g.globalAlpha = 1; } // phía sau: dây đã thành than
-            L.forEach(([x, y], i) => { const u = (L.length - i) / 15; if (u < 1) tongue(x, y + 3, 30 * (1 - u) + 6, 7 * (1 - u) + 2, t * .8 + i * 2); }); disc(fx0 - 5 * f, fy0, 6, LUA[2]); disc(fx0 - 5 * f, fy0, 3, LUA[0]); },
+            const M = tren(), k = uq(t, BAN, BAN + 20); if (k < 1) { g.globalAlpha = 1 - k; pxl([M, S], 2, '#3a2420'); g.globalAlpha = 1; } // phía sau: dây đã thành than
+            L.forEach(([x, y], i) => { const u = (L.length - i) / 20; if (u < 1) tongue(x, y + 3, 34 * (1 - u) + 6, 8 * (1 - u) + 2, t * .8 + i * 2); }); disc(fx0 - 5 * f, fy0, 6, LUA[2]); disc(fx0 - 5 * f, fy0, 3, LUA[0]); },
           ve(t) { if (t > BAN) return; const [hx, hy] = tay(a, 'B'), k = ease(Math.min(1, t / 5)), M = tren(); thread(hx, hy, lerp(hx, Q[0], k), lerp(hy, Q[1], k), 6 * (1 - k), 2); if (k >= 1) { mesh(Q[0], Q[1], 13, 8, 2); } g.globalAlpha = uq(t, 3, 7); pxl([M, [hx, hy]], 2, TO[1]); g.globalAlpha = 1; },
           nhip(t) {
-            if (t <= BAN) { len(a, Math.max(126, a.alt)); if (t === 5 && gan(Q[0], 62, 260) && v.an !== 'dash') dinh = 1; if (t === BAN) { S = [a.x, GY - a.alt]; if (dinh) Q = [v.x, GY - 58 - (v.alt || 0)]; n = clamp(Math.round(Math.abs(Q[0] - a.x) / 22), 5, 16); whoosh(); } return; }
+            if (t <= BAN) { len(a, Math.max(126, a.alt)); if (t === 5 && gan(Q[0], 62, 260) && v.an !== 'dash') dinh = 1; if (t === BAN) { S = [a.x, GY - a.alt]; if (dinh) Q = [v.x, GY - 58 - (v.alt || 0)]; n = clamp(Math.round(Math.abs(Q[0] - a.x) / 14), 8, 22); whoosh(); } return; }
             if (dinh && v.an !== 'dash') Q = [lerp(Q[0], v.x, .5), lerp(Q[1], GY - 58 - (v.alt || 0), .5)]; // tơ dính vào người thì địch đi đâu dây theo đó
             const u = Math.min(1, (t - BAN) / n); E = [Q[0] - 46 * f, lerp(S[1], Q[1], Math.max(.2, 1 - 46 / Math.max(60, Math.abs(Q[0] - S[0]))))]; a.x = clamp(lerp(S[0], E[0], u), 60, W - 60); dat(a, GY - lerp(S[1], E[1], u)); L.push([a.x, GY - a.alt]);
             dang(a, { ...runPose(t * 2.1), torso: 26, head: -14, y: 0 }); if (u < 1) return; dang(a, DAP); return 1; } });
@@ -70,14 +76,14 @@
       [10, NA0, { say: 'Căng dây…', fn(a) {
         const f = a.face, v = dm, MOC = 7, CANG = 23, A = [f > 0 ? 806 : -6, GY - 172], C = [f > 0 ? -6 : 806, GY - 172], x0 = a.x, x1 = clamp(a.x - 74 * f, 58, W - 58); let rot = 0, xa = 0; const D = []; toBan();
         const tam = () => [a.x, GY - a.alt - 48], muc = () => clamp((v.an === 'down' ? 0 : 28) + (v.alt || 0), 8, 190);
-        dieu(a, { sau(t) { if (t <= CANG) return; const [x, y] = tam(); D.forEach(([u, w, q], i) => { g.globalAlpha = .5 * (i + 1) / D.length; gai(u, w, q, f, .8); }); g.globalAlpha = 1; for (let i = 0; i < 4; i++) { const s = (hash(t + i * 7) - .5) * 60; pxl([[x - 40 * f, y + s], [x - (110 + hash(i + t) * 70) * f, y + s]], 2, i % 2 ? '#ffffff' : BAC.m); } for (let i = 0; i < 3; i++) tri([[x - 12 * f, y - 20 + i * 6], [x - (86 - i * 18) * f, y], [x - 12 * f, y + 20 - i * 6]], LUA[3 - i]); gai(x, y, rot, f); },
+        dieu(a, { sau(t) { if (t <= CANG) return; const [x, y] = tam(); D.forEach(([u, w, q], i) => { g.globalAlpha = .45 * (i + 1) / D.length; gai(u, w, q, f, .8); }); g.globalAlpha = 1; for (let i = 0; i < 4; i++) { const s = (hash(t + i * 7) - .5) * 60; pxl([[x - 40 * f, y + s], [x - (110 + hash(i + t) * 70) * f, y + s]], 2, i % 2 ? '#ffffff' : BAC.m); } for (let i = 0; i < 3; i++) tri([[x - 12 * f, y - 20 + i * 6], [x - (86 - i * 18) * f, y], [x - 12 * f, y + 20 - i * 6]], LUA[3 - i]); gai(x, y, rot, f); },
           ve(t) { if (t > CANG) return; const k = ease(Math.min(1, t / MOC)), c = uq(t, MOC, CANG), rung = c > .5 ? (t % 2 ? 2 : -2) * c : 0, h1 = tay(a, 'B'), h2 = tay(a, 'F');
             for (const o of [-1, 1]) { const M = [A[0], A[1] + (o + 1) * 62]; thread(h1[0], h1[1], lerp(h1[0], M[0], k), lerp(h1[1], M[1], k), rung * o, 2 + (c > .3)); } thread(h2[0], h2[1], lerp(h2[0], C[0], k), lerp(h2[1], C[1], k), rung, 2 + (c > .3));
             if (c > .2) for (let i = 0; i < 3; i++) { const u = hash(t + i * 3), M = [lerp(h1[0], A[0], u), lerp(h1[1], A[1], u)]; slab(M[0], M[1] - 3, 4, '#ffffff'); } }, // dây rung, hơi căng bắn ra dọc dây
           nhip(t) {
             if (t <= MOC) { len(a, 66); return; }
             if (t <= CANG) { const c = ease(uq(t, MOC, CANG)); a.x = lerp(x0, x1, c); len(a, lerp(66, muc(), c), 4); dang(a, mix({ ...IDLE, ...NA0 }, { ...IDLE, ...NA1 }, c)); if (t === CANG) { const h1 = tay(a, 'B'), h2 = tay(a, 'F'); vut(h1, [A[0], A[1]]); vut(h1, [A[0], A[1] + 124]); vut(h2, C); mach(a.x, GY - a.alt - 48, f > 0 ? 0 : 3.14, 74, 1, 3); tieng('sieu', a.x, .8); shake = 12; } return; }
-            D.push([...tam(), rot]); if (D.length > 4) D.shift(); rot += 44; const b = a.x; a.x = clamp(a.x + 33 * f, 44, W - 44); xa += Math.abs(a.x - b); dat(a, a.alt + clamp(muc() - a.alt, -7, 7)); dang(a, cuon(rot % 360));
+            D.push([...tam(), rot]); if (D.length > 6) D.shift(); rot += 33; const b = a.x; a.x = clamp(a.x + 23 * f, 44, W - 44); xa += Math.abs(a.x - b); dat(a, a.alt + clamp(muc() - a.alt, -7, 7)); dang(a, cuon(rot % 360));
             const d = (v.x - a.x) * f; if (d < 74 && d > -46 && v.hp > 0 && v.an !== 'dash') { a.x = clamp(v.x - 66 * f, 44, W - 44); a.trungNa = 1; dang(a, DAPDOI); return 1; } if (xa > 620 || a.x === b) { a.trungNa = 0; dang(a, DAPDOI); return 1; } } });
       } }],
       [11, DAPDOI, { fn(a) { // sát địch mới bung: hai chân lửa đạp thẳng, gai toé ra
@@ -90,19 +96,22 @@
     vi: { n: 'Quả Bóng Vàng', k: [
       [20, P(A1, 'sj', 0), { dark: 220, say: 'Mượn làm bóng chút nha.', fn() { ten('QUẢ BÓNG VÀNG', '#fff3c0', '#b26a00'); } }],
       [10, { ...LOW, ...POCK, torso: 12 }, { fn(a) {
-        const v = dm, QUAN = 50, GAI = 60, CHAM = [72, 99, 126], SUT = 156, dang0 = v.form; let ok = 0, X = v.x, s = 1, no_ = 0, xe = 0; const bo = { x: X, y: GY - 42, r: 40, q: 0, nong: 0 }, V = [];
-        const DUNG = { ...STANCE, ...POCK, head: -8 }, TRAI = (tL, kL, torso) => ({ ...POCK, torso, head: -6, tR: 6, kR: 2, tL, kL }); // tâng phải, tâng trái, tâng cao, rồi vung vô lê; tay không rời túi
-        const KHI = [[60, { ...STANCE, ...POCK, torso: -4 }], [66, leg(-6, -52, 2)], [72, leg(56, 46, -10)], [79, leg(84, 72, -16)], [88, DUNG], [93, TRAI(4, -52, 0)], [99, TRAI(84, 76, -14)], [106, TRAI(98, 88, -18)], [115, DUNG], [120, leg(4, -46, 2)], [126, leg(100, 94, -22)], [133, leg(110, 104, -28)], [142, { ...LOW, ...POCK, torso: 6, head: -10 }], [150, leg(-26, -96, 18, 0, { tL: 14, kL: -16 })], [SUT, leg(110, 106, -34, 12)], [240, leg(104, 100, -30, 12)]];
-        const CAO = [GY - 48, GY - 82, GY - 98, GY - 66], NGANG = [56, 62, 66, 94], BAYCAO = [96, 104, 140], BUNG = SUT + 6; // chỗ chân chạm bóng, và bóng nảy cao cỡ nào sau mỗi cú tâng
+        const v = dm, QUAN = 50, GAI = 60, CHAM = [70, 92, 114], SUT = 148, XOAY = [128, 139], dang0 = v.form; let ok = 0, X = v.x, s = 1, no_ = 0, xe = 0; const bo = { x: X, y: GY - 42, r: 40, q: 0, nong: 0 }, V = [];
+        const DUNG = { ...STANCE, ...POCK, head: -8 }, TRAI = (tL, kL, torso) => ({ ...POCK, torso, head: -6, tR: 6, kR: 2, tL, kL }), VONG = { ...POCK, torso: -2, head: -4, tL: 4, kL: 0, tR: 52, kR: -44 }; // tay không rời túi
+        const KHI = [[60, { ...STANCE, ...POCK, torso: -4 }], [65, leg(-6, -52, 2)], [70, leg(56, 46, -10)], [76, leg(84, 72, -16)], [83, DUNG], [87, TRAI(30, -50, 2)], [92, TRAI(100, 6, -10)], [98, TRAI(110, 24, -14)], [105, DUNG], [109, leg(4, -46, 2)], [114, leg(100, 94, -22)], [120, leg(110, 104, -28)], [125, { ...LOW, ...POCK, torso: 8, head: -10 }], [XOAY[0], VONG], [XOAY[1], VONG], [143, leg(-26, -96, 18, 0, { tL: 14, kL: -16 })], [SUT, leg(110, 106, -34, 12)], [240, leg(104, 100, -30, 12)]]; // tâng bằng mu bàn chân, bằng đầu gối, hất cao, xoay một vòng rồi vô lê
+        const CAO = [GY - 48, GY - 88, GY - 98, GY - 66], NGANG = [56, 60, 66, 94], BAYCAO = [74, 78, 138], BUNG = SUT + 6; // chỗ chân chạm bóng, và bóng nảy cao cỡ nào sau mỗi cú tâng
         const kin = t => ok && t > QUAN - 6 && !no_, chay = t => { const u = t - 6; return u * .3 + u * u * .011; }; // góc chạy, càng lúc càng nhanh
         const vong = (t, truoc) => { if (t < 3 || t > QUAN + 4) return; const al = 1 - uq(t, QUAN - 4, QUAN + 4), nhanh = uq(t, 14, 40); // vòng chạy: lúc đầu còn thấy người, sau chỉ còn vệt
           for (let i = 0; i < 5; i++) { const y = GY - 8 - i * 21, q0 = chay(t) + i * 1.3, L_ = .5 + nhanh * 2.2; for (const [w, c] of [[8, LUA[3]], [5, i % 2 ? LUA[2] : BAC.m], [2, '#ffffff']]) { g.strokeStyle = c; g.lineWidth = w * (.4 + nhanh * .6); g.globalAlpha = al * (.35 + .6 * nhanh); g.beginPath(); let mo = 0; for (let j = 0; j <= 14; j++) { const q = q0 - L_ * j / 14; if (Math.sin(q) >= 0 !== truoc) { mo = 0; continue; } const px = X + Math.cos(q) * (92 - i * 3), py = y + Math.sin(q) * 15; mo ? g.lineTo(px, py) : g.moveTo(px, py); mo = 1; } g.stroke(); } }
           for (let i = 3; i >= 0; i--) { const q = chay(t) - i * (.3 + nhanh * .35), z = Math.sin(q); if (z >= 0 !== truoc) continue; g.globalAlpha = 1; ghostAt(a, X + Math.cos(q) * 88, -z * 9, -z > 0 ? 1 : -1, { ...runPose(t * 2.4 + i), torso: 24 }, al * (i ? .4 - i * .09 : 1 - nhanh * .72), i ? 'rgba(255,140,50,.6)' : null); } g.globalAlpha = 1; };
+        const xoay = (t, truoc) => { if (t < XOAY[0] - 1 || t > XOAY[1] + 4) return; const al = 1 - uq(t, XOAY[1] - 1, XOAY[1] + 4); // gió và lửa cuốn quanh người đang xoay: nửa trước vẽ đè lên người, nửa sau nằm khuất
+          for (let i = 0; i < 4; i++) for (const [w, c] of [[6, i % 2 ? LUA[3] : BAC.d], [3, i % 2 ? LUA[1] : '#ffffff']]) { g.strokeStyle = c; g.lineWidth = w; g.globalAlpha = al * .9; g.beginPath(); let mo = 0; for (let j = 0; j <= 12; j++) { const q = t * 1.05 + i * 1.6 - j * .2; if (Math.sin(q) >= 0 !== truoc) { mo = 0; continue; } const x = a.x + Math.cos(q) * (27 + i * 2), y = GY - 8 - i * 17 + Math.sin(q) * 7; mo ? g.lineTo(x, y) : g.moveTo(x, y); mo = 1; } g.stroke(); } g.globalAlpha = 1; };
         dieu(a, {
-          sau(t) { if (!ok) return; vong(t, false); if (kin(t) && v.an === 'hit') { bo.al = v.pose.al ?? 1; v.pose = { ...v.pose, al: 0 }; bo.giau = 1; } }, // địch nằm trong bóng: chỉ ẩn lúc vẽ, trọng tài vẫn thấy địch
+          sau(t) { if (!ok) return; vong(t, false); xoay(t, false); if (kin(t) && v.an === 'hit') { bo.al = v.pose.al ?? 1; v.pose = { ...v.pose, al: 0 }; bo.giau = 1; } }, // địch nằm trong bóng: chỉ ẩn lúc vẽ, trọng tài vẫn thấy địch
           ve(t) { if (bo.giau) { v.pose = { ...v.pose, al: bo.al }; bo.giau = 0; } if (!ok) return;
             if (t <= QUAN) { const n = clamp((t - 8) / 3 | 0, 0, 13), k = uq(t, QUAN - 14, QUAN - 4), Y = GY - (v.alt || 0); for (let i = 0; i < n; i++) { const y = lerp(Y - 8 - i * 7.6, bo.y, k * .3), rx = lerp(38, 23, i / 12); g.strokeStyle = OUT; g.lineWidth = 6; g.beginPath(); g.ellipse(v.x, y, rx, 7, i % 2 ? .3 : -.3, 0, 3.14); g.stroke(); g.strokeStyle = i % 2 ? TO[1] : '#d5deee'; g.lineWidth = 4; g.stroke(); } if (t > 8) { const q = chay(t); thread(v.x, Y - 10 - n * 7, X + Math.cos(q) * 88, GY - 46, 5, 2); } }
             if (kin(t)) { for (let i = V.length - 1; i > 0; i--) { g.globalAlpha = .5 * (1 - i / V.length); disc(V[i][0], V[i][1], bo.r * (1 - i / (V.length + 2)), LUA[Math.min(4, 1 + (i >> 1))]); } g.globalAlpha = 1; const k = uq(t, QUAN - 6, QUAN), nen = t < QUAN + 4 ? 1.22 - .22 * uq(t, QUAN, QUAN + 4) : 1; bongTo(bo.x, bo.y, bo.r * lerp(.5, 1, ease(k)) * nen, bo.q, bo.nong, uq(t, QUAN + 1, GAI)); }
+            xoay(t, true);
             vong(t, true); },
           huy() { a.pose = { ...a.pose, al: 1 }; },
           nhip(t) {
@@ -110,7 +119,7 @@
             if (v.hp <= 0 || v.form !== dang0 || v.an === 'lose') { ok = 0; dang(a, { ...STANCE, ...POCK }); return 1; } // địch gục hoặc biến hình giữa chừng: thả ra ngay
             if (!no_) { giu(v); if (v.an === 'hit' && v.t > 7) v.play('hit'); a.hold = 3; } // giữ trong dáng trúng đòn, không cho tỉnh giữa chừng
             if (t <= QUAN) { v.x = lerp(v.x, X, .2); if (v.alt > 0) v.alt = Math.max(0, v.alt - 9); dang(a, { ...runPose(t), al: 0 }); a.x = clamp(X + Math.cos(chay(t)) * 88, 40, W - 40); if (t % 9 === 0) { whoosh(); toBan(); shake = 4 + t / 8; } if (t === QUAN) { bo.x = v.x = X; flash = 7; shake = 14; tieng('sut', X, 1); quake(X, 130); a.x = X - NGANG[0] * s; a.face = s; } if (t > QUAN - 8) smoke(X + rnd(-30, 30), GY - 6, 1); return; }
-            if (t < 190) dang(a, { ...phim(KHI, Math.max(60, t)), fix: 1 }); /* fix: lớp ghim bàn chân tính trước khi đặt dáng này, để nó chạy thì chân đang tâng bị kéo xuống đất */ a.face = s; if (t === QUAN + 2) tieng('gai', X, .9); if (t === GAI) shake = 9;
+            if (t < 190) dang(a, { ...phim(KHI, Math.max(60, t)), fix: 1 }); a.face = t >= XOAY[0] && t < XOAY[1] && (t - XOAY[0]) % 6 < 3 ? -s : s; // hai vòng xoay /* fix: lớp ghim bàn chân tính trước khi đặt dáng này, để nó chạy thì chân đang tâng bị kéo xuống đất */ if (t === QUAN + 2) tieng('gai', X, .9); if (t === GAI) shake = 9;
             const T4 = [...CHAM, SUT], i = CHAM.filter(q => t >= q).length;
             if (t <= SUT) { if (i) { const u = (t - T4[i - 1]) / (T4[i] - T4[i - 1]); bo.x = a.x + lerp(NGANG[i - 1], NGANG[i], u) * s; bo.y = lerp(CAO[i - 1], CAO[i], u) - 4 * BAYCAO[i - 1] * u * (1 - u); bo.q += .16 * s; }
               const c = CHAM.indexOf(t); if (c >= 0) { trung(a, 30); bo.nong = (c + 1) / 3; thud(.55 + c * .1); shake = 8 + c * 4; mach(bo.x, bo.y + 26, -1.57, 40 + c * 14, 1, 2); embers(bo.x, bo.y + 30, 10 + c * 6, 1.57, 1.3, 7); if (c === 2) { word('VÀNG!', bo.x, bo.y - 70, 26, '#ffe07a', 34, '#7a2a04'); star(bo); } }
@@ -138,9 +147,13 @@
       [10, CUOI, { fn(a) {
         const f = a.face, v = dm, d = (v.x - a.x) * f, KHOA = 91, TOI = 112, k0 = { ...IDLE, ...CUOI, torso: 8, tR: 84, kR: -40 }, k1 = { ...IDLE, ...CUOI }; whoosh(); kickArc(a, k0, k1, 0); a.pose = k1; const X0 = a.x, A0 = a.alt; add(16, t => ghostAt(a, X0 + 6 * f, A0, f, k1, .5 * (1 - t / 16), 'rgba(255,190,90,.6)'));
         if (d < -40 || d > 470 || v.hp <= 0) return; let X = v.x, Y = v.alt || 0; tieng('set', v.x, .5);
+        add(TOI, t => { if (t < KHOA) return; const q = uq(t, KHOA, TOI) ** 2, gx = X - lerp(330, 52, q) * f, my = GY - Y - lerp(46, 14, q) - 46; for (let i = 0; i < 4; i++) tri([[gx + 6 * f, my - 26 + i * 6], [gx - (190 - i * 40) * f, my - 44 + i * 11], [gx + 6 * f, my + 26 - i * 6]], [SET[0], '#f07a12', SET[1], SET[2]][i]); for (const o of [-24, 4, 26]) zap(gx - 230 * f, my - 46 + o, gx - 16 * f, my + o * .6, o === 4 ? 4 : 2, t + o, 15); }, () => { }, 1); // đuôi sét sáng nằm sau mọi người: cú đá nổi hẳn khỏi nền mà không che mặt ai
         add(TOI + 14, t => { const cho = t < TOI, x = t < KHOA ? v.x : X, y = GY - 74 - (t < KHOA ? v.alt || 0 : Y);
           if (cho) { const k = t < 8 ? 1.7 - .7 * ease(t / 8) : 1, gap = t > KHOA - 26 && t % 6 < 3; seven(x, y - 62, 34 * k, 1, 1, t >> 2, .16); seven(x, y - 62, 34 * k, uq(t, 6, 48), uq(t, 48, KHOA), t >> 1, gap ? .6 : 1); if (t % 9 < 2) shock(x, y - 62, 2, 26, 3); } // số 7 viết dần: viết xong nét chéo là cú đá tới
-          if (t >= KHOA) { const u = uq(t, KHOA, TOI), q = u * u, gx = X - lerp(330, 52, q) * f, gy = Y + lerp(46, 14, q), al = t < TOI ? 1 : 1 - (t - TOI) / 14; for (let i = 4; i >= 0; i--) ghostAt(a, gx - i * (10 + 22 * q) * f * (t < TOI ? 1 : 0), gy + i * 3 * (t < TOI ? 1 : 0), f, DIVE, al * (i ? .34 - i * .06 : .92), i ? 'rgba(255,150,40,.7)' : 'rgba(255,210,120,.28)'); if (cho) { zap(gx - 150 * f, GY - gy - 60, gx - 20 * f, GY - gy - 40, 2, t, 14); if (t % 4 < 2) oval(X, GY + 2, 34 - 14 * u, 6, 0, 2, SET[1]); } } },
+          if (t >= KHOA) { const u = uq(t, KHOA, TOI), q = u * u, gx = X - lerp(330, 52, q) * f, gy = Y + lerp(46, 14, q), al = cho ? Math.min(1, (t - KHOA + 1) / 4) : 1 - (t - TOI) / 14;
+            if (cho && t % 4 < 2) oval(X, GY + 2, 34 - 14 * u, 6, 0, 2, SET[1]);
+            for (let i = 2; i > 0; i--) if (cho) danAnh(anhSan('muonmo', f, DIVE, 'rgba(255,150,40,.7)'), gx - i * (12 + 24 * q) * f, gy + i * 4, f, .4 - i * .12);
+            danAnh(anhSan('muon', f, DIVE, null, 'rgb(255,226,140)'), gx, gy, f, al); } }, // viền sáng quanh người rõ nét
           t => { if (t === KHOA) { X = v.x; Y = v.alt || 0; tieng('xe', X, .7); } if (t !== TOI || a.hp <= 0 || v.hp <= 0 || over) return; const l = a.landed, an = a.an; tieng('sut', X, .8); shock(X, GY - 66 - Y, 5, 46, 9);
             if (Math.abs(v.x - X) < 54 && Math.abs((v.alt || 0) - Y) < 70 && trung(a, 140, { kind: 'down', kb: 5, tu: X - 30 * f })) { star7(X, GY - 70 - Y, 40); embers(X, GY - 70 - Y, 14, f > 0 ? 0 : 3.14, .9, 9, 2); } if (an !== 'ku') a.landed = l; }); a.muon = fx[fx.length - 1];
       } }],
@@ -152,7 +165,7 @@
         const f = a.face, v = dm, CO = 12, LEN_ = 15, CAO1 = 104, CAO2 = 158; let g1 = 0, g2 = 0, rot = 0, trung1 = 0, P0, P1; const dau = a.pose; const D = [], moc = [a.x + 30 * f, -30]; toBan();
         const tam = () => [a.x, GY - a.alt - 48], G1 = { x: 0, alt: 0, t: 0 }, G2 = { x: 0, alt: 0, t: 0 };
         const SUT0 = { ...HIP_, air: 1, torso: 16, tR: -20, kR: -92, tL: 24, kL: -34, eye: 1 }, SUT1 = { ...HIP_, air: 1, torso: -8, tR: 58, kR: 46, tL: 20, kL: -58, eye: 1 }; // tàn ảnh: vung chân ra sau rồi sút chúi xuống
-        const anh = (G, t, vung) => { const q = t - G.t; if (q > 16) return; ghostAt(a, G.x, G.alt, f, q < 0 ? SUT0 : phim([[0, SUT0], [3, SUT1], [16, { ...SUT1, tR: 84, kR: 78 }]], q), q < 0 ? uq(q, -vung, -2) * .9 : .95 * (1 - uq(q, 6, 16)), 'rgba(255,206,110,.2)'); };
+        const anh = (G, t, vung) => { const q = t - G.t; if (q > 16) return; danAnh(anhSan('sut' + Math.max(0, q), f, q < 0 ? SUT0 : phim([[0, SUT0], [3, SUT1], [16, { ...SUT1, tR: 84, kR: 78 }]], q), 'rgba(255,206,110,.2)'), G.x, G.alt, f, q < 0 ? uq(q, -vung, -2) * .9 : .95 * (1 - uq(q, 6, 16))); };
         dieu(a, {
           sau(t) { const [x, y] = tam(); thread(lerp(moc[0], x, .3), moc[1], x, y, g1 && !g2 && t < g1 + 5 ? 0 : 3, 3); D.forEach(([u, w, q], i) => { g.globalAlpha = .4 * (i + 1) / D.length; gai(u, w, q, f, .8); }); g.globalAlpha = 1; gai(x, y, rot, f, ease(uq(t, 2, CO)) * 1.05 + .02, t % 6 < 2 && g1 ? { m: SET[1], d: SET[0] } : NGA); if (t % 3 < 2) shock(x, y, 1, 56, 2); },
           ve(t) { anh(G1, t, 8); if (g1) anh(G2, t, 10); },
