@@ -4,7 +4,7 @@ const mix = (a, b, t) => {
   for (const k in b) if (typeof b[k] === 'number' && typeof a[k] === 'number') o[k] = lerp(a[k], b[k], t);
   o.flip = b.flip; o.air = b.air; return o;
 };
-const BAL = [1.6, 3.2]; // hệ số sát thương dạng 1, dạng 2 (giống sân đấu)
+const BAL = [1.6, 4]; // hệ số sát thương dạng 1, dạng 2 (giống sân đấu)
 const FREE = ['idle', 'run', 'guard'];
 
 const KHOP = ['torso', 'head', 'aB', 'fB', 'aF', 'fF', 'tL', 'kL', 'tR', 'kR', 'fL', 'fR'];
@@ -130,7 +130,7 @@ function thud(power, zap) {
 }
 // cú va chạm: đường chém mảnh chữ thập, vòng sóng, mảnh sáng; đòn nặng thêm một khung đen trắng
 function power(x, y, dmg, form) {
-  const heavy = dmg >= 40, huge = dmg >= 75, col = form === 2 ? '#6fd8ff' : '#ffb01f';
+  const heavy = dmg >= 40, huge = dmg >= 75, col = form === 2 ? '#ffc24a' : '#ffb01f';
   const size = clamp(40 + dmg, 52, 165), rot = rnd(-.5, .5), bits = Array.from({ length: huge ? 16 : heavy ? 10 : 5 }, () => [rnd(0, 6.28), rnd(5, 12)]);
   thud(clamp(dmg / 110, .1, 1)); shake = Math.max(shake, clamp(dmg / 4, 6, 26) | 0); punch(clamp(dmg / 600, .035, .16), heavy ? 18 : 10, x, y);
   if (huge) flash = Math.max(flash, 4);
@@ -147,7 +147,7 @@ function power(x, y, dmg, form) {
 }
 // khi ra chiêu lớn: một vòng ấn mảnh xoay dưới chân
 function roar(a) {
-  const col = a.form === 2 ? '#6fd8ff' : '#ffb01f'; thud(.18);
+  const col = a.form === 2 ? '#ffc24a' : '#ffb01f'; thud(.18);
   add(24, t => { const k = ease(Math.min(1, t / 8)), al = 1 - t / 24; g.save(); g.globalAlpha = al; g.translate(a.x, GY); g.scale(1, .24); ring(0, 0, 86 * k, 5, col); ring(0, 0, 66 * k, 2, '#ffffff'); for (let i = 0; i < 8; i++) { const q = i * .785 + t / 12; line(Math.cos(q) * 66 * k, Math.sin(q) * 66 * k, Math.cos(q + 2.356) * 66 * k, Math.sin(q + 2.356) * 66 * k, 2, col); } g.restore(); }, null, 1);
 }
 
@@ -216,7 +216,7 @@ function linkDraw(a) { // sợi xích đang móc vào địch: võng theo trọn
 }
 
 /* ---------- sự kiện của chiêu ---------- */
-const KHI_VANG = ['rgba(255,120,10,.28)', '#ff9a1f', '#ffd24a', '#fff6d8'], KHI_XANH = ['rgba(50,120,255,.28)', '#3f8dff', '#8fd8ff', '#ffffff'];
+const KHI_VANG = ['rgba(255,120,10,.28)', '#ff9a1f', '#ffd24a', '#fff6d8'];
 function luongKhi(x0, y0, x1, y1, t, k, c) { // luồng khí: quầng mờ, nhiều sợi xoắn chập ở hai đầu, tia lửa trôi theo dòng
   const L = Math.hypot(x1 - x0, y1 - y0); if (L < 6) return; const nx = -(y1 - y0) / L, ny = (x1 - x0) / L, n = Math.max(4, L / 16 | 0);
   line(x0, y0, x1, y1, 20 * k, c[0]); line(x0, y0, x1, y1, 10 * k, c[0]);
@@ -362,7 +362,7 @@ function fire(a, e) {
   if (e.drop) add(3, () => { }, t => { if (t !== 2) return; const x = a.x + 90 * a.face; loe(x, GY - 24, 90); crack(x, true); if (grab(a, [38, 175, 8, 'down', 1])) { shake = 22; flash = 5; thud(1, true); rubble(tg.x, GY - 8, 14); tg.alt = 1; fling(tg, 5 * f, 9, { bounces: 2 }); } });
   if (e.chan) { dust(a.x + 34 * f, GY, 3 + 4 * e.chan, f, 5 + 2 * e.chan); dust(a.x - 30 * f, GY, 2 + 2 * e.chan, -f, 5); if (e.chan > 1) { shake = Math.max(shake, 7); crack(a.x + 34 * f); } } // chấn cước: dậm chân lúc phát kình
   if (e.phong) { const x0 = a.x + 66 * f, y0 = GY - 92 - (a.alt || 0); add(11, t => { g.save(); g.translate(x0, y0); g.scale(f, 1); g.globalAlpha = 1 - t / 11; for (let i = 0; i < 3; i++) arc(t * (9 + i * 5), 0, 20 + i * 10 + t * 2, 27 + i * 12 + t * 2, -58, 58, i ? '#ffd98a' : '#ffffff', 1); g.restore(); }); } // chưởng phong
-  if (e.song) { // Long Khí Đối Chưởng: khí từ hai tay chập lại thành một luồng qua hàng vòng, đẩy lùi luồng sét xanh của địch rồi xuyên thủng
+  if (e.song) { // Long Khí Đối Chưởng: khí từ hai tay chập lại thành một luồng vàng qua hàng vòng, ghim vào địch, đẩy lùi rồi nổ
     const [d0, d1] = e.song, BAN = 22, KET = BAN + 74, y1 = GY - 88, con = () => a.an === 'i' && !over; let cham = 0, giuDc = 0, nhip = 0, het = 0, X = 0;
     const tay = () => { const s = BODY[2].skel({ ...BASE[2], ...a.pose }, 2); return [s.hand, s.hand2].map(h => [a.x + h[0] * a.face, GY - a.alt + h[1]]); };
     const chap = () => a.x + a.face * (tg.hp > 0 && (tg.x - a.x) * a.face > 0 ? clamp((tg.x - a.x) * a.face * .45, 58, 130) : 130); // chỗ hai luồng chập lại
@@ -375,24 +375,21 @@ function fire(a, e) {
       if (t < BAN) { disc(cx, y1, u * (8 + t * .7), 'rgba(255,170,40,.4)'); disc(cx, y1, u * (3 + t * .35), '#fff6d8'); }
       const xe = t < BAN ? cx : cham ? X : dau(t), dai = Math.abs(xe - cx);
       if (t >= BAN) { luongKhi(cx, y1, xe, y1, t, 1.7, KHI_VANG); disc(cx, y1, 13 + Math.sin(t) * 2, 'rgba(255,220,130,.8)'); disc(cx, y1, 7, '#ffffff'); }
-      if (cham && t < KET && (tg.x - X) * f > 30) { // sét xanh của địch chống lại
-        const vx = tg.x - 24 * f; luongKhi(vx, y1, X, y1, t + 3, 1.1, KHI_XANH); for (let i = 0; i < 3; i++) bolt(vx, y1 + (i - 1) * 9, X, y1, i ? '#3f8dff' : '#8fd8ff'); const m = Math.min(3, Math.abs(vx - X) / 34 | 0); for (let i = 0; i < m; i++) vongKhi(vx - f * (((t * 1.6 + i * 34) % (m * 34)) + 6), y1, .8, '#1c4fae', '#7fd0ff', t + i); disc(vx, y1, 12, 'rgba(90,180,255,.5)'); disc(vx, y1, 6, '#e8f8ff');
-      }
       for (let i = 0; i < 10; i++) { const q = (i * 34 + t * 2.4) % 340; if (t >= BAN && q < dai) vongKhi(cx + q * f, y1, 1.15 + .2 * Math.sin(t * .5 + i), '#b8500c', '#ffc24a', t + i); } // vòng xếp hàng trôi theo luồng khí
       if (t < BAN) for (let i = 0; i < 6; i++) { const [x, y] = H[i & 1], q = clamp((t - 6 - (i >> 1) * 3) / 10, 0, 1); if (q > 0) vongKhi(lerp(x, cx, q), lerp(y, y1, q), .55 + q * .5, '#b8500c', '#ffc24a', t + i); }
-      if (cham && t < KET) { const r = 20 + 6 * Math.sin(t * 1.3); disc(X, y1, r * 1.9, 'rgba(255,200,90,.3)'); disc(X, y1, r, 'rgba(200,235,255,.75)'); disc(X, y1, r * .6, '#ffffff'); for (let i = 0; i < 7; i++) { const w = h1(i * 7 + (t >> 1) * 13) * 6.28, l = 26 + h1(i + t) * 46; line(X, y1, X + Math.cos(w) * l, y1 + Math.sin(w) * l, 3, i % 2 ? '#8fd8ff' : '#ffd94a'); } }
+      if (cham && t < KET) { const r = 20 + 6 * Math.sin(t * 1.3); disc(X, y1, r * 1.9, 'rgba(255,200,90,.3)'); disc(X, y1, r, 'rgba(255,226,138,.8)'); disc(X, y1, r * .6, '#ffffff'); for (let i = 0; i < 7; i++) { const w = h1(i * 7 + (t >> 1) * 13) * 6.28, l = 26 + h1(i + t) * 46; line(X, y1, X + Math.cos(w) * l, y1 + Math.sin(w) * l, 3, i % 2 ? '#fff6d8' : '#ffd94a'); } }
       g.restore();
     }, t => {
       if (het) return; if (!con()) { het = 1; return; }
       if (t % 5 === 0 && t < BAN) dust(a.x + rnd(-40, 40), GY, 2, 0, 5);
       if (t === BAN) { shake = 14; flash = 4; thud(.9, true); streaks(a); dust(a.x, GY, 12, -f, 10); }
       if (t < BAN || t > KET) return; const d = (tg.x - a.x) * f;
-      if (!cham && t < KET - 12 && d > 0 && (tg.alt || 0) < 130 && tg.hp > 0 && (dau(t) - tg.x) * f > -20) { cham = t; X = lerp(chap(), tg.x, .4); shake = 10; }
+      if (!cham && t < KET - 12 && d > 0 && (tg.alt || 0) < 130 && tg.hp > 0 && (dau(t) - tg.x) * f > -20) { cham = t; X = tg.x - 26 * f; shake = 10; }
       if (!cham) return; if (tg.hp <= 0) return;
-      X = lerp(chap(), tg.x - 26 * f, clamp(.4 + .6 * ((t - cham) / (KET - cham)) ** 1.6 + Math.sin(t * .7) * .035, 0, 1)); // giằng co rồi lấn dần về phía địch
+      X = tg.x - 26 * f; // đầu tia ghim vào người địch
       if (giuDc && t < KET) { BOPHIM.giu(tg); tg.alt = Math.max(0, tg.alt - 8); }
-      if ((t - cham) % 7 === 0 && nhip < 8 && t < KET) { nhip++; const mau = tg.hp; hurt(a, [d0, 9999, 0, 'soft', 0]); giuDc = tg.hp < mau && tg.an !== 'guard'; sparks(tg.x - 20 * f, y1, nhip % 2 ? '#8fd8ff' : '#ffd24a', 8); shake = 5 + nhip; thud(.25 + nhip * .06, true); }
-      if (t === KET) { shake = 26; flash = 8; thud(1, true); burstFx(tg.x, y1, 170, '#ffe9a8'); crack(tg.x, true); sparks(tg.x, y1, '#8fd8ff', 18); if (grab(a, [d1, 9999, 10, 'launch', 0])) rubble(tg.x, GY - 8, 14, f); }
+      if ((t - cham) % 7 === 0 && nhip < 8 && t < KET) { nhip++; const mau = tg.hp; hurt(a, [d0, 9999, 0, 'soft', 0]); giuDc = tg.hp < mau && tg.an !== 'guard'; sparks(tg.x - 20 * f, y1, nhip % 2 ? '#fff6d8' : '#ffd24a', 8); shake = 5 + nhip; thud(.25 + nhip * .06, true); }
+      if (t === KET) { shake = 26; flash = 8; thud(1, true); burstFx(tg.x, y1, 170, '#ffe9a8'); crack(tg.x, true); sparks(tg.x, y1, '#ffd24a', 18); if (grab(a, [d1, 9999, 10, 'launch', 0])) rubble(tg.x, GY - 8, 14, f); }
     });
   }
   if (e.phao) { // Long Luân Pháo: mười vòng xếp thành nòng trước hai chưởng, rồng vàng phóng xuyên qua, bay hết sân

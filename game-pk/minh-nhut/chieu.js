@@ -56,15 +56,22 @@
         thud(1); no(x, 1, bui[0], bui[2]); flash = 6; add(24, t => { const k = ease(t / 24); g.globalAlpha = 1 - t / 24; for (const [m, w, c] of [[1, 9, bui[2]], [1, 5, bui[1]], [.97, 2, '#ffffff'], [.64, 4, bui[1]]]) vanh(x, GY - 4, 240 * k * m, 40 * k * m, w, c); g.globalAlpha = 1; for (let i = 0; i < 6; i++) { const q = i * 1.047 + t * .25; sat(x + Math.cos(q) * 210 * k, GY - 20 - Math.sin(k * 3.1) * 60, 1.3, 1 - k, t * .6, true); } }); if (gan(x, 165, 200)) { trung(a, 262, { kind: 'launch', kb: 6, tu: x }); if (dm.hp > 0) fling(dm, 6 * Math.sign(dm.x - x || 1), 10, { bounces: 1 }); }
       } }) }],
       [22, P(A2, 'kj', 0, { torso: 28, tL: -62, kL: -20, tR: 68, kR: -14, aF: 30, fF: 50, x: 0 })]] },
-    wi: { n: 'Ngũ Luân Toả', k: [
-      [14, P(A2, 'u', 0), { say: 'Khoá!', dark: 80 }],
-      [72, P(A2, 'u', 1), { fn(a) { // năm vòng lớn trùm xuống quanh người, siết ba nhịp rồi nổ tung
-        const v = dm, x0 = v.x; let got = 0;
-        const V = (t, sau) => { if (t > 66) return; for (let i = 0; i < 5; i++) { const u = ease(clamp((t - i * 3) / 9, 0, 1)); if (!u) continue; const y1 = GY - v.alt * (got ? 1 : 0) - 14 - i * 24, y = lerp(-60, y1, u), siet = t > 18 ? 1 - .3 * Math.max(0, Math.sin((t - 18) / 15 * Math.PI)) : 1, rx = (62 + Math.sin(i * 1.3) * 6) * siet, ti = Math.sin(t * .12 + i) * .16; g.save(); g.translate(got ? v.x : x0, y); g.rotate(ti); g.lineCap = 'butt'; for (const [w, c] of [[13, '#1a0e0a'], [9, bui[2]], [6, bui[1]], [2, '#ffffff']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(0, 0, rx, rx * .26, 0, sau ? Math.PI : 0, sau ? Math.PI * 2 : Math.PI); g.stroke(); } g.restore(); } };
-        add(80, t => V(t, 1), () => { }, 1); add(80, t => V(t, 0), t => {
-          if (t === 13) { got = gan(x0, 90, 200) && trung(a, 30) ? 1 : 0; shake = 10; thud(.6); } if (!got || v.hp <= 0) return;
-          if (t < 66) { giu(v); v.x = lerp(v.x, x0, .2); v.alt = lerp(v.alt, 34, .1); if (t === 25 || t === 40 || t === 55) { trung(a, 40); shake = 10; sparks(...nguc(v), bui[1], 10); } }
-          if (t === 66) { flash = 7; shake = 22; thud(1); const c = nguc(v); trung(a, 122, { kind: 'launch', kb: 5 }); if (v.hp > 0) fling(v, 6 * a.face, 11, { bounces: 1 }); burstFx(...c, 150, bui[0]); add(26, q => { const k = ease(q / 26); for (let i = 0; i < 5; i++) { const n = i * 1.257 - 1.57; sat(c[0] + Math.cos(n) * 220 * k, c[1] + Math.sin(n) * 160 * k, 1.6, 1 - k, q * .5 + i, true); } }); }
+    wi: { n: 'Luân Từ Trường', k: [
+      [14, P(A2, 'u', 0), { say: 'Hút!', dark: 80 }],
+      [72, P(A2, 'u', 1), { fn(a) { // năm vòng rời tay bay quanh địch, từ trường giữa các vòng nhấc địch lên và giật liên tục rồi sập vào nổ
+        const v = dm, x0 = v.x, NO = 66, H = handOf(a); let got = 0, het = 0;
+        const tam = () => got ? nguc(v) : [x0, GY - 84], R = t => t > 58 ? lerp(104, 18, ease(clamp((t - 58) / 8, 0, 1))) : 104 + Math.sin(t * .2) * 6;
+        const V = (t, sau) => { if (het || t >= NO) return; const [cx, cy] = tam(), r = R(t), al = got ? 1 : clamp((NO - t) / 14, 0, 1), u = ease(clamp((t - 8) / 8, 0, 1));
+          g.save(); if (u > 0) { g.lineCap = 'butt'; g.setLineDash([16, 7]); g.lineDashOffset = -t * 3; // đường sức chạy từ đỉnh xuống chân, nửa sau vẽ sau lưng địch
+            for (let i = 0; i < 3; i++) for (const d of sau ? [-1] : [1]) for (const [w, c] of [[6, 'rgba(255,140,20,.3)'], [2, i % 2 ? '#fff6d8' : '#ffc24a']]) { const q = r * (.42 + i * .3) * u; g.globalAlpha = al * (.85 - i * .2); g.strokeStyle = c; g.lineWidth = w; for (const m of [-1, 1]) { g.beginPath(); g.ellipse(cx + m * q * .52, cy, q * .52, q * .78, 0, d > 0 ? 0 : Math.PI, d > 0 ? Math.PI : Math.PI * 2); g.stroke(); } }
+            g.setLineDash([]); } g.restore();
+          const N = []; for (let i = 0; i < 5; i++) { const w = i * 1.257 + t * .17, z = Math.sin(w), n = (i - 2) * .3, X = Math.cos(w) * r, Y = z * r * .34, k = ease(clamp((t - i) / 10, 0, 1)); N.push([lerp(H[0], cx + X * Math.cos(n) - Y * Math.sin(n), k), lerp(H[1], cy + X * Math.sin(n) + Y * Math.cos(n), k), z]); }
+          N.forEach(([x, y, z], i) => { if (z < 0 !== !!sau) return; sat(x, y, 1.25 + z * .3, al, t * .35 + i, true); if (got && t > 14 && (t + i * 3) % 6 < 3) bolt(x, y, cx, cy, i % 2 ? '#fff6d8' : VANG); }); };
+        add(NO, t => V(t, 1), () => { }, 1); add(80, t => V(t, 0), t => {
+          if (het) return; if (!got) { if (t >= 13 && t <= 40 && gan(x0, 90, 200) && trung(a, 30)) { got = t; shake = 10; thud(.6); } return; } // bước vào từ trường lúc nó còn mạnh cũng dính
+          if (v.hp <= 0) { het = 1; return; }
+          if (t < NO) { giu(v); v.x = lerp(v.x, x0, .2) + (t % 4 < 2 ? 1.2 : -1.2); v.alt = lerp(v.alt, 46, .1); if (t > got + 4 && t < 63 && (t - got) % 6 === 0) { trung(a, 15, { kind: 'soft' }); shake = 7; sparks(...nguc(v), bui[1], 7); } }
+          if (t === NO) { flash = 7; shake = 22; thud(1); const c = nguc(v); trung(a, 122, { kind: 'launch', kb: 5 }); if (v.hp > 0) fling(v, 6 * a.face, 11, { bounces: 1 }); burstFx(...c, 150, bui[0]); add(26, q => { const k = ease(q / 26); for (let i = 0; i < 5; i++) { const n = i * 1.257 - 1.57; sat(c[0] + Math.cos(n) * 220 * k, c[1] + Math.sin(n) * 160 * k, 1.6, 1 - k, q * .5 + i, true); } }); }
         });
       } }],
       [12, P(A2, 'u', 2)]] }
