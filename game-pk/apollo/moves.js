@@ -42,35 +42,29 @@ const A1 = {
   win: { n: 'Thắng', k: [[14, { ...UPB }], [90, { torso: -10, head: -10, aF: 40, fF: 128, aB: 20, fB: 110, laugh: 1 }, { say: 'Ha ha! Sáng rồi, dậy thôi!' }], [16, {}]] }
 };
 
-/* ================= dạng 2: Giáo Thần Mặt Trời ================= */
-const DRAW = { torso: -8, aF: -10, fF: 84, axA: 98, aB: 20, fB: 60, ...STEP }, LUNGE = { torso: 24, aF: 62, fF: 66, axA: 66, aB: -40, fB: -10, x: 32, ...WIDE }, OVER = { torso: -12, aF: 160, fF: 178, axA: 170, aB: 60, fB: 110 }, CUTD = { torso: 24, aF: 54, fF: 50, axA: 46, aB: -40, fB: 0, x: 22, ...WIDE }, THROW0 = { torso: -18, head: 6, aF: 150, fF: 190, axA: 112, aB: 60, fB: 80, ...WIDE }, THROW1 = { torso: 26, aF: 66, fF: 62, aB: -60, fB: -30, x: 20, ...WIDE, sp: 0 };
+/* ================= dạng 2: Solar Ascendant, Thần Giáo Thái Dương =================
+ * Tay sau (aB, fB) cầm giáo, tay trước (aF, fF) vịn cán khi có hai (xem vinGiao ở rig.js), hai: 0 thì tay trước tự do.
+ * Góc tay và axA tính theo thân. U, S+U, W+U, K+I nằm ở thaiduong.js. */
+const DRAW = { torso: -8, aB: -58, fB: 30, axA: 98, hai: 52, ...STEP }, LUNGE = { torso: 24, aB: 50, fB: 62, axA: 67, hai: 12, x: 32, ...WIDE }, OVER = { torso: -12, aB: 150, fB: 176, axA: 214, hai: 0, aF: 84, fF: 110 }, CUTD = { torso: 24, aB: 38, fB: 48, axA: 40, hai: 14, x: 22, ...WIDE };
+const THROW0 = { torso: -18, head: 6, aB: 128, fB: 184, axA: 108, hai: 0, aF: 88, fF: 100, ...WIDE }, THROW1 = { torso: 28, aB: 58, fB: 62, hai: 0, aF: -30, fF: 10, x: 20, ...WIDE, sp: 0 };
+const QUAT = { torso: 6, aB: 66, fB: 98, hai: 0, aF: -34, fF: 34 }; // múa giáo xoay tròn trước người
 const A2 = {
-  ...hurtSet({}),
-  idle: { loop: 1, f: () => ({}) }, run: { loop: 1, f: t => runPose(t, 24, 1) },
-  jump: { air: 1, k: [[8, { tL: -10, kL: -62, tR: 58, kR: -12, aB: -58, fB: -30, torso: 4, aF: 30, fF: 80, axA: 130 }], [18, { tL: 22, kL: -58, tR: 62, kR: -20, aB: -72, fB: -50, axA: 120 }], [14, { tL: -18, kL: -34, tR: 32, kR: 12, aB: -96, fB: -110, axA: 100 }]] },
-  guard: { k: [[1e9, { torso: -4, head: 2, aF: 50, fF: 84, axA: 172, aB: 34, fB: 84, tL: -34, kL: -6, tR: 40, kR: 10 }]] }, // giáo dựng đứng chắn trước người, hai tay giữ
+  ...hurtSet({ hai: 0, axA: 122 }),
+  idle: { loop: 1, f: t => { const s = Math.sin(t / 24), c = Math.sin(t / 24 - .8); return { torso: 3 + s * 1.2, head: -s * .8, aB: -30 + s * 1.6, fB: 46 + c * 1.6, axA: 103 - s * 1.4 }; } },
+  run: { loop: 1, f: t => { const s = Math.sin(t / 16), c = Math.sin(t / 16 - .9); return { torso: 20 + s * 1.5, head: -10, y: -34 - s * 4, tL: -34 + c * 3, kL: -60 + s * 3, tR: 14 + c * 2, kR: -30 + s * 3, fL: 34, fR: 26, aB: -44 + s * 2, fB: 30 + c * 2, axA: 78 - s * 2, hai: 36 }; } }, // thần mặt trời: lướt trên quầng nắng, giáo chĩa tới trước
+  jump: { air: 1, k: [[8, { tL: -10, kL: -62, tR: 58, kR: -12, torso: 4, aB: -20, fB: 60, axA: 128 }], [18, { tL: 22, kL: -58, tR: 62, kR: -20, aB: -10, fB: 74, axA: 118 }], [14, { tL: -18, kL: -34, tR: 32, kR: 12, aB: -30, fB: 50, axA: 100 }]] },
+  guard: { k: [[1e9, { torso: -4, head: 2, aB: 34, fB: 84, axA: 176, hai: 20, tL: -34, kL: -6, tR: 40, kR: 10 }]] }, // giáo dựng đứng chắn trước người, hai tay giữ
   j1: { n: 'Đâm Giáo', c: 1, k: [[3, DRAW], [3, { ...LUNGE, x: 20 }, { hit: [28, 200, 1], sp: 1 }], [6, { ...LUNGE, torso: 18, x: 20 }]] },
-  j2: { n: 'Quét Ngang', k: [[3, { torso: -10, aF: 100, fF: 140, axA: 180, aB: 10, fB: 50 }], [4, { ...CUTD, x: 16 }, { hit: [32, 190, 2], sp: 1 }], [6, { ...CUTD, axA: 30, x: 16 }]] },
-  j3: { n: 'Xoay Đốc Giáo', k: [[4, { torso: -6, aF: 40, fF: 90, axA: 200, aB: 20, fB: 70, x: 10 }], [6, { torso: 14, aF: 70, fF: 80, axA: 430, aB: -30, fB: 20, x: 20, ...STEP }, { hit: [36, 180, 3], sp: 1 }], [7, { torso: 10, aF: 60, fF: 70, axA: 440, x: 20 }]] },
-  j4: { n: 'Đột Kích Rạng Đông', k: [[6, { ...DRAW, torso: 10, ...CROUCH }], [5, { ...LUNGE, torso: 30, x: 60 }, { hit: [60, 220, 11, 'launch'], sp: 1, ray: 1 }], [13, { ...LUNGE, x: 60 }]] },
-  sj: { n: 'Quét Trụ', k: [[5, { torso: 14, ...CROUCH, aF: 60, fF: 120, axA: 150, aB: 20, fB: 60 }], [5, { torso: 26, ...CROUCH, aF: 40, fF: 46, axA: 62, aB: -50, fB: -20, x: 16 }, { hit: [42, 200, 5, 'down'], sp: 1, sweep: 1 }], [12, { torso: 22, ...CROUCH, aF: 44, fF: 50, axA: 70, x: 16 }]] },
-  wj: { n: 'Bình Minh Thăng', air: 1, k: [[4, { torso: 16, ...CROUCH, aF: 10, fF: 40, axA: 20 }], [6, { torso: -14, aF: 158, fF: 170, axA: 176, aB: -30, fB: 0, x: 18, tL: 10, kL: -50, tR: 40, kR: -10 }, { upper: [52, 1], sp: 1 }], [16, { torso: -8, aF: 150, fF: 166, axA: 180, x: 18, tL: 10, kL: -60, tR: 50, kR: -20 }]] },
-  kj: { n: 'Bổ Giáo', air: 1, k: [[6, { ...OVER, tL: 20, kL: -60, tR: 50, kR: -40 }], [8, { torso: 30, aF: 44, fF: 38, axA: 30, aB: -60, fB: -30, tL: -10, kL: -60, tR: 40, kR: -20, x: 16 }, { hit: [52, 190, 7, 'down'], sp: 1 }], [9, { torso: 20, aF: 34, fF: 40, axA: 40, tR: 40, kR: 10, tL: -18, kL: -40, x: 16 }]] },
-  // U: Piercing Ray, đâm thẳng một đường dài, xuyên giáp
-  u: { n: 'Piercing Ray', k: [[9, { ...DRAW, torso: 2, ...WIDE, x: -10 }, { charge: 9 }], [5, { ...LUNGE, x: 44, shout: 1 }, { pierce: 1 }], [16, { ...LUNGE, torso: 18, x: 44 }]] },
-  // S+U: Dawn Dash, hoá tia sáng lướt xuyên qua đối thủ, chém ngược
-  su: { n: 'Dawn Dash', k: [[6, { ...DRAW, torso: 20, ...CROUCH }, { charge: 6 }], [9, { ...LUNGE, al: 0 }, { dawn: 1 }], [4, { torso: -10, aF: 90, fF: 140, axA: 190, aB: 20, fB: 50, ...STEP }, { turn: 1 }], [5, { ...CUTD, x: 14, shout: 1 }, { back: 1, sp: 1 }], [13, { ...CUTD, axA: 34, x: 14 }]] },
-  // W+U: Helios Strike, nhảy lên phóng giáo xuống như sao băng
-  wu: { n: 'Helios Strike', air: 1, k: [[6, { torso: 14, ...CROUCH, aF: 20, fF: 50, axA: 100 }, { leap: 1 }], [12, { ...THROW0, axA: 70, tL: 20, kL: -60, tR: 50, kR: -40, shout: 1 }], [5, { ...THROW1, torso: 34, aF: 40, fF: 34, tL: 0, kL: -60, tR: 40, kR: -30 }, { helios: 1 }], [26, { ...THROW1, torso: 12, aF: 40, fF: 70, tL: -18, kL: -34, tR: 32, kR: 12 }], [8, {}]] },
+  j2: { n: 'Quét Ngang', k: [[3, { torso: -10, aB: 96, fB: 140, axA: 186, hai: 14 }], [4, { ...CUTD, x: 16 }, { hit: [32, 190, 2], sp: 1 }], [6, { ...CUTD, axA: 22, x: 16 }]] },
+  j3: { n: 'Hồi Giáo Xoay', k: [[8, { ...QUAT, torso: -4, aB: 74, fB: 104, axA: 188, quay: -360, x: 10 }, 0, { nhip: 'vao' }], [6, { ...QUAT, torso: 14, axA: 58, x: 20, ...STEP }, { hit: [36, 180, 3], sp: 1 }], [6, { ...QUAT, torso: 10, axA: 52, x: 20 }]] }, // theo đà cú quét trước: vòng xuống, ra sau, qua đầu rồi bổ tới
+  j4: { n: 'Đột Kích Rạng Đông', k: [[6, { ...DRAW, torso: 10, axA: 82, ...CROUCH }], [5, { ...LUNGE, torso: 30, axA: 60, x: 60 }, { hit: [60, 220, 11, 'launch'], sp: 1, ray: 1 }], [13, { ...LUNGE, x: 60 }]] },
+  sj: { n: 'Quét Trụ', k: [[5, { torso: 14, ...CROUCH, aB: 10, fB: 70, axA: 176, hai: 20 }], [5, { torso: 26, ...CROUCH, aB: 34, fB: 46, axA: 50, hai: 14, x: 16 }, { hit: [42, 200, 5, 'down'], sp: 1, sweep: 1 }], [12, { torso: 22, ...CROUCH, aB: 34, fB: 48, axA: 56, hai: 14, x: 16 }]] },
+  wj: { n: 'Bình Minh Thăng', air: 1, k: [[4, { torso: 16, ...CROUCH, aB: 0, fB: 34, axA: 26, hai: 14 }], [6, { torso: -14, aB: 140, fB: 168, axA: 186, hai: 0, aF: -20, fF: 20, x: 18, tL: 10, kL: -50, tR: 40, kR: -10 }, { upper: [52, 1], sp: 1 }], [16, { torso: -8, aB: 136, fB: 166, axA: 192, hai: 0, aF: -10, fF: 40, x: 18, tL: 10, kL: -60, tR: 50, kR: -20 }]] },
+  kj: { n: 'Bổ Giáo', air: 1, k: [[6, { ...OVER, tL: 20, kL: -60, tR: 50, kR: -40 }], [8, { torso: 30, aB: 40, fB: 46, axA: 26, hai: 14, tL: -10, kL: -60, tR: 40, kR: -20, x: 16 }, { hit: [52, 190, 7, 'down'], sp: 1 }], [9, { torso: 20, aB: 34, fB: 44, axA: 36, hai: 14, tR: 40, kR: 10, tL: -18, kL: -40, x: 16 }]] },
   // I (1 vạch): Sunspear Throw, ném xuyên thấu rồi triệu hồi
-  i: { n: 'Sunspear Throw', k: [[12, THROW0, { say: 'Xuyên!', charge: 12 }], [5, { ...THROW1, shout: 1 }, { spear: 1 }], [22, { ...THROW1, torso: 16 }], [8, { torso: -6, aF: 90, fF: 100, aB: -40, fB: 0, sp: 0, ...STEP }, { recall: 1 }], [12, { torso: -10, aF: 80, fF: 110, axA: 150, aB: -40, fB: 0, ...STEP }]] },
-  si: { n: 'Sunrise Execution', k: [[2, {}, { ultStart: 1 }], [10, {}]] },
-  dash: { n: 'Lướt Rạng Đông', k: [[2, { torso: 28, ...CROUCH, axA: 60 }], [8, { torso: 40, head: -20, tL: -58, kL: -76, tR: 60, kR: 20, aF: 30, fF: 46, axA: 48, aB: -80, fB: -70, al: .8 }, { blink: 1 }], [4, { torso: 10 }]] },
-  win: { n: 'Thắng', k: [[14, { ...OVER }], [90, { torso: -4, head: -6, aF: 40, fF: 80, axA: 176, aB: -40, fB: 30 }, { say: 'Mặt trời lên thì bóng tối phải quỳ.' }], [16, {}]] }
+  i: { n: 'Sunspear Throw', k: [[12, THROW0, { say: 'Xuyên!', charge: 12 }], [5, { ...THROW1, shout: 1 }, { spear: 1 }], [22, { ...THROW1, torso: 16 }], [8, { torso: -6, aB: 76, fB: 92, sp: 0, hai: 0, ...STEP }, { recall: 1 }], [12, { torso: -10, aB: 62, fB: 100, axA: 150, hai: 0, ...STEP }]] },
+  si: { n: 'Nine Suns – Genesis Blast', k: [[2, {}, { ultStart: 1 }], [10, {}]] },
+  dash: { n: 'Lướt Rạng Đông', k: [[2, { torso: 28, ...CROUCH, aB: -50, fB: 10, axA: 70 }], [8, { torso: 40, head: -20, tL: -58, kL: -76, tR: 60, kR: 20, aB: -60, fB: -20, axA: 54, hai: 44, al: .8 }, { blink: 1 }], [4, { torso: 10 }]] },
+  win: { n: 'Thắng', k: [[14, { ...OVER, axA: 190 }], [90, { torso: -4, head: -6, aB: 44, fB: 78, axA: 182, hai: 0, aF: -14, fF: 26 }, { say: 'Mặt trời lên thì bóng tối phải quỳ.' }], [16, {}]] }
 };
-
-/* ảnh mẫu cầm giáo tay sau, cung tay trước: các dáng trên viết theo tay trước nên đổi hai tay cho nhau, tay cầm cung giữ gần thân */
-{ const swap = p => { const q = { ...p }; if (p.aF !== undefined || p.fF !== undefined) { q.aB = p.aF ?? 40; if (q.aB > 36 && q.aB < 104) q.aB -= 22; q.fB = Math.max(q.aB, p.fF ?? 70); } else { delete q.aB; delete q.fB; }
-    if (p.aB !== undefined || p.fB !== undefined) { q.aF = 2 + (p.aB ?? 0) * .4; q.fF = 34 + (p.fB ?? 0) * .35; } else { delete q.aF; delete q.fF; } return q; };
-  for (const n in A2) { const m = A2[n]; if (m.f) { const f = m.f; m.f = t => swap(f(t)); } else if (m.k) m.k = m.k.map(k => [k[0], swap(k[1]), ...k.slice(2)]); }
-  A2.win.k[1][1] = { head: -6 }; }
+A2.lose.k.forEach((k, i) => { k[1].hao = [.6, .25, 0][i]; }); // thua: hào quang tắt dần

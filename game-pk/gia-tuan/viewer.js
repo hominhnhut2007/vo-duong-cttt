@@ -22,7 +22,7 @@ class Actor {
       this.i++; this.ft = 0;
       if (this.i >= a.k.length) {
         if (a.next) this.play(a.next);
-        else { this.x = clamp(this.x + this.pose.x * this.face, 70, W - 70); this.pose = { ...this.pose, x: 0 }; this.play('idle'); }
+        else { this.x = clamp(this.x + this.pose.x * SPRK * this.face, 70, W - 70); this.pose = { ...this.pose, x: 0 }; this.play('idle'); }
         return this.step();
       }
       this.from = this.pose; if (a.k[this.i][2]) fire(this, a.k[this.i][2]);
@@ -32,7 +32,7 @@ class Actor {
     if (a.air) this.pose.air = true;
   }
   still() { // đã về dáng đứng: vẽ đúng ảnh mẫu từng điểm ảnh
-    const own = (((window.CHINH || {}).tuan || {})[this.form] || {}).idle; return !own && this.an === 'idle' && (this.pose.cube ?? 1) > .5 && BODY.near(this.pose, vform(this));
+    const own = (((window.CHINH || {}).tuan || {})[this.form] || {}).idle; return !own && this.an === 'idle' && (this.pose.cube ?? 1) > .5 && (window.MOTION ? MOTION.hold(this, BODY.near(this.pose, vform(this))) : BODY.near(this.pose, vform(this)));
   }
   draw(tint, alpha) {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;
@@ -49,7 +49,7 @@ let T = 0, me, dm, fx = [], dark = 0, flash = 0, shake = 0, combo = 0, comboT = 
 const GAP = { 1: 140, 2: 160 };
 function reset(form = 1, dream) { if (dream) DREAM = dream; theme(form, DREAM); if (form === 2) dreamStage(); ult = null; cam.t = 0; over = 0; warned = ''; fx = []; dark = flash = shake = stop = combo = 0; buf = null; cut = null; me = new Actor(220, 1, form); dm = new Actor(me.x + GAP[form], -1, 1); say(''); $('name').textContent = ''; buttons(); }
 function say(s, t = 90) { $('say').textContent = s; sayT = s ? t : 0; }
-const add = (life, draw, tick, under) => fx.push({ t: 0, life, draw, tick, under });
+const add = (life, draw, tick, under) => fx.push(BOPHIM.goi({ t: 0, life, draw, tick, under }));
 const foeOf = a => a === dm ? me : dm;
 const pop = (t, life) => clamp(Math.min(t / 6, (life - t) / 6), 0, 1);
 
@@ -61,6 +61,7 @@ function sparks(x, y, c = '#dff6ff', n = 9) {
 function hurt(a, spec, tag) {
   let [dmg, range, kb, kind, all] = spec;
   const A = a === dm ? dm : me, v = A === me ? dm : me, d = (v.x - a.x) * a.face; if ((all ? Math.abs(d) : d) < (all ? 0 : -40) || Math.abs(d) > range || over || ult && tag !== 'ult') return;
+  if (kind === 'burn') { v.hp = Math.max(1, v.hp - dmg); const X = v.x; return add(30, t => num(dmg, X + 16, GY - 120 - t * .6, 2)); }
   const soft = kind === 'soft'; if (soft) kind = 0;
   if (v.an === 'down' && !kind && !all) return;
   if (v.an === 'dash' || (v === me && cut) || (v.pose.al ?? 1) < .05 || v.brk > 0) return;
@@ -75,7 +76,7 @@ function hurt(a, spec, tag) {
   if (v.hp <= 0) kind = v.form === 1 ? 'launch' : 'lose';
   v.face = all ? (v.x > a.x ? -1 : 1) : -a.face;
   v.x = clamp(v.x - kb * 1.6 * v.face, 80, W - 70);
-  if (kind === 'stun') { v.play('stun'); kind = 0; } else if (!soft || FREE.includes(v.an)) v.play(kind || 'hit');
+  if (kind === 'stun') { v.play('stun'); if (a.stunPlus || A.stunPlus) v.choangT = 120; kind = 0; } else if (!soft || FREE.includes(v.an)) v.play(kind || 'hit');
   const heavy = impact(v, a, dmg, kind, soft); stop = soft ? 0 : heavy; if (A === me) { combo++; comboT = 90; }
   if (v.hp <= 0) { over = 150; buf = null; say(v === me ? 'Hết hiệp' : 'K.O.', 140); }
 }
@@ -234,10 +235,10 @@ function canCancel(n) { // nối đòn đang đánh sang chiêu khác
   return (jab || sp) && (n === 'dash' || n === 'wj' || SP.includes(n) || ['i', 'si'].includes(n));
 }
 const aim = () => { if (Math.abs(dm.x - me.x) > 20) me.face = dm.x > me.x ? 1 : -1; };
-const settle = () => { me.x = clamp(me.x + me.pose.x * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0 }; };
+const settle = () => { me.x = clamp(me.x + me.pose.x * SPRK * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0 }; };
 function act(n) {
   if (cut || over || ult) return; const free = FREE.includes(me.an);
-  if (n === 'tf') { // J+K (hoặc S+I): bấm cùng lúc nên cho phép khi vừa bật nhảy hoặc vừa ra cú đấm đầu
+  if (n === 'tf') { // J+K: bấm cùng lúc nên cho phép khi vừa bật nhảy hoặc vừa ra cú đấm đầu
     const justJ = me.an === 'j1' && me.t < 9, justK = me.an === 'jump' && me.t < 12;
     return free || justJ || justK || canCancel('i') ? transform() : undefined;
   }
@@ -281,10 +282,7 @@ addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; const k = code(e), first = !key[k]; key[k] = 1; if (!first) return;
   if (k === '1') reset(1); if (k === '2') reset(2, 'hero'); if (k === '4') reset(2, 'adam'); if (k === 'T') toggleSlow(); if (k === '3') fill(); if (k === 'B') toggleBot(); if (cut || over || ult) return;
   if (k === 'L') act('dash');
-  if (k === 'J') { if (key.K && me.form === 1) act('tf'); else act(key.S ? 'sj' : 'j'); }
-  if (k === 'U') act(key.W ? 'wu' : key.S ? 'su' : 'u');
-  if (k === 'I') act(key.S ? (me.form === 1 ? 'tf' : 'si') : key.W ? 'wi' : 'i');
-  if (k === 'K') { if (key.J && me.form === 1) act('tf'); else if (FREE.includes(me.an) && !cut) { me.vy = 8.4; go('jump'); } }
+  if ('JUIK'.includes(k)) BOPHIM.nut(k, key, act, () => { if (FREE.includes(me.an) && !cut) { me.vy = 8.4; go('jump'); } });
 });
 addEventListener('keyup', e => { key[code(e)] = 0; });
 addEventListener('blur', () => { for (const k in key) key[k] = 0; });

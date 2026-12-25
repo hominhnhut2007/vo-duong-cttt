@@ -138,7 +138,7 @@ window.AM = (() => {
   /* ---------- tiếng ra đòn riêng của ba người chưa có tiếng ---------- */
   const VOICE_OF = {
     khuong: (m, an, k, e) => { if (m.form === 2 && /^(j\d|sj|su|u)$/.test(an)) play('oan', { x: m.x, v: .8, p: an === 'su' ? .8 : 1 }); return /^(u|i|wu|wi|si|su|cs)$/.test(an) ? ['kiemkhi', .85, an === 'i' || an === 'si' ? .75 : an === 'u' ? 1.1 : .9] : ['kiem', an === 'j3' ? .6 : .85, an === 'j3' ? 1.3 : an === 'j4' || an === 'kj' ? .8 : 1]; },
-    long: (m, an) => an === 'wu' || an === 'u' && m.form === 2 || an === 'i' && m.form === 1 || an === 'phan' ? ['rong', an === 'wu' ? .55 : .42, an === 'u' ? 1.25 : 1] : an === 'hut' || an === 'i' || an === 'wi' || an === 'su' && m.form === 2 ? ['hut', .7, 1] : ['con', .9, an === 'j3' || an === 'kj' ? .8 : an === 'su' ? .7 : 1],
+    long: (m, an) => m.form === 2 && an !== 'si' ? (an === 'wu' || an === 'ki' ? ['no', .5, 1.2] : /^(u|su|phan|i|wi|ku)$/.test(an) ? ['hut', .7, an === 'u' || an === 'ku' ? 1.35 : 1] : ['chem', .8, .85]) : an === 'wu' || an === 'u' && m.form === 2 || an === 'i' && m.form === 1 || an === 'phan' ? ['rong', an === 'wu' ? .55 : .42, an === 'u' ? 1.25 : 1] : an === 'hut' || an === 'i' || an === 'wi' || an === 'su' && m.form === 2 ? ['hut', .7, 1] : ['con', .9, an === 'j3' || an === 'kj' ? .8 : an === 'su' ? .7 : 1],
     nhiem: (m, an) => {
       const two = m.form === 2; if (two && !/^(j[123]|wi)$/.test(an)) play('set', { x: m.x, v: .55 });
       if (an === 'wi') return two ? ['set', .9, .7] : ['sut', .9, 1]; if (two && an === 'u') return ['to', .9, 1]; if (two && /^(wu|su|boom)$/.test(an)) return ['gai', .75, 1];

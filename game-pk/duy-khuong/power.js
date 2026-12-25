@@ -50,7 +50,7 @@ function impact(v, a, dmg, kind, soft) {
 }
 function stepPower() {
   for (const a of [me, dm]) {
-    if (a.hurtT) a.hurtT--;
+    buocBong(a); if (a.hurtT) a.hurtT--;
     if (a.slide) { a.x = clamp(a.x + a.slide, 70, W - 70); a.slide *= .8; if (Math.abs(a.slide) < .4) a.slide = 0; else if (T % 3 === 0) dust(a.x, GY, 2, -Math.sign(a.slide), 5); }
   }
   if (cam.t > 0) cam.t--;
@@ -127,60 +127,6 @@ function wyrmDraw(d, pal, t) {
   g.restore(); DR.body = keep;
 }
 /* ================= DẠNG 2 ================= */
-/* Quỷ Thủ Trồi Đất. Đất nhô lên chạy về phía địch, bàn tay DEEKAY khổng lồ trồi lên tóm địch đập qua đập lại rồi quăng */
-KIT.gcGrab = a => {
-  const v = foe(a), f = a.face, bx = clamp(v.x, 60, W - 60), x0 = a.x + f * 80, LEN = 150, SW = [0, -1.3, 0, 1.3, 0, -1.3, 0, 1.45];
-  let rise = 0, held = 0, out = 0, th = 0, step = 0, st = 0, fling = 0, bump = 0;
-  const tip = () => [bx + Math.sin(th) * LEN * Math.min(1, rise), GY - Math.cos(th) * LEN * Math.min(1, rise)];
-  add(110, t => {
-    if (out && !fling) return;
-    if (t < 12) { const x = lerp(x0, bx, t / 12); for (let i = 0; i < 3; i++) disc(x - f * i * 14, GY - 4 - Math.sin(t / 2 + i) * 3, 8 - i * 2, i % 2 ? '#8f8474' : '#b59ecf'); return; } // ụ đất chạy dưới mặt đất
-    if (rise <= 0) return; const [tx, ty] = tip(), k = Math.min(1, rise);
-    g.save(); g.translate(Math.round(bx), GY); g.scale(SPRK * 1.6, SPRK * 1.6); tentacle(0, 16, (tx - bx) / (SPRK * 1.6), (ty - GY) / (SPRK * 1.6), 1, th < 0 ? -1 : 1, held ? 0 : .8 * (1 - k * .5), 1, -Math.PI / 2 + th); g.restore();
-    disc(bx, GY + 2, 22, '#2d203c'); for (let i = 0; i < 5; i++) disc(bx - 24 + i * 12, GY - 2, 6, i % 2 ? '#8f8474' : '#b59ecf'); // miệng hố
-  }, t => {
-    if (out) return;
-    if (t === 12) { shake = 12; crack(bx, 1); dust(bx, GY, 14, 0, 10); debris(bx, GY - 6, 10, '#8f8474');
-      if (Math.abs(v.x - bx) < 70 && v.alt < 90 && v.an !== 'down') { held = 1; hitFrom(a, [10, 900, 0], 0, bx - 30 * f); } }
-    if (t < 12) return; rise = Math.min(1.2, rise + .2);
-    if (!held) { if (t > 30) { out = 1; if (a.an === 'sj') { a.i = 2; a.ft = 1e9; } } return; }
-    if (a.an !== 'sj' || over) { out = 1; return; } // bị ngắt thì tay buông
-    if (t < 20) { const [tx, ty] = tip(); v.x = clamp(tx, 60, W - 60); v.alt = Math.max(0, GY - ty - 40); return; }
-    st++; const from = SW[step], to = SW[Math.min(SW.length - 1, step + 1)], u = ease(Math.min(1, st / 6)); th = lerp(from, to, u);
-    const [tx, ty] = tip(); v.x = clamp(tx, 60, W - 60); v.alt = Math.max(0, GY - ty - 40); if (v.an !== 'hit') v.play('hit');
-    if (st >= 6) { st = 0; step++;
-      if (Math.abs(to) > 1) { bump++; const last = step >= SW.length - 1; shake = last ? 14 : 7; crack(v.x, 0); dust(v.x, GY, 12, 0, 9); debris(v.x, GY - 6, 8, '#8f8474');
-        if (last) { fling = 1; out = 1; v.alt = 0; hitFrom(a, [48, 900, 16, 'launch'], 0, bx); blast(v.x, GY - 40, 80, PAL.chu, { lite: 1 }); if (a.an === 'sj') { a.i = 2; a.ft = 1e9; } }
-        else { hitFrom(a, [18, 900, 0], 0, bx); sparks(v.x, GY - 30, '#b47ff0', 10); } } }
-  });
-};
-/* K+J: Deploy. Xúc tu cuộn thành mũi khoan, lao xuống như tên lửa, nổ hố và cột lửa */
-KIT.cocoon = a => { // khói nguyền cuộn kín quanh người, xoay tròn như mũi khoan rồi lao xuống
-  const f = a.face; let ang = 0, spd = 0;
-  add(60, t => { if (a.an !== 'kj' || a.i > 6) return;
-    const cx = a.x + f * (a.pose.x || 0) * SPRK, cy = GY + ((a.pose.y || 0) - 150) * SPRK, k = Math.min(1, t / 10), R0 = 58;
-    if (a.i >= 1) for (let j = 0; j < 4; j++) { g.save(); g.globalAlpha = .35 - j * .07; arc(cx, cy, R0 + 10 + j * 8, 4, (ang * 57 + j * 50) % 360, (ang * 57 + j * 50 + 120) % 360, '#b47ff0'); g.restore(); } // vệt xoay
-    for (const pass of [0, 1, 2]) for (let band = 0; band < 3; band++) for (let i = 0; i < 44; i++) { // ba dải khói nguyền quấn xoắn ốc quanh thân
-      const u = i / 44, n = ang + u * 6.6 + band * 2.09, r = R0 * Math.sqrt(1 - Math.pow(2 * u - 1, 2)) * k + 10, x = cx + Math.cos(n) * r * (a.i >= 1 ? 1 : .8), y = cy - R0 * .9 + u * R0 * 1.8 * k + Math.sin(n) * 5, front = Math.sin(n) > 0, w = 5 + Math.sin(u * 9 + band * 2 - ang) * 3; if (!front && a.i < 1) continue;
-      if (pass === 0) disc(x, y, w + 3, '#150a2a'); else if (pass === 1) disc(x, y, w, front ? '#6438b0' : '#2a1553'); else if (front && w > 5) disc(x - 1, y - 2, w * .45, i % 5 ? '#8c5de0' : '#d9b8ff'); }
-    if (a.i === 6) for (let i = 0; i < 12; i++) { const b = Math.PI * (f > 0 ? 1.2 : 1.8) + rnd(-.4, .4), r = rnd(30, 120); disc(cx - f * r * .6, cy - r, 10 - r / 14, ['#e7c9fe', '#a960fd', '#983ffd', '#9455db'][i % 4]); } // lửa khi lao xuống
-  }, () => { spd = a.i >= 1 ? Math.min(.9, spd + .08) : .15; ang += spd; });
-};
-KIT.deploy = a => {
-  if (a.from) a.from = { ...a.from, rot: 0 }; a.pose = { ...a.pose, rot: 0 }; // hết xoay, đứng thẳng lại không quay ngược
-  const v = foe(a), f = a.face, cx = clamp(a.x + f * (a.pose.x + 180) * SPRK, 30, W - 30); let col = 0, hitC = 0, wave = [0, 0];
-  shake = 16; punch(.07, 14, cx, GY - 60); crack(cx, 1); debris(cx, GY - 6, 7, '#4a3f5e'); blast(cx, GY - 30, 105, PAL.chu, { lite: 1 });
-  if (Math.abs(v.x - cx) < 130 && v.alt < 100 && v.an !== 'down') { hitC = 1; hitFrom(a, [70, 900, 10, 'launch'], 0, cx - 30 * f); }
-  const rocks = Array.from({ length: 12 }, () => ({ x: cx + rnd(-30, 30), y: GY - 10, vx: rnd(-6, 6), vy: rnd(-14, -7) }));
-  add(70, t => { g.fillStyle = `rgba(15,9,21,${.6 * (1 - t / 70)})`; g.fillRect(Math.round(cx - 90), GY - 2, 180, 8); }, null, 1); // hố
-  add(56, t => {
-    for (const s0 of [-1, 1]) { const r = t * 16; if (r < 420) { g.save(); g.globalAlpha = Math.max(0, 1 - r / 420); arc(cx + s0 * r, GY, 26, 34, s0 > 0 ? -90 : 90, s0 > 0 ? 0 : 180, '#983ffd'); g.restore(); } } // sóng xung kích
-    for (const p of rocks) { const q = Math.min(t, 40); disc(p.x + p.vx * q, Math.min(GY - 4, p.y + p.vy * q + .5 * .7 * q * q), 5, '#47325e'); }
-  }, t => {
-    for (const [i, s0] of [[0, -1], [1, 1]]) { const r = t * 16; if (!hitC && !wave[i] && Math.abs(v.x - (cx + s0 * r)) < 26 && v.alt < 60 && v.an !== 'down') { wave[i] = 1; hitC = 1; hitFrom(a, [45, 900, 8, 'launch'], 0, cx); } }
-    if (col < 2 && t % 8 === 4 && Math.abs(v.x - cx) < 60 && v.alt > 0) { col++; hitFrom(a, [10, 900, 0], 0, cx - 30 * f); }
-  });
-};
 /* U: Computer Use. Con trỏ cam kéo thả địch như kéo cửa sổ, quăng qua lại rồi thả rơi */
 function bigCursor(x, y, s, c = '#9455db') {
   const R0 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 6, 6, 3, 3]; g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(s, s);
@@ -233,61 +179,3 @@ KIT.subs = a => {
 
 
 function bolt(x0, y0, x1, y1, c, w) { let px = x0, py = y0; const n = 6; for (let i = 1; i <= n; i++) { const u = i / n, x = lerp(x0, x1, u) + (i < n ? rnd(-12, 12) : 0), y = lerp(y0, y1, u) + (i < n ? rnd(-12, 12) : 0); line(px, py, x, y, w, c); px = x; py = y; } }
-
-/* U dạng 2: DEEKAY: Mũi Khoan Nguyền. Khói DEEKAY quấn quanh Khương thành mũi khoan nằm ngang, lao cày qua sân, ghim địch vào mũi khoan, cú thúc cuối nổ văng địch */
-const DRL = {};
-function drillDraw(cx, cy, dx, dy, k, spin, al) { // dx, dy: hướng mũi khoan; k: độ dài 0..1; vẽ nửa độ phân giải cho hạt pixel to, mép cứng
-  if (!DRL.c) { DRL.c = document.createElement('canvas'); DRL.c.width = W / 2; DRL.c.height = H / 2; DRL.q = DRL.c.getContext('2d'); }
-  const q = DRL.q; q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, W / 2, H / 2); q.setTransform(.5, 0, 0, .5, 0, 0);
-  const L = 230 * k, R0 = 74, X0 = -60; q.save(); q.translate(cx, cy); q.rotate(Math.atan2(dy, dx));
-  q.fillStyle = '#1c0f2b'; q.beginPath(); q.moveTo(X0 - 8, -R0 - 6); q.lineTo(L + 14, 0); q.lineTo(X0 - 8, R0 + 6); q.quadraticCurveTo(X0 - 40, 0, X0 - 8, -R0 - 6); q.fill(); // viền
-  const gr = q.createLinearGradient(0, -R0, 0, R0); gr.addColorStop(0, '#b47bf5'); gr.addColorStop(.35, '#9455db'); gr.addColorStop(1, '#3a106a');
-  q.fillStyle = gr; q.beginPath(); q.moveTo(X0, -R0); q.lineTo(L, 0); q.lineTo(X0, R0); q.quadraticCurveTo(X0 - 30, 0, X0, -R0); q.fill();
-  q.save(); q.beginPath(); q.moveTo(X0, -R0); q.lineTo(L, 0); q.lineTo(X0, R0); q.quadraticCurveTo(X0 - 30, 0, X0, -R0); q.clip();
-  for (let i = -2; i < 12; i++) { const x = X0 + ((i * 34 + spin * 34) % 34 + 34) % 34 + i * 34 - 34; q.fillStyle = '#44137b'; q.beginPath(); q.moveTo(x, -R0 - 4); q.lineTo(x + 14, -R0 - 4); q.lineTo(x + 44, R0 + 4); q.lineTo(x + 30, R0 + 4); q.fill(); // rãnh xoắn
-  }
-  q.fillStyle = 'rgba(234,207,255,.3)'; q.fillRect(X0, -R0 * .62, L - X0, 8); q.restore();
-  q.fillStyle = '#f2e0ff'; q.beginPath(); q.moveTo(L - 34, -10); q.lineTo(L + 12, 0); q.lineTo(L - 34, 10); q.fill(); // mỏ nhọn ở mũi
-  q.restore();
-  g.save(); g.globalAlpha = al; g.imageSmoothingEnabled = false; g.drawImage(DRL.c, 0, 0, W / 2, H / 2, 0, 0, W, H); g.restore();
-}
-KIT.kdrill = a => {
-  const v = foe(a), f = a.face; let ang = 0, spin = 0, pin = 0, n = 0, out = 0, launched = 0, th = 0, endT = 0;
-  const ghosts = [], trail = [], ink = [];
-  const C = () => [a.x + f * (a.pose.x || 0) * SPRK, GY + ((a.pose.y || 0) - 118) * SPRK];
-  const dirv = () => [f * Math.cos(th), -Math.sin(th)];
-  const len = () => a.an !== 'u' || out ? 0 : a.i === 0 ? 0 : a.i === 1 ? ease(Math.min(1, a.ft / 12)) : a.i === 4 ? Math.max(0, 1 - a.ft / 8) : 1;
-  const tip = () => { const [cx, cy] = C(), [dx, dy] = dirv(), k = len(); return [cx + dx * 230 * k, cy + dy * 230 * k]; };
-  add(120, t => { // dưới hai võ sĩ: rãnh cày trên sàn
-    for (const p of trail) { const q = t - p.t; if (q > 60) continue; g.fillStyle = `rgba(18,8,30,${.7 * (1 - q / 60)})`; g.fillRect(Math.round(p.x - 12), GY - 3, 24, 7); if (q < 14) { g.fillStyle = `rgba(156,72,253,${1 - q / 14})`; g.fillRect(Math.round(p.x - 12), GY - 1, 24, 3); } }
-  }, t => {
-    if (out) return;
-    if (a.an !== 'u') { out = 1; pin = 0; return; }
-    spin += a.i === 0 ? 0 : a.i === 2 ? 1.1 : .6;
-    const [tx, ty] = tip();
-    if (a.i === 2) { // lao cày
-      a.x = clamp(a.x + f * (pin ? 13 : 20), 70, W - 70); trail.push({ x: a.x + f * 40, t }); if (t % 2 === 0) debris(a.x + f * 60, GY - 6, 2, '#8f8474');
-      if (t % 3 === 0) ghosts.push({ x: C()[0], y: C()[1], t });
-      const d = (v.x - a.x) * f; // địch nằm đâu đó trên thân mũi khoan (từ người tới mũi) là dính
-      if (!pin && d > -10 && d < 230 * len() + 50 && v.alt < 150 && v.an !== 'down') { pin = 1; shake = 14; flash = 3; punch(.06, 10, tx, ty); }
-      if (pin) { a.hold = 3; v.x = clamp(v.x + (tx - f * 6 - v.x) * .45 + f * 4, 40, W - 40); v.alt = Math.max(0, GY - ty - 64); if (v.an !== 'hit') v.play('hit'); // bị mũi khoan đẩy lùi theo hướng lao
-        if (t % 2 === 0) dust(v.x, GY, 3, f, 8);
-        if (a.ft % 4 === 2 && n < 6) { n++; hitFrom(a, [8, 900, 0], 0, a.x); sparks(tx, ty, n % 2 ? '#f2e0ff' : '#a960fd', 9); shake = Math.max(shake, 7); punch(.03, 6, tx, ty); } }
-    }
-    if (a.i === 3) { // cú thúc cuối: mũi khoan nổ, địch văng ra
-      if (pin) { a.hold = 3; v.x = clamp(v.x + (tx - v.x) * .5 + f * 6, 40, W - 40); v.alt = Math.max(0, GY - ty - 64); if (v.an !== 'hit') v.play('hit'); }
-      ink.push({ x: tx + rnd(-16, 16), y: ty + rnd(-16, 16), t, s: rnd(6, 13) });
-      if (a.ft >= 2 && !launched) { launched = 1; shake = 15; punch(.07, 14, tx, ty);
-        if (pin || (Math.hypot(v.x - tx, GY - v.alt - 64 - ty) < 110 && v.an !== 'down')) { hitFrom(a, [50, 900, 14, 'launch'], 0, a.x - f * 20); blast(tx, ty, 90, PAL.chu, { air: 1, lite: 1 }); }
-        pin = 0; endT = t; for (let i = 0; i < 18; i++) ink.push({ x: tx, y: ty, t, s: rnd(8, 16), vx: rnd(-6, 6), vy: rnd(-10, -2) }); }
-    }
-  }, 1);
-  add(120, t => { // trên hai võ sĩ: bóng mờ, mũi khoan, mực
-    for (const p of ink) { const q = t - p.t; if (q > 30) continue; disc(p.x + (p.vx || 0) * q, p.y + (p.vy || 0) * q + (p.vx ? .3 * q * q : -q * .6), Math.max(1, p.s * (1 - q / 30)), q < 8 ? '#b47ff0' : '#29183c'); }
-    const k = len(); if (k > 0) { const [cx, cy] = C(), [dx, dy] = dirv();
-      for (const gh of ghosts) { const q = t - gh.t; if (q < 9) drillDraw(gh.x, gh.y, dx, dy, k, spin, .22 * (1 - q / 9)); }
-      drillDraw(cx, cy, dx, dy, k, spin, 1);
-      if (a.i === 2) for (let i = 0; i < 7; i++) { const y = cy - 70 + i * 23, L = 50 + (i * 37 % 60), o = (t * 13 + i * 29) % 60; line(cx - f * (90 + o), y, cx - f * (90 + o + L), y, 3, i % 2 ? '#f2e0ff' : '#9455db'); }
-      if (a.i >= 2 && a.i <= 3) { const [tx, ty] = tip(); for (let i = 0; i < 4; i++) { const an = rnd(0, 6.283); line(tx, ty, tx + Math.cos(an) * rnd(10, 30), ty + Math.sin(an) * rnd(10, 30), 2, '#a960fd'); } } }
-  });
-};

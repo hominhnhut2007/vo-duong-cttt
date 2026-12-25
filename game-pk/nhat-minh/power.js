@@ -46,14 +46,13 @@ function impact(v, a, dmg, kind, soft) {
   const d = v.x >= a.x ? 1 : -1, y = GY - (v.alt || 0) - rnd(62, 88), big = !!kind || dmg >= 70, col = a.form === 2 ? '#8b4fe0' : '#d6332a';
   v.heavy = !soft && dmg >= 80; v.hurtT = soft ? 3 : 9;
   if (soft) { impactStar(v.x - 14 * d, y, 18, d, col); return 0; }
-  impactStar(v.x - 14 * d, y, clamp(30 + dmg * .7, 34, 120), d, col);
-  inkSplash(v.x, y, d, big ? 22 : 9, col);
-  cutLine(v.x, y, d, big ? 190 : 105, col);
+  if (a.form === 2) { { const r0 = big ? 17 : 11, X = v.x - 8 * d; add(6, t => disc(X, y, r0 * (1 - t / 6), t < 3 ? '#ffffff' : '#d2adff')); } clawMark(v.x - 4 * d, y, d, big); inkSplash(v.x, y, d, big ? 14 : 6, col); }
+  else { impactStar(v.x - 14 * d, y, clamp(30 + dmg * .7, 34, 120), d, col); inkSplash(v.x, y, d, big ? 22 : 9, col); cutLine(v.x, y, d, big ? 190 : 105, col); }
   v.slide = kind ? d * clamp(4 + dmg * .1, 4, 14) : d * 2.5;
   dust(v.x, GY, big ? 16 : 6, d, big ? 11 : 7);
   punch(clamp(dmg / 620, .035, .17), big ? 18 : 10, v.x, y);
   shake = Math.max(shake, clamp(dmg / 4, 6, 28) | 0);
-  if (dmg >= 80) { flash = Math.max(flash, 3); debris(v.x, GY - 6, 10); add(7, t => { g.fillStyle = `rgba(10,6,16,${.55 - t * .075})`; g.fillRect(-60, -60, W + 120, H + 120); for (let i = 0; i < 24; i++) { const n = i * .262 + .1, r0 = 110 + (i * 37 % 100); line(v.x + Math.cos(n) * r0, y + Math.sin(n) * r0, v.x + Math.cos(n) * 660, y + Math.sin(n) * 660, i % 3 ? 2 : 6, i % 4 ? '#fff6e0' : col); } }, null, 1); }
+  if (dmg >= 80 && (a.form === 1 || kind || ult)) { flash = Math.max(flash, 3); debris(v.x, GY - 6, 10); add(7, t => { g.fillStyle = `rgba(10,6,16,${.55 - t * .075})`; g.fillRect(-60, -60, W + 120, H + 120); for (let i = 0; i < 24; i++) { const n = i * .262 + .1, r0 = 110 + (i * 37 % 100); line(v.x + Math.cos(n) * r0, y + Math.sin(n) * r0, v.x + Math.cos(n) * 660, y + Math.sin(n) * 660, i % 3 ? 2 : 6, i % 4 ? '#fff6e0' : col); } }, null, 1); }
   if (kind === 'down' || kind === 'launch') crack(v.x, dmg >= 90);
   return clamp(5 + dmg / 11, 5, 17) | 0; // khựng hình: đòn càng nặng khựng càng lâu
 }

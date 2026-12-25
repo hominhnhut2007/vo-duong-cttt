@@ -97,3 +97,19 @@ Vào trang repo, bấm **Compare & pull request**, ghi đã sửa gì (có ảnh
 ## 7. Nếu dùng AI (Claude Code, Cursor...)
 
 Đưa file này cho nó đọc trước, ví dụ: *"Đọc HUONG-DAN-COLLAB.md rồi sửa chiêu U của Nhật Minh cho ra đòn nhanh hơn, làm trên nhánh mới, chưa merge vào main."*
+
+## Bộ phím chung và cách thêm chiêu
+
+| Phím | Dạng 1 | Dạng 2, 3 |
+|---|---|---|
+| J+K cùng lúc | Biến hình (đủ điều kiện mới ra) | Thác dạng 2: lên dạng 3 |
+| W+I | Tuyệt chiêu 3 vạch (`vi`, Anh Khoa là `qz`) | Chiêu 1 vạch (`wi`) |
+| S+I | Chiêu 1 vạch (`wi`), DKDZ 2 vạch | Đại tuyệt chiêu 3 vạch (`si`) |
+| K rồi U | Chiêu trên không, miễn phí (`ku`) | như dạng 1 |
+| K rồi I | Bổ nhào, 1 vạch (`ki`) | như dạng 1 |
+
+- Phím xử lý ở `game-pk/shared/bo-phim.js`, dùng chung cho sân đấu và trang xem. Đổi phím thì sửa một chỗ này.
+- Chiêu `ku`, `ki`, `vi`, `wi` mới của từng người nằm ở `game-pk/<nhân vật>/chieu.js`, nạp sau `viewer.js`.
+- Sát thương trong `chieu.js` ghi bằng số máu mất thật (thanh 1000). Đổi hệ số cân bằng ở `dau/arena.js` thì sửa `BOPHIM.hs` của nhân vật đó cho khớp.
+- Nhân vật mới: thêm `'../shared/bo-phim', 'chieu'` vào cuối danh sách file ở `dau/arena.js`, `dau/build.py` và hai thẻ script ở `index.html`.
+- **Hiệu ứng lớn chỉ dành cho chiêu có phím I** (I, W+I, S+I, K+I) và biến hình. Chiêu J, U, W+U, S+U, K+J, K+U được `BOPHIM.gon()` tự làm gọn: không vòng sóng, nền tối, chớp trắng, nứt đất, đá văng; vụ nổ, rung và zoom nhỏ lại. Chỉ đổi phần nhìn, sát thương và nhịp khựng giữ nguyên. Viết chiêu mới thì cứ gọi `impact`, `dust`, `blast`, `ring` như thường.

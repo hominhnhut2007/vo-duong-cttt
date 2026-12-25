@@ -59,7 +59,7 @@ function juice(a, e, tg, f, X, Y) {
     let x = a.x - 220 * f; const v = e.drive[1];
     add(64, t => { for (let i = 0; i < 4; i++) { const px = x - f * (60 + i * 70); bolt(px, GY - 6 - i * 9, px - f * 80, GY - 10 - i * 12, i % 2 ? '#37e39a' : '#7dffbf'); } g.fillStyle = 'rgba(55,227,154,.28)'; g.fillRect(Math.round(f > 0 ? 0 : x), GY - 2, Math.round(f > 0 ? Math.max(0, x) : W - x), 6); }, () => { x += v * f; });
   }
-  if (e.park) add(70, t => { const x = tg.x; if (t < 20) { for (let i = 0; i < 3; i++) ring(x, GY - 4, 130 - ((t * 5 + i * 40) % 120), 2, '#ff6a5a'); } else if (t < 44) { const q = t - 20; ring(x, GY - 10, q * 16, Math.max(1, 12 - q / 2), '#fff6e0'); ring(x, GY - 10, q * 10, Math.max(1, 8 - q / 3), '#7dffbf'); } });
+  if (e.park) add(70, t => { const x = tg.x; if (t < 20) { BOPHIM.vong(() => ring(x, GY - 4, 70 - t * 2, 2, '#ff6a5a')); } else if (t < 44) { const q = t - 20; ring(x, GY - 10, q * 16, Math.max(1, 12 - q / 2), '#fff6e0'); ring(x, GY - 10, q * 10, Math.max(1, 8 - q / 3), '#7dffbf'); } });
   if (e.crawl) add(34, t => { for (let i = 0; i < 3; i++) { const x = X(60) + t * 12 * f - i * 40 * f; bolt(x, GY - 4, x + rnd(-20, 20), GY - 50 - rnd(0, 50)); } });
   if (e.charger) add(60, t => { if (t < 40) ring(clamp(a.x + clamp((tg.x - a.x) * f - 50, 90, 460) * f, 60, W - 60), GY - 60 * k, 40 + t * 3, Math.max(1, 6 - t / 8), '#37e39a'); });
   if (e.fleet) add(110, t => { for (let i = 0; i < 7; i++) { const x = ((i * 130 + t * 24 * f) % (W + 120) + W + 120) % (W + 120) - 60; line(x, GY + 14, x + 60, GY + 14, 4, i % 2 ? '#37e39a' : '#d9fff0'); } });
@@ -92,10 +92,12 @@ function juice(a, e, tg, f, X, Y) {
 }
 // Hào quang lúc đứng trên sân: dạng 1 bốc hơi xê khi sắp chín, dạng 2 có hai con thác lác bơi quanh.
 function auraDraw(a, front) {
-  if (cut || ult || a.hp <= 0) return; const al = clamp(a.pose.al ?? 1, 0, 1); if (al < .3 || a.pose.rot) return;
+  if (cut || ult || a.hp <= 0) return; let al = clamp(a.pose.al ?? 1, 0, 1); const an_ = al < .3 || !!a.pose.rot; if (a.form !== 2) a.caK = 0;
+  if (an_ && !(a.form === 2 && a.caK > 0)) return;
   if (a.form === 3) { if (typeof aura3 === 'function') aura3(a, front, al); return; }
   const t = performance.now() / 16.7, y0 = GY - (a.alt || 0);
-  if (a.form === 2) {
+  if (a.form === 2) { // cá và vòng nước hiện dần, tan dần, không bật tắt đột ngột
+    if (!front) a.caK = clamp((a.caK || 0) + (an_ ? -.09 : .06), 0, 1); al = (an_ ? .6 : al) * (a.caK || 0); if (al < .02) return;
     for (let i = 0; i < 2; i++) { const q = t / 38 + i * Math.PI, z = Math.sin(q); if ((z > 0) !== front) continue; lac(a.x + Math.cos(q) * 92, y0 - (88 + i * 52) * SPRK + Math.sin(q * 2) * 14, .5 + z * .1, z > 0 ? -1 : 1, 0, t, (front ? .9 : .55) * al); }
     if (!front) for (let i = 0; i < 3; i++) { const r = (t * 1.4 + i * 40) % 120 + 30; g.strokeStyle = `rgba(127,227,240,${(1 - r / 150) * .7 * al})`; g.lineWidth = 2; g.beginPath(); g.ellipse(a.x, GY + 2, r, r * .16, 0, 0, 6.284); g.stroke(); }
   } else if (front && a.ap >= 55) {
@@ -519,7 +521,7 @@ function shield3(v, dmg, kind) {
 // CODEX ASTARTES: binh pháp của Thống Soái. Bốn nhóm chiêu: cận chiến (J, S+J, K J), đánh xa (U, S+U), áp sát (W+U),
 // phòng thủ (I, W+I). Đánh trúng bằng nhóm nào thì sáng ô nhóm đó; sáng đủ 4 ô thì bật HỌC THUYẾT HOÀN HẢO 8 giây:
 // đòn mạnh hơn 15%, chịu đòn nhẹ hơn 15%, mỗi đòn trúng hồi thêm năng lượng. Hết học thuyết thì phải gom lại từ đầu.
-const CODEX3 = { j1: 0, j2: 0, j3: 0, j4: 0, sj: 0, pc: 0, kj: 0, u: 1, su: 1, wu: 2, i: 3, wi: 3 }, DOC3 = 480;
+const CODEX3 = { j1: 0, j2: 0, j3: 0, j4: 0, sj: 0, dn: 0, pc: 0, kj: 0, u: 1, su: 1, wu: 2, i: 3, wi: 3 }, DOC3 = 480;
 function codex3(a, cat) {
   if (cat === undefined || a.doc3 > T || a.form !== 3) return;
   const bit = 1 << cat; if ((a.codex3 || 0) & bit) return; a.codex3 = (a.codex3 || 0) | bit; sfx('pop');
@@ -549,12 +551,12 @@ function codexHud3(c, x, y, r, a) {
 // Mỗi đòn in một vạch chữ V lên địch; đủ 6 vạch thì nổ chữ V vàng. Vạch tự mất nếu 4 giây không đánh trúng.
 const JUDGE3 = { need: 6, dmg: 35, keep: 240 };
 function judge3(A, v, dealt = 0) {
-  if (A.inq3 > T && A.hp > 0) { // Thánh Ấn: hút 15% sát thương vừa gây thành máu, đốt 8 năng lượng của địch
-    const n = Math.min(1000 - A.hp, dealt * .15), burn = Math.min(v.en || 0, 8); A.hp += n; v.en = Math.max(0, (v.en || 0) - burn); const x0 = A.x, vx = v.x, y0 = GY - 150;
+  if (A.inq3 > T && A.hp > 0) { // Thánh Ấn: hút 15% số máu địch vừa mất, đốt 4 năng lượng của địch
+    const n = Math.min(1000 - A.hp, dealt * .15), burn = Math.min(v.en || 0, 4); A.hp += n; v.en = Math.max(0, (v.en || 0) - burn); const x0 = A.x, vx = v.x, y0 = GY - 150;
     if (n >= 1) add(34, q => { g.globalAlpha = Math.min(1, (34 - q) / 10); cineText('+' + Math.round(n), x0, y0 - q * 1.1, 15, '#9dffb0', 1); for (let i = 0; i < 3; i++) { const x = x0 - 26 + i * 26, y = y0 + 40 - q * (1.2 + i * .3); g.fillStyle = '#7dffa0'; g.fillRect(x - 1 | 0, y - 4 | 0, 3, 9); g.fillRect(x - 4 | 0, y - 1 | 0, 9, 3); } g.globalAlpha = 1; });
     if (burn > 0) add(16, q => { g.globalAlpha = 1 - q / 16; for (let i = 0; i < 2; i++) bolt(vx, GY - 120, vx + (i ? 34 : -34), GY - 170 - q, '#8fdcff'); g.globalAlpha = 1; });
   }
-  if (A.zeal3 > T) A.en = Math.min(300, A.en + 8); if (A.doc3 > T) A.en = Math.min(300, A.en + 5); codex3(A, CODEX3[A.an]);
+  if (A.zeal3 > T) A.en = Math.min(300, A.en + 3); if (A.doc3 > T) A.en = Math.min(300, A.en + 2); codex3(A, CODEX3[A.an]);
   if (!(A.judgeT > T)) A.judgeN = 0; A.judgeT = T + JUDGE3.keep;
   if (++A.judgeN < JUDGE3.need) return 0;
   A.judgeN = 0; A.judgeT = 0; const x = v.x, y = GY - (v.alt || 0) - 120;
@@ -622,9 +624,10 @@ function fire3(a, e, tg, f, X, Y) {
   if (e.warp) { // dịch chuyển: cột sáng nuốt lấy Thác, vạch nhiễu ngang; vòng ngắm hiện sau lưng địch báo trước chỗ Thác sẽ đáp
     const x0 = a.x; sfx('rev');
     add(26, t => {
-      const w = 26 + Math.min(t, 10) * 3 - Math.max(0, t - 18) * 6; if (w > 0) { g.globalAlpha = .55; g.fillStyle = '#eaf4ff'; g.fillRect(x0 - w | 0, 0, w * 2 | 0, GY); g.globalAlpha = .9; g.fillStyle = '#ffffff'; g.fillRect(x0 - w / 4 | 0, 0, w / 2 | 0, GY); g.globalAlpha = 1; }
-      for (let i = 0; i < 5; i++) { g.fillStyle = i % 2 ? '#7dc4ff' : '#ffe68a'; g.fillRect(x0 - 60 + rnd(-20, 20) | 0, GY - 20 - rnd(0, 200) | 0, rnd(30, 90) | 0, 2); }
-      if (t > 8) { const side = tg.x + 70 * f > W - 70 || tg.x + 70 * f < 70 ? -1 : 1, tx = clamp(tg.x + 70 * f * side, 70, W - 70), r = 40 - (t - 8) * 1.4; ring(tx, GY - 4, r, 3, t % 4 < 2 ? '#ffe68a' : '#7dc4ff'); line(tx, GY - 4, tx, GY - 60, 2, 'rgba(234,255,244,.6)'); }
+      const w = 9 + Math.min(t, 10) - Math.max(0, t - 18) * 3; // cột sáng mảnh, vừa đủ thấy người biến mất
+      if (w > 0) { g.globalAlpha = .55; g.fillStyle = '#eaf4ff'; g.fillRect(x0 - w | 0, 0, w * 2 | 0, GY); g.globalAlpha = .9; g.fillStyle = '#ffffff'; g.fillRect(x0 - w / 4 | 0, 0, w / 2 | 0, GY); g.globalAlpha = 1; }
+      for (let i = 0; i < 2; i++) { g.fillStyle = i % 2 ? '#7dc4ff' : '#ffe68a'; g.fillRect(x0 - 60 + rnd(-20, 20) | 0, GY - 20 - rnd(0, 200) | 0, rnd(30, 90) | 0, 2); }
+      if (t > 8) { const side = tg.x + 70 * f > W - 70 || tg.x + 70 * f < 70 ? -1 : 1, tx = clamp(tg.x + 70 * f * side, 70, W - 70), r = 40 - (t - 8) * 1.4; BOPHIM.vong(() => ring(tx, GY - 4, r, 3, t % 4 < 2 ? '#ffe68a' : '#7dc4ff')); line(tx, GY - 4, tx, GY - 60, 2, 'rgba(234,255,244,.6)'); }
     });
   }
   if (e.warpOut) { const x = a.x; flash = 4; sfx('pop'); sparks(x, GY - 110, '#eaf4ff', 14); add(16, t => { ring(x, GY - 100, 10 + t * 8, Math.max(1, 6 - t / 3), '#eaf4ff'); for (let i = 0; i < 2; i++) bolt(x, GY - 100, x + rnd(-80, 80), GY - 100 + rnd(-80, 80), '#7dc4ff'); }); }
@@ -648,7 +651,7 @@ function fire3(a, e, tg, f, X, Y) {
       line(bx, GY, bx, GY - 210 * h, 6, P3.o); line(bx, GY, bx, GY - 210 * h, 3, P3.gold[2]); disc(bx, GY - 212 * h, 6, P3.gold[3]);
       if (h >= 1) { for (let y = 0; y < 90; y += 3) { const len = Math.round(70 - y * .1 + Math.sin(y / 14 - t / 7) * 5); g.fillStyle = P3.o; g.fillRect(bx + 2, top + 6 + y, len + 2, 3); g.fillStyle = y > 80 ? P3.gold[2] : P3.navy[2]; g.fillRect(bx + 3, top + 6 + y, len, 3); } vmark(bx + 36, top + 36, 14, P3.gold[3]); leafMark(bx + 36, top + 70, 10, P3.mint[2], P3.mint[0]); }
       if (t % 30 < 15) ring(bx, GY + 2, 40 + (t % 30) * 3, 2, 'rgba(255,214,90,.5)'); g.globalAlpha = 1;
-    }, () => { if (a.buff3 > T && a.hp > 0) { a.en = Math.min(300, a.en + .15); a.hp = Math.min(1000, a.hp + .2); } }, 1);
+    }, () => { if (a.buff3 > T && a.hp > 0) { a.en = Math.min(300, a.en + .07); a.hp = Math.min(1000, a.hp + .1); } }, 1);
   }
   if (e.inq) { // Thánh Ấn Thẩm Tra: chữ I ba vạch giáng xuống sau lưng, sét tâm linh đánh dọc hai bên, rồi tự cường 8 giây (không cộng sát thương)
     codex3(a, 3); a.inq3 = T + INQ3; sfx('rev'); sfx('bonkBig'); shake = 10; flash = 4; const x = a.x;

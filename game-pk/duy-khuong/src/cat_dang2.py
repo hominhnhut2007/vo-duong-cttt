@@ -1,4 +1,5 @@
 # Cắt dạng 2 của DKDZ và DEEKAY từ ảnh mẫu (src/mau_dang2.png: 1 điểm ảnh = 1 pixel sân, lấy mẫu từ ảnh gốc lưới 6,82), ghép vào atlas trong rig.js.
+# LƯU Ý: phần DEEKAY ở đây là bản cũ; chạy xong file này phải chạy tiếp src/cat_deekay.py để lấy lại DEEKAY mới.
 # Chạy sau src/ao_trang.py (mượn mảnh kiếm tím, bàn tay). Quần, chân, crocs tím dùng chung mảnh dạng 1, không sửa.
 import re, base64, io, os
 import numpy as np

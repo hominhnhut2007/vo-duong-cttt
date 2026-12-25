@@ -17,7 +17,7 @@ class Actor {
       this.i++; this.ft = 0; if (Math.abs(this.pose.rot || 0) >= 359) this.pose = { ...this.pose, rot: 0 }; // lộn đủ một vòng thì về 0, không quay ngược lại
       if (this.i >= a.k.length) {
         if (a.next) this.play(a.next);
-        else { this.x = clamp(this.x + this.pose.x * this.face, 70, W - 70); this.pose = { ...this.pose, x: 0 }; this.play('idle'); }
+        else { this.x = clamp(this.x + this.pose.x * SPRK * this.face, 70, W - 70); this.pose = { ...this.pose, x: 0 }; this.play('idle'); }
         return this.step();
       }
       this.from = this.pose; const ev = a.k[this.i][2]; this.blow = 0; HITDIR = null;
@@ -47,7 +47,7 @@ let T = 0, me, dm, fx = [], dark = 0, flash = 0, shake = 0, combo = 0, comboT = 
 const key = {};
 function reset(form = 1) { ult = null; cam.t = 0; over = 0; fx = []; dark = flash = shake = stop = combo = 0; buf = null; cut = null; me = new Actor(200, 1, form); dm = new Actor(520, -1, 1); }
 function say(s, t = 90) { $('say').textContent = s; sayT = s ? t : 0; }
-const add = (life, draw, tick, under) => fx.push({ t: 0, life, draw, tick, under });
+const add = (life, draw, tick, under) => fx.push(BOPHIM.goi({ t: 0, life, draw, tick, under }));
 function sparks(x, y, c = '#fff3c8', n = 9) {
   const p = Array.from({ length: n }, () => [rnd(0, 6.28), rnd(14, 46)]);
   add(12, t => { for (const [a, r] of p) { const q = r * ease(t / 12); pline([[x + Math.cos(a) * q * .5, y + Math.sin(a) * q * .5], [x + Math.cos(a) * q, y + Math.sin(a) * q]], 4, c); } });
@@ -97,7 +97,7 @@ function fire(a, e) {
 const SP = ['u', 'wu', 'su'];
 function go(n) { buf = null; me.play(n); $('name').textContent = me.set()[n].n || ''; }
 const aim = () => { if (Math.abs(dm.x - me.x) > 20) me.face = dm.x > me.x ? 1 : -1; };
-const settle = () => { me.x = clamp(me.x + me.pose.x * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0 }; };
+const settle = () => { me.x = clamp(me.x + me.pose.x * SPRK * me.face, 70, W - 70); me.pose = { ...me.pose, x: 0 }; };
 function act(n) {
   if (cut || over) return; const free = FREE.includes(me.an);
   if (me.bkx) { if (free && n !== 'dash' && n !== 'tf') burst7(me); return; } // đang Bất Khả Xúc: bấm chiêu nào cũng là Nổ Dấu
@@ -130,7 +130,7 @@ function hud() { }
 IMG.decode().then(() => { stage(); reset(1); boot(); });
 
 /* ---------- trang thử riêng: sân đấu cắt bỏ từ dòng IMG.decode().then ở trên trở xuống ---------- */
-const M1 = [['J', 'j', 'Đá Cổ, Đá Sườn, Đá Gối, Mưa Cước'], ['S+J', 'sj', 'Quét Trụ'], ['K J', 'kj', 'Búa Gót'], ['U', 'u', 'Xỏ Háng'], ['W+U', 'wu', 'Nghịch Thiên Cước'], ['S+U', 'su', 'Cối Xay Cước'], ['W+I', 'wi', 'Một Mình Một Đội'], ['I', 'i', 'Phá Rào Âm Thanh'], ['L', 'dash', 'Đạp Gió'], ['S+I', 'tf', 'Biến hình Người Nhím']];
+const M1 = [['J', 'j', 'Đá Cổ, Đá Sườn, Đá Gối, Mưa Cước'], ['S+J', 'sj', 'Quét Trụ'], ['K J', 'kj', 'Búa Gót'], ['U', 'u', 'Xỏ Háng'], ['W+U', 'wu', 'Nghịch Thiên Cước'], ['S+U', 'su', 'Cối Xay Cước'], ['S+I', 'wi', 'Một Mình Một Đội'], ['I', 'i', 'Phá Rào Âm Thanh'], ['L', 'dash', 'Đạp Gió'], ['J+K', 'tf', 'Biến hình Người Nhím']];
 const M2 = [['J', 'j', 'Vô Ảnh Cước, Ấn Số 7'], ['S+J', 'sj', 'Lằn Chớp'], ['K J', 'kj', 'Sao Băng Cước'], ['U', 'u', 'Trói Điện'], ['W+U', 'wu', 'Gai Thăng Thiên'], ['S+U', 'su', 'Vạn Gai'], ['W+I', 'wi', 'Bất Khả Xúc'], ['I', 'i', 'Thất Ảnh'], ['S+I', 'si', 'Siêu Phẩm Phút 90'], ['L', 'dash', 'Thuấn Bộ']];
 let slow = 0, acc = 0, lastT = 0, shownForm = 0;
 const reset0 = reset;
@@ -208,9 +208,7 @@ addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; const k = code(e), first = !key[k]; key[k] = 1; if (!first) return;
   if (k === '1') reset(1); if (k === '2') reset(2); if (k === '3') { me.en = 300; me.ap = 100; } if (k === 'T') slow = !slow; if (k === '4') bagKick();
   if (cut || ult) return;
-  if (k === 'L') act('dash'); if (k === 'K') jump();
-  if (k === 'J') act(key.S ? 'sj' : 'j');
-  if (k === 'U') act(key.W ? 'wu' : key.S ? 'su' : 'u');
-  if (k === 'I') act(key.S ? (me.form === 1 ? 'tf' : 'si') : key.W ? 'wi' : 'i');
+  if (k === 'L') act('dash');
+  if ('JUIK'.includes(k)) BOPHIM.nut(k, key, act, jump);
 });
 addEventListener('keyup', e => { key[code(e)] = 0; });

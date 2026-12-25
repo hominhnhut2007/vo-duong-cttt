@@ -1,5 +1,5 @@
-// Khung xương của Nguyên Nguyễn. Ba dạng cắt đúng từng pixel từ ảnh mẫu (manh.js), 1 pixel mẫu = 1 pixel trong sân.
-// Dạng 1 Thanh Lưu (áo trắng đai xanh), dạng 2 Berserk (giáp đen, đại kiếm), dạng 3 Xích Lưu (áo ngắn tay, đai cam; trong luật vẫn là form 1 kèm cờ xich).
+// Khung xương của Nguyên Nguyễn. Hai dạng cắt đúng từng pixel từ ảnh mẫu (manh.js), 1 pixel mẫu = 1 pixel trong sân.
+// Dạng 1 Thanh Lưu (áo thun đen cổ cao, quần võ trắng, đai trắng), dạng 2 Berserk (giáp đen, đại kiếm).
 const IMG = { decode: () => IMG0.decode().then(() => NGUOI.buildParts()) };
 const $ = id => document.getElementById(id);
 const W = 800, H = 450, GY = 412;
@@ -53,7 +53,7 @@ function hipUp(p, form) { const f = FORMS[form]; if (p.air) return f.pelUp + 2; 
 function feet(p, form, up) { const f = FORMS[form], o = {}; for (const s of ['L', 'R']) { const a = dir(p['t' + s], f.len['t' + s]), b = dir(p['k' + s], f.len['k' + s]); o[s] = [f.px + hipX(f, s, p) + a[0] + b[0], up - (f.hy + a[1] + b[1] + f.sole)]; } return o; }
 function build(p0, form = 1) {
   const f = F = FORMS[form], J = f.J, L = f.len, p = { ...BASE[form], ...p0 }, K = SPRK, T = p.torso; for (const k of ['aB', 'fB', 'aF', 'fF']) p[k] += T;
-  p.kR = Math.min(p.kR, p.tR + 2); p.fB = clamp(p.fB, form === 3 ? p.aB - 130 : p.aB, p.aB + 182); p.fF = clamp(p.fF, p.aF, p.aF + 165); // gối trước chỉ gập ra sau, khuỷu chỉ gập ra trước
+  p.kR = Math.min(p.kR, p.tR + 2); p.fB = clamp(p.fB, p.aB, p.aB + 182); p.fF = clamp(p.fF, p.aF, p.aF + 165); // gối trước chỉ gập ra sau, khuỷu chỉ gập ra trước
   const ground = SY, sword = form === 2 && p.sv > .5, grounded = !p.air && !p.rot, up = grounded && typeof p.hu === 'number' ? p.hu : hipUp(p, form), pel = [SX + f.px + (p.x || 0) * K, SY + (p.y || 0) * K - up], O = [SX + (p.x || 0) * K, SY + (p.y || 0) * K];
   const bob = p.bob || 0, on = (k, b = bob) => { const v = turnV([J[k][0] - J.pel[0], J[k][1] - J.pel[1]], T); return [pel[0] + v[0], pel[1] + v[1] + b]; }, rel = (x, y) => { const v = turnV([x, y], T); return [pel[0] + v[0], pel[1] + v[1] + bob]; };
   const shB = on('shB'), shF = on('shF'), neck = on('neck', p.nod ?? bob), elF = add2(shF, dir(p.aF, L.aF)), wrF = add2(elF, dir(p.fF, L.fF)), hF = add2(wrF, dir(p.fF, f.fist));
@@ -78,27 +78,27 @@ function build(p0, form = 1) {
   const swOK = sword && Math.abs(T) < 3 && close(sa, f.refSa, 4) && close(p.aF, f.ref.aF, 7) && close(p.fF, f.ref.fF, 8); // dáng vác kiếm đúng ảnh mẫu
   const hand = (q, a) => { if (form === 2) return; const n = p.fist >= .5 && !hard ? 'fiF' : p.palm >= .5 ? 'haP' : p.fist >= .5 ? 'fiF' : 'haO'; piece(c, n, J.wrF, q, near(0, a - f.ref.fF)); };
   const armB = () => { if (armBOK) return piece(c, 'stArmB', J.shB, shB, near(0, p.aB - f.ref.aB)); limb(['upB', shB, aB], ['foB', elB, fB]); if (form === 2) piece(c, 'fiB', J.wrB, wrB, near(0, fB - f.ref.fB)); else hand(wrB, fB); };
-  const blade = () => { c.save(); if (!p.rot) { c.beginPath(); c.rect(0, 0, 640, ground + (p.alt || 0) + 3); c.clip(); } if (swOK) piece(c, 'stSword', J.pel, [pel[0], pel[1] + bob], 0); else piece(c, 'sword', J.grip, hF, near(0, sa - f.refSa)); c.restore(); };
+  const blade = () => { c.save(); { const M = c.getTransform(); c.setTransform(1, 0, 0, 1, 0, 0); c.beginPath(); c.rect(0, 0, 640, ground + (p.alt || 0) + 3); c.clip(); c.setTransform(M); } if (swOK) piece(c, 'stSword', J.pel, [pel[0], pel[1] + bob], 0); else piece(c, 'sword', J.grip, hF, near(0, sa - f.refSa)); c.restore(); };
   const q = ((sa % 360) + 360) % 360, back = Math.sin(q * R) < -.15, layer = back ? (Math.cos(q * R) < .05 ? 1 : 2) : 0; // lưỡi hướng ra sau: phía trên thì gác vai (sau đầu), phía dưới thì khuất sau người
   const front = aB > 0 || fB > 50 && aB > -30 || sword && p.two > .5;
   if (swOK) blade(); if (!front) armB(); if (sword && layer === 2 && !swOK) blade();
   if (lowOK) piece(c, 'low', J.pel, pel, 0); else { leg('L'); leg('R'); piece(c, 'pelvis', J.pel, pel, 0); }
-  if (F.tab.tail) piece(c, 'tail', J.tail, add2(pel, turnV([J.tail[0] - J.pel[0], J.tail[1] - J.pel[1]], T)), (p.sash || 0) - T);
-  piece(c, swOK ? 'stTorso' : 'torso', J.pel, [pel[0], pel[1] + bob], -T); if (form === 2 && front && !(p.two > .5)) armB();
+  const lung = p.mir >= .5 && F.tab.lung; /* quay lưng: thấy lưng áo, không thấy nút đai */ if (F.tab.tail && !lung) piece(c, 'tail', J.tail, add2(pel, turnV([J.tail[0] - J.pel[0], J.tail[1] - J.pel[1]], T)), (p.sash || 0) - T);
+  piece(c, swOK ? 'stTorso' : lung ? 'lung' : 'torso', J.pel, [pel[0], pel[1] + bob], -T); if (form === 2 && front && !(p.two > .5)) armB();
   if (form === 2 && !swOK) limb(['upF', shF, p.aF]); if (sword && layer === 1 && !swOK) blade();
-  const ha = clamp(T * .4 + p.head, -38, 46), hn = p.blink || p.eye === 2 ? 'headB' : p.shout && F.tab.headS ? 'headS' : p.glow && F.tab.headG ? 'headG' : 'head'; 
-  if (front && form !== 2) armB(); piece(c, hn, J.neck, neck, Math.abs(ha) < 2.5 ? 0 : -ha);
+  const ngoai = p.ngoai >= .5, ha = clamp(T * (ngoai ? -.4 : .4) + p.head, -38, 46), hn = p.cuoi >= .5 && F.tab.headC ? 'headC' : p.blink || p.eye === 2 ? 'headB' : p.shout && F.tab.headS ? 'headS' : p.glow && F.tab.headG ? 'headG' : 'head'; 
+  if (front && form !== 2) armB(); if (ngoai) { c.save(); c.translate(2 * Math.round(neck[0]) + 1, 0); c.scale(-1, 1); } piece(c, hn, J.neck, neck, Math.abs(ha) < 2.5 ? 0 : -ha); if (ngoai) c.restore(); // ngoai: thân quay đi, đầu ngoái nhìn lại
   if (sword && !layer && !swOK) blade(); if (front && sword && p.two > .5) armB();
   if (form === 2) { if (!swOK) { limb(['foF', elF, p.fF]); piece(c, 'fiF', J.wrF, wrF, sword ? near(0, sa - f.refSa) : near(0, p.fF - f.ref.fF)); } } else if (armFOK) piece(c, 'stArmF', J.shF, shF, near(0, (p.aF + p.fF - f.ref.aF - f.ref.fF) / 2)); else { limb(['upF', shF, p.aF], ['foF', elF, p.fF]); hand(wrF, p.fF); }
   sc.restore();
   if (form === 2 && !p.lite) { lc.globalCompositeOperation = 'source-over'; lc.clearRect(0, 0, 640, 420); for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) lc.drawImage(spr, x, y); lc.globalCompositeOperation = 'source-in'; lc.fillStyle = '#5e1118'; lc.fillRect(0, 0, 640, 420); sc.globalCompositeOperation = 'destination-over'; sc.drawImage(sil, 0, 0); sc.globalCompositeOperation = 'source-over'; } // giáp đen: viền đỏ mảnh cho tách khỏi nền tối
   const turn = v => { if (!p.rot) return v; const w = turnV([v[0] - pel[0], v[1] - pel[1]], p.rot); return [pel[0] + w[0], pel[1] + w[1]]; }, out = v => { const [x, y] = turn(v); return [(x - SX) / K, (y - SY) / K]; }, eye = turnV(form === 2 ? [4, -13] : [8, -12], ha);
-  p0.hand = out(hF); p0.hand2 = out(add2(wrB, dir(fB, f.fistB))); p0.eyeAt = out(add2(neck, eye)); p0.sw = sword ? sa - (p.rot || 0) : null; p0.tip = sword ? out(add2(hF, dir(sa, BLADE))) : null; return up;
+  p0.hand = out(hF); p0.hand2 = out(add2(wrB, dir(fB, f.fistB))); if (ngoai) eye[0] *= -1; p0.eyeAt = out(add2(neck, eye)); p0.sw = sword ? sa - (p.rot || 0) : null; p0.tip = sword ? out(add2(hF, dir(sa, BLADE))) : null; return up;
 }
 return { build, buildParts, hipUp, hipX, feet, sheet: spr, FORMS };
 })();
 const deg = v => Math.round(v * 10) / 10, FORM0 = (k, o) => { const r = FORMS[k].ref; return { x: 0, y: 0, rot: 0, torso: 0, head: 0, aB: deg(r.aB), fB: deg(r.fB), aF: deg(r.aF), fF: deg(r.fF), tL: deg(r.tL), kL: deg(r.kL), tR: deg(r.tR), kR: deg(r.kR), fL: 0, fR: 0, al: 1, fist: 0, palm: 1, mir: 0, sa: 244, rest: 0, drag: 0, two: 0, sv: 0, ...o }; };
-const BASE = { 1: FORM0(1), 2: FORM0(2, { fist: 1, palm: 0, rest: 1, sv: 1, sa: deg(FORMS[2].refSa + 360) }), 3: FORM0(3, { fB: deg(FORMS[3].ref.fB - 360) }) }, IDLE = BASE[1], ARMOR = BASE[2], IDLE3 = BASE[3]; // dáng đứng đúng ảnh mẫu
+const BASE = { 1: FORM0(1), 2: FORM0(2, { fist: 1, palm: 0, rest: 1, sv: 1, sa: deg(FORMS[2].refSa + 360) }) }, IDLE = BASE[1], ARMOR = BASE[2]; // dáng đứng đúng ảnh mẫu
 const BODY_GPU = mk(640, 420);
 function pixelBody(pose, form, tint) { // trả về khung pixel của một tư thế, gốc chân ở (SX, SY), mặt quay phải
   NGUOI.build(pose, form); if (!tint) return NGUOI.sheet; const [cv, c] = BODY_GPU; c.globalCompositeOperation = 'copy'; c.drawImage(NGUOI.sheet, 0, 0); c.globalCompositeOperation = 'source-atop'; c.fillStyle = tint; c.fillRect(0, 0, 640, 420); c.globalCompositeOperation = 'source-over'; return cv;
@@ -108,6 +108,6 @@ function stamp(pose, form, x, y, face, k = 1, tint) { // dán khung pixel phóng
 }
 
 /* ---------- màu ---------- */
-const AQUA = { deep: '#3f8fa3', a: '#8fd0de', b: '#c3e9f0', w: '#f4fdff', spark: '#ffffff', name: '#8fd0de' }, FIRE = { deep: '#a82a12', a: '#ee5a26', b: '#ffa45c', w: '#ffeccb', spark: '#ffd27a', name: '#ff8a3c' }; // nước xanh nhạt; nước sôi đỏ cam
+const AQUA = { deep: '#8fcbd9', a: '#96dbee', b: '#c6ecf6', w: '#fbffff', spark: '#ffffff', name: '#a9dbe8' }; // nước nhạt, bán trong suốt: a, b thân nước; w vệt sáng và bọt
 const BK = '#07070b', RED = '#e3222a', CRIM = '#8c0f16', EMBER = '#ff6a48', HOT = '#ffe2cc', WHITE = '#ffffff';
-const wat = a => a && a.xich ? FIRE : AQUA;
+const wat = () => AQUA;

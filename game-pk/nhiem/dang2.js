@@ -46,7 +46,7 @@ function than2(p0, tint, hot = 0, only = 0) { // hip: chống hông, no7: ngực
   BUF.fill(0); GID.fill(0); BX = [BW, BH, 0, 0];
   p.torso = snap(p.torso, STAND.torso, 5); for (const k of ['aF', 'fF', 'aB', 'fB']) p[k] = snap(p[k], STAND[k]); if (Math.max(p.tL, p.tR) < 75) for (const k of ['tL', 'kL', 'tR', 'kR']) p[k] = snap(p[k], STAND[k], 5);
   const rot = p.rot || 0, td = p.torso - STAND.torso, top = Math.max(p.tL, p.tR), kick = clamp((top - 60) / 40, 0, 1), sideOn = Math.max(kick, clamp((Math.abs(td) - 6) / 14, 0, 1) * (p.air ? .7 : .4)); // sideOn: hông xoay ngang, hai khớp háng nhìn sát nhau
-  const gap = Math.round(lerp(10, 5, sideOn)), down = (t, k) => Math.cos(t * R) * LEN.t + Math.cos(k * R) * LEN.k, gy = SY - 6, eL = down(p.tL, p.kL), eR = down(p.tR, p.kR), lift = (p.y || 0) * S;
+  const gap = Math.round(lerp(lerp(10, 5, sideOn), 2, p.hn || 0)), down = (t, k) => Math.cos(t * R) * LEN.t + Math.cos(k * R) * LEN.k, gy = SY - 6, eL = down(p.tL, p.kL), eR = down(p.tR, p.kR), lift = (p.y || 0) * S;
   const cx = SX + Math.round((p.x || 0) * S) + Math.round(3 * kick), hx = cx - (gap >> 1), both = !p.air && Math.abs(eL - eR) < 9 && top < 75, ref = both ? Math.min(eL, eR) : Math.max(eL, eR), hy = rot ? gy - 42 + lift : gy - ref + Math.min(0, lift), sink = rot ? 0 : Math.max(0, lift) + (p.dip || 0);
   const H = [hx, Math.round(hy + sink)], still = !rot && !p.air && lift > -1 && td === 0 && !(sink > .5) && ['tL', 'kL', 'tR', 'kR'].every(k => p[k] === STAND[k]); if (still) H[1] = gy - 40;
   const c0 = Math.cos(rot * R), s0 = Math.sin(rot * R), turn = ([x, y]) => rot ? [H[0] + (x - H[0]) * c0 - (y - H[1]) * s0, H[1] + (x - H[0]) * s0 + (y - H[1]) * c0] : [x, y], go = (a, deg, l) => { const v = dir(deg, l); return [a[0] + v[0], a[1] + v[1]]; };
@@ -59,7 +59,7 @@ function than2(p0, tint, hot = 0, only = 0) { // hip: chống hông, no7: ngực
   spr.legs = legs; J2.legs = []; J2.arms = []; J2.by = {}; spr.hipAt = turn((p.hk || legs[1].k >= legs[0].k ? legs[1] : legs[0]).h);
   const leg = l => {
     const { t, k, gid } = l, knee = go(l.h, t, LEN.t), ank = go(knee, k, LEN.k), room = p.alt ? 90 : Math.asin(clamp((gy - ank[1] + Math.max(0, -lift)) / 11, 0, 1)) / R; J2.legs.push(J2.by[gid] = [l.h, knee, ank].map(turn));
-    const h = turn(l.h), kn = turn(knee), f = l.onGround ? 0 : k > 0 ? k - clamp(k * .45, 0, 48) : -clamp(-k * .8 - 6, 0, rot ? 90 : room); // mũi giày: gần vuông góc với ống chân, lúc đá thì duỗi cổ chân
+    const h = turn(l.h), kn = turn(knee), f = p.chan > 0 && p.hn > .5 && p['r' + l.id] !== undefined ? -p['r' + l.id] : l.onGround ? 0 : k > 0 ? k - clamp(k * .45, 0, 48) : -clamp(-k * .8 - 6, 0, rot ? 90 : room); // mũi giày: gần vuông góc với ống chân, lúc đá thì duỗi cổ chân
     if (still) stick(l.id === 'L' ? 'Nl' : 'Nr', cx, H[1], 0, gid);
     else {
       if (l.id === 'L' && l.onGround && t < 0 && sideOn < .3) stick('Ng', ...ank, 0, gid); else limb('giay', ank, f, gid);

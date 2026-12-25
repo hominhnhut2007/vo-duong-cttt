@@ -29,7 +29,7 @@ const LEN = (J, a, b) => Math.hypot(J[a][0] - J[b][0], J[a][1] - J[b][1]);
 const turn = (v, t) => [v[0] * Math.cos(t) - v[1] * Math.sin(t), v[0] * Math.sin(t) + v[1] * Math.cos(t)];
 const SOLE = { 2: [15.5, 11.5], 3: [18, 18] }; // cổ chân tới mặt đất, chân sau và chân trước (ảnh vẽ có phối cảnh nên lệch nhau)
 function legs(M, form, p) { // toạ độ gối, cổ chân (gốc ở hông) và độ cao hông
-  const J = M.J, o = {}; for (const [s, t, k] of [['L', p.tL, p.kL], ['R', p.tR, p.kR]]) { const h = J['h' + s], a = dir(t, LEN(J, 'h' + s, 'k' + s)), b = dir(k, LEN(J, 'k' + s, 'a' + s)), K = [h[0] + a[0], h[1] + a[1]]; o[s] = { h, K, A: [K[0] + b[0], K[1] + b[1]] }; }
+  const J = M.J, o = {}; for (const [s, t, k] of [['L', p.tL, p.kL], ['R', p.tR, p.kR]]) { const h = [J['h' + s][0] * (1 - (form === 3 ? .4 /* ủng to: khép vừa, không chồng lên nhau */ : .78) * (p.hn || 0)), J['h' + s][1]], a = dir(t, LEN(J, 'h' + s, 'k' + s)), b = dir(k, LEN(J, 'k' + s, 'a' + s)), K = [h[0] + a[0], h[1] + a[1]]; o[s] = { h, K, A: [K[0] + b[0], K[1] + b[1]] }; }
   o.dL = o.L.A[1] + SOLE[form][0]; o.dR = o.R.A[1] + SOLE[form][1]; o.d = Math.max(o.dL, o.dR); return o;
 }
 // hai chân đều trụ mà một bàn chân còn cách đất một chút: duỗi chân đó ra cho chạm đất (góc nhỏ lại, đoạn chân không dài thêm)
@@ -42,12 +42,13 @@ function plant(M, form, p) {
 function place(M, form, p, G, top) { // dời gốc toạ độ về hông; ngã, nằm thì nhấc lên cho không chỗ nào lún đất
   let y = p.y * U + (p.ride ? -46 : p.air ? (form === 3 ? -70 : -54.6) : -G.d);
   if (p.rot && !p.air) { const t = p.rot * R, low = (v, r) => v[0] * Math.sin(t) + v[1] * Math.cos(t) + r, u = (p.torso - REST[form]) * R, sag = y + Math.max(low(G.L.A, 14), low(G.R.A, 14), low([0, 0], form === 3 ? 20 : 15), low(turn(form === 3 ? [-29, -45] : [-14, -top * .6], u), form === 3 ? 25 : 11), low(turn([4, -top], u), form === 3 ? 26 : 16)); if (sag > 0) y -= sag; }
-  if ((!p.air || p.prone) && !p.ride && p.rot <= 0 && !cut) { g.beginPath(); g.rect(-900, -900, 1800, 908); g.clip(); } // đuôi, áo choàng không chọc xuống dưới mặt đất
+  if ((!p.air || p.prone || p.land) && !p.ride && p.rot <= 0 && !cut) { g.beginPath(); g.rect(-900, -900, 1800, 908); g.clip(); } // đuôi, áo choàng không chọc xuống dưới mặt đất
   g.translate(Math.round(p.x * U), Math.round(y)); if (p.rot) g.rotate(p.rot * R);
 }
 const rest = { 2: { L: -4.4, R: 16.6 }, 3: { L: -13, R: 5 } };
 function footRot(form, s, p, G) { // bàn chân: theo góc ghi trong động tác; không ghi mà chân đang nhấc thì tự xoay theo ống chân
-  const f = p['f' + s] || 0; if (form === 3 && !p.air && !p.rot) { // ủng to: chỉ được xoay tới khi mũi hoặc gót vừa chạm đất
+  const chay = CHAN.on(p) && p['r' + s] !== undefined; if (chay && form !== 3) return -p['r' + s];
+  const f = chay ? p['r' + s] || .01 : p['f' + s] || 0; if (form === 3 && !p.air && !p.rot) { // ủng to: chỉ được xoay tới khi mũi hoặc gót vừa chạm đất
     const free = Math.max(0, G.d - G['d' + s]), left = s === 'L' && p.flip, lim = r => Math.asin(clamp(free / r, 0, 1)) / R, r = f ? -f : (p['k' + s] - rest[3][s]) * .8 * clamp((free - 2) / 9, 0, 1); return clamp(r, -lim(left ? 20 : 34), lim(left ? 34 : 20)); }
   if (f) return -f; const w = p.air ? 1 : clamp((G.d - G['d' + s] - 2) / 9, 0, 1); return clamp((p['k' + s] - rest[form][s]) * .8 * w, -70, 70);
 }
@@ -70,7 +71,7 @@ function fig3(p) { // giáp Terminator: chân ngắn to, thân thùng phuy, tay 
   const rod = (a, b) => { line(a[0], a[1], b[0], b[1], 5, P3.o); line(a[0], a[1], b[0], b[1], 3, P3.steel); }, T = j => turn(J[j], t), l1 = LEN(J, 'sN', 'eN'), l2 = LEN(J, 'eN', 'hN');
   g.save(); if (p.turn) g.scale(-1, 1); place(M, 3, p, G, 58);
   const leg = s => { const q = G[s]; if (!on(.15)) { rod(q.h, q.K); rod(q.K, q.A); return; }
-    mp(M, s === 'L' && p.flip ? 'btL' : 'btR', q.A[0], q.A[1], footRot(3, s, p, G), K); mp(M, 'th' + s, q.h[0], q.h[1], p['t' + s], K); mp(M, 'sh' + s, q.K[0], q.K[1], p['k' + s], K); };
+    mp(M, s === 'L' && p.flip ? 'btL' : 'btR', q.A[0], q.A[1], footRot(3, s, p, G), K); const m = CHAN.on(p) ? 'L' : s; /* chạy: hai chân dùng chung bộ giáp nhìn nghiêng */ mp(M, 'th' + m, q.h[0], q.h[1], p['t' + s], K); mp(M, 'sh' + m, q.K[0], q.K[1], p['k' + s], K); };
   const dip = p.dip || 0; if (dip) g.translate(0, dip); // nhịp thở: thân hạ 0-2 px, hai chân đứng im
   if (wake && on(.8)) { g.save(); g.rotate(t); g.scale(.78, .78); SILVER3 = 1; cape(tm, p); SILVER3 = 0; g.restore(); } // thức tỉnh: áo choàng đỏ
   // khuỷu chỉ gập ra trước
@@ -95,7 +96,7 @@ function fig3(p) { // giáp Terminator: chân ngắn to, thân thùng phuy, tay 
   if (on(.65)) mp(M, 'spk', 0, 0, -u, K);
   { const [x, y] = turn(J.tail, t * .5); mp(M, 'tail', x, y, lie(p, 52) - (u * .5 + (p.tail || 0))); }
   hold();
-  if (on(.15)) mp(M, 'pelv', 0, 0, -u * .4); if (dip) g.translate(0, -dip); leg('R'); leg('L'); if (dip) g.translate(0, dip); if (on(.35)) mp(M, 'loin', J.loin[0], J.loin[1], clamp(-u * .3 + (p.tL + p.tR - 3) * .12 - (p.flow || 0) * 14, -30, 30), K);
+  if (on(.15)) mp(M, 'pelv', 0, 0, -u * .4); if (dip) g.translate(0, -dip); if (p.hn > .3) g.filter = 'brightness(.82)'; leg('R'); if (p.hn > .3) g.filter = 'none'; leg('L'); if (dip) g.translate(0, dip); if (on(.35)) mp(M, 'loin', J.loin[0], J.loin[1], clamp(-u * .3 + (p.tL + p.tR - 3) * .12 - (p.flow || 0) * 14, -30, 30), K);
   if (on(.35)) mp(M, 'torso', 0, 0, -u, K); else { rod(turn([0, 4], t), turn([0, -56], t)); for (let i = 0; i < 4; i++) rod(turn([-14, -48 + i * 10], t), turn([14, -48 + i * 10], t)); }
   const fist = () => {
     if (on(.5)) { mp(M, 'uaB', S2[0], S2[1], a2, K); mp(M, 'faB', E2[0], E2[1], f2, K); if (p.gear) gear3(M, p, E2, f2); if (p.muzzle && p.gear === 'plas') muzzle3(E2, f2); } else { const h2 = dir(f2, l2); rod(S2, E2); rod(E2, [E2[0] + h2[0], E2[1] + h2[1]]); }
@@ -161,10 +162,11 @@ function still(a, form) {
   const mid = w / 2; for (let c = 0; c < w; c += 3) { const cw = Math.min(3, w - c), far = clamp((Math.abs(c + 1 - mid) / mid - .5) / .4, 0, 1), up = Math.round(far * Math.sin(ph - .9 - far * .8 + (c > mid ? .5 : 0)) * 1.6 * e); D(c, 0, cw, cutY + 1, X + c, Y + drop + up); }
 }
 const gesturing = (m, form) => !!(m && form === 2 && window.MOTION && MOTION.on && (m.idle < 3 || m.idle >= 168 && (m.idle - 168) % 330 < 84));
-const calm = a => a.an === 'idle' && !gesturing(a._mo, a.form) && !(a._mo && a._mo.idle < 3) && !a.silver3; // thức tỉnh rồi thì có áo choàng, lửa: vẽ bằng khung xương
+const satDang = a => { const b = a.base(), p = a.pose; return !p.rot && !p.air && ['torso', 'tL', 'kL', 'tR', 'kR', 'aF', 'fF', 'aB', 'fB'].every(k => typeof b[k] !== 'number' || Math.abs((p[k] ?? b[k]) - b[k]) < (/^[tk]/.test(k) ? 9 : 14)); }; // đã về sát dáng đứng thì mới dán ảnh, không giật từ dáng chạy sang
+const calm = a => a.an === 'idle' && !gesturing(a._mo, a.form) && !(a._mo && a._mo.idle < 3) && !a.silver3 && (window.MOTION ? MOTION.hold(a, satDang(a)) : true); // thức tỉnh rồi thì có áo choàng, lửa: vẽ bằng khung xương
 function paint(a) {
-  if (a.form === 3) MAT3 = ['hit', 'stun', 'launch', 'down', 'lose'].includes(a.an) ? 'matH' : /^(j[1-4]|kj|pc|wu|i)$/.test(a.an) && a.i >= 1 && a.i <= (a.an === 'wu' ? 3 : 1) || a.pose.glow3 && a.pose.eyes ? 'matS' : 'mat';
-  ACT3 = a.form === 3 && a.i >= 1 && a.i <= (a.an === 'wu' ? 3 : 1) && /^(j[2-4]|kj|pc|wu|u|su)$/.test(a.an);
+  if (a.form === 3) MAT3 = ['hit', 'stun', 'launch', 'down', 'lose'].includes(a.an) ? 'matH' : /^(j[1-4]|kj|pc|wu|i|ku|ki)$/.test(a.an) && a.i >= 1 && a.i <= (a.an === 'wu' ? 3 : 1) || a.pose.glow3 && a.pose.eyes ? 'matS' : 'mat';
+  ACT3 = a.form === 3 && a.i >= 1 && a.i <= (a.an === 'wu' ? 3 : 1) && /^(j[2-4]|kj|pc|wu|u|su|ku|ki)$/.test(a.an);
   calm(a) ? still(a, a.form) : fig(a.pose, a.form);
 }
 function hdHead(c, z, a) { // lớp phủ nét cao của sân đấu (arena.js): vẽ lại cả người ở độ phân giải màn hình, rồi hào quang phía trước

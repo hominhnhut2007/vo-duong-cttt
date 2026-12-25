@@ -55,6 +55,7 @@ function impact(v, a, dmg, kind, soft) {
   return clamp(4 + dmg / 14, 4, 13) | 0;
 }
 function stepPower() {
+  if (dm.choangT > 0 && --dm.choangT && FREE.includes(dm.an)) dm.play('stun'); // choangT chỉ dùng ở trang xem
   for (const a of [me, dm]) {
     if (a.hurtT) a.hurtT--;
     if (a.slide) { a.x = clamp(a.x + a.slide, 70, W - 70); a.slide *= .8; if (Math.abs(a.slide) < .4) a.slide = 0; else if (T % 3 === 0) dust(a.x, GY, 2, -Math.sign(a.slide), 5); }
