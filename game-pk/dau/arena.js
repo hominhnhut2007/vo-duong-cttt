@@ -418,7 +418,7 @@ const SUP = {
   khuong: { an: 'u', run: 380, k: 1, note: 'Quỷ Trảo: thả bóng cào xuyên người rồi bổ văng' },
   thac: { an: 'wu', run: 120, k: 1, note: 'Vọt Nước: áp sát, cột nước hất tung' },
   nhut: { an: 'u', run: 200, k: 0.68, note: 'Luân Tiên: roi vòng lôi địch về rồi hất văng' },
-  long: { an: 'wu', run: 420, k: 0.6, note: 'Hư Trụ: cột hư không phun lên, hất tung địch' },
+  long: { an: 'wu', run: 420, k: 0.45, note: 'Tam Trụ Khai Thiên: ba cột hư không dồn tới, hất tung địch' },
   rage: { an: 'u', run: 150, k: 0.5, note: 'Mưa Đấm: áp sát đấm liên hồi rồi hất văng' },
   khoi: { an: 'wu', run: 190, k: 0.6, note: 'Thiên Phạt: áp sát bổ sét, hất tung' },
   apollo: { an: 'u', run: 300, k: 0.9, note: 'Piercing Ray: lao tới đâm một đường nắng xuyên giáp' },
