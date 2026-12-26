@@ -1,11 +1,10 @@
-/* 14 chiêu của A À. Nhóm U (U, W+U, K+U, S+U) không có hồi chiêu theo yêu cầu riêng của nhân vật này: xem noi() bên dưới.
+/* 14 chiêu của A À. Hồi chiêu như mọi nhân vật: mỗi chiêu 2 giây (LAP ở dau/arena.js).
  * Hiệu ứng vẽ ở nửa độ phân giải rồi phóng 2 lần cho cùng cỡ điểm ảnh với người; dy (a.lech) là bậc đất chỗ địch đứng.
  * Luật: đòn phải trúng thật (trung() trả về đúng) rồi mới kéo, nhấc, hất. */
 {
   const { them, treo, giu, ten } = BOPHIM; BOPHIM.hs = [.7, .7, .7]; // LUC bên dưới: hệ số nhóm U và nhóm I, chỉnh theo đấu thử. Cùng một hs cho hai dạng nên dạng 2 mạnh gấp rưỡi, xem AA_BAL ở dau/arena.js
-  BOPHIM.noi = n => ['u', 'wu', 'ku', 'su'].includes(n); // chiêu nút U ra liên tục được, không chờ hồi
   { const gon0 = BOPHIM.gon; BOPHIM.gon = () => /^(j[\dr]|sj|dn|wj|kj|dash)$/.test(me.an) && gon0(); } // chiêu U cũng được nổ to, rung màn hình
-  const LUC = window.AA_LUC || [.46, .85], trung = (a, d, o) => BOPHIM.trung(a, d * LUC[/^(u|u2|wu|ku|su)$/.test(a.an) ? 0 : 1], o), D2 = Math.PI / 180;
+  const LUC = window.AA_LUC || [.83, .87], trung = (a, d, o) => BOPHIM.trung(a, d * LUC[/^(u|u2|wu|ku|su)$/.test(a.an) ? 0 : 1], o), D2 = Math.PI / 180;
   const X0 = 100, LC = document.createElement('canvas'); LC.width = (W + 2 * X0) / 2; LC.height = (H + 2 * X0) / 2; const LX = LC.getContext('2d');
   const ve = (f, al = 1, dy = 0) => { if (al <= 0) return; LX.setTransform(1, 0, 0, 1, 0, 0); LX.globalAlpha = 1; LX.clearRect(0, 0, LC.width, LC.height); LX.setTransform(.5, 0, 0, .5, X0 / 2, X0 / 2); LX.save(); f(LX); LX.restore(); const s = g.imageSmoothingEnabled, A = g.globalAlpha; g.globalAlpha = A * Math.min(1, al); g.imageSmoothingEnabled = false; g.drawImage(LC, -X0, -X0 + Math.round(dy), W + 2 * X0, H + 2 * X0); g.globalAlpha = A; g.imageSmoothingEnabled = s; };
   const h2 = (a, b) => hash(a * 3.7 + b * 17.3 + 1), KO = () => { };

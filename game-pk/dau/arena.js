@@ -40,7 +40,7 @@ let beat = 0, lastStop = -99, over = 0, stopT = 0, clock = fullClock(), wins = [
 const WALL = 12; // hai võ sinh đi được tới cách mép màn hình bấy nhiêu px, tức xa nhau tối đa 800 - 2 × WALL
 
 /* ---------- phần gắn thêm vào cuối code của mỗi nhân vật ---------- */
-const LAP = 120; // ra lại đúng chiêu vừa dùng phải chờ chừng này khung (2 giây) kể từ lúc chiêu đó xong; đổi chiêu khác thì chỉ chờ 0,75 giây
+const LAP = 120; // mọi chiêu đều hồi chừng này khung (2 giây) kể từ lúc chiêu đó xong, không nhân vật nào được miễn; đổi sang chiêu khác thì chờ 0,75 giây
 const DAY = 19; // đứng dậy sau khi ngã: bất tử đủ 18 khung (0,3 giây), khung đầu trừ ngay lúc đứng dậy, dùng chung đồng hồ brk với phá combo
 const GLUE = `
 ;hurt = (a, spec, tag, otg) => REF(SIDE, a, spec, tag, otg);
@@ -65,9 +65,9 @@ return {
     if (BOPHIM.som && BOPHIM.som(n)) return; // bấm sớm: nhớ lại, tới nhịp thì tự ra
     const sk = ['u', 'wu', 'su', 'i', 'wi', 'si', 'vi', 'ku', 'ki'].includes(n) || n === me.set().phu, was = me.an;
     if (n === 'dash' && me.alt > 0 && me.an === 'jump' && !me.ad && !cut && !over && !ult && DASH[me.form - 1]) { me.ad = 1; const d = (key.D ? 1 : 0) - (key.A ? 1 : 0); if (d) me.face = d; return go('dash'); } // lướt trên không, mỗi lần rời đất một lần
-    if (sk && ((me.inSk || me.skCd > 0) && !(BOPHIM.noi && BOPHIM.noi(n)) || me.khoaT > 0)) return; // noi: nhân vật nối được chiêu vào chiêu thì khỏi chờ hồi; // khoaT: đang trong Nhật Thực của Apollo, khoá chiêu
+    if (sk && ((me.inSk || me.skCd > 0) && !(BOPHIM.noi && BOPHIM.noi(n)) || me.khoaT > 0)) return; // noi: nối sang chiêu KHÁC trong combo thì khỏi chờ 0,75 giây, còn 2 giây của từng chiêu (LAP) vẫn tính; // khoaT: đang trong Nhật Thực của Apollo, khoá chiêu
     const r = typeof doiChieu === 'function' ? doiChieu(n) : n; me.hoi = me.hoi || {}; // doiChieu: Hồ Bố đổi chiêu khi xích đang móc
-    if (sk && me.hoi[r] > 0 && !(me.bkx || n === 'i' && me.phase > 0 || n === 'ku' && me.nku === 1 && me.alt > 0 || BOPHIM.noi && BOPHIM.noi(n))) { me.hoiBao = 30; me.hoiN = me.hoi[r]; return; } // bấm tiếp của chiêu đang mở, K+U lần hai trong một lần nhảy, nối combo: không tính là lặp
+    if (sk && me.hoi[r] > 0 && !(me.bkx || n === 'i' && me.phase > 0)) { me.hoiBao = 30; me.hoiN = me.hoi[r]; return; } // bkx, phase: bấm tiếp để kết thúc chiêu đang mở, không phải ra chiêu mới
     const ti = me.t; act(n); if (me.nguocT > 0 && (me.an !== was || me.t < ti) && !FREE.includes(me.an)) me.face = -me.face; // nguocT: đang chói mắt, ra đòn lệch hướng
     if (sk && me.an !== was && !FREE.includes(me.an)) { for (const k of me.vua || []) me.hoi[k] = ${LAP}; me.inSk = 1; me.vua = [r, me.an]; }
   },

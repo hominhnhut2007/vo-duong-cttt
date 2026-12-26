@@ -2,7 +2,7 @@
  * Cho từng chiêu của mọi nhân vật đánh vào một người bất tử suốt 150 khung: không được khựng, ngã, bị nhấc hay mất máu. Chạy xong tải lại trang. */
 const veKhung = requestAnimationFrame, nghi = () => new Promise(r => setTimeout(r)), BO = ['idle', 'run', 'guard', 'jump', 'dash', 'hit', 'launch', 'down', 'stun', 'win', 'lose'], loi = []; let dem = 0;
 window.requestAnimationFrame = () => 1; ready = false; mode = '2p'; sps = [null, null];
-for (const id of Object.keys(CHARS)) {
+for (const id of window.CHI || Object.keys(CHARS)) { // CHI: chỉ thử vài người cho nhanh, ví dụ CHI = ["aa"]
   p1 = id; p2 = id === 'tuan' ? 'khuong' : 'tuan'; await start(); ready = false; mode = '2p';
   for (const dang of id === 'thac' ? [1, 2, 3] : [1, 2]) {
     SIDES[0].me().form = dang;
