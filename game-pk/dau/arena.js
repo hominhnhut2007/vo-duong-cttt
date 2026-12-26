@@ -47,6 +47,7 @@ const GLUE = `
 buttons = () => {}; panel = () => {};
 hud = () => HUD();
 stepPower = () => { if (me.hurtT) me.hurtT--; if (me.slide) { me.x = clamp(me.x + me.slide, ${WALL}, W - ${WALL}); me.slide *= .8; if (Math.abs(me.slide) < .4) me.slide = 0; else if (T % 3 === 0) dust(me.x, GY, 2, -Math.sign(me.slide), 5); } if (cam.t > 0) cam.t--; };
+{ const go0 = go; go = n => { const G = me.goX = me.goX || {}; G[n] = G.cuoi = datX(me); me.goId = (me.goId || 0) + 1; go0(n); }; BOPHIM.AOE = AOE; } // nhớ chỗ đứng lúc ra chiêu, xem tamNgam()
 const LOADED = IMG.addEventListener ? new Promise(ok => IMG.addEventListener('load', ok)) : 0; // chạy sau trình nghe của rig, nên lúc này các mảnh ảnh đã cắt xong
 return {
   ready: () => Promise.all([IMG.decode(), LOADED]).then(() => stage()),
@@ -61,6 +62,7 @@ return {
       for (let i = -3; i <= 3; i++) { const x = px + i * (10 + 26 * k), y = py + (58 - Math.abs(i) * 14) * k; disc(x, y, Math.round(r + 2), '#7fb8e8'); disc(x, y - 2, Math.round(r), '#f2fbff'); }
       ring(px, py, 16 + 84 * k, Math.max(1, 7 - t / 4), '#eaf7ff'); ring(px, py, 8 + 52 * k, Math.max(1, 5 - t / 6), '#7fb8e8'); }); }, route, say, impact, punch, sparks, num, add, ring,
   summon(x, face, foe) { reset(2); me.x = x; me.face = face; me.en = 300; dm = foe; fx = []; }, cast(n) { me.landed = 0; me.pose = { ...me.pose, x: 0 }; go(n); }, tickFx, // người hỗ trợ: luôn ở dạng 2
+  chieu: () => BOPHIM.chieu(),
   act(n) { // hồi 0,75s sau mỗi chiêu; đánh thường, lướt, biến hình không tính
     if (BOPHIM.som && BOPHIM.som(n)) return; // bấm sớm: nhớ lại, tới nhịp thì tự ra
     const sk = ['u', 'wu', 'su', 'i', 'wi', 'si', 'vi', 'ku', 'ki'].includes(n) || n === me.set().phu, was = me.an;
@@ -230,14 +232,14 @@ function follow() { // camera theo điểm giữa hai người, có khoảng ngh
 
 const TRAITS = {
   khuong: `const AURA = ['#8a4be8', '#d9b8ff']; const SPEED = [4, 5.4], DASH = [24, 30], GAIN = gainContext, CUTBACK = null;
-    const HELPER = () => { if (me.form !== 2) return; if (me.auto > 0) me.auto--; if (me.auto <= 0 && (me.pose.grow ?? 1) > .6 && !['u', 'wu', 'sj', 'kj', 'ku', 'ki', 'wi'].includes(me.an) && Math.abs(dm.x - me.x) < 340 && dm.an !== 'down' && !['hit', 'lose', 'win', 'i', 'si', 'down', 'launch'].includes(me.an)) { me.auto = 80; autoHit(Math.sign(dm.x - me.x) || 1); } };
+    const HELPER = () => { if (me.form !== 2) return; if (me.auto > 0) me.auto--; if (me.auto <= 0 && (me.pose.grow ?? 1) > .6 && !['u', 'wu', 'sj', 'kj', 'ku', 'ki', 'wi'].includes(me.an) && Math.abs(dm.x - me.x) < NGAM && dm.an !== 'down' && !['hit', 'lose', 'win', 'i', 'si', 'down', 'launch'].includes(me.an)) { me.auto = 80; autoHit(Math.sign(dm.x - me.x) || 1); } };
     const EXTRA = () => {
       if (me.form === 2) { if (me.an !== 'lose') for (let i = 0; i < 12; i++) { const u = (T * 2 + i * 23) % 130; disc(me.x + me.pose.x * me.face + Math.sin(i * 2.3 + T / 16) * (58 - u * .25), GY + me.pose.y - 12 - u * 1.7, u < 60 ? 4 : u < 100 ? 3 : 1, i % 3 ? '#8a4be8' : '#d9b8ff'); } return; }
       if (me.pose.glow && !cut) bladeGlow(me);
     };
     const HOOKS = { parry: (a, spec) => parryK(me, a, spec), shield: (d, k) => [d, k], atk: () => 1 }; // dạng 1: thủ đúng lúc thì gạt kiếm, chém trả`,
   thac: `const AURA = ['#3fbf8c', '#c8ff8a']; const SPEED = { 0: 3.6, 1: 5.4, get 2() { return me.inq3 > T ? 4.2 : 3; } }, DASH = [18, 26, 22], GAIN = gainAp, CUTBACK = () => cutBack();
-    const HELPER = () => { if (me.form !== 2) return; if (me.auto > 0) me.auto--; if (me.auto <= 0 && Math.abs(dm.x - me.x) < 300 && dm.an !== 'down' && !['hit', 'lose', 'win', 'i', 'si', 'down', 'launch'].includes(me.an)) { me.auto = 110; fishHit(); } };
+    const HELPER = () => { if (me.form !== 2) return; if (me.auto > 0) me.auto--; if (me.auto <= 0 && Math.abs(dm.x - me.x) < NGAM && dm.an !== 'down' && !['hit', 'lose', 'win', 'i', 'si', 'down', 'launch'].includes(me.an)) { me.auto = 110; fishHit(); } };
     const EXTRA = () => {
       if (me.form === 2 && me.an === 'run') for (let i = -108; i < 92; i += 4) { const u = (i + 108) / 200, h = Math.sin(Math.PI * Math.pow(u, 1.7)) * 24; if (h < 1) continue; g.fillStyle = 'rgba(63,118,133,.8)'; g.fillRect(Math.round(me.x + i * me.face), Math.round(GY + 5 - h), 4, Math.ceil(h)); g.fillStyle = '#d6f1f4'; g.fillRect(Math.round(me.x + i * me.face), Math.round(GY + 5 - h), 4, 2); }
     };
@@ -349,11 +351,26 @@ function el(id) { return document.getElementById(id); }
 const TRUOT = 60;
 const batKha = s => { const v = s.me(); return v.an === 'dash' || v.brk > 0 || !!s.cut() || s.id === 'long' && v.phase > 0 || !!v.bkx || (v.pose.al ?? 1) < .05 && !HURTING.includes(v.an); };
 const theoCanh = s => { const A = SIDES[1 - s.slot]; return !A || A.ult() || A.cut() || A.me().an === 'si'; };
-function proxy(B) {
-  const p = {}, ne = () => !theoCanh(B()) && batKha(B()), hut = () => ne() || B().me().mienT > 0 || B().me().truot > 0 && !theoCanh(B());
+/* Tầm ngắm (quy tắc trong CLAUDE.md). Chiêu tự ngắm, xích, kéo, dịch chuyển tới địch chỉ với tới NGAM quanh chỗ mình đứng lúc ra chiêu; địch ở xa hơn thì chiêu nhắm vào mép tầm và trượt.
+ * Chiêu diện rộng chỉ trúng trong AOE quanh tâm nổ. Chiêu mới mặc nhiên bị giới hạn; đạn và cú lao bay thẳng (xa thì tới trễ, né được), chiêu tự thân (hồi máu, thủ, gồng) thì khai vào THANG. Đại tuyệt chiêu (si) và cảnh ultimate không tính. */
+const NGAM = 2 * 120, AOE = 2 * 80; // hai lần chiều cao, hai lần bề ngang một người trên sân
+const THANG = { khuong1: 'u i ku', khuong2: 'ku', thac1: 'u i wi sj', thac2: 'ku', thac3: 'u ku wi sj', nhut2: 'wu i', long1: 'ku vi', long2: 'u ku', rage1: 'ku u wi', rage2: 'wu i ku wi', khoi1: 'u ku', khoi2: 'u ku', tuan1: 'ku',
+  khoa1: 'sj i wi ku', khoa2: 'sj wi', khoax1: 'u i wi ku', khoax2: 'u i wi', nhiem1: 'u su ku ki', nhiem2: 'sj ki wi', apollo1: 'u sj ku su', apollo2: 'u wu su i', nguyen1: 'wu i ku su', nguyen2: 'wu ku', aa1: 'wu' };
+for (const k in THANG) THANG[k] = new Set(THANG[k].split(' '));
+const DON_GAN = /^(j\d|jr|sj|dn|wj|kj|kjl|pc|dash|idle|run|guard|jump|hit|launch|down|stun|win|lose|gq|phan|sr|cs|dodge|chase|yank|swing|shock|si)$/; // đòn thường, đỡ rồi trả đòn, nối dây khi xích đã móc
+const coNgam = (A, n) => { const m = A.me(); return !!n && (!DON_GAN.test(n) || n === 'sj' && m.set().phu === 'sj') && !(THANG[A.id + m.form] || new Set).has(n); };
+const datX = m => m.x - FRAME + CAM; // chỗ đứng trên sân dài, không đổi khi máy quay trôi
+function tamNgam(A, D) { // tâm tầm ngắm của chiêu đang chạy, null là không giới hạn
+  if (!A || !A.chieu || A.ult() || A.cut()) return null; const m = A.me(), n = A.chieu(); if (!m || !coNgam(A, n)) return null;
+  const q = D.me().dinh; if (q && q.a === A && beat - q.b < 90 && (q.n === n || q.id === m.goId)) return null; // đã dính chiêu này rồi thì kéo, giữ, đánh nốt được
+  const o = m.goX && (m.goX[n] ?? m.goX.cuoi); return o === undefined || o === null ? null : o - CAM + FRAME;
+}
+const ngoaiTam = (A, D) => { const o = tamNgam(A, D); return o !== null && Math.abs(D.me().x - o) > NGAM + 30; }; // 30: nửa thân người
+function proxy(B, who = () => SIDES[1 - B().slot]) {
+  const p = {}, ne = () => !theoCanh(B()) && batKha(B()) || ngoaiTam(who(), B()), hut = () => ne() || B().me().mienT > 0 || B().me().truot > 0 && !theoCanh(B());
   const NHAC = ['alt', 'vy', 'khoaT', 'nguocT']; // nhấc lên, khoá chiêu, làm chói: đòn hụt thì không tăng được
   for (const k of ['x', 'face', 'form', 'alt', 'vy', 'an', 't', 'i', 'ft', 'pose', 'hp', 'en', 'hurtT', 'heavy', 'slide', 'trail', 'landed', 'parry', 'hand', 'nhuom', 'nhuomT', 'nguocT', 'khoaT'])
-    Object.defineProperty(p, k, { get: () => B().me()[k], set: v => { const m = B().me(); if (k !== 'pose' && (ne() || NHAC.includes(k) && v > (m[k] || 0) && hut())) return; m[k] = v; } });
+    Object.defineProperty(p, k, { get: k !== 'x' ? () => B().me()[k] : () => { const x = B().me().x, o = tamNgam(who(), B()); return o === null ? x : Math.max(o - NGAM, Math.min(o + NGAM, x)); }, set: v => { const m = B().me(); if (k !== 'pose' && (ne() || NHAC.includes(k) && v > (m[k] || 0) && hut())) return; m[k] = v; } });
   p.play = n => { const m = B().me(); if (ne() || HURTING.includes(n) && n !== 'lose' && hut()) return; if (B().cut() || over && n !== 'lose' && m.hp <= 0) return; m.play(m.set()[n] ? n : 'hit'); };
   p.set = () => B().me().set();
   Object.defineProperty(p, 'id', { get: () => B().id }); // đối thủ là ai (Nhiệm dạng 2 cần biết để khắc chế)
@@ -404,6 +421,7 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
     if (over || v.hp <= 0 || D.cut()) return; const b = Math.min(v.hp - 1, Math.round(dmg * matMau(window.APOLLO_BURN || 1.2, 1 - slot))); if (b <= 0) return; v.hp -= b; if (stats) { stats.dmg[slot] += b; stats.by[slot].burn = (stats.by[slot].burn || 0) + b; } const X = v.x + 18; A.add(30, t => A.num(b, X, 412 - 118 - t * .6, 2)); return;
   }
   if (!sup) supTarget(slot, a, range, all); else if (supMiss(v)) return; // hỗ trợ đứng trong tầm đòn thì bị đánh bật; đòn của hỗ trợ né được bằng cách nhảy hoặc lướt
+  const tam = tamNgam(A, D); if (tam !== null) { if (Math.abs(v.x - tam) > NGAM + 30) { v.truot = TRUOT; return; } if (all && range < 9999) range = Math.min(range, AOE); }
   const d = (v.x - a.x) * a.face; if ((all ? Math.abs(d) : d) < (all ? 0 : -40) || Math.abs(d) > range || over) return;
   if (A.ult() && A.id === 'khuong' && !A.ult().kind && A.ult().t < A.ult().boom) return; // ultimate của Khương chỉ tính đòn nổ
   otg = otg || all; const soft = kind === 'soft'; if (soft) kind = 0;
@@ -434,7 +452,7 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   if (v.mienT > 0) kind = stun = 0; // đang miễn choáng (bị A À choáng dồn quá lâu): vẫn mất máu nhưng không khựng
   if (sup) { dmg = Math.min(dmg, A.left); A.left -= dmg; }
   if (dmg <= 0 && !block && !A.ult()) { truot(); A.sparks(v.x + 30 * v.face, 326, '#f6dfb0', 9); return heard(A, D, { armor: 1, x: v.x }); } // khiên nuốt trọn đòn: không mất máu thì cũng không khựng
-  v.truot = 0; v.anDon = beat;
+  v.truot = 0; v.anDon = beat; v.dinh = { a: A, n: A.chieu(), id: me.goId, b: beat };
   v.hp = Math.max(0, v.hp - matMau(dmg, 1 - slot));
   // năng lượng tăng khi đánh trúng (đỡ thì được ít), bị đánh được chút ít (EN_TAKE), không tự hồi
   if (sup) v.en = Math.min(300, v.en + (window.EN_TAKE ?? EN_TAKE)); else if (!A.ult()) { const [k0, k1] = window.EN_GAIN || EN_GAIN; me.en = Math.min(300, me.en + (k0 + dmg * k1) * (block ? .3 : 1) * Math.max((window.NO3 || NO3)[A.id] || 1, me.enK || 1)); v.en = Math.min(300, v.en + (window.EN_TAKE ?? EN_TAKE) * (D.id === 'rage' ? 2 : 1)); } // Khang tỉnh bơ chịu đòn: bị đánh được gấp đôi năng lượng
@@ -490,7 +508,7 @@ const SUP_CD = 720, SUP_CD_HIT = 1080, SUP_RUN = 11, HURTING = ['hit', 'launch',
 let sps = [null, null], puffs = []; const SUPS = [null, null]; const ALL = () => SUPS[0] || SUPS[1] ? [...SIDES, ...SUPS.filter(q => q && q.me())] : SIDES;
 const supMiss = v => v.an === 'dash' || v.brk > 0 || v.alt > 46 && !HURTING.includes(v.an); // địch đang lướt, đang nhảy: chiêu hỗ trợ trượt
 function supProxy(q, B) { // đối thủ nhìn từ phía người hỗ trợ: đang né thì coi như nằm sàn, không kéo, không nhấc, không bắt được
-  const p = proxy(B), out = Object.create(null), miss = () => supMiss(B().me());
+  const p = proxy(B, () => q), out = Object.create(null), miss = () => supMiss(B().me());
   for (const k of Object.keys(Object.getOwnPropertyDescriptors(p))) { const d = Object.getOwnPropertyDescriptor(p, k);
     if (typeof d.value === 'function') out[k] = d.value;
     else Object.defineProperty(out, k, { get: () => k === 'an' && miss() ? 'down' : p[k], set: v => { if (!d.set || miss()) return; if (k === 'alt' && v > 0) B().me().grip = 3; p[k] = v; } }); }
@@ -642,7 +660,7 @@ function breakCombo(s) {
 const BUSY_FOE = o => !['idle', 'run', 'guard', 'hit', 'launch', 'down', 'jump', 'win', 'lose'].includes(o.an);
 function think(s) {
   const F = SIDES[1 - s.slot], m = s.me(), o = F.me(), ai = s.ai, d = Math.abs(o.x - m.x), dir = o.x > m.x ? 1 : -1;
-  ai.dx = 0; let guard = false; const chuaHoi = q => m.hoi && m.hoi[q[0]] > 0 ? [q[0], 0] : q;
+  ai.dx = 0; let guard = false; const chuaHoi = q => m.hoi && m.hoi[q[0]] > 0 || d > NGAM && coNgam(s, q[0]) ? [q[0], 0] : q; // đang hồi, hoặc địch ngoài tầm ngắm
   /* máy dồn lên dạng nhanh nhất có thể: đủ là biến ngay, chưa đủ thì áp sát ra đòn liên tục để gom năng lượng và không tiêu vào việc khác.
    * Thác còn nhắm tiếp dạng 3. */
   const keep = s.id === 'khoax' && m.form === 1 && m.en >= 300 && m.hp < 420 && o.hp > m.hp * .8; // KhoaX đổi nửa máu lấy dạng 2: máu cạn thì thôi, xài năng lượng cho chiêu

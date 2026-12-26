@@ -97,7 +97,7 @@ function luotLung(a) { // trong Nhật Thực: lướt xuyên ra sau lưng đị
 /* ---------- I: Solar Flare ---------- */
 { const goc = KIT.flare; KIT.flare = a => { goc(a); const x = a.x, v = dm; let da = 0; // hào quang 360 độ lúc niệm
     add(20, t => { const [, y] = orbAt(a), k = t / 20, r = 60 + 46 * ease(k); lowres(q => { for (let i = 0; i < 16; i++) { const b = i * .3927 + t * .05; shard(q, a.x + Math.cos(b) * r, GY - 72 + Math.sin(b) * r, 12, 3, b, i % 2 ? '#ffffff' : '#ffd24a'); } q.strokeStyle = 'rgba(255,230,130,.8)'; q.lineWidth = 4; q.beginPath(); q.arc(a.x, GY - 72, r, 0, 7); q.stroke(); }); }, () => { if (Math.abs(v.x - a.x) < 112 && (v.alt || 0) < 110 && v.hp > 0) { const s = v.x >= a.x ? 1 : -1; v.slide = Math.max(3, Math.abs(v.slide || 0)) * s; } });
-    add(20, () => { }, t => { if (t !== 18 || da || a.form !== 1) return; da = 1; flash = Math.max(flash, 14); if (Math.abs(v.x - x) < 190 && v.hp > 0) { choiMat(a, ...orbAt(a), 44); if (songNguoi(v)) v.slide = 12 * (v.x >= x ? 1 : -1); chuNho('LẠC HƯỚNG!', v.x, GY - 152); } }); }; }
+    add(20, () => { }, t => { if (t !== 18 || da || a.form !== 1) return; da = 1; flash = Math.max(flash, 14); if (Math.abs(v.x - x) < 160 && v.hp > 0) { choiMat(a, ...orbAt(a), 44); if (songNguoi(v)) v.slide = 12 * (v.x >= x ? 1 : -1); chuNho('LẠC HƯỚNG!', v.x, GY - 152); } }); }; }
 
 /* ---------- mỗi khung, phím, màu nấc ---------- */
 {

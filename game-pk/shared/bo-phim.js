@@ -49,7 +49,8 @@ const BOPHIM = (() => {
       hurt(a, [d / (B.hs[a.form - 1] || 1), o.range || 9999, o.kb || 0, o.kind || 0, 1], o.tag || 0, 1);
       a.face = f; const ok = a.landed; a.landed = l || ok; return ok;
     },
-    gan: (x, w, h = 170, v = foe()) => Math.abs(v.x - x) < w && (v.alt || 0) < h && v.hp > 0,
+    AOE: 1e4, // bán kính trúng lớn nhất, dau/arena.js đặt lại theo luật
+    gan: (x, w, h = 170, v = foe()) => Math.abs(v.x - x) < Math.min(w, B.AOE) && (v.alt || 0) < h && v.hp > 0,
 
     /* giữ người lơ lửng trong n khung khi còn đang ra chiêu */
     treo(a, n, vy = .42) { const an = a.an; add(n, () => { }, () => { if (a.an === an && a.alt > 0) a.vy = vy; }); },
@@ -140,9 +141,10 @@ const BOPHIM = (() => {
   const GON = /^(j\d|jr|sj|dn|wj|kj|kjl|pc|u|u2|u3|uht|khien|yank|wu|swing|su|su2|shock|sr|phan|ku|dash|gq|cs|dodge|chase)$/, BO = { t: 0, life: 0, draw() { } };
   let goc = null, trongVa = 0, duocVong = 0; // goc: chiêu đang sinh hiệu ứng; trongVa: đang ở trong impact()
   B.gon = () => { const n = goc ?? (typeof me !== 'undefined' && me ? me.an : ''); return GON.test(n) && !cut && !ult; };
+  B.chieu = () => goc ?? me.an; // chiêu đang chạy: sân đấu hỏi để tính tầm ngắm
   B.goi = f => { // add() ở viewer.js gọi vào đây
     const n = f.goc = goc ?? (me ? me.an : ''); if (trongVa && f.under && B.gon()) return { ...BO };
-    if (GON.test(n)) { const v = f.draw; f.draw = t => { const k = goc; goc = n; try { v(t); } finally { goc = k; } }; }
+    { const v = f.draw; f.draw = t => { const k = goc; goc = n; try { v(t); } finally { goc = k; } }; } // lúc vẽ cũng biết đang là chiêu nào: gọn hay không, ngắm tới đâu
     if (f.tick) { const k = f.tick; f.tick = t => B.trong(n, () => k(t)); } return f;
   };
   B.trong = (n, chay) => { // chạy một đoạn của chiêu n; chiêu cần gọn thì chặn rung, chớp, nền tối, zoom
