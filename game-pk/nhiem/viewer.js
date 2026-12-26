@@ -62,7 +62,7 @@ function num(n, x, y, s) {
 function hurt() { } // sân đấu thay bằng trọng tài chung
 
 /* ---------- chuyển dạng ---------- */
-function gainAp(a, tag) { a.ap = Math.min(100, a.ap + (tag ? 12 : 5)); }
+function gainAp(a, tag) { a.ap = Math.min(100, a.ap + (tag ? 12 : 8)); } // mỗi đòn trúng đầy 8%: địch đứng dậy được bất tử nên Nhiệm trúng ít đòn hơn, cân bằng theo đấu thử
 function route(a = me) {
   if (a.form !== 1) return null;
   if (a.rescue && a.hp > 0 && a.hp <= 350) return { id: 'low', cost: 0 };

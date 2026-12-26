@@ -63,7 +63,7 @@
             const u = Math.min(1, (t - BAN) / n); E = [Q[0] - 46 * f, lerp(S[1], Q[1], Math.max(.2, 1 - 46 / Math.max(60, Math.abs(Q[0] - S[0]))))]; a.x = clamp(lerp(S[0], E[0], u), 60, W - 60); dat(a, GY - lerp(S[1], E[1], u)); L.push([a.x, GY - a.alt]);
             dang(a, { ...runPose(t * 2.1), torso: 26, head: -14, y: 0 }); if (u < 1) return; dang(a, DAP); return 1; } });
       } }],
-      [9, DAP, { fn(a) { const f = a.face, [x, y] = footAt(DAP, a.x, a.alt, f).foot; a.vy = 3.6; thud(.7); if (gan(x, 70, 260) && Math.abs((dm.alt || 0) + 62 - a.alt) < 90 && trungO(a, 126, { kind: 'down', kb: 5, tu: a.x - 20 * f }, x, y, f > 0 ? .5 : 2.64)) { shake = 8; stop = Math.max(stop, 3); }
+      [9, DAP, { fn(a) { const f = a.face, [x, y] = footAt(DAP, a.x, a.alt, f).foot; a.vy = 3.6; thud(.7); if (gan(x, 70, 260) && Math.abs((dm.alt || 0) + 62 - a.alt) < 90 && trungO(a, 138, { kind: 'down', kb: 5, tu: a.x - 20 * f }, x, y, f > 0 ? .5 : 2.64)) { shake = 8; stop = Math.max(stop, 3); }
         embers(x, y, 24, f > 0 ? .3 : 2.84, 1.1, 8); add(13, t => { const k = 1 - t / 13; for (let i = 0; i < 9; i++) { const q = i * .698, l = 10 + t * 3.4; tongue(x + Math.cos(q) * l, y + Math.sin(q) * l * .8, 26 * k, 8 * k + 1, t + i * 3); } if (t < 5) disc(x, y, 11 - t * 2, LUA[t < 3 ? 0 : 1]); }); } }], // ngòi cháy tới nơi: nổ một chùm lửa ở mũi chân
       [12, { ...AIR, ...POCK }]] },
 
@@ -158,7 +158,7 @@
             for (let i = 2; i > 0; i--) if (cho) danAnh(anhSan('muonmo', f, DIVE, 'rgba(255,150,40,.7)'), gx - i * (12 + 24 * q) * f, gy + i * 4, f, .4 - i * .12);
             danAnh(anhSan('muon', f, DIVE, null, 'rgb(255,226,140)'), gx, gy, f, al); } }), // viền sáng quanh người rõ nét
           t => { if (t === KHOA) { X = v.x; Y = v.alt || 0; tieng('xe', X, .7); } if (t !== TOI || a.hp <= 0 || v.hp <= 0 || over) return; const l = a.landed, an = a.an; tieng('sut', X, .8); shock(X, GY - 66 - Y + dl, 5, 46, 9);
-            if (Math.abs(v.x - X) < 54 && Math.abs((v.alt || 0) - Y) < 70 && trung(a, 140, { kind: 'down', kb: 5, tu: X - 30 * f })) { star7(X, GY - 70 - Y + dl, 40); embers(X, GY - 70 - Y + dl, 14, f > 0 ? 0 : 3.14, .9, 9, 2); } if (an !== 'ku') a.landed = l; }); a.muon = fx[fx.length - 1];
+            if (Math.abs(v.x - X) < 54 && Math.abs((v.alt || 0) - Y) < 70 && trung(a, 154, { kind: 'down', kb: 5, tu: X - 30 * f })) { star7(X, GY - 70 - Y + dl, 40); embers(X, GY - 70 - Y + dl, 14, f > 0 ? 0 : 3.14, .9, 9, 2); } if (an !== 'ku') a.landed = l; }); a.muon = fx[fx.length - 1];
       } }],
       [9, { ...AIR, ...HIP_, eye: 1 }]] },
 
