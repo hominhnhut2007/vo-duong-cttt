@@ -103,12 +103,35 @@ Vào trang repo, bấm **Compare & pull request**, ghi đã sửa gì (có ảnh
 
 Ba thứ khắc nhau: **đánh thắng vật, vật thắng thủ, thủ thắng đánh**. Luật nằm ở `referee()` trong `dau/arena.js` và ở `shared/bo-phim.js`, áp cho mọi nhân vật, mọi dạng.
 
-- **Đỡ (giữ S):** không mất máu, trừ cảnh đại tuyệt chiêu (15%). Người đỡ được 8 năng lượng, người đánh khựng thêm 14 khung, không nối được đòn. Mỗi đòn ra chỉ tính một lần dù nhiều nhát (`DO_DON`). Mài thủ và phá thủ riêng của từng người (đẩy của Nguyên Nguyễn, sj của KhoaX...) vẫn giữ.
-- **Vật (J+L):** bắt ở khung 10, tầm 88 px, mất 180 máu và ngã. Hụt thì hở hơn 30 khung. Không bắt được người đang ra đòn, nhảy, lướt hay ngã. Sát thương như nhau cho mọi người, không nhân hệ số cân bằng. Dáng mượn từ chuỗi J của từng người (`BOPHIM.coVat`).
-- **J:** cú đầu lấy đà ít nhất 6 khung. Đánh hụt thì hở thêm 9 khung và chưa nối được cú sau. Giữ S để thu đòn nhanh chỉ được khi đòn đã trúng.
+- **Đỡ (giữ S):** không mất máu, trừ cảnh đại tuyệt chiêu (15%). Người đỡ được 8 năng lượng, người đánh khựng thêm 22 khung, không nối được đòn. Mỗi đòn ra chỉ tính một lần dù nhiều nhát (`DO_DON`). Mài thủ và phá thủ riêng của từng người (đẩy của Nguyên Nguyễn, sj của KhoaX...) vẫn giữ.
+- **Vật (J+L):** bắt ở khung 10, tầm 88 px, 180 sát thương (9% thanh máu) và ngã. Hụt thì hở hơn 30 khung. Không bắt được người đang ra đòn, nhảy, lướt hay ngã. Sát thương như nhau cho mọi người, không nhân hệ số cân bằng. Dáng mượn từ chuỗi J của từng người (`BOPHIM.coVat`).
+- **Giáp dạng 2 không che lúc đang hở:** đang khựng vì bị đỡ, hoặc đang thu một đòn không trúng ai, thì bị phạt là khựng thật (`dangHo`).
+- **J:** cú đầu trúng ở khoảng khung 11 tới 14 (`BOPHIM.J_DA`), đủ để người đang chờ kịp thấy mà đỡ. Đánh hụt thì hở thêm 9 khung và chưa nối được cú sau. Giữ S để thu đòn nhanh chỉ được khi đòn đã trúng.
 - **Mất máu thì được thêm năng lượng** bằng 12% số sát thương nhận (`EN_MAT`), để người đang thua còn đường lên dạng 2.
 - Chiêu bị đỡ thì `trung()`, `me.landed` trả về 0. Chiêu mới muốn phá thủ thì phải tự phá trước khi gây sát thương, và khai tên vào `PHA` trong `dau/thu.test.js`.
 - Kiểm tra: `await import('./thu.test.js')` trong console của sân đấu, phải ra 0 vi phạm. Đo tỉ lệ thắng: `dau/do-can-bang.js`. Đổi tốc độ hay sát thương chiêu thì đo lại bảng cho máy bằng `dau/do-chieu.js`.
+
+## Mỗi tướng một điểm mạnh, một điểm yếu
+
+Chọn tướng là chọn bộ chiêu, không phải chọn người mạnh hơn. Thêm hay sửa chiêu thì giữ đúng hai cột này, đừng vá điểm yếu. Số khung đo bằng `dau/do-chieu.js`.
+
+Chiêu với xa thì phải lấy đà ít nhất 10 khung mới gây sát thương, để người ta kịp thấy mà đỡ. Chiêu ra dưới 10 khung thì phải ngắn tầm hoặc nhẹ.
+
+| Tướng | Mạnh ở | Yếu ở |
+|---|---|---|
+| DKDZ | Khống chế tầm xa, S+U phá thủ, J dạng 2 với 220 px | Thanh biến hình chỉ nạp bằng chiêu AI hoặc khi mất máu; mỗi chiêu dài 64 tới 97 khung, hụt là hở |
+| Thác Lác | Đánh xa suốt trận, có tới ba dạng | Chiêu ra chậm (24 tới 35 khung), bị áp sát là khó gỡ |
+| Hồ Bố | U ra 9 khung, xích kéo địch vào chuỗi đòn | J dạng 1 chỉ với 100 px, dạng 2 vung 14 khung; chiêu dạng 1 nhẹ |
+| Côn | Từng chiêu nặng (dạng 2 có đòn hơn 1/4 thanh máu), ăn sát thương dồn một lần | J chỉ với 100 px; ra chiêu hụt là hở rất lâu |
+| Nha Trang | Dạng 2 đánh đau nhất game, có W+J lách đòn thường | Dạng 2 tự đốt 12 máu mỗi giây, đánh kéo dài là thua |
+| Lê Khôi | S+U lướt tới 250 px rồi chém, ra 10 khung và thu nhanh, phạt được gần như mọi sơ hở | W+U và I vung chậm (18 tới 38 khung), lộ đòn |
+| Gia Tuấn | Đòn thường nhanh, S+J ra 6 khung | S+U và I ra rất chậm (34 tới 59 khung), dễ bị ngắt |
+| Anh Khoa | W+J hất tung nối combo, U và S+U dạng 2 phá thủ | Từng chiêu nhẹ, phải nối combo mới đủ sát thương |
+| KhoaX | S+J phá thủ, dạng 2 hồi được máu | Lên dạng 2 phải trả bằng máu, lúc đó dễ bị dứt điểm |
+| Nhiệm | Ba chiêu dạng 1 phá thủ, sút bóng và Bất Khả Xúc | W+U, S+U dạng 1 phải áp sát 130 tới 160 px mới tới |
+| Apollo | Vây địch bằng cầu và giáo, S+U dạng 1 phản đòn | Ném vũ khí đi rồi thì tay không; đòn lẻ nhẹ |
+| A À | Súng bắn J xa 250 px ở cả hai dạng | Chiêu dạng 1 nhẹ, W+I ra tới 58 khung, bị áp sát là thiệt |
+| Nguyên Nguyễn | W+U ra 8 khung đánh xa, S+J và W+I phá thủ | J dạng 2 vung 14 khung; U nhẹ, sống nhờ đòn trên không |
 
 ## Bộ phím chung và cách thêm chiêu
 

@@ -13,7 +13,15 @@
  *   cao thủ          86        71        67      66     63   57       47     45      42     42   35    25     4   lên dạng 2 trước thắng 83, lệch từ 80-20: 37/78 cặp
  *   máy cũ           42        59        51      39     76   57       57     68      39     24   53    71    16   lên dạng 2 trước thắng 71, lệch từ 80-20: 25/78 cặp
  *   tự học           55        45        74      73     38   85       10     64      50     65   32    58     1   lên dạng 2 trước thắng 86, lệch từ 80-20: 42/78 cặp
- *   Hai cao thủ gặp nhau, phản xạ 7 khung chỉ thắng phản xạ 17 khung 51,8 (1248 trận). Dính J đầu rồi giữ thủ: 672 thế, thế nào cũng thoát được. */
+ *   Hai cao thủ gặp nhau, phản xạ 7 khung chỉ thắng phản xạ 17 khung 51,8 (1248 trận). Dính J đầu rồi giữ thủ: 672 thế, thế nào cũng thoát được.
+ *
+ * SỐ MỚI sau 7 bước cân bằng (cao thủ 40 trận mỗi cặp, máy cũ 16, bot tự học 8):
+ *             Nha Trang  Gia Tuấn  Anh Khoa  Apollo  Hồ Bố  A À  Lê Khôi  Nhiệm  Nguyên  KhoaX  Côn  DKDZ  Thác
+ *   cao thủ          51        52        50      49     48   49       53     49      48     55   51    50    45   lên dạng 2 trước thắng 58, lệch từ 80-20: 5/78 cặp
+ *   máy cũ           43        52        37      53     56   50       37     60      44     43   57    58    62   lên dạng 2 trước thắng 67, lệch từ 80-20: 7/78 cặp
+ *   tự học           42        35        40      54     41   91       15     75      65     45   65    84     0   lên dạng 2 trước thắng 63, lệch từ 80-20: 48/78 cặp (BANG của bot này học theo luật cũ, chưa học lại)
+ *   Phản xạ nhanh thắng 66,7 (1872 trận). Đỡ rồi phản thắng bot chỉ bấm J 95, bot spam U 86. Chỉ ngồi thủ: thắng 1 trước máy cũ, 0 trước cao thủ. Dính J đầu: 672 thế vẫn thoát được hết.
+ * Đo ít trận dễ bị lừa: 16 trận mỗi cặp thì một người lệch 4 điểm, một cặp 60-40 nhìn ra 80-20 là thường. Đổi sát thương 1% thì tỉ lệ thắng đổi chừng 1,8 điểm. */
 window.DO = (() => {
   const nghi = () => new Promise(r => setTimeout(r)), SK = /^(u|wu|su|i|wi|si|vi|ku|ki|yank|swing|shock|u2|u3|khien|goi)$/, YEN = { dx: 0, guard: false }, THU = { dx: 0, guard: true };
   const nhin = s => { const F = SIDES[1 - s.slot], m = s.me(), o = F.me(); return { F, m, o, d: Math.abs(o.x - m.x), dir: o.x > m.x ? 1 : -1, free: s.FREE.includes(m.an) && !(m.alt > 0) }; };
