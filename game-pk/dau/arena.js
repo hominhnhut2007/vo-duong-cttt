@@ -439,6 +439,7 @@ const CAN = {
   tuan: { J: 0.64, K: 1.29, U: 1.09 }, // Gia Tuấn: giảm J, tăng nhẹ đòn trên không
   khoa: { J: 0.4, K: 1.23, U: 0.98, wj: 0.21 }, // Anh Khoa: W+J hất tung chiếm gần 1/3 sát thương của cao thủ nên giảm riêng
   khoax: { J: 0.88, K: 1.7, U: 1.16 }, // KhoaX: J giảm nhẹ, đòn trên không và chiêu tăng cho người mới dễ dùng
+  nhiem: { J: 1.01, K: 1.13, U: 1.02 }, // Nhiệm: gần như giữ nguyên, tăng nhẹ đòn trên không và chiêu
 };
 const heSo = (id, n, f) => { const q = (window.CAN_THU || CAN)[id]; if (!q) return 1; const k = /^(j\d|jr|sj|dn|wj)$/.test(n) ? 'J' : /^(kj|ku|ki)$/.test(n) ? 'K' : 'U'; return q[n + f] ?? q[n] ?? q[k + f] ?? q[k] ?? 1; };
 function power(A, O, me, dmg, otg, sup, tag) {
