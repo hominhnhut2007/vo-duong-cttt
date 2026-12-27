@@ -7,7 +7,7 @@ const mix = (a, b, t) => {
 const FREE = ['idle', 'run', 'guard'];
 
 class Actor {
-  constructor(x, face, form) { this.x = x; this.face = face; this.form = form; this.vy = 0; this.alt = 0; this.hp = 1000; this.en = 100; this.ap = 0; this.last = ''; this.trio = { oto: 0, roi: 0, sac: 0 }; this.full = 0; this.rescue = 1; this.chain = []; this.landed = 0; this.ult = 1; this.auto = 60; this.pose = { ...this.base() }; this.play('idle'); }
+  constructor(x, face, form) { this.x = x; this.face = face; this.form = form; this.vy = 0; this.alt = 0; this.hp = 1000; this.en = 100; this.ap = 0; this.last = ''; this.trio = { oto: 0, roi: 0, sac: 0 }; this.full = 0; this.rescue = 1; this.chain = []; this.landed = 0; this.ult = 1; this.pose = { ...this.base() }; this.play('idle'); }
   base() { return this.form === 1 ? IDLE : this.form === 3 ? IDLE3 : LURK; }
   set() { return this.form === 1 ? A1 : this.form === 3 ? A3 : A2; }
   play(n) { this.an = n; this.landed = 0; if (FREE.includes(n)) this.chain = []; this.t = 0; this.i = -1; this.ft = 0; this.from = this.pose; }
@@ -394,23 +394,10 @@ const mkbg = () => { const c = document.createElement('canvas'); c.width = W; c.
 function stage() { STYLE.stage(bgc, 'thac1'); STYLE.stage(bgc2, 'thac2'); } // sân chung: shared/style.js
 // Card đồ hoạ bị reset (CONTEXT_LOST) thì các canvas nền vẽ sẵn bị xoá trắng: mỗi 2 giây kiểm tra 1 điểm ảnh, mất thì vẽ lại.
 function healBg() { try { if (bgc.getContext('2d').getImageData(5, 5, 1, 1).data[3] === 0) { stage(); if (typeof BG3 !== 'undefined') BG3 = null; } } catch (e) { } }
-function fishHit() { // cá thác lác con nhảy lên đớp địch, không cần bấm
-  const x0 = me.x, x1 = dm.x, f = Math.sign(x1 - x0) || 1; splash(x0, 6, .6);
-  add(26, t => {
-    const u = t / 26, x = lerp(x0, x1 + 50 * f, u), y = GY - Math.sin(u * Math.PI) * 140;
-    g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(f, 1); g.rotate((u - .5) * 1.8);
-    for (const [o, c] of [[2, '#1a1024'], [0, '#8f7850']]) { g.fillStyle = c; for (let i = -20; i <= 18; i++) { const w = Math.round(9 * Math.sin((i + 20) / 38 * Math.PI) ** .7) + o; g.fillRect(i, -w, 1, w * 2 + 1); } g.fillRect(-28 - o, -7 - o, 9 + o, 14 + o * 2); }
-    g.fillStyle = '#fff6c8'; g.fillRect(9, -4, 4, 4); g.fillStyle = '#1a1024'; g.fillRect(11, -4, 2, 3); g.fillStyle = '#d3cdb0'; g.fillRect(-12, 3, 24, 3); g.restore();
-  }, t => { if (t === 18 && !over && dm.an !== 'down' && inBox(dm, x1, 70)) { const l = me.landed, keep = me.ult; me.ult = 1; hurt({ x: x0, face: f }, [10, 360, 0, 'soft']); me.landed = l; me.ult = keep; splash(x1, 6, .6); } });
-}
 function world() { // năng lượng, đồng hồ Đủ Đội Xe, bot, hết hiệp
   if (!over) { me.en = Math.min(300, me.en + .1); dm.en = Math.min(300, dm.en + .1); }
   if (me.full) me.full--; for (const k in me.trio) if (me.trio[k]) me.trio[k]--;
   if (over) { if (--over === 0) { if (me.hp <= 0) reset(1); else dm.hp = 1000; } return; }
-  if (me.form === 2) {
-    if (me.auto > 0) me.auto--;
-    if (me.auto <= 0 && Math.abs(dm.x - me.x) < 300 && dm.an !== 'down' && !['hit', 'lose', 'win', 'i', 'si'].includes(me.an)) { me.auto = 110; fishHit(); }
-  }
   const r = route(); if (r && warned !== r.id) { warned = r.id; if (r.id !== 'full') say(r.id === 'low' ? 'Nhức quá! J+K cho xê vỡ' : 'Áp xê chín rồi! Bấm J+K', 110); } if (!r) warned = '';
   if (!bot) { if (dm.an === 'run') dm.play('idle'); return; }
   const d = me.x - dm.x, far = Math.abs(d) > 330;
