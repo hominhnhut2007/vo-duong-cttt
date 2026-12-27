@@ -104,8 +104,8 @@ return {
       if (me.alt > top && me.vy > 0) me.vy *= .5; // trần nhảy: luôn còn thấy đầu
       if (me.i === 1 && me.ft > 12 && (me.alt > 46 || me.vy > 0)) me.ft = 12; // giữ dáng bay tới khi sắp chạm đất
     }
-    if (me.khung > 0) khungThem(); if (buf && biDo()) buf = null; // chuỗi J dừng ở cú bị đỡ
-    if (buf && me.i === (me.set()[me.an].c || 2) && me.ft > 1) { if (me.set()[buf]) go(buf); else buf = null; } // bị đổi dạng từ ngoài (Thu Hồi) thì đòn đặt trước có thể không còn
+    hutJ(); if (me.khung > 0) khungThem(); if (buf && biDo()) buf = null; // chuỗi J dừng ở cú bị đỡ
+    if (buf && !(me.khung > 0) && (me.landed || !BOPHIM.thuongJ(me.an) ? me.i === (me.set()[me.an].c || 2) : me.hutId === me.goId) && me.ft > 1) { if (me.set()[buf]) go(buf); else buf = null; } // bị đổi dạng từ ngoài (Thu Hồi) thì đòn đặt trước có thể không còn
     if (me.an === 'dash' && me.i === 1) me.x = clamp(me.x + me.face * DASH[me.form - 1], ${WALL}, W - ${WALL});
     if (me.an === 'dash' && air) me.vy = .5;
     if (me.vy || me.alt > 0) { me.alt += me.vy; me.vy -= .42; if (me.alt <= 0) me.alt = me.vy = 0; }
@@ -149,6 +149,11 @@ return {
   post() { if (typeof POST === 'function') POST(); } // vẽ sau cùng, đè cả khung hình: khung va chạm, rung theo hướng chém (Nguyên Nguyễn)
 };
 function biDo() { return me.biDo === me.goId && !FREE.includes(me.an) && me.an !== 'jump' && !me.bkx; }
+function hutJ() { // đòn thường đánh vào khoảng không: tới khung cuối mà vẫn chưa trúng ai thì đứng hở thêm BOPHIM.J_HUT khung; đạn của đòn đó tới nơi trong lúc ấy thì thôi
+  const q = me.set()[me.an]; if (me.hutJ && me.landed) { me.khung = 0; me.hutJ = 0; }
+  if (!q || !q.k || me.landed || !BOPHIM.thuongJ(me.an) || biDo() || me.hutId === me.goId || me.i !== q.k.length - 1 || me.ft < 2 || me.alt > 0) return;
+  me.hutId = me.goId; me.hutJ = 1; me.khung = Math.max(me.khung || 0, BOPHIM.J_HUT);
+}
 function khungThem() { // đòn bị đỡ: đứng lại ở khung cuối thêm me.khung khung (đặt trong referee) rồi mới thu xong
   const q = me.set()[me.an]; if (FREE.includes(me.an)) me.khung--; else if (/^(hit|launch|down|stun|lose|win)$/.test(me.an)) me.khung = 0;
   else if (q && q.k && !q.next && me.i === q.k.length - 1 && me.ft > 1 && !(me.alt > 0)) { me.khung--; me.ft--; }

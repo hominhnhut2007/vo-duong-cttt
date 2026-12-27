@@ -16,12 +16,18 @@ for (const id of window.CHI || Object.keys(CHARS)) {
       for (let t = 0; t < 150 && !over; t++) { m.auto = 99; tick(); if (a.ult() || a.cut()) break; if (v.hp < hp || HURTING.includes(v.an)) { loi.push(`${T} ${chieu}: đang thủ mà ${v.an}, máu ${v.hp - hp}`); break; } } dem++;
     }
     /* 2. J bị đỡ: người đỡ được khoảng 8 năng lượng, một lần cho mỗi đòn; người đánh khựng thêm khoảng 14 khung; chuỗi J không nối tiếp */
-    const do1 = (g, xa, bam = 0, giuS = 0) => { const [a, m, v] = san(dang, xa); thu(g); tick(); if (g) v.t = 99; const e = v.en, id0 = m.goId; a.act('j'); let n = 0, noi = 0, hp = v.hp; for (; n < 160; n++) { if (bam) a.act('j'); held.KeyS = giuS && m.i >= (m.set()[m.an].k || []).length - 1 && /^j\d$/.test(m.an) ? 1 : 0; tick(); if (m.an === 'j2') noi = 1; if (!/^j\d$/.test(m.an)) break; } return { n, noi, en: v.en - e, mat: hp - v.hp, an: m.an }; };
+    const do1 = (g, xa, bam = 0, giuS = 0) => { const [a, m, v] = san(dang, 74); thu(g); tick(); if (g) v.t = 99; const e = v.en, id0 = m.goId; a.act('j'); v.x += xa - 74; /* đứng sát lúc bấm để ra J gần, rồi mới dời địch ra xa cho đòn hụt */ let n = 0, noi = 0, hp = v.hp; for (; n < 160; n++) { if (bam) a.act('j'); held.KeyS = giuS && m.i >= (m.set()[m.an].k || []).length - 1 && /^j\d$/.test(m.an) ? 1 : 0; tick(); if (m.an === 'j2') noi = 1; if (!/^j\d$/.test(m.an)) break; } return { n, noi, en: v.en - e, mat: hp - v.hp, an: m.an }; };
     const hut = do1(0, 330), trung = do1(0, 74), bi = do1(1, 74), biBam = do1(1, 74, 1);
     kt(trung.mat > 0, `${T}: J đứng sát mà không trúng`); kt(bi.mat === 0, `${T}: đỡ J vẫn mất ${bi.mat} máu`);
     kt(bi.en >= 7 && bi.en <= 10, `${T}: đỡ J được ${bi.en.toFixed(1)} năng lượng, phải khoảng 8`);
     kt(!biBam.noi, `${T}: J bị đỡ mà vẫn nối sang J2`);
     kt(bi.n - trung.n >= 9, `${T}: J bị đỡ xong sau ${bi.n} khung, trúng thì ${trung.n}: chưa khựng thêm`); // stopT lúc trúng tới 4, lúc bị đỡ 3
+    {
+      kt(hut.n - trung.n >= 4, `${T}: J hụt thu ${hut.n} khung, trúng thì ${trung.n}: hụt chưa hở lâu hơn`);
+      const hutS = do1(0, 330, 0, 1), trungS = do1(0, 74, 0, 1), biS = do1(1, 74, 0, 1);
+      kt(hutS.n >= hut.n - 1, `${T}: J hụt giữ S bỏ được phần thu (${hutS.n} thay vì ${hut.n})`); kt(biS.n >= bi.n - 1, `${T}: J bị đỡ giữ S bỏ được phần thu (${biS.n} thay vì ${bi.n})`); kt(trungS.n <= trung.n, `${T}: J trúng giữ S phải thủ được ngay`);
+      const [a, m, v] = san(dang, 74); a.act('j'); let n = 0; while (n < 40 && v.hp === 1000) { tick(); n++; } kt(n >= 6 && n <= 14, `${T}: J đầu ra đòn sau ${n} khung, phải từ 6`);
+    }
     /* 3. vật */
     {
       const vat = (xa, lam = () => { }) => { const [a, m, v] = san(dang, xa); m.auto = 999; lam(-1, m, v); tick(); const hp = v.hp, h0 = m.hp; a.act('vat'); let nga = 0, n = 0, ra = 0; for (; n < 140; n++) { lam(n, m, v); tick(); if (v.hp < hp && !ra) ra = n + 1; if (v.an === 'down') nga = 1; if (n > 2 && !/^vat/.test(m.an)) break; } for (let i = 0; i < 40 && !nga; i++) { tick(); if (v.an === 'down') nga = 1; } return { mat: hp - v.hp, nga, n, ra, minh: h0 - m.hp }; };

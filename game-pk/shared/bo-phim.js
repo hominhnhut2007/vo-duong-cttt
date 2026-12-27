@@ -33,7 +33,7 @@ const BOPHIM = (() => {
       B.thuT = me.an === 'guard' ? Math.min(6, (B.thuT || 0) + 1) : Math.max(0, (B.thuT || 0) - 2); if (me.doT > 0) me.doT--;
     },
     /* giữ S lúc đang thu đòn đánh thường: bỏ phần thu, vào thế thủ */
-    ngatThu() { const m = me.set()[me.an]; return /^(j\d|jr|sj|dn|wj)$/.test(me.an) && !(me.alt > 0) && !buf && m && m.k && me.i >= m.k.length - 1 && me.ft > 2 && !(me.set().phu === 'sj' && me.an === 'sj'); },
+    ngatThu() { const m = me.set()[me.an]; return /^(j\d|jr|sj|dn|wj)$/.test(me.an) && !(me.alt > 0) && !buf && m && m.k && me.i >= m.k.length - 1 && me.ft > 2 && !!me.landed && !(me.set().phu === 'sj' && me.an === 'sj'); }, // chỉ khi đòn đã trúng: hụt hay bị đỡ thì phải thu hết đòn (landed = 0)
     /* khiên thủ: hai vệt cong trước mặt, đỡ trúng đòn thì loé lên */
     veThu(mau) {
       if (!B.thuT || cut || ult) return;
@@ -91,6 +91,13 @@ const BOPHIM = (() => {
      * Bắt trúng: ghì lại một nhịp rồi quật ngã. Hụt: hở hơn 30 khung. Dáng mượn của J đầu và cú kết chuỗi J nên khớp đã đúng sẵn. */
     VAT: { tam: 88, bat: 50, quat: 130 }, // sát thương như nhau cho mọi người, không nhân hệ số cân bằng của ai (power() ở dau/arena.js bỏ qua tag 'vat')
     vatDon(a, d, o) { return B.trung(a, d * (B.hs[a.form - 1] || 1), { ...o, tag: 'vat' }); },
+    /* ĐÒN J: đòn mở đầu phải đủ chậm để người ta kịp thấy mà đỡ. J đầu chuỗi lấy đà thêm J_DA khung, các đòn thường khác ít nhất J_IT khung. J hụt thì đứng hở thêm J_HUT khung rồi mới thu xong, và chưa nối được cú sau. */
+    J_DA: 4, J_IT: 6, J_HUT: 9,
+    daJ: new Set(), // hai dạng có thể dùng chung một dãy khung: mỗi dãy chỉ sửa một lần
+    lamJ(S) {
+      if (!S) return; for (const n of ['j1', 'jr', 'sj', 'wj', 'dn']) { const q = S[n]; if (!q || !q.k || S.phu === n || q.k.length < 2 || !q.k[1][2] || B.daJ.has(q.k)) continue; B.daJ.add(q.k); q.k[0] = [n === 'j1' ? Math.max(B.J_IT, q.k[0][0] + B.J_DA) : Math.max(B.J_IT, q.k[0][0]), ...q.k[0].slice(1)]; }
+    },
+    thuongJ: n => /^(j\d|jr|sj|dn|wj)$/.test(n) && !(me.set().phu === n),
     choDung: () => me.x, // dau/arena.js thay bằng chỗ đứng trên sân dài (máy quay có thể trôi)
     coVat(S) {
       if (!S || S.vat || !S.j1 || !S.j1.k) return; const don = n => Math.max(1, S[n].k.findIndex((k, i) => i && k[2])), c = ['j5', 'j4', 'j3', 'j2', 'j1'].find(n => S[n] && S[n].k && S[n].k.length > 1 && (n === 'j1' || !((B.P(S, n, don(n)).y || 0) < -16))), im = { al: undefined, rot: undefined, quay: undefined, air: undefined }, D = (n, i, x) => { const q = B.P(S, n, i, { x }); for (const k in im) if (k in q) delete q[k]; return q; };
@@ -232,7 +239,7 @@ const BOPHIM = (() => {
   for (const L of [typeof M1 !== 'undefined' && M1, typeof M2 !== 'undefined' && M2]) if (L) for (const m of L) { // bảng nút ở trang xem ghi theo phím mới
     if (m[1] === 'tf') m[0] = 'J+K'; if (m[1] === 'qz') m[0] = 'W+I'; if (m[1] === 'wi' && L === M1) m[0] = 'S+I';
   }
-  for (const S of [typeof A1 !== 'undefined' && A1, typeof A2 !== 'undefined' && A2, typeof A3 !== 'undefined' && A3]) B.coVat(S);
+  for (const S of [typeof A1 !== 'undefined' && A1, typeof A2 !== 'undefined' && A2, typeof A3 !== 'undefined' && A3]) { B.lamJ(S); B.coVat(S); }
   for (const L of [typeof M1 !== 'undefined' && M1, typeof M2 !== 'undefined' && M2, typeof M3 !== 'undefined' && M3]) if (L) L.push(['J+L', 'vat', 'Vật (phá thủ)']);
   return B;
 })();
