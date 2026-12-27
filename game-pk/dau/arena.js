@@ -22,10 +22,10 @@ const SIDES = [];
 /* luật trận: % máu từng bên và thời gian mỗi hiệp, chỉnh trong Cài đặt, nhớ trên máy này.
  * Thanh máu luôn là 1000 điểm (mọi chiêu hồi máu, mốc máu thấp viết theo số đó); % máu đổi bằng cách chia sát thương nhận vào. */
 const HP_STEPS = [25, 50, 75, 100, 125, 150, 200, 250, 300, 400, 500], SEC_STEPS = [20, 30, 45, 60, 99, 120, 150, 180, 240, 300, 0]; // 0: không giới hạn
-const RULES = { hp: [100, 100], sec: 99 };
+const RULES = { hp: [100, 100], sec: 99, may: 0 }; // may: 0 máy như thường lệ, 1 bot tự học (bot-hoc.js)
 const MAU = 2; // độ trâu chung: 100% máu chịu được 1000 × MAU sát thương. Tăng số này thì hiệp đấu dài ra, thanh máu và mọi mốc hồi máu giữ nguyên
 const matMau = (dmg, slot) => dmg * 100 / (RULES.hp[slot] * (window.MAU || MAU));
-try { const r = JSON.parse(localStorage.getItem('ctttLuat')) || {}; [0, 1].forEach(i => { if (r.hp && HP_STEPS.includes(r.hp[i])) RULES.hp[i] = r.hp[i]; }); if (SEC_STEPS.includes(r.sec)) RULES.sec = r.sec; } catch (e) { }
+try { const r = JSON.parse(localStorage.getItem('ctttLuat')) || {}; [0, 1].forEach(i => { if (r.hp && HP_STEPS.includes(r.hp[i])) RULES.hp[i] = r.hp[i]; }); if (SEC_STEPS.includes(r.sec)) RULES.sec = r.sec; if (r.may) RULES.may = 1; } catch (e) { }
 const saveRules = () => { try { localStorage.setItem('ctttLuat', JSON.stringify(RULES)); } catch (e) { } };
 const nextStep = (list, v, d) => list[Math.max(0, Math.min(list.length - 1, list.indexOf(v) + d))];
 const RULE_ROWS = [
@@ -792,7 +792,7 @@ function tick() {
     let dx = 0, guard = false;
     if (isHuman(s.slot)) { dx = (held[M.R] ? 1 : 0) - (held[M.L] ? 1 : 0); guard = !!held[M.D]; s.key.A = held[M.L]; s.key.D = held[M.R]; }
     else if (mode === 'train') { s.key.A = s.key.D = 0; } // bao cát: đứng yên chịu đòn
-    else { s.key.A = s.key.D = 0; ({ dx, guard } = cua(s, () => dungCaoThu(s) ? caoThu(s) : think(s))); }
+    else { s.key.A = s.key.D = 0; ({ dx, guard } = cua(s, () => RULES.may && window.BOTHOC ? BOTHOC.nghi(s) : dungCaoThu(s) ? caoThu(s) : think(s))); }
     if (m.nguocT > 0) { m.nguocT--; dx = -dx; } if (m.khoaT > 0) m.khoaT--; // chói mắt: ngược hướng nhìn, ngược phím trái phải
     cua(s, () => s.frame(dx, guard, m.nguocT > 0 ? -look : look)); dapSan(s);
     if (over || SIDES.some(q => q.cut() || q.ult())) return;
@@ -1006,7 +1006,7 @@ function launch() { // chốt chọn: nạp võ sinh trong lúc màn chờ bay t
   banMoi().then(moi => moi ? new Promise(() => { }) : start()).then(() => { L.ok = true; }).catch(e => { el('err').textContent = 'Không mở được sân đấu: ' + e.message; console.error(e); toMenu(); });
 }
 function uiKey(code, who = 'local') { // tiếng bấm: so trước và sau, có đổi gì mới kêu
-  const look = () => [menuGo ? 'go' : scene, overlay, menuSel, optSel, pick && [pick.step, pick.map, pick.cur.join(), pick.chosen.join(), pick.cs].join('|'), RULES.hp.join() + RULES.sec, slowMo, !!STYLE.fast], a = look(), done = uiKey0(code, who), b = look(), diff = i => a[i] !== b[i];
+  const look = () => [menuGo ? 'go' : scene, overlay, menuSel, optSel, pick && [pick.step, pick.map, pick.cur.join(), pick.chosen.join(), pick.cs].join('|'), RULES.hp.join() + RULES.sec + RULES.may, slowMo, !!STYLE.fast], a = look(), done = uiKey0(code, who), b = look(), diff = i => a[i] !== b[i];
   if (window.AM && done) { const step = q => q && +q.split('|')[0], back = ['KeyK', 'Escape', 'Backspace', 'Numpad2', 'Period'].includes(code); if (a.some((_, i) => diff(i))) AM.play(back && !diff(2) ? 'lui' : diff(0) || diff(1) || step(a[4]) !== step(b[4]) ? 'chot' : 'chon', { v: .7 }); if (b[0] === 'load' && diff(0)) AM.play('trong', { v: .9 }); }
   return done;
 }
@@ -1055,7 +1055,7 @@ function uiKey0(code, who) {
   return false;
 }
 let optSel = 0;
-const OPTS = [...RULE_ROWS.map(([n, f, get]) => [n + (n === 'Thời gian' ? ' mỗi hiệp' : ''), d => { f(d); saveRules(); }, get, 1]), ['Xem chậm (luyện tập)', () => { slowMo = !slowMo; }, () => slowMo], ['Âm lượng', d => window.AM && AM.step(d), () => window.AM ? AM.volume : '—', 1], ['Tiếng khán giả', () => window.AM && AM.fans(), () => window.AM && !!AM.cfg.crowd], ['Vẽ nhanh cho máy yếu', () => { STYLE.fast = !STYLE.fast; }, () => !!STYLE.fast],
+const OPTS = [...RULE_ROWS.map(([n, f, get]) => [n + (n === 'Thời gian' ? ' mỗi hiệp' : ''), d => { f(d); saveRules(); }, get, 1]), ['Máy đấu', () => { RULES.may = RULES.may ? 0 : 1; saveRules(); }, () => RULES.may ? 'BOT TỰ HỌC' : 'MẶC ĐỊNH', 1], ['Xem chậm (luyện tập)', () => { slowMo = !slowMo; }, () => slowMo], ['Âm lượng', d => window.AM && AM.step(d), () => window.AM ? AM.volume : '—', 1], ['Tiếng khán giả', () => window.AM && AM.fans(), () => window.AM && !!AM.cfg.crowd], ['Vẽ nhanh cho máy yếu', () => { STYLE.fast = !STYLE.fast; }, () => !!STYLE.fast],
   ['Trả máu và thời gian về mặc định', () => { RULES.hp = [100, 100]; RULES.sec = 99; saveRules(); }, () => 'J', 2]];
 function panel(x, y, w, h, on) { // khung gỗ sơn mài viền vàng, bốn góc đóng đinh
   ctx.fillStyle = '#14090e'; ctx.fillRect(x - 3, y - 3, w + 6, h + 6); ctx.fillStyle = on ? '#ffe04a' : '#c79a3a'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = '#2c1118'; ctx.fillRect(x + 1, y + 1, w - 2, h - 2); ctx.fillStyle = '#421a20'; ctx.fillRect(x + 1, y + 1, w - 2, 2);
@@ -1177,7 +1177,7 @@ function drawOverlay() {
     outlined('K quay lại', 400, y + h - 16, 11, '#a3a3ad', 'center');
   } else {
     outlined('CÀI ĐẶT', 400, y + 34, 18, '#ffe04a', 'center');
-    OPTS.forEach(([n, , get, kind], i) => { const yy = y + 72 + i * 31, on = i === optSel; if (on) { ctx.fillStyle = 'rgba(255,200,74,.15)'; ctx.fillRect(x + 20, yy - 19, w - 40, 27); }
+    OPTS.forEach(([n, , get, kind], i) => { const yy = y + 68 + i * 28, on = i === optSel; if (on) { ctx.fillStyle = 'rgba(255,200,74,.15)'; ctx.fillRect(x + 20, yy - 19, w - 40, 27); }
       outlined(n, x + 36, yy, 14, on ? '#ffe04a' : '#fff6e0'); const v = get();
       if (kind) outlined(kind === 1 && on ? '◀ ' + v + ' ▶' : v, x + w - 36, yy, 14, on ? '#ffe04a' : '#9fe8ff', 'right'); else outlined(v ? 'BẬT' : 'TẮT', x + w - 36, yy, 14, v ? '#7cff9a' : '#a3a3ad', 'right'); });
     outlined('W/S chọn · A/D hoặc J đổi · K quay lại · M tắt, mở tiếng', 400, y + h - 16, 11, '#a3a3ad', 'center');

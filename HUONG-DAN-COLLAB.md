@@ -33,6 +33,7 @@ Bấm đúp `index.html` cũng chơi được, nhưng bản đó đọc code t�
 | Thư mục / file | Nội dung |
 |---|---|
 | `game-pk/dau/arena.js` | Sân đấu: điều khiển, trọng tài, sát thương, máy đánh |
+| `game-pk/dau/bot-hoc.js` | Bot tự học, bật trong Cài đặt, dòng "Máy đấu". Bảng số sinh tự động, đừng sửa tay |
 | `game-pk/dau/menu.js` | Menu chính: cảnh mở màn, tượng các chế độ chơi. Sửa tượng xong chạy `node game-pk/dau/menu.test.js` |
 | `game-pk/dau/bundle.js` | **File tự sinh, không sửa tay** |
 | `game-pk/shared/` | Nét pixel, sân và giao diện dùng chung cho mọi nhân vật |
