@@ -12,25 +12,27 @@ for (const id of window.CHI || Object.keys(CHARS)) {
     const T = `${id} dạng ${dang}`; { const [a, m] = san(dang); if (!m.set().j1) continue; }
     /* 1. đỡ mọi chiêu trừ đại tuyệt chiêu: không mất máu, không khựng */
     for (const chieu of Object.keys(SIDES[0].me().set()).filter(k => !BO.test(k) && !/^vat/.test(k) && !(PHA[id + dang] || '').split(' ').includes(k))) {
-      const [a, m, v] = san(dang, 100); m.en = 300; if (/^k/.test(chieu)) { m.alt = 90; m.vy = 3; } thu(1); tick(); const hp = v.hp; a.cast(chieu); m.auto = 99;
-      for (let t = 0; t < 150 && !over; t++) { m.auto = 99; tick(); if (a.ult() || a.cut()) break; if (v.hp < hp || HURTING.includes(v.an)) { loi.push(`${T} ${chieu}: đang thủ mà ${v.an}, máu ${v.hp - hp}`); break; } } dem++;
+      const [a, m, v] = san(dang, 100); m.en = 300; if (/^k/.test(chieu)) { m.alt = 90; m.vy = 3; } thu(1); tick(); const hp = v.hp; a.cast(chieu);
+      for (let t = 0; t < 150 && !over; t++) { tick(); if (a.ult() || a.cut()) break; if (v.hp < hp || HURTING.includes(v.an)) { loi.push(`${T} ${chieu}: đang thủ mà ${v.an}, máu ${v.hp - hp}`); break; } } dem++;
     }
-    /* 2. J bị đỡ: người đỡ được khoảng 8 năng lượng, một lần cho mỗi đòn; người đánh khựng thêm khoảng 14 khung; chuỗi J không nối tiếp */
+    /* 2. J bị đỡ: người đỡ được khoảng 8 năng lượng, một lần cho mỗi đòn; người đánh khựng thêm khoảng 22 khung; chuỗi J không nối tiếp */
     const do1 = (g, xa, bam = 0, giuS = 0) => { const [a, m, v] = san(dang, 74); thu(g); tick(); if (g) v.t = 99; const e = v.en, id0 = m.goId; a.act('j'); v.x += xa - 74; /* đứng sát lúc bấm để ra J gần, rồi mới dời địch ra xa cho đòn hụt */ let n = 0, noi = 0, hp = v.hp; for (; n < 160; n++) { if (bam) a.act('j'); held.KeyS = giuS && m.i >= (m.set()[m.an].k || []).length - 1 && /^j\d$/.test(m.an) ? 1 : 0; tick(); if (m.an === 'j2') noi = 1; if (!/^j\d$/.test(m.an)) break; } return { n, noi, en: v.en - e, mat: hp - v.hp, an: m.an }; };
     const hut = do1(0, 330), trung = do1(0, 74), bi = do1(1, 74), biBam = do1(1, 74, 1);
     kt(trung.mat > 0, `${T}: J đứng sát mà không trúng`); kt(bi.mat === 0, `${T}: đỡ J vẫn mất ${bi.mat} máu`);
     kt(bi.en >= 7 && bi.en <= 10, `${T}: đỡ J được ${bi.en.toFixed(1)} năng lượng, phải khoảng 8`);
     kt(!biBam.noi, `${T}: J bị đỡ mà vẫn nối sang J2`);
-    kt(bi.n - trung.n >= 9, `${T}: J bị đỡ xong sau ${bi.n} khung, trúng thì ${trung.n}: chưa khựng thêm`); // stopT lúc trúng tới 4, lúc bị đỡ 3
+    kt(bi.n - trung.n >= 14, `${T}: J bị đỡ xong sau ${bi.n} khung, trúng thì ${trung.n}: chưa khựng thêm`); // stopT lúc trúng tới 4, lúc bị đỡ 3
     {
       kt(hut.n - trung.n >= 4, `${T}: J hụt thu ${hut.n} khung, trúng thì ${trung.n}: hụt chưa hở lâu hơn`);
       const hutS = do1(0, 330, 0, 1), trungS = do1(0, 74, 0, 1), biS = do1(1, 74, 0, 1);
       kt(hutS.n >= hut.n - 1, `${T}: J hụt giữ S bỏ được phần thu (${hutS.n} thay vì ${hut.n})`); kt(biS.n >= bi.n - 1, `${T}: J bị đỡ giữ S bỏ được phần thu (${biS.n} thay vì ${bi.n})`); kt(trungS.n <= trung.n, `${T}: J trúng giữ S phải thủ được ngay`);
-      const [a, m, v] = san(dang, 74); a.act('j'); let n = 0; while (n < 40 && v.hp === 1000) { tick(); n++; } kt(n >= 6 && n <= 14, `${T}: J đầu ra đòn sau ${n} khung, phải từ 6`);
+      const [a, m, v] = san(dang, 74); a.act('j'); let n = 0; while (n < 40 && v.hp === 1000) { tick(); n++; } kt(n >= 9 && n <= 16, `${T}: J đầu ra đòn sau ${n} khung, phải từ 9 tới 16`);
     }
+    /* 2b. giáp dạng 2 không che người đang khựng hay đang thu đòn hụt: ăn J là khựng thật */
+    { const [a, m, v] = san(dang, 330), b = SIDES[1]; v.form = 2; b.act('j'); let n = 0; while (n++ < 60 && !(v.khung > 0)) tick(); v.khung = 90; v.x = m.x + 74; a.act('j'); let khung = 0; for (n = 0; n < 40; n++) { tick(); if (v.an === 'hit' || v.an === 'stun') khung = 1; } kt(khung, `${T}: phạt người dạng 2 đang hở mà không làm khựng được`); }
     /* 3. vật */
     {
-      const vat = (xa, lam = () => { }) => { const [a, m, v] = san(dang, xa); m.auto = 999; lam(-1, m, v); tick(); const hp = v.hp, h0 = m.hp; a.act('vat'); let nga = 0, n = 0, ra = 0; for (; n < 140; n++) { lam(n, m, v); tick(); if (v.hp < hp && !ra) ra = n + 1; if (v.an === 'down') nga = 1; if (n > 2 && !/^vat/.test(m.an)) break; } for (let i = 0; i < 40 && !nga; i++) { tick(); if (v.an === 'down') nga = 1; } return { mat: hp - v.hp, nga, n, ra, minh: h0 - m.hp }; };
+      const vat = (xa, lam = () => { }) => { const [a, m, v] = san(dang, xa); lam(-1, m, v); tick(); const hp = v.hp, h0 = m.hp; a.act('vat'); let nga = 0, n = 0, ra = 0; for (; n < 140; n++) { lam(n, m, v); tick(); if (v.hp < hp && !ra) ra = n + 1; if (v.an === 'down') nga = 1; if (n > 2 && !/^vat/.test(m.an)) break; } for (let i = 0; i < 40 && !nga; i++) { tick(); if (v.an === 'down') nga = 1; } return { mat: hp - v.hp, nga, n, ra, minh: h0 - m.hp }; };
       const t1 = vat(74, n => thu(1)); kt(t1.mat >= 60 && t1.mat <= 180 && t1.nga, `${T}: vật người đang thủ mất ${t1.mat} máu, ngã: ${t1.nga}`); kt(t1.ra >= 8 && t1.ra <= 14, `${T}: vật bắt sau ${t1.ra} khung, phải khoảng 8 tới 10`);
       const t2 = vat(150, n => thu(1)); kt(t2.mat === 0, `${T}: vật với tới 150 px`); kt(t2.n >= 30, `${T}: vật hụt chỉ hở ${t2.n} khung`);
       const t3 = vat(74, (n, m, v) => { if (n === -1) SIDES[1].jump(); }); kt(t3.mat === 0, `${T}: nhảy mà vẫn bị vật`);
@@ -38,7 +40,7 @@ for (const id of window.CHI || Object.keys(CHARS)) {
       const t5 = vat(74, (n, m, v) => { if (n === -1) SIDES[1].act('j'); }); kt(t5.mat === 0 && t5.minh > 0, `${T}: vật không thua đòn đánh thường (địch mất ${t5.mat}, mình mất ${t5.minh})`);
       /* phím thật: J và L cách nhau tới 5 khung, thứ tự nào cũng ra vật, đứng lại đúng chỗ; cách xa hơn thì vẫn là đấm rồi lướt như cũ */
       for (const slot of [0, 1]) for (const [k1, k2] of [['J', 'Lk'], ['Lk', 'J']]) for (const cach of [0, 2, 5]) {
-        const [a, m, v] = san(dang, 200); if (slot) { v.form = 1; } const q = SIDES[slot], w = q.me(); m.auto = v.auto = 999; tick();
+        const [a, m, v] = san(dang, 200); if (slot) { v.form = 1; } const q = SIDES[slot], w = q.me(); tick();
         const bam = k => { const c = MAP[slot][k][0]; held[c] = 1; press(slot, c); }; let lui = 0; const d0 = datX(w); bam(k1); for (let t = 0; t < cach; t++) tick(); bam(k2); tick(); lui = Math.abs(datX(w) - d0);
         for (const M of MAP) for (const k of ['J', 'Lk']) held[M[k][0]] = 0; kt(w.an === 'vat', `${T}: bên ${slot + 1} bấm ${k1} rồi ${k2} cách ${cach} khung ra ${w.an}, không ra vật`); kt(lui <= 12, `${T}: bên ${slot + 1} ${k1}+${k2} cách ${cach}: vật mà trôi ${Math.round(lui)} px`);
       }

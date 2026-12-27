@@ -93,7 +93,7 @@ const BOPHIM = (() => {
     VAT: { tam: 88, bat: 50, quat: 130 }, // sát thương như nhau cho mọi người, không nhân hệ số cân bằng của ai (power() ở dau/arena.js bỏ qua tag 'vat')
     vatDon(a, d, o) { return B.trung(a, d * (B.hs[a.form - 1] || 1), { ...o, tag: 'vat' }); },
     /* ĐÒN J: đòn mở đầu phải đủ chậm để người ta kịp thấy mà đỡ. J đầu chuỗi lấy đà thêm J_DA khung, các đòn thường khác ít nhất J_IT khung. J hụt thì đứng hở thêm J_HUT khung rồi mới thu xong, và chưa nối được cú sau. */
-    J_DA: 4, J_IT: 6, J_HUT: 9,
+    J_DA: 6, J_IT: 6, J_HUT: 9,
     daJ: new Set(), // hai dạng có thể dùng chung một dãy khung: mỗi dãy chỉ sửa một lần
     lamJ(S) {
       if (!S) return; for (const n of ['j1', 'jr', 'sj', 'wj', 'dn']) { const q = S[n]; if (!q || !q.k || S.phu === n || q.k.length < 2 || !q.k[1][2] || B.daJ.has(q.k)) continue; B.daJ.add(q.k); q.k[0] = [n === 'j1' ? Math.max(B.J_IT, q.k[0][0] + (window.J_DA ?? B.J_DA)) : Math.max(B.J_IT, q.k[0][0]), ...q.k[0].slice(1)]; }
