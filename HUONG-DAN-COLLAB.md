@@ -106,6 +106,7 @@ Ba thứ khắc nhau: **đánh thắng vật, vật thắng thủ, thủ thắng
 - **Đỡ (giữ S):** không mất máu, trừ cảnh đại tuyệt chiêu (15%). Người đỡ được 8 năng lượng, người đánh khựng thêm 14 khung, không nối được đòn. Mỗi đòn ra chỉ tính một lần dù nhiều nhát (`DO_DON`). Mài thủ và phá thủ riêng của từng người (đẩy của Nguyên Nguyễn, sj của KhoaX...) vẫn giữ.
 - **Vật (J+L):** bắt ở khung 10, tầm 88 px, mất 180 máu và ngã. Hụt thì hở hơn 30 khung. Không bắt được người đang ra đòn, nhảy, lướt hay ngã. Sát thương như nhau cho mọi người, không nhân hệ số cân bằng. Dáng mượn từ chuỗi J của từng người (`BOPHIM.coVat`).
 - **J:** cú đầu lấy đà ít nhất 6 khung. Đánh hụt thì hở thêm 9 khung và chưa nối được cú sau. Giữ S để thu đòn nhanh chỉ được khi đòn đã trúng.
+- **Mất máu thì được thêm năng lượng** bằng 12% số sát thương nhận (`EN_MAT`), để người đang thua còn đường lên dạng 2.
 - Chiêu bị đỡ thì `trung()`, `me.landed` trả về 0. Chiêu mới muốn phá thủ thì phải tự phá trước khi gây sát thương, và khai tên vào `PHA` trong `dau/thu.test.js`.
 - Kiểm tra: `await import('./thu.test.js')` trong console của sân đấu, phải ra 0 vi phạm. Đo tỉ lệ thắng: `dau/do-can-bang.js`. Đổi tốc độ hay sát thương chiêu thì đo lại bảng cho máy bằng `dau/do-chieu.js`.
 

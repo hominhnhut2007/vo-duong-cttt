@@ -6,7 +6,7 @@
  * may: 'cao' máy cao thủ, 'cu' máy cũ, 'hoc' bot tự học, hoặc hai kiểu chơi khác nhau [của a, của b]:
  *   'jj' chỉ bấm J, 'uu' chỉ spam chiêu U, 'thu' chỉ ngồi thủ, 'do' đỡ rồi phản đòn (thấy đối thủ trễ 12 khung như người)
  * giay: theo đồng hồ trận; that: thời gian thật người xem phải ngồi, tính cả lúc khựng, vào trận và cảnh phim
- * thay: [phản xạ của a, của b], số khung máy cao thủ cần để thấy đòn địch (bình thường 7).
+ * thay: [phản xạ của a, của b], số khung máy cao thủ cần để thấy đòn địch (bình thường 7). Đo hai chiều một lượt: [[7, 17], [17, 7]]
  *
  * SỐ GỐC đo ở bản ce922e1, trước khi có luật đỡ, vật, phạt. Tỉ lệ thắng (%), 78 cặp, 16 trận mỗi cặp (bot tự học 8 trận):
  *             Nha Trang  Gia Tuấn  Anh Khoa  Apollo  Hồ Bố  A À  Lê Khôi  Nhiệm  Nguyên  KhoaX  Côn  DKDZ  Thác
@@ -37,19 +37,19 @@ window.DO = (() => {
   const cu = think; let ghi = null;
   async function vao(a, b) { ready = false; window.requestAnimationFrame = () => 1; p1 = a; p2 = b; mode = 'watch'; sps = [null, null]; await start(); ready = false; mode = 'watch'; }
   async function dau(a, b, o = {}) {
-    const { may = 'cao', tran = 4, thay = null, hat = 1 } = o, out = [], haiKieu = Array.isArray(may);
+    const { may = 'cao', tran = 4, thay = null, hat = 1 } = o, out = [], haiKieu = Array.isArray(may), TH = thay && Array.isArray(thay[0]) ? thay : [thay]; // nhiều cặp phản xạ thì đo chung một lần nạp
     for (let ben = 0; ben < 2; ben++) {
       await vao(ben ? b : a, ben ? a : b);
       if (haiKieu) { const K = ben ? [may[1], may[0]] : may; window.CAOTHU = [0, 0]; RULES.may = 0; window.think = s => NAO[K[s.slot]](s); }
       else { window.think = cu; RULES.may = may === 'hoc' ? 1 : 0; window.CAOTHU = may === 'cao' ? [1, 1] : [0, 0]; }
-      for (let i = 0; i < tran / 2; i++) {
+      for (const thay of TH) for (let i = 0; i < tran / 2; i++) {
         let q = 1000 + hat * 90173 + i * 7717 + ben * 1301 + IDS.indexOf(a) * 577 + IDS.indexOf(b) * 101; Math.random = () => ((q = (q * 16807 + 11) % 2147483647) / 2147483647); for (let k = 0; k < 8; k++) Math.random();
         spawn(); introT = INTRO_LEN; stats = { dmg: [0, 0], by: [{}, {}] };
         const A = SIDES[ben], B = SIDES[1 - ben]; if (thay) { A.thay = thay[0]; B.thay = thay[1]; }
         let truoc = null, t = 0; const id = [0, 0], dem = [{}, {}], g2 = [0, 0], doT = [0, 0], dod = [0, 0];
         for (; t < 40000 && !over; t++) { tick(); [A, B].forEach((s, k) => { const m = s.me(), n = m.an === m.set().phu ? 'su' : m.an; if (m.goId !== id[k]) { id[k] = m.goId; const z = m.form + n; dem[k][z] = (dem[k][z] || 0) + 1; } if ((m.doT || 0) > doT[k]) dod[k]++; doT[k] = m.doT || 0;
           if (m.form > 1 && !g2[k]) { g2[k] = Math.round((99 * 60 - clock) / 6) / 10 || .1; if (truoc === null) truoc = k ? 0 : 1; } }); }
-        const x = A.me().hp, y = B.me().hp; out.push({ w: x > y ? 1 : x < y ? 0 : .5, giay: (99 * 60 - clock) / 60, that: t / 60, truoc, g2, hp: [Math.round(x), Math.round(y)], by: [stats.by[ben], stats.by[1 - ben]], dem, dod }); stats = null;
+        const x = A.me().hp, y = B.me().hp; out.push({ thay, w: x > y ? 1 : x < y ? 0 : .5, giay: (99 * 60 - clock) / 60, that: t / 60, truoc, g2, hp: [Math.round(x), Math.round(y)], by: [stats.by[ben], stats.by[1 - ben]], dem, dod }); stats = null;
       }
       await nghi();
     }
