@@ -251,7 +251,7 @@ function follow() { // camera theo điểm giữa hai người, có khoảng ngh
 
 const TRAITS = {
   khuong: `const AURA = ['#8a4be8', '#d9b8ff']; const SPEED = [4, 5.4], DASH = [24, 30], GAIN = gainContext, CUTBACK = null;
-    const HELPER = () => { if (me.form !== 2) return; if (me.auto > 0) me.auto--; if (me.auto <= 0 && (me.pose.grow ?? 1) > .6 && !['u', 'wu', 'sj', 'kj', 'ku', 'ki', 'wi'].includes(me.an) && Math.abs(dm.x - me.x) < NGAM && dm.an !== 'down' && !['hit', 'lose', 'win', 'i', 'si', 'down', 'launch'].includes(me.an)) { me.auto = 80; autoHit(Math.sign(dm.x - me.x) || 1); } };
+    const HELPER = () => { };
     const EXTRA = () => {
       if (me.form === 2) { if (me.an !== 'lose') for (let i = 0; i < 12; i++) { const u = (T * 2 + i * 23) % 130; disc(me.x + me.pose.x * me.face + Math.sin(i * 2.3 + T / 16) * (58 - u * .25), GY + me.pose.y - 12 - u * 1.7, u < 60 ? 4 : u < 100 ? 3 : 1, i % 3 ? '#8a4be8' : '#d9b8ff'); } return; }
       if (me.pose.glow && !cut) bladeGlow(me);
