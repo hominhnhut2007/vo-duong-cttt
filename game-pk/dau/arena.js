@@ -430,6 +430,7 @@ const heard = (A, D, o) => { if (!stats && window.AM) AM.hit(A, D, o); }; // ti�
 /* CÂN TỪNG TƯỚNG: hệ số nhân ở cuối power(), sau mọi hệ số *_BAL. J: đòn thường (J, S+J, W+J), K: đòn trên không (K+J, K+U, K+I, người mới hay dùng), U: mọi chiêu còn lại; ghi thêm tên chiêu (wj, su...) hoặc kèm dạng (J2, U1, u2) để chỉnh riêng.
  * Không áp cho cảnh ultimate, đòn vật và người hỗ trợ. Mỗi tướng một dòng, chỉnh xong thì đo lại bằng do-can-bang.js và do-chieu.js. Đừng sửa các *_BAL: sát thương trong chieu.js còn phụ thuộc BOPHIM.hs. */
 const CAN = {
+  khuong: { J: 1.58, K: 0.8, U: 1.2 }, // DKDZ: J dạng 2 trước chỉ 14 máu một cú, người khác khoảng 30
 };
 const heSo = (id, n, f) => { const q = (window.CAN_THU || CAN)[id]; if (!q) return 1; const k = /^(j\d|jr|sj|dn|wj)$/.test(n) ? 'J' : /^(kj|ku|ki)$/.test(n) ? 'K' : 'U'; return q[n + f] ?? q[n] ?? q[k + f] ?? q[k] ?? 1; };
 function power(A, O, me, dmg, otg, sup, tag) {
