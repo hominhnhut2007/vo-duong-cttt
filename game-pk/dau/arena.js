@@ -442,6 +442,7 @@ const CAN = {
   nhiem: { J: 1.01, K: 1.13, U: 1.02 }, // Nhiệm: gần như giữ nguyên, tăng nhẹ đòn trên không và chiêu
   apollo: { J: 0.7, K: 1.65, U: 1.27 }, // Apollo: J giảm, đòn trên không và chiêu tăng
   aa: { J: 1.34, K: 0.95, U: 0.95 }, // A À: J súng rất nhẹ (cả chuỗi 51)
+  nguyen: { J: 0.76, K: 2.01, U: 1.02 }, // Nguyên Nguyễn: J giảm, đòn trên không tăng cho người mới dễ dùng
 };
 const heSo = (id, n, f) => { const q = (window.CAN_THU || CAN)[id]; if (!q) return 1; const k = /^(j\d|jr|sj|dn|wj)$/.test(n) ? 'J' : /^(kj|ku|ki)$/.test(n) ? 'K' : 'U'; return q[n + f] ?? q[n] ?? q[k + f] ?? q[k] ?? 1; };
 function power(A, O, me, dmg, otg, sup, tag) {
