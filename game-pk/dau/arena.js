@@ -434,6 +434,7 @@ const CAN = {
   thac: { K: 0.75, U: 2.27 }, // Thác Lác: tăng vào chiêu, J giữ nguyên
   nhut: { J: 0.69, K: 0.84, U: 0.74 }, // Hồ Bố: mạnh đều nên giảm đều
   long: { J: 1.3, K: 0.49, U: 1.09, su: 0.98, wi: 0.98 }, // Côn: đòn trên không quá nặng nên giảm nửa; S+U và W+I giảm thêm vì máy cũ (gần với người mới) thắng nhờ hai chiêu này
+  rage: { J: 0.68, K: 1.22 }, // Nha Trang: J dạng 2 quá đau, chiêu giữ nguyên
 };
 const heSo = (id, n, f) => { const q = (window.CAN_THU || CAN)[id]; if (!q) return 1; const k = /^(j\d|jr|sj|dn|wj)$/.test(n) ? 'J' : /^(kj|ku|ki)$/.test(n) ? 'K' : 'U'; return q[n + f] ?? q[n] ?? q[k + f] ?? q[k] ?? 1; };
 function power(A, O, me, dmg, otg, sup, tag) {
