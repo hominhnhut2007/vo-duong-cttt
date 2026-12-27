@@ -89,7 +89,7 @@ const BOPHIM = (() => {
     /* giữ địch trong dáng trúng đòn khi đang bị trói, bị cuốn */
     giu(v) { if (v.hp > 0 && !['hit', 'lose', 'win'].includes(v.an)) v.play('hit'); v.vy = 0; },
     /* tên tuyệt chiêu đóng xuống giữa màn */
-    ten(s, c1, c2) { add(54, t => { const k = t < 7 ? 1 + (1 - t / 7) ** 2 * 1.8 : 1, A = g.globalAlpha; g.save(); g.globalAlpha = A * Math.min(1, t / 4, (54 - t) / 9); g.translate(400 + (t > 6 && t < 14 ? (t % 2 ? 3 : -3) : 0), 118); g.transform(k, 0, -.12 * k, k, 0, 0); g.textAlign = 'center'; g.lineJoin = 'round'; g.font = '900 46px "Arial Black","Segoe UI",sans-serif'; for (const [w, c] of [[15, '#0c0714'], [7, c2]]) { g.lineWidth = w; g.strokeStyle = c; g.strokeText(s, 0, 0); } g.fillStyle = c1; g.fillText(s, 0, 0); g.restore(); }); },
+    ten(s, c1, c2) { add(54, t => { const k = t < 7 ? 1 + (1 - t / 7) ** 2 * 1.8 : 1, A = g.globalAlpha; g.save(); g.globalAlpha = A * Math.min(1, t / 4, (54 - t) / 9); g.translate(400 + (t > 6 && t < 14 ? (t % 2 ? 3 : -3) : 0), 118); g.transform(k, 0, -.12 * k, k, 0, 0); g.textAlign = 'center'; g.lineJoin = 'round'; g.font = '900 46px "Arial Black","Segoe UI",sans-serif'; for (const [w, c] of [[15, '#0c0714'], [7, c2]]) { g.lineWidth = w; g.strokeStyle = c; g.strokeText(s, 0, 0); } g.fillStyle = c1; g.fillText(s, 0, 0); g.restore(); }); fx[fx.length - 1].rong = 1; },
 
     /* nhấn phím chiêu. K: phím nào đang giữ {W, S, J, K}; act, jump: hàm ra chiêu và nhảy của nơi gọi */
     nut(k, K, act, jump) {
