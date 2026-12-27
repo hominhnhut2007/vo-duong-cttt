@@ -53,7 +53,7 @@ const A2 = {
   ...HURT, jump: JUMP, guard: GUARD,
   idle: { loop: 1, f: () => ({}) },
   run: { loop: 1, f: t => ({ ...runPose(t, 24), aB: -20 + Math.sin(t / 4.8) * 34, fB: 66 + Math.sin(t / 4.8) * 26, aF: 8 - Math.sin(t / 4.8) * 34, fF: 92 - Math.sin(t / 4.8) * 26, shut: 1 }) },
-  dodge: { n: 'Ảnh Tàn', k: [[4, { ...POCKET, torso: -28, head: -8, x: -26, tL: -44, kL: -12, tR: 20, kR: 30, al: .5 }, { ghost: 1 }], [10, { ...POCKET, torso: -18, x: -30 }], [6, { ...POCKET, x: -30 }]] },
+  dodge: { n: 'Ảnh Tàn', k: [[4, { ...POCKET, torso: -28, head: -8, x: -26, tL: -44, kL: -12, tR: 20, kR: 30, al: .5 }, { ghost: 1 }], [6, { ...POCKET, torso: -18, x: -30 }], [3, { ...POCKET, x: -30 }]] }, // lách xong là đánh trả được ngay
   j1: { n: 'Trực Quyền', k: [[3, { torso: -12, head: 4, aF: -30, fF: 78, aB: -6, fB: 238, x: -3, shut: 1 }], [5, { ...PUNCHF, aB: -40, fB: 226, x: 18 }, { at: 2, tr: 'F', hit: [18, 165, 1] }], [7, { ...PUNCHF, aB: -30, fB: 232, torso: 12, aF: 52, fF: 84, x: 16 }]] },
   j2: { n: 'Hậu Quyền', k: [[3, { torso: -10, aB: -66, fB: 26, aF: 50, fF: 122, x: 10, shut: 1 }], [5, { ...PUNCHB, x: 30 }, { at: 2, tr: 'B', hit: [18, 168, 1] }], [7, { ...PUNCHB, torso: 18, aB: 44, fB: 72, x: 28 }]] },
   j3: { n: 'Gối Phá Giáp', k: [[4, { torso: 16, aF: 84, fF: 128, aB: 70, fB: 120, tL: -30, kL: -30, tR: 6, kR: -44, x: 22, shut: 1 }], [6, { torso: -14, head: 6, y: -12, aF: 12, fF: 96, aB: -36, fB: 54, tR: 108, kR: -8, tL: -8, kL: -20, x: 42, shut: 1 }, { at: 3, tr: 'K', hit: [22, 165, 2] }], [7, { torso: -4, y: -4, tR: 74, kR: -20, tL: -14, kL: -20, aF: 18, fF: 102, x: 42, shut: 1 }]] },
