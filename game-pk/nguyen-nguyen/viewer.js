@@ -3,7 +3,7 @@ const mix = (a, b, t) => { const o = { ...b }; for (const k in b) if (typeof b[k
 const SPRING = ['torso', 'head', 'aB', 'fB', 'aF', 'fF', 'tL', 'kL', 'tR', 'kR', 'fL', 'fR', 'y', 'sa', 'rest', 'drag', 'two', 'fist', 'palm'];
 const HIT_EV = ['hit', 'flurry', 'push', 'counter', 'wave', 'rong', 'dam'], cham = e => e && HIT_EV.some(n => e[n]);
 class Actor {
-  constructor(x, face, form) { Object.assign(this, { x, face, form, vy: 0, alt: 0, hp: 1000, en: 100, ap: 0, chain: [], landed: 0, ult: 1, heat: 0, chip: .15, enK: 1, acc: 0 }); this.pose = { ...this.base() }; this.play('idle'); }
+  constructor(x, face, form) { Object.assign(this, { x, face, form, vy: 0, alt: 0, hp: 1000, en: 100, ap: 0, chain: [], landed: 0, ult: 1, heat: 0, chip: 0, enK: 1, acc: 0 }); this.pose = { ...this.base() }; this.play('idle'); }
   base() { return BASE[vform(this)]; }
   set() { return this.form === 2 ? A2 : A1; }
   play(n) { this.an = n; this.landed = 0; if (FREE.includes(n)) this.chain = []; this.t = 0; this.i = -1; this.ft = 0; this.from = this.pose; this.low = this.cutshot = this.grab = 0; if (n !== 'su2') this.haul = 0; if (n !== 'chase') this.chase = 0; if (n !== 'pc') this.drv = null; }
@@ -79,7 +79,7 @@ const foeOf = a => a === dm ? me : dm;
 function hurt(a, spec, tag) { // trúng đòn ở trang xem (sân đấu thay bằng trọng tài chung)
   let [dmg, range, kb, kind, all] = spec; const v = foeOf(a), d = (v.x - a.x) * a.face; if ((all ? Math.abs(d) : d) < (all ? 0 : -40) || Math.abs(d) > range || over || ult && tag !== 'ult') return;
   const soft = kind === 'soft'; if (soft) kind = 0; if (v.an === 'down' && !kind && !all || v.an === 'dash' || v === me && cut || (v.pose.al ?? 1) < .05) return;
-  if (v === me && HOOKS.parry(a, spec, !!ult)) return; a.landed = 1; const block = v.an === 'guard' && v.face === -a.face; if (v.form === 2) dmg *= .85; if (block) dmg *= a.chip || .15; dmg = Math.round(dmg); if (v === me && !block) [dmg, kind] = HOOKS.shield(dmg, kind);
+  if (v === me && HOOKS.parry(a, spec, !!ult)) return; a.landed = 1; const block = v.an === 'guard' && v.face === -a.face; if (v.form === 2) dmg *= .85; if (block) dmg *= ult ? .15 : a.chip || 0; dmg = Math.round(dmg); if (v === me && !block) [dmg, kind] = HOOKS.shield(dmg, kind);
   v.hp = Math.max(0, v.hp - dmg); a.en = Math.min(300, a.en + (4 + dmg * .12) * (a.enK || 1)); v.en = Math.min(300, v.en + 5); const X = v.x + rnd(-14, 14); add(34, t => num(dmg, X, GY - 136 - t * .7, kind ? 3 : 2));
   if (block) { sparks(v.x + 34 * v.face, GY - 80, '#9fd0ff', 7); v.x = clamp(v.x + 6 * a.face, 70, W - 70); stop = 3; return; } if (v.hp <= 0) kind = 'launch'; if (v === me && armored(v) && !kind) return;
   v.face = all ? (v.x > a.x ? -1 : 1) : -a.face; v.x = clamp(v.x - kb * 1.6 * v.face, 80, W - 70); if (!soft || FREE.includes(v.an)) v.play(kind || 'hit'); const h = impact(v, a, dmg, kind, soft); stop = soft ? 0 : h; if (a === me) { combo++; comboT = 90; } if (v.hp <= 0) { over = 150; buf = null; }

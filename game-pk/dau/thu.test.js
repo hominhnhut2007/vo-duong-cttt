@@ -1,0 +1,29 @@
+/* Luật thủ, vật và đòn J (HUONG-DAN-COLLAB.md, mục "Đỡ, vật, phạt"). Mở sân đấu rồi dán vào console: await import('./thu.test.js')
+ * Mỗi nhân vật, mỗi dạng: đỡ được thì không mất máu và không bị khựng, người đánh bị khựng thêm; J hụt thì hở lâu, giữ S không bỏ được phần thu; vật bắt được người đang thủ. Chạy xong tải lại trang. */
+const veKhung = requestAnimationFrame, nghi = () => new Promise(r => setTimeout(r)), loi = []; let dem = 0;
+const BO = /^(idle|run|guard|jump|dash|hit|launch|down|stun|win|lose|tf|cap|phu|si|qz|vi)$/, PHA = { // chiêu vốn phá được thủ từ trước: đánh từ sau lưng, hoặc phá thủ, mài thủ riêng của nhân vật. Chiêu mới không nằm trong đây mà xuyên thủ thì là lỗi
+  apollo1: 'i', aa2: 'wi', khuong1: 'su', khuong2: 'u', thac2: 'u', nhut1: 'yank swing', long2: 'phan ki', tuan2: 'i', khoa2: 'u su', khoax1: 'sj ku', khoax2: 'sj', nhiem1: 'u wu su', nhiem2: 'sj', nguyen1: 'sj pc i wi', nguyen2: 'sj su su2 i i2 wi' };
+window.requestAnimationFrame = () => 1; ready = false; mode = '2p'; sps = [null, null];
+const kt = (dung, ten) => { dem++; if (!dung) loi.push(ten); }, thu = g => { held.ArrowDown = g ? 1 : 0; };
+for (const id of window.CHI || Object.keys(CHARS)) {
+  p1 = id; p2 = id === 'tuan' ? 'khoi' : 'tuan'; await start(); ready = false; mode = '2p';
+  const san = (dang, xa = 74) => { spawn(); introT = INTRO_LEN; for (const k in held) held[k] = 0; const a = SIDES[0], m = a.me(), v = SIDES[1].me(); m.form = dang; m.en = v.en = 0; m.face = 1; v.face = -1; m.x = 330; v.x = 330 + xa; return [a, m, v]; };
+  for (const dang of id === 'thac' ? [1, 2, 3] : [1, 2]) {
+    const T = `${id} dạng ${dang}`; { const [a, m] = san(dang); if (!m.set().j1) continue; }
+    /* 1. đỡ mọi chiêu trừ đại tuyệt chiêu: không mất máu, không khựng */
+    for (const chieu of Object.keys(SIDES[0].me().set()).filter(k => !BO.test(k) && !/^vat/.test(k) && !(PHA[id + dang] || '').split(' ').includes(k))) {
+      const [a, m, v] = san(dang, 100); m.en = 300; if (/^k/.test(chieu)) { m.alt = 90; m.vy = 3; } thu(1); tick(); const hp = v.hp; a.cast(chieu); m.auto = 99;
+      for (let t = 0; t < 150 && !over; t++) { m.auto = 99; tick(); if (a.ult() || a.cut()) break; if (v.hp < hp || HURTING.includes(v.an)) { loi.push(`${T} ${chieu}: đang thủ mà ${v.an}, máu ${v.hp - hp}`); break; } } dem++;
+    }
+    /* 2. J bị đỡ: người đỡ được khoảng 8 năng lượng, một lần cho mỗi đòn; người đánh khựng thêm khoảng 14 khung; chuỗi J không nối tiếp */
+    const do1 = (g, xa, bam = 0, giuS = 0) => { const [a, m, v] = san(dang, xa); thu(g); tick(); if (g) v.t = 99; const e = v.en, id0 = m.goId; a.act('j'); let n = 0, noi = 0, hp = v.hp; for (; n < 160; n++) { if (bam) a.act('j'); held.KeyS = giuS && m.i >= (m.set()[m.an].k || []).length - 1 && /^j\d$/.test(m.an) ? 1 : 0; tick(); if (m.an === 'j2') noi = 1; if (!/^j\d$/.test(m.an)) break; } return { n, noi, en: v.en - e, mat: hp - v.hp, an: m.an }; };
+    const hut = do1(0, 330), trung = do1(0, 74), bi = do1(1, 74), biBam = do1(1, 74, 1);
+    kt(trung.mat > 0, `${T}: J đứng sát mà không trúng`); kt(bi.mat === 0, `${T}: đỡ J vẫn mất ${bi.mat} máu`);
+    kt(bi.en >= 7 && bi.en <= 10, `${T}: đỡ J được ${bi.en.toFixed(1)} năng lượng, phải khoảng 8`);
+    kt(!biBam.noi, `${T}: J bị đỡ mà vẫn nối sang J2`);
+    kt(bi.n - trung.n >= 9, `${T}: J bị đỡ xong sau ${bi.n} khung, trúng thì ${trung.n}: chưa khựng thêm`); // stopT lúc trúng tới 4, lúc bị đỡ 3
+  }
+  await nghi();
+}
+for (const k in held) held[k] = 0; window.requestAnimationFrame = veKhung;
+export const viPham = loi, soLan = dem; console.log(`${dem} lần thử, ${loi.length} vi phạm`, loi); if (loi.length) throw new Error(loi.length + ' vi phạm\n' + loi.join('\n'));
