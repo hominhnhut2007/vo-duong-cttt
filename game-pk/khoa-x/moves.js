@@ -54,7 +54,7 @@ const BASE = {
   win: { n: 'Thắng', k: [[14, { ...JAB }], [90, { torso: 0, aF: 150, fF: 175, head: -8, aB: -10, fB: 30 }, { say: 'Mới khởi động thôi.' }], [16, {}]] }
 
 };
-const HEAL = 200; // máu hồi mỗi lần tung Hố Đen Hồi Sinh, trên thanh 1000
+const HEAL = [10, 60]; // Hố Đen Hồi Sinh: mỗi lần tung hồi ngẫu nhiên trong khoảng này, trên thanh 1000
 const named = (o, names) => { const r = { ...o }; for (const k in names) r[k] = { ...o[k], n: names[k] }; return r; };
 // thêm sự kiện chấm Kirby vào cú trúng của một chiêu có sẵn
 const dotted = (m, n = 1) => ({ ...m, k: m.k.map(f => f[2] && f[2].hit ? [f[0], f[1], { ...f[2], dots: n }] : f) });
@@ -112,7 +112,7 @@ const A2 = {
   su: { n: 'Tinh Độn', k: [[4, { ...SINK, torso: 34, head: -10, aF: 10, fF: 40, aB: -50, fB: -20, cp: .3 }], [5, { torso: 36, head: -14, aF: 62, fF: 70, aB: -70, fB: -50, al: .35, x: 30, ...FLY }, { shade: [380, 58] }], [12, { torso: 14, head: -4, aF: 96, fF: 104, aB: -62, fB: -40, x: 10, fist: 0, ...FLY, cp: .6 }]] },
   i: { n: 'Tam Tinh Thương', k: [[10, { torso: -6, head: -4, y: -56, aF: 98, fF: 128, aB: -92, fB: -70, fist: 0, cp: 1, glow: 1 }, { say: 'Quỳ xuống.', charge: 10 }], [6, { torso: 16, head: -8, y: -52, aF: 74, fF: 82, aB: -80, fB: -60, fist: 0, cp: .9, glow: 1 }, { ball: [36, 10, 3] }], [8, { torso: -6, y: -52, aF: 112, fF: 140, aB: -70, fB: -40, fist: 0, cp: .8, glow: 1 }], [6, { torso: 20, head: -10, y: -50, aF: 70, fF: 76, aB: -70, fB: -48, x: 8, fist: 0, cp: .9, glow: 1 }, { ball: [36, 12, 3] }], [14, { torso: 12, y: -40, aF: 58, fF: 78, aB: -46, fB: -18, x: 8, cp: .3 }]] },
   // W+I, chiêu hồi máu trong clip: giơ tay mở hố đen trên đầu, sinh khí rót xuống ngực, rồi nắm hai tay bừng lửa
-  wi: { n: 'Hố Đen Hồi Sinh', k: [[12, { torso: -5, head: -8, y: -40, aF: 158, fF: 172, aB: -24, fB: 0, fist: 0, cp: .3, lit: 1 }, { heal: [58, HEAL] }], [46, t => ({ torso: -6 + Math.sin(t / 9) * 1.2, head: -10, y: -44 - Math.sin(t / 14) * 5, aF: 160 + Math.sin(t / 8) * 2, fF: 174, aB: -30 - Math.sin(t / 11) * 4, fB: 6, fist: 0, cp: .45 + Math.sin(t / 10) * .12, lit: 1, tL: -10, kL: -26 - Math.sin(t / 12) * 4, tR: 22, kR: -30 }), {}], [10, { torso: -9, head: -4, y: -50, aF: 40, fF: 84, aB: -44, fB: -14, fist: 1, cp: 1, glow: 1, lit: 1 }], [10, { torso: 1, y: -36, aF: 30, fF: 90, aB: -30, fB: -8, cp: .2, glow: 1 }]] },
+  wi: { n: 'Hố Đen Hồi Sinh', k: [[12, { torso: -5, head: -8, y: -40, aF: 158, fF: 172, aB: -24, fB: 0, fist: 0, cp: .3, lit: 1 }, { heal: [58, ...HEAL] }], [46, t => ({ torso: -6 + Math.sin(t / 9) * 1.2, head: -10, y: -44 - Math.sin(t / 14) * 5, aF: 160 + Math.sin(t / 8) * 2, fF: 174, aB: -30 - Math.sin(t / 11) * 4, fB: 6, fist: 0, cp: .45 + Math.sin(t / 10) * .12, lit: 1, tL: -10, kL: -26 - Math.sin(t / 12) * 4, tR: 22, kR: -30 }), {}], [10, { torso: -9, head: -4, y: -50, aF: 40, fF: 84, aB: -44, fB: -14, fist: 1, cp: 1, glow: 1, lit: 1 }], [10, { torso: 1, y: -36, aF: 30, fF: 90, aB: -30, fB: -8, cp: .2, glow: 1 }]] },
   si: { n: 'Diệt Thế Tinh Vân', k: [[2, {}, { ultStart: 'si' }], [10, {}]] },
   dash: { n: 'Tinh Bộ', k: [[2, { torso: 26, head: -10, ...FLY, aB: -60, fB: -40, aF: -30, fF: 0 }], [8, { torso: 38, head: -20, tL: -46, kL: -82, tR: -4, kR: -58, fL: 50, fR: 46, aB: -76, fB: -62, aF: -52, fF: -30, al: .75 }, { blink: 1 }], [4, { torso: 12 }]] },
   lose: { n: 'Thua', k: BASE.lose.k.map(([n, q, e]) => [n, { ...q, hov: 0, y: 0 }, e]) },

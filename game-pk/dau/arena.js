@@ -408,6 +408,7 @@ function power(A, O, me, dmg, otg, sup, tag) {
   if (A.id === 'tuan' && !A.ult()) dmg *= (window.TUAN_BAL || [2.5, 2.4])[me.form - 1]; // cân bằng theo đấu thử
   if (A.id === 'khoa' && !A.ult()) dmg *= (window.KHOA_BAL || [2.3, 1.8])[me.form - 1]; // cân bằng theo đấu thử
   if (A.id === 'khoax' && !A.ult()) dmg *= (window.KHOAX_BAL || [1.95, 2.6])[me.form - 1]; // cân bằng theo đấu thử
+  if (A.id === 'khoax') dmg *= window.KHOAX_GIAM || .9; // KhoaX quá mạnh: bớt 10% mọi đòn, kể cả tuyệt chiêu
   if (A.id === 'apollo' && !A.ult()) dmg *= (window.APOLLO_BAL || APOLLO_BAL)[me.form - 1]; // cân bằng theo đấu thử
   if (A.id === 'aa' && !A.ult()) dmg *= (window.AA_BAL || AA_BAL)[me.form - 1]; // cân bằng theo đấu thử
   if (A.id === 'khoi' && !A.ult()) dmg *= (window.KHOI_BAL || KHOI_BAL)[me.form - 1]; // cân bằng theo đấu thử

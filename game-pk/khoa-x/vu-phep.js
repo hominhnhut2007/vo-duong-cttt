@@ -124,8 +124,9 @@ function fire2(a, e) { // sự kiện chiêu của dạng 2. Phần say, dark, f
 }
 
 /* ---------- Hố Đen Hồi Sinh (W+I): sinh khí từ hố đen rót xuống ngực ----------
- * heal: [số khung, tổng máu]. Máu hồi dần từng nhịp; trúng đòn giữa chừng là đứt, phần chưa hồi thì mất (HOOKS ở dưới). */
-function healFx(a, [n, sum]) {
+ * heal: [số khung, máu ít nhất, máu nhiều nhất], bốc ngẫu nhiên mỗi lần tung. Máu hồi dần từng nhịp; trúng đòn giữa chừng là đứt, phần chưa hồi thì mất (HOOKS ở dưới). */
+function healFx(a, [n, it, nhieu]) {
+  const sum = it + Math.floor(Math.random() * (nhieu - it + 1));
   const un = a.an, x0 = a.x, y1 = Math.max(46, GY - a.alt - 214); let got = 0, broke = false; hum(); a.healed = 0;
   const at = t => t < 14 ? t / 14 * 10 : t < 46 ? 10 + (t - 14) / 32 * 13 : [23, 22, 21, 20, 19, 18, 19, 20, 21, 22][((t - 46) / 2.4 | 0) % 10], on = t => clamp(t / 6, 0, 1) * clamp((n + 14 - t) / 14, 0, 1);
   add(n + 14, t => { if (broke || a.an !== un && t < n) return; const o = on(t); g.globalAlpha = .8 * o; g.fillStyle = '#04020c'; g.beginPath(); g.ellipse(a.x - 9 * a.face, GY - a.alt - 181, 34 * o, 9 * o, 0, 0, 6.283); g.fill(); g.globalAlpha = 1; fxs('heal', at(t), a.x, GY - a.alt, a.face, 1, o * .92); }, null, 1);
