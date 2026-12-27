@@ -792,7 +792,7 @@ function tick() {
     let dx = 0, guard = false;
     if (isHuman(s.slot)) { dx = (held[M.R] ? 1 : 0) - (held[M.L] ? 1 : 0); guard = !!held[M.D]; s.key.A = held[M.L]; s.key.D = held[M.R]; }
     else if (mode === 'train') { s.key.A = s.key.D = 0; } // bao cát: đứng yên chịu đòn
-    else { s.key.A = s.key.D = 0; ({ dx, guard } = cua(s, () => think(s))); }
+    else { s.key.A = s.key.D = 0; ({ dx, guard } = cua(s, () => dungCaoThu(s) ? caoThu(s) : think(s))); }
     if (m.nguocT > 0) { m.nguocT--; dx = -dx; } if (m.khoaT > 0) m.khoaT--; // chói mắt: ngược hướng nhìn, ngược phím trái phải
     cua(s, () => s.frame(dx, guard, m.nguocT > 0 ? -look : look)); dapSan(s);
     if (over || SIDES.some(q => q.cut() || q.ult())) return;
