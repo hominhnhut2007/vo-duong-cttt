@@ -88,7 +88,7 @@ const A1 = {
   // W+U: Mưa Mảnh Pixel, mảnh nhiễu rơi như mưa trên đầu địch
   wu: { n: 'Mưa Mảnh Pixel', k: [[8, { ...SUMMON, shout: 0 }, { glitch: 8 }], [40, { ...SUMMON, shout: 0, torso: -4 }, { pxrain: 1 }], [10, { ...IDLE }]] },
   // S+U: Quét Chân Nhiễu, lướt sát đất quét chân làm ngã
-  su: { n: 'Quét Chân Nhiễu', k: [[4, { torso: 20, ...CROUCH, rock: 0 }, { glitch: 4 }], [4, { torso: -6, tL: -60, kL: -20, tR: 90, kR: 80, fR: 20, aF: 20, fF: 60, aB: -60, fB: -20, x: 40, rock: 0 }, { sweep: [42, 180, 4, 'down'] }], [12, { torso: 10, ...CROUCH, x: 40 }]] },
+  su: { n: 'Quét Chân Nhiễu', k: [[9, { torso: 20, ...CROUCH, rock: 0 }, { glitch: 4 }], [4, { torso: -6, tL: -60, kL: -20, tR: 90, kR: 80, fR: 20, aF: 20, fF: 60, aB: -60, fB: -20, x: 40, rock: 0 }, { sweep: [42, 180, 4, 'down'] }], [12, { torso: 10, ...CROUCH, x: 40 }]] },
   // I: Hét Siêu Thanh, sóng xung kích nhiều vòng
   i: { n: 'Hét Siêu Thanh', k: [[10, { ...SCREAM, shout: 0, head: -6 }, { say: 'AAAAAA!!!', charge: 10 }], [40, { ...SCREAM }, { scream: 1 }], [12, { ...IDLE }]] },
   // W+I: Xe Lửa Ủi, gọi đoàn tàu từ sau lưng ủi tới, miễn choáng lúc gọi
@@ -121,7 +121,7 @@ const A2 = {
   wj: { n: 'Vuốt Thăng', air: 1, k: [[3, { ...CL.b[0], ...CROUCH }], [4, { ...CL.b[1], cl: 1.6, tL: 10, kL: -50, tR: 40, kR: -10 }, { upper: [50, 1], claw0: 1 }], [12, { ...CL.b[1], torso: -4, tL: 10, kL: -60, tR: 50, kR: -20 }]] },
   u: { n: 'Kéo Thả', k: [[4, TYPE, { glitch: 4 }], [22, LIFT, { drag: 1 }], [6, { ...LIFT, aF: 60, fF: 72, torso: 16 }], [8, POINT]] },
   wu: { n: 'Xếp Hình', k: [[4, TYPE, { glitch: 5 }], [36, { ...LIFT, torso: -6 }, { tetris: 1 }], [6, { ...POINT, torso: 4 }]] },
-  su: { n: 'Giật Lag', k: [[3, { torso: 20, ...CROUCH, cl: 1.2 }, { behind: 84, glitch: 4 }], [12, CL.c[0], { lag: 1 }], [4, CL.c[1], { claw0: 1 }], [8, { ...CL.c[1], torso: 18 }]] },
+  su: { n: 'Giật Lag', k: [[8, { torso: 20, ...CROUCH, cl: 1.2 }, { behind: 84, glitch: 4 }], [12, CL.c[0], { lag: 1 }], [4, CL.c[1], { claw0: 1 }], [8, { ...CL.c[1], torso: 18 }]] },
   i: { n: 'Sao Chép Dán', k: [[6, TYPE, { say: 'Ctrl C…', charge: 6 }], [44, { ...LIFT, torso: -4 }, { paste: 1 }], [8, CL.d[0]], [10, { ...CL.d[1], x: 10 }]] },
   wi: { n: 'Màn Hình Xanh', k: [[5, TYPE, { say: 'Khởi động lại nào!', armor: 50 }], [34, { ...POINT, torso: 18, cl: 1.8 }, { bsod: 1 }], [8, POINT]] },
   // S+I dạng 2 (3 vạch): Xoá Trò Chơi
