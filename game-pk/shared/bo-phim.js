@@ -4,6 +4,7 @@
  *   S (giữ): thủ. Đang thu đòn đánh thường mà giữ S thì chuyển sang thủ luôn.
  *   S+I: dạng 1 là chiêu 1 vạch (wi), dạng 2 và 3 là đại tuyệt chiêu (si)
  *   K rồi U (ku): chiêu trên không, miễn phí     K rồi I (ki): bổ nhào, 1 vạch
+ *   W+J (goi): chiêu miễn phí riêng của vài dạng 2 (DKDZ gọi tay quỷ, Thác gọi cá con, Nha Trang lách đòn), hồi 2 giây như mọi chiêu
  *   J+L cùng lúc (vat): đòn vật, bắt được người đang thủ. Cả 13 người dùng chung một đòn, mượn dáng của chuỗi J, xem coVat
  * Chiêu mới của từng người nằm ở <nhân vật>/chieu.js, đăng ký bằng BOPHIM.them(bảng chiêu, {...}).
  * Sát thương trong chieu.js ghi thẳng bằng số máu mất (thanh 1000), BOPHIM.trung tự chia hệ số cân bằng của nhân vật. */
@@ -17,8 +18,8 @@ const BOPHIM = (() => {
     them(dang, moves) {
       const set = dang === 1 ? A1 : dang === 2 ? A2 : A3, ds = dang === 1 ? typeof M1 !== 'undefined' && M1 : dang === 2 ? typeof M2 !== 'undefined' && M2 : typeof M3 !== 'undefined' && M3;
       for (const n in moves) {
-        const m = moves[n]; m.moi = 1; m.gia = m.gia ?? (n === 'ku' ? 0 : n === 'vi' ? 300 : 100); set[n] = m;
-        if (ds) ds.push([{ dn: 'S+J', ku: 'K+U', ki: 'K+I', vi: 'W+I' }[n] || (dang === 1 ? 'S+I' : 'W+I'), n, m.n + (m.gia ? ` (${m.gia / 100} vạch)` : '')]);
+        const m = moves[n]; m.moi = 1; m.gia = m.gia ?? (n === 'ku' || n === 'goi' ? 0 : n === 'vi' ? 300 : 100); set[n] = m;
+        if (ds) ds.push([{ dn: 'S+J', goi: 'W+J', ku: 'K+U', ki: 'K+I', vi: 'W+I' }[n] || (dang === 1 ? 'S+I' : 'W+I'), n, m.n + (m.gia ? ` (${m.gia / 100} vạch)` : '')]);
       }
     },
     /* thuong(dang, đòn thường mới cho S+J, chiêu ở S+U): chiêu phép từng nằm ở S+J không còn phím bấm, số liệu vẫn để trong bảng chiêu */
@@ -132,6 +133,7 @@ const BOPHIM = (() => {
         return jump();
       }
       const e0 = me.en, troi = me.an === 'jump' && !me.bkx;
+      if (k === 'J' && up && S.goi && !(me.alt > 0)) return act('goi');
       if (k === 'J') return act(dn ? S.dn ? 'dn' : sw ? 'su' : 'sj' : 'j');
       if (k === 'U') act(troi && S.ku && !(B.wuTroi && f === 2 && up) ? 'ku' : up ? 'wu' : dn ? S.phu || (sw ? 'sj' : 'su') : 'u');
       if (k === 'I') act(troi && S.ki ? 'ki' : dn ? (f === 1 ? 'wi' : 'si') : up ? (f === 1 ? 'vi' : 'wi') : 'i');
@@ -169,7 +171,7 @@ const BOPHIM = (() => {
    * Mỗi hiệu ứng nhớ nó sinh ra từ chiêu nào (f.goc). Chiêu còn lại (J, U, W+U, S+U, K+J, K+U, lướt...) thì:
    *   không vòng sóng, tia nổ, nền tối, chớp trắng, âm bản, nứt đất, đá văng; rung và zoom rất nhẹ; bụi, tàn lửa ít lại; dấu trúng đòn là một chớp nhỏ.
    * Chỉ đổi phần nhìn: sát thương, khung khựng, chỗ đứng vẫn như cũ. Trong chieu.js, moves.js muốn biết đang gọn hay không thì hỏi BOPHIM.gon(). */
-  const GON = /^(j\d|jr|sj|dn|vat|wj|kj|kjl|pc|u|u2|u3|uht|khien|yank|wu|swing|su|su2|shock|sr|phan|ku|dash|gq|cs|dodge|chase)$/, BO = { t: 0, life: 0, draw() { } };
+  const GON = /^(j\d|jr|sj|dn|vat|wj|kj|kjl|pc|u|u2|u3|uht|khien|yank|wu|swing|su|su2|shock|sr|phan|ku|dash|gq|cs|dodge|chase|goi)$/, BO = { t: 0, life: 0, draw() { } };
   let goc = null, trongVa = 0, duocVong = 0; // goc: chiêu đang sinh hiệu ứng; trongVa: đang ở trong impact()
   B.gon = () => { const n = goc ?? (typeof me !== 'undefined' && me ? me.an : ''); return GON.test(n) && !cut && !ult; };
   B.chieu = () => goc ?? me.an; // chiêu đang chạy: sân đấu hỏi để tính tầm ngắm

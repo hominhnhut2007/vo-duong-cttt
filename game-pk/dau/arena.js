@@ -68,7 +68,7 @@ return {
     if (n !== 'tf' && n !== 'cap' && (me.khung > 0 || biDo())) return; // đòn vừa rồi bị đỡ: đứng khựng tới hết đòn, không nối J, không nối chiêu, không lướt
     if (n === 'dash' && BOPHIM.vatL()) return; // J rồi L sát nhau: đòn vật
     if (n !== 'vat' && BOPHIM.som && BOPHIM.som(n)) return; // bấm sớm: nhớ lại, tới nhịp thì tự ra
-    const sk = ['u', 'wu', 'su', 'i', 'wi', 'si', 'vi', 'ku', 'ki'].includes(n) || n === me.set().phu, was = me.an;
+    const sk = ['u', 'wu', 'su', 'i', 'wi', 'si', 'vi', 'ku', 'ki', 'goi'].includes(n) || n === me.set().phu, was = me.an;
     if (n === 'dash' && me.alt > 0 && me.an === 'jump' && !me.ad && !cut && !over && !ult && DASH[me.form - 1]) { me.ad = 1; const d = (key.D ? 1 : 0) - (key.A ? 1 : 0); if (d) me.face = d; return go('dash'); } // lướt trên không, mỗi lần rời đất một lần
     if (sk && ((me.inSk || me.skCd > 0) && !(BOPHIM.noi && BOPHIM.noi(n)) || me.khoaT > 0)) return; // noi: nối sang chiêu KHÁC trong combo thì khỏi chờ 0,75 giây, còn 2 giây của từng chiêu (LAP) vẫn tính; // khoaT: đang trong Nhật Thực của Apollo, khoá chiêu
     const r = typeof doiChieu === 'function' ? doiChieu(n) : n; me.hoi = me.hoi || {}; // doiChieu: Hồ Bố đổi chiêu khi xích đang móc
@@ -745,6 +745,7 @@ function think(s) {
     const L = [['j', d < jr ? 6 : 0], [s.sets().dn ? 'dn' : 'sj', d < jr + 30 ? 1.2 : 0], ['u', 2], ['wu', 1.6], [s.sets().phu || 'su', 1.4], ['i', m.en >= (save ? 999 : 100) ? 2.5 : 0], ['wi', s.sets().wi && (m.form !== 2 || s.id !== 'nhiem' || !(m.cdX > 0) && BUSY_FOE(o)) && m.en >= (save ? 999 : s.id === 'khuong' ? 200 : 100) && d < 260 ? 2 : 0], ['si', m.form >= 2 && !rush && m.en >= 300 ? 8 : 0], ['dash', d > jr + 120 ? (rush ? 3 : 1) : 0]];
     if (s.id === 'khoax' && m.form === 2) { L[6][1] = m.en >= 100 && m.hp < 850 ? (d > 230 || ['down', 'launch'].includes(o.an) ? 16 : .6) : 0; if (m.hp < 650) L[5][1] = .4; } // dạng 2 vào trận chỉ còn nửa máu: chờ lúc địch ngã hoặc ở xa thì hồi
     if (!m.alt) L.push(['ku', s.sets().ku && d > 70 && d < 330 ? 1.3 : 0], ['ki', s.sets().ki && d < 260 && m.en >= (save ? 999 : 100) ? 1.6 : 0]);
+    if (s.sets().goi && s.id !== 'rage') L.push(['goi', d < NGAM ? 1.6 : 0]);
     if (s.id === 'nhut' && m.form === 2) for (const q of L) if (q[0] === 'wi' || q[0] === 'ki') q[1] *= .2; // Hồ Bố dạng 2: vạch năng lượng để dành cho Long Khí Đối Chưởng
     const C = L.map(chuaHoi), n = C.some(q => q[1]) ? pickW(C) : ''; if (n === 'ku' || n === 'ki') { ai.troi = n; s.jump(); } else if (n) { s.act(n); if (s.id === 'apollo' && m.form === 1 && m.an === 'sj' && d < 130) m.vong = Math.random() < .5 ? 1 : 0; } // chiêu trên không: nhảy lên rồi mới ra
   }

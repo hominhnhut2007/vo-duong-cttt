@@ -15,7 +15,7 @@
  *   tự học           55        45        74      73     38   85       10     64      50     65   32    58     1   lên dạng 2 trước thắng 86, lệch từ 80-20: 42/78 cặp
  *   Hai cao thủ gặp nhau, phản xạ 7 khung chỉ thắng phản xạ 17 khung 51,8 (1248 trận). Dính J đầu rồi giữ thủ: 672 thế, thế nào cũng thoát được. */
 window.DO = (() => {
-  const nghi = () => new Promise(r => setTimeout(r)), SK = /^(u|wu|su|i|wi|si|vi|ku|ki|yank|swing|shock|u2|u3|khien)$/, YEN = { dx: 0, guard: false }, THU = { dx: 0, guard: true };
+  const nghi = () => new Promise(r => setTimeout(r)), SK = /^(u|wu|su|i|wi|si|vi|ku|ki|yank|swing|shock|u2|u3|khien|goi)$/, YEN = { dx: 0, guard: false }, THU = { dx: 0, guard: true };
   const nhin = s => { const F = SIDES[1 - s.slot], m = s.me(), o = F.me(); return { F, m, o, d: Math.abs(o.x - m.x), dir: o.x > m.x ? 1 : -1, free: s.FREE.includes(m.an) && !(m.alt > 0) }; };
   const con = (s, an, i, ft) => { const q = s.sets()[an]; if (!q || !q.k) return 0; let t = Math.max(0, (q.k[i] || [0])[0] - ft); for (let k = i + 1; k < q.k.length; k++) t += q.k[k][0]; return t; };
   const bien = s => { const m = s.me(); if (s.route()) s.act('tf'); else if (s.id === 'thac' && m.form === 2 && m.en >= 300) s.act('cap'); };
@@ -24,14 +24,15 @@ window.DO = (() => {
     jj(s) { const q = nhin(s); bien(s); if (q.d < 170 || !q.free) s.act('j'); return { dx: q.d > 70 ? q.dir : 0, guard: false }; },
     uu(s) { const q = nhin(s); bien(s); if (q.free && q.d < 240) for (const n of ['u', 'wu', s.sets().phu || 'su']) { const g = q.m.goId; s.act(n); if (q.m.goId !== g) break; } return { dx: q.d > 110 ? q.dir : 0, guard: false }; },
     thu: () => THU,
-    do(s) { // giữ thủ khi địch ở gần hay đang đánh; đỡ xong, hoặc thấy địch hụt, thì phản một chuỗi rồi lại thủ. Mọi thứ của địch chỉ thấy sau 12 khung
-      const q = nhin(s), { m, o, F } = q, c = s.doc && s.doc.me === m ? s.doc : s.doc = { me: m, h: [], n: 0 }; bien(s);
-      c.h.push({ an: o.an, con: BUSY_FOE(o) ? con(F, o.an, o.i, o.ft) + (o.khung || 0) : 0, danh: BUSY_FOE(o) && o.an !== 'dash', id: o.goId }); if (c.h.length > 12) c.h.shift(); const n = c.h[0];
+    do(s) { // đỡ rồi phản: giữ thủ khi địch ở gần hay đang đánh; nhát cuối của địch qua rồi (đỡ được hoặc hụt) thì bước tới phản một chuỗi, rồi lại thủ. Chỉ tự mở đòn khi địch đứng yên hơn một giây rưỡi. Mọi thứ của địch chỉ thấy sau 12 khung
+      const q = nhin(s), { m, o, F } = q, c = s.doc && s.doc.me === m ? s.doc : s.doc = { me: m, h: [], n: 0, im: 0 }; bien(s);
+      const b = ((window.BANGCHIEU || {})[F.id + o.form] || { m: {} }).m[/^j\d$/.test(o.an) ? '' : o.an], cuoi = b ? b.l : Math.max(0, ...((F.sets()[o.an] || {}).k || []).reduce((L, k) => { if (k[2]) L.r.push(L.t); L.t += k[0]; return L; }, { t: 1, r: [] }).r); // khung có nhát cuối của đòn này
+      c.h.push({ con: BUSY_FOE(o) ? con(F, o.an, o.i, o.ft) + (o.khung || 0) : 0, danh: BUSY_FOE(o) && o.an !== 'dash', het: o.t > cuoi + 2, id: o.goId }); if (c.h.length > 12) c.h.shift(); const n = c.h[0];
       if (!q.free) { if (m.landed && ['hit', 'launch', 'stun'].includes(o.an)) { if (/^j\d$/.test(m.an) && !s.sets()['j' + (+m.an[1] + 1)] || m.an === 'j2') for (const k of ['u', s.sets().phu || 'su', 'wu']) s.act(k); s.act('j'); } return THU; }
-      const do_ = m.doT > 0 && c.n !== o.goId; // khiên vừa loé: chính tay mình đỡ được, biết ngay
-      if (q.d < 125 && (do_ || n.danh && n.con - 12 > 9 && n.con - 12 < 40 && n.an === o.an) && o.an !== 'down') { c.n = o.goId; s.act('j'); return YEN; }
-      if (n.danh || q.d < 150) { c.cho = (c.cho || 0) + 1; if (!n.danh && c.cho > 50 && q.d < 110) { c.cho = 0; if (s.sets().vat && Math.random() < .5) s.act('vat'); else s.act('j'); return YEN; } return THU; }
-      c.cho = 0; return { dx: q.dir, guard: false };
+      const ho = m.doT > 0 && o.t > cuoi + 2 && BUSY_FOE(o) || n.danh && n.het && n.id === o.goId && n.con - 12 > 9; c.im = n.danh ? 0 : c.im + 1; // khiên vừa loé là chính tay mình đỡ được, biết ngay
+      if (ho && o.an !== 'down') { if (q.d >= 125) return { dx: q.dir, guard: false }; if (c.n !== o.goId) { c.n = o.goId; s.act('j'); return YEN; } }
+      if (n.danh || q.d < 150) { if (c.im > 90 && q.d < 110) { c.im = 60; if (s.sets().vat && Math.random() < .5) s.act('vat'); else s.act('j'); return YEN; } return THU; }
+      return { dx: q.dir, guard: false };
     }
   };
   const cu = think; let ghi = null;

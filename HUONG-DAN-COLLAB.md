@@ -119,11 +119,13 @@ Ba thứ khắc nhau: **đánh thắng vật, vật thắng thủ, thủ thắng
 | W+I | Tuyệt chiêu 3 vạch (`vi`, Anh Khoa là `qz`) | Chiêu 1 vạch (`wi`) |
 | S+I | Chiêu 1 vạch (`wi`), DKDZ 2 vạch | Đại tuyệt chiêu 3 vạch (`si`) |
 | K rồi U | Chiêu trên không, miễn phí (`ku`) | như dạng 1 |
+| W+J | Đòn thường riêng (`wj`), ai có thì ra | DKDZ gọi tay quỷ, Thác dạng 2 gọi cá con, Nha Trang lách đòn (`goi`), miễn phí, hồi 2 giây |
 | K rồi I | Bổ nhào, 1 vạch (`ki`) | như dạng 1 |
 
 - Phím xử lý ở `game-pk/shared/bo-phim.js`, dùng chung cho sân đấu và trang xem. Đổi phím thì sửa một chỗ này.
 - Chiêu `ku`, `ki`, `vi`, `wi` mới của từng người nằm ở `game-pk/<nhân vật>/chieu.js`, nạp sau `viewer.js`.
 - Sát thương trong `chieu.js` ghi bằng số máu mất thật (thanh 1000). Đổi hệ số cân bằng ở `dau/arena.js` thì sửa `BOPHIM.hs` của nhân vật đó cho khớp.
+- **Không có đòn hay cú né tự động.** Mọi thứ gây sát thương hoặc né đòn đều phải do người chơi bấm. Muốn thêm chiêu miễn phí cho dạng 2 thì đăng ký tên `goi` (phím W+J).
 - **Cân mạnh yếu từng người bằng bảng `CAN`** ở `dau/arena.js` (nhân sau cùng, trừ cảnh đại tuyệt chiêu và đòn vật): `J` cho đòn thường, `K` cho đòn trên không, `U` cho chiêu, hoặc tên chiêu. Đừng sửa các `*_BAL` nữa, vì sát thương trong `chieu.js` còn ăn theo `BOPHIM.hs`.
 - Nhân vật mới: thêm `'../shared/bo-phim', 'chieu'` vào cuối danh sách file ở `dau/arena.js`, `dau/build.py` và hai thẻ script ở `index.html`.
 - **Hiệu ứng lớn chỉ dành cho chiêu có phím I** (I, W+I, S+I, K+I) và biến hình. Chiêu J, U, W+U, S+U, K+J, K+U được `BOPHIM.gon()` tự làm gọn: không vòng sóng, nền tối, chớp trắng, nứt đất, đá văng; vụ nổ, rung và zoom nhỏ lại. Chỉ đổi phần nhìn, sát thương và nhịp khựng giữ nguyên. Viết chiêu mới thì cứ gọi `impact`, `dust`, `blast`, `ring` như thường.

@@ -36,7 +36,7 @@ function chay(dang, chuoi, xa, o = {}) { // bấm lần lượt cả chuỗi, đ
   }
   R.xong = k >= chuoi.length; R.mat = mau0 - m.hp; held.KeyD = held.ArrowDown = 0; return R;
 }
-const phim = (S, f) => ['j1', 'sj', 'dn', 'wj', 'u', 'wu', S.phu || 'su', 'i', 'wi', 'ku', 'ki', 'dash'].filter((n, i, L) => S[n] && L.indexOf(n) === i && !(n === 'sj' && S.dn && S.phu !== 'sj'));
+const phim = (S, f) => ['j1', 'sj', 'dn', 'wj', 'u', 'wu', S.phu || 'su', 'i', 'wi', 'ku', 'ki', 'goi', 'dash'].filter((n, i, L) => S[n] && L.indexOf(n) === i && !(n === 'sj' && S.dn && S.phu !== 'sj'));
 function doCombo(dang, dich, dau) { // từ mỗi đòn mở đầu thử nối mọi đòn, mỗi bước giữ vài chuỗi hay nhất
   const ra = [], O = { dich };
   for (const mo of dau) { let giu = [[mo]];

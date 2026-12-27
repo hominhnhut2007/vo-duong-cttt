@@ -4,7 +4,7 @@ const veKhung = requestAnimationFrame, nghi = () => new Promise(r => setTimeout(
 window.requestAnimationFrame = () => 1; ready = false; mode = '2p'; sps = [null, null];
 for (const id of window.CHI || Object.keys(CHARS)) { // CHI: chỉ thử vài người cho nhanh, ví dụ CHI = ["aa"]
   p1 = id; p2 = id === 'tuan' ? 'khuong' : 'tuan'; await start(); ready = false; mode = '2p';
-  for (const dang of id === 'thac' ? [1, 2, 3] : [1, 2]) for (const chieu of ['u', 'wu', 'su', 'i', 'wi', 'vi', 'ku', 'ki']) {
+  for (const dang of id === 'thac' ? [1, 2, 3] : [1, 2]) for (const chieu of ['u', 'wu', 'su', 'i', 'wi', 'vi', 'ku', 'ki', 'goi']) {
     spawn(); introT = INTRO_LEN; const s = SIDES[0], m = s.me(), xong = {}; m.form = dang; let ten = null; dem++;
     for (let t = 0; t < 720 && !over; t++) {
       m.en = 300; m.x = 200; const v = SIDES[1].me(); v.x = 420; v.hp = m.hp = 1000;
@@ -15,7 +15,7 @@ for (const id of window.CHI || Object.keys(CHARS)) { // CHI: chỉ thử vài ng
       if (m.inSk && m.vua && !ten) { ten = m.vua[0]; if (xong[ten] !== undefined) { lap++; if (t - xong[ten] < LAP - 1) loi.push(`${id} dạng ${dang} ${chieu} (${ten}): ra lại sau ${t - xong[ten]} khung`); } }
       tick(); if (ten && !m.inSk) { xong[ten] = t; ten = null; }
     }
-    if (chieu === 'ki') await nghi();
+    if (chieu === 'goi') await nghi();
   }
 }
 window.requestAnimationFrame = veKhung;
