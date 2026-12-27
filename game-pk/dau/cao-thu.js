@@ -13,9 +13,11 @@ const CT = {
   cuaMo: -40, // như cua, nhưng khi địch đang rảnh tay
   vao: .75, // địch bắn từ xa: phần lớn là lướt xuyên đạn áp vào, đứng thủ mãi thì bị ghim
   nhanh: [8, 14], vua: .5, cham: .38, // đòn trúng sau mấy khung thì địch khó kịp đỡ; đòn vừa, đòn chậm tin trúng tới đâu
-  biDo: 0, // đòn mở bị đỡ thì mất chừng này máu vì bị phạt
+  biDo: 60, // đòn mở bị đỡ thì mất chừng này máu vì bị phạt
   cua: -40, // đáng chừng này máu mới mở đòn
-  phan: .6, theDo: { apollo1: ['su', 5, 33], rage2: ['wi', 1, 32], nhiem2: ['wi', 8, 200] }, // thế phản đòn: [chiêu, đỡ được từ khung nào, tới khung nào], thấy đòn tới thì dùng với chừng này xác suất
+  thuSom: 30, // thấy đòn còn chừng này khung nữa mới tới là thủ sẵn, không tranh vung đòn đổi
+  kien: .9, canh: 150, // hai bên cùng rảnh tay: mỗi khung chừng này phần là chờ địch lộ đòn (nhịp chờ trung bình 10 khung), đứng cách chừng này px
+  phan: .6, theDo: { apollo1: [['su', 5, 33]], rage2: [['goi', 2, 14, 1], ['wi', 1, 32]], nhiem2: [['wi', 8, 200]] }, // thế phản đòn: [chiêu, đỡ được từ khung nào, tới khung nào, 1: chỉ trị được đòn thường], thấy đòn tới thì dùng với chừng này xác suất
   vat: { tam: 80, d: 180, t: 10, thu: .9, dung: .42 }, // đòn vật (J+L): đứng trong chừng này px thì với tới, mất chừng này máu, mấy khung thì bắt, tin trúng tới đâu khi địch đang thủ và khi địch đứng không
   hut: 9, // đòn thường đánh hụt thì đứng hở thêm mấy khung (BOPHIM.J_HUT)
   nap: { khuong1: [['u', 'wu', 'su'], .5] }, // DKDZ: chỉ ba chiêu AI này nạp thanh biến hình
@@ -183,9 +185,9 @@ function ctNghi(s) {
     const { con, het } = nguy; let hay = 0, ten = null;
     if (!bk) for (const n in ctBang(s).m) { // chen ngang: đòn mình tới trước, hoặc giáp dạng 2 đổi đòn có lời
       if (['kj', 'vi', 'ku', 'ki'].includes(n) || !ctSan(s, n)) continue; const q = ctSo(s, n), gan = d < 110 && /^j\d$/.test(o.an); let x = 0;
-      if (q.d && ctPhan(q, d) > .5 && ctT(q, d) + 1 < con && (o.form < 2 || q.f[1] > -20 && q.t[0] === q.l)) x = q.d - (nguy.q.b ? CT.doi * nguy.q.d : 0); else if (gan && q.p > 40) x = q.p; else if (gan && !q.d && q.p > 10) x = 60;
+      if (q.d && ctPhan(q, d) > .5 && ctT(q, d) + 1 < con && (o.form < 2 || q.f[1] > -20 && q.t[0] === q.l)) x = q.d - (nguy.q.b ? CT.doi * nguy.q.d : 0); else if (gan && !q.d && q.p > 10) x = 60;
       x -= q.v * ctNL(s); if (x > hay) { hay = x; ten = n; } }
-    const D = CT.theDo[s.id + m.form]; if (D && d < 200 && hay < 90 && !(m.cdX > 0) && con >= D[1] && con < D[2] && c.phan !== o.goId && ctSan(s, D[0])) { c.phan = o.goId; if (rnd() < CT.phan) ten = D[0]; }
+    const D = (CT.theDo[s.id + m.form] || []).find(q => con >= q[1] && con < q[2] && !(q[3] && !/^(j\d|jr|sj|dn|wj|vat)$/.test(o.an)) && ctSan(s, q[0])); if (D && d < 200 && hay < 90 && !(m.cdX > 0) && c.phan !== o.goId) { c.phan = o.goId; if (rnd() < CT.phan) ten = D[0]; }
     if (ten && ctBam(s, ten)) return yen;
     if (s.hooks && s.hooks.pha && phaDuoc(s) && con < 10 && !nguy.thu && breakCombo(s)) return yen; // A À: phá luôn chiêu đang ra
     if (d > 145 && con < 8 && con > -3 && het - con < (S.dash && S.dash.k ? S.dash.k.reduce((a, k) => a + k[0], 0) : 0) + 4 && ctSan(s, 'dash') && c.vao !== o.goId) { if (rnd() < CT.vao) { luot(dir); return yen; } c.vao = o.goId; } // lướt thì bất tử: xuyên qua đạn mà áp vào
@@ -194,7 +196,7 @@ function ctNghi(s) {
     if (nguy.vat) { if (con < 8 && ctSan(s, 'dash')) luot(rnd() < .5 ? dir : -dir); else s.jump(); return yen; }
     /* vừa đỡ xong nhát cuối: địch đang khựng, phản đòn nào tới trước khi họ thu xong thì đánh */
     if (m.doBoi && m.doBoi.a === F && beat - m.doBoi.b < 40 && (/^j/.test(o.an) || c.ot >= nguy.q.l - 1)) { const [, n] = ctMo(s, F, d, 0), q = n && ctSo(s, n); if (q && ctT(q, d) <= ctCon(o, F.sets()) + 1 && ctBam(s, n)) return yen; }
-    if (con < 16) return { dx: 0, guard: true };
+    if (con < (nguy.thu ? CT.thuSom : 16)) return { dx: 0, guard: true };
   }
   if (Q && (Q.st === 'go' && Math.abs(Q.me().x - m.x) < 190 || Q.st === 'act' && Q.n < 16) && rnd() < .3) { if (rnd() < .6) luot(dir); else s.jump(); return yen; } // hỗ trợ của địch lao tới
 
@@ -212,6 +214,7 @@ function ctNghi(s) {
   const giu = CT.giu[s.id + m.form] || 0, cho = o.an === 'down' ? ctCon(o, F.sets()) + DAY : o.an === 'dash' ? ctCon(o, F.sets()) : Math.max(0, o.brk || 0), kin = s.id !== 'x' && (o.bkx || F.id === 'long' && o.phase > 0 || (o.pose.al ?? 1) < .05 && !HURTING.includes(o.an));
   if (kin) return { dx: d < 200 && !lui ? -dir : 0, guard: d < 160 };
   const qo = BUSY_FOE(o) && !/^j\d$/.test(o.an) && ctBang(F).m[o.an], rinh = c.thayDanh && qo && !qo.d && qo.p > 10 && ctCon(o, F.sets()) > 4; // địch đang chờ mình đánh vào để phản đòn
+  const ranh = !c.dinh && !c.thayDanh && !c.thayThu && !(cho > 0) && d < 260; if (ranh && CT.kien && rnd() < CT.kien) return { dx: d > (giu || CT.canh) ? dir : 0, guard: false }; // hai bên cùng rảnh tay: chờ địch lộ đòn, không tranh đánh trước
   if (!rinh) { const [x, n] = ctMo(s, F, d, cho); if (n && x > (c.dinh || c.thayDanh || c.thayThu ? CT.cua : CT.cuaMo)) { if (ctBam(s, n)) { if (n === 'sj' && s.id === 'apollo' && m.form === 1 && d < 130) m.vong = rnd() < .6 ? 1 : 0; return yen; } c.hong[n] = beat + 24; } } else if (d < 150) return { dx: 0, guard: true };
   if (o.an === 'dash' && d < 140) return { dx: 0, guard: true };
 
