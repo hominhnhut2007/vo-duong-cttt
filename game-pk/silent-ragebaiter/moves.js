@@ -33,7 +33,7 @@ const A1 = {
   // Skill 2: đẩy gọng kính, tròng kính loé sáng vào mắt địch: gần như không mất máu nhưng chói mắt, ngắt chiêu đang gồng
   wu: { n: 'Đẩy Kính Lóe Sáng', k: [[8, { ...GLASS, torso: -4, head: -6 }], [4, { ...GLASS, torso: -6, head: -10, glint: 1 }, { glint: 1 }], [16, { ...GLASS, torso: -4, head: -8, glint: .5 }], [8, {}]] },
   // Skill 3: lướt dép ra sau lưng địch, phủi bụi trên vai, vỗ nhẹ một cái rồi chạy mất
-  su: { n: 'Chạy Vòng Tròn & Phủi Bụi', k: [[4, { torso: 18, ...CROUCH, al: .6 }, { behind: 60, blink: 1 }], [10, { torso: 6, aF: 110, fF: 160, palm: 1 }, { pat: [6, 0] }], [8, { torso: 10, aF: 100, fF: 120, palm: 1 }, { pat: [8, 1] }], [8, { torso: 20, tL: -40, kL: -30, tR: 50, kR: 10, aF: -30, fF: 0, smug: 1 }, { flee: 150 }], [8, { smug: 1 }]] },
+  su: { n: 'Chạy Vòng Tròn & Phủi Bụi', k: [[9, { torso: 18, ...CROUCH, al: .6 }, { behind: 60, blink: 1 }], [10, { torso: 6, aF: 110, fF: 160, palm: 1 }, { pat: [6, 0] }], [8, { torso: 10, aF: 100, fF: 120, palm: 1 }, { pat: [8, 1] }], [8, { torso: 20, tL: -40, kL: -30, tR: 50, kR: 10, aF: -30, fF: 0, smug: 1 }, { flee: 150 }], [8, { smug: 1 }]] },
   i: { n: 'Cấu Rỉa Liên Hoàn', k: [[10, { torso: -10, aF: -20, fF: 30, smug: 1 }, { say: 'Từ từ thôi…', focus: 1 }],
     ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => [4, i % 2 ? { ...SLAP1, x: 20, torso: 20 } : { torso: 14, aF: 88, fF: 92, point: 1, x: 20 }, { jab: [10, 0] }]),
     [6, { ...SLAP0, x: 20 }], [5, { ...SLAP1, x: 34 }, { jab: [36, 1], slap: 1 }], [18, { ...SHRUG, x: 34 }]] },
