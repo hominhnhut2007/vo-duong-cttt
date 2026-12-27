@@ -426,6 +426,11 @@ const biDoBoi = (A, D) => { const q = D.me().doBoi; return !!q && !!A && !!A.chi
 const heard = (A, D, o) => { if (!stats && window.AM) AM.hit(A, D, o); }; // tiếng va chạm (shared/am.js); đấu nhanh để cân bằng thì im
 /* sát thương người A tung ra: giảm theo combo, hệ số cân bằng của từng người, hệ số hỗ trợ. Chưa tính giáp hay đỡ của người nhận.
  * Đòn phản của Khang (tag 'counter') là 120% đòn vừa ăn, đã có hệ số của người đánh nên không nhân thêm hệ số của Khang. */
+/* CÂN TỪNG TƯỚNG: hệ số nhân ở cuối power(), sau mọi hệ số *_BAL. J: đòn thường (J, S+J, W+J), K: đòn trên không (K+J, K+U, K+I, người mới hay dùng), U: mọi chiêu còn lại; ghi thêm tên chiêu (wj, su...) hoặc kèm dạng (J2, U1, u2) để chỉnh riêng.
+ * Không áp cho cảnh ultimate, đòn vật và người hỗ trợ. Mỗi tướng một dòng, chỉnh xong thì đo lại bằng do-can-bang.js và do-chieu.js. Đừng sửa các *_BAL: sát thương trong chieu.js còn phụ thuộc BOPHIM.hs. */
+const CAN = {
+};
+const heSo = (id, n, f) => { const q = (window.CAN_THU || CAN)[id]; if (!q) return 1; const k = /^(j\d|jr|sj|dn|wj)$/.test(n) ? 'J' : /^(kj|ku|ki)$/.test(n) ? 'K' : 'U'; return q[n + f] ?? q[n] ?? q[k + f] ?? q[k] ?? 1; };
 function power(A, O, me, dmg, otg, sup, tag) {
   if (tag === 'vat') return dmg; // đòn vật: ai cũng như ai
   if (A.id === 'khuong') { if (otg) dmg *= me.ult || 1; else if (me.form === 1) { if (O.combo >= 16) dmg *= .6; else if (O.combo >= 9) dmg *= .8; } }
@@ -444,7 +449,7 @@ function power(A, O, me, dmg, otg, sup, tag) {
   if (A.id === 'aa' && !A.ult()) dmg *= (window.AA_BAL || AA_BAL)[me.form - 1]; // cân bằng theo đấu thử
   if (A.id === 'khoi' && !A.ult()) dmg *= (window.KHOI_BAL || KHOI_BAL)[me.form - 1]; // cân bằng theo đấu thử
   if (A.id === 'nguyen' && !A.ult()) dmg *= (window.NGUYEN_BAL || [1.9, 1.55])[me.form - 1]; // cân bằng theo đấu thử
-  if (sup) dmg *= SUP[A.id].k;
+  if (sup) dmg *= SUP[A.id].k; else if (!A.ult()) dmg *= heSo(A.id, A.chieu(), me.form);
   return dmg;
 }
 function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {

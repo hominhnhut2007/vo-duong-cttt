@@ -124,5 +124,6 @@ Ba thứ khắc nhau: **đánh thắng vật, vật thắng thủ, thủ thắng
 - Phím xử lý ở `game-pk/shared/bo-phim.js`, dùng chung cho sân đấu và trang xem. Đổi phím thì sửa một chỗ này.
 - Chiêu `ku`, `ki`, `vi`, `wi` mới của từng người nằm ở `game-pk/<nhân vật>/chieu.js`, nạp sau `viewer.js`.
 - Sát thương trong `chieu.js` ghi bằng số máu mất thật (thanh 1000). Đổi hệ số cân bằng ở `dau/arena.js` thì sửa `BOPHIM.hs` của nhân vật đó cho khớp.
+- **Cân mạnh yếu từng người bằng bảng `CAN`** ở `dau/arena.js` (nhân sau cùng, trừ cảnh đại tuyệt chiêu và đòn vật): `J` cho đòn thường, `K` cho đòn trên không, `U` cho chiêu, hoặc tên chiêu. Đừng sửa các `*_BAL` nữa, vì sát thương trong `chieu.js` còn ăn theo `BOPHIM.hs`.
 - Nhân vật mới: thêm `'../shared/bo-phim', 'chieu'` vào cuối danh sách file ở `dau/arena.js`, `dau/build.py` và hai thẻ script ở `index.html`.
 - **Hiệu ứng lớn chỉ dành cho chiêu có phím I** (I, W+I, S+I, K+I) và biến hình. Chiêu J, U, W+U, S+U, K+J, K+U được `BOPHIM.gon()` tự làm gọn: không vòng sóng, nền tối, chớp trắng, nứt đất, đá văng; vụ nổ, rung và zoom nhỏ lại. Chỉ đổi phần nhìn, sát thương và nhịp khựng giữ nguyên. Viết chiêu mới thì cứ gọi `impact`, `dust`, `blast`, `ring` như thường.
