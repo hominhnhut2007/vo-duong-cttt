@@ -99,11 +99,21 @@ Vào trang repo, bấm **Compare & pull request**, ghi đã sửa gì (có ảnh
 
 Đưa file này cho nó đọc trước, ví dụ: *"Đọc HUONG-DAN-COLLAB.md rồi sửa chiêu U của Nhật Minh cho ra đòn nhanh hơn, làm trên nhánh mới, chưa merge vào main."*
 
+## Đỡ, vật, phạt
+
+Ba thứ khắc nhau: **đánh thắng vật, vật thắng thủ, thủ thắng đánh**. Luật nằm ở `referee()` trong `dau/arena.js` và ở `shared/bo-phim.js`, áp cho mọi nhân vật, mọi dạng.
+
+- **Đỡ (giữ S):** không mất máu, trừ cảnh đại tuyệt chiêu (15%). Người đỡ được 8 năng lượng, người đánh khựng thêm 14 khung, không nối được đòn. Mỗi đòn ra chỉ tính một lần dù nhiều nhát (`DO_DON`). Mài thủ và phá thủ riêng của từng người (đẩy của Nguyên Nguyễn, sj của KhoaX...) vẫn giữ.
+- **Vật (J+L):** bắt ở khung 10, tầm 88 px, mất 180 máu và ngã. Hụt thì hở hơn 30 khung. Không bắt được người đang ra đòn, nhảy, lướt hay ngã. Sát thương như nhau cho mọi người, không nhân hệ số cân bằng. Dáng mượn từ chuỗi J của từng người (`BOPHIM.coVat`).
+- Chiêu bị đỡ thì `trung()`, `me.landed` trả về 0. Chiêu mới muốn phá thủ thì phải tự phá trước khi gây sát thương, và khai tên vào `PHA` trong `dau/thu.test.js`.
+- Kiểm tra: `await import('./thu.test.js')` trong console của sân đấu, phải ra 0 vi phạm. Đo tỉ lệ thắng: `dau/do-can-bang.js`. Đổi tốc độ hay sát thương chiêu thì đo lại bảng cho máy bằng `dau/do-chieu.js`.
+
 ## Bộ phím chung và cách thêm chiêu
 
 | Phím | Dạng 1 | Dạng 2, 3 |
 |---|---|---|
 | J+K cùng lúc | Biến hình (đủ điều kiện mới ra) | Thác dạng 2: lên dạng 3 |
+| J+L cùng lúc | Vật (`vat`): bắt được người đang thủ | như dạng 1 |
 | W+I | Tuyệt chiêu 3 vạch (`vi`, Anh Khoa là `qz`) | Chiêu 1 vạch (`wi`) |
 | S+I | Chiêu 1 vạch (`wi`), DKDZ 2 vạch | Đại tuyệt chiêu 3 vạch (`si`) |
 | K rồi U | Chiêu trên không, miễn phí (`ku`) | như dạng 1 |

@@ -4,14 +4,15 @@
  *   S (giữ): thủ. Đang thu đòn đánh thường mà giữ S thì chuyển sang thủ luôn.
  *   S+I: dạng 1 là chiêu 1 vạch (wi), dạng 2 và 3 là đại tuyệt chiêu (si)
  *   K rồi U (ku): chiêu trên không, miễn phí     K rồi I (ki): bổ nhào, 1 vạch
+ *   J+L cùng lúc (vat): đòn vật, bắt được người đang thủ. Cả 13 người dùng chung một đòn, mượn dáng của chuỗi J, xem coVat
  * Chiêu mới của từng người nằm ở <nhân vật>/chieu.js, đăng ký bằng BOPHIM.them(bảng chiêu, {...}).
  * Sát thương trong chieu.js ghi thẳng bằng số máu mất (thanh 1000), BOPHIM.trung tự chia hệ số cân bằng của nhân vật. */
 const BOPHIM = (() => {
-  const KHONG = ['ku', 'ki'], last = { J: -99, K: -99, U: -99, I: -99 };
+  const KHONG = ['ku', 'ki'], last = { J: -99, K: -99, U: -99, I: -99, L: -99 };
   const B = {
     hs: [1, 1, 1], // hệ số cân bằng của nhân vật theo dạng, xem power() ở dau/arena.js
     GAN: 7, // J và K cách nhau tối đa chừng này khung thì tính là bấm cùng lúc
-    P(set, n, i = 0, o = {}) { const k = set[n].k[Math.min(i, set[n].k.length - 1)]; return { ...k[1], ...o }; }, // mượn dáng đã đúng khớp của chiêu có sẵn
+    P(set, n, i = 0, o = {}) { const k = set[n].k[Math.min(i, set[n].k.length - 1)]; return { ...(typeof k[1] === 'function' ? k[1](k[0], k[0], me) : k[1]), ...o }; }, // mượn dáng đã đúng khớp của chiêu có sẵn
     /* them(dang, {...}): dang 1, 2, 3 ứng với A1, A2, A3 (Gia Tuấn: 3 là giấc mơ Adam). gia: giá năng lượng, bỏ trống thì ku 0, vi 300, còn lại 100 */
     them(dang, moves) {
       const set = dang === 1 ? A1 : dang === 2 ? A2 : A3, ds = dang === 1 ? typeof M1 !== 'undefined' && M1 : dang === 2 ? typeof M2 !== 'undefined' && M2 : typeof M3 !== 'undefined' && M3;
@@ -86,6 +87,23 @@ const BOPHIM = (() => {
     vet(D, r, c, k = .5) { for (let i = D.length - 1; i > 0; i--) { g.globalAlpha = k * (1 - i / D.length); disc(D[i][0], D[i][1], Math.max(1, r * (1 - i / (D.length + 1))), c); } g.globalAlpha = 1; },
     chu(s, x, y, c = '#fff', cx = 14) { g.save(); g.font = `900 ${cx}px Consolas,"Arial Black",sans-serif`; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#1a1024'; g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y); g.restore(); },
 
+    /* ĐÒN VẬT (J+L), để phá thủ. Bắt ở khung 10, tầm VAT.tam; bắt được người đang thủ, đứng hoặc chạy. Người đang ra đòn, đang nhảy, đang lướt, đang ngã thì không bắt được.
+     * Bắt trúng: ghì lại một nhịp rồi quật ngã. Hụt: hở hơn 30 khung. Dáng mượn của J đầu và cú kết chuỗi J nên khớp đã đúng sẵn. */
+    VAT: { tam: 88, bat: 50, quat: 130 }, // sát thương như nhau cho mọi người, không nhân hệ số cân bằng của ai (power() ở dau/arena.js bỏ qua tag 'vat')
+    vatDon(a, d, o) { return B.trung(a, d * (B.hs[a.form - 1] || 1), { ...o, tag: 'vat' }); },
+    choDung: () => me.x, // dau/arena.js thay bằng chỗ đứng trên sân dài (máy quay có thể trôi)
+    coVat(S) {
+      if (!S || S.vat || !S.j1 || !S.j1.k) return; const don = n => Math.max(1, S[n].k.findIndex((k, i) => i && k[2])), c = ['j5', 'j4', 'j3', 'j2', 'j1'].find(n => S[n] && S[n].k && S[n].k.length > 1 && (n === 'j1' || !((B.P(S, n, don(n)).y || 0) < -16))), im = { al: undefined, rot: undefined, quay: undefined, air: undefined }, D = (n, i, x) => { const q = B.P(S, n, i, { x }); for (const k in im) if (k in q) delete q[k]; return q; };
+      const vuon = D('j1', don('j1'), 14);
+      S.vat = { n: 'Vật', k: [[9, D('j1', 0, 0)], [2, vuon, { fn: a => { a.vatOk = B.bat(a); if (!a.vatOk) a.i = 5; } }], // hụt thì nhảy thẳng tới phần thu
+        [9, D('j1', don('j1'), 6)], [6, D(c, 0, 4)], [6, D(c, don(c), 16), { fn: a => { if (B.vatDon(a, B.VAT.quat, { range: 130, kind: 'down', kb: 5 })) { shake = Math.max(shake, 6); dust(foe(a).x, GY, 6); } } }],
+        [6, vuon, { fn: a => { if (a.vatOk) a.i = 6; } }], [24, {}]] };
+    },
+    bat(a) { // tay chạm người: chỉ bắt người đang đứng đất và không ra đòn, rồi mới ghì
+      const v = foe(a), f = a.face, d = (v.x - a.x) * f; if (d < -10 || d > B.VAT.tam || (v.alt || 0) > 4 || v.hp <= 0 || !(['guard', 'idle', 'run'].includes(v.an) || v.id === 'khuong' && v.form === 2 && v.an === 'su')) return 0;
+      if (!B.vatDon(a, B.VAT.bat, { range: B.VAT.tam + 6, kind: 'soft' })) return 0;
+      let het = 0; add(24, () => { }, () => { if (het || a.an !== 'vat' || a.i > 3 || v.hp <= 0) { het = 1; return; } B.giu(v); v.x += (clamp(a.x + 62 * f, 20, W - 20) - v.x) * .35; }); return 1;
+    },
     /* giữ địch trong dáng trúng đòn khi đang bị trói, bị cuốn */
     giu(v) { if (v.hp > 0 && !['hit', 'lose', 'win'].includes(v.an)) v.play('hit'); v.vy = 0; },
     /* tên tuyệt chiêu đóng xuống giữa màn */
@@ -94,6 +112,7 @@ const BOPHIM = (() => {
     /* nhấn phím chiêu. K: phím nào đang giữ {W, S, J, K}; act, jump: hàm ra chiêu và nhảy của nơi gọi */
     nut(k, K, act, jump) {
       const f = me.form, S = me.set(), sw = !!(f === 2 && B.doiSU), t0 = { ...last }, up = K.W, dn = K.S; last[k] = T;
+      if (k === 'J' && T - t0.L <= B.GAN && me.an === 'dash' && me.t < 9 && !(me.alt > 0)) return B.vat(); // L trước J một chút: vẫn là J+L
       if (k === 'J' || k === 'K') { // J+K cùng lúc: biến hình
         const o = k === 'J' ? 'K' : 'J';
         if (K[o] && T - t0[o] <= B.GAN) { if (B.cap && f === 2) return act('cap'); if (f === 1 && (route() || me.rescue && me.hp <= 350 && ['hit', 'launch', 'down', 'stun'].includes(me.an))) return act('tf'); }
@@ -111,8 +130,13 @@ const BOPHIM = (() => {
       if (k === 'I') act(troi && S.ki ? 'ki' : dn ? (f === 1 ? 'wi' : 'si') : up ? (f === 1 ? 'vi' : 'wi') : 'i');
       last.gia = Math.max(0, e0 - me.en);
     },
+    /* J và L cách nhau vài khung: bỏ cú đấm hoặc cú lướt vừa chớm, đứng lại chỗ cũ rồi vật */
+    vatL() { if (cut || over || ult || T - last.J > B.GAN || !/^j[1r]$/.test(me.an) || me.t > 8 || me.landed || me.alt > 0) return false; B.choL = undefined; B.vat(); return true; }, // J trước, L sau; dau/arena.js hỏi trước khi cho lướt
+    vat() { const x = B.choDung(); me.x = clamp(me.x + (B.choL ?? x) - x, 12, W - 12); me.play('idle'); buf = null; B.act('vat', () => { }); },
     act(n, goc) {
       if (cut || over || ult) return; const S = me.set();
+      if (n === 'vat') { if (!S.vat || !FREE.includes(me.an) || me.alt > 0 || me.bkx || me.axeOut || me.away) return; if (me.phase) me.phase = 0; aim(); return go('vat'); }
+      if (n === 'dash') { last.L = T; B.choL = B.choDung(); }
       if (n === 'tf' || n === 'cap') { if (me.an === 'j1' && me.t < 9 || me.an === 'jump' && me.t < 12) { me.alt = me.vy = 0; me.play('idle'); } return goc(n); }
       if (n === 'vi' && !S.vi) n = S.qz ? 'qz' : 'wi'; if (n === 'wi' && !S.wi) n = 'i';
       if (S.phu === 'sj' && n === 'sj' && !FREE.includes(me.an)) { if (!me.landed || !/^(j\d|dn|u|wu)$/.test(me.an) || (me.chain || []).includes(n)) return; settle(); me.chain = [...(me.chain || []), n]; aim(); return go(n); } // nối từ đòn thường sang
@@ -138,7 +162,7 @@ const BOPHIM = (() => {
    * Mỗi hiệu ứng nhớ nó sinh ra từ chiêu nào (f.goc). Chiêu còn lại (J, U, W+U, S+U, K+J, K+U, lướt...) thì:
    *   không vòng sóng, tia nổ, nền tối, chớp trắng, âm bản, nứt đất, đá văng; rung và zoom rất nhẹ; bụi, tàn lửa ít lại; dấu trúng đòn là một chớp nhỏ.
    * Chỉ đổi phần nhìn: sát thương, khung khựng, chỗ đứng vẫn như cũ. Trong chieu.js, moves.js muốn biết đang gọn hay không thì hỏi BOPHIM.gon(). */
-  const GON = /^(j\d|jr|sj|dn|wj|kj|kjl|pc|u|u2|u3|uht|khien|yank|wu|swing|su|su2|shock|sr|phan|ku|dash|gq|cs|dodge|chase)$/, BO = { t: 0, life: 0, draw() { } };
+  const GON = /^(j\d|jr|sj|dn|vat|wj|kj|kjl|pc|u|u2|u3|uht|khien|yank|wu|swing|su|su2|shock|sr|phan|ku|dash|gq|cs|dodge|chase)$/, BO = { t: 0, life: 0, draw() { } };
   let goc = null, trongVa = 0, duocVong = 0; // goc: chiêu đang sinh hiệu ứng; trongVa: đang ở trong impact()
   B.gon = () => { const n = goc ?? (typeof me !== 'undefined' && me ? me.an : ''); return GON.test(n) && !cut && !ult; };
   B.chieu = () => goc ?? me.an; // chiêu đang chạy: sân đấu hỏi để tính tầm ngắm
@@ -208,5 +232,7 @@ const BOPHIM = (() => {
   for (const L of [typeof M1 !== 'undefined' && M1, typeof M2 !== 'undefined' && M2]) if (L) for (const m of L) { // bảng nút ở trang xem ghi theo phím mới
     if (m[1] === 'tf') m[0] = 'J+K'; if (m[1] === 'qz') m[0] = 'W+I'; if (m[1] === 'wi' && L === M1) m[0] = 'S+I';
   }
+  for (const S of [typeof A1 !== 'undefined' && A1, typeof A2 !== 'undefined' && A2, typeof A3 !== 'undefined' && A3]) B.coVat(S);
+  for (const L of [typeof M1 !== 'undefined' && M1, typeof M2 !== 'undefined' && M2, typeof M3 !== 'undefined' && M3]) if (L) L.push(['J+L', 'vat', 'Vật (phá thủ)']);
   return B;
 })();
