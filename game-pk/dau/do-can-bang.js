@@ -1,0 +1,75 @@
+/* Bài đo cân bằng: cho máy đấu máy thật nhanh, không vẽ, rồi đếm. Không nạp trong game.
+ * Mở sân đấu (/dau/) rồi dán vào console:  await import('./do-can-bang.js');  console.table(await DO.bang({ may: 'cao', tran: 4 }))  Đo xong tải lại trang.
+ *   DO.dau(a, b, { may, tran, thay })   đấu một cặp, đổi bên giữa chừng, trả về từng trận. w: 1 là a thắng; truoc: 1 là a lên dạng 2 trước, 0 là b, null là không ai
+ *   DO.bang({ may, tran })              đủ 78 cặp, tỉ lệ thắng từng người
+ *   DO.thoat()                          trúng cú J đầu rồi giữ thủ thì có thoát được không: mọi người đánh, mọi dạng, mọi người đỡ
+ * may: 'cao' máy cao thủ, 'cu' máy cũ, 'hoc' bot tự học, hoặc hai kiểu chơi khác nhau [của a, của b]:
+ *   'jj' chỉ bấm J, 'uu' chỉ spam chiêu U, 'thu' chỉ ngồi thủ, 'do' đỡ rồi phản đòn (thấy đối thủ trễ 12 khung như người)
+ * giay: theo đồng hồ trận; that: thời gian thật người xem phải ngồi, tính cả lúc khựng, vào trận và cảnh phim
+ * thay: [phản xạ của a, của b], số khung máy cao thủ cần để thấy đòn địch (bình thường 7).
+ *
+ * SỐ GỐC đo ở bản ce922e1, trước khi có luật đỡ, vật, phạt. Tỉ lệ thắng (%), 78 cặp, 16 trận mỗi cặp (bot tự học 8 trận):
+ *             Nha Trang  Gia Tuấn  Anh Khoa  Apollo  Hồ Bố  A À  Lê Khôi  Nhiệm  Nguyên  KhoaX  Côn  DKDZ  Thác
+ *   cao thủ          86        71        67      66     63   57       47     45      42     42   35    25     4   lên dạng 2 trước thắng 83, lệch từ 80-20: 37/78 cặp
+ *   máy cũ           42        59        51      39     76   57       57     68      39     24   53    71    16   lên dạng 2 trước thắng 71, lệch từ 80-20: 25/78 cặp
+ *   tự học           55        45        74      73     38   85       10     64      50     65   32    58     1   lên dạng 2 trước thắng 86, lệch từ 80-20: 42/78 cặp
+ *   Hai cao thủ gặp nhau, phản xạ 7 khung chỉ thắng phản xạ 17 khung 51,8 (1248 trận). Dính J đầu rồi giữ thủ: 672 thế, thế nào cũng thoát được. */
+window.DO = (() => {
+  const nghi = () => new Promise(r => setTimeout(r)), SK = /^(u|wu|su|i|wi|si|vi|ku|ki|yank|swing|shock|u2|u3|khien)$/, YEN = { dx: 0, guard: false }, THU = { dx: 0, guard: true };
+  const nhin = s => { const F = SIDES[1 - s.slot], m = s.me(), o = F.me(); return { F, m, o, d: Math.abs(o.x - m.x), dir: o.x > m.x ? 1 : -1, free: s.FREE.includes(m.an) && !(m.alt > 0) }; };
+  const con = (s, an, i, ft) => { const q = s.sets()[an]; if (!q || !q.k) return 0; let t = Math.max(0, (q.k[i] || [0])[0] - ft); for (let k = i + 1; k < q.k.length; k++) t += q.k[k][0]; return t; };
+  const bien = s => { const m = s.me(); if (s.route()) s.act('tf'); else if (s.id === 'thac' && m.form === 2 && m.en >= 300) s.act('cap'); };
+  const NAO = {
+    cao: s => caoThu(s), cu: s => cu(s), hoc: s => BOTHOC.nghi(s),
+    jj(s) { const q = nhin(s); bien(s); if (q.d < 170 || !q.free) s.act('j'); return { dx: q.d > 70 ? q.dir : 0, guard: false }; },
+    uu(s) { const q = nhin(s); bien(s); if (q.free && q.d < 240) for (const n of ['u', 'wu', s.sets().phu || 'su']) { const g = q.m.goId; s.act(n); if (q.m.goId !== g) break; } return { dx: q.d > 110 ? q.dir : 0, guard: false }; },
+    thu: () => THU,
+    do(s) { // giữ thủ khi địch ở gần hay đang đánh; đỡ xong, hoặc thấy địch hụt, thì phản một chuỗi rồi lại thủ. Mọi thứ của địch chỉ thấy sau 12 khung
+      const q = nhin(s), { m, o, F } = q, c = s.doc && s.doc.me === m ? s.doc : s.doc = { me: m, h: [], n: 0 }; bien(s);
+      c.h.push({ an: o.an, con: BUSY_FOE(o) ? con(F, o.an, o.i, o.ft) + (o.khung || 0) : 0, danh: BUSY_FOE(o) && o.an !== 'dash', id: o.goId }); if (c.h.length > 12) c.h.shift(); const n = c.h[0];
+      if (!q.free) { if (m.landed && ['hit', 'launch', 'stun'].includes(o.an)) { if (/^j\d$/.test(m.an) && !s.sets()['j' + (+m.an[1] + 1)] || m.an === 'j2') for (const k of ['u', s.sets().phu || 'su', 'wu']) s.act(k); s.act('j'); } return THU; }
+      const do_ = m.doT > 0 && c.n !== o.goId; // khiên vừa loé: chính tay mình đỡ được, biết ngay
+      if (q.d < 125 && (do_ || n.danh && n.con - 12 > 9 && n.con - 12 < 40 && n.an === o.an) && o.an !== 'down') { c.n = o.goId; s.act('j'); return YEN; }
+      if (n.danh || q.d < 150) { c.cho = (c.cho || 0) + 1; if (!n.danh && c.cho > 50 && q.d < 110) { c.cho = 0; if (s.sets().vat && Math.random() < .5) s.act('vat'); else s.act('j'); return YEN; } return THU; }
+      c.cho = 0; return { dx: q.dir, guard: false };
+    }
+  };
+  const cu = think; let ghi = null;
+  async function vao(a, b) { ready = false; window.requestAnimationFrame = () => 1; p1 = a; p2 = b; mode = 'watch'; sps = [null, null]; await start(); ready = false; mode = 'watch'; }
+  async function dau(a, b, o = {}) {
+    const { may = 'cao', tran = 4, thay = null, hat = 1 } = o, out = [], haiKieu = Array.isArray(may);
+    for (let ben = 0; ben < 2; ben++) {
+      await vao(ben ? b : a, ben ? a : b);
+      if (haiKieu) { const K = ben ? [may[1], may[0]] : may; window.CAOTHU = [0, 0]; RULES.may = 0; window.think = s => NAO[K[s.slot]](s); }
+      else { window.think = cu; RULES.may = may === 'hoc' ? 1 : 0; window.CAOTHU = may === 'cao' ? [1, 1] : [0, 0]; }
+      for (let i = 0; i < tran / 2; i++) {
+        let q = 1000 + hat * 90173 + i * 7717 + ben * 1301 + IDS.indexOf(a) * 577 + IDS.indexOf(b) * 101; Math.random = () => ((q = (q * 16807 + 11) % 2147483647) / 2147483647); for (let k = 0; k < 8; k++) Math.random();
+        spawn(); introT = INTRO_LEN; stats = { dmg: [0, 0], by: [{}, {}] };
+        const A = SIDES[ben], B = SIDES[1 - ben]; if (thay) { A.thay = thay[0]; B.thay = thay[1]; }
+        let truoc = null, t = 0; const id = [0, 0], dem = [{}, {}], g2 = [0, 0], doT = [0, 0], dod = [0, 0];
+        for (; t < 40000 && !over; t++) { tick(); [A, B].forEach((s, k) => { const m = s.me(), n = m.an === m.set().phu ? 'su' : m.an; if (m.goId !== id[k]) { id[k] = m.goId; const z = m.form + n; dem[k][z] = (dem[k][z] || 0) + 1; } if ((m.doT || 0) > doT[k]) dod[k]++; doT[k] = m.doT || 0;
+          if (m.form > 1 && !g2[k]) { g2[k] = Math.round((99 * 60 - clock) / 6) / 10 || .1; if (truoc === null) truoc = k ? 0 : 1; } }); }
+        const x = A.me().hp, y = B.me().hp; out.push({ w: x > y ? 1 : x < y ? 0 : .5, giay: (99 * 60 - clock) / 60, that: t / 60, truoc, g2, hp: [Math.round(x), Math.round(y)], by: [stats.by[ben], stats.by[1 - ben]], dem, dod }); stats = null;
+      }
+      await nghi();
+    }
+    return out;
+  }
+  const cap = () => IDS.flatMap((a, i) => IDS.slice(i + 1).map(b => [a, b]));
+  async function bang(o = {}) { const W = {}, N = {}; for (const [a, b] of cap()) for (const r of await dau(a, b, o)) { W[a] = (W[a] || 0) + r.w; W[b] = (W[b] || 0) + 1 - r.w; N[a] = (N[a] || 0) + 1; N[b] = (N[b] || 0) + 1; } return IDS.map(i => ({ ai: CHARS[i].name, thang: Math.round(100 * W[i] / N[i]) + '%' })).sort((a, b) => parseInt(b.thang) - parseInt(a.thang)); }
+  /* người đánh đứng sát, trúng cú J đầu rồi bấm tiếp (J liên tục, hoặc nối ngay một chiêu); người kia giữ S từ lúc dính. so: dính bao nhiêu đòn rồi mới vào được thế thủ, 99 là không bao giờ */
+  async function thoat(o = {}) {
+    const R = [];
+    for (const a of o.a || IDS) for (const b of o.b || IDS) {
+      if (a === b && IDS.length > 1 && !o.ca) continue; await vao(a, b); mode = '2p';
+      for (const da of a === 'thac' ? [1, 2, 3] : [1, 2]) for (const db of b === 'thac' ? [1, 2, 3] : [1, 2]) for (const noi of o.noi || ['j']) {
+        spawn(); introT = INTRO_LEN; const s = SIDES[0], v = SIDES[1], m = s.me(), n = v.me(); m.form = da; n.form = db; m.en = n.en = 0; n.x = m.x + 74; let dinh = 0, hp = n.hp, so = 99, luc = 0; for (const k in held) held[k] = 0;
+        for (let t = 0; t < 260 && !over; t++) { if (!dinh || noi === 'j') s.act('j'); else { s.act(noi); if (m.an === 'j1') s.act('j'); } if (dinh) held.ArrowDown = 1; tick(); if (n.hp < hp) { hp = n.hp; dinh++; if (!luc) luc = t; } if (dinh && n.an === 'guard') { so = dinh; luc = t - luc; break; } }
+        held.ArrowDown = 0; R.push({ a: a + da, b: b + db, noi, so, luc, mat: Math.round(1000 - n.hp) });
+      }
+      await nghi();
+    }
+    return R;
+  }
+  return { dau, bang, thoat, cap, NAO, SK };
+})();
