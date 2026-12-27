@@ -95,7 +95,7 @@ const BOPHIM = (() => {
     J_DA: 4, J_IT: 6, J_HUT: 9,
     daJ: new Set(), // hai dạng có thể dùng chung một dãy khung: mỗi dãy chỉ sửa một lần
     lamJ(S) {
-      if (!S) return; for (const n of ['j1', 'jr', 'sj', 'wj', 'dn']) { const q = S[n]; if (!q || !q.k || S.phu === n || q.k.length < 2 || !q.k[1][2] || B.daJ.has(q.k)) continue; B.daJ.add(q.k); q.k[0] = [n === 'j1' ? Math.max(B.J_IT, q.k[0][0] + B.J_DA) : Math.max(B.J_IT, q.k[0][0]), ...q.k[0].slice(1)]; }
+      if (!S) return; for (const n of ['j1', 'jr', 'sj', 'wj', 'dn']) { const q = S[n]; if (!q || !q.k || S.phu === n || q.k.length < 2 || !q.k[1][2] || B.daJ.has(q.k)) continue; B.daJ.add(q.k); q.k[0] = [n === 'j1' ? Math.max(B.J_IT, q.k[0][0] + (window.J_DA ?? B.J_DA)) : Math.max(B.J_IT, q.k[0][0]), ...q.k[0].slice(1)]; }
     },
     thuongJ: n => /^(j\d|jr|sj|dn|wj)$/.test(n) && !(me.set().phu === n),
     choDung: () => me.x, // dau/arena.js thay bằng chỗ đứng trên sân dài (máy quay có thể trôi)

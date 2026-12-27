@@ -10,13 +10,19 @@ const CT = {
   nhay: .4, // tin chiêu trên không tới đâu: nhảy lên là hở
   doiLuot: .9, // tin thói quen lướt né của địch tới đâu
   doi: 1.5, // đòn địch đã bắn ra thì chen ngang vẫn dính đạn: trừ chừng này lần sát thương của nó
+  cuaMo: -40, // như cua, nhưng khi địch đang rảnh tay
   vao: .75, // địch bắn từ xa: phần lớn là lướt xuyên đạn áp vào, đứng thủ mãi thì bị ghim
+  nhanh: [8, 14], vua: .5, cham: .38, // đòn trúng sau mấy khung thì địch khó kịp đỡ; đòn vừa, đòn chậm tin trúng tới đâu
+  biDo: 0, // đòn mở bị đỡ thì mất chừng này máu vì bị phạt
   cua: -40, // đáng chừng này máu mới mở đòn
   phan: .6, theDo: { apollo1: ['su', 5, 33], rage2: ['wi', 1, 32], nhiem2: ['wi', 8, 200] }, // thế phản đòn: [chiêu, đỡ được từ khung nào, tới khung nào], thấy đòn tới thì dùng với chừng này xác suất
+  vat: { tam: 80, d: 180, t: 10, thu: .9, dung: .42 }, // đòn vật (J+L): đứng trong chừng này px thì với tới, mất chừng này máu, mấy khung thì bắt, tin trúng tới đâu khi địch đang thủ và khi địch đứng không
+  hut: 9, // đòn thường đánh hụt thì đứng hở thêm mấy khung (BOPHIM.J_HUT)
+  nap: { khuong1: [['u', 'wu', 'su'], .5] }, // DKDZ: chỉ ba chiêu AI này nạp thanh biến hình
   giu: { thac1: 175 }, // người đánh xa: giữ khoảng cách này
   than: { thac3: ['wi'] } // chiêu tự thân (ấn): bật lúc địch nằm hoặc ở xa
 };
-const CT_XA = [40, 70, 100, 130, 160, 190, 220, 250, 300], CT_XAJ = [60, 120, 180, 240], CT_THUONG = /^(j\d|jr|sj|dn|wj|kj|dash)$/, CT_TEN = { yank: 'u', swing: 'wu', shock: 'su', u2: 'u', u3: 'u', khien: 'su' };
+const CT_XA = [40, 70, 100, 130, 160, 190, 220, 250, 300], CT_XAJ = [60, 120, 180, 240], CT_THUONG = /^(j\d|jr|sj|dn|wj|kj|dash|vat)$/, CT_TEN = { yank: 'u', swing: 'wu', shock: 'su', u2: 'u', u3: 'u', khien: 'su' };
 const dungCaoThu = s => typeof caoThu === 'function' && window.BANGCHIEU && !!(window.CAOTHU ? window.CAOTHU[s.slot] : mode === 'cpu');
 
 /* ---------- biết chiêu ---------- */
@@ -29,7 +35,7 @@ const ctBang = s => (window.BANGCHIEU || {})[s.id + s.me().form] || { m: {}, c1:
 const ctSo = (s, n) => ctBang(s).m[n] || ctUoc(s.sets()[n]);
 const ctPhan = (q, d) => { const i = CT_XA.findIndex(x => d <= x + 5); return i < 0 ? 0 : q.a[i] / 9; }; // phần sát thương ở khoảng cách d
 const ctT = (q, d) => q.t[0] + (q.t[1] - q.t[0]) * Math.max(0, Math.min(1, (d - 40) / 210)); // mấy khung thì trúng
-const ctCon = (v, S) => { const q = S[v.an]; if (!q || !q.k) return 0; let t = Math.max(0, v.ft); for (let i = v.i + 1; i < q.k.length; i++) t += q.k[i][0]; return t; }; // đòn đang ra còn mấy khung
+const ctCon = (v, S) => { const q = S[v.an]; if (!q || !q.k) return 0; let t = Math.max(0, v.ft); for (let i = v.i + 1; i < q.k.length; i++) t += q.k[i][0]; if (v.khung > 0) t += v.khung; else if (!v.landed && v.hutId !== v.goId && /^(j\d|jr|sj|dn|wj)$/.test(v.an)) t += CT.hut; return t; }; // đòn đang ra còn mấy khung, kể cả phần khựng vì bị đỡ hoặc vì đánh hụt
 const ctChuoi = B => B.tach || (B.tach = [B.c1, B.c2].map(C => C.map(([c, d, v]) => ({ q: c.split(' '), d, v }))));
 
 function ctSan(s, n, noi) { // bấm n lúc này có ra không
@@ -52,6 +58,8 @@ function ctNhin(s, F, m, o, d) {
   s.luot = s.luot || [0, 0]; // [số lần mình ra chiêu lúc địch còn lướt được, số lần bị lướt né]
   if (c.oid !== o.goId) { if (o.an === 'dash' && c.rinh) { s.luot[1]++; c.rinh = 0; } c.oid = o.goId; c.ot = 0; c.od = d; c.tre = Math.random() * CT.tre | 0; c.lo = Math.random() < CT.sai; } else c.ot++;
   c.gio = (c.gio || 0) + 1;
+  /* mọi thứ địch làm đều phải qua chừng ấy khung mới thấy: đang ra đòn, hụt đòn, ngồi thủ */
+  const cham = s.thay ?? CT.thay; c.gu = o.an === 'guard' ? (c.gu || 0) + 1 : 0; c.thayThu = c.gu >= cham; c.thayDanh = BUSY_FOE(o) && c.ot >= cham;
   const dinh = ['hit', 'launch', 'stun'].includes(o.an) || o.stun3 > 0;
   if (c.mid !== m.goId) { c.mid = m.goId; c.land = 0; c.chon = null; const n = CT_TEN[m.an] || m.an; if (c.het) { c.chuoi = []; c.het = 0; }
     if (n !== 'jump') { c.chuoi.push(n); if (!['dash', 'tf'].includes(n)) ctNho(s, c, n, o.hp); c.rinh = !CT_THUONG.test(n) && !dinh && !(o.cd > 0) && F.FREE.includes(o.an) ? 1 : 0; if (c.rinh) { s.luot[0]++; if (s.luot[0] > 14) { s.luot[0] *= .6; s.luot[1] *= .6; } } } }
@@ -68,6 +76,7 @@ function ctNguy(s, F, m, o, d) { // đòn địch đang bay tới: con: mấy kh
   const c = s.ai.ct, an = o.an; const cham = c.cham && c.cham.den > c.gio && d < XA + 40 ? { ...c.cham, con: c.cham.tu - c.gio, het: c.cham.den - c.gio } : null; // đạn, bẫy còn bay dù người ra đòn đã xong hoặc đã bị cắt
   if (['dash', 'tf', 'cap'].includes(an) || !BUSY_FOE(o)) return cham && F.fx().length ? cham : null;
   if (c.lo || c.ot < (s.thay ?? CT.thay) + c.tre) return cham;
+  if (an === 'vat') return d < 105 && o.i < 1 ? { con: CT.vat.t - c.ot, het: CT.vat.t + 2 - c.ot, thu: false, vat: 1, q: { d: CT.vat.d } } : cham; // đang bị vật: thủ vô ích, phải lướt, nhảy hoặc đánh chặn
   const q = /^j\d$/.test(an) ? ctUoc(F.sets()[an]) : ctSo(F, an); if (!q || !q.d) return cham;
   if (!(q.tam ? d < q.tam + 25 : ctPhan(q, Math.min(d, c.od)) > 0 && d < XA + 40)) return null;
   const con = ctT(q, d) - c.ot, het = q.l + Math.max(0, q.t[1] - q.t[0]) + 6 - c.ot; if (het <= 0) return cham;
@@ -77,6 +86,7 @@ function ctNguy(s, F, m, o, d) { // đòn địch đang bay tới: con: mấy kh
 /* ---------- chọn đòn ---------- */
 function ctNL(s) { // một điểm năng lượng đáng bao nhiêu máu: đang để dành biến hình thì quý, đầy ba vạch thì rẻ
   const m = s.me(), c = s.ai.ct; if (c.danh) return m.hp < 200 && m.en < 230 ? .7 : 9;
+  if (s.id === 'khuong' && m.form === 1) return m.en >= 200 ? .3 : .6; // lên dạng 2 chỉ tốn một vạch, nên dư là xài: Reset Limit (S+I) là chiêu nặng nhất của dạng 1
   return m.en >= 285 ? .2 : .6;
 }
 function ctSau(s, F, n, da = [n]) { // chuỗi tốt nhất đi tiếp từ những đòn đã ra: [lãi, đòn kế]
@@ -87,16 +97,22 @@ function ctSau(s, F, n, da = [n]) { // chuỗi tốt nhất đi tiếp từ nh�
   return [hay, ke];
 }
 function ctMo(s, F, d, cho) { // mở đòn: đáng giá nhất lúc này. cho: địch còn bất tử mấy khung, đòn phải trúng sau mốc đó
-  const m = s.me(), o = F.me(), c = s.ai.ct, B = ctBang(s), w = ctNL(s), S = s.sets(), bay = o.alt > 30 && !c.dinh, thu = o.an === 'guard', ban = BUSY_FOE(o), con = ban || o.an === 'hit' ? ctCon(o, F.sets()) + (o.stun3 || 0) : 0; let hay = 0, ten = null;
+  const m = s.me(), o = F.me(), c = s.ai.ct, B = ctBang(s), w = ctNL(s), S = s.sets(), bay = o.alt > 30 && !c.dinh, thu = c.thayThu, ban = c.thayDanh, nap = CT.nap[s.id + m.form] && m.ctx < 100 ? CT.nap[s.id + m.form] : null, con = ban || o.an === 'hit' ? ctCon(o, F.sets()) + (o.stun3 || 0) : 0; let hay = 0, ten = null;
   for (const n in B.m) {
     if (n === 'kj' || n === 'vi' || !ctSan(s, n)) continue; const q = B.m[n]; if (!q.d) continue;
     const t = ctT(q, d), f = bay ? q.j[Math.min(3, Math.max(0, Math.round((d - 60) / 60)))] / 9 : ctPhan(q, d); if (!f || t < cho) continue;
     let p, x = q.d * f; if (n !== 'si' && f > .5) x = Math.max(x, x + .8 * (ctSau(s, F, n)[0] - x));
-    if (thu) { x = q.d * f * q.g / 100; p = 1; } else if (c.dinh) p = t <= con + 1 ? 1 : .25; else if (ban) p = t <= con ? 1 : .5; else p = t <= 8 ? .85 : t <= 14 ? .7 : t <= 24 ? .5 : .38;
+    if (nap && nap[0].includes(n)) x += q.d * f * nap[1]; if (nap && q.v && m.ctx > 55 && m.en - q.v < 100) x -= 80; // chiêu nạp thanh biến hình thì quý hơn, gần đầy thì chừa lại một vạch
+    if (thu) { x = q.d * f * q.g / 100; p = 1; } else if (c.dinh) p = t <= con + 1 ? 1 : .25; else if (ban) p = t <= con ? 1 : .5; else p = t <= CT.nhanh[0] ? .85 : t <= CT.nhanh[1] ? .7 : t <= 24 ? CT.vua : CT.cham;
+    const mo = !c.dinh && !ban && !thu && !(cho > 0); // địch đang rảnh tay: đánh vào là có thể bị đỡ rồi bị phạt
     if (!c.dinh && !ban && !thu && !(o.cd > t) && !CT_THUONG.test(n)) p *= 1 - CT.doiLuot * ctNe(s); // hay lướt né thì đợi lướt xong hẵng ra chiêu to
     if (cho > 0) p = Math.max(p, .7); if (n !== 'si') p *= ctTin(s, n); if (o.hp <= x) x += 300; if (!CT_THUONG.test(n)) x += CT.xa;
+    if (mo) x -= (1 - p) * CT.biDo * (q.g < 40 ? 1 : 0);
     if (n === 'ku' || n === 'ki') p *= CT.nhay; x = x * p - q.v * w - (1 - p) * Math.max(0, q.e - t) * (d < 170 ? .8 : .35) - (1 - p) * CT.phat * Math.max(0, Math.min(1, (q.e - t - (CT_THUONG.test(n) ? 18 : 6)) / 24)) * (d < 240 ? 1 : .5); x *= .82 + .36 * Math.random(); // không ra đòn y hệt nhau mỗi lần
     if (x > hay) { hay = x; ten = n; }
+  }
+  if (d <= CT.vat.tam && !(cho > 0) && !c.dinh && !ban && !(o.alt > 4) && (thu || o.an !== 'guard' && !['down', 'dash', 'jump'].includes(o.an)) && ctSan(s, 'vat')) { // vật: trả lời cho người ngồi thủ
+    const p = (thu ? CT.vat.thu : CT.vat.dung) * ctTin(s, 'vat'), x = (CT.vat.d * p + (o.hp <= CT.vat.d ? 300 : 0) - (1 - p) * 30) * (.82 + .36 * Math.random()); if (x > hay) { hay = x; ten = 'vat'; }
   }
   return [hay, ten];
 }
@@ -175,6 +191,9 @@ function ctNghi(s) {
     if (d > 145 && con < 8 && con > -3 && het - con < (S.dash && S.dash.k ? S.dash.k.reduce((a, k) => a + k[0], 0) : 0) + 4 && ctSan(s, 'dash') && c.vao !== o.goId) { if (rnd() < CT.vao) { luot(dir); return yen; } c.vao = o.goId; } // lướt thì bất tử: xuyên qua đạn mà áp vào
     if (!nguy.thu && con < 9 && con > -4 && ctSan(s, 'dash')) { luot(d < 150 ? dir : -dir); return yen; } // thủ không đỡ nổi: lướt xuyên qua
     if (!nguy.thu && nguy.bay && con > 9 && con < 26) { s.jump(); c.ne = d > 140; return yen; }
+    if (nguy.vat) { if (con < 8 && ctSan(s, 'dash')) luot(rnd() < .5 ? dir : -dir); else s.jump(); return yen; }
+    /* vừa đỡ xong nhát cuối: địch đang khựng, phản đòn nào tới trước khi họ thu xong thì đánh */
+    if (m.doBoi && m.doBoi.a === F && beat - m.doBoi.b < 40 && (/^j/.test(o.an) || c.ot >= nguy.q.l - 1)) { const [, n] = ctMo(s, F, d, 0), q = n && ctSo(s, n); if (q && ctT(q, d) <= ctCon(o, F.sets()) + 1 && ctBam(s, n)) return yen; }
     if (con < 16) return { dx: 0, guard: true };
   }
   if (Q && (Q.st === 'go' && Math.abs(Q.me().x - m.x) < 190 || Q.st === 'act' && Q.n < 16) && rnd() < .3) { if (rnd() < .6) luot(dir); else s.jump(); return yen; } // hỗ trợ của địch lao tới
@@ -192,10 +211,11 @@ function ctNghi(s) {
   /* đánh. Địch nằm hay còn bất tử: canh đòn trúng đúng lúc vừa hết */
   const giu = CT.giu[s.id + m.form] || 0, cho = o.an === 'down' ? ctCon(o, F.sets()) + DAY : o.an === 'dash' ? ctCon(o, F.sets()) : Math.max(0, o.brk || 0), kin = s.id !== 'x' && (o.bkx || F.id === 'long' && o.phase > 0 || (o.pose.al ?? 1) < .05 && !HURTING.includes(o.an));
   if (kin) return { dx: d < 200 && !lui ? -dir : 0, guard: d < 160 };
-  const qo = BUSY_FOE(o) && !/^j\d$/.test(o.an) && ctBang(F).m[o.an], rinh = qo && !qo.d && qo.p > 10 && ctCon(o, F.sets()) > 4; // địch đang chờ mình đánh vào để phản đòn
-  if (!rinh) { const [x, n] = ctMo(s, F, d, cho); if (n && x > CT.cua) { if (ctBam(s, n)) { if (n === 'sj' && s.id === 'apollo' && m.form === 1 && d < 130) m.vong = rnd() < .6 ? 1 : 0; return yen; } c.hong[n] = beat + 24; } } else if (d < 150) return { dx: 0, guard: true };
+  const qo = BUSY_FOE(o) && !/^j\d$/.test(o.an) && ctBang(F).m[o.an], rinh = c.thayDanh && qo && !qo.d && qo.p > 10 && ctCon(o, F.sets()) > 4; // địch đang chờ mình đánh vào để phản đòn
+  if (!rinh) { const [x, n] = ctMo(s, F, d, cho); if (n && x > (c.dinh || c.thayDanh || c.thayThu ? CT.cua : CT.cuaMo)) { if (ctBam(s, n)) { if (n === 'sj' && s.id === 'apollo' && m.form === 1 && d < 130) m.vong = rnd() < .6 ? 1 : 0; return yen; } c.hong[n] = beat + 24; } } else if (d < 150) return { dx: 0, guard: true };
   if (o.an === 'dash' && d < 140) return { dx: 0, guard: true };
 
+  if (c.thayThu && d < 160 && S.vat && !giu) return { dx: d > CT.vat.tam - 12 ? dir : 0, guard: false }; // địch ngồi thủ: bước hẳn vào tầm vật
   /* đi: áp vào tầm đòn thường, xa thì lướt vào */
   const j = ctSo(s, 'j1'), jr = giu || Math.max(70, ...CT_XA.filter((x, i) => j && +j.a[i] >= 8 && x < 170)) - 12;
   if (giu) { if (d < giu - 45 && !lui) return { dx: -dir, guard: false }; return { dx: d > giu + 40 ? dir : 0, guard: false }; }

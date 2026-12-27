@@ -729,6 +729,7 @@ function think(s) {
     if (m.landed && Math.random() < (rush ? .16 : .07)) s.act(pickW([['u', 3], ['wu', 3], [s.sets().phu || 'su', 2], ['i', rush ? 0 : 2], ['dash', rush ? 0 : 1], ['j', s.id === 'nhut' ? 2 : 0]].map(chuaHoi)));
     return { dx: 0, guard };
   }
+  if (o.an === 'guard' && d < 82 && !(o.alt > 4) && Math.random() < .07) { s.act('vat'); return { dx: 0, guard: false }; } // địch ngồi thủ thì có lúc vật
   if (ai.guard > 0) { ai.guard--; return { dx: 0, guard: true }; }
   if (BUSY_FOE(o) && d < 300 && Math.random() < .035) { const r = Math.random(); if (r < .55) { ai.guard = 14 + Math.random() * 16 | 0; return { dx: 0, guard: true }; } if (r < .75) s.act('dash'); else s.jump(); }
   if (zoner && d < 150) ai.dx = -dir; else if (!zoner && d > jr - 30) ai.dx = dir; else if (zoner && d > 220) ai.dx = dir;
