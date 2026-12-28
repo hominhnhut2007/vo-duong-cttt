@@ -2,7 +2,7 @@
  * Mở sân đấu (/dau/) rồi dán vào console:  await import('./do-can-bang.js');  console.table(await DO.bang({ may: 'cao', tran: 4 }))  Đo xong tải lại trang.
  *   DO.dau(a, b, { may, tran, thay })   đấu một cặp, đổi bên giữa chừng, trả về từng trận. w: 1 là a thắng; truoc: 1 là a lên dạng 2 trước, 0 là b, null là không ai
  *   DO.bang({ may, tran })              đủ 78 cặp, tỉ lệ thắng từng người
- *   DO.thoat()                          trúng cú J đầu rồi giữ thủ thì có thoát được không: mọi người đánh, mọi dạng, mọi người đỡ
+ *   DO.thoat({ a, b, xa })              trúng cú J đầu rồi giữ thủ thì có thoát được không, và thế xấu nhất bị khoá bao nhiêu khung, mất bao nhiêu máu: mọi người đánh, mọi dạng, mọi người đỡ
  * may: 'cao' máy cao thủ, 'cu' máy cũ, 'hoc' bot tự học, hoặc hai kiểu chơi khác nhau [của a, của b]:
  *   'jj' chỉ bấm J, 'uu' chỉ spam chiêu U, 'thu' chỉ ngồi thủ, 'do' đỡ rồi phản đòn (thấy đối thủ trễ 12 khung như người)
  * giay: theo đồng hồ trận; that: thời gian thật người xem phải ngồi, tính cả lúc khựng, vào trận và cảnh phim
@@ -67,19 +67,22 @@ window.DO = (() => {
   }
   const cap = () => IDS.flatMap((a, i) => IDS.slice(i + 1).map(b => [a, b]));
   async function bang(o = {}) { const W = {}, N = {}; for (const [a, b] of cap()) for (const r of await dau(a, b, o)) { W[a] = (W[a] || 0) + r.w; W[b] = (W[b] || 0) + 1 - r.w; N[a] = (N[a] || 0) + 1; N[b] = (N[b] || 0) + 1; } return IDS.map(i => ({ ai: CHARS[i].name, thang: Math.round(100 * W[i] / N[i]) + '%' })).sort((a, b) => parseInt(b.thang) - parseInt(a.thang)); }
-  /* người đánh đứng sát, trúng cú J đầu rồi bấm tiếp (J liên tục, hoặc nối ngay một chiêu); người kia giữ S từ lúc dính. so: dính bao nhiêu đòn rồi mới vào được thế thủ, 99 là không bao giờ */
+  /* trúng cú J đầu rồi bấm tiếp (J liên tục, hoặc nối ngay một chiêu); người kia giữ S từ lúc dính. xa: lúc đầu đứng cách bao nhiêu px. the: từng thế, so là dính bao nhiêu đòn rồi mới vào được thế thủ (99 là không bao giờ), khung là bị khoá bao lâu kể từ cú đầu, mat là mất bao nhiêu máu.
+   * Đừng chỉ nhìn khongThoat: thoát được sau 4 giây, mất 1/3 thanh máu thì vẫn là hỏng. Xem xauKhung (thế bị khoá lâu nhất) và xauMau (thế mất máu nhiều nhất) */
   async function thoat(o = {}) {
     const R = [];
     for (const a of o.a || IDS) for (const b of o.b || IDS) {
       if (a === b && IDS.length > 1 && !o.ca) continue; await vao(a, b); mode = '2p';
-      for (const da of a === 'thac' ? [1, 2, 3] : [1, 2]) for (const db of b === 'thac' ? [1, 2, 3] : [1, 2]) for (const noi of o.noi || ['j']) {
-        spawn(); introT = INTRO_LEN; const s = SIDES[0], v = SIDES[1], m = s.me(), n = v.me(); m.form = da; n.form = db; m.en = n.en = 0; n.x = m.x + 74; let dinh = 0, hp = n.hp, so = 99, luc = 0; for (const k in held) held[k] = 0;
-        for (let t = 0; t < 260 && !over; t++) { if (!dinh || noi === 'j') s.act('j'); else { s.act(noi); if (m.an === 'j1') s.act('j'); } if (dinh) held.ArrowDown = 1; tick(); if (n.hp < hp) { hp = n.hp; dinh++; if (!luc) luc = t; } if (dinh && n.an === 'guard') { so = dinh; luc = t - luc; break; } }
-        held.ArrowDown = 0; R.push({ a: a + da, b: b + db, noi, so, luc, mat: Math.round(1000 - n.hp) });
+      for (const da of a === 'thac' ? [1, 2, 3] : [1, 2]) for (const db of b === 'thac' ? [1, 2, 3] : [1, 2]) for (const noi of o.noi || ['j']) for (const xa of o.xa || [74]) {
+        spawn(); introT = INTRO_LEN; const s = SIDES[0], v = SIDES[1], m = s.me(), n = v.me(); m.form = da; n.form = db; m.en = n.en = 0; n.x = m.x + xa; let dinh = 0, don = n.dinh, so = 99, luc = 0, t = 0; for (const k in held) held[k] = 0;
+        for (; t < 480 && !over; t++) { if (!dinh || noi === 'j') s.act('j'); else { s.act(noi); if (m.an === 'j1') s.act('j'); } if (dinh) held.ArrowDown = 1; tick(); if (n.dinh !== don) { don = n.dinh; dinh++; if (!luc) luc = t; } if (dinh && n.an === 'guard') { so = dinh; break; } if (!dinh && t > 90) break; } // đếm theo đòn trúng, không theo máu: Nha Trang dạng 2 tự đốt máu mình
+        held.ArrowDown = 0; R.push({ a: a + da, b: b + db, noi, xa, so: dinh ? so : 0, khung: dinh ? t - luc : 0, mat: Math.round(1000 - n.hp) }); // so 0: đứng xa quá, J không tới
       }
       await nghi();
     }
-    return R;
+    return tomThoat(R);
   }
-  return { dau, bang, thoat, cap, NAO, SK };
+  const nhat = (R, k) => R.reduce((x, y) => y[k] > (x ? x[k] : -1) ? y : x, null);
+  const tomThoat = R => ({ soThe: R.length, khongThoat: R.filter(r => r.so === 99).length, xauKhung: nhat(R, 'khung'), xauMau: nhat(R, 'mat'), the: R });
+  return { dau, bang, thoat, tomThoat, cap, NAO, SK };
 })();

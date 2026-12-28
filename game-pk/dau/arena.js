@@ -531,7 +531,11 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   if (block && v.hp > 0) { A.punch(.03, 8, v.x, 340); A.shake = Math.max(A.shake, 5); A.sparks(v.x + 34 * v.face, 333, '#9fd0ff', 7); v.x = inWall(v.x + 6 * a.face - FRAME) + FRAME; stopT = 3; return heard(A, D, { block: 1, x: v.x }); }
   const dead = v.hp <= 0;
   if (dead) kind = v.form === 1 ? 'launch' : 'lose';
-  const armor = v.mienT > 0 && !dead || !stun && !pierce && !dangHo(D) && (v.form >= 2 || D.id === 'long' && ['u', 'wu', 'su', 'i', 'wi'].includes(v.an)) && !kind && v.an !== 'vat'; // đang vật thì không có giáp: vật thua đòn đánh thường; Nhật Minh không bị đòn nhẹ cắt ngang khi đang ra chiêu; // cả ba dạng 2 đều có giáp
+  // mỗi lần dính đòn chỉ ăn đúng một chuỗi J: từ cú J thứ (độ dài chuỗi + 1) thì vẫn mất máu nhưng không khựng nữa, để người giữ thủ còn thoát ra được
+  const laJ = /^(j\d|jr)$/.test(A.chieu());
+  if (laJ) { const don = donCua(A), da = v.jDa || (v.jDa = []); if (!da.includes(don)) { da.push(don); if (da.length > 8) da.shift(); v.jDon = (v.jDon || 0) + 1; } } // đòn nhiều nhát, và tiếng vọng của Lê Khôi dạng 2 xen giữa hai cú, đều chỉ tính một cú
+  const hetJ = !dead && laJ && v.jDon > ['j1', 'j2', 'j3', 'j4', 'j5'].filter(n => me.set()[n]).length;
+  const armor = hetJ || v.mienT > 0 && !dead || !stun && !pierce && !dangHo(D) && (v.form >= 2 || D.id === 'long' && ['u', 'wu', 'su', 'i', 'wi'].includes(v.an)) && !kind && v.an !== 'vat'; // đang vật thì không có giáp: vật thua đòn đánh thường; Nhật Minh không bị đòn nhẹ cắt ngang khi đang ra chiêu; // cả ba dạng 2 đều có giáp
   if (armor) { A.sparks(v.x + 30 * v.face, 326, '#f6dfb0', 9); stopT = 3; return heard(A, D, { armor: 1, x: v.x }); }
   v.face = all ? (v.x > a.x ? -1 : 1) : -a.face;
   v.x = inWall(v.x - kb * 1.6 * v.face - FRAME) + FRAME;
@@ -853,6 +857,7 @@ function tick() {
     if (SIDES[1 - s.slot].id === 'aa') { // bị A À choáng, tung dồn quá 4 giây thì miễn choáng 1,5 giây
       if (m.mienT > 0) m.mienT--; else if (m.hp > 0 && (HURTING.includes(m.an) || m.stun3 > 0)) { m.donN = 0; m.donT = (m.donT || 0) + Math.min(12, Math.max(1, beat - (m.donB || 0))); if (m.donT > 240) { m.donT = 0; m.mienT = 90; m.stun3 = 0; m.vy = Math.min(0, m.vy || 0); m.pose = { ...m.pose, x: 0, rot: 0 }; m.play('idle'); s.say('MIỄN CHOÁNG!', 60); } } else if ((m.donN = (m.donN || 0) + 1) > 24) m.donT = 0; m.donB = beat; // beat đếm cả lúc khựng hình
     } else m.mienT = 0;
+    if (!HURTING.includes(m.an) && !(m.stun3 > 0)) m.jDon = 0; // hết khựng rồi thì lần dính sau tính lại từ đầu
     if (m.stunImm > 0) m.stunImm--; if (m.stun3 > 0) { m.stun3--; if (m.hp > 0 && (m.stun3 ? s.FREE.includes(m.an) : m.an === 'hit')) m.play(m.stun3 ? 'hit' : 'idle'); }
     if (m.an !== 'stun') m.stunLen = 0; else if ((m.stunLen = (m.stunLen || 0) + 1) >= STUN_MAX + (m.stunMore || 0)) m.play('idle');
     if (m.full) m.full--; for (const k in m.trio) if (m.trio[k]) m.trio[k]--;
