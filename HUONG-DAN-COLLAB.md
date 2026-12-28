@@ -107,9 +107,19 @@ Ba thứ khắc nhau: **đánh thắng vật, vật thắng thủ, thủ thắng
 - **Vật (J+L):** bắt ở khung 10, tầm 88 px, 180 sát thương (9% thanh máu) và ngã. Hụt thì hở hơn 30 khung. Không bắt được người đang ra đòn, nhảy, lướt hay ngã. Sát thương như nhau cho mọi người, không nhân hệ số cân bằng. Dáng mượn từ chuỗi J của từng người (`BOPHIM.coVat`).
 - **Giáp dạng 2 không che lúc đang hở:** đang khựng vì bị đỡ, hoặc đang thu một đòn không trúng ai, thì bị phạt là khựng thật (`dangHo`).
 - **J:** cú đầu trúng ở khoảng khung 11 tới 14 (`BOPHIM.J_DA`), đủ để người đang chờ kịp thấy mà đỡ. Đánh hụt thì hở thêm 9 khung và chưa nối được cú sau. Giữ S để thu đòn nhanh chỉ được khi đòn đã trúng.
+- **Mỗi lần dính đòn chỉ ăn được một chuỗi J.** Từ cú J thứ (độ dài chuỗi + 1) thì vẫn mất máu nhưng không khựng, nên không ai khoá được người khác chỉ bằng cách bấm J liên tục. Đếm bằng `v.jDon` trong `referee()`, đếm lại từ đầu khi người bị đánh hết khựng. Mỗi cú J chỉ tính một lần dù nhiều nhát hay có dư ảnh (`v.jDa`). Chốt an toàn 240 khung (`donT`) vẫn còn.
 - **Mất máu thì được thêm năng lượng** bằng 12% số sát thương nhận (`EN_MAT`), để người đang thua còn đường lên dạng 2.
 - Chiêu bị đỡ thì `trung()`, `me.landed` trả về 0. Chiêu mới muốn phá thủ thì phải tự phá trước khi gây sát thương, và khai tên vào `PHA` trong `dau/thu.test.js`.
-- Kiểm tra: `await import('./thu.test.js')` trong console của sân đấu, phải ra 0 vi phạm. Đo tỉ lệ thắng: `dau/do-can-bang.js`. Đổi tốc độ hay sát thương chiêu thì đo lại bảng cho máy bằng `dau/do-chieu.js`.
+- Kiểm tra: `await import('./thu.test.js')` trong console của sân đấu, phải ra 0 vi phạm. Đo tỉ lệ thắng: `dau/do-can-bang.js`. `DO.thoat` báo cả thế bị khoá lâu nhất (số khung, số máu), `'lap:su'` và `'khac:su'` đo xem chỉ lặp một chiêu có thắng nổi không. Đổi tốc độ hay sát thương chiêu thì đo lại bảng cho máy bằng `dau/do-chieu.js`.
+
+## Phím R và đấu online
+
+- **Phím R và nút "Đấu lại (R)"** chung một hàm `dauLai()` trong `dau/arena.js`. Đấu 2 người (cùng máy hoặc online): giữa hiệp không có tác dụng, chỉ hiện dòng nhắc; hết hiệp thì sang hiệp sau và giữ tỉ số; hết trận thì trận mới. Đấu máy, xem máy đấu, luyện tập: đánh lại từ đầu.
+- **Online, chủ phòng chịu trễ bằng khách** (`TRE` trong `dau/arena.js`). Trận chạy trên máy chủ phòng, khách chỉ nhận hình nên luôn thấy trễ. Phím đánh của chủ phòng vào hàng đợi `TRE.n` khung rồi mới có tác dụng.
+  - Số khung = (vòng đi về + 45 ms) / 16,7, từ 0 tới 8, chỉ chốt ở đầu hiệp. Vòng đi về là trung vị 10 lần hỏi thăm gần nhất, mỗi giây một lần. Khách bản cũ không trả lời thì dùng 3 khung.
+  - R, Esc, M không bị trễ. Hàng đợi bị xoá khi sang hiệp, rời phòng, hoặc cửa sổ mất tiêu điểm.
+  - Phím đánh mới của người chơi 1 phải nằm trong `MAP[0]` thì mới vào hàng đợi. Đừng đọc bàn phím ở chỗ khác, chủ phòng sẽ được lợi.
+  - Mạng đi về quá khoảng 90 ms thì chạm mức 8 khung, khách vẫn chậm hơn chủ phòng.
 
 ## Mỗi tướng một điểm mạnh, một điểm yếu
 
@@ -123,14 +133,14 @@ Chiêu với xa thì phải lấy đà ít nhất 10 khung mới gây sát thư�
 | Thác Lác | Đánh xa suốt trận, có tới ba dạng | Chiêu ra chậm (24 tới 35 khung), bị áp sát là khó gỡ |
 | Hồ Bố | U ra 9 khung, xích kéo địch vào chuỗi đòn | J dạng 1 chỉ với 100 px, dạng 2 vung 14 khung; chiêu dạng 1 nhẹ |
 | Côn | Từng chiêu nặng (dạng 2 có đòn hơn 1/4 thanh máu), ăn sát thương dồn một lần | J chỉ với 100 px; ra chiêu hụt là hở rất lâu |
-| Nha Trang | Dạng 2 đánh đau nhất game, có W+J lách đòn thường | Dạng 2 tự đốt 12 máu mỗi giây, đánh kéo dài là thua |
+| Nha Trang | Dạng 2 đánh đau nhất game, có W+J lách đòn thường, S+U hiện ra sau lưng địch | Dạng 2 tự đốt 12 máu mỗi giây, đánh kéo dài là thua; S+U dạng 2 đứng lấy đà 14 khung mới đá, ai thấy kịp là đỡ được |
 | Lê Khôi | S+U lướt tới 250 px rồi chém, ra 10 khung và thu nhanh, phạt được gần như mọi sơ hở | W+U và I vung chậm (18 tới 38 khung), lộ đòn |
 | Gia Tuấn | Đòn thường nhanh, S+J ra 6 khung | S+U và I ra rất chậm (34 tới 59 khung), dễ bị ngắt |
 | Anh Khoa | W+J hất tung nối combo, U và S+U dạng 2 phá thủ | Từng chiêu nhẹ, phải nối combo mới đủ sát thương |
 | KhoaX | S+J phá thủ, dạng 2 hồi được máu | Lên dạng 2 phải trả bằng máu, lúc đó dễ bị dứt điểm |
 | Nhiệm | Ba chiêu dạng 1 phá thủ, sút bóng và Bất Khả Xúc | W+U, S+U dạng 1 phải áp sát 130 tới 160 px mới tới |
 | Apollo | Vây địch bằng cầu và giáo, S+U dạng 1 phản đòn | Ném vũ khí đi rồi thì tay không; đòn lẻ nhẹ |
-| A À | Súng bắn J xa 250 px ở cả hai dạng | Chiêu dạng 1 nhẹ, W+I ra tới 58 khung, bị áp sát là thiệt |
+| A À | Súng bắn J xa 250 px ở cả hai dạng | Bắn J hết một chuỗi là địch thoát ra được, không khoá liên tục; chiêu dạng 1 nhẹ, W+I ra tới 58 khung, bị áp sát là thiệt |
 | Nguyên Nguyễn | W+U ra 8 khung đánh xa, S+J và W+I phá thủ | J dạng 2 vung 14 khung; U nhẹ, sống nhờ đòn trên không |
 
 ## Bộ phím chung và cách thêm chiêu
