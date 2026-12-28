@@ -3,7 +3,7 @@
 window.TENCHIEU = {
   khuong: [
     {"t":["Trảm","","Tảo","Giáng","Khí","Long","Thiểm","Phi Nguyệt","Kiếm|1","Vạn Kiếm Quy Tông|3","Không|2","Thiên Kiếm Giáng|1"],"c":["J J J"]},
-    {"t":["Trảm","Tay Quỷ","Tảo","Song Quyền","Quỷ Trảo","Ngục Thủ","Hoán Ảnh","Quỷ Luân","Khai Thiên|1","Thiên Thủ|1","Vực|3","Diệt Thế|1"],"c":["J J J J S+U","J J J J W+I"]}],
+    {"t":["Trảm","Tay Quỷ","Tảo","Song Quyền","Quỷ Trảo","Ngục Thủ","Hoán Ảnh","Quỷ Luân","Khai Thiên|1","Thiên Thủ|1","Tủ Đồ|3","Diệt Thế|1"],"c":["J J J J S+U","J J J J W+I"]}],
   thac: [
     {"t":["Quát: ra lệnh","","Quét Dép","Quát Từ Trên Trời","Gọi Xe Chữ V","Đỗ Xe Từ Trên Trời","Trạm Sạc","Mô Tô Rơi","Đoàn Xe Chữ V|1","Sập Bãi Xe|3","Chu Đít: Bắn Áp Xê|1","Cưỡi Xe Đáp Đất|1"],"c":["U S+J"]},
     {"t":["Vây Cắt","Cá Con Đớp","Quét Đáy","Lao Đáy","Xe Im Lặng","Vọt Nước","Lặn","Vây Nước","Nhát Cắt Không Tiếng|1","Hố Nước Xoáy|1","Thủy Quái Xuất Bến|3","Thác Đổ|1"],"c":["J J J W+U"]},
