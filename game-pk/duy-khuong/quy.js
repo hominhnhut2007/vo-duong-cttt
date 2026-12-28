@@ -24,16 +24,35 @@
   const bao = (x, r, n, tan) => add(n, t => { if (tan && tan()) return; const u = t / n, X = typeof x === 'function' ? x() : x; lowres(q => { for (const [z, c, w] of [[1, '#43207f', 7], [1, '#e2c8ff', 3], [1 - u * .92, '#b57bff', 3]]) { q.strokeStyle = c; q.lineWidth = w; q.beginPath(); q.ellipse(X, GY + 2, Math.max(2, r * z), Math.max(1, 13 * z), 0, 0, 6.284); q.stroke(); } }); });
 
   /* ---------- U: Quỷ Trảo ---------- */
+  /* đường cong đi qua các mốc [khung, giá trị], trơn ở mọi mốc nên tay và thân không khựng giữa hai dáng */
+  const qua = (K, t) => { const n = K.length; if (t <= K[0][0]) return K[0][1]; if (t >= K[n - 1][0]) return K[n - 1][1]; let i = 0; while (K[i + 1][0] < t) i++; const [a, x] = K[i], [b, y] = K[i + 1], h = b - a, doc = k => k <= 0 || k >= n - 1 ? 0 : (K[k + 1][1] - K[k - 1][1]) / (K[k + 1][0] - K[k - 1][0]), u = (t - a) / h, u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * x + (u3 - 2 * u2 + u) * h * doc(i) + (3 * u2 - 2 * u3) * y + (u3 - u2) * h * doc(i + 1); };
+  /* Bốn nhát: 9 tay trước bổ chéo xuống · 20 tay sau quạt ngang · 31 tay trước xốc từ dưới lên · 50 hai tay bổ. Mốc tay: [khung, trước ngực, trên dưới, hướng bàn tay]; số 1 ở cuối là mốc vuốt phải nằm đúng người địch */
+  const TR = {
+    d: [[4, 118], [9, 84], [12, 64], [16, 98], [20, 78], [23, 58], [27, 92], [31, 70], [36, 84], [45, 104], [50, 74], [54, 62], [62, 78]], // ngực cách địch bao xa
+    y: [[1, -125], [5, -150], [9, -116], [12, -104], [16, -136], [20, -114], [23, -104], [27, -92], [31, -122], [36, -158], [43, -178], [47, -180], [50, -122], [53, -104], [57, -114], [62, -125]],
+    than: [[1, 0], [5, -34], [9, 34], [12, 52], [16, -22], [20, 36], [23, 48], [27, 40], [31, -8], [36, -30], [46, -44], [50, 48], [53, 62], [58, 26], [62, 6]],
+    ham: [[1, .3], [5, .5], [9, 1.1], [14, .5], [20, 1.05], [25, .5], [31, 1.1], [36, .8], [44, 1.15], [50, 1.15], [58, .5], [62, .1]],
+    tay: [
+      [[1, -44, 26, 1.7], [5, -34, 14, 2.2], [9, -62, 0, 2.7], [11, -66, -40, 3.7], [12.8, -46, -84, 4.2], [14.4, -8, -108, 4.8], [16, 48, -88, 5.5], [17.7, 74, -40, 6.1], [19.2, 2, 0, 6.6, 1], [22, 60, 46, 7.6], [25, 8, 62, 8.2], [29, -40, 40, 8.4], [33, -48, -20, 9], [37, -40, -100, 10.8], [46, -46, -112, 10.7], [48, 34, -98, 11.8], [50, 0, -8, 13.1, 1], [52, 50, 58, 13.9], [57, 24, 66, 14], [62, -36, 34, 14.2]],
+      [[1, 46, 24, 1.3], [5, 6, -94, -1.9], [7, 66, -88, -.9], [9, 0, 0, .4, 1], [11, 48, 54, 1.4], [14, 4, 62, 1.9], [18, 14, 44, 1.6], [23, -6, 58, 2], [27, -14, 80, 2.2], [29, 52, 66, .8], [31, 0, 6, -.5, 1], [33, 74, -66, -1.2], [37, 40, -108, -1.7], [46, 22, -116, -2], [48, 80, -88, -.8], [50, 0, 10, .6, 1], [52, 66, 62, 1.4], [57, 48, 66, 1.5], [62, 44, 28, 1.3]]
+    ]
+  };
+  /* vệt vuốt: ba đường mảnh bám theo đúng đầu ngón vừa quét qua */
+  const vetVuot = (L, t) => { if (L.length < 2) return; lowres(q => { for (const k of [-1, 0, 1]) for (const [c, w] of [['#2a1254', 7], ['#8a4be8', 4.6], ['#f0e2ff', 2]]) { const A = [], B = []; for (let i = 0; i < L.length; i++) { const [x, y, h, t0] = L[i], z = w * Math.max(0, 1 - (t - t0) / 7) * (i / (L.length - 1)) / 2, X = x - Math.sin(h) * k * 11 + Math.cos(h) * (k ? -4 : 2), Y = y + Math.cos(h) * k * 11 + Math.sin(h) * (k ? -4 : 2), m = L[Math.min(L.length - 1, i + 1)], n = L[Math.max(0, i - 1)], dx = m[0] - n[0], dy = m[1] - n[1], l = Math.hypot(dx, dy) || 1; A.push([X - dy / l * z, Y + dx / l * z]); B.unshift([X + dy / l * z, Y - dx / l * z]); } poly(q, [...A, ...B], c); } }); };
   KIT.trao = a => {
-    const v = foe(a), f = a.face, H = [], tx = denn(a, v, 460); let x = a.x - 7 * f, y = GY - 125, fx_ = f, tan = 0, p = {}, X = tx; const S = 1.08;
-    const Q = [[5, 1, -64, .9], [16, -1, -88, .75], [27, 1, -58, .85]]; let A = [x, y], B2 = null, hot = 0; // [khung bắt đầu, phía sẽ tới, độ cao, cỡ vết cào]
-    add(76, t => { const al = tan ? Math.max(0, 1 - (t - tan) / 8) : t > 62 ? Math.max(0, (76 - t) / 14) : 1; if (al > .02) bongVet(H, x, y, fx_, S, p, al * .95); }, t => {
-      if (!tan && t < 56 && !con(a, 'u')) tan = t; if (tan) return; if (v.hp > 0 && Math.abs(v.x - X) < 130) X = lerp(X, v.x, .35); const c = GY - 74 - (v.alt || 0) * (Math.abs(v.x - X) < 90 ? 1 : 0);
-      for (const [t0, s, h, k] of Q) { if (t === t0) { A = [x, y]; B2 = [X + s * f * 104, h]; fx_ = s * f; } if (t >= t0 && t < t0 + 8) { const u = ease(Math.min(1, (t - t0 + 1) / 7)); x = lerp(A[0], X + s * f * 104, u); y = lerp(A[1], c + h * .35 - 26, u) - Math.sin(u * 3.14) * 16; p = { torso: 30, roar: .8, glow: 1, t: u < .45 ? [px(-70, -170), px(60, -175)] : [px(74, -96), px(92, -128)] }; }
-        if (t === t0 + 4) { const cx = X, cy = c; clawMark(cx, cy, s * f, k * .62); if (gan(cx, 78, 210, v)) trung(a, 25, { tu: cx - s * f * 60 }); } }
-      if (t === 38) { A = [x, y]; keu('gamquy', { v: .5, p: 1.25, x: X }); } if (t >= 38 && t < 48) { const u = ease((t - 37) / 10); x = lerp(A[0], X - f * 84, u); y = lerp(A[1], c - 92, u); fx_ = f; p = { torso: -14, roar: 1, glow: 1, t: [px(-26, -222), px(34, -226)] }; }
-      if (t >= 48 && t < 62) { const u = Math.min(1, (t - 47) / 4); y = lerp(c - 96, c - 40, u); p = { torso: 26, roar: .8, glow: 1, t: [px(66, -62), px(92, -66)] }; if (t === 50) { clawMark(X, c, f, .8); shake = 8; dust(X, GY, 10, f, 8); if (gan(X, 88, 210, v)) trung(a, 78, { kind: 'launch', kb: 9, tu: X - f * 60 }); } }
-      if (t >= 62) { x = lerp(x, a.x - 7 * a.face, .3); y = lerp(y, GY - a.alt - 125, .3); fx_ = a.face; p = { roar: 0 }; }
+    const v = foe(a), f = a.face, H = [], S = 1.08, x0 = a.x - 7 * f, VT = [[], []]; let x = x0, y = GY - 125, fx_ = f, tan = 0, p = {}, X = denn(a, v, 460), al = 1;
+    const QUET = [[[16, 22], [47, 52]], [[6, 12], [28, 34], [47, 53]]]; // khung nào tay nào đang quét
+    add(76, t => { al = tan ? Math.max(0, 1 - (t - tan) / 8) : t > 57 ? Math.max(0, (67 - t) / 10) : 1; if (al <= .02) return; bongVet(H, x, y, fx_, S, p, al * .95);
+      if (BS.tay) for (const i of [0, 1]) { const L = VT[i], [hx, hy, h] = BS.tay[i]; if (QUET[i].some(([m, n]) => t >= m && t <= n) && (!L.length || L[L.length - 1][3] !== t)) L.push([x + 7 * fx_ * S + fx_ * S * hx, y + 125 * S + S * hy, fx_ > 0 ? h : Math.PI - h, t]); while (L.length && t - L[0][3] > 6) L.shift(); vetVuot(L, t); } }, t => {
+      if (!tan && t < 56 && !con(a, 'u')) tan = t; if (tan) return; if (v.hp > 0 && Math.abs(v.x - X) < 130) X = lerp(X, v.x, .35); const cao = (v.alt || 0) * (Math.abs(v.x - X) < 90 ? 1 : 0), c = GY - 74 - cao;
+      if (t < 56) { const vao = ease(clamp((t - 2) / 7, 0, 1)); x = lerp(x0 - Math.sin(clamp(t / 5, 0, 1) * 3.14) * 12 * f, X - f * qua(TR.d, t), vao); y = GY + qua(TR.y, t) - cao * vao; } // lùi nửa nhịp lấy đà rồi mới phóng
+      else { x = lerp(x, a.x - 7 * a.face, .22); y = lerp(y, GY - a.alt - 125, .22); }
+      const mt = [(X - x) * f - 12, c - y]; // địch ở đâu so với ngực bóng
+      p = { torso: qua(TR.than, t), roar: qua(TR.ham, t), glow: 1, t: TR.tay.map(K => { const u = t + 1.6, g = k => qua(K.map(m => [m[0], m[4] && k < 3 ? mt[k - 1] + m[k] : m[k]]), u); return [...px((g(1)) / S - 7, g(2) / S - 125).slice(0, 3), g(3)]; }) }; // tay đi sớm một khung để bù độ trễ của khớp
+      const trung3 = (h, k, d, o) => { clawMark(X, h, f, k); if (gan(X, 82, 210, v)) trung(a, d, { tu: X - f * 60, ...o }); };
+      if (t === 6 || t === 17 || t === 28) keu('vungto', { v: .55, p: 1.15, x }); if (t === 9) trung3(c, .5, 25); if (t === 20) trung3(c + 4, .5, 25); if (t === 31) trung3(c - 4, .55, 25);
+      if (t === 38) keu('gamquy', { v: .5, p: 1.25, x: X }); if (t === 46) keu('vungto', { v: .9, p: .8, x });
+      if (t === 50) { trung3(c, .8, 78, { kind: 'launch', kb: 9 }); shake = 8; dust(X, GY, 10, f, 8); }
     });
   };
 
@@ -208,7 +227,7 @@
   const GOC = { sj: A2.sj.k.map(k => ({ ...k[1] })), kj: A2.kj.k.map(k => ({ ...k[1] })), wu: A2.wu.k.map(k => ({ ...k[1] })), u: A2.u.k.map(k => ({ ...k[1] })), i: A2.i.k.map(k => ({ ...k[1] })) }; // dáng cũ đã đúng khớp, mượn lại
   const DUNG = { flip: 1, y: 0, x: 0, t: HOV.t, open: HOV.open, glow: 0 }, CHI = { ...DUNG, ...LUNGE, torso: 16, head: -6, aF: 86, fF: 90, sa: 90, aB: -58, fB: -34 }, CAM = { ...GOC.sj[1], x: 0, y: 0, glow: 0 }, GIO = { ...DUNG, ...LOW, torso: -10, head: -8, aF: 150, fF: 178, sa: 200, aB: 118, fB: 160 }, BO = { ...DUNG, ...LUNGE, torso: 28, head: -8, aF: 50, fF: 46, sa: 34, aB: 34, fB: 38 };
   Object.assign(A2, {
-    u: { n: 'Quỷ Trảo', armor: 2, k: [[7, { ...DUNG, ...LOW, torso: -8, aF: 128, fF: 170, sa: 214, aB: -40, fB: 20, glow: 1 }, { say: 'DEEKAY, xé!' }], [7, { ...CHI, ...AN }, { kit: 'trao' }], [36, { ...CHI, torso: 12, ...AN }], [14, { ...DUNG, ...WIDE, torso: 4, aF: 34, fF: 52, sa: 60, aB: -34, fB: 10 }]] },
+    u: { n: 'Quỷ Trảo', armor: 2, k: [[7, { ...DUNG, ...LOW, torso: -8, aF: 128, fF: 170, sa: 214, aB: -40, fB: 20, glow: 1 }, { say: 'DEEKAY, xé!' }], [7, { ...CHI, ...AN }, { kit: 'trao' }], [36, { ...CHI, torso: 12, ...AN }], [14, { ...DUNG, ...WIDE, torso: 4, aF: 34, fF: 52, sa: 60, aB: -34, fB: 10, ...AN }]] },
     wu: { n: 'Ngục Thủ', armor: 2, k: [[8, { ...GOC.sj[0], x: 0, y: 0 }, { say: 'Bước vào bóng của t.' }], [62, { ...CAM, ...AN }, { kit: 'ngucThu', shake: 4 }], [12, { ...GOC.sj[3], ...DUNG }]] },
     sj: { n: 'Hoán Ảnh', k: [[6, { ...DUNG, ...LOW, tL: -72, kL: 36, tR: 78, kR: -2, torso: 24, head: -6, aF: -30, fF: 20, sa: -96, aB: -20, fB: 40, y: 0 }], [10, { ...DUNG, ...LOW, torso: 20, al: 0, ...AN }, { kit: 'hoanAnh' }], [5, { ...DUNG, ...LOW, torso: -10, aF: 146, fF: 190, sa: 236, aB: -40, fB: 40, ...AN }], [14, { ...BO, ...AN }], [10, { ...DUNG, ...WIDE, torso: 6, aF: 36, fF: 52, sa: 66, aB: -30, fB: 14 }]] },
     kj: { n: 'Song Quyền', k: [[8, { ...DUNG, ...LEAP, torso: -10, aF: 150, fF: 178, sa: 214, aB: -56, fB: -10, t: [[-40, -300, 1], [52, -304, 1], T_LB, T_LF], glow: 1 }, { fn: a => treo(a, 8, .9) }], [40, { ...DUNG, ...LEAP, torso: 24, aF: 30, fF: 22, sa: 10, aB: -40, fB: -10, t: [[64, -20, 1, 1.2], [128, -20, 1, 1.2], T_LB, T_LF], glow: 1 }, { fn: a => lao(a, { v: 16, lech: 74, xong(b, x) { const X = clamp(x + 46 * b.face, 30, W - 30); shake = 10; dust(X, GY, 14, 0, 9); BOPHIM.cham(X, GY - 26, 40, b.face, '#b57bff'); if (gan(X, 110, 120)) trung(b, 98, { kind: 'launch', kb: 6, tu: x }); } }) }], [18, { ...DUNG, ...GOC.sj[1], x: 0, y: 0, t: [[60, -8, 1, 1.4], [124, -8, 1, 1.4], T_LB, T_LF], open: [0, 0, .8, .8] }], [6, { ...DUNG }]] },
