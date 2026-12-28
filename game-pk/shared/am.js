@@ -57,6 +57,7 @@ window.AM = (() => {
     nang: (c, o, t, p) => { N(c, o, t, { type: 'lowpass', f: 5200 * p, f1: 110, v: .75, len: .34 }); N(c, o, t, { f: 1900 * p, q: 1, v: .5, len: .05 }); O(c, o, t, { f: 150 * p, f1: 30, v: 1, len: .42 }); O(c, o, t, { type: 'triangle', f: 82 * p, f1: 28, v: .5, len: .3, d: .03 }); },
     ko: (c, o, t) => { N(c, o, t, { type: 'highpass', f: 2500, v: .5, len: .05 }); N(c, o, t, { type: 'lowpass', f: 6500, f1: 70, v: .9, len: 1.1 }); O(c, o, t, { f: 130, f1: 24, v: 1.1, len: 1.2 }); O(c, o, t, { f: 61, f1: 22, v: .8, len: 1.4, d: .06 }); N(c, o, t, { f: 500, f1: 160, q: .7, v: .35, at: .1, len: 1.3, d: .1 }); },
     no: (c, o, t, p) => { N(c, o, t, { type: 'lowpass', f: 3800 * p, f1: 70, v: .7, len: .7 }); O(c, o, t, { f: 105 * p, f1: 25, v: .9, len: .75 }); N(c, o, t, { f: 900, f1: 220, q: .8, v: .25, at: .06, len: .6 }); },
+    bum: (c, o, t, p) => { N(c, o, t, { type: 'highpass', f: 2600, v: .55, len: .04 }); N(c, o, t, { type: 'lowpass', f: 5200 * p, f1: 60, v: .8, len: .85, d: .008 }); O(c, o, t, { f: 125 * p, f1: 24, v: 1, len: .95 }); O(c, o, t, { type: 'triangle', f: 58 * p, f1: 22, v: .5, len: .7, d: .05 }); N(c, o, t, { type: 'lowpass', f: 900, f1: 90, v: .4, at: .08, len: 1, d: .12 }); for (let i = 0; i < 6; i++) N(c, o, t, { f: 1400 + i * 420, q: 4, v: .16, len: .03, d: .24 + i * .075 + (i % 2) * .03 }); }, // vụ nổ của chiêu: nứt, ầm, dội, rồi mảnh rơi lách tách
     do: (c, o, t, p) => { N(c, o, t, { f: 2100 * p, q: 5, v: .7, len: .035 }); O(c, o, t, { type: 'triangle', f: 620 * p, f1: 380, v: .4, len: .07 }); O(c, o, t, { f: 130, f1: 80, v: .4, len: .08 }); },
     giap: (c, o, t, p) => { metal(c, o, t, 520 * p, .16, .16); N(c, o, t, { type: 'highpass', f: 3500, v: .2, len: .03 }); },
     gat: (c, o, t) => { metal(c, o, t, 1450, .2, .7); N(c, o, t, { type: 'highpass', f: 5000, v: .4, len: .05 }); }, // gạt đòn đúng lúc: hai lưỡi thép chạm nhau
@@ -112,7 +113,7 @@ window.AM = (() => {
   }
 
   /* ---------- phát ---------- */
-  const lastAt = {}, GAP = { set: 120, to: 80, nhe: 45, vua: 55, nang: 90, do: 60, giap: 60, no: 110, gio: 60, dap: 90, reo: 1500, o: 1400, vo: 900, nga: 160, chem: 45, go: 45, gong: 700, ko: 900, gamquy: 900, rong: 900 }, log = [];
+  const lastAt = {}, GAP = { set: 120, to: 80, nhe: 45, vua: 55, nang: 90, do: 60, giap: 60, no: 110, bum: 90, gio: 60, dap: 90, reo: 1500, o: 1400, vo: 900, nga: 160, chem: 45, go: 45, gong: 700, ko: 900, gamquy: 900, rong: 900 }, log = [];
   function play(n, { v = 1, x = 400, p = 1 } = {}) {
     if (AM.log) { log.push(n); if (log.length > 4000) log.shift(); } // chỉ dùng khi kiểm tra
     if (!ready() || !S[n]) return; const now = performance.now(); if (now - (lastAt[n] || -1e9) < (GAP[n] || 30)) return; lastAt[n] = now;

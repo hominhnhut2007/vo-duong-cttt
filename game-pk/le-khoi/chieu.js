@@ -27,7 +27,7 @@
             const [ax, ay] = axeNow(a).mid; if (t < 76) for (let i = 0; i < 3; i++) sam(ax, ay, ax + Math.cos(i * 2.1 + t * .4) * 34, ay + Math.sin(i * 2.1 + t * .4) * 34, { w: 2, c: VOLT[1], amp: 7, seed: sd + i + t }); },
           t => { for (let i = 0; i < N; i++) if (t === 8 + i * 7) { const d = (N - i) * 24 * (i % 2 ? 1 : -1), x = clamp(x0 + d, 40, W - 40); zapSfx(.5); shake = 9; crackle(x, 60, 1, 30); dust(x, GY, 5, 0, 7); const s = sd + i * 17; add(12, q => { g.globalAlpha = 1 - q / 13; sam(x + 40 * Math.sin(s), -14, x, GY, { w: q < 5 ? 7 : 4, c: VOLT[1], amp: 22, seed: s + (q >> 1), fork: .4 }); g.globalAlpha = 1; }); const h = gan(x0, 190, 270); if (!got && i > 0 && h) got = trung(a, 18) ? 1 : 0; else if (got) trung(a, 13); }
             if (got && t < 78 && v.hp > 0) { giu(v); v.x = lerp(v.x, x0, .2); v.alt = lerp(v.alt, 40, .1); }
-            if (t === 78) { flash = 12; stop = 7; shake = 30; thud(1); zapSfx(1); beam(x0, 74, 34, 1); crack(x0, true); crackle(x0, 230, 1, 60); spikes(x0, [-1, 1], 9, 32, 120, 1); debris(x0, GY - 6, 24); punch(.1, 20, x0, GY - 90); if (gan(x0, 120, 400)) { trung(a, 222, { kind: 'launch', kb: 7, tu: x0 }); if (v.hp > 0) fling(v, 7 * Math.sign(v.x - a.x || 1), 13); } } });
+            if (t === 78) { flash = 12; stop = 7; shake = 30; thud(1); zapSfx(1); beam(x0, 74, 34, 1); BOPHIM.bung(x0, GY - 50, 150, [VOLT[1].m, VOLT[1].d], 'set'); crack(x0, true); crackle(x0, 230, 1, 60); spikes(x0, [-1, 1], 9, 32, 120, 1); debris(x0, GY - 6, 24); punch(.1, 20, x0, GY - 90); if (gan(x0, 120, 400)) { trung(a, 222, { kind: 'launch', kb: 7, tu: x0 }); if (v.hp > 0) fling(v, 7 * Math.sign(v.x - a.x || 1), 13); } } });
       } }],
       [22, P(A1, 'i', 3, { x: 0 })]] }
   });

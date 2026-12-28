@@ -3,7 +3,7 @@
 {
   const { P, them, trung, nguc, gan, treo, lao, giu, ten } = BOPHIM, no0 = BOPHIM.no, bay = BOPHIM.dan; BOPHIM.hs = [1.6, 1.42]; /* hệ số lúc viết chiêu; NGUYEN_BAL ở arena.js cao hơn bao nhiêu thì mọi chiêu ở đây mạnh thêm bấy nhiêu */
   const day = (Pt, w, C) => dong(Pt, w, C, g.globalAlpha);
-  const no = (x, k) => { shake = Math.max(shake, 8 + 10 * k); punch(.03 + .03 * k, 10, x, GY - 40); dust(x, GY, 5 + 8 * k | 0, 0, 6); }; // chạm đất dạng 1: chỉ bụi và rung, không gai
+  const no = (x, k) => { shake = Math.max(shake, 8 + 10 * k); punch(.03 + .03 * k, 10, x, GY - 40); dust(x, GY, 5 + 8 * k | 0, 0, 6); BOPHIM.bung(x, GY - 28, 66 + 62 * k, me.form === 1 ? ['#dff6ff', '#2f86c8'] : ['#ff3a3a', '#5a0a10'], me.form === 1 ? 'nuoc' : 'hu'); }; // chạm đất dạng 1: chỉ bụi và rung, không gai
   // cột nước: thân mờ thuôn lên, một vệt sáng giữa, bọt li ti
   const cot = (x, h, w, t) => { if (h < 6) return; const Q = Array.from({ length: 12 }, (_, i) => [x + Math.sin(i * .5 + t * .45) * 1.8 * i / 11, GY + 2 - i / 11 * h]); dong(Q, u => w * (1 - u ** 1.6 * .86) * (.93 + .07 * Math.sin(u * 9 + t * .6)) + .6, AQUA, 1); g.fillStyle = AQUA.w; g.globalAlpha = .7; for (let i = 0; i < 7; i++) { const q = (t * .035 + i * .143) % 1; cell(x + Math.sin(i * 2.6 + t * .1) * w * .7 * (1 - q), GY - q * h, i % 2 ? 2 : 3, AQUA.w); } g.globalAlpha = 1; };
   const phun = (x, n, C, h = 5) => drops(x, GY - 10, n, C, 0, -1.4, h, 30);
@@ -65,7 +65,7 @@
       [9, k => ({ torso: -20 - k * .6, head: 10, aF: 166, fF: 184 + k, aB: 20, fB: 80, fist: 1, palm: 0, y: -k * 1.6, ...NGA }), { say: 'Dậy sóng.', fn: () => waterSfx(.8) }],
       [24, k => ({ torso: 74 - Math.max(0, k - 14) * .8 + (k < 12 ? Math.sin(k * 2.2) * 1.6 : 0), head: -44, aF: -58, fF: -56, aB: -176, fB: -150, x: 16, y: 0, fist: 1, palm: 0, ...GOI }), { dam: 1, fn(a) { const f = a.face, x0 = a.x; let got = 0; thud(1); burstSfx(); no(x0 + 40 * f, .6); splash(x0 + 40 * f, GY - 4, 90, AQUA, 10, .18);
         [[4, 125, 150], [10, 345, 185], [16, 565, 220]].forEach(([t0, d, h]) => { const x = x0 + d * f; add(t0 + 26, t => { const q = t - t0; if (q < -4) return; if (q < 0) { g.globalAlpha = .5; g.fillStyle = AQUA.a; g.beginPath(); g.ellipse(x, GY, 100, 8, 0, 0, 6.3); g.fill(); g.globalAlpha = 1; return; } const k = ease(Math.min(1, (q + 1) / 5)) * Math.min(1, (26 - q) / 14); for (const s of [-1, 1, 0]) cot(x + s * 54, h * k * (s ? .58 : 1), s ? 22 : 38, q + s * 5); },
-          t => { if (t !== t0) return; burstSfx(); shake = Math.max(shake, 13); phun(x, 14, AQUA, 7); dust(x, GY, 5, f, 6); if (got || !gan(x, 116, 165)) return; phaDo(dm); if (trung(a, 172, { kind: 'launch', kb: 4 })) { got = 1; if (dm.hp > 0) fling(dm, 3.5 * f, 13); } }); }); } }],
+          t => { if (t !== t0) return; burstSfx(); shake = Math.max(shake, 13); BOPHIM.bung(x, GY - 26, 78, ['#dff6ff', '#2f86c8'], 'nuoc'); phun(x, 14, AQUA, 7); dust(x, GY, 5, f, 6); if (got || !gan(x, 116, 165)) return; phaDo(dm); if (trung(a, 172, { kind: 'launch', kb: 4 })) { got = 1; if (dm.hp > 0) fling(dm, 3.5 * f, 13); } }); }); } }],
       [12, { torso: 34, head: -14, aF: 10, fF: 50, aB: -40, fB: 30, x: 6, fist: 1, palm: 0, ...CROUCH }]] },
     // W+I: tan khỏi mặt đất, hiện trên đầu địch rồi bổ cột nước xuống. Tốn 2 vạch
     vi: { n: 'Thiên Bộc Phá Thạch', gia: 200, air: 1, k: [
@@ -98,7 +98,7 @@
       [10, P(A2, 'sj', 0), { say: 'Nát!', dark: 60, fn(a) { roarSfx(); darkSmoke(a.x, GY - 30, 8); } }],
       [26, P(A2, 'sj', 1), { fn(a) { const x = dm.x; heavySfx(.9); thud(1); shake = 14; crack(a.x + 60 * a.face, false); jolt(.04, 90, 7);
         add(9, t => { const k = t / 9; for (const [w, h, c] of [[78, 9, BK], [66, 6, RED], [40, 2.5, WHITE]]) { g.fillStyle = c; g.beginPath(); g.ellipse(x, GY, w * (.4 + .6 * k), h, 0, 0, 6.3); g.fill(); } }, t => { if (t !== 8) return;
-          heavySfx(.6); thud(1); shake = 26; flash = 4; jolt(.1, 90, 16, 420); impactFrame(x, GY - 90, 90); quake(x, 170, 1); embers(x, GY - 20, 24, 0, -1.2, 11);
+          heavySfx(.6); thud(1); shake = 26; flash = 4; jolt(.1, 90, 16, 420); impactFrame(x, GY - 90, 90); BOPHIM.bung(x, GY - 44, 130, ['#ff3a3a', '#5a0a10'], 'hu'); quake(x, 170, 1); embers(x, GY - 20, 24, 0, -1.2, 11);
           add(24, t => { const k = Math.min(1, (t + 2) / 4), w = clamp((24 - t) / 17, 0, 1), y = GY - 380 * k; for (const [m, c] of [[1, BK], [.74, '#8e1018'], [.5, RED], [.17, WHITE]]) poly([[x - 66 * w * m, GY + 3], [x - 40 * w * m, y + 50], [x - 14 * w * m, y - 20 * m], [x + 20 * w * m, y + 24], [x + 44 * w * m, y + 60], [x + 66 * w * m, GY + 3]], c); for (let i = 0; i < 6; i++) { const s = i % 2 ? 1 : -1, h = (90 - i * 9) * w; poly([[x + s * (50 + i * 13), GY + 2], [x + s * (66 + i * 17), GY - h], [x + s * (64 + i * 13), GY + 2]], i % 3 ? BK : RED); } });
           if (gan(x, 88, 330)) { phaDo(dm); if (trung(a, 214, { kind: 'launch', kb: 3 })) { a.hs = 9; if (dm.hp > 0) fling(dm, 3 * a.face, 14.5); } } }); } }],
       [16, P(A2, 'sj', 2)]] }

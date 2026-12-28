@@ -49,7 +49,7 @@
   };
   const noAn = (a, d = 34) => {
     const n = soAn(a), v = foe(a); a.anHK = 0; if (!n) return; const [x, y] = nguc(v); add(46, t => { if (t > 3) chu('ẤN NỔ ×' + n, x, y - 96 - t * .5, t % 6 < 3 ? '#ffffff' : SANG, 17); });
-    for (let i = 0; i < n; i++) { const k = -.9 + i * .9, t0 = 4 + i * 5; add(t0 + 13, t => { const z = t - t0; if (z < 0) return; const [cx, cy] = nguc(v), u = ease(Math.min(1, (z + 1) / 3)), w = 1 - clamp((z - 3) / 9, 0, 1); ve(q => { khe(q, cx, cy, k, 120 * u, 17 * w, t); khe(q, cx, cy, k + 1.571, 70 * u, 11 * w, t); }); }, t => { if (t === t0 + 1 && v.hp > 0) { trung(a, d, { tu: v.x - 10 * a.face }); shake = Math.max(shake, 14); const [cx, cy] = nguc(v); manh(cx, cy, 7, 0, 1); } }); }
+    for (let i = 0; i < n; i++) { const k = -.9 + i * .9, t0 = 4 + i * 5; add(t0 + 13, t => { const z = t - t0; if (z < 0) return; const [cx, cy] = nguc(v), u = ease(Math.min(1, (z + 1) / 3)), w = 1 - clamp((z - 3) / 9, 0, 1); ve(q => { khe(q, cx, cy, k, 120 * u, 17 * w, t); khe(q, cx, cy, k + 1.571, 70 * u, 11 * w, t); }); }, t => { if (t === t0 + 1 && v.hp > 0) { trung(a, d, { tu: v.x - 10 * a.face }); shake = Math.max(shake, 14); const [cx, cy] = nguc(v); manh(cx, cy, 7, 0, 1); BOPHIM.bung(cx + (i - 1) * 16, cy, 60, [SANG, TIM], 'hu', { air: 1 }); } }); }
   };
 
   /* ---------- J J J: cú kết để lại vết rách, vết rách nổ sau một nhịp ---------- */
@@ -202,7 +202,7 @@
       if (t === THO + 2) shake = Math.max(shake, 12); if (t === CHUP + 3) { shake = Math.max(shake, 16); if (v.hp > 0 && v.an !== 'dash' && gan(X, 82, 210, v) && trung(a, 40, { tu: X, kb: 0 })) { bat = 1; stop = 4; dust(X, GY, 8, 0, 9); } else hut = 1; }
       if (bat && !xong && v.hp > 0) { giu(v); v.x = X; v.alt = nang(t); v.slide = 0; if (BOP.includes(t)) { trung(a, 42, { tu: X, kb: 0 }); shake = Math.max(shake, 15); stop = 3; const [cx, cy] = nguc(v); manh(cx, cy, 6, 0, .9); } }
       if (bat && !xong && t >= SIET && t < NAT) { shake = Math.max(shake, 4 + 11 * (t - SIET) / (NAT - SIET)); if (t === SIET + 4) { stop = 3; flash = 2; } if (t % 4 === 0) { const [cx, cy] = nguc(v); manh(cx, cy, 2, 0, .8); } }
-      if (t === NAT && bat && !xong) { xong = 1; flash = 7; stop = 8; shake = 42; v.alt = nang(t); const [cx, cy] = nguc(v); manh(cx, cy, 34, 0, 2); trung(a, 90, { tu: X - f, kb: 0 }); trung(a, 160, { kind: 'launch', kb: 6, tu: X - f }); noAn(a); }
+      if (t === NAT && bat && !xong) { xong = 1; flash = 7; stop = 8; shake = 42; v.alt = nang(t); const [cx, cy] = nguc(v); BOPHIM.bung(cx, cy, 155, [SANG, TIM], 'hu', { air: 1 }); manh(cx, cy, 34, 0, 2); trung(a, 90, { tu: X - f, kb: 0 }); trung(a, 160, { kind: 'launch', kb: 6, tu: X - f }); noAn(a); }
     });
   };
   const tinhVi = a => { // sao chổi ba nhát: người tan thành trời sao, xuyên qua địch, vòng lên bổ chéo ngược lại, rồi xuyên thêm nhát cuối

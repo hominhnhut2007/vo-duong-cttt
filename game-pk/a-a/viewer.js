@@ -174,7 +174,7 @@ function fling(tg, vx, vy, { bounces = 2 } = {}) {
 const key = {};
 const M1 = [['J', 'j', 'Đánh thường (xa thì bắn)'], ['W+J', 'wj', 'Thượng Cước'], ['S+J', 'sj', 'Quét Trụ'], ['K J', 'kj', 'Đạp Xuống'], ['J+K', 'tf', 'Biến hình'], ['L', 'dash', 'Lướt Né'], ['', 'hit', 'Trúng đòn'], ['', 'launch', 'Văng, ngã, dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
 const M2 = [['J', 'j', 'Đánh thường (xa thì bắn)'], ['W+J', 'wj', 'Lôi Cước Thăng Thiên'], ['S+J', 'sj', 'Lôi Quét'], ['K J', 'kj', 'Lôi Đạp'], ['L', 'dash', 'Lôi Bộ'], ['', 'hit', 'Trúng đòn'], ['', 'launch', 'Văng, ngã, dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
-const SP = ['u', 'wu', 'su'], XA = 190; // J khi địch xa hơn XA thì bắn
+const SP = ['u', 'wu', 'su'], TAM_BAN = 190; // J khi địch xa hơn TAM_BAN thì bắn
 function go(n) { buf = null; me.play(n); $('name').textContent = me.set()[n].n || ''; }
 function canCancel(n) { if (me.chain.includes(n)) return false; return /^j[\dr]$|^sj$/.test(me.an) && me.landed && (n === 'dash' || n === 'wj' || BIG.includes(n)); }
 const aim = () => { if (Math.abs(dm.x - me.x) > 20) me.face = dm.x > me.x ? 1 : -1; };
@@ -183,7 +183,7 @@ function act(n) {
   if (cut || over || ult) return; const free = FREE.includes(me.an);
   if (n === 'tf') return free || canCancel('i') ? transform() : undefined;
   if (n === 'j') {
-    const m = /^j(\d)$/.exec(me.an), xa = Math.abs(dm.x - me.x) > XA; if (me.an === 'jump') return go('kj');
+    const m = /^j(\d)$/.exec(me.an), xa = Math.abs(dm.x - me.x) > TAM_BAN; if (me.an === 'jump') return go('kj');
     if (key.W && (free || canCancel('wj'))) n = 'wj'; else { if (m) { if (+m[1] < 4) buf = 'j' + (+m[1] + 1); return; } if (me.an === 'jr') { buf = xa ? 'jr' : 'j1'; return; } if (free) { me.ult = 1; aim(); go(xa ? 'jr' : 'j1'); } return; }
   }
   if (!free && !canCancel(n) || !me.set()[n]) return; me.ult = 1; if (free) { if (n !== 'dash') aim(); } else { settle(); me.chain = [...me.chain, n]; }

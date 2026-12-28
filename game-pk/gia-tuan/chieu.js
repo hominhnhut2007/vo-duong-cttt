@@ -36,7 +36,7 @@
           if (t === 12) { got = gan(x0, 110, 200) && trung(a, 24) ? 1 : 0; thud(.8); shake = 14; }
           if (t >= 18 && t < 78 && (t - 18) % 10 === 7) { const m = M[(t - 18) / 10 | 0]; turnCube(C, m[0], m[1], m[2]); thud(.5); shake = 8; if (got) trung(a, 17); }
           if (got && t < 88 && v.hp > 0) { giu(v); v.x = lerp(v.x, x0, .3); v.alt = lerp(v.alt, 48, .2); }
-          if (t === 88) { flash = 11; stop = 6; shake = 28; thud(1); vo(x0, Y0, 34, 1.5); burstFx(x0, Y0, 190); punch(.1, 20, x0, Y0); if (got && v.hp > 0) { trung(a, 218, { kind: 'launch', kb: 6 }); fling(v, 8 * a.face, 12); } }
+          if (t === 88) { flash = 11; stop = 6; shake = 28; thud(1); vo(x0, Y0, 34, 1.5); BOPHIM.bung(x0, Y0, 155, PAL.rub, 'khoi', { air: 1, bits: RC }); punch(.1, 20, x0, Y0); if (got && v.hp > 0) { trung(a, 218, { kind: 'launch', kb: 6 }); fling(v, 8 * a.face, 12); } }
         });
       } }],
       [18, P(A1, 'i', 3, { x: 0 })]] }

@@ -43,11 +43,12 @@ const WALL = 12; // hai võ sinh đi được tới cách mép màn hình bấy 
 const LAP = 120; // mọi chiêu đều hồi chừng này khung (2 giây) kể từ lúc chiêu đó xong, không nhân vật nào được miễn; đổi sang chiêu khác thì chờ 0,75 giây
 const DAY = 19; // đứng dậy sau khi ngã: bất tử đủ 18 khung (0,3 giây), khung đầu trừ ngay lúc đứng dậy, dùng chung đồng hồ brk với phá combo
 const GLUE = `
+;const IDNV = '$ID';
 ;hurt = (a, spec, tag, otg) => REF(SIDE, a, spec, tag, otg);
 buttons = () => {}; panel = () => {};
 hud = () => HUD();
 stepPower = () => { if (me.hurtT) me.hurtT--; if (me.slide) { me.x = clamp(me.x + me.slide, ${WALL}, W - ${WALL}); me.slide *= .8; if (Math.abs(me.slide) < .4) me.slide = 0; else if (T % 3 === 0) dust(me.x, GY, 2, -Math.sign(me.slide), 5); } if (cam.t > 0) cam.t--; };
-{ const go0 = go; go = n => { const G = me.goX = me.goX || {}; G[n] = G.cuoi = datX(me); me.goId = (me.goId || 0) + 1; go0(n); }; BOPHIM.AOE = AOE; } // nhớ chỗ đứng lúc ra chiêu, xem tamNgam()
+{ const go0 = go; go = n => { const G = me.goX = me.goX || {}; G[n] = G.cuoi = datX(me); me.goId = (me.goId || 0) + 1; go0(n); }; BOPHIM.AOE = AOE; BOPHIM.id = IDNV; } // nhớ chỗ đứng lúc ra chiêu, xem tamNgam()
 { const goi0 = BOPHIM.goi; BOPHIM.goi = f => { const n = BOPHIM.chieu(), q = goi0(f), o = me ? tamXa(me, n, ult || cut) : null, r = XA + (coNgam({ id: '$ID', me: () => me }, n) ? 60 : 0) /* chiêu tự ngắm: đủ chỗ cho cột sét, vụ nổ đứng ngay mép tầm */; if (o !== null) q.mep = () => ult || cut ? null : [Math.min(o - CAM - r, me.x - FRAME - AOE), Math.max(o - CAM + r, me.x - FRAME + AOE)]; return q; }; } // hiệu ứng của mọi đòn tan ở mép tầm, xem VIEW.draw
 const LOADED = IMG.addEventListener ? new Promise(ok => IMG.addEventListener('load', ok)) : 0; // chạy sau trình nghe của rig, nên lúc này các mảnh ảnh đã cắt xong
 return {
@@ -341,7 +342,7 @@ async function loadChar(id, slot) {
     : id === 'apollo' ? "\n;route = (a = me) => a.form === 1 && a.ctx >= 100 ? { id: 'ctx', cost: 0 } : null;" // Apollo: thanh Giận đầy vì bị đánh, không tốn năng lượng
     : "\n;route = (a = me) => a.form === 1 && a.en >= 300 ? { id: 'ap', cost: 300 } : null;"; // người khác: đầy 3 vạch năng lượng mới biến hình, tốn cả 3
   const hinh = [], ANH = hinhChac(hinh); // mọi hình nhân vật tạo ra đều được ghi lại, để chờ đủ rồi mới vào trận
-  const make = new Function('document', 'addEventListener', 'requestAnimationFrame', 'REF', 'HUD', 'SIDE', 'VIEW', 'Image', src + '\n' + TRAITS[id] + ROUTE + MOTION_GLUE.replace('$ID', id) + GLUE.replace('$ID', id));
+  const make = new Function('document', 'addEventListener', 'requestAnimationFrame', 'REF', 'HUD', 'SIDE', 'VIEW', 'Image', src + '\n' + TRAITS[id] + ROUTE + MOTION_GLUE.replace('$ID', id) + GLUE.replaceAll('$ID', id));
   const api = make(fakeDoc, () => { }, () => { }, referee, hud, slot, VIEW, ANH);
   api.id = id; api.label = c.name; api.slot = slot; api.ai = { cool: 30, guard: 0, dx: 0 };
   await Promise.all(hinh.filter(i => i.src).map(i => i.nap())); // không chỉ IMG: thiếu hình phụ thì dạng 2 tàng hình, Lê Khôi mất đầu

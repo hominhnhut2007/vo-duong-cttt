@@ -36,3 +36,10 @@ Lấy dáng chạy hiện tại làm chuẩn (mẫu tham khảo: Run và Sprint 
 - `dau/arena.js` tự chặn cả hai phần đó (`quaXa()` cho sát thương, `f.mep` trong `VIEW.draw` cho hình), chiêu mới không phải khai gì. Hiệu ứng phủ kín màn (nền tối, tên chiêu) thì đặt `rong = 1` để khỏi bị cắt. Đòn nào tạm đổi `a.x` để nổ ở chỗ khác thì ghi chỗ đứng thật vào `a.that`.
 - `THANG` trong `dau/arena.js` là danh sách đạn và cú lao bay thẳng, chiêu tự thân: không bị bẻ hướng ngắm và không bị giới hạn diện rộng, nhưng vẫn tan ở 240 px. Chỉ cảnh ultimate (đại tuyệt chiêu có cảnh phim) không tính tầm.
 - Kiểm tra khi thêm hoặc sửa chiêu: mở sân đấu, dán lần lượt `await import('./choang.test.js')`, `await import('./hoi.test.js')`, `await import('./tam.test.js')` vào console (tải lại trang giữa mỗi bài), đều phải ra 0 vi phạm.
+
+### Vụ nổ (mọi nhân vật)
+
+- Dùng chung một bộ: `shared/no.js`. `blast()`, `BOPHIM.no()`, `dome()` của từng người đã nối sẵn vào đó; chiêu mới gọi `BOPHIM.bung(x, y, cỡ, màu, chất nổ, { air, up, dy })`, đừng tự vẽ quả cầu lửa riêng.
+- Mỗi người một chất nổ (`CUA`): lửa, điện, nước, băng, khối lỗi, rubik, sao, mặt trời, đất cát, mực, kim loại, hư không. Nhân vật mới thì khai thêm vào `CUA`.
+- `bung()` chỉ có hình và tiếng: rung, sát thương, hất văng chiêu tự lo. Không gọi `Math.random` trong `no.js`. Cỡ tự chặn ở 160 px ngoài cảnh ultimate.
+- Đừng đặt hằng cấp ngoài cùng của nhân vật trùng tên với hằng của sân đấu (`CAM`, `XA`, `AOE`, `FRAME`, `LAP`, `VIEW`): trùng là vùng vẽ bị tính sai, hiệu ứng mất sạch.

@@ -158,7 +158,7 @@
       if (t >= 14 && t < VO) { if (!bat) return; giu(v); v.x = lerp(v.x, cx, .3); v.alt = lerp(v.alt, 76, .16); cy = lerp(cy, GY - 74 - v.alt, .3); }
       const gap = t < 24 ? 3 : t < 36 ? 2 : 1; if (t >= 13 && t < CHOT - 4 && t % gap === 0) { const i = k * 4 % N, K1 = KE[i]; k++; D.push({ t, k: k & 3, v: rnd(-3, 3), x: K1[0], y: K1[1], ex: -K1[0] * .1 + rnd(-14, 14), ey: -K1[1] * .1 + rnd(-24, 24) }); if (D.length > 6) D.shift(); }
       if (t >= 16 && t < CHOT && t % 4 === 0) { trung(a, 10); shake = Math.max(shake, 7 + (t >> 3)); BOPHIM.cham(cx + rnd(-22, 22), cy + rnd(-34, 34), 34, rnd(-1, 1) > 0 ? 1 : -1, '#c79bff'); }
-      if (t === VO) { no = 1; stop = 6; shake = 26; keu('dap', { v: 1, p: .5, x: cx }); punch(.09, 14, cx, cy); BOPHIM.cham(cx, cy, 74, f, '#c79bff'); trung(a, 168, { kind: 'launch', kb: 9 }); }
+      if (t === VO) { no = 1; stop = 6; shake = 26; keu('dap', { v: 1, p: .5, x: cx }); punch(.09, 14, cx, cy); BOPHIM.bung(cx, cy, 118, PAL.chu, 'hu', { air: cy < GY - 60 }); trung(a, 168, { kind: 'launch', kb: 9 }); }
     });
   };
 
@@ -201,7 +201,7 @@
       if (t === 37 && bat) { trung(a, 34, { tu: X - f * 30 }); shake = 10; keu('gong', { v: .8, x: X }); BOPHIM.cham(...nguc(v), 40, f, '#c79bff'); }
       if (t === PHUN) { shake = 26; flash = 6; keu('no', { v: 1, p: .8, x: X }); keu('gamquy', { v: 1, p: .9, x: X }); punch(.08, 16, X, GY - 120); Z = X - 34 * f; }
       if (t >= PHUN && t < NO) { shake = Math.max(shake, 11); Z = clamp(lerp(X - 34 * f, X + (bat ? 96 : 24) * f, ease((t - PHUN) / (NO - PHUN))), 40, W - 40); if (t % 4 === 0) dust(Z, GY, 6, f, 10); if (bat && v.hp > 0) { giu(v); v.x = lerp(v.x, clamp(Z, 30, W - 30), .5); v.alt = lerp(v.alt, 8, .3); if (t === 55 || t === 61) trung(a, 34, { tu: Z - f * 40 }); } }
-      if (t === NO) { Z = clamp(Z, 60, W - 60); shake = 24; stop = 4; punch(.08, 14, Z, GY - 80); crack(Z, 1); dust(Z, GY, 18, 0, 13); BOPHIM.cham(Z, GY - 60, 70, f, '#c79bff'); if (bat) { v.alt = 1; trung(a, 139, { kind: 'launch', kb: 9, tu: Z - f * 40 }); } else if (gan(Z, 100, 150, v)) trung(a, 80, { kind: 'launch', kb: 7, tu: Z - f * 40 }); bat = 0; } // chụp hụt mà địch vẫn đứng trong vùng nổ thì dính nhát nhẹ hơn
+      if (t === NO) { Z = clamp(Z, 60, W - 60); shake = 24; stop = 4; punch(.08, 14, Z, GY - 80); crack(Z, 1); dust(Z, GY, 18, 0, 13); BOPHIM.bung(Z, GY - 46, 155, PAL.chu, 'hu'); if (bat) { v.alt = 1; trung(a, 139, { kind: 'launch', kb: 9, tu: Z - f * 40 }); } else if (gan(Z, 100, 150, v)) trung(a, 80, { kind: 'launch', kb: 7, tu: Z - f * 40 }); bat = 0; } // chụp hụt mà địch vẫn đứng trong vùng nổ thì dính nhát nhẹ hơn
     });
   };
 

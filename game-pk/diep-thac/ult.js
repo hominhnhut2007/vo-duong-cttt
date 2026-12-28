@@ -22,6 +22,7 @@ function lac(x, y, s, f, rot, t, al = 1, shade = null) {
 }
 // Nổ mủ: giọt hồng vàng văng ra, vòng xung kích, vệt loang dưới đất.
 function pus(x, y, pow = 1) {
+  if (pow >= 1.4) BOPHIM.bung(x, y, 80 * pow, ['#ffb0b4', '#a8434f'], 'nuoc', { air: y < GY - 60 });
   const p = Array.from({ length: Math.round(16 * pow) }, () => [rnd(-6, 6) * pow, rnd(-10, 2) * pow, rnd(2.5, 6) * Math.sqrt(pow)]);
   add(42, t => {
     if (t < 12) { ring(x, y, 12 + t * 9 * pow, Math.max(1, 7 - t / 2), '#ff9aa2'); disc(x, y, Math.round((30 - t * 2.4) * pow), t < 4 ? '#fff6e0' : '#e06a72'); }
@@ -665,7 +666,7 @@ function fire3(a, e, tg, f, X, Y) {
     let done = 0;
     add(300, () => { }, function (t) { // khiên vỡ thì nổ, gây sát thương quanh người
       if (done) return; if (!(a.shieldT > T)) { done = 1; return; }
-      if (a.shieldBreak) { done = 1; a.shieldT = 0; a.shieldBreak = 0; flash = 6; shake = 12; sfx('pop'); add(20, q => { ring(a.x, GY - 100, 20 + q * 10, Math.max(1, 10 - q / 2), '#ffe68a'); }); hurt(a, [50, 180, 14, 'launch', 1]); if (a === me) say('Khiên vỡ!', 50); }
+      if (a.shieldBreak) { done = 1; a.shieldT = 0; a.shieldBreak = 0; flash = 6; shake = 12; sfx('pop'); BOPHIM.bung(a.x, GY - 90, 130, ['#ffe68a', '#c8882a'], 'kim', { air: 1 }); hurt(a, [50, 180, 14, 'launch', 1]); if (a === me) say('Khiên vỡ!', 50); }
     });
   }
   if (e.ult3 && a === me) startUlt3(a);

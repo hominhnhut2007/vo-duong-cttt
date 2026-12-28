@@ -64,7 +64,7 @@
             dang(a, { ...runPose(t * 2.1), torso: 26, head: -14, y: 0 }); if (u < 1) return; dang(a, DAP); return 1; } });
       } }],
       [9, DAP, { fn(a) { const f = a.face, [x, y] = footAt(DAP, a.x, a.alt, f).foot; a.vy = 3.6; thud(.7); if (gan(x, 70, 260) && Math.abs((dm.alt || 0) + 62 - a.alt) < 90 && trungO(a, 138, { kind: 'down', kb: 5, tu: a.x - 20 * f }, x, y, f > 0 ? .5 : 2.64)) { shake = 8; stop = Math.max(stop, 3); }
-        embers(x, y, 24, f > 0 ? .3 : 2.84, 1.1, 8); add(13, t => { const k = 1 - t / 13; for (let i = 0; i < 9; i++) { const q = i * .698, l = 10 + t * 3.4; tongue(x + Math.cos(q) * l, y + Math.sin(q) * l * .8, 26 * k, 8 * k + 1, t + i * 3); } if (t < 5) disc(x, y, 11 - t * 2, LUA[t < 3 ? 0 : 1]); }); } }], // ngòi cháy tới nơi: nổ một chùm lửa ở mũi chân
+        BOPHIM.bung(x, y, 84, [LUA[1], LUA[2]], 'lua', { air: y < GY - 50 }); embers(x, y, 24, f > 0 ? .3 : 2.84, 1.1, 8); add(13, t => { const k = 1 - t / 13; for (let i = 0; i < 9; i++) { const q = i * .698, l = 10 + t * 3.4; tongue(x + Math.cos(q) * l, y + Math.sin(q) * l * .8, 26 * k, 8 * k + 1, t + i * 3); } if (t < 5) disc(x, y, 11 - t * 2, LUA[t < 3 ? 0 : 1]); }); } }], // ngòi cháy tới nơi: nổ một chùm lửa ở mũi chân
       [12, { ...AIR, ...POCK }]] },
 
     /* K+I: hai sợi tơ móc hai mép sân, kéo lùi căng như ná, buông ra thành viên đạn gai */
