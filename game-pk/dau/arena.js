@@ -22,7 +22,7 @@ const SIDES = [];
 /* luật trận: % máu từng bên và thời gian mỗi hiệp, chỉnh trong Cài đặt, nhớ trên máy này.
  * Thanh máu luôn là 1000 điểm (mọi chiêu hồi máu, mốc máu thấp viết theo số đó); % máu đổi bằng cách chia sát thương nhận vào. */
 const HP_STEPS = [25, 50, 75, 100, 125, 150, 200, 250, 300, 400, 500], SEC_STEPS = [20, 30, 45, 60, 99, 120, 150, 180, 240, 300, 0]; // 0: không giới hạn
-const RULES = { hp: [100, 100], sec: 99, may: 0 }; // may: 0 máy như thường lệ, 1 bot tự học (bot-hoc.js)
+const RULES = { hp: [100, 100], sec: 99, may: 0 }; // may: 0 máy như thường lệ, 1 super master (bot-hoc.js)
 const MAU = 2; // độ trâu chung: 100% máu chịu được 1000 × MAU sát thương. Tăng số này thì hiệp đấu dài ra, thanh máu và mọi mốc hồi máu giữ nguyên
 const matMau = (dmg, slot) => dmg * 100 / (RULES.hp[slot] * (window.MAU || MAU));
 try { const r = JSON.parse(localStorage.getItem('ctttLuat')) || {}; [0, 1].forEach(i => { if (r.hp && HP_STEPS.includes(r.hp[i])) RULES.hp[i] = r.hp[i]; }); if (SEC_STEPS.includes(r.sec)) RULES.sec = r.sec; if (r.may) RULES.may = 1; } catch (e) { }
@@ -1057,7 +1057,7 @@ function uiKey0(code, who) {
   return false;
 }
 let optSel = 0;
-const OPTS = [...RULE_ROWS.map(([n, f, get]) => [n + (n === 'Thời gian' ? ' mỗi hiệp' : ''), d => { f(d); saveRules(); }, get, 1]), ['Máy đấu', () => { RULES.may = RULES.may ? 0 : 1; saveRules(); }, () => RULES.may ? 'BOT TỰ HỌC' : 'MẶC ĐỊNH', 1], ['Xem chậm (luyện tập)', () => { slowMo = !slowMo; }, () => slowMo], ['Âm lượng', d => window.AM && AM.step(d), () => window.AM ? AM.volume : '—', 1], ['Nhạc nền', d => window.AM && AM.stepNhac(d), () => window.AM ? AM.nhacTo : '—', 1], ['Khán giả, tiếng nền của sân', () => window.AM && AM.fans(), () => window.AM && !!AM.cfg.crowd], ['Vẽ nhanh cho máy yếu', () => { STYLE.fast = !STYLE.fast; }, () => !!STYLE.fast],
+const OPTS = [...RULE_ROWS.map(([n, f, get]) => [n + (n === 'Thời gian' ? ' mỗi hiệp' : ''), d => { f(d); saveRules(); }, get, 1]), ['Máy đấu', () => { RULES.may = RULES.may ? 0 : 1; saveRules(); }, () => RULES.may ? 'SUPER MASTER' : 'MẶC ĐỊNH', 1], ['Xem chậm (luyện tập)', () => { slowMo = !slowMo; }, () => slowMo], ['Âm lượng', d => window.AM && AM.step(d), () => window.AM ? AM.volume : '—', 1], ['Nhạc nền', d => window.AM && AM.stepNhac(d), () => window.AM ? AM.nhacTo : '—', 1], ['Khán giả, tiếng nền của sân', () => window.AM && AM.fans(), () => window.AM && !!AM.cfg.crowd], ['Vẽ nhanh cho máy yếu', () => { STYLE.fast = !STYLE.fast; }, () => !!STYLE.fast],
   ['Trả máu và thời gian về mặc định', () => { RULES.hp = [100, 100]; RULES.sec = 99; saveRules(); }, () => 'J', 2]];
 function panel(x, y, w, h, on) { // khung gỗ sơn mài viền vàng, bốn góc đóng đinh
   ctx.fillStyle = '#14090e'; ctx.fillRect(x - 3, y - 3, w + 6, h + 6); ctx.fillStyle = on ? '#ffe04a' : '#c79a3a'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = '#2c1118'; ctx.fillRect(x + 1, y + 1, w - 2, h - 2); ctx.fillStyle = '#421a20'; ctx.fillRect(x + 1, y + 1, w - 2, 2);
