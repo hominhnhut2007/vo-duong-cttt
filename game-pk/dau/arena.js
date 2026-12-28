@@ -1057,7 +1057,7 @@ function uiKey0(code, who) {
   return false;
 }
 let optSel = 0;
-const OPTS = [...RULE_ROWS.map(([n, f, get]) => [n + (n === 'Thời gian' ? ' mỗi hiệp' : ''), d => { f(d); saveRules(); }, get, 1]), ['Máy đấu', () => { RULES.may = RULES.may ? 0 : 1; saveRules(); }, () => RULES.may ? 'BOT TỰ HỌC' : 'MẶC ĐỊNH', 1], ['Xem chậm (luyện tập)', () => { slowMo = !slowMo; }, () => slowMo], ['Âm lượng', d => window.AM && AM.step(d), () => window.AM ? AM.volume : '—', 1], ['Nhạc nền', d => window.AM && AM.stepNhac(d), () => window.AM ? AM.nhacTo : '—', 1], ['Tiếng khán giả', () => window.AM && AM.fans(), () => window.AM && !!AM.cfg.crowd], ['Vẽ nhanh cho máy yếu', () => { STYLE.fast = !STYLE.fast; }, () => !!STYLE.fast],
+const OPTS = [...RULE_ROWS.map(([n, f, get]) => [n + (n === 'Thời gian' ? ' mỗi hiệp' : ''), d => { f(d); saveRules(); }, get, 1]), ['Máy đấu', () => { RULES.may = RULES.may ? 0 : 1; saveRules(); }, () => RULES.may ? 'BOT TỰ HỌC' : 'MẶC ĐỊNH', 1], ['Xem chậm (luyện tập)', () => { slowMo = !slowMo; }, () => slowMo], ['Âm lượng', d => window.AM && AM.step(d), () => window.AM ? AM.volume : '—', 1], ['Nhạc nền', d => window.AM && AM.stepNhac(d), () => window.AM ? AM.nhacTo : '—', 1], ['Khán giả, tiếng nền của sân', () => window.AM && AM.fans(), () => window.AM && !!AM.cfg.crowd], ['Giọng hô, người xướng trận', () => window.AM && AM.noi(), () => window.AM && !!AM.cfg.giong], ['Vẽ nhanh cho máy yếu', () => { STYLE.fast = !STYLE.fast; }, () => !!STYLE.fast],
   ['Trả máu và thời gian về mặc định', () => { RULES.hp = [100, 100]; RULES.sec = 99; saveRules(); }, () => 'J', 2]];
 function panel(x, y, w, h, on) { // khung gỗ sơn mài viền vàng, bốn góc đóng đinh
   ctx.fillStyle = '#14090e'; ctx.fillRect(x - 3, y - 3, w + 6, h + 6); ctx.fillStyle = on ? '#ffe04a' : '#c79a3a'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = '#2c1118'; ctx.fillRect(x + 1, y + 1, w - 2, h - 2); ctx.fillStyle = '#421a20'; ctx.fillRect(x + 1, y + 1, w - 2, 2);
@@ -1180,7 +1180,7 @@ function drawOverlay() {
     outlined('K quay lại', 400, y + h - 16, 11, '#a3a3ad', 'center');
   } else {
     outlined('CÀI ĐẶT', 400, y + 34, 18, '#ffe04a', 'center');
-    OPTS.forEach(([n, , get, kind], i) => { const yy = y + 64 + i * 25.5, on = i === optSel; if (on) { ctx.fillStyle = 'rgba(255,200,74,.15)'; ctx.fillRect(x + 20, yy - 18, w - 40, 25); }
+    OPTS.forEach(([n, , get, kind], i) => { const yy = y + 62 + i * 23.5, on = i === optSel; if (on) { ctx.fillStyle = 'rgba(255,200,74,.15)'; ctx.fillRect(x + 20, yy - 17, w - 40, 23); }
       outlined(n, x + 36, yy, 14, on ? '#ffe04a' : '#fff6e0'); const v = get();
       if (kind) outlined(kind === 1 && on ? '◀ ' + v + ' ▶' : v, x + w - 36, yy, 14, on ? '#ffe04a' : '#9fe8ff', 'right'); else outlined(v ? 'BẬT' : 'TẮT', x + w - 36, yy, 14, v ? '#7cff9a' : '#a3a3ad', 'right'); });
     outlined('W/S chọn · A/D hoặc J đổi · K quay lại · M tắt, mở tiếng', 400, y + h - 16, 11, '#a3a3ad', 'center');
@@ -1332,7 +1332,7 @@ function perf(ms, gap) {
 }
 /* khán giả theo sàn: võ đường, cổng trường đông; hẻm, cầu Rồng vừa; sân thượng ít; trên mây, giữa vịnh, ngoài vũ trụ thì không có ai */
 const FANS = { vo: 1, truong: .8, hem: .6, rong: .7, ktx: .4, pho: .3 };
-const hear = () => { if (window.AM && SIDES[1]) AM.watch(SIDES, { intro: introT, introLen: INTRO_LEN, seg: INTRO_SEG, over, round, train: mode === 'train', fans: FANS[MAPS[mapIdx].id] || 0, san: MAPS[mapIdx].id, nhac: { pho: 'danh2', ktx: 'danh2', server: 'danh2', truong: 'danh2', vutru: 'danh2' }[MAPS[mapIdx].id] || 'danh1' }); };
+const hear = () => { if (window.AM && SIDES[1]) AM.watch(SIDES, { intro: introT, introLen: INTRO_LEN, seg: INTRO_SEG, over, round, train: mode === 'train', fans: FANS[MAPS[mapIdx].id] || 0, san: MAPS[mapIdx].id, cuoi: wins[0] > 0 && wins[0] === wins[1] && !matchOver(), ketqua: !matchOver() ? '' : wins[0] === wins[1] ? 'x_hoa' : mode === 'cpu' && wins[1] > wins[0] ? 'x_lose' : 'x_win', nhac: { pho: 'danh2', ktx: 'danh2', truong: 'danh2', hem: 'danh2', server: 'danh3', vutru: 'danh3' }[MAPS[mapIdx].id] || 'danh1' }); };
 /* một lỗi lúc tính hay lúc vẽ không được làm đứng game: trả bút vẽ về ban đầu rồi chạy tiếp; lỗi lặp lại thì bỏ hết hiệu ứng đang có, vẫn lỗi thì nạp lại hai nhân vật */
 let loiLien = 0, onLien = 0; // số lỗi gần đây, số khung liền không lỗi
 function goLoi(e) {

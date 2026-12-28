@@ -46,8 +46,11 @@ Lấy dáng chạy hiện tại làm chuẩn (mẫu tham khảo: Run và Sprint 
 
 ### Âm thanh (mọi nhân vật)
 
-- Tiếng thu thật nằm ở `shared/tieng.js`, nhạc ở `shared/nhac/`, nguồn ghi trong `shared/nguon-tieng.md` (chỉ dùng CC0). `shared/am.js` phát tất cả; bảng `S` trong đó chỉ là tiếng dự phòng bằng code.
+- Tiếng thu thật nằm ở `shared/tieng.bin` (mục lục `tieng-muc.js`; `tieng.js` là bản cho mở trực tiếp từ file, ba tệp này phải đi cùng nhau), nhạc và tiếng nền sân ở `shared/nhac/`, nguồn ghi trong `shared/nguon-tieng.md` (chỉ dùng CC0). `shared/am.js` phát tất cả; bảng `S` trong đó chỉ là tiếng dự phòng bằng code.
 - Code nhân vật không tự tạo tiếng bằng dao động nữa: gọi `thud(lực)`, `whoosh()`, `zapSfx()`… hoặc `AM.play(tên, { v, x, p })`; `bo-phim.js` đã nối các hàm cũ sang tiếng thật. `thud(x, y, …)` của Duy Khương là hàm vẽ, không phải tiếng.
 - Nhân vật mới khai chất đòn vào `CHAT` (lớp phát khi trúng, theo từng dạng) và tiếng vung vào `VUNG` hoặc `VOICE_OF`. Vụ nổ tự có tiếng theo chất nổ (`n_<chất>`), chiêu đừng phát thêm `bum`.
 - Mỗi tiếng có hai, ba bản để không lặp y hệt; tiếng mới cũng vậy, đỉnh dưới 0 dB, phần cao 2,5–16 kHz đủ rõ để loa điện thoại nghe được.
 - Khoảng cách tối thiểu giữa hai lần phát khai ở `GAP`, tiếng nào làm nhạc nhỏ đi khai ở `NEP`.
+- Tiếng va chạm: mọi lớp phải dộng cùng lúc, đỉnh rơi trong khoảng 20 ms đầu; lệch nhau 20–30 ms là cú đấm nghe nhão.
+- Nhạc đánh nhau có hai lớp dài bằng nhau: `danhN.mp3` luôn chạy, `danhNb.mp3` (kèn, trống dồn) mở dần theo độ căng (`doCang`). Nhạc cụ phải đo cao độ rồi lên dây lại trước khi ghép, mẫu trong kho hay lệch.
+- Giọng hô: khai bộ giọng và độ trầm cho nhân vật mới ở `GIONG`. Sân mới: thêm `nhac/canh_<id>.mp3`, `COCANH`, tiếng vang `PHONG`, mặt sàn `MAT`.
