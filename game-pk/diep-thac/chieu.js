@@ -69,7 +69,20 @@
             if (t === 66) { trung(a, 126, { kind: 'launch', kb: 5 }); splash(x0, 30, 1.7); shake = 18; flash = 4; add(26, q => cot(x0, 300 * Math.min(1, q / 5) * Math.min(1, (26 - q) / 12), 34, q)); }
           });
       } }],
-      [12, P(A2, 'wu', 2)]] }
+      [12, P(A2, 'wu', 2)]] },
+    /* W+J: cá thác lác con vọt từ chân mình, đớp xuống chỗ địch đứng lúc gọi. Cá bay cầu vồng 26 khung: thấy cá thì bước ra là né được */
+    goi: { n: 'Cá Con Đớp', k: [
+      [8, P(A2, 'j3', 0, { x: 0 })],
+      [10, P(A2, 'j3', 1, { x: 0 }), { fn(a) {
+        const x0 = a.x + 20 * a.face, x1 = nguc()[0], f = Math.sign(x1 - x0) || 1; splash(x0, 6, .6);
+        add(26, t => {
+          const u = t / 26, x = lerp(x0, x1 + 50 * f, u), y = GY - Math.sin(u * Math.PI) * 140;
+          g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(f, 1); g.rotate((u - .5) * 1.8);
+          for (const [o, c] of [[2, '#1a1024'], [0, '#8f7850']]) { g.fillStyle = c; for (let i = -20; i <= 18; i++) { const w = Math.round(9 * Math.sin((i + 20) / 38 * Math.PI) ** .7) + o; g.fillRect(i, -w, 1, w * 2 + 1); } g.fillRect(-28 - o, -7 - o, 9 + o, 14 + o * 2); }
+          g.fillStyle = '#fff6c8'; g.fillRect(9, -4, 4, 4); g.fillStyle = '#1a1024'; g.fillRect(11, -4, 2, 3); g.fillStyle = '#d3cdb0'; g.fillRect(-12, 3, 24, 3); g.restore();
+        }, t => { if (t === 18 && !over && gan(x1, 70)) { trung(a, 100, { tu: x0 }); splash(x1, 6, .6); } });
+      } }],
+      [15, P(A2, 'j3', 2, { x: 0 })]] }
   });
 
   const VANG = '#ffd76a', MINT = '#7dffbf';

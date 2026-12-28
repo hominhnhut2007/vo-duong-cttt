@@ -36,17 +36,18 @@ function chay(dang, chuoi, xa, o = {}) { // bấm lần lượt cả chuỗi, đ
   }
   R.xong = k >= chuoi.length; R.mat = mau0 - m.hp; held.KeyD = held.ArrowDown = 0; return R;
 }
-const phim = (S, f) => ['j1', 'sj', 'dn', 'wj', 'u', 'wu', S.phu || 'su', 'i', 'wi', 'ku', 'ki', 'dash'].filter((n, i, L) => S[n] && L.indexOf(n) === i && !(n === 'sj' && S.dn && S.phu !== 'sj'));
+const phim = (S, f) => ['j1', 'sj', 'dn', 'wj', 'u', 'wu', S.phu || 'su', 'i', 'wi', 'ku', 'ki', 'goi', 'dash'].filter((n, i, L) => S[n] && L.indexOf(n) === i && !(n === 'sj' && S.dn && S.phu !== 'sj'));
+const RONG = window.RONG || 8; // mỗi bước dò giữ mấy chuỗi
 function doCombo(dang, dich, dau) { // từ mỗi đòn mở đầu thử nối mọi đòn, mỗi bước giữ vài chuỗi hay nhất
   const ra = [], O = { dich };
   for (const mo of dau) { let giu = [[mo]];
     for (let sau = 0; sau < 7 && giu.length; sau++) { const co = [];
       for (const nen of giu) for (const c of sau ? dau.concat('tiep').map(t => { const j = /^j(\d)$/.exec(nen[nen.length - 1]); return t === 'tiep' ? j && [...nen, 'j' + (+j[1] + 1)] : nen.includes(t) || t === 'j1' && j ? null : [...nen, t]; }).filter(Boolean) : [nen]) {
         const r = chay(dang, c, 80, O); if (r.xong && (sau ? r.du && r.lien > nen.d + 3 : r.d > 0)) co.push(Object.assign(c, { d: r.lien, v: r.v })); }
-      co.sort((x, y) => y.d - x.d); giu = co.slice(0, sau < 2 ? 4 : 3); for (const c of co.filter(c => !c.v && !giu.includes(c)).slice(0, 2)) giu.push(c);
+      co.sort((x, y) => y.d - x.d); giu = co.slice(0, RONG); for (const c of co.filter(c => !c.v && !giu.includes(c)).slice(0, RONG / 2)) giu.push(c); // giữ ít quá thì sát thương xê dịch chút là rớt mất chuỗi hay, máy đánh lúc giỏi lúc dở
       if (sau) for (const c of giu) ra.push([c.join(' '), Math.round(c.d), Math.round(c.v)]); } }
   ra.sort((x, y) => y[1] - x[1]); const G = [], dem1 = {}; // giữ gọn: mỗi đòn mở đầu, mỗi mức năng lượng vài chuỗi
-  for (const c of ra) { const k = c[0].split(' ')[0] + c[2]; if ((dem1[k] = (dem1[k] || 0) + 1) <= 4) G.push(c); } return G;
+  for (const c of ra) { const k = c[0].split(' ')[0] + c[2]; if ((dem1[k] = (dem1[k] || 0) + 1) <= RONG) G.push(c); } return G;
 }
 const so = (L, d) => L.map(x => Math.min(9, Math.round(9 * x / d))).join('');
 const cu = window.BANGCHIEU || {}; export const bang = { ...cu };

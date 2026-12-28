@@ -73,7 +73,7 @@ function hurt(a, spec, tag) {
   const soft = kind === 'soft'; if (soft) kind = 0;
   if (v.an === 'down' && !kind && !all) return;
   if (v.an === 'dash' || (v === me && cut) || (v.pose.al ?? 1) < .05) return;
-  if (v === me && parry2(me, a, spec)) return; // dạng 2: né đòn thường, Đổi Vai Trò
+  if (v === me && parry2(me, a, spec)) return; // dạng 2: lách đòn (W+J), Đổi Vai Trò
   A.landed = 1;
   const block = v.an === 'guard' && v.face === -a.face;
   if (A === me && !ult) { if (combo >= 16) dmg *= .6; else if (combo >= 9) dmg *= .8; dmg *= me.ult; }
@@ -99,8 +99,7 @@ function route(a = me) { // đường đang mở
   if (a.ap >= 100 && a.en >= 100) return { id: 'ap', cost: 100 };
   return null;
 }
-// dạng 2: đang rảnh tay thì lách khỏi đòn đánh thường mỗi 4,5 giây (địch mất năng lượng); Đổi Vai Trò phản 120% trong cửa sổ 0,55s, không phản ultimate
-const DODGE_CD = 270;
+// dạng 2: bấm W+J (goi trong chieu.js) đúng lúc thì lách khỏi đòn đánh thường và đòn vật, địch đánh hụt và mất năng lượng; Đổi Vai Trò phản 120% trong cửa sổ 0,55s, không phản ultimate
 function parry2(v, a, spec) {
   if (v.form !== 2 || ['hit', 'launch', 'down', 'lose', 'stun'].includes(v.an) || cut || ult) return false;
   const dmg = spec ? spec[0] : 30;
@@ -109,8 +108,8 @@ function parry2(v, a, spec) {
     add(3, () => { }, t => { if (t === 2) { const f = foeOf(v), keep = v.face; v.face = f.x > v.x ? 1 : -1; strike(v, [Math.round(dmg * 1.2) + 10, 9999, 16, 'launch', 1], 'counter'); fling(f, 16 * v.face, 6); v.face = keep; } });
     return true;
   }
-  if (/^(j\d|sj|kj)$/.test(a.an || '') && FREE.includes(v.an) && !(v.dodgeT > T)) {
-    v.dodgeT = T + DODGE_CD / (v.gate >= 8 ? 2 : 1); v.face = a.x > v.x ? 1 : -1; v.play('dodge'); a.en = Math.max(0, (a.en || 0) - 12);
+  if (/^(j\d|jr|sj|dn|wj|kj|vat)$/.test(a.an || '') && v.lach > T) {
+    v.lach = 0; v.face = a.x > v.x ? 1 : -1; v.play('dodge'); a.en = Math.max(0, (a.en || 0) - 12);
     whoosh();
     return true;
   }
@@ -353,7 +352,6 @@ function hud() {
   bar(20, 16, 330, 14, me.hp / 1000, me.hp <= 350 ? '#e8563f' : '#5fce7a'); bar(W - 350, 16, 330, 14, dm.hp / 1000, '#5fce7a', 1);
   for (let i = 0; i < 3; i++) bar(20 + i * 68, 37, 62, 7, me.en / 100 - i, me.form === 2 ? '#c9cbe0' : '#4fb4ff');
   if (me.form === 1) { bar(20, 51, 198, 7, me.ap / 100, me.ap >= 100 && T % 20 < 10 ? '#ff6a4d' : '#9aa86a'); g.font = '800 11px "Segoe UI",sans-serif'; g.fillStyle = '#e8eaf0'; g.fillText('TILT ' + Math.floor(me.ap) + '%', 226, 59); }
-  else { const r = clamp(1 - (me.dodgeT - T) / DODGE_CD, 0, 1); bar(20, 51, 120, 5, r, r >= 1 ? '#e8eaf0' : '#6a6e7a'); g.font = '800 11px "Segoe UI",sans-serif'; g.fillStyle = '#e8eaf0'; if (me.form === 1) g.fillText(r >= 1 ? 'NÉ: SẴN SÀNG' : 'NÉ', 148, 57); }
   if (T % 6 === 0) panel();
 }
 function panel() {

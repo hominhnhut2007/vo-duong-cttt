@@ -46,6 +46,10 @@
       [60, P(A2, 'kj', 1, { torso: 14, tR: 26, kR: 14, tL: 40, kL: -70, aF: 100, fF: 140, aB: -90, fB: -60, x: 0 }), { fn: a => lao(a, { v: 20, ve(t, x, y) { for (let i = 0; i < 26; i++) { const u = i / 26, w = 30 * (1 - u); sq(x + Math.sin(i * 2.4 + t) * w, y - 20 - u * 190, 4 + (1 - u) * 14 & ~1, HOTC[Math.min(6, 1 + u * 5 | 0)]); } }, under: 1, xong(a, x) {
         thud(1); roarSfx(.8); flash = 7; shake = 26; punch(.08, 14, x, GY - 40); lavaCrack(clamp(x, 60, W - 60), 1); dust(x, GY, 16, 0, 10); debris(x, GY - 6, 14); BOPHIM.bung(x, GY - 40, 150, ['#ffc24a', '#d8361a'], 'lua'); fireBurst(x, GY - 20, 40, 9); for (const d of [0, -86, 86]) add(9, () => { }, t => { if (t === Math.abs(d) / 14 | 0) firePillar(x + d, d ? 1.1 : 1.6); }); if (gan(x, 160, 200)) { trung(a, 266, { kind: 'launch', kb: 8, tu: x }); if (dm.hp > 0) fling(dm, 7 * Math.sign(dm.x - x || 1), 11); }
       } }) }],
-      [22, P(A2, 'sj', 0, { torso: 28, tL: -58, kL: -26, tR: 66, kR: -10, aF: 20, fF: 64, aB: -36, fB: 20, x: 0 })]] }
+      [22, P(A2, 'sj', 0, { torso: 28, tL: -58, kL: -26, tR: 66, kR: -10, aF: 20, fF: 64, aB: -36, fB: 20, x: 0 })]] },
+    /* W+J: hai tay đút túi, nghiêng người chờ. Trong 16 khung đầu mà địch vung đòn thường hay nhào vào vật thì lách khỏi (parry2 trong viewer.js), địch đánh hụt và hở. Bấm hớ thì mình hở */
+    goi: { n: 'Lách Đòn', k: [
+      [16, P(A2, 'dodge', 2, { x: 0, torso: -8, head: -4 }), { fn(a) { a.lach = T + (a.gate >= 8 ? 26 : 17); } }],
+      [17, P(A2, 'dodge', 2, { x: 0 })]] }
   });
 }

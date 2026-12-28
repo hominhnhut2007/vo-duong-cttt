@@ -40,6 +40,7 @@ Nhân vật: **Duy Khương**, **Diệp Thác**, **Minh Nhựt**, **Nhật Minh*
 | Chiêu | `U` | `;` hoặc numpad 4 |
 | Tuyệt kỹ | `I` | `'` hoặc numpad 5 |
 | Biến hình | `J` + `K` cùng lúc | hai phím đánh và nhảy cùng lúc |
+| Vật (bắt người đang thủ) | `J` + `L` cùng lúc | hai phím đánh và lướt cùng lúc |
 
 Nhóm `J` luôn là đòn đánh thường, nhóm `U` luôn là chiêu (người 2 thay bằng phím mũi tên tương ứng):
 
