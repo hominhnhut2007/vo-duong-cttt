@@ -30,6 +30,13 @@ for (const id of window.CHI || Object.keys(CHARS)) {
     }
     /* 2b. giáp dạng 2 không che người đang khựng hay đang thu đòn hụt: ăn J là khựng thật */
     { const [a, m, v] = san(dang, 330), b = SIDES[1]; v.form = 2; b.act('j'); let n = 0; while (n++ < 60 && !(v.khung > 0)) tick(); v.khung = 90; v.x = m.x + 74; a.act('j'); let khung = 0; for (n = 0; n < 40; n++) { tick(); if (v.an === 'hit' || v.an === 'stun') khung = 1; } kt(khung, `${T}: phạt người dạng 2 đang hở mà không làm khựng được`); }
+    /* 2c. mỗi lần dính đòn chỉ ăn được đúng một chuỗi J: chỉ bấm J, địch giữ thủ từ cú trúng đầu thì không bị nối vòng sang chuỗi thứ hai. Riêng A À (súng J bắn xa, tự đuổi theo): khoá tối đa 120 khung, mất tối đa 180 máu */
+    for (const xa of [74, 180]) for (const dich of [1, 2]) {
+      const [a, m, v] = san(dang, xa); v.form = dich; const dai = ['j1', 'j2', 'j3', 'j4', 'j5'].filter(n => m.set()[n]).length, J = new Set(), CU = new Set(); let don = v.dinh, luc = 0, t = 0, du = 0;
+      for (; t < 480 && !over; t++) { a.act('j'); if (luc) thu(1); tick(); if (/^(j\d|jr)$/.test(m.an)) CU.add(m.goId); if (v.jDon > CU.size) du = 1; if (v.dinh !== don) { don = v.dinh; luc = luc || t; const la = don.n + '.' + (m.goN && m.goN[don.n] || don.id); if (/^(j\d|jr)$/.test(don.n)) { if (HURTING.includes(v.an) && v.i === 0 && v.ft <= 1) J.add(la); } } if (luc && v.an === 'guard' || !luc && t > 90) break; }
+      const khung = luc ? t - luc : 0, mat = 1000 - v.hp, TT = `${T}, đứng cách ${xa}, địch dạng ${dich}`; kt(J.size <= dai, `${TT}: ăn ${J.size} cú J làm khựng liền một lúc, chuỗi chỉ có ${dai}`); kt(!du, `${TT}: một cú J bị đếm nhiều lần, cú cuối chuỗi sẽ mất khựng`);
+      if (id === 'aa') { kt(khung <= 120, `${TT}: chỉ bấm J mà khoá ${khung} khung`); kt(mat <= 180, `${TT}: chỉ bấm J mà mất ${mat} máu`); }
+    }
     /* 3. vật */
     {
       const vat = (xa, lam = () => { }) => { const [a, m, v] = san(dang, xa); lam(-1, m, v); tick(); const hp = v.hp, h0 = m.hp; a.act('vat'); let nga = 0, n = 0, ra = 0; for (; n < 140; n++) { lam(n, m, v); tick(); if (v.hp < hp && !ra) ra = n + 1; if (v.an === 'down') nga = 1; if (n > 2 && !/^vat/.test(m.an)) break; } for (let i = 0; i < 40 && !nga; i++) { tick(); if (v.an === 'down') nga = 1; } return { mat: hp - v.hp, nga, n, ra, minh: h0 - m.hp }; };

@@ -432,19 +432,19 @@ const heard = (A, D, o) => { if (!stats && window.AM) AM.hit(A, D, o); }; // ti�
 /* CÂN TỪNG TƯỚNG: hệ số nhân ở cuối power(), sau mọi hệ số *_BAL. J: đòn thường (J, S+J, W+J), K: đòn trên không (K+J, K+U, K+I, người mới hay dùng), U: mọi chiêu còn lại; ghi thêm tên chiêu (wj, su...) hoặc kèm dạng (J2, U1, u2) để chỉnh riêng.
  * Không áp cho cảnh ultimate, đòn vật và người hỗ trợ. Mỗi tướng một dòng, chỉnh xong thì đo lại bằng do-can-bang.js và do-chieu.js. Đừng sửa các *_BAL: sát thương trong chieu.js còn phụ thuộc BOPHIM.hs. */
 const CAN = {
-  khuong: { J: 1.58, K: 0.8, U: 1.2 }, // DKDZ: J dạng 2 trước chỉ 14 máu một cú, người khác khoảng 30
+  khuong: { J: 1.6, K: 0.81, U: 1.215 }, // DKDZ: J dạng 2 trước chỉ 14 máu một cú, người khác khoảng 30
   thac: { K: 0.75, U: 2.27 }, // Thác Lác: tăng vào chiêu, J giữ nguyên
-  nhut: { J: 0.69, K: 0.84, U: 0.74 }, // Hồ Bố: mạnh đều nên giảm đều
+  nhut: { J: 0.695, K: 0.846, U: 0.745 }, // Hồ Bố: mạnh đều nên giảm đều
   long: { J: 1.3, K: 0.49, U: 1.09, su: 0.98, wi: 0.98 }, // Côn: đòn trên không quá nặng nên giảm nửa; S+U và W+I giảm thêm vì máy cũ (gần với người mới) thắng nhờ hai chiêu này
-  rage: { J: 0.68, K: 1.22 }, // Nha Trang: J dạng 2 quá đau, chiêu giữ nguyên
-  khoi: { J: 0.39, K: 1.46, U: 0.78 }, // Lê Khôi: J mạnh nhất game (cả chuỗi 246), nên giảm J là chính
+  rage: { J: 0.72, K: 1.28, su2: 0.6 }, // Nha Trang: J dạng 2 quá đau; S+U dạng 2 lặp một mình đã thắng nên giảm riêng, J, K, U tăng nhẹ để bù
+  khoi: { J: 0.38, K: 1.43, U: 0.765 }, // Lê Khôi: J mạnh nhất game (cả chuỗi 246), nên giảm J là chính
   tuan: { J: 0.64, K: 1.29, U: 1.09 }, // Gia Tuấn: giảm J, tăng nhẹ đòn trên không
-  khoa: { J: 0.4, K: 1.23, U: 0.98, wj: 0.21 }, // Anh Khoa: W+J hất tung chiếm gần 1/3 sát thương của cao thủ nên giảm riêng
-  khoax: { J: 0.88, K: 1.7, U: 1.16 }, // KhoaX: J giảm nhẹ, đòn trên không và chiêu tăng cho người mới dễ dùng
+  khoa: { J: 0.407, K: 1.236, U: 0.988, wj: 0.211 }, // Anh Khoa: W+J hất tung chiếm gần 1/3 sát thương của cao thủ nên giảm riêng
+  khoax: { J: 0.86, K: 1.66, U: 1.13 }, // KhoaX: J giảm nhẹ, đòn trên không và chiêu tăng cho người mới dễ dùng
   nhiem: { J: 1.09, K: 1.05, U: 1.05, su: 1 }, // Nhiệm: tăng nhẹ đều, chủ yếu J; S+U và đòn trên không ít tăng vì máy cũ thắng nhờ chúng
-  apollo: { J: 0.72, K: 1.65, U: 1.31 }, // Apollo: J giảm, đòn trên không và chiêu tăng
+  apollo: { J: 0.71, K: 1.63, U: 1.295 }, // Apollo: J giảm, đòn trên không và chiêu tăng
   aa: { J: 1.34, K: 0.95, U: 0.95 }, // A À: J súng rất nhẹ (cả chuỗi 51)
-  nguyen: { J: 0.76, K: 2.01, U: 1.02 }, // Nguyên Nguyễn: J giảm, đòn trên không tăng cho người mới dễ dùng
+  nguyen: { J: 0.75, K: 1.99, U: 1.01 }, // Nguyên Nguyễn: J giảm, đòn trên không tăng cho người mới dễ dùng
 };
 const heSo = (id, n, f) => { const q = (window.CAN_THU || CAN)[id]; if (!q) return 1; const k = /^(j\d|jr|sj|dn|wj)$/.test(n) ? 'J' : /^(kj|ku|ki)$/.test(n) ? 'K' : 'U'; return q[n + f] ?? q[n] ?? q[k + f] ?? q[k] ?? 1; };
 function power(A, O, me, dmg, otg, sup, tag) {
@@ -531,7 +531,11 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   if (block && v.hp > 0) { A.punch(.03, 8, v.x, 340); A.shake = Math.max(A.shake, 5); A.sparks(v.x + 34 * v.face, 333, '#9fd0ff', 7); v.x = inWall(v.x + 6 * a.face - FRAME) + FRAME; stopT = 3; return heard(A, D, { block: 1, x: v.x }); }
   const dead = v.hp <= 0;
   if (dead) kind = v.form === 1 ? 'launch' : 'lose';
-  const armor = v.mienT > 0 && !dead || !stun && !pierce && !dangHo(D) && (v.form >= 2 || D.id === 'long' && ['u', 'wu', 'su', 'i', 'wi'].includes(v.an)) && !kind && v.an !== 'vat'; // đang vật thì không có giáp: vật thua đòn đánh thường; Nhật Minh không bị đòn nhẹ cắt ngang khi đang ra chiêu; // cả ba dạng 2 đều có giáp
+  // mỗi lần dính đòn chỉ ăn đúng một chuỗi J: từ cú J thứ (độ dài chuỗi + 1) thì vẫn mất máu nhưng không khựng nữa, để người giữ thủ còn thoát ra được
+  const laJ = /^(j\d|jr)$/.test(A.chieu());
+  if (laJ) { const don = donCua(A), da = v.jDa || (v.jDa = []); if (!da.includes(don)) { da.push(don); if (da.length > 8) da.shift(); v.jDon = (v.jDon || 0) + 1; } } // đòn nhiều nhát, và tiếng vọng của Lê Khôi dạng 2 xen giữa hai cú, đều chỉ tính một cú
+  const hetJ = !dead && laJ && v.jDon > ['j1', 'j2', 'j3', 'j4', 'j5'].filter(n => me.set()[n]).length;
+  const armor = hetJ || v.mienT > 0 && !dead || !stun && !pierce && !dangHo(D) && (v.form >= 2 || D.id === 'long' && ['u', 'wu', 'su', 'i', 'wi'].includes(v.an)) && !kind && v.an !== 'vat'; // đang vật thì không có giáp: vật thua đòn đánh thường; Nhật Minh không bị đòn nhẹ cắt ngang khi đang ra chiêu; // cả ba dạng 2 đều có giáp
   if (armor) { A.sparks(v.x + 30 * v.face, 326, '#f6dfb0', 9); stopT = 3; return heard(A, D, { armor: 1, x: v.x }); }
   v.face = all ? (v.x > a.x ? -1 : 1) : -a.face;
   v.x = inWall(v.x - kb * 1.6 * v.face - FRAME) + FRAME;
@@ -667,6 +671,7 @@ function spawn(keep) {
   SIDES[0].spawn(220, 1, proxy(() => SIDES[1]), keep); SIDES[1].spawn(580, -1, proxy(() => SIDES[0]), keep);
   SIDES.forEach(tune);
   for (const s of SIDES) { s.setOver(0); s.ai = { cool: 20 + Math.random() * 30 | 0, guard: 0, dx: 0 }; }
+  if (NET.role === 'host') { chotTre(); xoaHang(); }
   over = 0; winT = 0; stopT = 0; ended = ''; clock = fullClock(); CAM = CAMY = FRAME = 0; CAMH = datMid();
   introT = !keep && mode !== 'train' ? 0 : INTRO_LEN; supReset();
 }
@@ -683,6 +688,9 @@ function tune(s) {
   m.form = f0;
 }
 const nextRound = () => spawn(!matchOver());
+/* phím R và nút Đấu lại (R). Hai người đấu với nhau (cùng máy hoặc online) thì không ai được xoá trận đang đánh: hết hiệp thì sang hiệp sau, hết trận thì trận mới. Các chế độ khác: đánh lại từ đầu */
+const CAMR = 'Đấu 2 người không đấu lại giữa trận';
+function dauLai() { if (!SIDES[1]) return false; if (mode !== '2p') spawn(); else if (over) nextRound(); else { toast(CAMR, 1800); return false; } return true; }
 function endRound(winner, why) {
   if (over) return;
   if (mode === 'train') { for (const s of SIDES) if (s.me().hp <= 0) s.me().hp = 1000; return; } // luyện tập: không ai thua
@@ -791,24 +799,47 @@ function press(slot, code) {
   if (M.Uk.includes(code)) nut('U');
   if (M.I.includes(code)) nut('I');
 }
+/* đấu online: hình của khách phải đi qua mạng nên khách thấy trễ, còn chủ phòng thì không. Cho công bằng, phím đánh của chủ phòng vào hàng đợi TRE.n khung rồi mới có tác dụng.
+ * Chủ phòng hỏi thăm khách mỗi giây ({ t: 'p' }, khách trả { t: 'q' }) để biết một vòng đi về mất bao lâu. Số khung chỉ chốt ở đầu hiệp (chotTre). Các chế độ khác không đi qua đây */
+const TRE = { n: 0, hang: [], nhip: 0, rtt: [], luc: {}, so: 0, hen: 0, HINH: 45, DAI: 8, CU: 3 }; // HINH: ms để nén, gửi và hiện hình; DAI: nhiều nhất mấy khung; CU: khách bản cũ không trả lời thì dùng số này
+const tay = {}; // phím nào đang bị ngón tay đè thật, chưa tính trễ
+const phimChu = code => NET.role === 'host' && Object.values(MAP[0]).flat().includes(code);
+function tacDong(code, down) { // phím tới hạn: giờ mới tính là nhấn hoặc nhả
+  held[code] = down ? 1 : 0; if (!down || !SIDES[1] || over || introT < INTRO_LEN || SIDES.some(s => s.cut() || s.ult())) return;
+  press(0, code);
+}
+function treo(code, down) { tay[code] = down; if (TRE.n || TRE.hang.length) TRE.hang.push({ code, down, den: TRE.nhip + TRE.n }); else tacDong(code, down); }
+function toiHan() { TRE.nhip++; while (TRE.hang.length && TRE.hang[0].den < TRE.nhip) { const q = TRE.hang.shift(); tacDong(q.code, q.down); } } // gọi ngay trước mỗi khung
+function xoaHang() { TRE.hang.length = 0; for (const c of Object.values(MAP[0]).flat()) held[c] = tay[c] ? 1 : 0; } // bỏ phím đang đợi, phím còn đè thì vẫn tính là đè, phím đã nhả thì nhả luôn: không phím nào bị kẹt
+function chotTre() { const L = [...TRE.rtt].sort((a, b) => a - b), n = L.length, tv = n ? (L[n - 1 >> 1] + L[n >> 1]) / 2 : 0; TRE.n = n ? Math.max(0, Math.min(TRE.DAI, Math.round((tv + TRE.HINH) / 16.7))) : TRE.CU; }
+function hoiTham() { const n = ++TRE.so; TRE.luc[n] = performance.now(); delete TRE.luc[n - 30]; netSend({ t: 'p', n }); }
+function traLoi(n) { if (typeof n !== 'number' || !TRE.luc[n]) return; TRE.rtt.push(performance.now() - TRE.luc[n]); delete TRE.luc[n]; if (TRE.rtt.length > 10) TRE.rtt.shift(); }
+function dungTre() { clearInterval(TRE.hen); TRE.hen = TRE.n = 0; TRE.rtt = []; TRE.luc = {}; for (const k in tay) tay[k] = 0; xoaHang(); }
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === 'KeyM' && !e.repeat && window.AM && overlay !== 'join') { const off = AM.mute(), v = el('net'); if (v) v.muted = !!off; toast(off ? 'Đã tắt tiếng (M để mở)' : 'Đã mở tiếng'); return; }
-  if (NET.role === 'guest') { e.preventDefault(); if (e.code === 'Escape') netFail('Bạn đã rời phòng'); else if (!e.repeat) netSend({ t: 'k', c: e.code, d: 1 }); return; }
+  if (NET.role === 'guest') { e.preventDefault(); if (e.code === 'Escape') netFail('Bạn đã rời phòng'); else if (!e.repeat) { tay[e.code] = 1; netSend({ t: 'k', c: e.code, d: 1 }); } return; }
   if (scene !== 'fight') { if (uiKey(e.code)) e.preventDefault(); return; }
   if (e.code === 'Escape') { toMenu(); return; }
   if (!SIDES[1]) return; audio();
   if (MAP.some(M => Object.values(M).flat().includes(e.code))) e.preventDefault();
+  if (phimChu(e.code)) { if (!tay[e.code]) treo(e.code, 1); return; }
   const first = !held[e.code]; held[e.code] = 1; if (!first) return;
-  if (e.code === 'KeyR') spawn(); if (e.code === 'KeyT' && mode === 'train') slowMo = !slowMo; // xem chậm, nạp đầy: chỉ để tập và thử chiêu
+  if (e.code === 'KeyR') dauLai(); if (e.code === 'KeyT' && mode === 'train') slowMo = !slowMo; // xem chậm, nạp đầy: chỉ để tập và thử chiêu
   if (e.code === 'Digit3' && mode === 'train') for (const s of SIDES) { const m = s.me(); m.en = 300; if (m.form === 1 && ['khuong', 'apollo', 'aa'].includes(s.id)) m.ctx = 100; }
   if (over || introT < INTRO_LEN || SIDES.some(s => s.cut() || s.ult())) return;
   for (const slot of [0, 1]) if (isHuman(slot)) press(slot, e.code);
 });
-addEventListener('keyup', e => { held[e.code] = 0; if (NET.role === 'guest') netSend({ t: 'k', c: e.code, d: 0 }); });
-addEventListener('blur', () => { for (const k in held) held[k] = 0; });
+addEventListener('keyup', e => {
+  if (scene === 'fight' && phimChu(e.code)) { treo(e.code, 0); return; }
+  held[e.code] = tay[e.code] = 0; if (NET.role === 'guest') netSend({ t: 'k', c: e.code, d: 0 });
+});
+addEventListener('blur', () => { // cửa sổ mất tiêu điểm thì không còn nhận được lần nhả phím: coi như nhả hết. Phím của khách (R:) thì giữ nguyên, họ có rời cửa sổ đâu
+  if (NET.role === 'guest') for (const k in tay) if (tay[k]) netSend({ t: 'k', c: k, d: 0 });
+  for (const k in tay) tay[k] = 0; xoaHang(); for (const k in held) if (!k.startsWith('R:')) held[k] = 0;
+});
 addEventListener('pointerdown', () => audio());
-let toastT = 0; function toast(s) { let b = el('tieng'); if (!b) { b = document.createElement('div'); b.id = 'tieng'; b.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:6px 16px;background:rgba(12,10,22,.85);color:#ffe04a;font:700 clamp(12px,1.7vw,20px) "Segoe UI",system-ui,sans-serif;pointer-events:none;z-index:4'; el('stage').appendChild(b); } b.textContent = s; b.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { b.hidden = true; }, 1100); }
+let toastT = 0; function toast(s, lau = 1100) { let b = el('tieng'); if (!b) { b = document.createElement('div'); b.id = 'tieng'; b.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:6px 16px;background:rgba(12,10,22,.85);color:#ffe04a;font:700 clamp(12px,1.7vw,20px) "Segoe UI",system-ui,sans-serif;pointer-events:none;z-index:4'; el('stage').appendChild(b); } b.textContent = s; b.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { b.hidden = true; }, lau); }
 let thacAudio = null;
 function audio() { if (thacAudio) thacAudio(); }
 
@@ -853,6 +884,7 @@ function tick() {
     if (SIDES[1 - s.slot].id === 'aa') { // bị A À choáng, tung dồn quá 4 giây thì miễn choáng 1,5 giây
       if (m.mienT > 0) m.mienT--; else if (m.hp > 0 && (HURTING.includes(m.an) || m.stun3 > 0)) { m.donN = 0; m.donT = (m.donT || 0) + Math.min(12, Math.max(1, beat - (m.donB || 0))); if (m.donT > 240) { m.donT = 0; m.mienT = 90; m.stun3 = 0; m.vy = Math.min(0, m.vy || 0); m.pose = { ...m.pose, x: 0, rot: 0 }; m.play('idle'); s.say('MIỄN CHOÁNG!', 60); } } else if ((m.donN = (m.donN || 0) + 1) > 24) m.donT = 0; m.donB = beat; // beat đếm cả lúc khựng hình
     } else m.mienT = 0;
+    if (!HURTING.includes(m.an) && !(m.stun3 > 0)) m.jDon = 0; // hết khựng rồi thì lần dính sau tính lại từ đầu
     if (m.stunImm > 0) m.stunImm--; if (m.stun3 > 0) { m.stun3--; if (m.hp > 0 && (m.stun3 ? s.FREE.includes(m.an) : m.an === 'hit')) m.play(m.stun3 ? 'hit' : 'idle'); }
     if (m.an !== 'stun') m.stunLen = 0; else if ((m.stunLen = (m.stunLen || 0) + 1) >= STUN_MAX + (m.stunMore || 0)) m.play('idle');
     if (m.full) m.full--; for (const k in m.trio) if (m.trio[k]) m.trio[k]--;
@@ -904,6 +936,7 @@ function electric(x, y, w, h, slot, tm, pulse, rev) {
 function hud() {
   if (!SIDES[1]) return;
   ctx.save(); ctx.imageSmoothingEnabled = false;
+  if (NET.role === 'host') outlined(`Trễ: ${TRE.n} khung`, 400, 444, 9, '#cfd3dc', 'center'); // vẽ vào hình nên khách cũng thấy
   for (const s of SIDES) {
     const m = s.me(), r = s.slot === 1, col = COLORS[s.id], X = x => r ? 800 - x : x, hp = Math.max(0, Math.min(1, m.hp / 1000));
     s.lag = s.lag == null || s.lag < hp ? hp : Math.max(hp, s.lag - .004); // máu vừa mất tụt chậm, hiện đỏ
@@ -1222,7 +1255,7 @@ function drawOverlay() {
   if (overlay === 'netmsg') { outlined('ĐẤU ONLINE', 400, y + 34, 18, '#ffe04a', 'center'); outlined(NET.msg, 400, y + 160, 15, '#fff6e0', 'center'); outlined('J hoặc K để đóng', 400, y + h - 16, 11, '#a3a3ad', 'center'); return; }
   if (overlay === 'keys') {
     outlined('PHÍM ĐIỀU KHIỂN', 400, y + 34, 18, '#ffe04a', 'center');
-    const L = [['Người 1', 'A/D chạy · S thủ · J đánh · K nhảy · L lướt'], ['', 'U · W+U · S+U chiêu · I · W+I · S+I tuyệt kỹ'], ['', 'J+K cùng lúc: biến hình · J+L cùng lúc: vật người đang thủ'], ['', 'O gọi hỗ trợ (đang bị combo: phá combo)'], ['Trên không', 'K lần nữa: nhảy tiếp · J đá · U chiêu · I bổ nhào'], ['Người 2', 'Mũi tên · , . / ; \' (hoặc numpad 1–5)'], ['', 'tương ứng J K L U I · / phá combo · [ (numpad 6) gọi hỗ trợ'], ['Trong trận', 'Esc về menu · R đấu lại · M tắt tiếng'], ['Luyện tập', '3 nạp đầy năng lượng · T xem chậm']];
+    const L = [['Người 1', 'A/D chạy · S thủ · J đánh · K nhảy · L lướt'], ['', 'U · W+U · S+U chiêu · I · W+I · S+I tuyệt kỹ'], ['', 'J+K cùng lúc: biến hình · J+L cùng lúc: vật người đang thủ'], ['', 'O gọi hỗ trợ (đang bị combo: phá combo)'], ['Trên không', 'K lần nữa: nhảy tiếp · J đá · U chiêu · I bổ nhào'], ['Người 2', 'Mũi tên · , . / ; \' (hoặc numpad 1–5)'], ['', 'tương ứng J K L U I · / phá combo · [ (numpad 6) gọi hỗ trợ'], ['Trong trận', 'Esc về menu · M tắt tiếng · R đấu lại (2 người: chỉ khi hết hiệp)'], ['Luyện tập', '3 nạp đầy năng lượng · T xem chậm']];
     L.forEach(([a, b], i) => { outlined(a, x + 24, y + 66 + i * 27, 12, '#ffb36a'); outlined(b, x + 108, y + 66 + i * 27, 12, '#fff6e0'); });
     outlined('K quay lại', 400, y + h - 16, 11, '#a3a3ad', 'center');
   } else {
@@ -1255,7 +1288,7 @@ function netLeave() {
   netSend({ t: 'bye' }); const p = NET.peer; NET.role = null; NET.conn = null; NET.peer = null; NET.copied = 0;
   setTimeout(() => { try { p && p.destroy(); } catch (e) {} }, 200);
   const v = el('net'); if (v) { v.srcObject = null; v.remove(); } badge(-1); if (window.AM) AM.untrack();
-  for (const k in held) if (k.startsWith('R:')) held[k] = 0;
+  for (const k in held) if (k.startsWith('R:')) held[k] = 0; dungTre();
 }
 function netFail(msg) { const was = NET.role; netLeave(); hushDom(); if (window.AM) AM.leave(); scene = 'menu'; pick = menuGo = null; NET.msg = msg; NET.bad = 1; overlay = was === 'guest-wait' ? 'join' : 'netmsg'; }
 function netHost() {
@@ -1271,7 +1304,7 @@ function netHost() {
       NET.conn = c;
       c.on('open', () => {
         NET.role = 'host'; NET.sent = ''; overlay = null; mode = '2p'; scene = 'select';
-        pick = newPick();
+        pick = newPick(); dungTre(); hoiTham(); TRE.hen = setInterval(hoiTham, 1000);
         const st = el('c').captureStream(60); for (const t of st.getVideoTracks()) try { t.contentHint = 'detail'; } catch (e) {} // giữ đủ 800x450 cho nét pixel
         try { const am = window.AM && AM.track(); if (am) st.addTrack(am); } catch (e) {} // tiếng đi kèm hình
         const call = p.call(c.peer, st), tune = (n = 0) => {
@@ -1279,7 +1312,7 @@ function netHost() {
           for (const sd of pc.getSenders()) if (sd.track && sd.track.kind === 'video') { const q = sd.getParameters(); q.degradationPreference = 'maintain-resolution'; if (!q.encodings || !q.encodings.length) q.encodings = [{}]; q.encodings[0].maxBitrate = 6e6; q.encodings[0].maxFramerate = 60; q.encodings[0].scaleResolutionDownBy = 1; sd.setParameters(q).catch(() => {}); }
         }; tune();
       });
-      c.on('data', d => { if (d && d.t === 'k') netKey(String(d.c), !!d.d); if (d && d.t === 'bye') netFail('Bạn kia đã rời phòng'); });
+      c.on('data', d => { if (d && d.t === 'k') netKey(String(d.c), !!d.d); if (d && d.t === 'q') traLoi(d.n); if (d && d.t === 'bye') netFail('Bạn kia đã rời phòng'); });
       c.on('close', () => { if (NET.role === 'host') netFail('Bạn kia đã rời phòng'); });
     });
   }).catch(e => netFail(e.message));
@@ -1293,7 +1326,7 @@ function netJoin(code) {
     p.on('open', () => {
       const c = NET.conn = p.connect(PFX + code, { reliable: true });
       c.on('open', () => { NET.linked = 1; NET.msg = 'Đã kết nối, đang nhận hình…'; });
-      c.on('data', d => { if (!d) return; if (d.t === 'full') netFail('Phòng ' + code + ' đã đủ 2 người'); if (d.t === 'bye') netFail('Chủ phòng đã đóng phòng'); if (d.t === 's') badge(d.s === 'fight' ? 1 : -1); });
+      c.on('data', d => { if (!d) return; if (d.t === 'p') return netSend({ t: 'q', n: d.n }); if (d.t === 'full') netFail('Phòng ' + code + ' đã đủ 2 người'); if (d.t === 'bye') netFail('Chủ phòng đã đóng phòng'); if (d.t === 's') badge(d.s === 'fight' ? 1 : -1); if (d.t === 'r') toast(CAMR, 1800); });
       c.on('close', () => { if (NET.role) netFail('Mất kết nối với chủ phòng'); });
       NET.msg = 'Đã thấy phòng ' + code + ', đang nối hai máy…'; NET.linked = 0;
       setTimeout(() => { if (NET.role === 'guest-wait') netFail(NET.linked ? 'Đã nối nhưng không nhận được hình từ chủ phòng' : (window.TURN_SERVERS || []).length || window.TURN_API ? 'Không nối được hai máy, thử đổi mạng (wifi khác, 4G)' : 'Mạng hai bên chặn kết nối thẳng, cần máy chủ chuyển tiếp (TURN)'); }, 25000);
@@ -1324,7 +1357,7 @@ function netKey(code, down) { // phím của khách, chạy trên máy chủ ph�
   if (held[c]) return; held[c] = 1;
   if (scene === 'select') { if (pick && (pick.step === 1 || pick.step === 3)) uiKey(code, 'net'); return; }
   if (scene !== 'fight' || !ready || !SIDES[1]) return;
-  if (code === 'KeyR' && over) { nextRound(); return; }
+  if (code === 'KeyR') { if (over) nextRound(); else netSend({ t: 'r' }); return; } // giữa trận thì chỉ nhắc, dòng nhắc hiện trên máy khách
   if (over || introT < INTRO_LEN || SIDES.some(s => s.cut() || s.ult())) return;
   press(1, c);
 }
@@ -1356,7 +1389,7 @@ function buttons() {
   mk(`P1: ${CHARS[p1].name} ⟳`, () => { p1 = next(p1, p2); reload(); });
   mk(`P2: ${CHARS[p2].name} ⟳`, () => { p2 = next(p2, p1); reload(); });
   [0, 1].forEach(i => mk(`HT${i + 1}: ${sps[i] ? CHARS[sps[i]].name : 'không'} ⟳`, () => { const L = [null, ...IDS.filter(q => q !== [p1, p2][i])]; sps[i] = L[(L.indexOf(sps[i]) + 1) % L.length]; reload(); }));
-  mk('Về menu (Esc)', toMenu); mk('Đấu lại (R)', () => spawn()); if (mode !== 'train') return; mk('Nạp đầy cả hai (3)', () => dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit3' })) && (held.Digit3 = 0)); mk('Xem chậm (T)', () => { slowMo = !slowMo; buttons(); }, slowMo);
+  mk('Về menu (Esc)', toMenu); mk('Đấu lại (R)', dauLai); if (mode !== 'train') return; mk('Nạp đầy cả hai (3)', () => dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit3' })) && (held.Digit3 = 0)); mk('Xem chậm (T)', () => { slowMo = !slowMo; buttons(); }, slowMo);
 }
 /* đấu nhanh không vẽ, dùng để cân bằng: simulate(100) trong console */
 function simulate(n) {
@@ -1400,7 +1433,7 @@ function khung(ts) {
   if (NET.role === 'host' && NET.sent !== scene) { NET.sent = scene; netSend({ t: 's', s: scene }); badge(scene === 'fight' ? 0 : -1); }
   if (NET.role === 'guest') {} // khách chỉ xem hình từ chủ phòng
   else if (scene !== 'fight' && !window.DBG_HOLD) { hdHeads(false); drawUI(ts); }
-  else if (ready && !window.DBG_HOLD) { fadeOf = ''; const dt = Math.min(34, ts - last), slow = slowMo && mode === 'train'; acc += dt * (slow ? .25 : 1); if (!slow && dt > 14.5 && acc > 13.5 && acc < 16.66) acc = 16.66; /* màn hình 60Hz: mỗi khung đúng một nhịp */ let n = 0; while (acc >= 16.66) { acc -= 16.66; tick(); hear(); n++; } if (n) { const t0 = performance.now(); render(); perf(performance.now() - t0, ts - last); } /* màn 120/144 Hz: chưa sang khung mới thì khỏi vẽ lại */ }
+  else if (ready && !window.DBG_HOLD) { fadeOf = ''; const dt = Math.min(34, ts - last), slow = slowMo && mode === 'train'; acc += dt * (slow ? .25 : 1); if (!slow && dt > 14.5 && acc > 13.5 && acc < 16.66) acc = 16.66; /* màn hình 60Hz: mỗi khung đúng một nhịp */ let n = 0; while (acc >= 16.66) { acc -= 16.66; if (NET.role === 'host') toiHan(); tick(); hear(); n++; } if (n) { const t0 = performance.now(); render(); perf(performance.now() - t0, ts - last); } /* màn 120/144 Hz: chưa sang khung mới thì khỏi vẽ lại */ }
 }
 for (const n of ['logo', 'menu-chu', 'so', ...IDS.map(vsName)]) art(n); // tải trước ảnh giao diện
 requestAnimationFrame(t => { last = t; loop(t); });
