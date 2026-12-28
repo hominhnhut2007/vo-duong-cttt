@@ -5,6 +5,7 @@
  *   DO.thoat({ a, b, xa })              trúng cú J đầu rồi giữ thủ thì có thoát được không, và thế xấu nhất bị khoá bao nhiêu khung, mất bao nhiêu máu: mọi người đánh, mọi dạng, mọi người đỡ
  * may: 'cao' máy cao thủ, 'cu' máy cũ, 'hoc' bot tự học, hoặc hai kiểu chơi khác nhau [của a, của b]:
  *   'jj' chỉ bấm J, 'uu' chỉ spam chiêu U, 'thu' chỉ ngồi thủ, 'do' đỡ rồi phản đòn (thấy đối thủ trễ 12 khung như người)
+ *   'lap:su' chỉ lặp một chiêu chọn trước (ở đây là S+U), 'khac:su' đánh như cao thủ nhưng biết chờ đỡ chiêu đó rồi phản. Một chiêu mà 'lap' thắng nổi 'cao' thì mới là khó chịu, thắng cả 'khac' thì là hỏng
  * giay: theo đồng hồ trận; that: thời gian thật người xem phải ngồi, tính cả lúc khựng, vào trận và cảnh phim
  * thay: [phản xạ của a, của b], số khung máy cao thủ cần để thấy đòn địch (bình thường 7). Đo hai chiều một lượt: [[7, 17], [17, 7]]
  *
@@ -28,6 +29,7 @@ window.DO = (() => {
   const nhin = s => { const F = SIDES[1 - s.slot], m = s.me(), o = F.me(); return { F, m, o, d: Math.abs(o.x - m.x), dir: o.x > m.x ? 1 : -1, free: s.FREE.includes(m.an) && !(m.alt > 0) }; };
   const con = (s, an, i, ft) => { const q = s.sets()[an]; if (!q || !q.k) return 0; let t = Math.max(0, (q.k[i] || [0])[0] - ft); for (let k = i + 1; k < q.k.length; k++) t += q.k[k][0]; return t; };
   const bien = s => { const m = s.me(); if (s.route()) s.act('tf'); else if (s.id === 'thac' && m.form === 2 && m.en >= 300) s.act('cap'); };
+  const ten = (s, c) => c === 'su' ? s.sets().phu || 'su' : c, san = (s, c) => { const m = s.me(), n = ten(s, c); return !!m.set()[n] && !(m.hoi && m.hoi[n] > 0) && !(m.skCd > 0) && !m.inSk; }; // chiêu c đang sẵn sàng
   const NAO = {
     cao: s => caoThu(s), cu: s => cu(s), hoc: s => BOTHOC.nghi(s),
     jj(s) { const q = nhin(s); bien(s); if (q.d < 170 || !q.free) s.act('j'); return { dx: q.d > 70 ? q.dir : 0, guard: false }; },
@@ -42,6 +44,17 @@ window.DO = (() => {
       if (ho && o.an !== 'down') { if (q.d >= 125) return { dx: q.dir, guard: false }; if (c.n !== o.goId) { c.n = o.goId; s.act('j'); return YEN; } }
       if (n.danh || q.d < 150) { if (c.im > 90 && q.d < 110) { c.im = 60; if (s.sets().vat && Math.random() < .5) s.act('vat'); else s.act('j'); return YEN; } return THU; }
       return { dx: q.dir, guard: false };
+    },
+    lap(s, c = 'su') { // chỉ lặp một chiêu: trong 210 px thì ra, xa hơn thì chạy tới, đang hồi thì giữ thủ. Chỉ thêm đúng việc biến hình khi đủ
+      const q = nhin(s); bien(s); if (!san(s, c)) return THU; if (q.d > 210) return { dx: q.dir, guard: false };
+      if (q.o.an === 'down') return THU; if (q.free) s.act(ten(s, c)); return YEN;
+    },
+    khac(s, c = 'su') { // biết trước chiêu tủ của địch: chiêu đó sẵn sàng hoặc đang ra trong 260 px thì giữ thủ, đỡ được thì chờ 10 khung rồi phản. Lúc khác đánh như cao thủ
+      const q = nhin(s), { m, o, F } = q, k = s.kh && s.kh.me === m ? s.kh : s.kh = { me: m, cho: -1, doT: 0 }, dang = o.an === ten(F, c);
+      if ((m.doT || 0) > k.doT && dang) k.cho = 10; k.doT = m.doT || 0; // khiên loé là chính tay mình đỡ được
+      if (k.cho > 0) { k.cho--; return THU; }
+      if (!k.cho) { k.cho = -1; for (const n of ['u', 'wu', s.sets().phu || 'su', 'j']) { const g = m.goId; s.act(n); if (m.goId !== g) break; } return YEN; }
+      return q.free && q.d < 260 && o.an !== 'down' && (dang || san(F, c)) ? THU : caoThu(s);
     }
   };
   const cu = think; let ghi = null;
@@ -50,7 +63,7 @@ window.DO = (() => {
     const { may = 'cao', tran = 4, thay = null, hat = 1 } = o, out = [], haiKieu = Array.isArray(may), TH = thay && Array.isArray(thay[0]) ? thay : [thay]; // nhiều cặp phản xạ thì đo chung một lần nạp
     for (let ben = 0; ben < 2; ben++) {
       await vao(ben ? b : a, ben ? a : b);
-      if (haiKieu) { const K = ben ? [may[1], may[0]] : may; window.CAOTHU = [0, 0]; RULES.may = 0; window.think = s => NAO[K[s.slot]](s); }
+      if (haiKieu) { const K = ben ? [may[1], may[0]] : may; window.CAOTHU = [0, 0]; RULES.may = 0; window.think = s => { const [k, c] = K[s.slot].split(':'); return NAO[k](s, c); }; }
       else { window.think = cu; RULES.may = may === 'hoc' ? 1 : 0; window.CAOTHU = may === 'cao' ? [1, 1] : [0, 0]; }
       for (const thay of TH) for (let i = 0; i < tran / 2; i++) {
         let q = 1000 + hat * 90173 + i * 7717 + ben * 1301 + IDS.indexOf(a) * 577 + IDS.indexOf(b) * 101; Math.random = () => ((q = (q * 16807 + 11) % 2147483647) / 2147483647); for (let k = 0; k < 8; k++) Math.random();

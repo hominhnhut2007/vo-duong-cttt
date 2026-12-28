@@ -436,7 +436,7 @@ const CAN = {
   thac: { K: 0.75, U: 2.27 }, // Thác Lác: tăng vào chiêu, J giữ nguyên
   nhut: { J: 0.69, K: 0.84, U: 0.74 }, // Hồ Bố: mạnh đều nên giảm đều
   long: { J: 1.3, K: 0.49, U: 1.09, su: 0.98, wi: 0.98 }, // Côn: đòn trên không quá nặng nên giảm nửa; S+U và W+I giảm thêm vì máy cũ (gần với người mới) thắng nhờ hai chiêu này
-  rage: { J: 0.68, K: 1.22 }, // Nha Trang: J dạng 2 quá đau, chiêu giữ nguyên
+  rage: { J: 0.72, K: 1.28, su2: 0.6 }, // Nha Trang: J dạng 2 quá đau; S+U dạng 2 lặp một mình đã thắng nên giảm riêng, J, K, U tăng nhẹ để bù
   khoi: { J: 0.39, K: 1.46, U: 0.78 }, // Lê Khôi: J mạnh nhất game (cả chuỗi 246), nên giảm J là chính
   tuan: { J: 0.64, K: 1.29, U: 1.09 }, // Gia Tuấn: giảm J, tăng nhẹ đòn trên không
   khoa: { J: 0.4, K: 1.23, U: 0.98, wj: 0.21 }, // Anh Khoa: W+J hất tung chiếm gần 1/3 sát thương của cao thủ nên giảm riêng
