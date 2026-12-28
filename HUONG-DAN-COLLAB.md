@@ -99,18 +99,23 @@ Vào trang repo, bấm **Compare & pull request**, ghi đã sửa gì (có ảnh
 
 Đưa file này cho nó đọc trước, ví dụ: *"Đọc HUONG-DAN-COLLAB.md rồi sửa chiêu U của Nhật Minh cho ra đòn nhanh hơn, làm trên nhánh mới, chưa merge vào main."*
 
-## Đỡ, vật, phạt
+## Đỡ, parry, vật, phạt
 
-Ba thứ khắc nhau: **đánh thắng vật, vật thắng thủ, thủ thắng đánh**. Luật nằm ở `referee()` trong `dau/arena.js` và ở `shared/bo-phim.js`, áp cho mọi nhân vật, mọi dạng.
+Ba thứ khắc nhau: **đánh thắng vật, vật thắng thủ (và parry), thủ thắng đánh**. Luật nằm ở `referee()` trong `dau/arena.js` và ở `shared/bo-phim.js`, áp cho mọi nhân vật, mọi dạng.
 
-- **Đỡ (giữ S):** không mất máu, trừ cảnh đại tuyệt chiêu (15%). Người đỡ được 8 năng lượng, người đánh khựng thêm 22 khung, không nối được đòn. Mỗi đòn ra chỉ tính một lần dù nhiều nhát (`DO_DON`). Mài thủ và phá thủ riêng của từng người (đẩy của Nguyên Nguyễn, sj của KhoaX...) vẫn giữ.
+- **Thanh thủ** (vạch xanh dưới thanh máu, `KHIEN` trong `dau/arena.js`): đầy là 100. Đang giơ thủ thì mỗi giây tụt 12, đỡ một đòn tụt thêm 3 cộng 14% sát thương của đòn, một chiêu hao nhiều nhất 35. Bỏ thủ nửa giây thì hồi 27 mỗi giây. Tụt hết mà còn thủ là **bể thủ**: choáng 0,5 giây, rồi thanh thủ về lại 50.
+- **Parry (bấm S đúng lúc)** (`GAT`): đang rảnh tay, bấm S trong 10 khung trước hoặc 8 khung sau lúc trúng thì cả đòn đó vô hiệu: máu trả lại, không khựng, các nhát sau xuyên qua. Người đánh đứng hở thêm 34 khung. Đang giữ S sẵn từ trước là thủ, không phải parry; đang bị combo cũng không parry được. Bấm hai lần cách nhau dưới nửa giây thì lần sau không tính, để không ai bấm bừa mà ăn. Mọi tướng, mọi dạng, mọi đòn đều dùng chung luật này, kể cả chiêu phá thủ, chiêu bắn xa và người hỗ trợ. DKDZ và Nhiệm parry xong tự chém trả.
+- **Đại tuyệt chiêu cũng thủ và parry được:** giữ S trong cảnh thì chỉ ăn một nửa sát thương, hao thanh thủ nhiều nhất 70. Bấm S đúng nhát trúng đầu tiên thì **huỷ luôn cảnh**, người ra chiêu mất năng lượng và choáng 0,5 giây. Chỉ được khi lúc cảnh bắt đầu mình không dính đòn, không choáng, không đang hở (`m.ranh`). Người mới mà có cảnh riêng thì dọn biến riêng ở `huyCanh()` trong `dau/arena.js`.
+- **Đỡ (giữ S):** không mất máu, trừ cảnh đại tuyệt chiêu (một nửa). Người đỡ được 8 năng lượng, người đánh khựng thêm 22 khung, không nối được đòn. Mỗi đòn ra chỉ tính một lần dù nhiều nhát (`DO_DON`). Mài thủ và phá thủ riêng của từng người (đẩy của Nguyên Nguyễn, sj của KhoaX...) vẫn giữ.
 - **Vật (J+L):** bắt ở khung 10, tầm 88 px, 180 sát thương (9% thanh máu) và ngã. Hụt thì hở hơn 30 khung. Không bắt được người đang ra đòn, nhảy, lướt hay ngã. Sát thương như nhau cho mọi người, không nhân hệ số cân bằng. Dáng mượn từ chuỗi J của từng người (`BOPHIM.coVat`).
+- **Chiêu phản đòn** (đón đòn rồi đánh trả): bật đúng lúc thì cả đòn của địch vô hiệu, người phản bất tử tới khi trả xong, đòn trả đánh trúng cả người đang nhảy và người vòng ra sau lưng, vẫn trong 240 px. Tên đòn trả của từng người khai trong `DONTRA`.
+- **Hiệp nào cũng làm lại từ đầu:** cả hai về dạng 1, máu, năng lượng, thanh biến hình, thanh thủ và mọi thanh riêng như lúc mới vào trận. Chỉ tỉ số được giữ.
 - **Giáp dạng 2 không che lúc đang hở:** đang khựng vì bị đỡ, hoặc đang thu một đòn không trúng ai, thì bị phạt là khựng thật (`dangHo`).
 - **J:** cú đầu trúng ở khoảng khung 11 tới 14 (`BOPHIM.J_DA`), đủ để người đang chờ kịp thấy mà đỡ. Đánh hụt thì hở thêm 9 khung và chưa nối được cú sau. Giữ S để thu đòn nhanh chỉ được khi đòn đã trúng.
 - **Mỗi lần dính đòn chỉ ăn được một chuỗi J.** Từ cú J thứ (độ dài chuỗi + 1) thì vẫn mất máu nhưng không khựng, nên không ai khoá được người khác chỉ bằng cách bấm J liên tục. Đếm bằng `v.jDon` trong `referee()`, đếm lại từ đầu khi người bị đánh hết khựng. Mỗi cú J chỉ tính một lần dù nhiều nhát hay có dư ảnh (`v.jDa`). Chốt an toàn 240 khung (`donT`) vẫn còn.
 - **Mất máu thì được thêm năng lượng** bằng 12% số sát thương nhận (`EN_MAT`), để người đang thua còn đường lên dạng 2.
 - Chiêu bị đỡ thì `trung()`, `me.landed` trả về 0. Chiêu mới muốn phá thủ thì phải tự phá trước khi gây sát thương, và khai tên vào `PHA` trong `dau/thu.test.js`.
-- Kiểm tra: `await import('./thu.test.js')` trong console của sân đấu, phải ra 0 vi phạm. Đo tỉ lệ thắng: `dau/do-can-bang.js`. `DO.thoat` báo cả thế bị khoá lâu nhất (số khung, số máu), `'lap:su'` và `'khac:su'` đo xem chỉ lặp một chiêu có thắng nổi không. Đổi tốc độ hay sát thương chiêu thì đo lại bảng cho máy bằng `dau/do-chieu.js`.
+- Kiểm tra: `await import('./thu.test.js')` và `await import('./gat.test.js')` (thanh thủ, parry, ulti, chiêu phản, qua hiệp) trong console của sân đấu, tải lại trang giữa hai bài, đều phải ra 0 vi phạm. Đo tỉ lệ thắng: `dau/do-can-bang.js`. `DO.thoat` báo cả thế bị khoá lâu nhất (số khung, số máu), `'lap:su'` và `'khac:su'` đo xem chỉ lặp một chiêu có thắng nổi không. Đổi tốc độ hay sát thương chiêu thì đo lại bảng cho máy bằng `dau/do-chieu.js`.
 
 ## Phím R và đấu online
 

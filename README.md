@@ -21,7 +21,7 @@ Các nút bên dưới màn hình game:
 | 2 người | Hai người chơi chung một bàn phím |
 | Xem máy đấu máy | Cả hai bên do máy điều khiển |
 | P1 / P2 ⟳ | Bấm để đổi nhân vật của mỗi bên |
-| Đấu lại (R) | Đấu máy, xem máy đấu, luyện tập: đánh lại từ đầu. Đấu 2 người (cùng máy hoặc online): giữa hiệp không có tác dụng, hết hiệp thì sang hiệp sau và giữ tỉ số, hết trận thì trận mới |
+| Đấu lại (R) | Đấu máy, xem máy đấu, luyện tập: đánh lại từ đầu. Đấu 2 người (cùng máy hoặc online): giữa hiệp không có tác dụng, hết hiệp thì sang hiệp sau và giữ tỉ số, hết trận thì trận mới. Hiệp nào cũng bắt đầu lại từ dạng 1 |
 | Nạp đầy cả hai (3) | Chỉ ở luyện tập. Đầy năng lượng để thử tuyệt kỹ |
 | Xem chậm (T) | Chỉ ở luyện tập. Chạy chậm để xem chiêu |
 
@@ -47,7 +47,10 @@ Nhóm `J` luôn là đòn đánh thường, nhóm `U` luôn là chiêu (người
 - `J`, `S` + `J`, `W` + `J` (tùy nhân vật), nhảy rồi `J`: đấm, đá, chém
 - `U`, `W` + `U`, `S` + `U`, nhảy rồi `U`: chiêu, không tốn năng lượng, mỗi lần bấm ra một chiêu
 - `I`, `W` + `I`, `S` + `I`, nhảy rồi `I`: tuyệt kỹ, tốn năng lượng
-- Giữ `S` để thủ. Đang thu đòn đánh thường mà giữ `S` thì vào thế thủ luôn
+- Giữ `S` để thủ, nhìn vạch xanh dưới thanh máu: thủ lâu hay bị đánh liên tục thì vạch tụt, hết vạch là bể thủ và choáng nửa giây
+- Bấm `S` đúng lúc đòn chạm người là **parry**: không mất máu, địch đứng hở. Chiêu nào cũng parry được, trừ đòn vật. Bấm liên tục thì không ăn
+- Đại tuyệt chiêu: giữ `S` thì chỉ mất một nửa máu, bấm `S` đúng nhát trúng đầu tiên thì huỷ luôn chiêu
+- Đang thu đòn đánh thường mà giữ `S` thì vào thế thủ luôn
 
 ## Mẹo chơi
 

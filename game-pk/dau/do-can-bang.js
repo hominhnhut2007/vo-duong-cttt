@@ -2,7 +2,7 @@
  * Mở sân đấu (/dau/) rồi dán vào console:  await import('./do-can-bang.js');  console.table(await DO.bang({ may: 'cao', tran: 4 }))  Đo xong tải lại trang.
  *   DO.dau(a, b, { may, tran, thay })   đấu một cặp, đổi bên giữa chừng, trả về từng trận. w: 1 là a thắng; truoc: 1 là a lên dạng 2 trước, 0 là b, null là không ai
  *   DO.bang({ may, tran })              đủ 78 cặp, tỉ lệ thắng từng người
- *   DO.thoat({ a, b, xa })              trúng cú J đầu rồi giữ thủ thì có thoát được không, và thế xấu nhất bị khoá bao nhiêu khung, mất bao nhiêu máu: mọi người đánh, mọi dạng, mọi người đỡ
+ *   DO.thoat({ a, b, xa })              trúng cú J đầu rồi giữ thủ (tính như bấm trễ, không ra parry) thì có thoát được không, và thế xấu nhất bị khoá bao nhiêu khung, mất bao nhiêu máu: mọi người đánh, mọi dạng, mọi người đỡ
  * may: 'cao' máy cao thủ, 'cu' máy cũ, 'hoc' bot tự học, hoặc hai kiểu chơi khác nhau [của a, của b]:
  *   'jj' chỉ bấm J, 'uu' chỉ spam chiêu U, 'thu' chỉ ngồi thủ, 'do' đỡ rồi phản đòn (thấy đối thủ trễ 12 khung như người)
  *   'lap:su' chỉ lặp một chiêu chọn trước (ở đây là S+U), 'khac:su' đánh như cao thủ nhưng biết chờ đỡ chiêu đó rồi phản. Một chiêu mà 'lap' thắng nổi 'cao' thì mới là khó chịu, thắng cả 'khac' thì là hỏng
@@ -96,7 +96,7 @@ window.DO = (() => {
       if (a === b && IDS.length > 1 && !o.ca) continue; await vao(a, b); mode = '2p';
       for (const da of a === 'thac' ? [1, 2, 3] : [1, 2]) for (const db of b === 'thac' ? [1, 2, 3] : [1, 2]) for (const noi of o.noi || ['j']) for (const xa of o.xa || [74]) {
         spawn(); introT = INTRO_LEN; const s = SIDES[0], v = SIDES[1], m = s.me(), n = v.me(); m.form = da; n.form = db; m.en = n.en = 0; n.x = m.x + xa; let dinh = 0, don = n.dinh, so = 99, luc = 0, t = 0; for (const k in held) held[k] = 0;
-        for (; t < 480 && !over; t++) { if (!dinh || noi === 'j') s.act('j'); else { s.act(noi); if (m.an === 'j1') s.act('j'); } if (dinh) held.ArrowDown = 1; tick(); if (n.dinh !== don) { don = n.dinh; dinh++; if (!luc) luc = t; } if (dinh && n.an === 'guard') { so = dinh; break; } if (!dinh && t > 90) break; } // đếm theo đòn trúng, không theo máu: Nha Trang dạng 2 tự đốt máu mình
+        for (; t < 480 && !over; t++) { if (!dinh || noi === 'j') s.act('j'); else { s.act(noi); if (m.an === 'j1') s.act('j'); } if (dinh) held.ArrowDown = 1; n.sOk = 0; n.sB = nhipS; tick(); if (n.dinh !== don) { don = n.dinh; dinh++; if (!luc) luc = t; } if (dinh && n.an === 'guard') { so = dinh; break; } if (!dinh && t > 90) break; } // đếm theo đòn trúng, không theo máu: Nha Trang dạng 2 tự đốt máu mình
         held.ArrowDown = 0; R.push({ a: a + da, b: b + db, noi, xa, so: dinh ? so : 0, khung: dinh ? t - luc : 0, mat: Math.round(1000 - n.hp) }); // so 0: đứng xa quá, J không tới
       }
       await nghi();

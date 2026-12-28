@@ -4,7 +4,7 @@ const veKhung = requestAnimationFrame, nghi = () => new Promise(r => setTimeout(
 const BO = /^(idle|run|guard|jump|dash|hit|launch|down|stun|win|lose|tf|cap|phu|si|qz|vi)$/, PHA = { // chiêu vốn phá được thủ từ trước: đánh từ sau lưng, hoặc phá thủ, mài thủ riêng của nhân vật. Chiêu mới không nằm trong đây mà xuyên thủ thì là lỗi
   apollo1: 'i', aa2: 'wi', khuong1: 'su', khuong2: 'u', thac2: 'u', nhut1: 'yank swing', long2: 'phan ki', tuan2: 'i', khoa2: 'u su', khoax1: 'sj ku', khoax2: 'sj', nhiem1: 'u wu su', nhiem2: 'sj', nguyen1: 'sj pc i wi', nguyen2: 'sj su su2 i i2 wi' };
 window.requestAnimationFrame = () => 1; ready = false; mode = '2p'; sps = [null, null];
-const kt = (dung, ten) => { dem++; if (!dung) loi.push(ten); }, thu = g => { held.ArrowDown = g ? 1 : 0; };
+const kt = (dung, ten) => { dem++; if (!dung) loi.push(ten); }, thu = g => { held.ArrowDown = g ? 1 : 0; }, thuSan = () => { thu(1); for (let i = 0; i < GAT.truoc + 2; i++) tick(); }; // thuSan: giơ thủ sẵn từ trước, quá giờ parry (parry có bài riêng: gat.test.js)
 for (const id of window.CHI || Object.keys(CHARS)) {
   p1 = id; p2 = id === 'tuan' ? 'khoi' : 'tuan'; await start(); ready = false; mode = '2p';
   const san = (dang, xa = 74) => { spawn(); introT = INTRO_LEN; for (const k in held) held[k] = 0; const a = SIDES[0], m = a.me(), v = SIDES[1].me(); m.form = dang; m.en = v.en = 0; m.face = 1; v.face = -1; m.x = 330; v.x = 330 + xa; return [a, m, v]; };
@@ -12,11 +12,11 @@ for (const id of window.CHI || Object.keys(CHARS)) {
     const T = `${id} dạng ${dang}`; { const [a, m] = san(dang); if (!m.set().j1) continue; }
     /* 1. đỡ mọi chiêu trừ đại tuyệt chiêu: không mất máu, không khựng */
     for (const chieu of Object.keys(SIDES[0].me().set()).filter(k => !BO.test(k) && !/^vat/.test(k) && !(PHA[id + dang] || '').split(' ').includes(k))) {
-      const [a, m, v] = san(dang, 100); m.en = 300; if (/^k/.test(chieu)) { m.alt = 90; m.vy = 3; } thu(1); tick(); const hp = v.hp; a.cast(chieu);
+      const [a, m, v] = san(dang, 100); m.en = 300; thuSan(); if (/^k/.test(chieu)) { m.alt = 90; m.vy = 3; } const hp = v.hp; a.cast(chieu);
       for (let t = 0; t < 150 && !over; t++) { tick(); if (a.ult() || a.cut()) break; if (v.hp < hp || HURTING.includes(v.an)) { loi.push(`${T} ${chieu}: đang thủ mà ${v.an}, máu ${v.hp - hp}`); break; } } dem++;
     }
     /* 2. J bị đỡ: người đỡ được khoảng 8 năng lượng, một lần cho mỗi đòn; người đánh khựng thêm khoảng 22 khung; chuỗi J không nối tiếp */
-    const do1 = (g, xa, bam = 0, giuS = 0) => { const [a, m, v] = san(dang, 74); thu(g); tick(); if (g) v.t = 99; const e = v.en, id0 = m.goId; a.act('j'); v.x += xa - 74; /* đứng sát lúc bấm để ra J gần, rồi mới dời địch ra xa cho đòn hụt */ let n = 0, noi = 0, hp = v.hp; for (; n < 160; n++) { if (bam) a.act('j'); held.KeyS = giuS && m.i >= (m.set()[m.an].k || []).length - 1 && /^j\d$/.test(m.an) ? 1 : 0; tick(); if (m.an === 'j2') noi = 1; if (!/^j\d$/.test(m.an)) break; } return { n, noi, en: v.en - e, mat: hp - v.hp, an: m.an }; };
+    const do1 = (g, xa, bam = 0, giuS = 0) => { const [a, m, v] = san(dang, 74); if (g) thuSan(); else { thu(0); tick(); } const e = v.en, id0 = m.goId; a.act('j'); v.x += xa - 74; /* đứng sát lúc bấm để ra J gần, rồi mới dời địch ra xa cho đòn hụt */ let n = 0, noi = 0, hp = v.hp; for (; n < 160; n++) { if (bam) a.act('j'); held.KeyS = giuS && m.i >= (m.set()[m.an].k || []).length - 1 && /^j\d$/.test(m.an) ? 1 : 0; tick(); if (m.an === 'j2') noi = 1; if (!/^j\d$/.test(m.an)) break; } return { n, noi, en: v.en - e, mat: hp - v.hp, an: m.an }; };
     const hut = do1(0, 330), trung = do1(0, 74), bi = do1(1, 74), biBam = do1(1, 74, 1);
     kt(trung.mat > 0, `${T}: J đứng sát mà không trúng`); kt(bi.mat === 0, `${T}: đỡ J vẫn mất ${bi.mat} máu`);
     kt(bi.en >= 7 && bi.en <= 10, `${T}: đỡ J được ${bi.en.toFixed(1)} năng lượng, phải khoảng 8`);
@@ -30,10 +30,10 @@ for (const id of window.CHI || Object.keys(CHARS)) {
     }
     /* 2b. giáp dạng 2 không che người đang khựng hay đang thu đòn hụt: ăn J là khựng thật */
     { const [a, m, v] = san(dang, 330), b = SIDES[1]; v.form = 2; b.act('j'); let n = 0; while (n++ < 60 && !(v.khung > 0)) tick(); v.khung = 90; v.x = m.x + 74; a.act('j'); let khung = 0; for (n = 0; n < 40; n++) { tick(); if (v.an === 'hit' || v.an === 'stun') khung = 1; } kt(khung, `${T}: phạt người dạng 2 đang hở mà không làm khựng được`); }
-    /* 2c. mỗi lần dính đòn chỉ ăn được đúng một chuỗi J: chỉ bấm J, địch giữ thủ từ cú trúng đầu thì không bị nối vòng sang chuỗi thứ hai. Riêng A À (súng J bắn xa, tự đuổi theo): khoá tối đa 120 khung, mất tối đa 180 máu */
+    /* 2c. mỗi lần dính đòn chỉ ăn được đúng một chuỗi J: chỉ bấm J, địch giữ thủ sau cú trúng đầu (đã quá giờ parry) thì không bị nối vòng sang chuỗi thứ hai. Riêng A À (súng J bắn xa, tự đuổi theo): khoá tối đa 120 khung, mất tối đa 180 máu */
     for (const xa of [74, 180]) for (const dich of [1, 2]) {
       const [a, m, v] = san(dang, xa); v.form = dich; const dai = ['j1', 'j2', 'j3', 'j4', 'j5'].filter(n => m.set()[n]).length, J = new Set(), CU = new Set(); let don = v.dinh, luc = 0, t = 0, du = 0;
-      for (; t < 480 && !over; t++) { a.act('j'); if (luc) thu(1); tick(); if (/^(j\d|jr)$/.test(m.an)) CU.add(m.goId); if (v.jDon > CU.size) du = 1; if (v.dinh !== don) { don = v.dinh; luc = luc || t; const la = don.n + '.' + (m.goN && m.goN[don.n] || don.id); if (/^(j\d|jr)$/.test(don.n)) { if (HURTING.includes(v.an) && v.i === 0 && v.ft <= 1) J.add(la); } } if (luc && v.an === 'guard' || !luc && t > 90) break; }
+      for (; t < 480 && !over; t++) { a.act('j'); if (luc && t - luc > GAT.sau + 1) thu(1); tick(); if (/^(j\d|jr)$/.test(m.an)) CU.add(m.goId); if (v.jDon > CU.size) du = 1; if (v.dinh !== don) { don = v.dinh; luc = luc || t; const la = don.n + '.' + (m.goN && m.goN[don.n] || don.id); if (/^(j\d|jr)$/.test(don.n)) { if (HURTING.includes(v.an) && v.i === 0 && v.ft <= 1) J.add(la); } } if (luc && v.an === 'guard' || !luc && t > 90) break; }
       const khung = luc ? t - luc : 0, mat = 1000 - v.hp, TT = `${T}, đứng cách ${xa}, địch dạng ${dich}`; kt(J.size <= dai, `${TT}: ăn ${J.size} cú J làm khựng liền một lúc, chuỗi chỉ có ${dai}`); kt(!du, `${TT}: một cú J bị đếm nhiều lần, cú cuối chuỗi sẽ mất khựng`);
       if (id === 'aa') { kt(khung <= 120, `${TT}: chỉ bấm J mà khoá ${khung} khung`); kt(mat <= 180, `${TT}: chỉ bấm J mà mất ${mat} máu`); }
     }

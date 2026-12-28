@@ -37,7 +37,7 @@ const BOPHIM = (() => {
     ngatThu() { const m = me.set()[me.an]; return /^(j\d|jr|sj|dn|wj)$/.test(me.an) && !(me.alt > 0) && !buf && m && m.k && me.i >= m.k.length - 1 && me.ft > 2 && !!me.landed && !(me.set().phu === 'sj' && me.an === 'sj'); }, // chỉ khi đòn đã trúng: hụt hay bị đỡ thì phải thu hết đòn (landed = 0)
     /* khiên thủ: hai vệt cong trước mặt, đỡ trúng đòn thì loé lên */
     veThu(mau) {
-      if (!B.thuT || cut || ult) return;
+      if (!B.thuT || cut || ult) return; if ((me.khien ?? 100) < 30 && T % 12 < 6) mau = '#ff4a3a'; // sắp bể thủ
       const f = me.face, u = B.thuT / 6, d = (me.doT || 0) / 14, x = me.x + (22 + 8 * u - 7 * d) * f, y = GY - (me.alt || 0) - 72, r = 66 + 4 * d, cung = (w, c, al, q) => { g.globalAlpha = al * u; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(x, y, 26 + q, r + q, 0, f > 0 ? -1.12 : 2.02, f > 0 ? 1.12 : 4.26); g.stroke(); };
       g.save(); g.lineCap = 'butt'; cung(9 + 5 * d, '#0f1626', .5, 0); cung(6 + 4 * d, mau, .75 + .25 * d, 0); cung(2 + 2 * d, '#ffffff', .55 + .45 * d, 1); if (d) cung(3, '#ffffff', d * .8, 12 * (1 - d) + 5); g.restore();
     },
