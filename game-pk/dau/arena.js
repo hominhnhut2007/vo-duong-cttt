@@ -432,19 +432,19 @@ const heard = (A, D, o) => { if (!stats && window.AM) AM.hit(A, D, o); }; // ti�
 /* CÂN TỪNG TƯỚNG: hệ số nhân ở cuối power(), sau mọi hệ số *_BAL. J: đòn thường (J, S+J, W+J), K: đòn trên không (K+J, K+U, K+I, người mới hay dùng), U: mọi chiêu còn lại; ghi thêm tên chiêu (wj, su...) hoặc kèm dạng (J2, U1, u2) để chỉnh riêng.
  * Không áp cho cảnh ultimate, đòn vật và người hỗ trợ. Mỗi tướng một dòng, chỉnh xong thì đo lại bằng do-can-bang.js và do-chieu.js. Đừng sửa các *_BAL: sát thương trong chieu.js còn phụ thuộc BOPHIM.hs. */
 const CAN = {
-  khuong: { J: 1.58, K: 0.8, U: 1.2 }, // DKDZ: J dạng 2 trước chỉ 14 máu một cú, người khác khoảng 30
+  khuong: { J: 1.6, K: 0.81, U: 1.215 }, // DKDZ: J dạng 2 trước chỉ 14 máu một cú, người khác khoảng 30
   thac: { K: 0.75, U: 2.27 }, // Thác Lác: tăng vào chiêu, J giữ nguyên
   nhut: { J: 0.69, K: 0.84, U: 0.74 }, // Hồ Bố: mạnh đều nên giảm đều
   long: { J: 1.3, K: 0.49, U: 1.09, su: 0.98, wi: 0.98 }, // Côn: đòn trên không quá nặng nên giảm nửa; S+U và W+I giảm thêm vì máy cũ (gần với người mới) thắng nhờ hai chiêu này
   rage: { J: 0.72, K: 1.28, su2: 0.6 }, // Nha Trang: J dạng 2 quá đau; S+U dạng 2 lặp một mình đã thắng nên giảm riêng, J, K, U tăng nhẹ để bù
-  khoi: { J: 0.39, K: 1.46, U: 0.78 }, // Lê Khôi: J mạnh nhất game (cả chuỗi 246), nên giảm J là chính
+  khoi: { J: 0.38, K: 1.43, U: 0.765 }, // Lê Khôi: J mạnh nhất game (cả chuỗi 246), nên giảm J là chính
   tuan: { J: 0.64, K: 1.29, U: 1.09 }, // Gia Tuấn: giảm J, tăng nhẹ đòn trên không
-  khoa: { J: 0.4, K: 1.23, U: 0.98, wj: 0.21 }, // Anh Khoa: W+J hất tung chiếm gần 1/3 sát thương của cao thủ nên giảm riêng
-  khoax: { J: 0.88, K: 1.7, U: 1.16 }, // KhoaX: J giảm nhẹ, đòn trên không và chiêu tăng cho người mới dễ dùng
+  khoa: { J: 0.41, K: 1.245, U: 0.995, wj: 0.2125 }, // Anh Khoa: W+J hất tung chiếm gần 1/3 sát thương của cao thủ nên giảm riêng
+  khoax: { J: 0.86, K: 1.66, U: 1.13 }, // KhoaX: J giảm nhẹ, đòn trên không và chiêu tăng cho người mới dễ dùng
   nhiem: { J: 1.09, K: 1.05, U: 1.05, su: 1 }, // Nhiệm: tăng nhẹ đều, chủ yếu J; S+U và đòn trên không ít tăng vì máy cũ thắng nhờ chúng
-  apollo: { J: 0.72, K: 1.65, U: 1.31 }, // Apollo: J giảm, đòn trên không và chiêu tăng
+  apollo: { J: 0.71, K: 1.63, U: 1.295 }, // Apollo: J giảm, đòn trên không và chiêu tăng
   aa: { J: 1.34, K: 0.95, U: 0.95 }, // A À: J súng rất nhẹ (cả chuỗi 51)
-  nguyen: { J: 0.76, K: 2.01, U: 1.02 }, // Nguyên Nguyễn: J giảm, đòn trên không tăng cho người mới dễ dùng
+  nguyen: { J: 0.75, K: 1.99, U: 1.01 }, // Nguyên Nguyễn: J giảm, đòn trên không tăng cho người mới dễ dùng
 };
 const heSo = (id, n, f) => { const q = (window.CAN_THU || CAN)[id]; if (!q) return 1; const k = /^(j\d|jr|sj|dn|wj)$/.test(n) ? 'J' : /^(kj|ku|ki)$/.test(n) ? 'K' : 'U'; return q[n + f] ?? q[n] ?? q[k + f] ?? q[k] ?? 1; };
 function power(A, O, me, dmg, otg, sup, tag) {
