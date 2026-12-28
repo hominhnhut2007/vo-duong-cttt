@@ -398,25 +398,26 @@ function proxy(B, who = () => SIDES[1 - B().slot]) {
 }
 
 /* ---------- trọng tài ---------- */
+const THAC_BAL = [2.3, 2.4, 1.5], KHUONG_BAL = [1.28, 2]; // Thác Lác ba dạng, DKDZ hai dạng: nhân sát thương ngoài ultimate
 const APOLLO_BAL = [1.42, 2];
 const AA_BAL = [.7, 1.05]; // A À: dạng 2 đánh đau gấp rưỡi dạng 1
 const NHUT_BAL = [1.6, 4];
 const NHIEM_BAL = [2.25, 1.7]; // Nhiệm: nhân sát thương theo dạng, ngoài cảnh ultimate
 const STUN_MAX = 18; // luật: không ai bị choáng quá 0,3 giây (18 khung ở 60 fps), kể cả nhân vật có dáng choáng riêng. Ngoại lệ: đòn dính táo của Gia Tuấn (Adam) choáng 2 giây, xem choangTao trong gia-tuan/luc.js
 const HAO = { giay: 18, day: 100 }; // Nha Trang dạng 2 đốt máu mình: mất bấy nhiêu máu mỗi giây (thanh đầy là 1000), dừng ở mức day, không tự chết. Đổi lại đòn dạng 2 nặng hơn (RAGE_BAL)
-const EN_GAIN = [2.5, .15], EN_TAKE = 1.5, CTX_GAIN = .11, RAGE_DRAIN = { feint: 12, glint: 10, dust: 4 }, THAC_FULL = 35, THAC_XE = 25, NO3 = { thac: 1.45 }, KHOI_BAL = [2.8, 2.6]; // NO3: người có dạng 3 đánh trúng được nhiều năng lượng hơn người khác bấy nhiêu lần, vì phải nạp thêm mới tới dạng cuối // RAGE_DRAIN: năng lượng Khang hút mỗi đòn chọc tức trúng // năng lượng mỗi đòn trúng: k0 + sát thương × k1. Khương: thanh biến hình += sát thương AI × CTX_GAIN
+const EN_GAIN = [2.5, .15], EN_TAKE = 1.5, CTX_GAIN = .17, RAGE_DRAIN = { feint: 12, glint: 10, dust: 4 }, THAC_FULL = 35, THAC_XE = 25, NO3 = { thac: 1.45 }, KHOI_BAL = [2.8, 2.6]; // NO3: người có dạng 3 đánh trúng được nhiều năng lượng hơn người khác bấy nhiêu lần, vì phải nạp thêm mới tới dạng cuối // RAGE_DRAIN: năng lượng Khang hút mỗi đòn chọc tức trúng // năng lượng mỗi đòn trúng: k0 + sát thương × k1. Khương: thanh biến hình += sát thương AI × CTX_GAIN
 const heard = (A, D, o) => { if (!stats && window.AM) AM.hit(A, D, o); }; // tiếng va chạm (shared/am.js); đấu nhanh để cân bằng thì im
 /* sát thương người A tung ra: giảm theo combo, hệ số cân bằng của từng người, hệ số hỗ trợ. Chưa tính giáp hay đỡ của người nhận.
  * Đòn phản của Khang (tag 'counter') là 120% đòn vừa ăn, đã có hệ số của người đánh nên không nhân thêm hệ số của Khang. */
 function power(A, O, me, dmg, otg, sup, tag) {
   if (A.id === 'khuong') { if (otg) dmg *= me.ult || 1; else if (me.form === 1) { if (O.combo >= 16) dmg *= .6; else if (O.combo >= 9) dmg *= .8; } }
   else if (!A.ult()) { if (O.combo >= 16) dmg *= .6; else if (O.combo >= 9) dmg *= .8; dmg *= me.ult || 1; }
-  if (A.id === 'thac' && !A.ult()) dmg *= me.form === 1 ? (window.THAC1 || 1.05) : me.form === 2 ? 1.35 : (window.THAC3_BAL || 1) * A.hooks.atk(); // cân bằng theo đấu thử, ultimate giữ nguyên
+  if (A.id === 'thac' && !A.ult()) dmg *= (window.THAC_BAL || THAC_BAL)[me.form - 1] * (me.form === 3 ? A.hooks.atk() : 1); // cân bằng theo đấu thử, ultimate giữ nguyên
   if (A.id === 'nhut' && !A.ult()) dmg *= NHUT_BAL[me.form - 1]; // cân bằng theo đấu thử
   if (A.id === 'rage' && !A.ult() && tag !== 'counter') dmg *= (window.RAGE_BAL || [4.1, 6.2])[me.form - 1]; // cân bằng theo đấu thử
   if (A.id === 'nhiem' && !A.ult()) dmg *= (window.NHIEM_BAL || NHIEM_BAL)[me.form - 1]; // cân bằng theo đấu thử
   if (A.id === 'long') dmg = Math.min(dmg * (window.LONG_BAL || [1.6, 1.7])[me.form - 1], window.LONG_CAP || 190); // cân bằng theo đấu thử, có trần cho một đòn
-  if (A.id === 'khuong') dmg *= me.form === 1 && !A.ult() ? 1.22 : 1.1; // Duy Khương: sát thương 110%, bộ kiếm dạng 1 122% (theo đấu thử)
+  if (A.id === 'khuong') dmg *= A.ult() ? 1.1 : (window.KHUONG_BAL || KHUONG_BAL)[me.form - 1]; // Duy Khương: ultimate giữ 110%, đòn thường theo đấu thử
   if (A.id === 'tuan' && !A.ult()) dmg *= (window.TUAN_BAL || [2.5, 2.4])[me.form - 1]; // cân bằng theo đấu thử
   if (A.id === 'khoa' && !A.ult()) dmg *= (window.KHOA_BAL || [2.3, 1.8])[me.form - 1]; // cân bằng theo đấu thử
   if (A.id === 'khoax' && !A.ult()) dmg *= (window.KHOAX_BAL || [1.95, 2.6])[me.form - 1]; // cân bằng theo đấu thử
