@@ -23,6 +23,14 @@
  * Đo trước khi áp lên main, luật và hệ số gần như y hệt:
  *   tự học           42        35        40      54     41   91       15     75      65     45   65    84     0   lên dạng 2 trước thắng 63, lệch từ 80-20: 48/78 cặp (BANG của bot này học theo luật cũ, chưa học lại)
  *   Phản xạ nhanh thắng 66,7 (1872 trận). Đỡ rồi phản thắng bot chỉ bấm J 95, bot spam U 86. Chỉ ngồi thủ: thắng 1 trước máy cũ, 0 trước cao thủ. Dính J đầu: 672 thế vẫn thoát được hết.
+ *
+ * SAU KHI SỬA 4 LỖI (một chuỗi J, S+U dạng 2 của Nha Trang, phím R, trễ online), nhánh sua-4-loi, cao thủ 160 trận mỗi cặp, máy cũ 32:
+ *             Nha Trang  Gia Tuấn  Anh Khoa  Apollo  Hồ Bố  A À  Lê Khôi  Nhiệm  Nguyên  KhoaX  Côn  DKDZ  Thác
+ *   cao thủ          50        52        52      47     46   46       51     51      52     53   52    52    47   lên dạng 2 trước thắng 58, lệch từ 80-20: 0/78 cặp
+ *   máy cũ           50        52        37      61     50   48       31     56      50     39   60    52    64   lên dạng 2 trước thắng 62, lệch từ 80-20: 4/78 cặp
+ *   Dính J đầu rồi giữ thủ: 1344 thế vẫn thoát được hết. Lâu nhất 190 khung, 259 máu (Nhiệm dạng 1, một chuỗi dài). A À lâu nhất 101 khung, 174 máu (trước 241 khung, 303 máu).
+ *   Nha Trang, phản xạ 12 khung: 'lap:su' thắng 'cao' 30 (trước 80), thắng 'khac:su' 13 (trước 55), cao thủ gặp cao thủ 52.
+ *   Cùng một bộ số mà hai lượt 40 trận mỗi cặp có thể lệch nhau tới 9 điểm một người, nên chỉnh CAN thì đo từ 80 trận mỗi cặp trở lên.
  * Đo ít trận dễ bị lừa: 16 trận mỗi cặp thì một người lệch 4 điểm, một cặp 60-40 nhìn ra 80-20 là thường. Đổi sát thương 1% thì tỉ lệ thắng đổi chừng 1,8 điểm. */
 window.DO = (() => {
   const nghi = () => new Promise(r => setTimeout(r)), SK = /^(u|wu|su|i|wi|si|vi|ku|ki|yank|swing|shock|u2|u3|khien|goi)$/, YEN = { dx: 0, guard: false }, THU = { dx: 0, guard: true };
