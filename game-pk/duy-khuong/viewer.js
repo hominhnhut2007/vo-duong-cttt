@@ -235,7 +235,7 @@ function rays(x, y, col, t, r0) { g.strokeStyle = col; g.lineCap = 'butt'; for (
 /* ---------- phím bấm ---------- */
 const key = {};
 const M1 = [['J', 'j', 'Trảm (bấm 4 lần)'], ['S+J', 'sj', 'Tảo: quét chân'], ['K J', 'kj', 'Giáng: chém từ trên không'], ['U', 'u', 'Khí: ba lưỡi kiếm khí'], ['W+U', 'wu', 'Long: hai rồng'], ['S+U', 'su', 'Thiểm: rút kiếm lướt chém'], ['I', 'i', 'Kiếm: mưa kiếm'], ['S+I', 'wi', 'Không: chém khắp sân'], ['', 'cs', 'Phản (thủ đúng lúc)'], ['J+K', 'tf', 'Nhập (biến hình)'], ['L', 'dash', 'Bộ (lướt)'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'win', 'Thắng']];
-const M2 = [['J', 'j', 'Trảm (bấm liên tục)'], ['S+U', 'sj', 'Nã: tóm đập'], ['K J', 'kj', 'Trụy: lao từ trời xuống'], ['U', 'u', 'Toản: mũi khoan'], ['W+U', 'wu', 'Bạo: gồng rồi nổ'], ['S+J', 'su', 'Phản: đỡ rồi đấm trăm quyền'], ['I', 'i', 'Diệt: quả cầu hố đen'], ['S+I', 'si', 'Vực: khai triển lãnh địa'], ['L', 'dash', 'Bộ (lướt)'], ['', 'hit', 'Trúng đòn'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
+const M2 = [['J', 'j', 'Trảm (bấm liên tục)'], ['S+U', 'sj', 'Nã: tóm đập'], ['K J', 'kj', 'Trụy: lao từ trời xuống'], ['U', 'u', 'Toản: mũi khoan'], ['W+U', 'wu', 'Bạo: gồng rồi nổ'], ['S+J', 'su', 'Phản: đỡ rồi đấm trăm quyền'], ['I', 'i', 'Diệt: quả cầu hố đen'], ['S+I', 'si', 'Tủ Đồ: DEEKAY mở bụng, A D chọn món, J chốt'], ['L', 'dash', 'Bộ (lướt)'], ['', 'hit', 'Trúng đòn'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
 const AI = ['u', 'wu', 'su'], COST = { 1: { i: 100, wi: 200 }, 2: { i: 100, si: 300 } };
 function go(n) { buf = null; me.play(n); $('name').textContent = me.set()[n].n || ''; }
 function canCancel(n) { // nối đòn đang đánh sang chiêu khác
@@ -278,7 +278,7 @@ function buttons() {
 const code = e => e.code.replace('Key', '').replace('Digit', '');
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; const k = code(e), first = !key[k]; key[k] = 1; if (!first) return;
-  if (k === '1') reset(1); if (k === '2') reset(2); if (k === '3') fill(); if (k === 'B') toggleBot(); if (k === 'T') toggleSlow(); if (cut || over || ult) return;
+  if (k === '1') reset(1); if (k === '2') reset(2); if (k === '3') fill(); if (k === 'B') toggleBot(); if (k === 'T') toggleSlow(); if (ult && ult.phim) ult.phim(k); if (cut || over || ult) return;
   if (k === 'L') act('dash');
   if ('JUIK'.includes(k)) BOPHIM.nut(k, key, act, () => { if (FREE.includes(me.an) && !cut) { me.vy = 8.4; go('jump'); } });
 });

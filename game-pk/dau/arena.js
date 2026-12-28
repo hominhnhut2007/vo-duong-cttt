@@ -2,7 +2,7 @@
 // Đối thủ trong hộp này là bản đại diện (proxy) trỏ sang nhân vật thật ở hộp kia, còn trúng đòn do trọng tài ở đây xử.
 // vao: câu nói lúc vào sân của người chưa có cảnh INTRO riêng
 const CHARS = {
-  khuong: { name: 'DKDZ', dir: '../duy-khuong/', files: ['rig', 'moves', 'power', 'kiem', 'linh', 'canmat', 'canh', 'luc', 'vung', 'thang', 'viewer', '../shared/bo-phim', 'chieu', 'quy'] },
+  khuong: { name: 'DKDZ', dir: '../duy-khuong/', files: ['rig', 'moves', 'power', 'kiem', 'linh', 'canmat', 'canh', 'luc', 'ulti2', 'vung', 'thang', 'viewer', '../shared/bo-phim', 'chieu', 'quy'] },
   thac: { name: 'Thác Lác', dir: '../diep-thac/', files: ['atlas', 'rig', 'mau', 've', 'moves', 'power', 'ult', 'voice', 'audio', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] },
   nhut: { name: 'Hồ Bố', dir: '../minh-nhut/', files: ['rig', 'moves', 'power', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] },
   long: { name: 'Côn', vao: 'Tới rồi đây.', dir: '../nhat-minh/', files: ['rig', 'bong', 'vua', 'rong', 'moves', 'power', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu', 'hukhong'] },
@@ -498,7 +498,7 @@ function motThu(v, cu, goc, ulti) { const da = cu ? cu.hao || 0 : 0, lon = KHIEN
 /* đỡ ulti: chỉ khi lúc cảnh bắt đầu mình không dính đòn, không choáng, không hở. Máy đấu quyết một lần cho cả cảnh */
 const doUlti = D => !!CANH && CANH.D === D && CANH.ok && (D.me().khien ?? KHIEN.day) > 0 && (isHuman(D.slot) ? !!held[mapOf(D.slot).D] : CANH.may !== '');
 function vaoCanh(A) { // khung đầu của cảnh ultimate
-  const D = SIDES[1 - A.slot], v = D.me(), nguoi = isHuman(D.slot), bao = mode === 'train' && !nguoi, gioi = RULES.may && window.BOTHOC || dungCaoThu(D), n = Math.random(); CANH = { A, D, u: A.ult(), ok: !!v.ranh, da: 0, may: '' };
+  const D = SIDES[1 - A.slot], v = D.me(), nguoi = isHuman(D.slot), bao = mode === 'train' && !nguoi, gioi = RULES.may && window.BOTHOC || dungCaoThu(D), n = Math.random(); CANH = { A, D, u: A.ult(), ok: !!v.ranh && !A.ult().khongDo, da: 0, may: '' };
   if (!nguoi && !bao) CANH.may = n < (gioi ? GAT.mayUlti : GAT.mayUlti / 4) ? 'gat' : n < (gioi ? GAT.mayUlti + GAT.thuUlti : .45) ? 'thu' : '';
 }
 const heard = (A, D, o) => { if (!stats && window.AM) AM.hit(A, D, o); }; // tiếng va chạm (shared/am.js); đấu nhanh để cân bằng thì im
@@ -871,6 +871,8 @@ const MAP = [
 const MAP_NET = { L: 'R:KeyA', R: 'R:KeyD', U: 'R:KeyW', D: 'R:KeyS', J: ['R:KeyJ'], K: ['R:KeyK'], Lk: ['R:KeyL'], Br: ['R:KeyO'], Sp: ['R:KeyO'], Uk: ['R:KeyU'], I: ['R:KeyI'] };
 const mapOf = slot => NET.role === 'host' && slot === 1 ? MAP_NET : MAP[slot];
 const isHuman = slot => mode === '2p' || ((mode === 'cpu' || mode === 'train') && slot === 0);
+/* cảnh ultimate có chỗ cho người chơi chọn (tủ đồ của DEEKAY): chỉ người ra ulti bấm được, trái / phải để đổi, J để chốt */
+function phimCanh(slot, code) { const s = SIDES[slot], u = s && s.ult(); if (!u || !u.phim || !isHuman(slot)) return; const M = mapOf(slot); if (M.L === code) u.phim('A'); else if (M.R === code) u.phim('D'); else if (M.J.includes(code)) u.phim('J'); }
 function press(slot, code) {
   const s = SIDES[slot], M = mapOf(slot), up = held[M.U], down = held[M.D];
   s.key.A = held[M.L]; s.key.D = held[M.R]; s.key.W = up; s.key.S = down;
@@ -888,7 +890,7 @@ const TRE = { n: 0, hang: [], nhip: 0, rtt: [], luc: {}, so: 0, hen: 0, HINH: 45
 const tay = {}; // phím nào đang bị ngón tay đè thật, chưa tính trễ
 const phimChu = code => NET.role === 'host' && Object.values(MAP[0]).flat().includes(code);
 function tacDong(code, down) { // phím tới hạn: giờ mới tính là nhấn hoặc nhả
-  if (down) nhanThu(code); held[code] = down ? 1 : 0; if (!down || !SIDES[1] || over || introT < INTRO_LEN || SIDES.some(s => s.cut() || s.ult())) return;
+  if (down) nhanThu(code); held[code] = down ? 1 : 0; if (down) phimCanh(0, code); if (!down || !SIDES[1] || over || introT < INTRO_LEN || SIDES.some(s => s.cut() || s.ult())) return;
   press(0, code);
 }
 function treo(code, down) { tay[code] = down; if (TRE.n || TRE.hang.length) TRE.hang.push({ code, down, den: TRE.nhip + TRE.n }); else tacDong(code, down); }
@@ -911,6 +913,7 @@ addEventListener('keydown', e => {
   const first = !held[e.code]; held[e.code] = 1; if (!first) return; nhanThu(e.code);
   if (e.code === 'KeyR') dauLai(); if (e.code === 'KeyT' && mode === 'train') slowMo = !slowMo; // xem chậm, nạp đầy: chỉ để tập và thử chiêu
   if (e.code === 'Digit3' && mode === 'train') for (const s of SIDES) { const m = s.me(); m.en = 300; if (m.form === 1 && ['khuong', 'apollo', 'aa'].includes(s.id)) m.ctx = 100; }
+  for (const slot of [0, 1]) phimCanh(slot, e.code);
   if (over || introT < INTRO_LEN || SIDES.some(s => s.cut() || s.ult())) return;
   for (const slot of [0, 1]) if (isHuman(slot)) press(slot, e.code);
 });
@@ -1452,6 +1455,7 @@ function netKey(code, down) { // phím của khách, chạy trên máy chủ ph�
   if (scene === 'select') { if (pick && (pick.step === 1 || pick.step === 3)) uiKey(code, 'net'); return; }
   if (scene !== 'fight' || !ready || !SIDES[1]) return;
   if (code === 'KeyR') { if (over) nextRound(); else netSend({ t: 'r' }); return; } // giữa trận thì chỉ nhắc, dòng nhắc hiện trên máy khách
+  phimCanh(1, c);
   if (over || introT < INTRO_LEN || SIDES.some(s => s.cut() || s.ult())) return;
   press(1, c);
 }

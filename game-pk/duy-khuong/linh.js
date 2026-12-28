@@ -53,8 +53,10 @@ function veTay(i, x, y, th, du, df, dh) {
 }
 /* ---------- đuôi khói: ảnh gốc, uốn từng hàng theo sóng chạy từ eo xuống ngọn, trễ theo người (sw), vân tím chảy ---------- */
 let VAN = null;
+/* ảnh đuôi cắt từ hình mẫu còn dính một mảng nền đen vuông ở mép trái: gặm bỏ các điểm gần như đen ở đó, mép để lởm chởm như khói */
+function donDuoi(s) { if (s.sach) return; s.sach = 1; for (let y = 48; y < s.h; y++) for (let x = 0; x < 34; x++) { const i = y * s.w + x, v = s.d[i], m = Math.max(v & 255, v >> 8 & 255, v >> 16 & 255); if (v >>> 24 && m < 52 && x < 20 + noise(y * 3.7) * 12 - Math.max(0, y - 88) * .4) s.d[i] = 0; } }
 function duoi(x, y, t, lean, sw, nod, sy) {
-  const s = PIX.dtail, S = BD, M = 16; if (!VAN) { VAN = new Uint32Array(s.d.length * 2); s.d.forEach((v, i) => { const r = v & 255, g1 = v >> 8 & 255, b = v >> 16 & 255, z = Math.max(r, g1, b) - Math.min(r, g1, b); if (z < 34 || !(v >>> 24)) { VAN[i * 2] = VAN[i * 2 + 1] = v; return; } const m = k => (Math.min(255, r * k + (k > 1 ? 18 : 0)) | Math.min(255, g1 * k) << 8 | Math.min(255, b * k + (k > 1 ? 26 : 0)) << 16 | 0xff000000) >>> 0; VAN[i * 2] = m(1.34); VAN[i * 2 + 1] = m(.7); }); }
+  const s = PIX.dtail, S = BD, M = 16; if (!VAN) { donDuoi(s); VAN = new Uint32Array(s.d.length * 2); s.d.forEach((v, i) => { const r = v & 255, g1 = v >> 8 & 255, b = v >> 16 & 255, z = Math.max(r, g1, b) - Math.min(r, g1, b); if (z < 34 || !(v >>> 24)) { VAN[i * 2] = VAN[i * 2 + 1] = v; return; } const m = k => (Math.min(255, r * k + (k > 1 ? 18 : 0)) | Math.min(255, g1 * k) << 8 | Math.min(255, b * k + (k > 1 ? 26 : 0)) << 16 | 0xff000000) >>> 0; VAN[i * 2] = m(1.34); VAN[i * 2 + 1] = m(.7); }); }
   const X0 = Math.round(x + S.ox) - s.px - M, Y0 = Math.round(y + S.oy) - s.py, H = Math.ceil(s.h * sy) + 10; bbox(X0, Y0 - 4, X0 + s.w + M * 2, Y0 + H);
   for (let j = -4; j < H; j++) { const Y = Y0 + j; if (Y < 0 || Y >= S.h) continue; const y0 = j / sy, v = clamp((y0 - s.py) / 88, 0, 1.15), dx = Math.sin(t / 15 - v * 3.4) * 3.4 * v + sw * 1.7 * v * v  - lean * .12 * v, w1 = Math.sin(t / 19 - v * 2) * 1.4 * v - nod * .5 * v; for (let i = -M; i < s.w + M; i++) { const X = X0 + M + i; if (X < 0 || X >= S.w) continue; let a = i - dx, b = y0 - w1; const n = clamp((a - s.px - 16) / 48, 0, 1.1); if (n > 0 && v > .4) { b -= Math.sin(t / 11 - n * 2.6) * 4.6 * n; a -= Math.cos(t / 14 - n * 2) * 2.6 * n + sw * .8 * n; } const p = Math.round(a), q = Math.round(b); if (p < 0 || q < 0 || p >= s.w || q >= s.h) continue; const k = q * s.w + p, o = s.d[k]; if (!(o >>> 24)) continue; const f = Math.sin(q * .16 + p * .07 - t / 8 + Math.sin(p * .19) * 1.3); S.u[Y * S.w + X] = f > .62 ? VAN[k * 2] : f < -.7 ? VAN[k * 2 + 1] : o; } }
 }
@@ -118,7 +120,7 @@ function bladeFire(a) {
 }
 /* vầng nguyền dưới chân: lưỡi lửa thấp chạy vòng quanh, tia điện nhỏ, vệt sáng bò trên sàn */
 function floorCurse(a) {
-  if (a.alt > 30 || a.pose.rot) return; const t = ST(), x = a.x + (a.pose.x || 0) * SPRK * a.face, C = ['#e2c8ff', '#a45cff', '#6a2fc0', '#35166e'];
+  if (a.alt > 30 || a.pose.rot || a.pose.yen) return; const t = ST(), x = a.x + (a.pose.x || 0) * SPRK * a.face, C = ['#e2c8ff', '#a45cff', '#6a2fc0', '#35166e'];
   g.save(); g.globalAlpha *= .8; for (let i = 0; i < 18; i++) { const n = i / 18 * 6.284 + t * .013, s = Math.sin(n), px = x + Math.cos(n) * 60, py = GY + 1 + s * 5, h = (3 + noise(i) * 11) * (.55 + .45 * Math.sin(t / 6 + i * 1.7)), sw = Math.sin(t / 7 + i) * 2; if (s < -.35) continue; for (let k = 0; k < h; k++) { const v = k / h; g.fillStyle = C[v < .25 ? 1 : v < .6 ? 2 : 3]; g.fillRect(Math.round(px + sw * v), Math.round(py - k), v < .35 ? 2 : 1, 1); } }
   for (let i = 0; i < 5; i++) { const v = (noise(i) + t * .009) % 1; g.fillStyle = C[v < .5 ? 0 : 1]; g.fillRect(Math.round(x - 62 + noise(i + 9) * 124), Math.round(GY - 4 - v * 74), 2, 2); } g.restore();
   if ((t / 5 | 0) % 9 < 3) { const k = t / 5 | 0, s = noise(k) > .5 ? 1 : -1; let px = x + s * 24, py = GY - 3; for (let i = 0; i < 6; i++) { const nx = px + s * (5 + noise(k + i) * 6), ny = GY - 2 - noise(k * 3 + i) * 13; line(px, py, nx, ny, 1, i % 2 ? '#e2c8ff' : '#b57bff'); px = nx; py = ny; } }

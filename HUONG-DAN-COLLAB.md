@@ -33,6 +33,7 @@ Bấm đúp `index.html` cũng chơi được, nhưng bản đó đọc code t�
 | Thư mục / file | Nội dung |
 |---|---|
 | `game-pk/dau/arena.js` | Sân đấu: điều khiển, trọng tài, sát thương, máy đánh |
+| `game-pk/duy-khuong/ulti2.js` | Tuyệt kỹ S+I dạng 2 của DKDZ (tủ đồ của DEEKAY). Nhịp và sát thương ở bảng `UL` đầu file, mỗi vũ khí một khối `DAO`, `LOA`, `NHAN` |
 | `game-pk/dau/bot-hoc.js` | Super Master, bot tự học, bật trong Cài đặt, dòng "Máy đấu". Bảng số sinh tự động, đừng sửa tay |
 | `game-pk/dau/menu.js` | Menu chính: cảnh mở màn, tượng các chế độ chơi. Sửa tượng xong chạy `node game-pk/dau/menu.test.js` |
 | `game-pk/dau/bundle.js` | **File tự sinh, không sửa tay** |
@@ -107,6 +108,7 @@ Ba thứ khắc nhau: **đánh thắng vật, vật thắng thủ (và parry), t
 - **Chiêu phá thủ** (KhoaX, Nguyên Nguyễn) chỉ xuyên được người đã giữ thủ quá 1 giây (`thuLi()`), vừa giơ thủ thì vẫn đỡ được. Chiêu phá thủ mới thì gọi `BOPHIM.phaThu(địch)` trước khi gây sát thương, đừng tự `play('hit')`. Đòn mài thủ (`chip`) cũng chỉ ăn máu người thủ quá 1 giây. Vật và đánh sau lưng không đổi.
 - **Parry (bấm S đúng lúc)** (`GAT`): đang rảnh tay, bấm S trong 10 khung trước hoặc 8 khung sau lúc trúng thì cả đòn đó vô hiệu: máu trả lại, không khựng, các nhát sau xuyên qua. Người đánh đứng hở thêm 34 khung. Đang giữ S sẵn từ trước là thủ, không phải parry; đang bị combo cũng không parry được. Bấm hai lần cách nhau dưới nửa giây thì lần sau không tính, để không ai bấm bừa mà ăn. Mọi tướng, mọi dạng, mọi đòn đều dùng chung luật này, kể cả chiêu phá thủ, chiêu bắn xa và người hỗ trợ. DKDZ và Nhiệm parry xong tự chém trả.
 - **Đại tuyệt chiêu cũng thủ và parry được:** giữ S trong cảnh thì chỉ ăn một nửa sát thương, hao thanh thủ nhiều nhất 70. Bấm S đúng nhát trúng đầu tiên thì **huỷ luôn cảnh**, người ra chiêu mất năng lượng và choáng 0,5 giây. Chỉ được khi lúc cảnh bắt đầu mình không dính đòn, không choáng, không đang hở (`m.ranh`). Người mới mà có cảnh riêng thì dọn biến riêng ở `huyCanh()` trong `dau/arena.js`.
+  - Ngoại lệ: S+I dạng 2 của DKDZ, lãnh địa đã mở thì không thủ, không parry được (`khongDo: 1` trong ulti2.js). Trong cảnh, người ra chiêu bấm trái / phải để đổi vũ khí, J để chốt; phím đi qua `phimCanh()` trong arena.js.
 - **Đỡ (giữ S):** không mất máu, trừ cảnh đại tuyệt chiêu (một nửa). Người đỡ được 8 năng lượng, người đánh khựng thêm 22 khung, không nối được đòn. Mỗi đòn ra chỉ tính một lần dù nhiều nhát (`DO_DON`). Mài thủ và phá thủ riêng của từng người (đẩy của Nguyên Nguyễn, sj của KhoaX...) vẫn giữ.
 - **Vật (J+L):** bắt ở khung 10, tầm 88 px, 180 sát thương (9% thanh máu) và ngã. Hụt thì hở hơn 30 khung. Không bắt được người đang ra đòn, nhảy, lướt hay ngã. Sát thương như nhau cho mọi người, không nhân hệ số cân bằng. Dáng mượn từ chuỗi J của từng người (`BOPHIM.coVat`).
 - **Chiêu phản đòn** (đón đòn rồi đánh trả): bật đúng lúc thì cả đòn của địch vô hiệu, người phản bất tử tới khi trả xong, đòn trả đánh trúng cả người đang nhảy và người vòng ra sau lưng, vẫn trong 240 px. Tên đòn trả của từng người khai trong `DONTRA`.
