@@ -28,8 +28,8 @@ function hitAt(a, tg, range, all) { const d = (tg.x - a.x) * a.face; return tg.h
 function strike(a, spec, tag = 'j', o = {}) {
   const tg = foeOf(a), hp0 = tg.hp, near = hitAt(a, tg, spec[1], spec[4]); let [dmg, range, kb, kind, all] = spec, fire = 0;
   if (a.form === 2 && a.heat > 0) { fire = a.heat; dmg *= 1 + fire * .005; }
-  a.chip = o.chip || .15; a.hs = o.hs || 0; if (near && o.gb) phaDo(tg);
-  hurt(a, [Math.round(dmg), range, kb, kind, all], tag); a.hs = 0; if (tg.hp >= hp0) return false;
+  a.chip = o.chip || 0; a.hs = o.hs || 0; if (near && o.gb) phaDo(tg);
+  hurt(a, [Math.round(dmg), range, kb, kind, all], tag); a.hs = a.chip = 0; if (tg.hp >= hp0) return false;
   const clean = tg.an !== 'guard'; if (fire) { a.heat = 0; embers(tg.x, GY - 80 - (tg.alt || 0), 20, a.face, -.5, 10); }
   if (clean && o.toss && !/^(guard|dash)$/.test(tg.an)) fling(tg, o.toss[0] * a.face * (1 + fire * .004), o.toss[1] * (1 + fire * .002), { bounces: o.nay || 1, wall: o.wall });
   return clean;
