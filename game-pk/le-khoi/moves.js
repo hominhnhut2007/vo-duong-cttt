@@ -45,7 +45,7 @@ const A1 = {
   // Skill 2: nhảy lên bổ rìu xuống đất, sóng xung kích hai bên hất tung
   wu: { n: 'Skyfall Cleave', k: [[8, { torso: 20, ...CROUCH, ...LOW }], [10, { torso: -18, y: -120, ...UP, tL: -10, kL: -70, tR: 50, kR: -40, air: true }, { leap: 1 }], [6, { torso: -22, y: -130, ...UP, tL: -10, kL: -70, tR: 50, kR: -40 }], [5, { torso: 30, y: 0, ...LOW, ...CROUCH, x: 30 }, { cleave: 1 }], [18, { torso: 24, ...LOW, ...CROUCH, x: 30 }]] },
   // Skill 3: hoá tia sét lướt ra sau lưng đối thủ, chém chéo
-  su: { n: 'Flash Step', k: [[4, { torso: 20, ...CROUCH, al: .4 }, { step: 70 }], [3, { torso: -10, ...UP }], [4, { torso: 22, aF: 66, fF: 70, axA: 72, x: 10 }, { hit: [34, 175, 6], slash: 2 }], [12, { torso: 14, ...LOW, x: 10 }]] },
+  su: { n: 'Flash Step', k: [[7, { torso: 20, ...CROUCH, al: .4 }, { step: 70 }], [3, { torso: -10, ...UP }], [4, { torso: 22, aF: 66, fF: 70, axA: 72, x: 10 }, { hit: [34, 175, 6], slash: 2 }], [12, { torso: 14, ...LOW, x: 10 }]] },
   // Tuyệt kỹ dạng 1: đẩy kính, màn hình tối đen, cột lôi phạt bổ thẳng xuống chỗ địch đứng
   i: { n: 'Ragnarok Blackout', k: [[10, { ...GLASS, aF: 30, fF: 70 }, { say: 'Tắt đèn.', glintOn: 1 }], [26, { torso: -8, ...UP, aB: -20, fB: 0, head: -10 }, { blackout: 1 }], [8, { torso: 20, aF: 100, fF: 100, axA: 100 }], [20, { torso: 12, ...LOW }]] },
   // W+I: xả hết nấc Overcharge thành vụ nổ sét quanh người
@@ -69,7 +69,7 @@ const A2 = fitSet({
   kj: { n: 'Giáng Lôi', air: 1, k: sp(A1.kj).k.map(([n, p, e]) => [n, p, e && { ...e, hit: [40, 175, 6, 'down'] }]) },
   u: { n: 'Thunder Recall: Song Lôi', k: [[6, { torso: -14, aF: 170, fF: 200, axA: 220, head: -4 }], [3, { torso: 22, aF: 92, fF: 92, axA: 92, x: 10 }, { throwAxe: 2 }], [30, { torso: 8, aF: 90, fF: 92, x: 10, noAxe: 1, palm: 1 }], [7, { torso: 4, aF: 70, fF: 120, axA: 168, x: 10 }]] },
   wu: { n: 'Skyfall Cleave: Thiên Phạt', k: [[5, { torso: 20, ...CROUCH, ...LOW }], [8, { torso: -18, y: -140, ...UP, tL: -10, kL: -70, tR: 50, kR: -40, air: true }, { leap: 1 }], [4, { torso: -22, y: -150, ...UP, tL: -10, kL: -70, tR: 50, kR: -40 }], [4, { torso: 30, y: 0, ...LOW, ...CROUCH, x: 30 }, { cleave: 2 }], [12, { torso: 24, ...LOW, ...CROUCH, x: 30 }]] },
-  su: { n: 'Flash Step: Song Ảnh', k: [[3, { torso: 20, ...CROUCH, al: .4 }, { step: 70 }], [3, { torso: 22, aF: 60, fF: 40, axA: 45, x: 10 }, { hit: [26, 175, 0], slash: 2 }], [3, { torso: 20, ...CROUCH, al: .4 }, { step: 70 }], [3, { torso: 22, aF: 60, fF: 40, axA: 45, x: 10 }, { hit: [34, 175, 8], slash: 2 }], [8, { torso: 14, ...LOW, x: 10 }]] },
+  su: { n: 'Flash Step: Song Ảnh', k: [[9, { torso: 20, ...CROUCH, al: .4 }, { step: 70 }], [3, { torso: 22, aF: 60, fF: 40, axA: 45, x: 10 }, { hit: [26, 175, 0], slash: 2 }], [3, { torso: 20, ...CROUCH, al: .4 }, { step: 70 }], [3, { torso: 22, aF: 60, fF: 40, axA: 45, x: 10 }, { hit: [34, 175, 8], slash: 2 }], [8, { torso: 14, ...LOW, x: 10 }]] },
   i: { n: 'Ragnarok Blackout', k: [[8, { ...GLASS, aF: 30, fF: 70 }, { say: 'Tắt đèn.', glintOn: 1 }], [22, { torso: -8, ...UP, aB: -20, fB: 0, head: -10 }, { blackout: 2 }], [6, { torso: 20, aF: 100, fF: 100, axA: 100 }], [16, { torso: 12, ...LOW }]] },
   si: { n: 'Mjolnir Execution', k: [[2, {}, { execute: 1 }], [10, {}]] },
   dash: { n: 'Lôi Bộ', k: [[2, { torso: 18, tL: -30, kL: -70, tR: 50, kR: 10, aB: -70, fB: -60, aF: 40, fF: 120, axA: 230 }], [7, { torso: 26, head: -14, tL: -58, kL: -80, tR: 62, kR: 24, fL: 40, aB: -86, fB: -80, al: .45 }, { zap: 1 }], [3, { torso: 8 }]] },

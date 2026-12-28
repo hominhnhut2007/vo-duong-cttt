@@ -99,18 +99,56 @@ Vào trang repo, bấm **Compare & pull request**, ghi đã sửa gì (có ảnh
 
 Đưa file này cho nó đọc trước, ví dụ: *"Đọc HUONG-DAN-COLLAB.md rồi sửa chiêu U của Nhật Minh cho ra đòn nhanh hơn, làm trên nhánh mới, chưa merge vào main."*
 
+## Đỡ, vật, phạt
+
+Ba thứ khắc nhau: **đánh thắng vật, vật thắng thủ, thủ thắng đánh**. Luật nằm ở `referee()` trong `dau/arena.js` và ở `shared/bo-phim.js`, áp cho mọi nhân vật, mọi dạng.
+
+- **Đỡ (giữ S):** không mất máu, trừ cảnh đại tuyệt chiêu (15%). Người đỡ được 8 năng lượng, người đánh khựng thêm 22 khung, không nối được đòn. Mỗi đòn ra chỉ tính một lần dù nhiều nhát (`DO_DON`). Mài thủ và phá thủ riêng của từng người (đẩy của Nguyên Nguyễn, sj của KhoaX...) vẫn giữ.
+- **Vật (J+L):** bắt ở khung 10, tầm 88 px, 180 sát thương (9% thanh máu) và ngã. Hụt thì hở hơn 30 khung. Không bắt được người đang ra đòn, nhảy, lướt hay ngã. Sát thương như nhau cho mọi người, không nhân hệ số cân bằng. Dáng mượn từ chuỗi J của từng người (`BOPHIM.coVat`).
+- **Giáp dạng 2 không che lúc đang hở:** đang khựng vì bị đỡ, hoặc đang thu một đòn không trúng ai, thì bị phạt là khựng thật (`dangHo`).
+- **J:** cú đầu trúng ở khoảng khung 11 tới 14 (`BOPHIM.J_DA`), đủ để người đang chờ kịp thấy mà đỡ. Đánh hụt thì hở thêm 9 khung và chưa nối được cú sau. Giữ S để thu đòn nhanh chỉ được khi đòn đã trúng.
+- **Mất máu thì được thêm năng lượng** bằng 12% số sát thương nhận (`EN_MAT`), để người đang thua còn đường lên dạng 2.
+- Chiêu bị đỡ thì `trung()`, `me.landed` trả về 0. Chiêu mới muốn phá thủ thì phải tự phá trước khi gây sát thương, và khai tên vào `PHA` trong `dau/thu.test.js`.
+- Kiểm tra: `await import('./thu.test.js')` trong console của sân đấu, phải ra 0 vi phạm. Đo tỉ lệ thắng: `dau/do-can-bang.js`. Đổi tốc độ hay sát thương chiêu thì đo lại bảng cho máy bằng `dau/do-chieu.js`.
+
+## Mỗi tướng một điểm mạnh, một điểm yếu
+
+Chọn tướng là chọn bộ chiêu, không phải chọn người mạnh hơn. Thêm hay sửa chiêu thì giữ đúng hai cột này, đừng vá điểm yếu. Số khung đo bằng `dau/do-chieu.js`.
+
+Chiêu với xa thì phải lấy đà ít nhất 10 khung mới gây sát thương, để người ta kịp thấy mà đỡ. Chiêu ra dưới 10 khung thì phải ngắn tầm hoặc nhẹ.
+
+| Tướng | Mạnh ở | Yếu ở |
+|---|---|---|
+| DKDZ | Khống chế tầm xa, S+U phá thủ, J dạng 2 với 220 px | Thanh biến hình chỉ nạp bằng chiêu AI hoặc khi mất máu; mỗi chiêu dài 64 tới 97 khung, hụt là hở |
+| Thác Lác | Đánh xa suốt trận, có tới ba dạng | Chiêu ra chậm (24 tới 35 khung), bị áp sát là khó gỡ |
+| Hồ Bố | U ra 9 khung, xích kéo địch vào chuỗi đòn | J dạng 1 chỉ với 100 px, dạng 2 vung 14 khung; chiêu dạng 1 nhẹ |
+| Côn | Từng chiêu nặng (dạng 2 có đòn hơn 1/4 thanh máu), ăn sát thương dồn một lần | J chỉ với 100 px; ra chiêu hụt là hở rất lâu |
+| Nha Trang | Dạng 2 đánh đau nhất game, có W+J lách đòn thường | Dạng 2 tự đốt 12 máu mỗi giây, đánh kéo dài là thua |
+| Lê Khôi | S+U lướt tới 250 px rồi chém, ra 10 khung và thu nhanh, phạt được gần như mọi sơ hở | W+U và I vung chậm (18 tới 38 khung), lộ đòn |
+| Gia Tuấn | Đòn thường nhanh, S+J ra 6 khung | S+U và I ra rất chậm (34 tới 59 khung), dễ bị ngắt |
+| Anh Khoa | W+J hất tung nối combo, U và S+U dạng 2 phá thủ | Từng chiêu nhẹ, phải nối combo mới đủ sát thương |
+| KhoaX | S+J phá thủ, dạng 2 hồi được máu | Lên dạng 2 phải trả bằng máu, lúc đó dễ bị dứt điểm |
+| Nhiệm | Ba chiêu dạng 1 phá thủ, sút bóng và Bất Khả Xúc | W+U, S+U dạng 1 phải áp sát 130 tới 160 px mới tới |
+| Apollo | Vây địch bằng cầu và giáo, S+U dạng 1 phản đòn | Ném vũ khí đi rồi thì tay không; đòn lẻ nhẹ |
+| A À | Súng bắn J xa 250 px ở cả hai dạng | Chiêu dạng 1 nhẹ, W+I ra tới 58 khung, bị áp sát là thiệt |
+| Nguyên Nguyễn | W+U ra 8 khung đánh xa, S+J và W+I phá thủ | J dạng 2 vung 14 khung; U nhẹ, sống nhờ đòn trên không |
+
 ## Bộ phím chung và cách thêm chiêu
 
 | Phím | Dạng 1 | Dạng 2, 3 |
 |---|---|---|
 | J+K cùng lúc | Biến hình (đủ điều kiện mới ra) | Thác dạng 2: lên dạng 3 |
+| J+L cùng lúc | Vật (`vat`): bắt được người đang thủ | như dạng 1 |
 | W+I | Tuyệt chiêu 3 vạch (`vi`, Anh Khoa là `qz`) | Chiêu 1 vạch (`wi`) |
 | S+I | Chiêu 1 vạch (`wi`), DKDZ 2 vạch | Đại tuyệt chiêu 3 vạch (`si`) |
 | K rồi U | Chiêu trên không, miễn phí (`ku`) | như dạng 1 |
+| W+J | Đòn thường riêng (`wj`), ai có thì ra | DKDZ gọi tay quỷ, Thác dạng 2 gọi cá con, Nha Trang lách đòn (`goi`), miễn phí, hồi 2 giây |
 | K rồi I | Bổ nhào, 1 vạch (`ki`) | như dạng 1 |
 
 - Phím xử lý ở `game-pk/shared/bo-phim.js`, dùng chung cho sân đấu và trang xem. Đổi phím thì sửa một chỗ này.
 - Chiêu `ku`, `ki`, `vi`, `wi` mới của từng người nằm ở `game-pk/<nhân vật>/chieu.js`, nạp sau `viewer.js`.
 - Sát thương trong `chieu.js` ghi bằng số máu mất thật (thanh 1000). Đổi hệ số cân bằng ở `dau/arena.js` thì sửa `BOPHIM.hs` của nhân vật đó cho khớp.
+- **Không có đòn hay cú né tự động.** Mọi thứ gây sát thương hoặc né đòn đều phải do người chơi bấm. Muốn thêm chiêu miễn phí cho dạng 2 thì đăng ký tên `goi` (phím W+J).
+- **Cân mạnh yếu từng người bằng bảng `CAN`** ở `dau/arena.js` (nhân sau cùng, trừ cảnh đại tuyệt chiêu và đòn vật): `J` cho đòn thường, `K` cho đòn trên không, `U` cho chiêu, hoặc tên chiêu. Đừng sửa các `*_BAL` nữa, vì sát thương trong `chieu.js` còn ăn theo `BOPHIM.hs`.
 - Nhân vật mới: thêm `'../shared/bo-phim', 'chieu'` vào cuối danh sách file ở `dau/arena.js`, `dau/build.py` và hai thẻ script ở `index.html`.
 - **Hiệu ứng lớn chỉ dành cho chiêu có phím I** (I, W+I, S+I, K+I) và biến hình. Chiêu J, U, W+U, S+U, K+J, K+U được `BOPHIM.gon()` tự làm gọn: không vòng sóng, nền tối, chớp trắng, nứt đất, đá văng; vụ nổ, rung và zoom nhỏ lại. Chỉ đổi phần nhìn, sát thương và nhịp khựng giữ nguyên. Viết chiêu mới thì cứ gọi `impact`, `dust`, `blast`, `ring` như thường.

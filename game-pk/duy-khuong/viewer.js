@@ -13,7 +13,7 @@ const easeIO = t => t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t); // vào ch�
 const HOLDSTILL = ['hit', 'launch', 'down', 'lose', 'win', 'guard', 'kj', 'kjl'];
 
 class Actor {
-  constructor(x, face, form) { this.x = x; this.face = face; this.form = form; this.vy = 0; this.alt = 0; this.hp = 1000; this.en = 100; this.ctx = 0; this.ai = ''; this.trio = { gpt: 0, gem: 0, cla: 0 }; this.full = 0; this.rescue = 1; this.chain = []; this.landed = 0; this.auto = 40; this.parry = 0; this.boost = 1; this.ult = 1; this.busy = { u: 0, wu: 0, su: 0 }; this.esc = 0; this.sh = 0; this.hb = this.gr = 1; this.pose = { ...this.base(), sh: form === 1 ? 0 : 1, hb: 1 }; this.play('idle'); }
+  constructor(x, face, form) { this.x = x; this.face = face; this.form = form; this.vy = 0; this.alt = 0; this.hp = 1000; this.en = 100; this.ctx = 0; this.ai = ''; this.trio = { gpt: 0, gem: 0, cla: 0 }; this.full = 0; this.rescue = 1; this.chain = []; this.landed = 0; this.parry = 0; this.boost = 1; this.ult = 1; this.busy = { u: 0, wu: 0, su: 0 }; this.esc = 0; this.sh = 0; this.hb = this.gr = 1; this.pose = { ...this.base(), sh: form === 1 ? 0 : 1, hb: 1 }; this.play('idle'); }
   base() { return this.form === 1 ? IDLE : HOV; }
   set() { return this.form === 1 ? A1 : A2; }
   play(n) { if (this.armor && this.hp > 0 && ['hit', 'launch', 'down'].includes(n)) { this.armorHit = 10; return; } // giáp: đang gồng chiêu thì vẫn mất máu nhưng không bị ngắt
@@ -288,22 +288,12 @@ addEventListener('blur', () => { for (const k in key) key[k] = 0; });
 /* ---------- sân đấu + vòng lặp ---------- */
 const mkbg = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }, bgc = mkbg(), bgc2 = mkbg();
 function stage() { STYLE.stage(bgc, 'khuong1'); STYLE.stage(bgc2, 'khuong2'); } // sân chung: shared/style.js
-function autoHit(f) { // tay thứ ba của DEEKAY tự săn địch, không cần bấm
-  const flip = Math.floor(T / 48) % 2 ? 1 : -1;
-  const kx = -f * 104, ky = flip > 0 ? -150 : -46, kieu = flip > 0 ? 1 : 0; // khe bóng mở sát địch, một cánh tay quỷ thò ra cào
-  add(22, t => { const x = dm.x, y = GY - 74 - dm.alt, m = Math.min(1, t / 4) * Math.min(1, (22 - t) / 6), u = t < 7 ? ease(clamp((t - 1) / 6, 0, 1)) : 1 - ease(clamp((t - 9) / 11, 0, 1)), s = clamp((t - 3) / 6, 0, 1); if (m <= 0) return; kheBong(x + kx, GY + ky - dm.alt, Math.atan2(y - (GY + ky - dm.alt), -kx), m * .8, t); tayKhe(x + kx, GY + ky - dm.alt, x + f * 8, y + lerp(-flip * 34, flip * 26, s), u, 1.05, .96, kieu);
-  }, t => { if (t === 6 && !over && dm.an !== 'down') { const keep = me.face, l = me.landed; me.face = f; hurt(me, [14, 360, 0, 'soft']); me.face = keep; me.landed = l; } }, 1);
-}
 function world() { for (const a of [me, dm]) if (a.brk > 0) a.brk--;
   // năng lượng, đồng hồ Full Stack, bot, hết hiệp
   if (!over) { me.en = Math.min(300, me.en + .1); dm.en = Math.min(300, dm.en + .1); }
   if (me.full) me.full--; for (const k in me.trio) if (me.trio[k]) me.trio[k]--;
   if (over) { if (--over === 0) { if (me.hp <= 0) reset(1); else dm.hp = 1000; } return; }
-  if (me.form === 2) {
-    me.en = Math.min(300, me.en + .1);
-    const d = dm.x - me.x; if (me.auto > 0) me.auto--;
-    if (me.auto <= 0 && (me.pose.grow ?? 1) > .6 && !['u', 'wu', 'sj', 'kj', 'ku', 'ki', 'wi'].includes(me.an) && Math.abs(d) < 340 && dm.an !== 'down' && !['hit', 'lose', 'win', 'i', 'si'].includes(me.an)) { me.auto = 80; autoHit(Math.sign(d) || 1); }
-  }
+  if (me.form === 2) me.en = Math.min(300, me.en + .1);
   const r = route(); if (r && warned !== r.id) { warned = r.id; if (r.id !== 'full') say(r.id === 'low' ? 'Kiệt sức! J+K để gọi DEEKAY' : 'Context đầy! Bấm J+K', 110); } if (!r) warned = '';
   const solid = o => !['dash', 'launch', 'down'].includes(o.an) && !o.alt, gap = dm.x - me.x;
   if (solid(me) && solid(dm) && Math.abs(gap) < 64) { const s = gap < 0 ? -1 : 1; dm.x = clamp(dm.x + 3 * s, 70, W - 70); me.x = clamp(me.x - 3 * s, 70, W - 70); }
