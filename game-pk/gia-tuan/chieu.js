@@ -46,12 +46,12 @@
   them(2, {
     ku: { n: 'Mưa Sao Băng Nhỏ', k: [
       [7, P(A2, 'kj', 0, { aF: 146, fF: 176 }), { fn: a => treo(a, 28) }],
-      ...[0, 1, 2].map(i => [6, P(A2, 'kj', 0, { ...NEM, torso: 14 + i * 5, aF: 80 - i * 10, fF: 86 - i * 10 }), { fn(a) { const f = a.face, X = dm.x + (i - 1) * 56, y = 10, n = 15; dan(a, { x: X - 200 * f, y, vx: 200 / n * f, vy: (GY - y) / n, r: 16, ve: (x, y, t, k) => sao(x, y, 17, k, t), trung(x, y) { if (trung(a, 46, { kind: i === 2 ? 'down' : 0, kb: 2 })) { sparks(x, y, '#ffb52e', 10); shake = 7; } }, dat(x) { no(x, .2, '#ffe07a', '#f0561a'); if (gan(x, 54, 60)) trung(a, 34, { tu: x }); } }); } }]),
+      ...[0, 1, 2].map(i => [6, P(A2, 'kj', 0, { ...NEM, torso: 14 + i * 5, aF: 80 - i * 10, fF: 86 - i * 10 }), { fn(a) { const f = a.face, X = dm.x + (i - 1) * 56, y = 10, n = 15; dan(a, { x: X - 200 * f, y, vx: 200 / n * f, vy: (GY - y) / n, r: 16, ve: (x, y, t, k) => sao(x, y, 17, k, t), trung(x, y) { if (trung(a, 46, { kind: i === 2 ? 'down' : 0, kb: 2 })) { sparks(x, y, '#ffb52e', 10); shake = 7; } }, dat(x) { no(x, .2, '#ffe07a', '#f0561a', { kieu: 'lua' }); if (gan(x, 54, 60)) trung(a, 34, { tu: x }); } }); } }]),
       [10, P(A2, 'kj', 2, { x: 0 })]] },
     ki: { n: 'Cú Đấm Vượt Âm', k: [
       [10, P(A2, 'kj', 0, { aF: 156, fF: 184, torso: -12 }), { say: 'Tới liền!', fn(a) { treo(a, 10, .9); hum(); add(10, t => ring(a.x, GY - a.alt - 100, 90 - t * 8, 3, GOLD)); } }],
       [60, P(A2, 'kj', 0, { torso: 38, aF: 34, fF: 36, aB: -70, fB: -40, tL: -30, kL: -78, tR: 20, kR: -56, x: 0 }), { fn: a => lao(a, { v: 21, ve(t, x, y) { for (let i = 0; i < 6; i++) disc(x + Math.sin(i * 2 + t) * 8, y - 110 - i * 24, 18 - i * 2.4, i % 2 ? '#ffb52e' : '#fff2a8'); g.save(); g.translate(x, y - 26); g.scale(1, .34); ring(0, 0, 46 + t % 4 * 9, 4, '#ffffff'); g.restore(); }, xong(a, x) {
-        const X = x + 30 * a.face; thud(1); no(X, 1.1, '#fff2a8', '#f0561a'); flash = 7; burstFx(X, GY - 40, 180); if (gan(X, 165, 200)) { trung(a, 268, { kind: 'launch', kb: 8, tu: x }); if (dm.hp > 0) fling(dm, 9 * Math.sign(dm.x - x || 1), 10); }
+        const X = x + 30 * a.face; thud(1); no(X, 1.1, '#8fd8ff', '#1b3ea8', { up: 1 }); flash = 7; burstFx(X, GY - 40, 180); if (gan(X, 165, 200)) { trung(a, 268, { kind: 'launch', kb: 8, tu: x }); if (dm.hp > 0) fling(dm, 9 * Math.sign(dm.x - x || 1), 10); }
       } }) }],
       [22, P(A2, 'kj', 0, { ...KHUYU, torso: 34, aF: 22, fF: 18 })]] },
     wi: { n: 'Hành Tinh Rơi', k: [
@@ -60,7 +60,7 @@
         let X = dm.x; const R0 = 92, Y = t => t < 34 ? lerp(-150, GY - R0 + 12, (t / 34) ** 2.2) : GY - R0 + 12;
         const vanh = (x, y, sau) => { g.save(); g.translate(x, y); g.rotate(-.32); for (const [rx, w, c] of [[R0 * 1.75, 13, '#8a5a1a'], [R0 * 1.72, 8, '#ffd76a'], [R0 * 1.5, 5, '#fff2c8']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(0, 0, rx, rx * .24, 0, sau ? Math.PI : 0, sau ? 6.284 : Math.PI); g.stroke(); } g.restore(); };
         add(60, t => { if (t >= 46) return; const y = Y(t), s = t > 34 ? rnd(-2, 2) : 0; g.fillStyle = 'rgba(0,0,0,.45)'; const w = 110 * Math.min(1, t / 30); g.fillRect(X - w | 0, GY, w * 2 | 0, 6); if (t > 12 && t < 34) for (let i = -3; i < 4; i++) line(X + i * 26, y + R0 * .7, X + i * 18, y - R0 - 60, 4, i % 2 ? '#ffb52e' : '#fff2a8'); vanh(X + s, y, 1); lowres(q => globe(q, X + s, y, R0, t)); vanh(X + s, y, 0); },
-          t => { if (t < 16) X = clamp(lerp(X, dm.x, .12), 110, W - 110); if (t === 34) { thud(1); shake = 28; stop = 5; flash = 7; no(X, 1.2, '#ffd76a', '#2f6fe0'); if (gan(X, 150, 260)) trung(a, 150, { kind: 'down', tu: X }); } if (t === 46) { shake = 18; burstFx(X, GY - 70, 200); const p = Array.from({ length: 16 }, (_, i) => [rnd(-9, 9), rnd(-12, -3), rnd(8, 18), i % 3]); add(36, q => { for (const [u, v, r, c] of p) { const y = GY - 70 + v * q + .42 * q * q; if (y < GY) disc(X + u * q, y, r * (1 - q / 60), ['#2f6fe0', '#3cae4a', '#0c1a48'][c]); } }); if (gan(X, 170, 200)) { trung(a, 118, { kind: 'launch', kb: 5, tu: X }); if (dm.hp > 0) fling(dm, 5 * Math.sign(dm.x - a.x || 1), 11); } } });
+          t => { if (t < 16) X = clamp(lerp(X, dm.x, .12), 110, W - 110); if (t === 34) { thud(1); shake = 28; stop = 5; flash = 7; no(X, 1.2, '#ffd76a', '#2f6fe0'); if (gan(X, 150, 260)) trung(a, 150, { kind: 'down', tu: X }); } if (t === 46) { shake = 18; BOPHIM.bung(X, GY - 70, 155, PAL.fire, 'lua'); burstFx(X, GY - 70, 200); const p = Array.from({ length: 16 }, (_, i) => [rnd(-9, 9), rnd(-12, -3), rnd(8, 18), i % 3]); add(36, q => { for (const [u, v, r, c] of p) { const y = GY - 70 + v * q + .42 * q * q; if (y < GY) disc(X + u * q, y, r * (1 - q / 60), ['#2f6fe0', '#3cae4a', '#0c1a48'][c]); } }); if (gan(X, 170, 200)) { trung(a, 118, { kind: 'launch', kb: 5, tu: X }); if (dm.hp > 0) fling(dm, 5 * Math.sign(dm.x - a.x || 1), 11); } } });
       } }],
       [12, P(A2, 'u', 0, { x: 0 })]] }
   });
@@ -75,7 +75,7 @@
     ki: { n: 'Trái Cấm Nghìn Cân', k: [
       [10, P(A3, 'kj', 0), { say: 'Né ra kìa!', fn: a => treo(a, 10, .9) }],
       [60, P(A3, 'kj', 0, DUNG), { fn: a => lao(a, { v: 13, ve: (t, x, y) => lowres(q => bigApple(q, x, y + 40, 46, Math.sin(t / 4) * .1)), under: 1, xong(a, x) {
-        thud(1); no(x, 1, '#ff8a7a', '#8e1a1a'); flash = 5; const p = Array.from({ length: 22 }, (_, i) => [rnd(-9, 9), rnd(-11, -2), rnd(4, 11), i % 3]); add(36, t => { for (const [u, v, r, c] of p) { const y = GY - 40 + v * t + .42 * t * t; if (y < GY) disc(x + u * t, y, r, ['#d8342b', '#fff0c8', '#8e1a1a'][c]); } }); if (gan(x, 135, 180)) choangTao(a, () => trung(a, 248, { kind: 'stun', kb: 3, tu: x })); // táo nện trúng: choáng tại chỗ, không hất văng
+        thud(1); no(x, 1.2, '#ff8a7a', '#8e1a1a', { kieu: 'tao' }); flash = 5; const p = Array.from({ length: 22 }, (_, i) => [rnd(-9, 9), rnd(-11, -2), rnd(4, 11), i % 3]); add(36, t => { for (const [u, v, r, c] of p) { const y = GY - 40 + v * t + .42 * t * t; if (y < GY) disc(x + u * t, y, r, ['#d8342b', '#fff0c8', '#8e1a1a'][c]); } }); if (gan(x, 135, 180)) choangTao(a, () => trung(a, 248, { kind: 'stun', kb: 3, tu: x })); // táo nện trúng: choáng tại chỗ, không hất văng
       } }) }],
       [22, P(A3, 'kj', 0, KHUYU)]] },
     wi: { n: 'Rễ Địa Đàng', k: [

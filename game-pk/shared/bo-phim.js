@@ -163,13 +163,14 @@ const BOPHIM = (() => {
   };
   /* vụ nổ mới (shared/no.js): thay phần vẽ của blast(), no(), dome() cho mọi nhân vật; đòn nhóm J vẫn gọn như cũ vì các lớp thay() bên dưới bọc ngoài */
   if (window.NO) {
-    const cuNo = B.no, M = B.vuNo = window.NO.gan({ g: () => g, add: (...a) => add(...a), T: () => T, cuoi: () => fx[fx.length - 1], id: () => B.id, form: () => me.form, canh: () => !!(ult || cut), pal: typeof PAL !== 'undefined' ? PAL : null,
+    const dangNo = () => me.form === 2 && typeof isAdam === 'function' && isAdam() ? 3 : me.form; // Gia Tuấn dạng 2 có hai giấc mơ: siêu nhân (2) và Adam (3)
+    const cuNo = B.no, M = B.vuNo = window.NO.gan({ g: () => g, add: (...a) => add(...a), T: () => T, cuoi: () => fx[fx.length - 1], id: () => B.id, form: () => dangNo(), canh: () => !!(ult || cut), pal: typeof PAL !== 'undefined' ? PAL : null,
       rung(R, x, y, o, P) { shake = Math.max(shake, clamp(R / 5, 12, 42) | 0); punch(clamp(R / 1300, .05, .18), 20, x, y); if (R >= 140 && !o.im && typeof inv === 'function') inv(3); if (typeof burstFx === 'function') thud(clamp(R / 140, .5, 1)); if (!o.air && !o.dy) { crack(x, true, typeof burstFx === 'function' ? P[2] : undefined) } } });
     if (typeof debris === 'function') { const cu = debris; debris = (x, ...a) => { if (!M.vua(x)) cu(x, ...a); }; } // vụ nổ đã có mảnh văng riêng
     B.no = (x, k, c1 = '#dff2ff', c2 = '#3a78c0', o) => { shake = Math.max(shake, 8 + 12 * k); punch(.03 + .04 * k, 10, x, GY - 40); crack(x, k > .7); M.dat(x, k, c1, c2, o); };
     if (typeof blast === 'function' && typeof FXM === 'undefined') { const cu = blast; blast = (x, y, R, P, o = {}) => o.lite ? cu(x, y, R, P, o) : M.blast(x, y, R, P || PAL.chu, o); } // KhoaX: blast là thiên thạch cắt từ clip, để nguyên
     /* bung(x, y, cỡ, màu, chất nổ, o): gọi thẳng một vụ nổ. Màu: bảng sáu bậc hoặc [sáng, đậm]; chất nổ xem KIEU trong no.js. Chỉ có hình và tiếng, rung với sát thương chiêu tự lo */
-    B.bung = (x, y, R, P, k, o = {}) => M.no(x, y, R, P.length > 3 ? P : window.NO.bang2(P[0], P[1]), k || window.NO.kieuCua(B.id, me.form), o);
+    B.bung = (x, y, R, P, k, o = {}) => M.no(x, y, R, P.length > 3 ? P : window.NO.bang2(P[0], P[1]), k || window.NO.kieuCua(B.id, dangNo()), o);
     if (typeof burstFx === 'function' && typeof bui !== 'undefined' && typeof sat === 'function') { const cu = burstFx; burstFx = (x, y, r, c = '#ffffff') => { if (r < 110) return cu(x, y, r, c); M.no(x, y, r * .85, window.NO.bang2(c, c === '#ff3b4a' ? '#7a0c1a' : '#b07a20'), 'kim', { air: y < GY - 60 }); }; } // Hồ Bố
     if (typeof dome === 'function' && typeof VOLT !== 'undefined') { const cu = dome; dome = (x, r, life, form) => { cu(x, r, life, form); M.no(x, GY - 40, r * .8, window.NO.bang2(VOLT[form].m, VOLT[form].d), 'set'); }; }
   }

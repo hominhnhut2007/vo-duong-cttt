@@ -18,14 +18,15 @@ window.NO = (() => {
     hu: { khoi: .25, boc: .3, tan: 22, manh: 'gai', ro: .85, hut: 4 }, set: { khoi: .12, boc: .2, tan: 24, manh: 'gai', ro: .9, dien: 1 }, bang: { khoi: .3, boc: .15, tan: 14, manh: 'bang', ro: .75, bang: 1, be: .72 },
     nuoc: { khoi: .2, boc: -.3, tan: 20, manh: 'giot', ro: 1.15, cot: 1, be: .7 }, loi: { khoi: 0, boc: 0, tan: 12, manh: 'o', ro: .3, o: 1 }, khoi: { khoi: .5, boc: .5, tan: 14, manh: 'khoi', ro: .5 },
     hoa: { khoi: .35, boc: .4, tan: 14, manh: 'canh', ro: .5 }, sao: { khoi: .3, boc: .3, tan: 26, manh: 'sao', ro: .8, hut: 3 }, nang: { khoi: .35, boc: .8, tan: 30, manh: 'gai', ro: .5, ngon: 1 },
+    hung: { khoi: .35, boc: .3, tan: 30, manh: 'sao', ro: .7, ngon: 1 }, tao: { khoi: .15, boc: -.15, tan: 18, manh: 'tao', ro: 1, be: .85 },
     muc: { khoi: 1, boc: .4, tan: 10, manh: 'giot', ro: .95, xam: .1 }, kim: { khoi: .8, boc: .6, tan: 34, manh: 'kim', ro: .55 }
   };
   /* chất nổ theo nhân vật và dạng; blast() của người có nhiều bảng màu thì chọn theo bảng màu, xem kieuCua */
-  const CUA = { khuong: ['hu', 'hu'], thac: ['nuoc', 'nuoc', 'nang'], nhut: ['kim', 'kim'], long: ['muc', 'hu'], rage: ['dat', 'lua'], khoi: ['set', 'set'], tuan: ['khoi', 'lua', 'hoa'], khoa: ['loi', 'loi'], khoax: ['sao', 'hu'], nhiem: ['lua', 'set'], apollo: ['lua', 'nang'], aa: ['lua', 'set'], nguyen: ['nuoc', 'hu'] };
+  const CUA = { khuong: ['hu', 'hu'], thac: ['nuoc', 'nuoc', 'nang'], nhut: ['kim', 'kim'], long: ['muc', 'hu'], rage: ['dat', 'lua'], khoi: ['set', 'set'], tuan: ['khoi', 'hung', 'hoa'], khoa: ['loi', 'loi'], khoax: ['sao', 'hu'], nhiem: ['lua', 'set'], apollo: ['lua', 'nang'], aa: ['lua', 'set'], nguyen: ['nuoc', 'hu'] };
   const THUMUC = { 'duy-khuong': 'khuong', 'diep-thac': 'thac', 'minh-nhut': 'nhut', 'nhat-minh': 'long', 'silent-ragebaiter': 'rage', 'le-khoi': 'khoi', 'gia-tuan': 'tuan', 'anh-khoa': 'khoa', 'khoa-x': 'khoax', 'nhiem': 'nhiem', 'apollo': 'apollo', 'a-a': 'aa', 'nguyen-nguyen': 'nguyen' };
   const TRANG = location.pathname.split('/').slice(-2)[0];
   function kieuCua(id, form, P, PAL) {
-    if (PAL && P) { if (id === 'tuan') return P === PAL.rub ? 'khoi' : P === PAL.fire || P === PAL.hero ? 'lua' : 'hoa'; if (id === 'apollo') return P === PAL.volt ? 'set' : P === PAL.ice ? 'bang' : P === PAL.sun ? 'nang' : 'lua'; if (id === 'aa') return P === PAL.nguyen ? 'nam' : P === PAL.set ? 'set' : P === PAL.vang ? 'nang' : P === PAL.lua ? 'lua' : 'set'; }
+    if (PAL && P) { if (id === 'tuan') return P === PAL.rub ? 'khoi' : P === PAL.fire ? 'lua' : P === PAL.hero ? 'hung' : P === PAL.apple ? 'tao' : 'hoa'; if (id === 'apollo') return P === PAL.volt ? 'set' : P === PAL.ice ? 'bang' : P === PAL.sun ? 'nang' : 'lua'; if (id === 'aa') return P === PAL.nguyen ? 'nam' : P === PAL.set ? 'set' : P === PAL.vang ? 'nang' : P === PAL.lua ? 'lua' : 'set'; }
     const c = CUA[id || THUMUC[TRANG]] || ['lua']; return c[Math.min(form || 1, c.length) - 1];
   }
   const bang2 = (c1, c2) => { const a = rgb(c1), b = rgb(c2), s = v => v[0] * .3 + v[1] * .59 + v[2] * .11, [l, d] = s(a) >= s(b) ? [a, b] : [b, a], T = [255, 255, 255]; return [hex(tron(l, T, .85)), hex(tron(l, T, .5)), hex(l), hex(tron(l, d, .55)), hex(d), hex(tron(d, [8, 5, 14], .72))]; }; // hai màu của no() thành bảng sáu bậc
@@ -63,14 +64,14 @@ window.NO = (() => {
     }
     if (!co) return;
     if (FC.width < w || FC.height < h) { FC.width = Math.max(FC.width, w); FC.height = Math.max(FC.height, h); IM = null; } if (!IM || IM.width !== w || IM.height !== h) IM = F.createImageData(w, h); const D = new Uint32Array(IM.data.buffer); D.fill(0);
-    const xam = K.xam ?? .55, k5 = rgb(P[5]), kh = [tron(k5, [150, 140, 150], .5 * xam + .12), tron(k5, [96, 88, 100], .5 * xam + .05), tron(k5, [44, 38, 50], .4 * xam), k5], M = [...P.slice(0, 5).map(c => u32(rgb(c))), ...kh.map(u32), u32(tron(rgb(P[4]), k5, .48))], gi = t / e.L, o1 = Math.floor(e.sd) % N, len = t * (1.2 + K.boc) | 0, ng = .16 + Math.max(0, gi - .4) * .75, ro = K.ro, bk = K.o ? 5 : 1;
+    const xam = K.xam ?? .55, k5 = rgb(P[5]), kh = [tron(k5, [150, 140, 150], .5 * xam + .12), tron(k5, [96, 88, 100], .5 * xam + .05), tron(k5, [44, 38, 50], .4 * xam), k5], M = [...P.slice(0, 5).map(c => u32(rgb(c))), ...kh.map(u32), u32(tron(rgb(P[4]), k5, .48))], gi = t / e.L, o1 = Math.floor(e.sd) % N, len = t * (1.2 + K.boc) | 0, ng = .16 + Math.max(0, gi - .4) * .75, ro = K.ro, bk = K.o ? 5 : 1, MEP = e.bien && Float32Array.from({ length: w }, (_, i) => { const X = (i + x0) * c, d = Math.min(X - e.bien[0], e.bien[1] - X); return d > 46 ? 0 : (1 - Math.max(0, d) / 46) ** 2 * 1.9; }); // sát mép tầm thì khối lửa rách dần, không bị cắt thẳng
     for (let j = 0; j < h; j++) { const m = j * w; for (let i = 0; i < w; i++) {
-      const d0 = DEN[m + i]; if (d0 <= 0) continue; const I = i / bk | 0, J = j / bk | 0, a = NZ[((J * bk * 2 + len + o1) & 127) * N + ((I * bk * 2 + o1) & 127)] - .5, b = NZ[((j * 4 + len * 2) & 127) * N + ((i * 4 + o1 * 3) & 127)] - .5, d = d0 + (a * 1.5 + b * .5) * ro; if (d < ng) continue;
+      const d0 = DEN[m + i]; if (d0 <= 0) continue; const I = i / bk | 0, J = j / bk | 0, a = NZ[((J * bk * 2 + len + o1) & 127) * N + ((I * bk * 2 + o1) & 127)] - .5, b = NZ[((j * 4 + len * 2) & 127) * N + ((i * 4 + o1 * 3) & 127)] - .5, d = d0 + (a * 1.5 + b * .5) * ro; const n1 = MEP ? ng + MEP[i] : ng; if (d < n1) continue;
       const T0 = NHI[m + i] / d0, day = BAY[(j & 3) * 4 + (i & 3)]; let v = (1.12 - T0) * 5.2 - (Math.min(d, 1.6) - .55) * 1.5 * (1 - Math.min(1, gi * 1.7)) - a * 3.4 * ro + day * .75; // bậc màu: 0 nóng nhất
       if (v > 4.6) { // khói: khối tròn sáng phía trên bên trái
         if (gi > .42 && (gi - .42) * 1.9 + day * .9 > .6 + a) continue; const e2 = d0 - (j > 2 && i > 1 ? DEN[m - 3 * w + i - 2] || 0 : 0); v = 6 - e2 * 3.6 + day * .9 - a * 1.6; v = v < 5 ? 5 : v > 7.4 ? 7 : v;
       } else if (v > 2.7 && d0 > ng + .2) { const e2 = d0 - (j > 3 && i > 2 ? DEN[m - 4 * w + i - 3] || 0 : 0); v += -e2 * 2.6 + .1; v = v < 2.6 ? 2.6 : v > 4.5 ? 9 : v; } else if (v > 4.4) v = 4;
-      if (d < ng + .1) v = v < 4.4 ? Math.min(4, v + 1.5) : v > 8.5 ? 9 : 8; D[m + i] = M[v < 0 ? 0 : v + .5 | 0];
+      if (d < n1 + .1) v = v < 4.4 ? Math.min(4, v + 1.5) : v > 8.5 ? 9 : 8; D[m + i] = M[v < 0 ? 0 : v + .5 | 0];
     } }
     F.putImageData(IM, 0, 0); L.drawImage(FC, 0, 0, w, h, x0 * c / 2, y0 * c / 2, w * c / 2, h * c / 2);
   }
@@ -84,6 +85,7 @@ window.NO = (() => {
     giot(q, z, P) { q.fillStyle = P[4]; q.beginPath(); q.arc(0, 0, z * .8, 0, 7); q.fill(); q.fillStyle = P[2]; q.beginPath(); q.arc(-z * .15, -z * .2, z * .5, 0, 7); q.fill(); },
     o(q, z, P, h, c) { q.rotate(-q._a); q.fillStyle = P[1 + c % 3]; q.fillRect(-z, -z * .7, z * 2, z * 1.4); q.fillStyle = P[0]; q.fillRect(-z, -z * .7, z * .6, z * .5); },
     khoi(q, z, P, h, c, bit) { q.fillStyle = '#140a12'; q.fillRect(-z - 1.5, -z - 1.5, z * 2 + 3, z * 2 + 3); q.fillStyle = bit ? bit[c % bit.length] : P[1 + c % 4]; q.fillRect(-z, -z, z * 2, z * 2); q.fillStyle = 'rgba(255,255,255,.55)'; q.fillRect(-z, -z, z * 2, z * .5); },
+    tao(q, z, P, h, c) { if (c % 3) { q.fillStyle = P[4]; q.beginPath(); q.arc(0, 0, z, 0, 3.6); q.fill(); q.fillStyle = '#fff4e0'; q.beginPath(); q.arc(0, 0, z * .74, 0, 3.6); q.fill(); q.fillStyle = '#5a2a10'; q.fillRect(-z * .15, z * .1, z * .35, z * .4); } else { q.fillStyle = '#2a8a38'; q.beginPath(); q.ellipse(0, 0, z * 1.1, z * .5, 0, 0, 7); q.fill(); q.fillStyle = '#9be07a'; q.fillRect(-z * .8, -1, z * 1.6, 1.6); } }, // miếng táo và lá
     canh(q, z, P, h, c, bit) { q.fillStyle = bit ? bit[c % bit.length] : P[1 + c % 3]; q.beginPath(); q.ellipse(0, 0, z * 1.2, z * .55, 0, 0, 7); q.fill(); },
     sao(q, z, P, h, c) { const p = []; for (let i = 0; i < 8; i++) { const a = i * .7854, r = i % 2 ? z * .35 : z * 1.4; p.push([Math.cos(a) * r, Math.sin(a) * r]); } da(q, p, P[c % 3]); },
     kim(q, z, P, h, c) { q.strokeStyle = P[4]; q.lineWidth = z * .7; q.beginPath(); q.ellipse(0, 0, z, z * (c % 2 ? .4 : .9), 0, 0, 7); q.stroke(); q.strokeStyle = P[1]; q.lineWidth = z * .28; q.stroke(); }
@@ -102,7 +104,7 @@ window.NO = (() => {
       const k = t / h0; for (let i = 0; i < 26; i++) { const a = h1(i + e.sd) * 6.283, d = R * (1.05 - k * .7) * (.5 + h1(i * 3 + e.sd) * .6), l = R * .28 * (1 - k * .5); net(L, [v(d, a), v(d + l, a + .12)], 4 - k * 2, i % 3 ? P[2] : P[0]); }
       for (const [z, c] of [[1.35, P[3]], [1.15, P[0]], [.92, '#07040c']]) { L.fillStyle = c; L.beginPath(); L.arc(x, y, R * (.3 - k * .16) * z, 0, 7); L.fill(); }
     } else {
-      if (e.o.up && !e.nam) { const w = R * .4 * Math.min(1, (t1 + 2) / 5) * (1 - clamp((t1 - 14) / 24, 0, 1)); if (w > 1) for (const [z, c] of [[1.3, P[4]], [1, P[3]], [.7, P[2]], [.36, P[0]]]) { const p = []; for (const s of [-1, 1]) for (let j = 0; j <= 14; j++) { const i = s < 0 ? j : 14 - j, u = i / 14; p.push([x + s * w * z * (.55 + u * .45) * (.75 + h1(i + (s > 0 ? 40 : 0) + (t >> 1) * 5 + z) * .5), -20 + u * (GY + 20)]); } da(L, p, c); } } // cột sáng
+      if (e.o.up && !e.nam) { const w = Math.min(R * .4, e.bien ? Math.max(14, Math.min(x - e.bien[0], e.bien[1] - x) / 1.5) : 999) * Math.min(1, (t1 + 2) / 5) * (1 - clamp((t1 - 14) / 24, 0, 1)); if (w > 1) for (const [z, c] of [[1.3, P[4]], [1, P[3]], [.7, P[2]], [.36, P[0]]]) { const p = []; for (const s of [-1, 1]) for (let j = 0; j <= 14; j++) { const i = s < 0 ? j : 14 - j, u = i / 14; p.push([x + s * w * z * (.55 + u * .45) * (.75 + h1(i + (s > 0 ? 40 : 0) + (t >> 1) * 5 + z) * .5), -20 + u * (GY + 20)]); } da(L, p, c); } } // cột sáng
       if (K.ngon) for (let i = 0; i < 12; i++) { const a = i * .5236 + e.sd, u = ease(Math.min(1, (t1 + 1) / 7)), z = 1 - clamp((t1 - 8) / 14, 0, 1); if (z <= 0) break; const r = R * (.95 + (i % 2) * .22) * u, b = .13 * z; da(L, [v(R * .3, a - b * 2), v(r, a + Math.sin(t1 * .2 + i) * .06), v(R * .3, a + b * 2)], i % 2 ? P[2] : P[3]); }
       for (const [a, len, w] of e.TIA) { if (t1 > 8) break; const k = 1 - t1 / 9, r1 = R * len * (.7 + ease(Math.min(1, (t1 + 1) / 4)) * .55), r0 = R * t1 * .09, b = w * k; if (r1 > r0) { da(L, [v(r0, a - b * 1.7), v(r1, a), v(r0, a + b * 1.7)], P[3]); da(L, [v(r0, a - b * .7), v(r1 * .92, a), v(r0, a + b * .7)], P[0]); } } // tia loé
       if (K.bang) { const u = ease(Math.min(1, (t1 + 1) / 5)), z = 1 - clamp((t1 - 20) / 16, 0, 1); if (z > 0) for (let i = 0; i < 15; i++) { const a = air ? i / 15 * 6.283 : -3.02 + i / 14 * 2.9, r = R * (.62 + h1(i + e.sd) * .5) * u * (.5 + z * .5), b = .085 * z; da(L, [v(4, a - 1), v(r * .8, a - b), v(r, a), v(r * .8, a + b), v(4, a + 1)], i % 2 ? P[3] : P[4]); da(L, [v(R * .1, a), v(r * .8, a - b * .5), v(r * .96, a)], P[1]); } }
@@ -136,7 +138,7 @@ window.NO = (() => {
       const L0 = Math.round((KIEU[k].khoi > .7 ? 46 : 36) + 10 * clamp(R / 110, .55, 1.7)) + (KIEU[k].hut || 0) + 12 + (o.lau || 0), dich = f => { const g = A.g(); if (!dy) return f(g); g.save(); g.translate(0, dy); f(g); g.restore(); };
       let bien = null; const lay = () => G.e || (G.e = Object.assign(tao(x, y, R, P, k, o), { bien }));
       if (!o.air) A.add(110, t => { if (!G.bo) dich(g => nen(g, lay(), t)); }, null, 1);
-      A.add(L0, t => { if (!G.bo && t < lay().L) dich(g => ve(g, lay(), t)); }); { const q = A.cuoi(), w = q && q.mep && q.mep(); if (w && w[0] < x && w[1] > x) bien = w; } // nổ sát mép tầm: khối lửa dồn vào trong, không bị cắt ngang
+      A.add(L0, t => { if (!G.bo && t < lay().L) dich(g => ve(g, lay(), t)); }); { const q = A.cuoi(), w = q && q.mep && q.mep(); if (w && w[1] - w[0] > 160) { bien = w; const m = Math.min(54, R * .45); if (x > w[0] - 60 && x < w[1] + 60) x = clamp(x, w[0] + m, w[1] - m); } } // nổ sát mép tầm: khối lửa dồn vào trong, không bị cắt ngang
       if (window.AM && AM.play && !(typeof stats !== 'undefined' && stats)) { AM.play('bum', { x, v: clamp(R / 190, .3, .95), p: clamp(1.35 - R / 420, .7, 1.2) }); if (TIENG[k]) AM.play(TIENG[k], { x, v: .3 }); }
     };
     return { no, vua: x => gan0.some(q => A.T() - q.T < 3 && A.T() >= q.T && Math.abs(q.x - x) < 80), blast(x, y, R, P, o = {}) { A.rung(R, x, y, o, P); no(x, y, R, P, o.kieu || kieuCua(A.id(), A.form(), P, A.pal), o); }, dat(x, k, c1, c2, o = {}) { no(x, GY - 26 - 12 * k, 62 + 62 * k, bang2(c1, c2), o.kieu || kieuCua(A.id(), A.form()), o); } };
