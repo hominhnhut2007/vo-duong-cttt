@@ -687,6 +687,9 @@ function tune(s) {
   m.form = f0;
 }
 const nextRound = () => spawn(!matchOver());
+/* phím R và nút Đấu lại (R). Hai người đấu với nhau (cùng máy hoặc online) thì không ai được xoá trận đang đánh: hết hiệp thì sang hiệp sau, hết trận thì trận mới. Các chế độ khác: đánh lại từ đầu */
+const CAMR = 'Đấu 2 người không đấu lại giữa trận';
+function dauLai() { if (!SIDES[1]) return false; if (mode !== '2p') spawn(); else if (over) nextRound(); else { toast(CAMR, 1800); return false; } return true; }
 function endRound(winner, why) {
   if (over) return;
   if (mode === 'train') { for (const s of SIDES) if (s.me().hp <= 0) s.me().hp = 1000; return; } // luyện tập: không ai thua
@@ -804,7 +807,7 @@ addEventListener('keydown', e => {
   if (!SIDES[1]) return; audio();
   if (MAP.some(M => Object.values(M).flat().includes(e.code))) e.preventDefault();
   const first = !held[e.code]; held[e.code] = 1; if (!first) return;
-  if (e.code === 'KeyR') spawn(); if (e.code === 'KeyT' && mode === 'train') slowMo = !slowMo; // xem chậm, nạp đầy: chỉ để tập và thử chiêu
+  if (e.code === 'KeyR') dauLai(); if (e.code === 'KeyT' && mode === 'train') slowMo = !slowMo; // xem chậm, nạp đầy: chỉ để tập và thử chiêu
   if (e.code === 'Digit3' && mode === 'train') for (const s of SIDES) { const m = s.me(); m.en = 300; if (m.form === 1 && ['khuong', 'apollo', 'aa'].includes(s.id)) m.ctx = 100; }
   if (over || introT < INTRO_LEN || SIDES.some(s => s.cut() || s.ult())) return;
   for (const slot of [0, 1]) if (isHuman(slot)) press(slot, e.code);
@@ -812,7 +815,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { held[e.code] = 0; if (NET.role === 'guest') netSend({ t: 'k', c: e.code, d: 0 }); });
 addEventListener('blur', () => { for (const k in held) held[k] = 0; });
 addEventListener('pointerdown', () => audio());
-let toastT = 0; function toast(s) { let b = el('tieng'); if (!b) { b = document.createElement('div'); b.id = 'tieng'; b.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:6px 16px;background:rgba(12,10,22,.85);color:#ffe04a;font:700 clamp(12px,1.7vw,20px) "Segoe UI",system-ui,sans-serif;pointer-events:none;z-index:4'; el('stage').appendChild(b); } b.textContent = s; b.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { b.hidden = true; }, 1100); }
+let toastT = 0; function toast(s, lau = 1100) { let b = el('tieng'); if (!b) { b = document.createElement('div'); b.id = 'tieng'; b.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:6px 16px;background:rgba(12,10,22,.85);color:#ffe04a;font:700 clamp(12px,1.7vw,20px) "Segoe UI",system-ui,sans-serif;pointer-events:none;z-index:4'; el('stage').appendChild(b); } b.textContent = s; b.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { b.hidden = true; }, lau); }
 let thacAudio = null;
 function audio() { if (thacAudio) thacAudio(); }
 
@@ -1227,7 +1230,7 @@ function drawOverlay() {
   if (overlay === 'netmsg') { outlined('ĐẤU ONLINE', 400, y + 34, 18, '#ffe04a', 'center'); outlined(NET.msg, 400, y + 160, 15, '#fff6e0', 'center'); outlined('J hoặc K để đóng', 400, y + h - 16, 11, '#a3a3ad', 'center'); return; }
   if (overlay === 'keys') {
     outlined('PHÍM ĐIỀU KHIỂN', 400, y + 34, 18, '#ffe04a', 'center');
-    const L = [['Người 1', 'A/D chạy · S thủ · J đánh · K nhảy · L lướt'], ['', 'U · W+U · S+U chiêu · I · W+I · S+I tuyệt kỹ'], ['', 'J+K cùng lúc: biến hình · J+L cùng lúc: vật người đang thủ'], ['', 'O gọi hỗ trợ (đang bị combo: phá combo)'], ['Trên không', 'K lần nữa: nhảy tiếp · J đá · U chiêu · I bổ nhào'], ['Người 2', 'Mũi tên · , . / ; \' (hoặc numpad 1–5)'], ['', 'tương ứng J K L U I · / phá combo · [ (numpad 6) gọi hỗ trợ'], ['Trong trận', 'Esc về menu · R đấu lại · M tắt tiếng'], ['Luyện tập', '3 nạp đầy năng lượng · T xem chậm']];
+    const L = [['Người 1', 'A/D chạy · S thủ · J đánh · K nhảy · L lướt'], ['', 'U · W+U · S+U chiêu · I · W+I · S+I tuyệt kỹ'], ['', 'J+K cùng lúc: biến hình · J+L cùng lúc: vật người đang thủ'], ['', 'O gọi hỗ trợ (đang bị combo: phá combo)'], ['Trên không', 'K lần nữa: nhảy tiếp · J đá · U chiêu · I bổ nhào'], ['Người 2', 'Mũi tên · , . / ; \' (hoặc numpad 1–5)'], ['', 'tương ứng J K L U I · / phá combo · [ (numpad 6) gọi hỗ trợ'], ['Trong trận', 'Esc về menu · M tắt tiếng · R đấu lại (2 người: chỉ khi hết hiệp)'], ['Luyện tập', '3 nạp đầy năng lượng · T xem chậm']];
     L.forEach(([a, b], i) => { outlined(a, x + 24, y + 66 + i * 27, 12, '#ffb36a'); outlined(b, x + 108, y + 66 + i * 27, 12, '#fff6e0'); });
     outlined('K quay lại', 400, y + h - 16, 11, '#a3a3ad', 'center');
   } else {
@@ -1298,7 +1301,7 @@ function netJoin(code) {
     p.on('open', () => {
       const c = NET.conn = p.connect(PFX + code, { reliable: true });
       c.on('open', () => { NET.linked = 1; NET.msg = 'Đã kết nối, đang nhận hình…'; });
-      c.on('data', d => { if (!d) return; if (d.t === 'full') netFail('Phòng ' + code + ' đã đủ 2 người'); if (d.t === 'bye') netFail('Chủ phòng đã đóng phòng'); if (d.t === 's') badge(d.s === 'fight' ? 1 : -1); });
+      c.on('data', d => { if (!d) return; if (d.t === 'full') netFail('Phòng ' + code + ' đã đủ 2 người'); if (d.t === 'bye') netFail('Chủ phòng đã đóng phòng'); if (d.t === 's') badge(d.s === 'fight' ? 1 : -1); if (d.t === 'r') toast(CAMR, 1800); });
       c.on('close', () => { if (NET.role) netFail('Mất kết nối với chủ phòng'); });
       NET.msg = 'Đã thấy phòng ' + code + ', đang nối hai máy…'; NET.linked = 0;
       setTimeout(() => { if (NET.role === 'guest-wait') netFail(NET.linked ? 'Đã nối nhưng không nhận được hình từ chủ phòng' : (window.TURN_SERVERS || []).length || window.TURN_API ? 'Không nối được hai máy, thử đổi mạng (wifi khác, 4G)' : 'Mạng hai bên chặn kết nối thẳng, cần máy chủ chuyển tiếp (TURN)'); }, 25000);
@@ -1329,7 +1332,7 @@ function netKey(code, down) { // phím của khách, chạy trên máy chủ ph�
   if (held[c]) return; held[c] = 1;
   if (scene === 'select') { if (pick && (pick.step === 1 || pick.step === 3)) uiKey(code, 'net'); return; }
   if (scene !== 'fight' || !ready || !SIDES[1]) return;
-  if (code === 'KeyR' && over) { nextRound(); return; }
+  if (code === 'KeyR') { if (over) nextRound(); else netSend({ t: 'r' }); return; } // giữa trận thì chỉ nhắc, dòng nhắc hiện trên máy khách
   if (over || introT < INTRO_LEN || SIDES.some(s => s.cut() || s.ult())) return;
   press(1, c);
 }
@@ -1361,7 +1364,7 @@ function buttons() {
   mk(`P1: ${CHARS[p1].name} ⟳`, () => { p1 = next(p1, p2); reload(); });
   mk(`P2: ${CHARS[p2].name} ⟳`, () => { p2 = next(p2, p1); reload(); });
   [0, 1].forEach(i => mk(`HT${i + 1}: ${sps[i] ? CHARS[sps[i]].name : 'không'} ⟳`, () => { const L = [null, ...IDS.filter(q => q !== [p1, p2][i])]; sps[i] = L[(L.indexOf(sps[i]) + 1) % L.length]; reload(); }));
-  mk('Về menu (Esc)', toMenu); mk('Đấu lại (R)', () => spawn()); if (mode !== 'train') return; mk('Nạp đầy cả hai (3)', () => dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit3' })) && (held.Digit3 = 0)); mk('Xem chậm (T)', () => { slowMo = !slowMo; buttons(); }, slowMo);
+  mk('Về menu (Esc)', toMenu); mk('Đấu lại (R)', dauLai); if (mode !== 'train') return; mk('Nạp đầy cả hai (3)', () => dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit3' })) && (held.Digit3 = 0)); mk('Xem chậm (T)', () => { slowMo = !slowMo; buttons(); }, slowMo);
 }
 /* đấu nhanh không vẽ, dùng để cân bằng: simulate(100) trong console */
 function simulate(n) {
