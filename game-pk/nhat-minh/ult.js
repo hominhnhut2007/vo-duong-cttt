@@ -112,6 +112,12 @@ function ultStep() {
     u.vr = (u.vr - u.rot * .05) * .86; u.rot = clamp(u.rot + u.vr, -70, 70);
   }
   if (t >= U_SWARM && t < U_BITE) { reel(); dm.alt = lerp(dm.alt, 128 + Math.sin(t / 11) * 8 + (t > U_ROAR ? rnd(-3, 3) : 0), .1); dm.x = lerp(dm.x, u.fx0, .08); u.rot = lerp(u.rot, -14 * f + Math.sin(t / 9) * 6, .08); }
+  if (window.AM) { // tiếng của cảnh: khe nứt, bầy rồng, hợp nhất, gầm, cắn, nổ
+    const keu = (n, v, p = 1) => AM.play(n, { v, p, x: 400 }), n = U_BITES.indexOf(t);
+    if (t === U_X1 || t === U_X2) keu('kiemkhi', .7, t === U_X1 ? .8 : .65); if (t === U_RIP) keu('rac', 1, .7); if (t === U_EYES) keu('tim', 1); if (t === U_OUT) { keu('rong', .8, 1.2); keu('no', .7); }
+    if (n >= 0) { keu('vungto', .7, .9 + n * .05); keu('chem', .8, .7 + n * .05); if (n === 3 || n === 6) keu('rong', .6, 1.3); } if (t > U_SWARM + 4 && t < U_MERGE - 8 && t % 14 === 0) keu('hut', .3 + (t - U_SWARM) / 130, .7 + (t - U_SWARM) / 130);
+    if (t === U_MERGE) { keu('gong', .9); keu('bum', .8, .9); } if (t === U_ROAR) { keu('rong', 1, .7); keu('gam', .8); } if (t === U_SWING) keu('vungto', 1, .7); if (t === U_BITE) { keu('dap', 1, .6); keu('chem', 1, .6); } if (t === U_BOOM) { keu('bum', 1, .85); keu('n_hu', 1); } if (t === U_SHATTER) keu('rac', 1, .8);
+  }
   if (t === U_SWARM + 6) say('Quy nhất.', 56);
   if (t > U_SWARM + 20 && t < U_MERGE - 8 && t % 6 === 0) quake(4 + (t - U_SWARM) / 8 | 0);
   if (t === U_MERGE) { flash = 9; quake(40); C.z = 1.5; for (let i = 0; i < 26; i++) u.rocks.push([rnd(-40, W + 40), GY + rnd(0, 40), rnd(.6, 2.6), rnd(5, 15) | 0, rnd(-.09, .09)]); }

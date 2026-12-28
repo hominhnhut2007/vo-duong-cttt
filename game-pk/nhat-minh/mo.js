@@ -17,6 +17,12 @@ const all = c => { g.fillStyle = c; g.fillRect(-80, -80, W + 160, H + 160); }, h
 function startCut() { cut = { t: 0 }; me.play('cut0'); $('name').textContent = ''; }
 function cutStep() {
   const t = ++cut.t, on = CUT, q = n => { shake = Math.max(shake, n); }; dark = t < on.back ? 12 : 3; if (flash) flash--; if (shake) shake--;
+  if (window.AM) { // tiếng cảnh: rồng trong áo thức dậy, nuốt mặt trời, nuốt chủ, hư không, xé áo, vương miện, cào màn hình, nhập vào người
+    const keu = (n, v, p = 1) => AM.play(n, { v, p, x: 400 }); if (t === 2 || t === 9 || t === 16) keu('con', .7, .9 + t * .01); if (t === on.eye + 8) keu('tim', 1); if (t === on.eye + 16) keu('gam', .6, 1.2); if (t === on.burst) { keu('rong', 1); keu('no', .8); } if (t === on.sun) keu('vut', .8, .7); if (t === on.sun + 37) { keu('dap', 1, .6); keu('bum', .8, .8); }
+    if (t === on.bite - 14) keu('rong', .9, .8); if (t === on.bite) keu('hut', 1, .7); if (t === on.void - 3) keu('n_hu', 1); if (t === on.void + 12 || t === on.void + 34) keu('um', .8, .6); if (t === on.void + 40) keu('hut', .8); if (t === on.hit || t === on.hit + 9) keu('tim', 1);
+    if (t === on.tear) { keu('rac', 1); keu('day3', .9); } if (BEATS.includes(t - on.tear)) keu('tim', .9); if (t === on.claw) { keu('chemto', 1); keu('gam', .7); } if (t === on.mat + 6) keu('vut', .4, 1.3); if (t === on.comb + 3) keu('chot', .6); if (t === on.den + 11) keu('gong', .9);
+    if (t === on.king) keu('cong', .9, .7); if (t === on.roar) { keu('rong', 1, .7); keu('gam', 1, .8); } if (t === on.xe) { keu('chemto', 1, .8); keu('rac', 1, .7); } if (t === on.back) keu('vungto', .9, .7); if (t === on.land) { keu('bum', 1, .85); keu('sut', 1); } if (t === on.wave) keu('no', 1, .8);
+  }
   if (t === 4) say('Dậy đi.', 40); if (t === on.eye + 8) q(8); if (t > on.eye + 12 && t < on.burst && t % 4 === 0) q(5 + (t - on.eye) / 4 | 0); if (t === on.burst) q(26);
   if (t > on.sun + 4 && t < on.sun + 34 && t % 6 === 0) q(5); if (t === on.sun + 37) { q(34); say('Nuốt.', 40); } if (t > on.sun + 40 && t < on.bite && t % 4 === 0) q(10); if (t > on.bite && t < on.void) q(14); if (t === on.void - 3) q(40);
   if (t === on.void + 8) say('Hư không… là của ta.', 60); if (t > on.void + 8 && t < on.void + 42 && (t - on.void) % 4 === 0) q(6); if (t > on.void + 42 && t < on.hit) q(6 + (t - on.void - 42)); if (t === on.hit || t === on.hit + 9) q(14);

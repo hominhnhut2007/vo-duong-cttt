@@ -26,6 +26,10 @@ function ultStep() {
   const o = me.pose; me.pose = { ...P }; if (t > 1 && t !== UT.boom) for (const k in P) if (typeof P[k] === 'number' && typeof o[k] === 'number') me.pose[k] = lerp(o[k], P[k], t >= UT.dive && t < UT.boom ? .5 : .28); // chuyển dáng mượt
   if (t < UT.dive) { me.x = lerp(u.x0, 400, len); me.alt = CAO * len + (len === 1 ? Math.sin(t / 13) * 5 : 0); if (t >= UT.turn) me.alt += 14 * ease(clamp((t - UT.turn) / 30, 0, 1)); u.y0 = me.alt; }
   else { const k = clamp((t - UT.dive) / (UT.boom - UT.dive), 0, 1), e = k * k; me.x = lerp(400, u.dx - 74 * f, e); me.alt = u.y0 * (1 - e); }
+  if (window.AM) { // tiếng cảnh mở mắt và dựng lãnh địa
+    const keu = (n, v, p = 1) => AM.play(n, { v, p, x: 400 }); if (t === 3 || t === 15) keu('tim', .9); if (t === UT.snap) keu('cong', .8, .8); if (t === UT.snap + 10) keu('hut', .7); if (t === UT.open) { keu('gong', .9); keu('nuocto', .8); } if (t === UT.open + 12) keu('no', .8, .9);
+    if (t > UT.open + 20 && t < UT.turn && t % 22 === 0) keu(t % 44 ? 'vut' : 'nuocnhe', .6, .75); if (t === UT.first - 14) keu('rong', .7, .9); if (t === UT.turn) keu('hut', .9, .8); if (t === UT.dive) keu('vungto', 1, .75);
+  }
   if (t === UT.open + 12) { dust(me.x, GY, 16, 0, 11); shake = 8; }
   if (t <= UT.boom) dm.x = u.dx; // bị ghim trong lãnh địa, không trôi
   if (t > UT.open && t < UT.boom) { dm.alt = 22 + Math.sin(t / 8) * 5 + (t > UT.first && t < UT.turn ? 30 * Math.sin(clamp(q / 30, 0, 1) * Math.PI) : 0); if (alive && dm.an !== 'hit') dm.play('hit'); } // vòi rồng nhấc địch lên

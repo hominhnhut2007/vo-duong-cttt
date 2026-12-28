@@ -43,3 +43,11 @@ Lấy dáng chạy hiện tại làm chuẩn (mẫu tham khảo: Run và Sprint 
 - Mỗi người một chất nổ (`CUA`): lửa, điện, nước, băng, khối lỗi, rubik, sao, mặt trời, đất cát, mực, kim loại, hư không. Nhân vật mới thì khai thêm vào `CUA`.
 - `bung()` chỉ có hình và tiếng: rung, sát thương, hất văng chiêu tự lo. Không gọi `Math.random` trong `no.js`. Cỡ tự chặn ở 160 px ngoài cảnh ultimate.
 - Đừng đặt hằng cấp ngoài cùng của nhân vật trùng tên với hằng của sân đấu (`CAM`, `XA`, `AOE`, `FRAME`, `LAP`, `VIEW`): trùng là vùng vẽ bị tính sai, hiệu ứng mất sạch.
+
+### Âm thanh (mọi nhân vật)
+
+- Tiếng thu thật nằm ở `shared/tieng.js`, nhạc ở `shared/nhac/`, nguồn ghi trong `shared/nguon-tieng.md` (chỉ dùng CC0). `shared/am.js` phát tất cả; bảng `S` trong đó chỉ là tiếng dự phòng bằng code.
+- Code nhân vật không tự tạo tiếng bằng dao động nữa: gọi `thud(lực)`, `whoosh()`, `zapSfx()`… hoặc `AM.play(tên, { v, x, p })`; `bo-phim.js` đã nối các hàm cũ sang tiếng thật. `thud(x, y, …)` của Duy Khương là hàm vẽ, không phải tiếng.
+- Nhân vật mới khai chất đòn vào `CHAT` (lớp phát khi trúng, theo từng dạng) và tiếng vung vào `VUNG` hoặc `VOICE_OF`. Vụ nổ tự có tiếng theo chất nổ (`n_<chất>`), chiêu đừng phát thêm `bum`.
+- Mỗi tiếng có hai, ba bản để không lặp y hệt; tiếng mới cũng vậy, đỉnh dưới 0 dB, phần cao 2,5–16 kHz đủ rõ để loa điện thoại nghe được.
+- Khoảng cách tối thiểu giữa hai lần phát khai ở `GAP`, tiếng nào làm nhạc nhỏ đi khai ở `NEP`.

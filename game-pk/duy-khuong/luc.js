@@ -109,6 +109,12 @@ function startUlt(a) {
 function ultStep() {
   if (ult.kind === 'void') return voidStep(); // Không (kiem.js)
   const u = ult, t = ++u.t, f = me.face; if (shake) shake--; if (flash) flash--;
+  if (window.AM && !(typeof stats !== 'undefined' && stats)) { // tiếng cảnh: gọi lãnh địa, chín nhịp cầu dồn, im bặt rồi nổ
+    const keu = (n, v, p = 1) => AM.play(n, { v, p, x: 400 }), b = BEAT.indexOf(t);
+    if (t === 3) keu('oan', .8); if (t === 14 || t === 28) keu('tim', .9); if (t === UT.call) { keu('gong', 1); keu('n_hu', .8); } if (t === UT.call + 18) keu('hut', .7, .8); if (t === UT.name) { keu('bum', .9, .9); keu('gamquy', .8); } if (t === UT.orbit) keu('kiemkhi', .9, .7);
+    if (b >= 0) { keu('day2', .6 + b * .05, .8 + b * .06); keu('trong', .5 + b * .06, .8 + b * .05); if (b % 3 === 2) keu('zap', .6, .8 + b * .05); } if (t === UT.press) keu('hut', 1, .7); if (t === UT.hush + 2) keu('tim', .5, .8);
+    if (t === UT.boom) { keu('bum', 1, .8); keu('n_hu', 1); } if (t === UT.boom + 10) keu('no', .9, .8); if (t === UT.last) { keu('bum', 1, .9); keu('gamquy', .7, .8); } if (t === UT.shatter) keu('rac', 1, .8);
+  }
   if (t === UT.call) { shake = 20; flash = 5; } if (t > UT.call && t < UT.name && t % 4 === 0) shake = Math.max(shake, 7); if (t === UT.name) { flash = 7; shake = 30; } if (t === UT.orbit) shake = 18;
   if (BEAT.includes(t)) { shake = 10 + BEAT.indexOf(t) * 2; flash = 2; me.x = clamp(u.x0 - f * (BEAT.indexOf(t) + 1) * 2.4, 70, W - 70); } if (t === UT.press) shake = 26; if (t > UT.hush && t < UT.boom) shake = 0;
   if (t > UT.call - 12 && t < UT.name) { if (t === UT.call - 11 && dm.an !== 'idle') dm.play('idle'); dm.alt = Math.max(0, dm.alt - 9); dm.vy = 0; dm.step(); } // đang ngã hay bay thì kéo về đứng trước khi lãnh địa nở

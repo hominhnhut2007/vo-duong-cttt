@@ -53,7 +53,7 @@ stepPower = () => { if (me.hurtT) me.hurtT--; if (me.slide) { me.x = clamp(me.x 
 const LOADED = IMG.addEventListener ? new Promise(ok => IMG.addEventListener('load', ok)) : 0; // chạy sau trình nghe của rig, nên lúc này các mảnh ảnh đã cắt xong
 return {
   ready: () => Promise.all([IMG.decode(), LOADED]).then(() => stage()),
-  me: () => me, cut: () => cut, ult: () => ult, fx: () => fx, clearFx: () => { fx = []; },
+  me: () => me, dang: () => me.form === 2 && typeof isAdam === 'function' && isAdam() ? 3 : me.form, cut: () => cut, ult: () => ult, fx: () => fx, clearFx: () => { fx = []; },
   get dark() { return dark; }, get flash() { return flash; }, get shake() { return shake; }, set shake(v) { shake = v; }, cam: () => cam,
   hooks: typeof HOOKS !== 'undefined' ? HOOKS : null,
   hdHead: typeof hdHead === 'function' ? hdHead : null, // đầu nét cao, xem hdHeads()
@@ -1057,7 +1057,7 @@ function uiKey0(code, who) {
   return false;
 }
 let optSel = 0;
-const OPTS = [...RULE_ROWS.map(([n, f, get]) => [n + (n === 'Thời gian' ? ' mỗi hiệp' : ''), d => { f(d); saveRules(); }, get, 1]), ['Máy đấu', () => { RULES.may = RULES.may ? 0 : 1; saveRules(); }, () => RULES.may ? 'BOT TỰ HỌC' : 'MẶC ĐỊNH', 1], ['Xem chậm (luyện tập)', () => { slowMo = !slowMo; }, () => slowMo], ['Âm lượng', d => window.AM && AM.step(d), () => window.AM ? AM.volume : '—', 1], ['Tiếng khán giả', () => window.AM && AM.fans(), () => window.AM && !!AM.cfg.crowd], ['Vẽ nhanh cho máy yếu', () => { STYLE.fast = !STYLE.fast; }, () => !!STYLE.fast],
+const OPTS = [...RULE_ROWS.map(([n, f, get]) => [n + (n === 'Thời gian' ? ' mỗi hiệp' : ''), d => { f(d); saveRules(); }, get, 1]), ['Máy đấu', () => { RULES.may = RULES.may ? 0 : 1; saveRules(); }, () => RULES.may ? 'BOT TỰ HỌC' : 'MẶC ĐỊNH', 1], ['Xem chậm (luyện tập)', () => { slowMo = !slowMo; }, () => slowMo], ['Âm lượng', d => window.AM && AM.step(d), () => window.AM ? AM.volume : '—', 1], ['Nhạc nền', d => window.AM && AM.stepNhac(d), () => window.AM ? AM.nhacTo : '—', 1], ['Tiếng khán giả', () => window.AM && AM.fans(), () => window.AM && !!AM.cfg.crowd], ['Vẽ nhanh cho máy yếu', () => { STYLE.fast = !STYLE.fast; }, () => !!STYLE.fast],
   ['Trả máu và thời gian về mặc định', () => { RULES.hp = [100, 100]; RULES.sec = 99; saveRules(); }, () => 'J', 2]];
 function panel(x, y, w, h, on) { // khung gỗ sơn mài viền vàng, bốn góc đóng đinh
   ctx.fillStyle = '#14090e'; ctx.fillRect(x - 3, y - 3, w + 6, h + 6); ctx.fillStyle = on ? '#ffe04a' : '#c79a3a'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = '#2c1118'; ctx.fillRect(x + 1, y + 1, w - 2, h - 2); ctx.fillStyle = '#421a20'; ctx.fillRect(x + 1, y + 1, w - 2, 2);
@@ -1066,6 +1066,7 @@ function panel(x, y, w, h, on) { // khung gỗ sơn mài viền vàng, bốn gó
 let fadeOf = 'menu', fadeAt = -1e9;
 function drawUI(ts) {
   uiT++; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
+  if (window.AM && scene !== 'load') AM.nhac('menu');
   if (scene === 'load') return drawLoad(ts); if (scene === 'menu') drawMenu(ts); else drawSelect(ts);
   if (scene !== fadeOf) { fadeOf = scene; fadeAt = ts; }
   if (overlay) drawOverlay();
@@ -1179,7 +1180,7 @@ function drawOverlay() {
     outlined('K quay lại', 400, y + h - 16, 11, '#a3a3ad', 'center');
   } else {
     outlined('CÀI ĐẶT', 400, y + 34, 18, '#ffe04a', 'center');
-    OPTS.forEach(([n, , get, kind], i) => { const yy = y + 68 + i * 28, on = i === optSel; if (on) { ctx.fillStyle = 'rgba(255,200,74,.15)'; ctx.fillRect(x + 20, yy - 19, w - 40, 27); }
+    OPTS.forEach(([n, , get, kind], i) => { const yy = y + 64 + i * 25.5, on = i === optSel; if (on) { ctx.fillStyle = 'rgba(255,200,74,.15)'; ctx.fillRect(x + 20, yy - 18, w - 40, 25); }
       outlined(n, x + 36, yy, 14, on ? '#ffe04a' : '#fff6e0'); const v = get();
       if (kind) outlined(kind === 1 && on ? '◀ ' + v + ' ▶' : v, x + w - 36, yy, 14, on ? '#ffe04a' : '#9fe8ff', 'right'); else outlined(v ? 'BẬT' : 'TẮT', x + w - 36, yy, 14, v ? '#7cff9a' : '#a3a3ad', 'right'); });
     outlined('W/S chọn · A/D hoặc J đổi · K quay lại · M tắt, mở tiếng', 400, y + h - 16, 11, '#a3a3ad', 'center');
@@ -1258,6 +1259,7 @@ function showVideo(st) {
   let v = el('net');
   if (!v) { v = document.createElement('video'); v.id = 'net'; v.autoplay = v.playsInline = v.muted = true; v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;background:#000;z-index:3'; el('stage').appendChild(v); }
   v.srcObject = st; v.volume = window.AM ? Math.max(.05, AM.cfg.vol / 100) : 1; v.muted = !!(window.AM && AM.cfg.mute); v.play().catch(() => { v.muted = true; v.play().catch(() => {}); addEventListener('keydown', () => { v.muted = !!(window.AM && AM.cfg.mute); }, { once: true }); }); // trình duyệt chưa cho phát tiếng thì phát câm trước, bấm phím là có tiếng
+  if (window.AM) AM.nhac(null); // tiếng và nhạc đã đi kèm hình của chủ phòng
   NET.role = 'guest'; overlay = null; hushDom();
 }
 function joinKey(code) {
@@ -1330,7 +1332,7 @@ function perf(ms, gap) {
 }
 /* khán giả theo sàn: võ đường, cổng trường đông; hẻm, cầu Rồng vừa; sân thượng ít; trên mây, giữa vịnh, ngoài vũ trụ thì không có ai */
 const FANS = { vo: 1, truong: .8, hem: .6, rong: .7, ktx: .4, pho: .3 };
-const hear = () => { if (window.AM && SIDES[1]) AM.watch(SIDES, { intro: introT, introLen: INTRO_LEN, seg: INTRO_SEG, over, round, train: mode === 'train', fans: FANS[MAPS[mapIdx].id] || 0 }); };
+const hear = () => { if (window.AM && SIDES[1]) AM.watch(SIDES, { intro: introT, introLen: INTRO_LEN, seg: INTRO_SEG, over, round, train: mode === 'train', fans: FANS[MAPS[mapIdx].id] || 0, san: MAPS[mapIdx].id, nhac: { pho: 'danh2', ktx: 'danh2', server: 'danh2', truong: 'danh2', vutru: 'danh2' }[MAPS[mapIdx].id] || 'danh1' }); };
 /* một lỗi lúc tính hay lúc vẽ không được làm đứng game: trả bút vẽ về ban đầu rồi chạy tiếp; lỗi lặp lại thì bỏ hết hiệu ứng đang có, vẫn lỗi thì nạp lại hai nhân vật */
 let loiLien = 0, onLien = 0; // số lỗi gần đây, số khung liền không lỗi
 function goLoi(e) {

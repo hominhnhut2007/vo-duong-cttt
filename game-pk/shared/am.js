@@ -1,32 +1,71 @@
-/* Âm thanh chung của sân đấu. Mọi tiếng đều tạo bằng code (không có file thu), không ảnh hưởng gì tới luật và sát thương.
+/* Âm thanh chung của sân đấu, không ảnh hưởng gì tới luật và sát thương. Tiếng thu thật nằm ở shared/tieng.js (phát trước); bảng S bên dưới là tiếng tạo bằng code, chỉ dùng khi tiếng thật chưa nạp xong hoặc không có.
+ *   AM.nhac('menu' | 'danh1' | 'danh2' | null)   đổi nhạc nền (file ở shared/nhac/)
+ *   AM.dam(lực 0..1, x), AM.play('n_lua')...   tiếng dùng chung cho code của từng nhân vật, nối ở bo-phim.js
  *   AM.play('tên', { v: to nhỏ, x: chỗ phát 0..800, p: cao độ })   phát một tiếng, xem bảng S
  *   AM.watch(SIDES, tình hình trận)   arena.js gọi sau mỗi nhịp: tự so với nhịp trước rồi phát tiếng nhảy, lướt, ngã, ra đòn, biến hình, tim đập, khán giả
  *   AM.hit(...)                       trọng tài gọi khi một đòn chạm người
  * Tiếng có sẵn trong viewer.js của từng nhân vật vẫn giữ: các AudioContext của họ được gộp vào đây nên cùng nghe theo một nút âm lượng.
  * Thêm tiếng riêng cho nhân vật: thêm một dòng vào VOICE_OF (ra đòn) và BODY (trúng đòn). */
+window.NHAC = { menu: 45.714292, danh1: 54.857146, danh2: 51.2 }; // độ dài vòng lặp, giây
 window.AM = (() => {
   const Real = window.AudioContext || window.webkitAudioContext, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
-  const cfg = { vol: 80, crowd: 1, mute: 0 }; try { const q = JSON.parse(localStorage.getItem('ctttAm')) || {}; if (q.vol >= 0 && q.vol <= 100) cfg.vol = q.vol; if ('crowd' in q) cfg.crowd = q.crowd ? 1 : 0; if (q.mute) cfg.mute = 1; } catch (e) { }
+  const cfg = { vol: 80, crowd: 1, mute: 0, nhac: 60 }; try { const q = JSON.parse(localStorage.getItem('ctttAm')) || {}; if (q.vol >= 0 && q.vol <= 100) cfg.vol = q.vol; if ('crowd' in q) cfg.crowd = q.crowd ? 1 : 0; if (q.mute) cfg.mute = 1; if (q.nhac >= 0 && q.nhac <= 100) cfg.nhac = q.nhac; } catch (e) { }
   const save = () => { try { localStorage.setItem('ctttAm', JSON.stringify(cfg)); } catch (e) { } };
   let ac = null, bus = null, out = null, net = null, crowdG = null, quiet = false;
 
   /* ---------- đường ra: mọi tiếng -> bus -> nén (nhiều tiếng chồng nhau không bị rè) -> âm lượng -> loa ---------- */
   const level = () => cfg.mute ? 0 : (cfg.vol / 100) ** 1.6;
-  function wire(c, to) { const b = c.createGain(), k = c.createDynamicsCompressor(); b.gain.value = .85; k.threshold.value = -14; k.knee.value = 12; k.ratio.value = 7; k.attack.value = .002; k.release.value = .16; b.connect(k); k.connect(to); return b; }
+  function wire(c, to) { const b = c.createGain(), k = c.createDynamicsCompressor(); b.gain.value = .62; k.threshold.value = -11; k.knee.value = 10; k.ratio.value = 3.5; k.attack.value = .004; k.release.value = .14; // nén nhẹ cho cú đấm còn đầu, rồi chặn đỉnh
+    const h = c.createDynamicsCompressor(); h.threshold.value = -2.5; h.knee.value = 0; h.ratio.value = 20; h.attack.value = .001; h.release.value = .08; b.connect(k); k.connect(h); h.connect(to); return b; }
   if (Real) window.AudioContext = window.webkitAudioContext = class extends Real { // cả trang dùng chung đúng một AudioContext
     constructor() {
       if (ac) return ac;
-      super(); ac = this; out = this.createGain(); out.gain.value = level(); out.connect(super.destination); bus = wire(this, out);
+      super(); ac = this; out = this.createGain(); out.gain.value = level(); out.connect(super.destination); bus = wire(this, out); setTimeout(co); if (muonNhac) setTimeout(phatNhac);
       Object.defineProperty(this, 'destination', { get: () => bus });
     }
     resume() { return cfg.mute && !net ? Promise.resolve() : super.resume(); } // đang tắt tiếng thì ngủ hẳn, kể cả giọng đọc của Thác
   };
   function ctx() { if (!ac && Real) try { new window.AudioContext(); if (cfg.mute) ac.suspend(); } catch (e) { } return ac; }
   function wake() { if (!ctx()) return; if (ac.state !== 'running') ac.resume().catch(() => { }); }
-  function apply() { if (!ac) return; out.gain.setTargetAtTime(level(), ac.currentTime, .03); if (cfg.mute && !net) ac.suspend(); else wake(); }
+  function apply() { if (!ac) return; if (dangNhac && dangNhac.a) dangNhac.a.volume = Math.min(1, toNhac() * level()); out.gain.setTargetAtTime(level(), ac.currentTime, .03); if (cfg.mute && !net) ac.suspend(); else wake(); }
   for (const e of ['pointerdown', 'keydown']) addEventListener(e, wake, true); // trình duyệt chỉ cho phát tiếng sau khi người chơi bấm
-  document.addEventListener('visibilitychange', () => { if (!ac || net) return; if (document.hidden) ac.suspend(); else wake(); });
+  document.addEventListener('visibilitychange', () => { if (!ac || net) return; if (document.hidden) ac.suspend(); else wake(); if (dangNhac && dangNhac.a) document.hidden ? dangNhac.a.pause() : dangNhac.a.play().catch(() => { }); });
   const ready = () => !quiet && ac && ac.state === 'running';
+
+  /* ---------- tiếng thu thật ---------- */
+  const KHO = {}, truoc = {}; let dangKeu = 0;
+  let daNap = 0; const co = () => { if (ac && window.TIENG && !daNap) { daNap = 1; napTieng(ac); } }; // tieng.js nạp sau trang, ai tới sau thì gọi
+  function napTieng(c) { // giải nén dần, mười tiếng một lượt, tiếng đánh nhau trước
+    const D = Object.entries(window.TIENG || {}), chay = async () => { while (D.length) await Promise.all(D.splice(0, 10).map(async ([n, L]) => { const B = await Promise.all(L.map(q => c.decodeAudioData(Uint8Array.from(atob(q), z => z.charCodeAt(0)).buffer).catch(() => null))); KHO[n] = B.filter(Boolean).map(b => { const d = b.getChannelData(0); let i = 0; while (i < d.length && i < 3000 && Math.abs(d[i]) < .004) i++; return [b, i / b.sampleRate]; }); })); }; chay(); return KHO;
+  }
+  /* tiếng vang của sân: phòng máy và hẻm dội gần, ngoài trời tản nhẹ */
+  const PHONG = { server: [.9, .34], hem: [.7, .3], may: [1.8, .3], vutru: [2.2, .3], vo: [.8, .2] }; let vangC = null, vangG = null, vangId = '';
+  function vang(c, id) { const [d, g] = PHONG[id] || [.7, .17], n = c.sampleRate * d | 0, b = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const q = b.getChannelData(k); let l = 0; for (let i = 0; i < n; i++) { const u = i / n; l += ((Math.random() * 2 - 1) - l) * (.55 - .4 * u); q[i] = l * (1 - u) ** 3.2 * (i < c.sampleRate * .008 ? 0 : 1); } } const v = c.createConvolver(), k = c.createGain(); v.buffer = b; k.gain.value = g * 2.4; v.connect(k); return [v, k]; }
+  function datSan(id) { if (!ac || vangId === id) return; vangId = id; if (vangG) vangG.disconnect(); [vangC, vangG] = vang(ac, id); vangG.connect(bus); }
+  const KHO_VANG = { chon: 0, chot: .1, lui: 0, phim: 0, um: 0, buoc: .05, gio: .06, vut: .08, dap: .08, tim: 0, vach: .1, ko: .5, bum: .4, no: .35, nang: .28, day3: .28, cong: .4, trong: .35, gat: .4, gamquy: .4, rong: .4, setto: .35 };
+  const CO = new Set(['reo', 'vo', 'o']); // ở mấy tiếng này p là độ dài chứ không phải cao độ
+  /* phát một tiếng thật vào nơi nối to, tiếng vang ra v2; trả về false nếu không có */
+  function that(c, to, v2, t, n, v, x, p, B = KHO[n]) {
+    if (!B || !B.length) return false; if (dangKeu > 30 && v < .5) return true; let i = Math.random() * B.length | 0; if (B.length > 1 && i === truoc[n]) i = (i + 1) % B.length; truoc[n] = i;
+    const [b, dau] = B[i], s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = (CO.has(n) ? 1 : clamp(p, .4, 2.2)) * rnd(.96, 1.05); g.gain.value = v * rnd(.92, 1.05);
+    let e = s.connect(g); if (c.createStereoPanner) { const q = c.createStereoPanner(); q.pan.value = clamp((x - 400) / 400, -1, 1) * .5; e = g.connect(q); } e.connect(to);
+    const k = KHO_VANG[n] ?? .16; if (v2 && k) { const q = c.createGain(); q.gain.value = k; e.connect(q).connect(v2); } dangKeu++; s.onended = () => { dangKeu--; }; s.start(t, dau); return true;
+  }
+
+  /* ---------- nhạc nền: lặp liền mạch, tự nhỏ lại khi có cú nặng và cảnh tuyệt kỹ ---------- */
+  const goc = (document.currentScript && document.currentScript.src || '').split('?')[0].replace(/[^/]*$/, ''), NHAC = window.NHAC || {}, dia = {}; let muonNhac = null, dangNhac = null, nhacG = null, nhacD = null, ne = 1;
+  const toNhac = () => cfg.nhac ? (cfg.nhac / 100) ** 1.5 * .9 : 0;
+  function phatNhac() {
+    if (!ac || quiet) return; if (!nhacG) { nhacG = ac.createGain(); nhacD = ac.createGain(); nhacG.gain.value = toNhac(); nhacD.connect(nhacG); nhacG.connect(out); if (net) nhacG.connect(net); }
+    const n = muonNhac; if (dangNhac && dangNhac.n === n) return; const cu = dangNhac; if (cu) { dangNhac = null; if (cu.k) { cu.k.gain.setTargetAtTime(0, ac.currentTime, .35); setTimeout(() => { try { cu.s.stop(); } catch (e) { } }, 1800); } if (cu.a) cu.a.pause(); }
+    if (!n || !NHAC[n] || !cfg.nhac) return; const d = dangNhac = { n };
+    const f = goc + 'nhac/' + n + '.mp3?v=' + (window.VER || ''); (dia[n] = dia[n] || (location.protocol === 'file:' ? Promise.reject() : fetch(f).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ac.decodeAudioData(b)))).then(b => {
+      if (dangNhac !== d) return; const s = d.s = ac.createBufferSource(), k = d.k = ac.createGain(); s.buffer = b; s.loop = true; s.loopStart = .3; s.loopEnd = .3 + NHAC[n]; k.gain.value = 0; k.gain.setTargetAtTime(1, ac.currentTime, .25); s.connect(k).connect(nhacD); s.start(0, .3);
+    }).catch(() => { delete dia[n]; if (dangNhac !== d || location.protocol !== 'file:') return; const a = d.a = new Audio(goc + 'nhac/' + n + '.mp3'); a.loop = true; a.volume = cfg.mute ? 0 : Math.min(1, toNhac() * level()); a.play().catch(() => { }); }); // mở trực tiếp từ file: trình duyệt không cho đọc, phát thẳng bằng thẻ audio
+  }
+  function nhac(n) { if (n === muonNhac) return; muonNhac = n; phatNhac(); }
+  const NEP = { ko: .15, bum: .5, no: .62, nang: .72, gong: .5, setto: .5, sieu: .55, gamquy: .5, rong: .6, pha: .55, chemto: .7 };
+  function nep(k, d = .22) { if (!nhacD || !ac) return; const t = ac.currentTime, q = nhacD.gain; q.cancelScheduledValues(t); q.setTargetAtTime(k, t, .015); q.setTargetAtTime(ne, t + d, .3); }
 
   /* ---------- viên gạch ---------- */
   const NB = new WeakMap();
@@ -113,25 +152,34 @@ window.AM = (() => {
   }
 
   /* ---------- phát ---------- */
-  const lastAt = {}, GAP = { set: 120, to: 80, nhe: 45, vua: 55, nang: 90, do: 60, giap: 60, no: 110, bum: 90, gio: 60, dap: 90, reo: 1500, o: 1400, vo: 900, nga: 160, chem: 45, go: 45, gong: 700, ko: 900, gamquy: 900, rong: 900 }, log = [];
+  const lastAt = {}, GAP = { day1: 60, day2: 70, day3: 110, vut: 70, um: 90, zap: 70, phim: 45, buoc: 60, setto: 300, chemto: 80, vungto: 70, keng: 90, gam: 500, set: 120, to: 80, nhe: 45, vua: 55, nang: 90, do: 60, giap: 60, no: 110, bum: 90, gio: 60, dap: 90, reo: 1500, o: 1400, vo: 900, nga: 160, chem: 45, go: 45, gong: 700, ko: 900, gamquy: 900, rong: 900 }, log = [];
   function play(n, { v = 1, x = 400, p = 1 } = {}) {
-    if (AM.log) { log.push(n); if (log.length > 4000) log.shift(); } // chỉ dùng khi kiểm tra
-    if (!ready() || !S[n]) return; const now = performance.now(); if (now - (lastAt[n] || -1e9) < (GAP[n] || 30)) return; lastAt[n] = now;
+    if (AM.log) { log.push(n); if (log.length > 4000) log.shift(); } if (AM.ghi) return AM.ghi(n, v, x, p); // chỉ dùng khi kiểm tra
+    if (!ready() || !(v > .01) || !KHO[n] && !S[n]) return; const now = performance.now(); if (now - (lastAt[n] || -1e9) < (GAP[n] || 30)) return; lastAt[n] = now; if (n === 'bum') boomAt = now;
+    if (NEP[n] && v > .4) nep(NEP[n], n === 'ko' ? 1.4 : .22); if (!vangC) datSan(vangId || 'vo'); if (that(ac, bus, vangC, ac.currentTime + .001, n, v, x, p)) return; if (!S[n]) return;
     const g = ac.createGain(); g.gain.value = v; let e = g; if (ac.createStereoPanner) { const s = ac.createStereoPanner(); s.pan.value = clamp((x - 400) / 400, -1, 1) * .45; e = g.connect(s); } e.connect(bus);
     S[n](ac, g, ac.currentTime + .001, p * rnd(.96, 1.05));
   }
+  /* tiếng nặng nhẹ theo lực, cho thud() của từng nhân vật; vừa có đòn trúng thì nhường */
+  function dam(k, x) { const gan = performance.now() - (AM.trungLuc || -1e9) < 45; play(k > .75 ? 'day3' : k > .4 ? 'day2' : 'day1', { x, v: clamp(.45 + k * .5, .3, 1) * (gan ? .45 : 1) }); }
 
   /* ---------- trúng đòn: trọng tài gọi. dmg là sát thương thật, tức đã nhân cân bằng ---------- */
-  const OWN = { nhut: 1, rage: 1, khoi: 1, tuan: 1, khoa: 1, khoax: 1, apollo: 1, aa: 1, nguyen: 1 }; // viewer.js của họ đã có tiếng va chạm: ở đây chỉ thêm phần nền
-  const BODY = { khuong: (m, k) => m.form === 1 ? 'chem' : k < 2 ? 'chem' : 'nang', long: () => 'go' };
+  /* lớp phát chồng theo chất đòn của người đánh, tính theo dạng: [tiếng, độ to]. lv: 0 nhẹ, 1 vừa, 2 nặng */
+  const CHAT = {
+    khuong: [['chem', .75], ['chem', .7, 'chemto']], thac: [['bop', .4], ['h_nuoc', .6], ['chem', .6, 'chemto']], nhut: [['h_xich', .7], ['h_xich', .8, 'keng']], long: [['go', .8], ['chem', .6]], rage: [['h_tat', .75], ['h_lua', .8]],
+    khoi: [['chem', .5, 'set'], ['chem', .45, 'set']], tuan: [['h_khoi', .8], ['h_sao', .5], ['phut', .6]], khoa: [['h_loi', .75], ['h_loi', .8]], khoax: [['h_dat', .6], ['h_sao', .7]], nhiem: [['h_lua', .6], ['set', .5]],
+    apollo: [['h_lua', .75], ['h_lua', .75]], aa: [['h_dat', .5], ['set', .5]], nguyen: [['h_nuoc', .75], ['chem', .7, 'chemto']]
+  };
+  /* tiếng vung tay theo vũ khí của người chưa khai trong VOICE_OF */
+  const VUNG = { nguyen: ['gio', 'vungto'], khoi: ['vungto', 'vungto'], thac: ['gio', 'gio', 'vungto'], nhut: ['con', 'con'], rage: ['gio', 'da'], tuan: ['gio', 'da', 'gio'], khoax: ['gio', 'da'], apollo: ['gio', 'da'] };
   let boomAt = 0;
   function hit(A, D, { dmg, kind, block, armor, parry, dead, x }) {
     if (parry) return play(D.id === 'nhiem' ? 'xe' : 'gat', { x }); if (block) return play('do', { x, v: .8 }); if (armor) { play('nhe', { x, v: .5, p: .75 }); return play('giap', { x, v: .4 }); }
-    const lv = dead ? 3 : kind === 'launch' || kind === 'lose' || dmg > 90 ? 2 : dmg > 38 ? 1 : 0, own = OWN[A.id] ? .5 : 1, b = BODY[A.id];
+    const lv = dead ? 3 : kind === 'launch' || kind === 'lose' || dmg > 90 ? 2 : dmg > 38 ? 1 : 0, m = A.me(), C = (CHAT[A.id] || [])[(A.dang ? A.dang() : m.form) - 1]; AM.trungLuc = performance.now();
     if (dead) { play('ko', { x }); boomAt = performance.now(); return; }
     if (lv === 2) boomAt = performance.now();
-    play(['nhe', 'vua', 'nang'][lv], { x, v: [.55, .7, .85][lv] * own, p: 1 + Math.min(.25, A.combo * .012) }); // combo dài thì tiếng cao dần
-    if (b) play(b(A.me(), lv), { x, v: .6 });
+    play(['nhe', 'vua', 'nang'][lv], { x, v: [.7, .85, 1][lv], p: 1 + Math.min(.22, A.combo * .011) }); // combo dài thì tiếng cao dần
+    if (C) play(lv === 2 && C[2] || C[0], { x, v: C[1] * (lv === 2 ? 1.15 : 1) });
     if (A.combo === 8 || A.combo > 8 && A.combo % 12 === 0) { play('o', { v: cheer(.9) }); }
   }
 
@@ -157,11 +205,10 @@ window.AM = (() => {
     if (fresh) { roll = []; const R = w.round === 1 ? [[1, 1, 1], [16, .94, .8], [31, .94, .8], [46, 1.06, .9], [53, 1.06, .7], [60, 1, 1]] : [[1, 1, 1], [12, 1.06, .8], [22, 1, 1]]; for (const [n, p, v] of R) after(n, 'trong', { p, v }); if (w.intro >= w.introLen) after(R[R.length - 1][0] + 14, 'cong', { v: .4, p: 1.25 }); }
     const O_ = fresh ? null : P.a, was = P; P = { a: now, round: w.round, intro: w.intro, over: w.over, fans: w.fans };
     roll = roll.filter(q => --q[0] > 0 || (play(q[1], q[2]), false));
-    if (!O_) return;
-    if (was.intro < w.introLen && w.intro >= w.introLen) { play('cong', { v: .5, p: 1.25 }); play('reo', { v: cheer(.6), p: .7 }); } // bắt đầu đánh
+    if (!O_) return; const cine = now.some(q => q.cut || q.ult);
+    if (was.intro < w.introLen && w.intro >= w.introLen) { play('cong', { v: .5, p: 1.25 }); play('reo', { v: cheer(.6), p: .7 }); } datSan(w.san); if (w.over && now.some(q => q.hp <= 0)) nhac(null); else nhac(w.nhac); { const k = cine ? .45 : 1; if (k !== ne) { ne = k; if (nhacD) nhacD.gain.setTargetAtTime(k, ac.currentTime, .2); } } // bắt đầu đánh
     if (w.intro < w.introLen) { SIDES.forEach((s, k) => { if (w.intro === k * w.seg + 6 && s.id === 'khuong') after(66, 'rutkiem', { v: .9, x: 400 }); }); }
     if (w.over && !was.over) { const ko = now.some(q => q.hp <= 0); after(ko ? 26 : 1, 'cong', { v: .8, p: .85 }); after(ko ? 34 : 8, 'reo', { v: cheer(1.2) }); after(50, 'vo', { v: cheer(.9) }); heat = 1; }
-    const cine = now.some(q => q.cut || q.ult);
     now.forEach((n, k) => {
       const o = O_[k], s = SIDES[k], at = { x: n.x }, st = s.me().set()[n.an];
       if (n.cut && !o.cut) play('gong', { v: .8, ...at }); if (n.ult && !o.ult) { play('gong', { v: .9, ...at }); play('trong', { v: .9, p: .8 }); play('o', { v: cheer(.8) }); }
@@ -177,11 +224,11 @@ window.AM = (() => {
         const start = n.an !== o.an || n.t < o.t;
         if (start && n.an === 'jump') play('nhay', { v: .7, ...at }); if (start && n.an === 'dash') play(n.id === 'long' && n.form === 2 ? 'hut' : n.id === 'nhiem' ? 'xe' : 'luot', { v: .7, ...at });
         const e = st && st.k && st.k[n.i] && st.k[n.i][2];
-        if (!/^(hit|launch|down|idle|run|win|lose|guard|jump|stun|dash)$/.test(n.an) && ACTS(e)) { const f = VOICE_OF[n.id], r = f && f(s.me(), n.an, n.i, e); if (r) play(r[0], { v: r[1], p: r[2], ...at }); else if (/^(j\d|sj|kj)/.test(n.an)) play('gio', { v: .8, ...at }); }
+        if (!/^(hit|launch|down|idle|run|win|lose|guard|jump|stun|dash)$/.test(n.an) && ACTS(e)) { const f = VOICE_OF[n.id], r = f && f(s.me(), n.an, n.i, e); if (r) play(r[0], { v: r[1], p: r[2], ...at }); else if (/^(j[\dr]|sj|kj|wj|dn)/.test(n.an)) { const V = VUNG[n.id]; play(V && V[Math.min(V.length, s.dang ? s.dang() : n.form) - 1] || 'gio', { v: .85, ...at }); } else play('gio', { v: .5, p: .9, ...at }); }
       }
       if (n.an === 'down' && o.an !== 'down') play('nga', { v: .8, ...at }); // lưng chạm sàn
       if (o.alt > 26 && n.alt <= 0 && n.an !== 'down') play('dap', { v: .8, ...at }); if (n.alt > 0) s.amUp = 1; else if (s.amUp) { s.amUp = 0; if (o.alt <= 26 && n.an !== 'down') play('dap', { v: .6, ...at }); }
-      if (n.an === 'run' && !n.alt && n.t > 3 && n.t % 14 === 7) play('dap', { v: .16, p: 1.5, ...at });
+      if (n.an === 'run' && !n.alt && n.t > 3 && n.t % 14 === 7) play('buoc', { v: .6, ...at });
     });
     // máu sắp cạn: tim đập, càng thấp càng dồn
     const low = Math.min(...now.map(q => q.hp)); if (!cine && !w.over && low > 0 && low < 220 && w.intro >= w.introLen && !w.train) { if (++beat >= 34 + low * .14) { beat = 0; play('tim', { v: .7 }); } } else beat = 0;
@@ -194,18 +241,19 @@ window.AM = (() => {
   }
   function hum(k) { // tiếng rì rầm liên tục
     const want = ready() ? cheer(.16) * k : 0; if (!crowdG) {
-      if (!want) return; const n = ac.createBufferSource(), a = ac.createBiquadFilter(), b = ac.createBiquadFilter(), l = ac.createOscillator(), lg = ac.createGain(); crowdG = ac.createGain(); crowdG.gain.value = 0; n.buffer = noiseOf(ac); n.loop = true; n.playbackRate.value = .8; a.type = 'bandpass'; a.frequency.value = 520; a.Q.value = .7; b.type = 'peaking'; b.frequency.value = 1100; b.gain.value = 6; l.frequency.value = .37; lg.gain.value = 130; l.connect(lg).connect(a.frequency); n.connect(a).connect(b).connect(crowdG).connect(bus); n.start(); l.start();
+      if (!want) return; const n = ac.createBufferSource(), a = ac.createBiquadFilter(), b = ac.createBiquadFilter(), l = ac.createOscillator(), lg = ac.createGain(); crowdG = ac.createGain(); crowdG.gain.value = 0; n.buffer = KHO.ram && KHO.ram[0] ? KHO.ram[0][0] : noiseOf(ac); n.loop = true; if (KHO.ram && KHO.ram[0]) { n.loopStart = .5; n.loopEnd = 3; crowdG.that = 5; } n.playbackRate.value = .9; a.type = 'bandpass'; a.frequency.value = 520; a.Q.value = .7; b.type = 'peaking'; b.frequency.value = 1100; b.gain.value = 6; l.frequency.value = .37; lg.gain.value = 130; l.connect(lg).connect(a.frequency); n.connect(a).connect(b).connect(crowdG).connect(bus); n.start(); l.start();
     }
     crowdG.gain.setTargetAtTime(want, ac.currentTime, .25);
   }
-  function leave() { P = null; roll = []; heat = 0; if (crowdG) crowdG.gain.setTargetAtTime(0, ac.currentTime, .1); } // rời sân đấu
+  function leave() { P = null; roll = []; heat = 0; ne = 1; if (nhacD) nhacD.gain.setTargetAtTime(1, ac.currentTime, .1); if (crowdG) crowdG.gain.setTargetAtTime(0, ac.currentTime, .1); } // rời sân đấu
 
   const AM = {
-    play, hit, watch, sup, leave, wake, S, cfg, wire, got: log, log: 0, get ctx() { return ac; }, set quiet(v) { quiet = v; },
+    dam, nhac, datSan, that, vang, KHO, co, NHAC, GAP, NEP, wire, ghi: null, play, hit, watch, sup, leave, wake, S, cfg, wire, got: log, log: 0, get ctx() { return ac; }, set quiet(v) { quiet = v; },
     step(d) { cfg.vol = clamp(cfg.vol + d * 10, 0, 100); cfg.mute = 0; save(); apply(); play('chot', { v: .8 }); }, get volume() { return cfg.mute ? 'TẮT' : cfg.vol + '%'; },
+    stepNhac(d) { cfg.nhac = clamp(cfg.nhac + d * 10, 0, 100); save(); if (nhacG) nhacG.gain.setTargetAtTime(toNhac(), ac.currentTime, .05); if (dangNhac && dangNhac.a) dangNhac.a.volume = Math.min(1, toNhac() * level()); if (!cfg.nhac && dangNhac) { const m = muonNhac; muonNhac = null; phatNhac(); muonNhac = m; } else phatNhac(); }, get nhacTo() { return cfg.nhac ? cfg.nhac + '%' : 'TẮT'; },
     fans() { cfg.crowd = cfg.crowd ? 0 : 1; save(); if (cfg.crowd) play('vo', { v: .8, p: .5 }); }, mute() { cfg.mute = cfg.mute ? 0 : 1; save(); apply(); return cfg.mute; },
     /* đấu online: tiếng của chủ phòng đi kèm hình sang máy khách. Lấy trước nút âm lượng, nên chủ phòng tắt tiếng thì khách vẫn nghe */
-    track() { if (!ctx() || !ac.createMediaStreamDestination) return null; if (!net) { net = ac.createMediaStreamDestination(); const c = wire(ac, net), k = ac.createGain(); k.gain.value = 1 / .85; bus.connect(k).connect(c); } apply(); return net.stream.getAudioTracks()[0]; },
+    track() { if (!ctx() || !ac.createMediaStreamDestination) return null; if (!net) { net = ac.createMediaStreamDestination(); if (nhacG) nhacG.connect(net); const c = wire(ac, net), k = ac.createGain(); k.gain.value = 1 / .85; bus.connect(k).connect(c); } apply(); return net.stream.getAudioTracks()[0]; },
     untrack() { net = null; apply(); }
   };
   return AM;

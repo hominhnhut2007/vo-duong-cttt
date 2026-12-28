@@ -175,6 +175,24 @@ const BOPHIM = (() => {
     if (typeof dome === 'function' && typeof VOLT !== 'undefined') { const cu = dome; dome = (x, r, life, form) => { cu(x, r, life, form); M.no(x, GY - 40, r * .8, window.NO.bang2(VOLT[form].m, VOLT[form].d), 'set'); }; }
   }
   if (!B.bung) B.bung = () => { };
+  /* tiếng: code của từng nhân vật tự tạo tiếng bằng sóng điện tử, ở đây đổi hết sang tiếng thu thật của shared/am.js */
+  if (window.AM && AM.dam) {
+    const keu = (n, v = 1, p = 1) => { if (!window.DBG_HOLD && !(typeof stats !== 'undefined' && stats)) AM.play(n, { v, p, x: me ? me.x : 400 }); };
+    if (typeof thud === 'function' && thud.length < 3) thud = (k = .5, zap) => { if (window.DBG_HOLD || typeof stats !== 'undefined' && stats) return; AM.dam(k, me ? me.x : 400); if (zap) keu('set', .6); };
+    if (typeof whoosh === 'function') whoosh = () => keu('vut', .8);
+    if (typeof zapSfx === 'function') zapSfx = (k = .5) => B.id === 'khoa' ? keu('h_loi', .8) : B.id === 'khoax' ? keu('h_sao', .8) : k > .75 && B.id === 'khoi' ? keu('setto', .75) : keu(B.id === 'khoi' ? 'set' : 'zap', .5 + k * .5);
+    if (typeof hum === 'function') hum = () => keu('um', .9);
+    if (typeof slapSfx === 'function') slapSfx = () => keu('h_tat', .9);
+    if (typeof keySfx === 'function') keySfx = () => keu('phim', .8);
+    if (typeof crackSfx === 'function') crackSfx = (v = .5) => keu('rac', .5 + v * .6);
+    if (typeof lub === 'function') lub = (k = .5) => keu('tim', .7 + k * .4, 1 + k * .15);
+    if (typeof roarSfx === 'function') roarSfx = (v = .8) => keu('gam', Math.min(1, .5 + v * .6));
+    if (typeof waterSfx === 'function') waterSfx = (p = 1) => keu('nuocnhe', .9, p);
+    if (typeof burstSfx === 'function') burstSfx = () => keu(me && me.form === 1 ? 'nuocto' : 'keng', .9);
+    if (typeof swingSfx === 'function') swingSfx = (p = 1) => keu('vungto', .9, p);
+    if (typeof heavySfx === 'function') heavySfx = (p = 1) => keu('chemto', 1, p);
+    if (typeof sfx === 'function') { const T_ = { yell: 'bup', yellBig: 'vut', rev: 'xehoi', phut: 'phut', pop: 'bup', bonk: 'bop', bonkBig: 'bopto' }; sfx = n => { if (typeof muted === 'undefined' || !muted) keu(T_[n] || 'bup', n === 'bonkBig' ? 1 : .85); }; }
+  }
   const thay = (cu, moi) => (...a) => B.gon() ? moi(cu, ...a) : cu(...a), KO = () => { }, it = (n, k, min = 2) => Math.max(min, Math.round(n * k));
   if (typeof impact === 'function') impact = (f => (...a) => { trongVa++; try { return f(...a); } finally { trongVa--; } })(impact);
   if (typeof impactStar === 'function') impactStar = thay(impactStar, (f, x, y, r, d, c) => B.cham(x, y, clamp(r * .45, 13, 30), d, c));

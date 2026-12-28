@@ -129,7 +129,6 @@ window.NO = (() => {
     if (!K.cot) { const n = clamp(q / 62, 0, 1); g.globalAlpha = A * v * (1 - n * .55); for (const D of e.NUT) for (const [w, c] of [[4.4, P[5]], [2, P[n < .25 ? 1 : n < .5 ? 2 : n < .8 ? 3 : 4]]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); D.forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](x + a * k, GY + 4 + b * k)); g.stroke(); } } g.restore();
   }
 
-  const TIENG = { set: 'set', bang: 'vo' };
   function gan(A) { // A: { g(), add, id(), form(), pal, canh(), rung(R, x, y, o) }
     let gan0 = [];
     const no = (x, y, R, P, k, o = {}) => {
@@ -139,7 +138,7 @@ window.NO = (() => {
       let bien = null; const lay = () => G.e || (G.e = Object.assign(tao(x, y, R, P, k, o), { bien }));
       if (!o.air) A.add(110, t => { if (!G.bo) dich(g => nen(g, lay(), t)); }, null, 1);
       A.add(L0, t => { if (!G.bo && t < lay().L) dich(g => ve(g, lay(), t)); }); { const q = A.cuoi(), w = q && q.mep && q.mep(); if (w && w[1] - w[0] > 160) { bien = w; const m = Math.min(54, R * .45); if (x > w[0] - 60 && x < w[1] + 60) x = clamp(x, w[0] + m, w[1] - m); } } // nổ sát mép tầm: khối lửa dồn vào trong, không bị cắt ngang
-      if (window.AM && AM.play && !(typeof stats !== 'undefined' && stats)) { AM.play('bum', { x, v: clamp(R / 190, .3, .95), p: clamp(1.35 - R / 420, .7, 1.2) }); if (TIENG[k]) AM.play(TIENG[k], { x, v: .3 }); }
+      if (window.AM && AM.play && !(typeof stats !== 'undefined' && stats)) { AM.play(R < 88 ? 'no' : 'bum', { x, v: clamp(R / 170, .4, 1), p: clamp(1.28 - R / 520, .85, 1.2) }); AM.play('n_' + k, { x, v: clamp(R / 150, .4, 1), p: clamp(1.2 - R / 700, .85, 1.15) }); } // tiếng nổ chung, cộng chất riêng
     };
     return { no, vua: x => gan0.some(q => A.T() - q.T < 3 && A.T() >= q.T && Math.abs(q.x - x) < 80), blast(x, y, R, P, o = {}) { A.rung(R, x, y, o, P); no(x, y, R, P, o.kieu || kieuCua(A.id(), A.form(), P, A.pal), o); }, dat(x, k, c1, c2, o = {}) { no(x, GY - 26 - 12 * k, 62 + 62 * k, bang2(c1, c2), o.kieu || kieuCua(A.id(), A.form()), o); } };
   }
