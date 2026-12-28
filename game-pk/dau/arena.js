@@ -509,7 +509,7 @@ const heard = (A, D, o) => { if (!stats && window.AM) AM.hit(A, D, o); }; // ti�
 const CAN = {
   khuong: { J: 1.6, K: 0.81, U: 1.215 }, // DKDZ: J dạng 2 trước chỉ 14 máu một cú, người khác khoảng 30
   thac: { K: 0.769, U: 2.327 }, // Thác Lác: tăng vào chiêu, J giữ nguyên
-  nhut: { J: 0.705, K: 0.859, U: 0.756 }, // Hồ Bố: mạnh đều nên giảm đều
+  nhut: { J: 0.811, K: 0.988, U: 0.869 }, // Hồ Bố: tăng 15% theo ý chủ nhân vật 28/12, cố ý mạnh hơn mặt bằng (khoảng 63%)
   long: { J: 1.3, K: 0.49, U: 1.09, su: 0.98, wi: 0.98 }, // Côn: đòn trên không quá nặng nên giảm nửa; S+U và W+I giảm thêm vì máy cũ (gần với người mới) thắng nhờ hai chiêu này
   rage: { J: 0.731, K: 1.299, U: 1.015, su2: 0.6 }, // Nha Trang: J dạng 2 quá đau; S+U dạng 2 lặp một mình đã thắng nên giảm riêng, J, K, U tăng nhẹ để bù, tăng thêm 1,5% từ khi vừa giơ thủ thì đỡ gần như không tốn
   khoi: { J: 0.389, K: 1.466, U: 0.784 }, // Lê Khôi: J mạnh nhất game (cả chuỗi 246), nên giảm J là chính
