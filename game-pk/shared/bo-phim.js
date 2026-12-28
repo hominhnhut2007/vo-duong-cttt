@@ -146,7 +146,7 @@ const BOPHIM = (() => {
       if (cut || over || ult) return; const S = me.set();
       if (n === 'vat') { if (!S.vat || !FREE.includes(me.an) || me.alt > 0 || me.bkx || me.axeOut || me.away) return; if (me.phase) me.phase = 0; aim(); return go('vat'); }
       if (n === 'dash') { last.L = T; B.choL = B.choDung(); }
-      if (n === 'tf' || n === 'cap') { if (me.an === 'j1' && me.t < 9 || me.an === 'jump' && me.t < 12) { me.alt = me.vy = 0; me.play('idle'); } return goc(n); }
+      if (n === 'tf' || n === 'cap') { if (/^j[1r]$/.test(me.an) && me.t < 9 || me.an === 'jump' && me.t < 12) { me.alt = me.vy = 0; me.play('idle'); } return goc(n); }
       if (n === 'vi' && !S.vi) n = S.qz ? 'qz' : 'wi'; if (n === 'wi' && !S.wi) n = 'i';
       if (S.phu === 'sj' && n === 'sj' && !FREE.includes(me.an)) { if (!me.landed || !/^(j\d|dn|u|wu)$/.test(me.an) || (me.chain || []).includes(n)) return; settle(); me.chain = [...(me.chain || []), n]; aim(); return go(n); } // nối từ đòn thường sang
       if (me.an === 'dn' && me.landed && !(S[n] && S[n].moi)) { me.an = 'sj'; try { return goc(n); } finally { if (me.an === 'sj') me.an = 'dn'; } } // sau đòn S+J mới nối chiêu như S+J cũ

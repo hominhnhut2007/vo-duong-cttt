@@ -29,6 +29,8 @@ Nhân vật: **Duy Khương**, **Diệp Thác**, **Minh Nhựt**, **Nhật Minh*
 
 ## Phím điều khiển
 
+Trong game bấm `H` (ở menu hoặc giữa trận) để mở bảng hướng dẫn cho người mới: phím, thủ và parry, biến hình, chiêu và combo của từng tướng, danh sách bài thử cho tester. Đang đánh mà mở bảng thì trận tạm dừng, trừ khi đấu online.
+
 | | Người 1 | Người 2 |
 |---|---|---|
 | Chạy trái / phải | `A` / `D` | `←` / `→` |

@@ -115,6 +115,7 @@ Ba thứ khắc nhau: **đánh thắng vật, vật thắng thủ (và parry), t
 - **Mỗi lần dính đòn chỉ ăn được một chuỗi J.** Từ cú J thứ (độ dài chuỗi + 1) thì vẫn mất máu nhưng không khựng, nên không ai khoá được người khác chỉ bằng cách bấm J liên tục. Đếm bằng `v.jDon` trong `referee()`, đếm lại từ đầu khi người bị đánh hết khựng. Mỗi cú J chỉ tính một lần dù nhiều nhát hay có dư ảnh (`v.jDa`). Chốt an toàn 240 khung (`donT`) vẫn còn.
 - **Mất máu thì được thêm năng lượng** bằng 12% số sát thương nhận (`EN_MAT`), để người đang thua còn đường lên dạng 2.
 - Chiêu bị đỡ thì `trung()`, `me.landed` trả về 0. Chiêu mới muốn phá thủ thì phải tự phá trước khi gây sát thương, và khai tên vào `PHA` trong `dau/thu.test.js`.
+- **Bảng hướng dẫn trong game** (phím `H`, `dau/huong-dan.js`): tên chiêu, số vạch và combo nằm ở `dau/ten-chieu.js`, sinh tự động. Thêm hay sửa chiêu, thêm tướng thì chạy `await import('./huong-dan.test.js')`; báo lệch thì chép `window.TEN_MOI` đè vào `ten-chieu.js`. Tướng mới khai thêm một dòng trong `TUONG` (mạnh, yếu, cách lên dạng 2, chiêu phản).
 - Kiểm tra: `await import('./thu.test.js')` và `await import('./gat.test.js')` (thanh thủ, parry, ulti, chiêu phản, qua hiệp) trong console của sân đấu, tải lại trang giữa hai bài, đều phải ra 0 vi phạm. Đo tỉ lệ thắng: `dau/do-can-bang.js`. `DO.thoat` báo cả thế bị khoá lâu nhất (số khung, số máu), `'lap:su'` và `'khac:su'` đo xem chỉ lặp một chiêu có thắng nổi không. Đổi tốc độ hay sát thương chiêu thì đo lại bảng cho máy bằng `dau/do-chieu.js`.
 
 ## Phím R và đấu online

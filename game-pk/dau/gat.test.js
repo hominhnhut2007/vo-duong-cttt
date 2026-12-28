@@ -7,7 +7,8 @@ const PHAN = { khuong: [[1, 'S', 'cs']], nhiem: [[1, 'S', 'gq']], thac: [[3, 'sj
 window.requestAnimationFrame = () => 1; ready = false; mode = '2p'; sps = [null, null]; const HAO0 = window.HAO; window.HAO = { giay: 0, day: 100 }; // Nha Trang dạng 2 tự đốt máu: tắt để khỏi lẫn với máu mất vì đòn
 const kt = (dung, ten) => { dem++; if (!dung) loi.push(ten); }, S = g => { held.ArrowDown = g ? 1 : 0; }, dangOf = id => id === 'thac' ? [1, 2, 3] : [1, 2], dau = v => HURTING.includes(v.an) || v.stun3 > 0;
 const vao = async (a, b) => { p1 = a; p2 = b; await start(); ready = false; mode = '2p'; };
-const san = (fa, fv, xa) => { spawn(); introT = INTRO_LEN; for (const k in held) held[k] = 0; const [A, D] = SIDES, m = A.me(), v = D.me(); m.form = fa; v.form = fv; m.play('idle'); v.play('idle'); m.en = v.en = 300; m.face = 1; v.face = -1; m.x = 400 - xa / 2; v.x = 400 + xa / 2; for (let i = 0; i < 3; i++) tick(); return [A, m, D, v]; };
+const rnd0 = Math.random, gieo = () => { let q = 7; Math.random = () => ((q = (q * 16807 + 11) % 2147483647) / 2147483647); }; // chiêu rơi ngẫu nhiên (mưa mảnh của Anh Khoa): lần đo giờ trúng và lần thử phải rơi y như nhau
+const san = (fa, fv, xa) => { gieo(); spawn(); introT = INTRO_LEN; for (const k in held) held[k] = 0; const [A, D] = SIDES, m = A.me(), v = D.me(); m.form = fa; v.form = fv; m.play('idle'); v.play('idle'); m.en = v.en = 300; m.face = 1; v.face = -1; m.x = 400 - xa / 2; v.x = 400 + xa / 2; for (let i = 0; i < 3; i++) tick(); return [A, m, D, v]; };
 const danh = (A, m, n) => { if (/^k/.test(n)) { m.alt = 90; m.vy = 3; } A.cast(n); }, chieu = A => Object.keys(A.me().set()).filter(k => !BO.test(k));
 const khungTrung = (fa, fv, xa, n) => { const [A, m, , v] = san(fa, fv, xa), h = v.hp; danh(A, m, n); for (let t = 1; t < 130; t++) { tick(); if (over || A.ult() || A.cut()) return 0; if (v.hp < h || dau(v) || v.alt > 0) return t; } return 0; }; // đòn n chạm người (trúng, nhấc hoặc giữ) ở khung thứ mấy khi địch đứng yên
 for (const id of window.CHI || Object.keys(CHARS)) {
@@ -53,5 +54,5 @@ for (const id of window.CHI || Object.keys(CHARS)) {
     const [t1, d1] = goi(-9); kt(t1 && d1 > 0, `${id} hỗ trợ: gọi ra mà không trúng ai`); if (t1) for (const lech of [-4, 5]) { const [, mat] = goi(t1 + lech); kt(mat <= 0, `${id} hỗ trợ: bấm S ${lech < 0 ? 'trước' : 'sau'} lúc trúng ${Math.abs(lech)} khung mà mất ${Math.round(mat)} máu`); } }
   await nghi();
 }
-for (const k in held) held[k] = 0; window.HAO = HAO0; window.requestAnimationFrame = veKhung;
+for (const k in held) held[k] = 0; window.HAO = HAO0; window.requestAnimationFrame = veKhung; Math.random = rnd0;
 export const viPham = loi, soLan = dem; console.log(`${dem} lần thử, ${loi.length} vi phạm`, loi); if (loi.length) throw new Error(loi.length + ' vi phạm\n' + loi.join('\n'));

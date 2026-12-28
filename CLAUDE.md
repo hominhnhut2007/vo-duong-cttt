@@ -39,6 +39,7 @@ Lấy dáng chạy hiện tại làm chuẩn (mẫu tham khảo: Run và Sprint 
 - `dau/arena.js` tự chặn cả hai phần đó (`quaXa()` cho sát thương, `f.mep` trong `VIEW.draw` cho hình), chiêu mới không phải khai gì. Hiệu ứng phủ kín màn (nền tối, tên chiêu) thì đặt `rong = 1` để khỏi bị cắt. Đòn nào tạm đổi `a.x` để nổ ở chỗ khác thì ghi chỗ đứng thật vào `a.that`.
 - `THANG` trong `dau/arena.js` là danh sách đạn và cú lao bay thẳng, chiêu tự thân: không bị bẻ hướng ngắm và không bị giới hạn diện rộng, nhưng vẫn tan ở 240 px. Chỉ cảnh ultimate (đại tuyệt chiêu có cảnh phim) không tính tầm.
 - Kiểm tra khi thêm hoặc sửa chiêu: mở sân đấu, dán lần lượt `await import('./choang.test.js')`, `await import('./hoi.test.js')`, `await import('./tam.test.js')`, `await import('./thu.test.js')`, `await import('./gat.test.js')` vào console (tải lại trang giữa mỗi bài), đều phải ra 0 vi phạm.
+- Bảng hướng dẫn trong game (`dau/huong-dan.js`, phím H) phải khớp với chiêu thật: thêm hoặc sửa chiêu, thêm tướng thì chạy thêm `await import('./huong-dan.test.js')`, lệch thì chép `window.TEN_MOI` vào `dau/ten-chieu.js`.
 
 ### Vụ nổ (mọi nhân vật)
 
