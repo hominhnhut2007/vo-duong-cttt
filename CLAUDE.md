@@ -53,4 +53,4 @@ Lấy dáng chạy hiện tại làm chuẩn (mẫu tham khảo: Run và Sprint 
 - Khoảng cách tối thiểu giữa hai lần phát khai ở `GAP`, tiếng nào làm nhạc nhỏ đi khai ở `NEP`.
 - Tiếng va chạm: mọi lớp phải dộng cùng lúc, đỉnh rơi trong khoảng 20 ms đầu; lệch nhau 20–30 ms là cú đấm nghe nhão.
 - Nhạc đánh nhau có hai lớp dài bằng nhau: `danhN.mp3` luôn chạy, `danhNb.mp3` (kèn, trống dồn) mở dần theo độ căng (`doCang`). Nhạc cụ phải đo cao độ rồi lên dây lại trước khi ghép, mẫu trong kho hay lệch.
-- Giọng hô: khai bộ giọng và độ trầm cho nhân vật mới ở `GIONG`. Sân mới: thêm `nhac/canh_<id>.mp3`, `COCANH`, tiếng vang `PHONG`, mặt sàn `MAT`.
+- Không dùng giọng người (hô, rên, xướng trận), trừ lời thoại có sẵn của Thác. Sân mới: thêm `nhac/canh_<id>.mp3`, `COCANH`, tiếng vang `PHONG`, mặt sàn `MAT`.

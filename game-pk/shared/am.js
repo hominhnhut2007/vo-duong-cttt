@@ -9,7 +9,7 @@
 window.NHAC = { menu: 48, danh1: 57.313437, danh2: 50.526313, danh3: 54.857146, thang: 6 }; // độ dài vòng lặp, giây
 window.AM = (() => {
   const Real = window.AudioContext || window.webkitAudioContext, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
-  const cfg = { vol: 80, crowd: 1, mute: 0, nhac: 60, giong: 1 }; try { const q = JSON.parse(localStorage.getItem('ctttAm')) || {}; if (q.vol >= 0 && q.vol <= 100) cfg.vol = q.vol; if ('crowd' in q) cfg.crowd = q.crowd ? 1 : 0; if (q.mute) cfg.mute = 1; if (q.nhac >= 0 && q.nhac <= 100) cfg.nhac = q.nhac; if (q.giong === 0) cfg.giong = 0; } catch (e) { }
+  const cfg = { vol: 80, crowd: 1, mute: 0, nhac: 60 }; try { const q = JSON.parse(localStorage.getItem('ctttAm')) || {}; if (q.vol >= 0 && q.vol <= 100) cfg.vol = q.vol; if ('crowd' in q) cfg.crowd = q.crowd ? 1 : 0; if (q.mute) cfg.mute = 1; if (q.nhac >= 0 && q.nhac <= 100) cfg.nhac = q.nhac; } catch (e) { }
   const save = () => { try { localStorage.setItem('ctttAm', JSON.stringify(cfg)); } catch (e) { } };
   let ac = null, bus = null, busT = null /* đường thẳng, không qua lọc ù tai */,  out = null, net = null, crowdG = null, quiet = false;
 
@@ -44,12 +44,12 @@ window.AM = (() => {
   const PHONG = { server: [.9, .34], hem: [.7, .3], may: [1.8, .3], vutru: [2.2, .3], vo: [.8, .2] }; let vangC = null, vangG = null, vangId = '';
   function vang(c, id) { const [d, g] = PHONG[id] || [.7, .17], n = c.sampleRate * d | 0, b = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const q = b.getChannelData(k); let l = 0; for (let i = 0; i < n; i++) { const u = i / n; l += ((Math.random() * 2 - 1) - l) * (.55 - .4 * u); q[i] = l * (1 - u) ** 3.2 * (i < c.sampleRate * .008 ? 0 : 1); } } const v = c.createConvolver(), k = c.createGain(); v.buffer = b; k.gain.value = g * 2.4; v.connect(k); return [v, k]; }
   function datSan(id) { if (!ac || vangId === id) return; vangId = id; if (vangG) vangG.disconnect(); [vangC, vangG] = vang(ac, id); vangG.connect(bus); }
-  const KHO_VANG = { chon: 0, chot: .1, lui: 0, phim: 0, um: 0, buoc: .05, gio: .06, vut: .08, dap: .08, tim: 0, vach: .1, ko: .5, bum: .4, no: .35, nang: .28, day3: .28, cong: .4, trong: .35, gat: .4, gamquy: .4, rong: .4, setto: .35, gam: .3, trakiem: .1, x_round: .3, x_1: .3, x_2: .3, x_3: .3, x_final: .3, x_go: .4, x_win: .35, x_lose: .35, x_time: .35, x_hoa: .3 };
+  const KHO_VANG = { chon: 0, chot: .1, lui: 0, phim: 0, um: 0, buoc: .05, gio: .06, vut: .08, dap: .08, tim: 0, vach: .1, ko: .5, bum: .4, no: .35, nang: .28, day3: .28, cong: .4, trong: .35, gat: .4, gamquy: .4, rong: .4, setto: .35, gam: .3, trakiem: .1 };
   const CO = new Set(['reo', 'vo', 'o']); // ở mấy tiếng này p là độ dài chứ không phải cao độ
   /* phát một tiếng thật vào nơi nối to, tiếng vang ra v2; trả về false nếu không có */
   function that(c, to, v2, t, n, v, x, p, B = KHO[n]) {
     if (!B || !B.length) return false; if (dangKeu > 30 && v < .5) return true; let i = Math.random() * B.length | 0; if (B.length > 1 && i === truoc[n]) i = (i + 1) % B.length; truoc[n] = i;
-    const [b, dau] = B[i], s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = (CO.has(n) ? 1 : clamp(p, .4, 2.2)) * (n[1] === '_' && n[0] === 'x' ? 1 : rnd(.965, 1.045)); g.gain.value = v * rnd(.92, 1.05);
+    const [b, dau] = B[i], s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = (CO.has(n) ? 1 : clamp(p, .4, 2.2)) * rnd(.965, 1.045); g.gain.value = v * rnd(.92, 1.05);
     let e = s.connect(g); if (c.createStereoPanner) { const q = c.createStereoPanner(); q.pan.value = clamp((x - 400) / 400, -1, 1) * .5; e = g.connect(q); } e.connect(to);
     const k = KHO_VANG[n] ?? (n[0] === 'n' && n[1] === '_' ? .32 : n.startsWith('buoc') ? .06 : .15); if (v2 && k) { const q = c.createGain(); q.gain.value = k; e.connect(q).connect(v2); } dangKeu++; s.onended = () => { dangKeu--; }; s.start(t, dau); return true;
   }
@@ -78,12 +78,6 @@ window.AM = (() => {
   function nep(k, d = .22) { if (!nhacD || !ac) return; const t = ac.currentTime, q = nhacD.gain; q.cancelScheduledValues(t); q.setTargetAtTime(k, t, .015); q.setTargetAtTime(ne, t + d, .3); }
 
   function uTai(f = 420, giu = .55, mo = .9) { if (!ac || !bus.frequency) return; const t = ac.currentTime, q = bus.frequency; q.cancelScheduledValues(t); q.setValueAtTime(20000, t); q.exponentialRampToValueAtTime(f, t + .07); q.setValueAtTime(f, t + giu); q.exponentialRampToValueAtTime(20000, t + giu + mo); } // mọi tiếng khác ù đi, chỉ còn cú kết liễu
-
-  /* ---------- giọng người ---------- */
-  /* bộ giọng (a, b, c) và độ trầm của từng võ sinh. Loại: 1 ra đòn, 2 ra chiêu lớn, 3 trúng đòn, 4 gục */
-  const GIONG = { khuong: ['a', .9], nguyen: ['b', .84], nhut: ['c', 1.08], long: ['a', .82], khoi: ['b', .95], tuan: ['a', 1.05], khoa: ['c', 1.15], khoax: ['c', .95], nhiem: ['b', .89], apollo: ['a', .78], aa: ['b', 1.03], rage: ['c', 1.02], thac: ['a', .98] }, noiLuc = {};
-  function keuLen(s, loai, x, v = 1) { const G = GIONG[s.id]; if (!G || !cfg.giong) return; const now = AM.ghi ? AM.gio() : performance.now(), g = s.slot % 2; if (loai < 4 && now - (noiLuc[g] || -1e9) < (loai === 2 ? 350 : 620)) return; noiLuc[g] = now + (loai > 1 ? 350 : 0); play('v_' + G[0] + loai, { x, v, p: G[1] * (s.me().form === 2 ? .95 : 1) }); }
-  function xuong(n, v = .9) { if (cfg.giong) play(n, { v }); }
 
   /* ---------- viên gạch ---------- */
   const NB = new WeakMap();
@@ -170,11 +164,11 @@ window.AM = (() => {
   }
 
   /* ---------- phát ---------- */
-  const lastAt = {}, GAP = { v_a1: 60, v_b1: 60, v_c1: 60, day1: 60, day2: 70, day3: 110, vut: 70, um: 90, zap: 70, phim: 45, buoc: 60, setto: 300, chemto: 80, vungto: 70, keng: 90, gam: 500, set: 120, to: 80, nhe: 45, vua: 55, nang: 90, do: 60, giap: 60, no: 110, bum: 90, gio: 60, dap: 90, reo: 1500, o: 1400, vo: 900, nga: 160, chem: 45, go: 45, gong: 700, ko: 900, gamquy: 900, rong: 900 }, log = [];
+  const lastAt = {}, GAP = { day1: 60, day2: 70, day3: 110, vut: 70, um: 90, zap: 70, phim: 45, buoc: 60, setto: 300, chemto: 80, vungto: 70, keng: 90, gam: 500, set: 120, to: 80, nhe: 45, vua: 55, nang: 90, do: 60, giap: 60, no: 110, bum: 90, gio: 60, dap: 90, reo: 1500, o: 1400, vo: 900, nga: 160, chem: 45, go: 45, gong: 700, ko: 900, gamquy: 900, rong: 900 }, log = [];
   function play(n, { v = 1, x = 400, p = 1 } = {}) {
     if (AM.log) { log.push(n); if (log.length > 4000) log.shift(); } if (AM.ghi) return AM.ghi(n, v, x, p); // chỉ dùng khi kiểm tra
     if (!ready() || !(v > .01) || !KHO[n] && !S[n]) return; const now = performance.now(); if (now - (lastAt[n] || -1e9) < (GAP[n] || 30)) return; lastAt[n] = now; if (n === 'bum') boomAt = now;
-    if (NEP[n] && v > .4) nep(NEP[n], n === 'ko' ? 1.4 : .22); if (!vangC) datSan(vangId || 'vo'); if (n === 'ko') uTai(); else if (n === 'pha') uTai(900, .1, .35); if (that(ac, n === 'ko' || n[0] === 'x' && n[1] === '_' ? busT : bus, vangC, ac.currentTime + .001, n, v, x, p)) return; if (!S[n]) return;
+    if (NEP[n] && v > .4) nep(NEP[n], n === 'ko' ? 1.4 : .22); if (!vangC) datSan(vangId || 'vo'); if (n === 'ko') uTai(); else if (n === 'pha') uTai(900, .1, .35); if (that(ac, n === 'ko' ? busT : bus, vangC, ac.currentTime + .001, n, v, x, p)) return; if (!S[n]) return;
     const g = ac.createGain(); g.gain.value = v; let e = g; if (ac.createStereoPanner) { const s = ac.createStereoPanner(); s.pan.value = clamp((x - 400) / 400, -1, 1) * .45; e = g.connect(s); } e.connect(bus);
     S[n](ac, g, ac.currentTime + .001, p * rnd(.96, 1.05));
   }
@@ -194,10 +188,9 @@ window.AM = (() => {
   function hit(A, D, { dmg, kind, block, armor, parry, dead, x }) {
     if (parry) return play(D.id === 'nhiem' ? 'xe' : 'gat', { x }); if (block) return play('do', { x, v: .8 }); if (armor) { play('nhe', { x, v: .5, p: .75 }); return play('giap', { x, v: .4 }); }
     const lv = dead ? 3 : kind === 'launch' || kind === 'lose' || dmg > 90 ? 2 : dmg > 38 ? 1 : 0, m = A.me(), C = (CHAT[A.id] || [])[(A.dang ? A.dang() : m.form) - 1]; AM.trungLuc = performance.now();
-    if (dead) { play('ko', { x }); keuLen(D, 4, x, 1); boomAt = performance.now(); return; }
+    if (dead) { play('ko', { x }); boomAt = performance.now(); return; }
     if (lv === 2) boomAt = performance.now();
     play(['nhe', 'vua', 'nang'][lv], { x, v: [.62, .82, 1][lv] * (.94 + Math.min(.14, dmg / 900)), p: 1 + Math.min(.22, A.combo * .011) }); // combo dài thì tiếng cao dần
-    if (Math.random() < [.16, .4, .9][lv]) keuLen(D, 3, x, [.7, .85, 1][lv]);
     if (C) play(lv === 2 && C[2] || C[0], { x, v: C[1] * (lv === 2 ? 1.15 : 1) });
     if (A.combo === 8 || A.combo > 8 && A.combo % 12 === 0) { play('o', { v: cheer(.9) }); }
   }
@@ -221,18 +214,17 @@ window.AM = (() => {
   function watch(SIDES, w) { // w: { intro, introLen, over, round, fans, stats }
     if (!SIDES[1]) return; const snap = s => { const m = s.me(), c = s.cut(), u = s.ult(); return { id: s.id, form: m.form, an: m.an, i: m.i, t: m.t, alt: m.alt, hp: m.hp, en: Math.floor(m.en / 100), go: !!s.route(), cut: !!c, ult: !!u, shake: s.shake, flash: s.flash, x: m.x, brk: m.brk > 0 }; };
     const now = SIDES.map(snap), fresh = !P || P.round !== w.round || P.a[0].id !== now[0].id || P.a[1].id !== now[1].id || w.intro < P.intro;
-    if (fresh) { roll = []; const R = w.round === 1 ? [[1, 1, 1], [16, .94, .8], [31, .94, .8], [46, 1.06, .9], [53, 1.06, .7], [60, 1, 1]] : [[1, 1, 1], [12, 1.06, .8], [22, 1, 1]]; for (const [n, p, v] of R) after(n, 'trong', { p, v }); if (w.intro >= w.introLen) { after(R[R.length - 1][0] + 14, 'cong', { v: .4, p: 1.25 }); if (cfg.giong && !w.train) { if (w.cuoi) after(4, 'x_final', { v: .9 }); else { after(4, 'x_round', { v: .9 }); after(36, 'x_' + Math.min(3, w.round), { v: .9 }); } after(76, 'x_go', { v: 1 }); } } }
+    if (fresh) { roll = []; const R = w.round === 1 ? [[1, 1, 1], [16, .94, .8], [31, .94, .8], [46, 1.06, .9], [53, 1.06, .7], [60, 1, 1]] : [[1, 1, 1], [12, 1.06, .8], [22, 1, 1]]; for (const [n, p, v] of R) after(n, 'trong', { p, v }); if (w.intro >= w.introLen) { after(R[R.length - 1][0] + 14, 'cong', { v: .4, p: 1.25 }); } }
     const O_ = fresh ? null : P.a, was = P; P = { a: now, round: w.round, intro: w.intro, over: w.over, fans: w.fans };
     roll = roll.filter(q => --q[0] > 0 || (q[1].startsWith('khuc_') ? khuc(q[1].slice(5)) : play(q[1], q[2]), false));
     if (!O_) return; const cine = now.some(q => q.cut || q.ult);
-    if (was.intro < w.introLen && w.intro >= w.introLen) { play('cong', { v: .5, p: 1.25 }); xuong('x_go', 1); play('reo', { v: cheer(.6), p: .7 }); } datSan(w.san); if (w.over && now.some(q => q.hp <= 0)) nhac(null); else nhac(w.nhac); { const k = cine ? .45 : 1; if (k !== ne) { ne = k; if (nhacD) nhacD.gain.setTargetAtTime(k, ac.currentTime, .2); } } // bắt đầu đánh
-    if (was.intro < w.introLen - 78 && w.intro >= w.introLen - 78 && w.intro < w.introLen) xuong('x_round'); if (was.intro < w.introLen - 44 && w.intro >= w.introLen - 44 && w.intro < w.introLen) xuong('x_1');
+    if (was.intro < w.introLen && w.intro >= w.introLen) { play('cong', { v: .5, p: 1.25 }); play('reo', { v: cheer(.6), p: .7 }); } datSan(w.san); if (w.over && now.some(q => q.hp <= 0)) nhac(null); else nhac(w.nhac); { const k = cine ? .45 : 1; if (k !== ne) { ne = k; if (nhacD) nhacD.gain.setTargetAtTime(k, ac.currentTime, .2); } } // bắt đầu đánh
     canh(w.san); if (++nhip % 15 === 0) { const thap = Math.min(...now.map(q => q.hp)); doCang(w.over ? 0 : clamp(Math.max((heat - .18) * 1.7, thap < 320 ? 1 : 0, w.cuoi ? .75 : 0, now.some(q => q.form > 1) ? .35 : 0), 0, 1)); }
     if (w.intro < w.introLen) { SIDES.forEach((s, k) => { if (w.intro === k * w.seg + 6 && s.id === 'khuong') after(66, 'rutkiem', { v: .9, x: 400 }); }); }
-    if (w.over && !was.over) { const ko = now.some(q => q.hp <= 0); after(ko ? 26 : 1, 'cong', { v: .8, p: .85 }); after(ko ? 34 : 8, 'reo', { v: cheer(1.2) }); after(50, 'vo', { v: cheer(.9) }); heat = 1; if (cfg.giong) { if (!ko) after(4, 'x_time', { v: .9 }); if (w.ketqua) after(ko ? 74 : 80, w.ketqua, { v: 1 }); } if (w.ketqua && w.ketqua !== 'x_hoa' && w.ketqua !== 'x_lose') after(40, 'khuc_thang', {}); }
+    if (w.over && !was.over) { const ko = now.some(q => q.hp <= 0); after(ko ? 26 : 1, 'cong', { v: .8, p: .85 }); after(ko ? 34 : 8, 'reo', { v: cheer(1.2) }); after(50, 'vo', { v: cheer(.9) }); heat = 1; if (w.thang) after(40, 'khuc_thang', {}); }
     now.forEach((n, k) => {
       const o = O_[k], s = SIDES[k], at = { x: n.x }, st = s.me().set()[n.an];
-      if (n.cut && !o.cut) play('gong', { v: .8, ...at }); if (n.ult && !o.ult) { keuLen(s, 2, n.x, 1); play('gong', { v: .9, ...at }); play('trong', { v: .9, p: .8 }); play('o', { v: cheer(.8) }); }
+      if (n.cut && !o.cut) play('gong', { v: .8, ...at }); if (n.ult && !o.ult) { play('gong', { v: .9, ...at }); play('trong', { v: .9, p: .8 }); play('o', { v: cheer(.8) }); }
       if (n.cut || n.ult) { // cảnh phim: màn hình rung tới đâu thì nổ tới đó
         const up = n.shake - o.shake; if (up > 5 && performance.now() - boomAt > 90) { boomAt = performance.now(); play('no', { v: clamp(.35 + n.shake / 34, .4, 1), p: n.shake > 18 ? .8 : 1.1, ...at }); }
         else if (n.flash - o.flash > 7 && performance.now() - boomAt > 160) play('xe', { v: .4, ...at });
@@ -242,7 +234,7 @@ window.AM = (() => {
       if (n.en > o.en && n.en < 4 && !w.over) play('vach', { v: .55, p: [1, 1, 1.12, 1.335][n.en] || 1, ...at }); if (n.go && !o.go && !w.over) play('san', { v: .8, ...at });
       if (n.brk && !o.brk) play('pha', at);
       if (n.an !== o.an || n.i !== o.i || n.t < o.t) {
-        const start = n.an !== o.an || n.t < o.t; if (start && !/^(hit|launch|down|idle|run|win|lose|guard|stun|dash|cut\d|tf)$/.test(n.an)) { const nho = /^(j|sj|kj|wj|dn)/.test(n.an); if (Math.random() < (n.an === 'jump' ? .12 : nho ? .28 : .75)) keuLen(s, nho ? 1 : 2, n.x, nho ? .7 : .9); }
+        const start = n.an !== o.an || n.t < o.t;
         if (start && n.an === 'jump') play('nhay', { v: .7, ...at }); if (start && n.an === 'dash') play(n.id === 'long' && n.form === 2 ? 'hut' : n.id === 'nhiem' ? 'xe' : 'luot', { v: .7, ...at });
         const e = st && st.k && st.k[n.i] && st.k[n.i][2];
         if (!/^(hit|launch|down|idle|run|win|lose|guard|jump|stun|dash)$/.test(n.an) && ACTS(e)) { const f = VOICE_OF[n.id], r = f && f(s.me(), n.an, n.i, e); if (r) play(r[0], { v: r[1], p: r[2], ...at }); else if (/^(j[\dr]|sj|kj|wj|dn)/.test(n.an)) { const V = VUNG[n.id]; play(V && V[Math.min(V.length, s.dang ? s.dang() : n.form) - 1] || 'gio', { v: .85, ...at }); } else play('gio', { v: .5, p: .9, ...at }); }
@@ -272,7 +264,7 @@ window.AM = (() => {
     dam, nhac, datSan, that, vang, KHO, co, NHAC, GAP, NEP, wire, ghi: null, gio: () => 0, get cang() { return cang; }, play, hit, watch, sup, leave, wake, S, cfg, wire, got: log, log: 0, get ctx() { return ac; }, set quiet(v) { quiet = v; },
     step(d) { cfg.vol = clamp(cfg.vol + d * 10, 0, 100); cfg.mute = 0; save(); apply(); play('chot', { v: .8 }); }, get volume() { return cfg.mute ? 'TẮT' : cfg.vol + '%'; },
     stepNhac(d) { cfg.nhac = clamp(cfg.nhac + d * 10, 0, 100); save(); if (nhacG) nhacG.gain.setTargetAtTime(toNhac(), ac.currentTime, .05); if (dangNhac && dangNhac.a) dangNhac.a.volume = Math.min(1, toNhac() * level()); if (!cfg.nhac && dangNhac) { const m = muonNhac; muonNhac = null; phatNhac(); muonNhac = m; } else phatNhac(); }, get nhacTo() { return cfg.nhac ? cfg.nhac + '%' : 'TẮT'; },
-    noi() { cfg.giong = cfg.giong ? 0 : 1; save(); if (cfg.giong) play('v_a2', { v: 1 }); }, fans() { cfg.crowd = cfg.crowd ? 0 : 1; save(); if (canhG) canhG.gain.setTargetAtTime(cfg.crowd ? .55 : 0, ac.currentTime, .1); if (cfg.crowd) play('vo', { v: .8, p: .5 }); }, mute() { cfg.mute = cfg.mute ? 0 : 1; save(); apply(); return cfg.mute; },
+    fans() { cfg.crowd = cfg.crowd ? 0 : 1; save(); if (canhG) canhG.gain.setTargetAtTime(cfg.crowd ? .55 : 0, ac.currentTime, .1); if (cfg.crowd) play('vo', { v: .8, p: .5 }); }, mute() { cfg.mute = cfg.mute ? 0 : 1; save(); apply(); return cfg.mute; },
     /* đấu online: tiếng của chủ phòng đi kèm hình sang máy khách. Lấy trước nút âm lượng, nên chủ phòng tắt tiếng thì khách vẫn nghe */
     track() { if (!ctx() || !ac.createMediaStreamDestination) return null; if (!net) { net = ac.createMediaStreamDestination(); if (nhacG) nhacG.connect(net); const c = wire(ac, net), k = ac.createGain(); k.gain.value = 1 / .62; busT.connect(k).connect(c); } apply(); return net.stream.getAudioTracks()[0]; },
     untrack() { net = null; apply(); }
