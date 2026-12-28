@@ -183,8 +183,8 @@ function fire(a, e) {
   // Đạp Chấn: vòng sóng xung kích dưới đất, phá thế đỡ
   if (e.stomp) { const sx = a.x + 34 * f; thud(.8); shake = Math.max(shake, 12); crack(sx, false, WIND); dust(sx, GY, 12, 0, 9);
     add(20, t => { const k = ease(t / 20); g.globalAlpha = 1 - k; ring(sx, GY - 4, 20 + 120 * k, Math.max(1, 8 - t / 3), WIND); windArc(sx, GY - 4, 14 + 90 * k, Math.PI, 0, 3, WHITE, .4); g.globalAlpha = 1; }, null, 1);
-    const broke = tg.an === 'guard' && Math.abs(tg.x - a.x) < 175;
-    if (broke) { tg.play('hit'); bubble(a, 'PHÁ THỦ!'); sparks(tg.x, GY - 80, WHITE, 14); }
+    const broke = Math.abs(tg.x - a.x) < 175 && BOPHIM.phaThu(tg);
+    if (broke) { bubble(a, 'PHÁ THỦ!'); sparks(tg.x, GY - 80, WHITE, 14); }
     strike(a, [44, 175, 6, broke ? 'stun' : 'down', 1], 'burst'); }
   // Thượng Quyền: móc lên, hất tung địch
   if (e.upper) { const [x, y] = handAt(a); add(12, t => { g.globalAlpha = 1 - t / 12; for (let i = 0; i < 3; i++) line(x - f * i * 8, y + 30 + t * 2, x - f * i * 8, y - 40 - t * 4, 3 - i * .6, i % 2 ? WHITE : WIND); g.globalAlpha = 1; });

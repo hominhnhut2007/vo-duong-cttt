@@ -1,10 +1,11 @@
 /* Luật qua hiệp, thanh thủ, bể thủ, parry, đỡ ulti và chiêu phản đòn (HUONG-DAN-COLLAB.md, mục "Đỡ, parry, vật, phạt"). Mở sân đấu rồi dán vào console: await import('./gat.test.js')
- * 1 qua hiệp làm lại từ dạng 1 · 2 thanh thủ tụt, bể thủ choáng 0,5 giây, thả ra thì hồi · 3 parry: bấm S ngay trước hoặc ngay sau lúc trúng thì không mất máu nào của cả đòn, bấm liên tục thì không được
+ * 1 qua hiệp làm lại từ dạng 1 · 2 thanh thủ càng giữ lâu càng tụt nhanh, bể thủ choáng 0,5 giây, còn giữ S thì không hồi, đỡ một chiêu hao theo thời gian đã giữ · 3 parry: bấm S ngay trước hoặc ngay sau lúc trúng thì không mất máu nào của cả đòn, bấm liên tục thì không được
  * 4 ulti: giữ S giảm khoảng nửa, bấm đúng lúc thì huỷ, đang dính đòn thì không đỡ được · 5 chiêu phản đòn: bật trúng rồi thì không mất máu tới khi trả xong, đòn trả với tới người đang nhảy. Chạy xong tải lại trang. */
 const veKhung = requestAnimationFrame, nghi = () => new Promise(r => setTimeout(r)), loi = []; let dem = 0;
 const BO = /^(idle|run|guard|jump|dash|hit|launch|down|stun|win|lose|tf|cap|phu|si|qz|vi|vat.*|pc|phan|cs|gq|dodge|sr|boom|j[2-9])$/; // động tác nền, đòn vật, đòn nối của chiêu khác
 const PHAN = { khuong: [[1, 'S', 'cs']], nhiem: [[1, 'S', 'gq']], thac: [[3, 'sj', 'pc']], long: [[2, 'su', 'phan']], rage: [[2, 'wi', 'pc']], nhut: [[2, 'su', 'phan']], apollo: [[1, 'su', 'sr']], nguyen: [[1, 'su', 'pc']] }; // chiêu phản đòn: [dạng, phím, đòn trả]
 window.requestAnimationFrame = () => 1; ready = false; mode = '2p'; sps = [null, null]; const HAO0 = window.HAO; window.HAO = { giay: 0, day: 100 }; // Nha Trang dạng 2 tự đốt máu: tắt để khỏi lẫn với máu mất vì đòn
+const tutMoi = t => typeof tocTut === 'function' ? tocTut(t) : .2; // thanh thủ tự tụt mỗi khung
 const kt = (dung, ten) => { dem++; if (!dung) loi.push(ten); }, S = g => { held.ArrowDown = g ? 1 : 0; }, dangOf = id => id === 'thac' ? [1, 2, 3] : [1, 2], dau = v => HURTING.includes(v.an) || v.stun3 > 0;
 const vao = async (a, b) => { p1 = a; p2 = b; await start(); ready = false; mode = '2p'; };
 const rnd0 = Math.random, gieo = () => { let q = 7; Math.random = () => ((q = (q * 16807 + 11) % 2147483647) / 2147483647); }; // chiêu rơi ngẫu nhiên (mưa mảnh của Anh Khoa): lần đo giờ trúng và lần thử phải rơi y như nhau
@@ -22,9 +23,24 @@ for (const id of window.CHI || Object.keys(CHARS)) {
   await vao(dich, id);
   for (const fv of dangOf(id)) {
     const T = `${id} dạng ${fv}`; let [A, m, D, v] = san(1, fv, 300); S(1); tick(); const k0 = v.khien; for (let i = 0; i < 60; i++) tick(); kt(v.khien < k0, `${T}: thủ 1 giây mà thanh thủ không tụt`);
-    let n = 0; while (n++ < 1500 && v.an === 'guard') tick(); kt(n >= 300 && n <= 700, `${T}: giữ S không bị đánh, bể thủ sau ${n} khung, phải khoảng 5 tới 11 giây`); let ch = 0; while (ch < 120 && dau(v)) { tick(); ch++; } kt(ch >= 28 && ch <= 32, `${T}: bể thủ choáng ${ch} khung, phải khoảng 30`); kt(v.hp === 1000, `${T}: bể thủ mà mất máu`);
-    S(0); for (let i = 0; i < 300; i++) tick(); kt(v.khien === 100, `${T}: thả S 5 giây mà thanh thủ mới tới ${v.khien}`);
-    [A, m, D, v] = san(1, fv, 74); S(1); for (let i = 0; i < 15; i++) tick(); const k1 = v.khien; A.act('j'); for (let i = 0; i < 40; i++) tick(); kt(k1 - v.khien > 40 * .2 + 2, `${T}: đỡ một cú J thanh thủ chỉ tụt ${(k1 - v.khien).toFixed(1)}`);
+    let n = 60; while (n++ < 900 && v.an === 'guard') tick(); kt(n >= 180 && n <= 235, `${T}: giữ S không bị đánh, bể thủ sau ${n} khung, phải khoảng 3 tới 3,9 giây`); kt(v.khien <= KHIEN.sau, `${T}: vừa bể thủ mà thanh thủ còn ${v.khien}`); let ch = 0; while (ch < 120 && dau(v)) { tick(); ch++; } kt(ch >= 28 && ch <= 32, `${T}: bể thủ choáng ${ch} khung, phải khoảng 30`); kt(v.hp === 1000, `${T}: bể thủ mà mất máu`);
+    /* 2b. càng giữ lâu càng tụt nhanh */
+    [A, m, D, v] = san(1, fv, 300); S(1); tick(); const moc = [v.khien]; for (let g = 0; g < 3; g++) { for (let i = 0; i < 60; i++) tick(); moc.push(v.khien); } const tut = [0, 1, 2].map(i => moc[i] - moc[i + 1]); kt(tut[0] <= 10 && tut[1] > tut[0] * 1.8 && tut[2] > tut[1] * 1.4, `${T}: ba giây giữ thủ tụt ${tut.map(x => x.toFixed(1))}, phải nhanh dần`);
+    /* 2c. còn giữ S thì thanh thủ không bao giờ hồi, kể cả đang choáng hay nằm sân; thả S đủ 1 giây mới hồi, đầy sau khoảng 8 giây */
+    [A, m, D, v] = san(1, fv, 300); v.khien = 50; S(1); let hoi = 0, k = v.khien; const chay = q => { for (let i = 0; i < q; i++) { tick(); if (v.khien > k + 1e-6) hoi++; k = v.khien; } }; chay(10); v.play(v.set().down ? 'down' : 'hit'); chay(110); v.play('hit'); v.stun3 = 60; chay(90); kt(!hoi, `${T}: còn giữ S mà thanh thủ hồi ${hoi} khung`);
+    [A, m, D, v] = san(1, fv, 300); S(1); tick(); v.khien = 0.5; k = v.khien; S(0); hoi = 0; chay(55); kt(!hoi, `${T}: thả S chưa tới 1 giây mà thanh thủ đã hồi`); let day = 55; while (day < 900 && v.khien < 100) { tick(); day++; } kt(day >= 420 && day <= 500, `${T}: thả S sau ${day} khung thì đầy thanh, phải khoảng 7 tới 8,3 giây`);
+    /* 2d. nhấp nhả S không tính lại thời gian giữ, thả nửa giây thì tính lại */
+    [A, m, D, v] = san(1, fv, 300); for (let g = 0; g < 4; g++) { S(1); for (let i = 0; i < 25; i++) tick(); S(0); for (let i = 0; i < 6; i++) tick(); } kt(v.giuT >= 80, `${T}: nhấp nhả S mà thời gian giữ chỉ còn ${v.giuT}`); for (let i = 0; i < 32; i++) tick(); S(1); tick(); kt(v.giuT <= 3, `${T}: thả S hơn nửa giây mà thời gian giữ vẫn ${v.giuT}`);
+  }
+  /* 2e. đỡ một chiêu hao bao nhiêu thanh thủ: tối đa 10 lúc vừa giơ, 20 khi đã giữ hơn 1 giây, 35 khi hơn 2 giây. Chiêu phá thủ của KhoaX, Nguyên Nguyễn chỉ xuyên khi đã giữ hơn 1 giây */
+  await vao(id, dich); const XUYEN = { khoax1: ['sj', 'ku'], khoax2: ['sj'], nguyen1: ['sj', 'i', 'wi'], nguyen2: ['sj', 'su', 'i', 'wi'] };
+  for (const fa of dangOf(id)) for (const n of chieu(san(fa, 1, 90)[0])) {
+    const thuDo = tre => { const [A, m, D, v] = san(fa, 1, 90); S(1); for (let i = 0; i < 14; i++) tick(); v.giuT = Math.max(v.giuT || 0, tre); v.khien = 100; const h = v.hp; danh(A, m, n); let hao = 0, xuyen = 0, don = 0; for (let t = 0; t < 110; t++) { v.giuT = Math.min(v.giuT, tre + 40); const k0 = v.khien, q0 = v.doBoi && v.doBoi.don; tick(); if (over || A.ult() || A.cut()) return null; if (dau(v)) { xuyen = 1; break; } const nay = v.doBoi && v.doBoi.don; if (nay && nay !== q0) { don++; hao = 0; } hao += Math.max(0, k0 - v.khien - tutMoi(v.giuT)); if (hao > thuDo.max) thuDo.max = hao; } return { xuyen, mat: h - v.hp }; };
+    for (const [tre, tran] of [[0, 10], [65, 20], [125, 35]]) { thuDo.max = 0; const r = thuDo(tre); if (!r) break; kt(thuDo.max <= tran + .6, `${id} dạng ${fa} ${n}: đã giữ ${tre} khung, đỡ một chiêu hao ${thuDo.max.toFixed(1)}, phải tối đa ${tran}`);
+      if ((XUYEN[id + fa] || []).includes(n)) { if (!tre) kt(!r.xuyen && r.mat === 0, `${id} dạng ${fa} ${n}: vừa giơ thủ mà vẫn bị phá, mất ${r.mat} máu`); else if (tre === 65) kt(r.xuyen, `${id} dạng ${fa} ${n}: đã giữ hơn 1 giây mà không phá được thủ`); } } }
+  await vao(dich, id);
+  for (const fv of dangOf(id)) {
+    const T = `${id} dạng ${fv}`; let [A, m, D, v] = san(1, fv, 74); S(1); for (let i = 0; i < 15; i++) tick(); const k1 = v.khien; A.act('j'); for (let i = 0; i < 40; i++) tick(); kt(k1 - v.khien > 3, `${T}: đỡ một cú J thanh thủ chỉ tụt ${(k1 - v.khien).toFixed(1)}`);
   }
   /* 3. parry: mình đỡ đòn của người khác, ở mọi dạng */
   for (const fv of dangOf(id)) for (const n of ['j1', 'u', 'wu', 'i']) { const T = `${id} dạng ${fv} parry ${dich} ${n}`, t1 = khungTrung(1, fv, 80, n); if (!t1) continue;

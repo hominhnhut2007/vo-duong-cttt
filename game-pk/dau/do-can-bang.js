@@ -4,7 +4,7 @@
  *   DO.bang({ may, tran })              đủ 78 cặp, tỉ lệ thắng từng người
  *   DO.thoat({ a, b, xa })              trúng cú J đầu rồi giữ thủ (tính như bấm trễ, không ra parry) thì có thoát được không, và thế xấu nhất bị khoá bao nhiêu khung, mất bao nhiêu máu: mọi người đánh, mọi dạng, mọi người đỡ
  * may: 'cao' máy cao thủ, 'cu' máy cũ, 'hoc' bot tự học, hoặc hai kiểu chơi khác nhau [của a, của b]:
- *   'jj' chỉ bấm J, 'uu' chỉ spam chiêu U, 'thu' chỉ ngồi thủ, 'do' đỡ rồi phản đòn (thấy đối thủ trễ 12 khung như người)
+ *   'jj' chỉ bấm J, 'uu' chỉ spam chiêu U, 'thu' chỉ ngồi thủ, 'li' giữ S lì chờ địch đánh xong rồi phản, 'do' cũng đỡ rồi phản nhưng biết buông S trước khi thế thủ cũ đi (cả hai thấy đối thủ trễ 12 khung như người)
  *   'lap:su' chỉ lặp một chiêu chọn trước (ở đây là S+U), 'khac:su' đánh như cao thủ nhưng biết chờ đỡ chiêu đó rồi phản. Một chiêu mà 'lap' thắng nổi 'cao' thì mới là khó chịu, thắng cả 'khac' thì là hỏng
  * giay: theo đồng hồ trận; that: thời gian thật người xem phải ngồi, tính cả lúc khựng, vào trận và cảnh phim
  * thay: [phản xạ của a, của b], số khung máy cao thủ cần để thấy đòn địch (bình thường 7). Đo hai chiều một lượt: [[7, 17], [17, 7]]
@@ -31,6 +31,12 @@
  *   Dính J đầu rồi giữ thủ: 1344 thế vẫn thoát được hết. Lâu nhất 190 khung, 259 máu (Nhiệm dạng 1, một chuỗi dài). A À lâu nhất 101 khung, 174 máu (trước 241 khung, 303 máu).
  *   Nha Trang, phản xạ 12 khung: 'lap:su' thắng 'cao' 30 (trước 80), thắng 'khac:su' 13 (trước 55), cao thủ gặp cao thủ 52.
  *   Cùng một bộ số mà hai lượt 40 trận mỗi cặp có thể lệch nhau tới 9 điểm một người, nên chỉnh CAN thì đo từ 80 trận mỗi cặp trở lên.
+ *
+ * THANH THỦ KIỂU MỚI (giữ S càng lâu càng yếu, xem KHIEN trong arena.js), cao thủ 80 trận mỗi cặp:
+ *             Nha Trang  Gia Tuấn  Anh Khoa  Apollo  Hồ Bố  A À  Lê Khôi  Nhiệm  Nguyên  KhoaX  Côn  DKDZ  Thác
+ *   trước            51        50        52      53     49   49       48     52      48     52   49    50    46   lên dạng 2 trước thắng 59, lệch từ 80-20: 1/78 cặp
+ *   sau              50        51        50      52     51   52       51     50      49     53   50    51    46   lên dạng 2 trước thắng 58, lệch từ 80-20: 0/78 cặp (Nha Trang đo lại riêng 960 trận sau khi tăng 1,5%, trước khi tăng là 44,5)
+ *   Gặp người chỉ spam U: 'li' (giữ S lì rồi phản) thắng 19 (trước 69), 'do' (đỡ khéo, biết buông S) thắng 54 (trước 68). 'do' thắng 'jj' 81, thắng máy cũ 73. Chỉ ngồi thủ thì vẫn 0 trước cao thủ.
  * Đo ít trận dễ bị lừa: 16 trận mỗi cặp thì một người lệch 4 điểm, một cặp 60-40 nhìn ra 80-20 là thường. Đổi sát thương 1% thì tỉ lệ thắng đổi chừng 1,8 điểm. */
 window.DO = (() => {
   const nghi = () => new Promise(r => setTimeout(r)), SK = /^(u|wu|su|i|wi|si|vi|ku|ki|yank|swing|shock|u2|u3|khien|goi)$/, YEN = { dx: 0, guard: false }, THU = { dx: 0, guard: true };
@@ -43,14 +49,16 @@ window.DO = (() => {
     jj(s) { const q = nhin(s); bien(s); if (q.d < 170 || !q.free) s.act('j'); return { dx: q.d > 70 ? q.dir : 0, guard: false }; },
     uu(s) { const q = nhin(s); bien(s); if (q.free && q.d < 240) for (const n of ['u', 'wu', s.sets().phu || 'su']) { const g = q.m.goId; s.act(n); if (q.m.goId !== g) break; } return { dx: q.d > 110 ? q.dir : 0, guard: false }; },
     thu: () => THU,
-    do(s) { // đỡ rồi phản: giữ thủ khi địch ở gần hay đang đánh; nhát cuối của địch qua rồi (đỡ được hoặc hụt) thì bước tới phản một chuỗi, rồi lại thủ. Chỉ tự mở đòn khi địch đứng yên hơn một giây rưỡi. Mọi thứ của địch chỉ thấy sau 12 khung
+    do: s => NAO.li(s, 1), // đỡ khéo rồi phản: như 'li' nhưng không bao giờ giữ quá 50 khung, chưa thấy địch đánh thì buông S lùi lại nửa giây cho thế thủ mới lại
+    li(s, kheo) { // giữ lì rồi phản: giữ thủ khi địch ở gần hay đang đánh; nhát cuối của địch qua rồi (đỡ được hoặc hụt) thì bước tới phản một chuỗi, rồi lại thủ. Chỉ tự mở đòn khi địch đứng yên hơn một giây rưỡi. Mọi thứ của địch chỉ thấy sau 12 khung
       const q = nhin(s), { m, o, F } = q, c = s.doc && s.doc.me === m ? s.doc : s.doc = { me: m, h: [], n: 0, im: 0 }; bien(s);
       const b = ((window.BANGCHIEU || {})[F.id + o.form] || { m: {} }).m[/^j\d$/.test(o.an) ? '' : o.an], cuoi = b ? b.l : Math.max(0, ...((F.sets()[o.an] || {}).k || []).reduce((L, k) => { if (k[2]) L.r.push(L.t); L.t += k[0]; return L; }, { t: 1, r: [] }).r); // khung có nhát cuối của đòn này
       c.h.push({ con: BUSY_FOE(o) ? con(F, o.an, o.i, o.ft) + (o.khung || 0) : 0, danh: BUSY_FOE(o) && o.an !== 'dash', het: o.t > cuoi + 2, id: o.goId }); if (c.h.length > 12) c.h.shift(); const n = c.h[0];
-      if (!q.free) { if (m.landed && ['hit', 'launch', 'stun'].includes(o.an)) { if (/^j\d$/.test(m.an) && !s.sets()['j' + (+m.an[1] + 1)] || m.an === 'j2') for (const k of ['u', s.sets().phu || 'su', 'wu']) s.act(k); s.act('j'); } return THU; }
+      if (!q.free) { if (m.landed && ['hit', 'launch', 'stun'].includes(o.an)) { if (/^j\d$/.test(m.an) && !s.sets()['j' + (+m.an[1] + 1)] || m.an === 'j2') for (const k of ['u', s.sets().phu || 'su', 'wu']) s.act(k); s.act('j'); } return kheo && !n.danh ? YEN : THU; }
       const ho = m.doT > 0 && o.t > cuoi + 2 && BUSY_FOE(o) || n.danh && n.het && n.id === o.goId && n.con - 12 > 9; c.im = n.danh ? 0 : c.im + 1; // khiên vừa loé là chính tay mình đỡ được, biết ngay
       if (ho && o.an !== 'down') { if (q.d >= 125) return { dx: q.dir, guard: false }; if (c.n !== o.goId) { c.n = o.goId; s.act('j'); return YEN; } }
-      if (n.danh || q.d < 150) { if (c.im > 90 && q.d < 110) { c.im = 60; if (s.sets().vat && Math.random() < .5) s.act('vat'); else s.act('j'); return YEN; } return THU; }
+      if (n.danh || q.d < 150) { if (c.im > 90 && q.d < 110) { c.im = 60; if (s.sets().vat && Math.random() < .5) s.act('vat'); else s.act('j'); return YEN; }
+        if (kheo && !n.danh) { if (m.giuT > 50) c.tha = 32; if (c.tha > 0) { c.tha--; return { dx: -q.dir, guard: false }; } } return THU; }
       return { dx: q.dir, guard: false };
     },
     lap(s, c = 'su') { // chỉ lặp một chiêu: trong 210 px thì ra, xa hơn thì chạy tới, đang hồi thì giữ thủ. Chỉ thêm đúng việc biến hình khi đủ

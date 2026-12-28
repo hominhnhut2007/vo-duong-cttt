@@ -13,11 +13,11 @@ const HUONGDAN = (() => {
     khoi: { manh: 'S+U lướt tới rồi chém rất nhanh, phạt được gần như mọi sơ hở.', yeu: 'W+U và I vung chậm, dễ bị thấy trước.' },
     tuan: { manh: 'Đánh thường nhanh, S+J ra gần như tức thì.', yeu: 'S+U và I ra rất chậm, dễ bị đánh ngắt.' },
     khoa: { manh: 'W+J hất tung để nối combo. Dạng 2 có U và S+U phá thủ.', yeu: 'Từng chiêu nhẹ, phải nối combo mới đau.' },
-    khoax: { manh: 'S+J phá thủ. Dạng 2 hồi được máu.', yeu: 'Lên dạng 2 mất nửa số máu đang có, lúc đó dễ bị dứt điểm.', bien: 'Đủ 3 vạch, và trả thêm nửa số máu đang có.' },
+    khoax: { manh: 'S+J phá được người giữ thủ quá 1 giây. Dạng 2 hồi được máu.', yeu: 'Lên dạng 2 mất nửa số máu đang có, lúc đó dễ bị dứt điểm.', bien: 'Đủ 3 vạch, và trả thêm nửa số máu đang có.' },
     nhiem: { manh: 'Dạng 1 có ba chiêu U phá thủ. Dạng 2 có Bất Khả Xúc (W+I).', yeu: 'W+U, S+U dạng 1 phải áp sát mới tới.', phan: 'Cả hai dạng, bấm S đúng lúc: tự đá trả.' },
     apollo: { manh: 'Vây địch bằng cầu lửa và giáo.', yeu: 'Ném vũ khí đi rồi thì tay không. Đòn lẻ nhẹ.', len: { thanh: 100, vach: 0 }, bien: 'Thanh Giận đầy. Bị đánh thì thanh đầy lên. Không tốn vạch nào.', phan: 'Dạng 1: S+U.' },
     aa: { manh: 'J bắn súng từ xa ở cả hai dạng. Lên dạng 2 dễ nhất.', yeu: 'Chiêu dạng 1 nhẹ, W+I ra rất chậm, bị áp sát là thiệt.', len: { thanh: 50, vach: 0 }, bien: 'Thanh nộ được một nửa. Đánh trúng đòn nào cũng nạp. Không tốn vạch nào.' },
-    nguyen: { manh: 'W+U ra nhanh mà đánh xa. S+J và W+I phá thủ.', yeu: 'U nhẹ, sống nhờ đòn trên không (K rồi U, K rồi I).', phan: 'Dạng 1: S+U.' }
+    nguyen: { manh: 'W+U ra nhanh mà đánh xa. S+J và W+I phá được người giữ thủ quá 1 giây.', yeu: 'U nhẹ, sống nhờ đòn trên không (K rồi U, K rồi I).', phan: 'Dạng 1: S+U.' }
   };
   let hop = null, trang = 0, tuong = 'nhiem', nutMo = null, ghi = {}; try { ghi = JSON.parse(localStorage.getItem('baithu') || '{}') || {}; } catch (e) { }
   const giu = () => { try { localStorage.setItem('baithu', JSON.stringify(ghi)); } catch (e) { } }, giay = f => String(Math.round(f / 6) / 10).replace('.', ',');
@@ -49,13 +49,15 @@ const HUONGDAN = (() => {
       <tr><td>${k('K rồi J')}</td><td>Đòn trên không. Cũng có ${k('K rồi U')} và ${k('K rồi I')}</td></tr><tr><td>${k('J+K')}</td><td>Biến hình (hai phím cùng lúc)</td></tr><tr><td>${k('J+L')}</td><td>Vật (hai phím cùng lúc), phá được thế thủ</td></tr></table>
       <h3>Phím của trận</h3><table class="p"><tr><td>${k('H')}</td><td>Mở, đóng bảng này</td></tr><tr><td>${k('R')}</td><td>Đấu lại. Khi có hai người thì chờ hết hiệp mới bấm được</td></tr><tr><td>${k('Esc')}</td><td>Về menu</td></tr><tr><td>${k('M')}</td><td>Tắt, mở tiếng</td></tr></table></section></div>`;
   }
+  const beSau = K => { let q = K.day, n = 0; while (q > 0 && n < 9999) { n++; q -= K.giu + Math.max(0, n - 30) * K.them; } return n; }; // giữ suông bao nhiêu khung thì bể thủ
   function thu() {
-    const K = typeof KHIEN === 'undefined' ? { day: 100, giu: .2, be: 30, hoi: .45, cho: 30 } : KHIEN, G = typeof GAT === 'undefined' ? { truoc: 10, sau: 8, nghi: 30, en: 15 } : GAT;
+    const K = typeof KHIEN === 'undefined' ? { day: 100, giu: .083, them: .0053, li: 60, bac: [[60, 10], [120, 20], [Infinity, 35]], be: 30, hoi: .25, cho: 60, sau: 30 } : KHIEN, G = typeof GAT === 'undefined' ? { truoc: 10, sau: 8, nghi: 30, en: 15 } : GAT;
     return `<div class="ba"><div><b>Đánh</b><span>thắng vật</span></div><div><b>Vật ${k('J+L')}</b><span>thắng thủ và parry</span></div><div><b>Thủ, parry ${k('S')}</b><span>thắng đánh</span></div></div>
-    <div class="cot"><section><h3>Thủ: giữ ${k('S')}</h3><ul><li>Chặn hết sát thương của gần như mọi đòn.</li><li>Thanh thủ tụt dần. Giữ suông chừng ${Math.round(K.day / K.giu / 60)} giây là cạn, bị đánh đau thì cạn nhanh hơn.</li><li>Cạn mà còn thủ là <b>bể thủ</b>: choáng ${giay(K.be)} giây.</li><li>Buông ${k('S')} ra ${giay(K.cho)} giây thì thanh hồi lại.</li></ul></section>
+    <div class="cot"><section><h3>Thủ: giữ ${k('S')}</h3><ul><li>Chặn hết sát thương của gần như mọi đòn.</li><li>Vừa giơ thủ thì rất chắc: đỡ một chiêu mất nhiều nhất ${K.bac[0][1]}% thanh thủ.</li><li><b>Giữ càng lâu càng yếu.</b> Quá ${giay(K.li)} giây (viền cam) mất tới ${K.bac[1][1]}%, quá ${giay(K.bac[1][0])} giây (viền đỏ nháy) mất tới ${K.bac[2][1]}%. Giữ suông chừng ${giay(Math.round(beSau(K) / 30) * 30)} giây là cạn.</li><li>Cạn mà còn thủ là <b>bể thủ</b>: choáng ${giay(K.be)} giây.</li><li>Phải buông ${k('S')} đủ ${giay(K.cho)} giây thanh mới hồi. Còn giữ ${k('S')} thì không hồi.</li></ul></section>
     <section><h3>Parry: bấm ${k('S')} đúng lúc đòn chạm người</h3><ul><li>Mất 0 máu, địch khựng lại, mình được thêm chút năng lượng.</li><li>Được bấm sớm nhất ${giay(G.truoc)} giây trước lúc trúng, trễ nhất ${giay(G.sau)} giây sau lúc trúng.</li><li>Bấm lia lịa không ăn thua: hụt thì phải chờ ${giay(G.nghi)} giây mới parry lại được.</li><li>Mọi chiêu của mọi tướng đều parry được.</li></ul></section></div>
     <div class="cot"><section><h3>Gặp ulti</h3><ul><li>Giữ ${k('S')} từ trước: chỉ mất một nửa.</li><li>Bấm ${k('S')} đúng lúc trúng: huỷ luôn ulti, người ra chiêu bị choáng 0,5 giây.</li></ul></section>
-    <section><h3>Đang bị đánh dồn</h3><ul><li>${k('O')} để phá combo, tốn 1 vạch.</li><li>Đang nằm sân thì không ai đánh được mình. Đứng dậy được bất tử 0,3 giây.</li></ul></section></div>
+    <section><h3>Địch cứ ngồi thủ</h3><ul><li>Đứng sát rồi vật: ${k('J+L')}.</li><li>Dụ địch giữ lâu, thấy thanh thủ viền cam hay viền đỏ thì tung chiêu nặng.</li><li>S+J của KhoaX, S+J và W+I của Nguyên Nguyễn xuyên được thế thủ đã giữ hơn ${giay(K.li)} giây.</li></ul></section></div>
+    <div class="cot"><section><h3>Đang bị đánh dồn</h3><ul><li>${k('O')} để phá combo, tốn 1 vạch.</li><li>Đang nằm sân thì không ai đánh được mình. Đứng dậy được bất tử 0,3 giây.</li></ul></section></div>
     <section><h3>Chiêu phản đòn</h3><p>Vài tướng có thêm chiêu riêng: bật đúng lúc bị đánh thì chặn trọn đòn rồi tự đánh trả. ${Object.keys(TUONG).filter(i => TUONG[i].phan).map(i => `<b>${ten(i)}</b> (${chu(TUONG[i].phan.replace(/\.$/, '').replace(/^[DC]/, c => c.toLowerCase()))})`).join(', ')}.</p></section>`;
   }
   function bien() {
@@ -79,8 +81,8 @@ const HUONGDAN = (() => {
     ['LUYỆN TẬP', 'Bấm U, rồi bấm lại U ngay.', 'Lần hai không ra. Chờ 2 giây sau khi chiêu xong mới ra lại.'],
     ['LUYỆN TẬP', 'Bấm 3 cho đầy năng lượng, rồi thử I, W+I, S+I.', 'Mỗi chiêu trừ đúng số vạch ghi ở trang Từng tướng.'],
     ['LUYỆN TẬP', 'Bấm 3 rồi bấm J+K. Sau đó bấm 3 lần nữa rồi S+I.', 'Lên dạng 2, bộ chiêu đổi. S+I ra ulti.'],
-    ['ĐẤU VỚI MÁY', 'Giữ S khi máy đánh.', 'Không mất máu, thanh thủ tụt dần.'],
-    ['ĐẤU VỚI MÁY', 'Giữ S mãi không buông.', 'Cạn thanh thì hiện BỂ THỦ và choáng nửa giây.'],
+    ['ĐẤU VỚI MÁY', 'Bấm S vừa kịp trước khi máy đánh, xong buông ngay.', 'Không mất máu, thanh thủ chỉ tụt một chút.'],
+    ['ĐẤU VỚI MÁY', 'Giữ S mãi không buông.', 'Thanh thủ viền cam, rồi đỏ, tụt càng lúc càng nhanh. Cạn thì hiện BỂ THỦ và choáng nửa giây.'],
     ['HAI NGƯỜI', 'Một bên đánh, bên kia bấm S đúng lúc đòn chạm người.', 'Không mất máu, bên đánh khựng lại.'],
     ['HAI NGƯỜI', 'Một bên giữ thủ, bên kia đứng sát bấm J+L.', 'Bên thủ bị vật ngã.'],
     ['HAI NGƯỜI', 'Một bên ra ulti. Bên kia thử giữ S, lần sau thử bấm S đúng lúc.', 'Giữ thì mất một nửa. Đúng lúc thì cảnh ulti bị huỷ.'],

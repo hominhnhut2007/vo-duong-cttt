@@ -48,7 +48,7 @@ const GLUE = `
 buttons = () => {}; panel = () => {};
 hud = () => HUD();
 stepPower = () => { if (me.hurtT) me.hurtT--; if (me.slide) { me.x = clamp(me.x + me.slide, ${WALL}, W - ${WALL}); me.slide *= .8; if (Math.abs(me.slide) < .4) me.slide = 0; else if (T % 3 === 0) dust(me.x, GY, 2, -Math.sign(me.slide), 5); } if (cam.t > 0) cam.t--; };
-{ const go0 = go; go = n => { const G = me.goX = me.goX || {}; G[n] = G.cuoi = datX(me); me.goId = (me.goId || 0) + 1; (me.goN = me.goN || {})[n] = me.goId; go0(n); }; BOPHIM.AOE = AOE; BOPHIM.id = IDNV; BOPHIM.choDung = () => datX(me); } // nhớ chỗ đứng lúc ra chiêu, xem tamNgam()
+{ const go0 = go; go = n => { const G = me.goX = me.goX || {}; G[n] = G.cuoi = datX(me); me.goId = (me.goId || 0) + 1; (me.goN = me.goN || {})[n] = me.goId; go0(n); }; BOPHIM.AOE = AOE; BOPHIM.id = IDNV; BOPHIM.choDung = () => datX(me); BOPHIM.thuLi = thuLi; } // nhớ chỗ đứng lúc ra chiêu, xem tamNgam()
 { const goi0 = BOPHIM.goi; BOPHIM.goi = f => { const n = BOPHIM.chieu(), q = goi0(f), o = me ? tamXa(me, n, ult || cut) : null, r = XA + (coNgam({ id: '$ID', me: () => me }, n) ? 60 : 0) /* chiêu tự ngắm: đủ chỗ cho cột sét, vụ nổ đứng ngay mép tầm */; if (o !== null) q.mep = () => ult || cut ? null : [Math.min(o - CAM - r, me.x - FRAME - AOE), Math.max(o - CAM + r, me.x - FRAME + AOE)]; return q; }; } // hiệu ứng của mọi đòn tan ở mép tầm, xem VIEW.draw
 const LOADED = IMG.addEventListener ? new Promise(ok => IMG.addEventListener('load', ok)) : 0; // chạy sau trình nghe của rig, nên lúc này các mảnh ảnh đã cắt xong
 return {
@@ -398,7 +398,7 @@ const ngoaiTam = (A, D) => { const o = tamNgam(A, D); return o !== null && Math.
 function proxy(B, who = () => SIDES[1 - B().slot]) {
   const p = {}, ne = () => !theoCanh(B()) && batKha(B()) || ngoaiTam(who(), B()) || !theoCanh(B()) && biDoBoi(who(), B()), hut = () => ne() || B().me().mienT > 0 || B().me().truot > 0 && !theoCanh(B());
   const NHAC = ['alt', 'vy', 'khoaT', 'nguocT']; // nhấc lên, khoá chiêu, làm chói: đòn hụt thì không tăng được
-  for (const k of ['x', 'face', 'form', 'alt', 'vy', 'an', 't', 'i', 'ft', 'pose', 'hp', 'en', 'hurtT', 'heavy', 'slide', 'trail', 'landed', 'parry', 'hand', 'nhuom', 'nhuomT', 'nguocT', 'khoaT'])
+  for (const k of ['x', 'face', 'form', 'alt', 'vy', 'an', 't', 'i', 'ft', 'pose', 'hp', 'en', 'hurtT', 'heavy', 'slide', 'trail', 'landed', 'parry', 'hand', 'nhuom', 'nhuomT', 'nguocT', 'khoaT', 'giuT'])
     Object.defineProperty(p, k, { get: k !== 'x' ? () => B().me()[k] : () => { const x = B().me().x, o = tamNgam(who(), B()); return o === null ? x : Math.max(o - NGAM, Math.min(o + NGAM, x)); }, set: v => { const m = B().me(); if (k !== 'pose' && (ne() || NHAC.includes(k) && v > (m[k] || 0) && hut()) || (k === 'alt' || k === 'vy') && (doUlti(B()) || v > (m[k] || 0) && cham(who(), B()))) return; m[k] = v; } });
   p.play = n => { const m = B().me(); if (doUlti(B())) { if (m.an !== 'guard') m.play('guard'); return; } if (ne() || HURTING.includes(n) && n !== 'lose' && (hut() || cham(who(), B()))) return; if (B().cut() || over && n !== 'lose' && m.hp <= 0) return; m.play(m.set()[n] ? n : 'hit'); };
   p.set = () => B().me().set();
@@ -430,11 +430,15 @@ const donCua = A => { const m = A.me(), n = A.chieu(); return n + '.' + (m.goN &
 const dangHo = D => { const v = D.me(), q = D.sets()[v.an]; return v.khung > 0 || !!q && !!q.k && !v.landed && !D.FREE.includes(v.an) && !HURTING.includes(v.an) && q.k.length > 1 && v.i === q.k.length - 1; }; // đang khựng vì bị đỡ, hoặc đang thu một đòn không trúng ai: giáp dạng 2 không che, bị phạt là khựng thật
 const biDoBoi = (A, D) => { const q = D.me().doBoi; return daGat(A, D) || !!q && !!A && !!A.chieu && q.a === A && beat - q.b < 60 && q.don === donCua(A); }; // D vừa đỡ được chính đòn này của A
 /* ---------- thanh thủ, bể thủ, parry, đỡ ulti ----------
- * KHIEN: thanh thủ đầy là `day`. Đang giơ thủ thì mỗi khung tụt `giu`; đỡ một đòn thì tụt thêm `don` cộng `sat` lần sát thương đáng lẽ ăn, nhưng một chiêu nhiều nhát không hao quá `tran` (ulti: `tranUlti`), nên một chiêu lẻ không làm bể thủ được. Bỏ thủ `cho` khung thì hồi `hoi` mỗi khung.
+ * KHIEN: thanh thủ đầy là `day`. Giữ càng lâu càng yếu: giuT là số khung đã giơ thủ liền mạch, nửa giây đầu mỗi khung tụt `giu`, sau đó mỗi khung tụt nhanh thêm `them` (giữ suông chừng 3,5 giây là bể, xem tocTut()).
+ *   Đỡ một đòn thì tụt thêm `don` cộng `sat` lần sát thương đáng lẽ ăn, nhân theo `bac`: [đã giữ tới khung này, một chiêu hao tối đa bấy nhiêu]. Vừa giơ thủ thì gần như không tốn, giữ lì thì tốn gấp ba. Ulti: tối đa `tranUlti`, không theo bậc.
+ *   Còn giữ S thì không hồi, kể cả đang dính đòn hay nằm sân (đang ra chiêu thì S chỉ là phím chiêu nên không tính). Buông `cho` khung thì hồi `hoi` mỗi khung. Hạ thủ đủ `quen` khung thì giuT tính lại từ đầu, nên nhấp nhả S không được lợi.
+ *   Giữ quá `li` khung là thủ lì (thuLi): chiêu phá thủ của KhoaX, Nguyên Nguyễn xuyên được, đòn mài thủ mới ăn máu. Chiêu phá thủ mới thì hỏi BOPHIM.phaThu(địch) chứ đừng tự play('hit').
  *   Tụt hết mà còn thủ là BỂ THỦ: choáng `be` khung (0,5 giây, ngoại lệ của luật 0,3 giây), thanh thủ quay lại mức `sau`. canh: đỡ ulti vẫn ăn bấy nhiêu phần.
  * GAT (parry): đang bình thường mà vừa bấm thủ trong `truoc` khung trước, hoặc `sau` khung sau lúc trúng, thì cả đòn đó vô hiệu: không mất máu, không khựng, mọi nhát còn lại xuyên qua. Bấm hai lần cách nhau dưới `nghi` khung thì lần sau không tính, để không bấm bừa.
  *   Người đánh đứng hở thêm `khung` khung. Ulti: parry đúng nhát trúng đầu tiên thì huỷ luôn cảnh, người ra ulti choáng KHIEN.be khung. Đòn vật thắng cả thủ lẫn parry. */
-const KHIEN = { day: 100, giu: .2, don: 3, sat: .14, tran: 35, tranUlti: 70, hoi: .45, cho: 30, be: 30, sau: 50, canh: .5 };
+const KHIEN = { day: 100, giu: .083, them: .0053, li: 60, bac: [[60, 10], [120, 20], [Infinity, 35]], don: 3, sat: .14, tranUlti: 70, hoi: .25, cho: 60, quen: 30, be: 30, sau: 30, canh: .5 };
+const tocTut = t => KHIEN.giu + Math.max(0, t - 30) * KHIEN.them, thuLi = v => (v.giuT || 0) > KHIEN.li;
 const GAT = { truoc: 10, sau: 8, nghi: 30, khung: 34, en: 15, khien: 20, may: .3, mayCu: .1, mayUlti: .25, thuUlti: .6 }; // may, mayCu: máy cao thủ và máy thường bấm thủ thì có bấy nhiêu phần là đúng nhịp parry
 const DONTRA = { khuong: 'cs', thac: 'pc', nhut: 'phan', long: 'phan', rage: 'pc', nhiem: 'gq', apollo: 'sr', nguyen: 'pc' }; // chiêu phản đòn: tên đòn trả của từng người
 let nhipS = 0, CANH = null; // nhipS: đồng hồ của phím thủ, chạy cả lúc khựng hình và trong cảnh ultimate. CANH: cảnh ultimate đang chiếu
@@ -480,11 +484,17 @@ function batTra(A, D, a) { // chiêu phản vừa bật: phần còn lại của
   const v = D.me(), m = A.me(); ghiGat(A, D, donCua(A)); v.tra = { b: beat, da: 0 }; v.chop = null; if (SIDES.includes(A) && Math.abs(m.x - v.x) > 20) v.face = m.x > v.x ? 1 : -1;
 }
 function beThu(s) { // thanh thủ cạn mà còn giữ thủ
-  const m = s.me(); m.khien = KHIEN.sau; m.khienB = beat; m.khung = 0; m.sOk = 0; m.play('hit'); m.stun3 = KHIEN.be; m.stunImm = Math.max(m.stunImm || 0, 330); m.beT = 40; // bể thủ rồi thì khoảng 5,5 giây không bị choáng chồng; không khựng hình thêm để đúng 0,5 giây
+  const m = s.me(); m.khien = KHIEN.sau; m.khienB = beat; m.giuT = 0; m.khung = 0; m.sOk = 0; m.play('hit'); m.stun3 = KHIEN.be; m.stunImm = Math.max(m.stunImm || 0, 330); m.beT = 40; // bể thủ rồi thì khoảng 5,5 giây không bị choáng chồng; không khựng hình thêm để đúng 0,5 giây
   const x = m.x + 26 * m.face, y = 412 - m.alt - 74, f = m.face; s.add(26, t => { const k = 1 - t / 27; ctx.save(); ctx.globalAlpha = k; for (let i = 0; i < 11; i++) { const a = -1.5 + i * .3, d = 10 + t * (3 + i % 3); ctx.fillStyle = i % 3 ? '#9fd8ff' : '#ffffff'; ctx.save(); ctx.translate(x + Math.cos(a) * d * f, y + Math.sin(a) * d * 1.3 + t * t * .09); ctx.rotate(a + t * .2 * (i % 2 ? 1 : -1)); ctx.fillRect(-6, -3, 12 - i % 4 * 2, 6); ctx.restore(); } ctx.restore(); outlined('BỂ THỦ!', m.x, 412 - m.alt - 196 - t * .4, 17, t % 6 < 3 ? '#ff6a5a' : '#ffffff', 'center'); });
   if (!stats && window.AM) AM.play('pha', { x: m.x });
 }
-function motThu(v, cu, goc, ulti) { const da = cu ? cu.hao || 0 : 0, h = Math.min((cu ? 0 : KHIEN.don) + goc * KHIEN.sat, (ulti ? KHIEN.tranUlti : KHIEN.tran) - da); v.doBoi.hao = da + Math.max(0, h); v.khienB = beat; v.khien = Math.max(0, (v.khien ?? KHIEN.day) - Math.max(0, h)); } // đỡ một nhát; cu: nhát trước của cùng đòn
+function chayThu(s) { // mỗi khung: tụt khi đang giơ thủ, hồi khi đã buông hẳn phím thủ
+  const m = s.me(), giuS = isHuman(s.slot) ? m.sGiu : m.sMay, raChieu = !s.FREE.includes(m.an) && !HURTING.includes(m.an) && !/^(jump|dash)$/.test(m.an);
+  if (m.an === 'guard') { m.giuT = (m.giuT || 0) + 1; m.haT = 0; m.khien = Math.max(0, (m.khien ?? KHIEN.day) - tocTut(m.giuT)); m.khienB = beat; if (!m.khien) beThu(s); return; }
+  m.haT = (m.haT || 0) + 1; if (m.haT >= KHIEN.quen) m.giuT = 0;
+  if (giuS && !raChieu) m.khienB = beat; else if ((m.khien ?? KHIEN.day) < KHIEN.day && beat - (m.khienB || 0) > KHIEN.cho) m.khien = Math.min(KHIEN.day, m.khien + KHIEN.hoi);
+}
+function motThu(v, cu, goc, ulti) { const da = cu ? cu.hao || 0 : 0, lon = KHIEN.bac[KHIEN.bac.length - 1][1], tran = ulti ? KHIEN.tranUlti : cu && cu.tran || KHIEN.bac.find(q => (v.giuT || 0) <= q[0])[1], h = Math.min(((cu ? 0 : KHIEN.don) + goc * KHIEN.sat) * (ulti ? 1 : tran / lon), tran - da); v.doBoi.hao = da + Math.max(0, h); v.doBoi.tran = tran; /* bậc chốt từ nhát đầu của chiêu */ v.khienB = beat; v.khien = Math.max(0, (v.khien ?? KHIEN.day) - Math.max(0, h)); } // đỡ một nhát; cu: nhát trước của cùng đòn
 /* đỡ ulti: chỉ khi lúc cảnh bắt đầu mình không dính đòn, không choáng, không hở. Máy đấu quyết một lần cho cả cảnh */
 const doUlti = D => !!CANH && CANH.D === D && CANH.ok && (D.me().khien ?? KHIEN.day) > 0 && (isHuman(D.slot) ? !!held[mapOf(D.slot).D] : CANH.may !== '');
 function vaoCanh(A) { // khung đầu của cảnh ultimate
@@ -501,7 +511,7 @@ const CAN = {
   thac: { K: 0.769, U: 2.327 }, // Thác Lác: tăng vào chiêu, J giữ nguyên
   nhut: { J: 0.705, K: 0.859, U: 0.756 }, // Hồ Bố: mạnh đều nên giảm đều
   long: { J: 1.3, K: 0.49, U: 1.09, su: 0.98, wi: 0.98 }, // Côn: đòn trên không quá nặng nên giảm nửa; S+U và W+I giảm thêm vì máy cũ (gần với người mới) thắng nhờ hai chiêu này
-  rage: { J: 0.72, K: 1.28, su2: 0.6 }, // Nha Trang: J dạng 2 quá đau; S+U dạng 2 lặp một mình đã thắng nên giảm riêng, J, K, U tăng nhẹ để bù
+  rage: { J: 0.731, K: 1.299, U: 1.015, su2: 0.6 }, // Nha Trang: J dạng 2 quá đau; S+U dạng 2 lặp một mình đã thắng nên giảm riêng, J, K, U tăng nhẹ để bù, tăng thêm 1,5% từ khi vừa giơ thủ thì đỡ gần như không tốn
   khoi: { J: 0.389, K: 1.466, U: 0.784 }, // Lê Khôi: J mạnh nhất game (cả chuỗi 246), nên giảm J là chính
   tuan: { J: 0.64, K: 1.29, U: 1.09 }, // Gia Tuấn: giảm J, tăng nhẹ đòn trên không
   khoa: { J: 0.407, K: 1.236, U: 0.988, wj: 0.211 }, // Anh Khoa: W+J hất tung chiếm gần 1/3 sát thương của cao thủ nên giảm riêng
@@ -569,7 +579,7 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   const pierce = A.id === 'khoi' && me.form === 2 || A.id === 'apollo' && me.form === 2 && me.an === 'su'; // Lê Khôi dạng 2: xuyên giáp
   if (v.form === 2 && !pierce) dmg *= .85;
   if (v.form === 3 && !pierce) dmg *= .75; // giáp Thống Soái
-  const goc = dmg; if (block) dmg *= A.ult() ? KHIEN.canh : me.chip || 0; dmg = Math.round(dmg); // chip: chiêu mài thế đỡ của Nguyên Nguyễn
+  const goc = dmg; if (block) dmg *= A.ult() ? KHIEN.canh : thuLi(v) && me.chip || 0; dmg = Math.round(dmg); // chip: chiêu mài thế đỡ của Nguyên Nguyễn, chỉ mài được người thủ lì
   if (D.hooks && !block) [dmg, kind] = D.hooks.shield(dmg, kind); // Khiên Hoàng Kim, Ấn Niêm Phong, Cuồng Nộ
   if (A.hooks && A.hooks.judge && !A.ult() && !block && dmg > 0) { const b = A.hooks.judge(v, matMau(dmg, 1 - slot)); if (b) { dmg += b; if (!(v.stunImm > 0)) { kind = 'stun'; if (v.set().stun) v.stunImm = 330; } } } // Thác dạng 3: Ấn Phán Xét
   // choáng: nhân vật không có dáng choáng thì bị khoá ở dáng trúng đòn STUN_MAX khung, sau đó miễn choáng khoảng 5,5 giây
@@ -957,7 +967,7 @@ function tick() {
   }
   for (const s of SIDES) { // năng lượng, đồng hồ mở khoá, đòn tự đánh, rơi sau khi bị nhấc
     const m = s.me(), o = SIDES[1 - s.slot].me();
-    if (m.an === 'guard') { m.khien = Math.max(0, (m.khien ?? KHIEN.day) - KHIEN.giu); m.khienB = beat; if (!m.khien) beThu(s); } else if ((m.khien ?? KHIEN.day) < KHIEN.day && beat - (m.khienB || 0) > KHIEN.cho) m.khien = Math.min(KHIEN.day, m.khien + KHIEN.hoi); if (m.beT > 0) m.beT--;
+    chayThu(s); if (m.beT > 0) m.beT--;
     if (m.truot > 0) m.truot--; if (m.brk > 0) m.brk--; if (m.brkCd > 0) m.brkCd--; if (m.hold > 0) m.hold--; // hold: đang nhấc giữ địch trên không bằng chiêu, địch không rơi
     if (m.nhuomT > 0) m.nhuomT--; // nhuom: màu phủ lên người trong nhuomT khung (trúng độc)
     if (SIDES[1 - s.slot].id === 'aa') { // bị A À choáng, tung dồn quá 4 giây thì miễn choáng 1,5 giây
@@ -1012,9 +1022,9 @@ function electric(x, y, w, h, slot, tm, pulse, rev) {
     ctx.strokeStyle = rn() < .5 ? '#fff6c0' : '#ffd23a'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + (rn() - .5) * 6, sy + (up ? -1 : 1) * (2 + rn() * 4)); ctx.lineTo(sx + (rn() - .5) * 8, sy + (up ? -1 : 1) * (5 + rn() * 4)); ctx.stroke(); }
   ctx.lineWidth = 1;
 }
-function veKhien(s, x, y, w, h, r) { // thanh thủ: xanh khi còn nhiều, vàng dưới nửa, đỏ nháy khi sắp bể
-  const m = s.me(), k = Math.max(0, Math.min(1, (m.khien ?? KHIEN.day) / KHIEN.day)), n = Math.round(w * k), be = m.beT > 0, nguy = k < .3;
-  ctx.fillStyle = be && T0 % 6 < 3 ? '#ffffff' : '#14203a'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = be ? '#7a1c1c' : '#0a1020'; ctx.fillRect(x, y, w, h);
+function veKhien(s, x, y, w, h, r) { // thanh thủ: xanh khi còn nhiều, vàng dưới nửa, đỏ nháy khi sắp bể. Viền cam: đã thủ lì hơn 1 giây, viền đỏ nháy: hơn 2 giây, lúc này đỡ tốn gấp ba
+  const m = s.me(), k = Math.max(0, Math.min(1, (m.khien ?? KHIEN.day) / KHIEN.day)), n = Math.round(w * k), be = m.beT > 0, nguy = k < .3, li = m.an === 'guard' && m.giuT > KHIEN.li ? m.giuT > KHIEN.bac[1][0] ? 2 : 1 : 0;
+  ctx.fillStyle = be && T0 % 6 < 3 ? '#ffffff' : li === 2 ? T0 % 10 < 5 ? '#ff3a2a' : '#ffd0a0' : li ? '#ff9a2a' : '#14203a'; ctx.fillRect(x - (li ? 2 : 1), y - (li ? 2 : 1), w + (li ? 4 : 2), h + (li ? 4 : 2)); ctx.fillStyle = be ? '#7a1c1c' : '#0a1020'; ctx.fillRect(x, y, w, h);
   ctx.fillStyle = nguy ? T0 % 14 < 7 ? '#ff5a4a' : '#ffb0a0' : k < .5 ? '#ffd04a' : '#5ac8ff'; ctx.fillRect(r ? x : x + w - n, y, n, h); ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(r ? x : x + w - n, y, n, 1);
 }
 function veCanh() { // đang chiếu ulti: thanh thủ của người bị đánh và lời nhắc phím, vẽ đè lên cảnh

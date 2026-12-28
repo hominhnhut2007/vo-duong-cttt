@@ -91,6 +91,8 @@ const BOPHIM = (() => {
     /* ĐÒN VẬT (J+L), để phá thủ. Bắt ở khung 10, tầm VAT.tam; bắt được người đang thủ, đứng hoặc chạy. Người đang ra đòn, đang nhảy, đang lướt, đang ngã thì không bắt được.
      * Bắt trúng: ghì lại một nhịp rồi quật ngã. Hụt: hở hơn 30 khung. Dáng mượn của J đầu và cú kết chuỗi J nên khớp đã đúng sẵn. */
     VAT: { tam: 88, bat: 50, quat: 130 }, // sát thương như nhau cho mọi người, không nhân hệ số cân bằng của ai (power() ở dau/arena.js bỏ qua tag 'vat')
+    thuLi: () => true, // địch đã giữ thủ quá lâu chưa; sân đấu thay bằng luật thật (KHIEN.li)
+    phaThu(v) { if (v.an !== 'guard' || !B.thuLi(v)) return false; v.play('hit'); return true; }, // chiêu phá thủ: chỉ xuyên được người thủ lì, vừa giơ thủ thì vẫn đỡ được
     vatDon(a, d, o) { return B.trung(a, d * (B.hs[a.form - 1] || 1), { ...o, tag: 'vat' }); },
     /* ĐÒN J: đòn mở đầu phải đủ chậm để người ta kịp thấy mà đỡ. J đầu chuỗi lấy đà thêm J_DA khung, các đòn thường khác ít nhất J_IT khung. J hụt thì đứng hở thêm J_HUT khung rồi mới thu xong, và chưa nối được cú sau. */
     J_DA: 6, J_IT: 6, J_HUT: 9,

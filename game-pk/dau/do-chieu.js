@@ -7,10 +7,9 @@
 const XAS = [40, 70, 100, 130, 160, 190, 220, 250, 300], XAJ = [60, 120, 180, 240], DAU = ['hit', 'launch', 'down', 'stun', 'lose'], veKhung = requestAnimationFrame, rnd0 = Math.random, nghi = () => new Promise(r => setTimeout(r));
 window.requestAnimationFrame = () => 1;
 const dem = s => { let q = s; Math.random = () => ((q = (q * 16807 + 11) % 2147483647) / 2147483647); };
-function bay(dang, xa, o) { // dựng thế: hai người cách nhau xa px
+function bay(dang, xa, o) { // dựng thế: hai người cách nhau xa px. spawn() luôn đưa về dạng 1 nên phải đặt dạng sau đó
   dem(7); for (const k in held) held[k] = 0; spawn(); introT = INTRO_LEN; const [a, b] = SIDES;
-  a.me().form = dang; a.spawn(220, 1, proxy(() => SIDES[1]), true); b.me().form = o.dich || 1; b.spawn(580, -1, proxy(() => SIDES[0]), true);
-  const m = a.me(), v = b.me(); m.en = 300; v.en = 0; m.x = 240; v.x = 240 + xa; m.face = 1; v.face = -1;
+  const m = a.me(), v = b.me(); m.form = dang; v.form = o.dich || 1; m.play('idle'); v.play('idle'); m.en = 300; v.en = 0; m.x = 240; v.x = 240 + xa; m.face = 1; v.face = -1;
   if (o.nhay) { v.play('jump'); v.alt = 70; v.vy = 7; } if (o.thu) { held.ArrowDown = 1; for (let i = 0; i < 3; i++) tick(); }
   return [a, b, m, v];
 }

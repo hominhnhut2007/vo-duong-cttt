@@ -2,7 +2,7 @@
  * Mỗi nhân vật, mỗi dạng: đỡ được thì không mất máu và không bị khựng, người đánh bị khựng thêm; J hụt thì hở lâu, giữ S không bỏ được phần thu; vật bắt được người đang thủ. Chạy xong tải lại trang. */
 const veKhung = requestAnimationFrame, nghi = () => new Promise(r => setTimeout(r)), loi = []; let dem = 0;
 const BO = /^(idle|run|guard|jump|dash|hit|launch|down|stun|win|lose|tf|cap|phu|si|qz|vi)$/, PHA = { // chiêu vốn phá được thủ từ trước: đánh từ sau lưng, hoặc phá thủ, mài thủ riêng của nhân vật. Chiêu mới không nằm trong đây mà xuyên thủ thì là lỗi
-  apollo1: 'i', aa2: 'wi', khuong1: 'su', khuong2: 'u', thac2: 'u', nhut1: 'yank swing', long2: 'phan ki', tuan2: 'i', khoa2: 'u su', khoax1: 'sj ku', khoax2: 'sj', nhiem1: 'u wu su', nhiem2: 'sj', nguyen1: 'sj pc i wi', nguyen2: 'sj su su2 i i2 wi' };
+  apollo1: 'i', aa2: 'wi', khuong1: 'su', khuong2: 'u', thac2: 'u', nhut1: 'yank swing', long2: 'phan ki', tuan2: 'i', khoa2: 'u su', nhiem1: 'u wu su', nhiem2: 'sj', nguyen1: 'pc', nguyen2: 'su2 i2' };
 window.requestAnimationFrame = () => 1; ready = false; mode = '2p'; sps = [null, null];
 const kt = (dung, ten) => { dem++; if (!dung) loi.push(ten); }, thu = g => { held.ArrowDown = g ? 1 : 0; }, thuSan = () => { thu(1); for (let i = 0; i < GAT.truoc + 2; i++) tick(); }; // thuSan: giơ thủ sẵn từ trước, quá giờ parry (parry có bài riêng: gat.test.js)
 for (const id of window.CHI || Object.keys(CHARS)) {

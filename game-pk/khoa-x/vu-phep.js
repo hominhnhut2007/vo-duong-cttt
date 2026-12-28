@@ -89,7 +89,7 @@ function fire2(a, e) { // sự kiện chiêu của dạng 2. Phần say, dark, f
   // S+J: hai tay giáng xuống, tinh thể xoè hai bên
   if (e.stomp) { const sx = a.x + 34 * f; thud(.8); shake = Math.max(shake, 12); crack(sx, false, HC.l); dust(sx, GY, 10, 0, 8); spikes(sx, [[-22, 24, 8, -.5, 0], [22, 24, 8, .5, 0], [-52, 34, 9, -.4, 2], [52, 34, 9, .4, 2], [86 * f, 42, 10, .35 * f, 4]], 9);
     add(18, t => { g.globalAlpha = 1 - t / 18; const k = ease(t / 18); oval(sx, GY - 2, 24 + 130 * k, 5 + 9 * k, 3, HC.l); g.globalAlpha = 1; }, null, 1);
-    const broke = tg.an === 'guard' && Math.abs(tg.x - a.x) < 175; if (broke) { tg.play('hit'); bubble(a, 'PHÁ THỦ!'); sparks(tg.x, GY - 80, WHITE, 14); }
+    const broke = Math.abs(tg.x - a.x) < 175 && BOPHIM.phaThu(tg); if (broke) { bubble(a, 'PHÁ THỦ!'); sparks(tg.x, GY - 80, WHITE, 14); }
     strike(a, [44, 175, 6, broke ? 'stun' : 'down', 1], 'burst'); }
   if (e.upper) { moonArc(a, 80, -86, 82, 12, 84); if (strike(a, [e.upper[0], 160, 2, 'launch'], 'j')) fling(tg, 2.5 * f, 12.5, { bounces: 1 }); }
   // lưỡi trăng bay (jr một lưỡi nhỏ, u ba lưỡi nối nhau, lưỡi cuối nổ chùm sao). moon: [sát thương, bán kính, nghiêng độ, 1 lưỡi cuối]

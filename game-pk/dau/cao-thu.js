@@ -54,6 +54,10 @@ function ctBam(s, n) { // bấm n; đúng nếu đòn thật sự ra
   return m.goId !== g || s.cut() || s.ult();
 }
 
+/* chiêu phá thủ chỉ xuyên người đã giữ thủ quá 1 giây (thuLi trong arena.js); cột g trong bảng đo lúc vừa giơ thủ */
+const CT_PHATHU = { khoax1: ['sj', 'ku'], khoax2: ['sj'], nguyen1: ['sj', 'i', 'wi'], nguyen2: ['sj', 'su', 'i', 'wi'] };
+const ctG = (s, n, q, v) => thuLi(v) && (CT_PHATHU[s.id + s.me().form] || []).includes(n) ? 100 : q.g; // chiêu n của s xuyên được bao nhiêu phần trăm qua thế thủ của v
+
 /* ---------- nhìn trận ---------- */
 function ctNhin(s, F, m, o, d) {
   const c = s.ai.ct = s.ai.ct || { chuoi: [], hong: {}, ot: 0, od: d, tre: 0, troi: '', bi: 0, land: 0, oid: o.goId, mid: m.goId };
@@ -82,7 +86,7 @@ function ctNguy(s, F, m, o, d) { // đòn địch đang bay tới: con: mấy kh
   const q = /^j\d$/.test(an) ? ctUoc(F.sets()[an]) : ctSo(F, an); if (!q || !q.d) return cham;
   if (!(q.tam ? d < q.tam + 25 : ctPhan(q, Math.min(d, c.od)) > 0 && d < XA + 40)) return null;
   const con = ctT(q, d) - c.ot, het = q.l + Math.max(0, q.t[1] - q.t[0]) + 6 - c.ot; if (het <= 0) return cham;
-  const n = { con, het, thu: q.g <= 45, bay: !+q.j[Math.min(3, d / 60 | 0)], q }; if (q.l > q.e - 8 || q.t[0] > 24) c.cham = { ...n, tu: c.gio + con, den: c.gio + het }; return n;
+  const n = { con, het, thu: ctG(F, an, q, m) <= 45, bay: !+q.j[Math.min(3, d / 60 | 0)], q }; if (q.l > q.e - 8 || q.t[0] > 24) c.cham = { ...n, tu: c.gio + con, den: c.gio + het }; return n;
 }
 
 /* ---------- chọn đòn ---------- */
@@ -105,7 +109,7 @@ function ctMo(s, F, d, cho) { // mở đòn: đáng giá nhất lúc này. cho: 
     const t = ctT(q, d), f = bay ? q.j[Math.min(3, Math.max(0, Math.round((d - 60) / 60)))] / 9 : ctPhan(q, d); if (!f || t < cho) continue;
     let p, x = q.d * f; if (n !== 'si' && f > .5) x = Math.max(x, x + .8 * (ctSau(s, F, n)[0] - x));
     if (nap && nap[0].includes(n)) x += q.d * f * nap[1]; if (nap && q.v && m.ctx > 55 && m.en - q.v < 100) x -= 80; // chiêu nạp thanh biến hình thì quý hơn, gần đầy thì chừa lại một vạch
-    if (thu) { x = q.d * f * q.g / 100; p = 1; } else if (c.dinh) p = t <= con + 1 ? 1 : .25; else if (ban) p = t <= con ? 1 : .5; else p = t <= CT.nhanh[0] ? .85 : t <= CT.nhanh[1] ? .7 : t <= 24 ? CT.vua : CT.cham;
+    if (thu) { x = q.d * f * ctG(s, n, q, o) / 100; p = 1; } else if (c.dinh) p = t <= con + 1 ? 1 : .25; else if (ban) p = t <= con ? 1 : .5; else p = t <= CT.nhanh[0] ? .85 : t <= CT.nhanh[1] ? .7 : t <= 24 ? CT.vua : CT.cham;
     const mo = !c.dinh && !ban && !thu && !(cho > 0); // địch đang rảnh tay: đánh vào là có thể bị đỡ rồi bị phạt
     if (!c.dinh && !ban && !thu && !(o.cd > t) && !CT_THUONG.test(n)) p *= 1 - CT.doiLuot * ctNe(s); // hay lướt né thì đợi lướt xong hẵng ra chiêu to
     if (cho > 0) p = Math.max(p, .7); if (n !== 'si') p *= ctTin(s, n); if (o.hp <= x) x += 300; if (!CT_THUONG.test(n)) x += CT.xa;
@@ -122,7 +126,7 @@ function ctTiep(s, F, d) { // đang ra đòn: nối gì tiếp theo
   const m = s.me(), o = F.me(), c = s.ai.ct, S = s.sets(), j = /^j(\d)$/.exec(m.an), kej = j && S['j' + (+j[1] + 1)] ? 'j' + (+j[1] + 1) : null;
   if (!m.landed) return false; const loai = c.dinh ? 1 : o.an === 'guard' ? 2 : batKha(F) ? 3 : 0;
   if (!c.chon || c.chon.loai !== loai) { let n = null;
-    if (loai === 2) { let hay = 14; for (const t in ctBang(s).m) { if (['kj', 'ku', 'ki', 'vi', m.an].includes(t) || !ctSan(s, t, true)) continue; const q = ctSo(s, t), x = q.d * q.g / 100 * ctPhan(q, d) - q.v * ctNL(s); if (q.g >= 40 && x > hay) { hay = x; n = t; } } n = n || (Math.random() < .7 ? kej : null); }
+    if (loai === 2) { let hay = 14; for (const t in ctBang(s).m) { if (['kj', 'ku', 'ki', 'vi', m.an].includes(t) || !ctSan(s, t, true)) continue; const q = ctSo(s, t), g = ctG(s, t, q, o), x = q.d * g / 100 * ctPhan(q, d) - q.v * ctNL(s); if (g >= 40 && x > hay) { hay = x; n = t; } } n = n || (Math.random() < .7 ? kej : null); }
     else if (loai !== 3) { n = ctSau(s, F, null, c.chuoi)[1];
       if (!n) { const cuoi = c.chuoi[c.chuoi.length - 1]; let hay = 0; for (const C of ctChuoi(ctBang(s))) for (const { q } of C) { const i = q.indexOf(cuoi), t = q[i + 1]; if (i < 0 || !t || c.chuoi.includes(t) || !/^j\d$/.test(t) && !ctSan(s, t, true)) continue; const r = ctSo(s, t) || { d: 30, v: 0 }, x = r.d - r.v * ctNL(s); if (x > hay) { hay = x; n = t; } } }
       n = n || kej; }
