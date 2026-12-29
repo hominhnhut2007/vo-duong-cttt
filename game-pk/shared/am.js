@@ -261,7 +261,7 @@ window.AM = (() => {
   function leave() { canh(''); cang = 0; P = null; roll = []; heat = 0; ne = 1; if (nhacD) nhacD.gain.setTargetAtTime(1, ac.currentTime, .1); if (crowdG) crowdG.gain.setTargetAtTime(0, ac.currentTime, .1); } // rời sân đấu
 
   const AM = {
-    dam, nhac, datSan, that, vang, KHO, co, NHAC, GAP, NEP, wire, ghi: null, gio: () => 0, get cang() { return cang; }, play, hit, watch, sup, leave, wake, S, cfg, wire, got: log, log: 0, get ctx() { return ac; }, set quiet(v) { quiet = v; },
+    uTai, nep, get thang() { return busT; }, dam, nhac, datSan, that, vang, KHO, co, NHAC, GAP, NEP, wire, ghi: null, gio: () => 0, get cang() { return cang; }, play, hit, watch, sup, leave, wake, S, cfg, wire, got: log, log: 0, get ctx() { return ac; }, set quiet(v) { quiet = v; },
     step(d) { cfg.vol = clamp(cfg.vol + d * 10, 0, 100); cfg.mute = 0; save(); apply(); play('chot', { v: .8 }); }, get volume() { return cfg.mute ? 'TẮT' : cfg.vol + '%'; },
     stepNhac(d) { cfg.nhac = clamp(cfg.nhac + d * 10, 0, 100); save(); if (nhacG) nhacG.gain.setTargetAtTime(toNhac(), ac.currentTime, .05); if (dangNhac && dangNhac.a) dangNhac.a.volume = Math.min(1, toNhac() * level()); if (!cfg.nhac && dangNhac) { const m = muonNhac; muonNhac = null; phatNhac(); muonNhac = m; } else phatNhac(); }, get nhacTo() { return cfg.nhac ? cfg.nhac + '%' : 'TẮT'; },
     fans() { cfg.crowd = cfg.crowd ? 0 : 1; save(); if (canhG) canhG.gain.setTargetAtTime(cfg.crowd ? .55 : 0, ac.currentTime, .1); if (cfg.crowd) play('vo', { v: .8, p: .5 }); }, mute() { cfg.mute = cfg.mute ? 0 : 1; save(); apply(); return cfg.mute; },

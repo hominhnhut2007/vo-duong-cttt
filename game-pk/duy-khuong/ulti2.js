@@ -9,7 +9,7 @@ const UL = {
   tu: { troi: 20, bau: 34, gong: 40, keo: 56, cach: 78, het: 90 }, // pha 2: trồi lên, tay tới bụng, gồng, kéo cửa, "cạch", hết pha
   chon: { max: 120, may: [34, 58], chot: 40 },            // pha 3: tối đa cho người, khoảng máy đấu tự chốt, vũ khí bay ra tay và cửa đóng lại
   dao: { da: 26, dam: 34, dung: 12, roc: 62, chem: 78, nhip: [10, 9, 8, 7, 7, 6, 6, 5, 5, 4, 4, 4], treo: 166, no: 182, bo: 200, cham: 208, het: 250 }, // dung: khựng lúc đâm; treo: im một nhịp, vết chém còn treo; no: mọi vết cùng nổ; bo: bổ xuống
-  loa: { dua: 18, hit: 44, het_: 52, nhanh: 15.5, tan: 40, thu: 34 }, // nhanh: sóng chạy mấy px mỗi khung, tới người địch thì mới trúng; tan: tan hết trong bao lâu; thu: hạ loa
+  loa: { dua: 18, hit: 44, noi: 48, di: 73, het_: 100, nhanh: 15.5, tan: 40, thu: 34 }, // noi, di: lúc giọng bắt đầu nói "chết", rồi "đi"; het_: nói xong thì nổ. nhanh: sóng chạy mấy px mỗi khung, tới người địch thì mới trúng; tan: tan hết trong bao lâu; thu: hạ loa
   nhan: { tu: 26, nen: 118, cam: 138, ban: 148, tat: 196, het: 216, nhip: [38, 54, 68, 80, 91, 101, 110] }, // nhip: các nhịp dồn lực; nen: ép lại; cam: im bặt; ban: bắn
   ket: { im: 14, tu: 44, quy: 66, guc: 84, vo: 126, thu: 42, het: 176 }, // pha 5: tính từ lúc đòn xong. vo: lãnh địa bắt đầu thu lại, thu: thu trong bao nhiêu khung. tu: chỉ loa (hạt tụ lại)
   mau: 396                                                // tổng sát thương gốc, ba món bằng nhau
@@ -118,8 +118,9 @@ const choMon = (u, i) => [me.x + (i - 1) * 31, GY - TU.cao + (TU.tren + TU.duoi)
 /* ---------- tiếng riêng, tạo bằng WebAudio trên cùng một đường ra với game ---------- */
 const imLang = () => !window.AM || typeof stats !== 'undefined' && stats;
 const keu = (n, v = .8, p = 1, x = 400) => { if (!imLang()) AM.play(n, { v, p, x }); };
+const loaAm = (n, v, x) => { if (!imLang() && !(AM.ghi && !AM.ghi.thu)) LOA_AM(n, v, x); }, im = (f, giu, mo) => { if (!imLang() && AM.uTai && !(AM.ghi && !AM.ghi.thu)) { AM.uTai(f, giu, mo); AM.nep(.12, giu); } }; // im: các tiếng khác và nhạc lùi xuống
 function tieng(n) {
-  if (imLang() || AM.ghi) return; const c = AM.ctx; if (!c || c.state !== 'running') return; const t = c.currentTime, ra = c.destination;
+  if (imLang() || AM.ghi && !AM.ghi.thu) return; const c = AM.ctx; if (!c || c.state !== 'running') return; const t = c.currentTime, ra = c.destination;
   const vo = (v, at, len, d = 0) => { const k = c.createGain(); k.gain.setValueAtTime(.0001, t + d); k.gain.linearRampToValueAtTime(v, t + d + at); k.gain.exponentialRampToValueAtTime(.0001, t + d + at + len); k.connect(ra); return k; };
   const o = (type, f, to, len, d = 0) => { const s = c.createOscillator(); s.type = type; s.frequency.setValueAtTime(f, t + d); s.connect(to); s.start(t + d); s.stop(t + d + len); return s; };
   const xi = (loai, f, q, to, len, d = 0) => { const b = c.createBuffer(1, c.sampleRate * len | 0, c.sampleRate), z = b.getChannelData(0); for (let i = 0; i < z.length; i++) z[i] = Math.random() * 2 - 1; const s = c.createBufferSource(), l = c.createBiquadFilter(); s.buffer = b; l.type = loai; l.frequency.value = f; l.Q.value = q; s.connect(l).connect(to); s.start(t + d); return l; };
@@ -129,7 +130,6 @@ function tieng(n) {
   if (n === 'cach') { xi('highpass', 2400, .7, vo(.6, .001, .035), .06); xi('bandpass', 900, 2, vo(.7, .001, .06, .035), .1, .035); const s = o('triangle', 190, vo(.8, .002, .13, .03), .2, .03); s.frequency.exponentialRampToValueAtTime(70, t + .16); }
   if (n === 'dao') { for (const [f, v, l] of [[1710, .16, .9], [2630, .13, .7], [4120, .09, .5], [5480, .05, .3]]) o('sine', f, vo(v, .002, l), l + .05); xi('bandpass', 5200, 1.2, vo(.4, .01, .22), .3).frequency.exponentialRampToValueAtTime(1500, t + .25); }
   if (n === 'loa') { const s = o('sine', 760, vo(.16, .09, .28), .42); s.frequency.exponentialRampToValueAtTime(2300, t + .3); xi('highpass', 3000, .5, vo(.14, .002, .05), .1); } // loa hú
-  if (n === 'het') { const w = c.createWaveShaper(), K = new Float32Array(257); for (let i = 0; i < 257; i++) K[i] = Math.tanh((i / 128 - 1) * 7); w.curve = K; const l = c.createBiquadFilter(); l.type = 'bandpass'; l.frequency.setValueAtTime(900, t); l.frequency.linearRampToValueAtTime(1700, t + .16); l.frequency.linearRampToValueAtTime(700, t + .8); l.Q.value = 1.1; w.connect(l).connect(vo(.75, .02, .85)); for (const f of [118, 121, 178, 239]) { const s = o('sawtooth', f, w, .9); s.frequency.linearRampToValueAtTime(f * 1.35, t + .14); s.frequency.exponentialRampToValueAtTime(f * .72, t + .85); } }
   if (n === 'nhan') for (const [f, v, d] of [[1046, .16, 0], [1568, .13, .05], [2093, .1, .1], [3136, .07, .16]]) o('sine', f, vo(v, .004, 1.1, d), 1.2, d);
 }
 
@@ -347,15 +347,16 @@ const LOA = {
   buoc(u, k) {
     const C = u.C, f = u.f, X = u.xE;
     if (k < C.dua) { dang(D_.loaLen, .2); u.gocLoa = lerp(u.gocLoa ?? .5, 0, .2); nhin(u, me.x + f * 30, 286, 1.42); if (k === 8) tieng('loa'); }
-    else if (k < C.hit) { const z = (k - C.dua) / (C.hit - C.dua); dang(D_.hit, .07 + z * .08); u.gocLoa = lerp(u.gocLoa, -.16, .12); nhin(u, me.x + f * 14, 296, 1.42 + z * .3, .08); if (k === C.dua + 2) keu('hut', .9, .8); if (k === C.hit - 4) keu('tim', .8); } // hít: chậm rãi, người căng dần
-    else if (k < C.het_) { dang(D_.hit, .2); if (k > C.het_ - 4) dang(D_.het, .4); }
-    else { if (k === C.het_) { u.loe = 5; giat(u, 44); tieng('het'); keu('gamquy', 1, 1.1); keu('bum', .9, 1.1); } dang(k < C.tan ? D_.het : D_.loaXuong, k < C.tan ? .5 : .1); if (k < C.tan) { u.gocLoa = lerp(u.gocLoa, 0, .4) + (noise(k) - .5) * .05; me.x -= f * Math.max(0, 1.6 - (k - C.het_) * .06); if (k < C.tan - 10) giat(u, 16); } else u.gocLoa = lerp(u.gocLoa, .55, .1); nhin(u, k < C.tan ? (me.x + X) / 2 : lerp(me.x, X, .5), 236, k < C.tan ? 1.02 : 1.12, .16);
+    else if (k < C.hit) { const z = (k - C.dua) / (C.hit - C.dua); dang(D_.hit, .07 + z * .08); u.gocLoa = lerp(u.gocLoa, -.16, .12); nhin(u, me.x + f * 14, 296, 1.42 + z * .3, .08); if (k === C.dua + 1) loaAm('hit', .75, me.x); if (k === C.hit - 9) im(70, 1.02, .06); } // hít: chậm rãi, người căng dần
+    else if (k < C.het_) { // im bặt, chỉ còn giọng nói qua loa: mỗi tiếng một nhịp giật nhẹ, khung hình tối và siết dần
+      if (k === C.noi) loaAm('noi', 1.5, me.x); const n = k >= C.di ? k - C.di : k - C.noi, nhan = n >= 0 ? Math.exp(-n / 9) : 0; dang(k < C.noi ? D_.hit : D_.het, k < C.noi ? .2 : .1 + nhan * .12); u.gocLoa = lerp(u.gocLoa, k < C.noi ? -.1 : (noise(k) - .5) * .09 * nhan, .3); u.toi = lerp(u.toi, .8, .08); if (n === 0) giat(u, 5); nhin(u, me.x + f * 24, 292, 1.72 + (k - C.hit) * .0035, .07); }
+    else { if (k === C.het_) { u.loe = 5; giat(u, 44); u.toi = 0; loaAm('no', 1.25, me.x); loaAm('dk', 1.15, me.x); keu('gamquy', .8, 1.1); } dang(k < C.tan ? D_.het : D_.loaXuong, k < C.tan ? .5 : .1); if (k < C.tan) { u.gocLoa = lerp(u.gocLoa, 0, .4) + (noise(k) - .5) * .05; me.x -= f * Math.max(0, 1.6 - (k - C.het_) * .06); if (k < C.tan - 10) giat(u, 16); } else u.gocLoa = lerp(u.gocLoa, .55, .1); nhin(u, k < C.tan ? (me.x + X) / 2 : lerp(me.x, X, .5), 236, k < C.tan ? 1.02 : 1.12, .16);
       if (k > C.het_ && k < C.toi + 16 && (k - C.het_) % 4 === 1) { const x = me.x + f * (70 + (k - C.het_) * C.nhanh); if (x > -60 && x < 860) { crack(x, (k & 7) === 1 ? 1 : 0); dust(x, GY, 7, f, 11); if ((k & 7) === 1) debris(x, GY - 4, 4, '#4a3f5e'); } if ((k - C.het_) % 12 === 1) keu('n_dat', .7, 1, x); } }
-    if (k === C.toi) { u.dich.snap = 1; u.cho = 0; danh(u, 60); giat(u, 26); keu('n_hu', 1); keu('rac', .8); u.dich.chup = 1; } if (k > C.toi && k < C.tan) { u.tan = (k - C.toi) / (C.tan - C.toi); if ((k - C.toi) % 6 === 0) danh(u, 16); } if (k === C.tan) { danh(u, 240 + Math.max(0, 96 - 16 * Math.floor((C.tan - C.toi - 1) / 6)), 1); u.tan = 1; } if (k > C.toi) u.dich.an = u.hat || (typeof stats !== 'undefined' && stats) ? 1 : 0;
+    if (k === C.toi) { u.dich.snap = 1; u.cho = 0; danh(u, 60); giat(u, 26); loaAm('trung', 1.1, X); u.dich.chup = 1; } if (k === C.toi + 4) loaAm('tan', .5, X); if (k === C.toi + 14) { im(480, 2, 1.1); loaAm('u', .3); } if (k > C.toi && k < C.tan) { u.tan = (k - C.toi) / (C.tan - C.toi); if ((k - C.toi) % 6 === 0) danh(u, 16); } if (k === C.tan) { danh(u, 240 + Math.max(0, 96 - 16 * Math.floor((C.tan - C.toi - 1) / 6)), 1); u.tan = 1; } if (k > C.toi) u.dich.an = u.hat || (typeof stats !== 'undefined' && stats) ? 1 : 0;
   },
-  sau(u, k) { if (k >= UL.loa.dua && k < UL.loa.het_) { const [x, y] = LOA.mieng(), z = (k - UL.loa.dua) / (UL.loa.het_ - UL.loa.dua); lr(q => { for (let i = 0; i < 30; i++) { const v = (k * .045 + noise(i + 7)) % 1, a = (noise(i) - .5) * 2.1, d = (1 - v) * 230 + 14, dx = Math.cos(a) * d * me.face, dy = Math.sin(a) * d; cutLine(q, x + dx, y + dy, 12 + (1 - v) * 26, 2.4 * z + .6, Math.atan2(dy, dx), LILA[1 + i % 3]); } }); } }, // không khí bị hút vào miệng loa
+  sau(u, k) { if (k >= UL.loa.dua && k < UL.loa.noi) { const [x, y] = LOA.mieng(), z = (k - UL.loa.dua) / (UL.loa.noi - UL.loa.dua); lr(q => { for (let i = 0; i < 30; i++) { const v = (k * .045 + noise(i + 7)) % 1, a = (noise(i) - .5) * 2.1, d = (1 - v) * 230 + 14, dx = Math.cos(a) * d * me.face, dy = Math.sin(a) * d; cutLine(q, x + dx, y + dy, 12 + (1 - v) * 26, 2.4 * z + .6, Math.atan2(dy, dx), LILA[1 + i % 3]); } }); } }, // không khí bị hút vào miệng loa
   truoc(u, k) {
-    const C = u.C, f = u.f, n = k - C.het_; if (n >= 0 && n < 62) { const [x, y] = LOA.mieng(); lr(q => {
+    const C = u.C, f = u.f, n = k - C.het_; if (k >= C.noi && n < 0) { const [x, y] = LOA.mieng(); lr(q => { for (const s of [C.noi + 3, C.di + 2]) for (let i = 0; i < 3; i++) { const m = k - s - i * 5; if (m < 0 || m > 20) continue; const e = m / 20; q.globalAlpha = (1 - e) * .8; q.strokeStyle = LILA[i % 2 ? 1 : 0]; q.lineWidth = 2.6 * (1 - e) + .8; q.beginPath(); q.ellipse(x + f * (4 + m * 3.4), y, 3 + m * .5, 8 + m * 1.9, 0, f > 0 ? -1.3 : 1.84, f > 0 ? 1.3 : 4.44); q.stroke(); } q.globalAlpha = 1; }); } /* gợn sóng nhỏ theo từng tiếng nói */ if (n >= 0 && n < 62) { const [x, y] = LOA.mieng(); lr(q => {
       for (let i = 0; i < 9; i++) { const m = n - i * 4.4; if (m < 0) continue; const X = x + f * m * C.nhanh, h = 34 + m * 7.2, al = clamp(1 - m / 58, 0, 1); if (al <= 0) continue; q.globalAlpha = al; for (const [c, w, d] of [['#43207f', 19, 7], ['#b57bff', 10, 2], ['#ffffff', 4, 0]]) { q.strokeStyle = c; q.lineWidth = w * al + 1; q.beginPath(); q.ellipse(X - f * d, y, 12 + m * .9, h, 0, f > 0 ? -1.5 : 1.64, f > 0 ? 1.5 : 4.64); q.stroke(); } } q.globalAlpha = 1;
       for (let i = 0; i < 34; i++) { const v = (n * .05 + noise(i)) % 1, X = x + f * (20 + v * 760), Y = y + (noise(i + 5) - .5) * (60 + v * 330); if (n < 54) cutLine(q, X, Y, 34 + v * 40, 2.6 * (1 - v) + 1, (Y - y) / 900 * f, LILA[i % 3]); }
       if (n < 7) for (const [r, c] of [[1.3, '#b57bff'], [.8, '#ffffff']]) dot2(q, x + f * 16, y, (34 - n * 4) * r, c); });
@@ -459,7 +460,7 @@ const sang = (u, p) => { u.pha = p; u.k = 0; };
 function ultStep() {
   if (ult.kind === 'void') return voidStep(); // Không: tuyệt kỹ dạng 1 (kiem.js)
   const u = ult, E = u.E, f = u.f; u.t++; const k = u.k++; u.rung *= .84; if (u.rung < .6) u.rung = 0; if (u.loe) u.loe--; if (u.muc) u.muc--; u.nghieng *= .8; u.dap *= .8; if (u.doi) u.doi--; E.hurtT = 0; me.hurtT = 0;
-  if (u.pha === 'mo') {
+  if (u.pha === 'mo') { if (k === 1 && !imLang()) LOA_AM.nap();
     const C = UL.mo; if (k === 0) { keu('oan', .9); keu('tim', .9); u.rung = 0; } const z = ease(clamp(k / C.lan, 0, 1));
     dang({ ...(k < C.lan ? D_.an : D_.an2), grow: 1 - ease(clamp((k - 4) / 22, 0, 1)) }, k < C.lan ? .2 : .16); nhin(u, me.x, 268, 1.62 - .34 * ease(clamp((k - C.lan) / 50, 0, 1)), .11);
     if (k === C.lan) { keu('gong', 1); keu('n_hu', .9); u.loe = 3; giat(u, 22); } if (k > C.lan && k < C.phu) { giat(u, 5); if ((k - C.lan) % 16 === 4) keu('hut', .5, .7); } if (k === C.phu) keu('bum', .7, .8);
