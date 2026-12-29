@@ -51,8 +51,7 @@ const BOPHIM = (() => {
       hurt(a, [d / (B.hs[a.form - 1] || 1), o.range || 9999, o.kb || 0, o.kind || 0, 1], o.tag || 0, 1);
       a.face = f; const ok = a.landed; a.landed = l || ok; return ok;
     },
-    AOE: 1e4, // bán kính trúng lớn nhất, dau/arena.js đặt lại theo luật
-    gan: (x, w, h = 170, v = foe()) => Math.abs(v.x - x) < Math.min(w, B.AOE) && (v.alt || 0) < h && v.hp > 0,
+    gan: (x, w, h = 170, v = foe()) => Math.abs(v.x - x) < w && (v.alt || 0) < h && v.hp > 0,
 
     /* giữ người lơ lửng trong n khung khi còn đang ra chiêu */
     treo(a, n, vy = .42) { const an = a.an; add(n, () => { }, () => { if (a.an === an && a.alt > 0) a.vy = vy; }); },
@@ -117,7 +116,7 @@ const BOPHIM = (() => {
     /* giữ địch trong dáng trúng đòn khi đang bị trói, bị cuốn */
     giu(v) { if (v.hp > 0 && !['hit', 'lose', 'win'].includes(v.an)) v.play('hit'); v.vy = 0; },
     /* tên tuyệt chiêu đóng xuống giữa màn */
-    ten(s, c1, c2) { add(54, t => { const k = t < 7 ? 1 + (1 - t / 7) ** 2 * 1.8 : 1, A = g.globalAlpha; g.save(); g.globalAlpha = A * Math.min(1, t / 4, (54 - t) / 9); g.translate(400 + (t > 6 && t < 14 ? (t % 2 ? 3 : -3) : 0), 118); g.transform(k, 0, -.12 * k, k, 0, 0); g.textAlign = 'center'; g.lineJoin = 'round'; g.font = '900 46px "Arial Black","Segoe UI",sans-serif'; for (const [w, c] of [[15, '#0c0714'], [7, c2]]) { g.lineWidth = w; g.strokeStyle = c; g.strokeText(s, 0, 0); } g.fillStyle = c1; g.fillText(s, 0, 0); g.restore(); }); fx[fx.length - 1].rong = 1; },
+    ten(s, c1, c2) { add(54, t => { const k = t < 7 ? 1 + (1 - t / 7) ** 2 * 1.8 : 1, A = g.globalAlpha; g.save(); g.globalAlpha = A * Math.min(1, t / 4, (54 - t) / 9); g.translate(400 + (t > 6 && t < 14 ? (t % 2 ? 3 : -3) : 0), 118); g.transform(k, 0, -.12 * k, k, 0, 0); g.textAlign = 'center'; g.lineJoin = 'round'; g.font = '900 46px "Arial Black","Segoe UI",sans-serif'; for (const [w, c] of [[15, '#0c0714'], [7, c2]]) { g.lineWidth = w; g.strokeStyle = c; g.strokeText(s, 0, 0); } g.fillStyle = c1; g.fillText(s, 0, 0); g.restore(); }); },
 
     /* nhấn phím chiêu. K: phím nào đang giữ {W, S, J, K}; act, jump: hàm ra chiêu và nhảy của nơi gọi */
     nut(k, K, act, jump) {
@@ -199,7 +198,7 @@ const BOPHIM = (() => {
   /* vụ nổ mới (shared/no.js): thay phần vẽ của blast(), no(), dome() cho mọi nhân vật; đòn nhóm J vẫn gọn như cũ vì các lớp thay() bên dưới bọc ngoài */
   if (window.NO) {
     const dangNo = () => me.form === 2 && (typeof isAdam === 'function' && isAdam() || typeof HINH !== 'undefined' && HINH) ? 3 : me.form; // Gia Tuấn dạng 2 có hai giấc mơ: siêu nhân (2) và Adam (3)
-    const cuNo = B.no, M = B.vuNo = window.NO.gan({ g: () => g, add: (...a) => add(...a), T: () => T, cuoi: () => fx[fx.length - 1], id: () => B.id, form: () => dangNo(), canh: () => !!(ult || cut), pal: typeof PAL !== 'undefined' ? PAL : null,
+    const cuNo = B.no, M = B.vuNo = window.NO.gan({ g: () => g, add: (...a) => add(...a), T: () => T, id: () => B.id, form: () => dangNo(), pal: typeof PAL !== 'undefined' ? PAL : null,
       rung(R, x, y, o, P) { shake = Math.max(shake, clamp(R / 5, 12, 42) | 0); punch(clamp(R / 1300, .05, .18), 20, x, y); if (R >= 140 && !o.im && typeof inv === 'function') inv(3); if (typeof burstFx === 'function') thud(clamp(R / 140, .5, 1)); if (!o.air && !o.dy) { crack(x, true, typeof burstFx === 'function' ? P[2] : undefined) } } });
     if (typeof debris === 'function') { const cu = debris; debris = (x, ...a) => { if (!M.vua(x)) cu(x, ...a); }; } // vụ nổ đã có mảnh văng riêng
     B.no = (x, k, c1 = '#dff2ff', c2 = '#3a78c0', o) => { shake = Math.max(shake, 8 + 12 * k); punch(.03 + .04 * k, 10, x, GY - 40); crack(x, k > .7); M.dat(x, k, c1, c2, o); };

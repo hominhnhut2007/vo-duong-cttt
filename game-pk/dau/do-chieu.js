@@ -1,10 +1,10 @@
 /* Đo mọi chiêu của mọi nhân vật cho máy cao thủ (cao-thu.js đọc kết quả trong bang-chieu.js).
  * Sửa hay thêm chiêu xong thì đo lại: mở sân đấu, dán vào console: await import('./do-chieu.js')
  * Mỗi nhân vật chừng 20 giây, xong tự chép nội dung mới của bang-chieu.js vào window.BANG_MOI. Chỉ đo vài người: đặt window.CHI = ['nhiem'] trước, người khác giữ số cũ. Chỉ đo chiêu, giữ combo cũ: window.GIU_COMBO = 1. Đo xong tải lại trang.
- * Mỗi chiêu: a sát thương ở từng khoảng cách XAS (0-9, 9 là đủ; j1 tính cả chuỗi J, nhưng chỉ ở chỗ nhát đầu với tới), d sát thương trên thanh 1000 máu, t khung trúng lúc sát và lúc xa, l khung trúng cuối, e chiêu dài bao nhiêu khung,
+ * Mỗi chiêu: a sát thương ở từng khoảng cách XAS (0-9, 9 là đủ; j1 tính cả chuỗi J, nhưng chỉ ở chỗ nhát đầu với tới), d sát thương trên thanh 1000 máu, t khung trúng lúc sát và lúc cách 250, l khung trúng cuối, e chiêu dài bao nhiêu khung,
  *   g phần sát thương còn lại khi địch thủ (%), j như a khi địch đang nhảy (4 khoảng XAJ), f [f1, f2] còn bao nhiêu khung ưu thế sau đòn khi địch ở dạng 1 và dạng 2 (có giáp), v năng lượng tốn, p lãi khi dùng để đáp trả một chuỗi J, b: 1 là đòn đã ra vẫn bay tới dù người đánh bị cắt ngang (đạn, bẫy)
  * combo: [chuỗi phím, sát thương, năng lượng]: chuỗi địch không kịp hồi giữa chừng. c1: địch dạng 1, c2: địch dạng 2 */
-const XAS = [40, 70, 100, 130, 160, 190, 220, 250, 300], XAJ = [60, 120, 180, 240], DAU = ['hit', 'launch', 'down', 'stun', 'lose'], veKhung = requestAnimationFrame, rnd0 = Math.random, nghi = () => new Promise(r => setTimeout(r));
+const XAS = [40, 70, 100, 130, 160, 190, 220, 250, 300, 420, 540], XAJ = [60, 120, 180, 240], DAU = ['hit', 'launch', 'down', 'stun', 'lose'], veKhung = requestAnimationFrame, rnd0 = Math.random, nghi = () => new Promise(r => setTimeout(r));
 window.requestAnimationFrame = () => 1;
 const dem = s => { let q = s; Math.random = () => ((q = (q * 16807 + 11) % 2147483647) / 2147483647); };
 function bay(dang, xa, o) { // dựng thế: hai người cách nhau xa px. spawn() luôn đưa về dạng 1 nên phải đặt dạng sau đó
@@ -58,7 +58,7 @@ for (const id of window.CHI || Object.keys(CHARS)) {
     for (const n of L) {
       const c = n === 'j1' ? ['j1', 'j2', 'j3', 'j4', 'j5'].filter(q => S[q]) : [n], K = n === 'j1' ? ['j1'] : c, X = XAS.map(x => { const r = chay(dang, c, x); if (n !== 'j1') return r; const m = chay(dang, K, x); return m.t < 0 ? { ...r, d: 0, t: -1 } : { ...r, t: m.t }; }), d = Math.max(...X.map(r => r.d)), hit = X.filter(r => r.t >= 0), r2 = chay(dang, c, 70, { dich: 2 }), dap = chay(dang, K, 70, { danh: 1 });
       const G = chay(dang, c, 80, { thu: 1 }), J = XAJ.map(x => chay(dang, K, x, { nhay: 1 }).d), h = hit[0] || X[1], xh = XAS[Math.max(X.indexOf(h), X.findIndex((r, i) => XAS[i] >= 130 && r.t >= 0))], th = X[XAS.indexOf(xh)].t, cat = th > 4 ? chay(dang, K, xh, { cat: th - 2 }).d : 0;
-      D.m[n] = { a: d ? so(X.map(r => r.d), d) : '000000000', d: Math.round(d), t: hit.length ? [h.t, hit[hit.length - 1].t] : [99, 99], l: h.l, e: h.e, g: d ? Math.round(100 * G.d / d) : 0, j: d ? so(J, d) : '0000', f: [h.hoi - h.e, r2.t < 0 ? -99 : r2.hoi - r2.e], v: Math.round(h.v), p: Math.round(dap.d - dap.mat), b: d && cat > d * .1 ? 1 : 0 };
+      D.m[n] = { a: d ? so(X.map(r => r.d), d) : '0'.repeat(XAS.length), d: Math.round(d), t: hit.length ? [h.t, (X.slice(0, XAS.indexOf(250) + 1).filter(r => r.t >= 0).pop() || h).t] : [99, 99], l: h.l, e: h.e, g: d ? Math.round(100 * G.d / d) : 0, j: d ? so(J, d) : '0000', f: [h.hoi - h.e, r2.t < 0 ? -99 : r2.hoi - r2.e], v: Math.round(h.v), p: Math.round(dap.d - dap.mat), b: d && cat > d * .1 ? 1 : 0 };
       await nghi();
     }
     if (window.GIU_COMBO && cu[id + dang]) { D.c1 = cu[id + dang].c1; D.c2 = cu[id + dang].c2; continue; }

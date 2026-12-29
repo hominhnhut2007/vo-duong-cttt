@@ -110,7 +110,7 @@ KIT.swords = a => { // mười hai thanh kiếm hồn xoè sau lưng, lần lư�
       for (const s of S) if (s.st === 1) { const tx = v.x, ty = GY - v.alt - 62 + (s.i % 4 - 1.5) * 16, dx = tx - s.x, dy = ty - s.y, L = Math.hypot(dx, dy), sp = 34; s.vx = dx / L * sp; s.vy = dy / L * sp; s.d = Math.atan2(dx, dy) / R; if (L <= sp + 6) { s.st = 2; s.ox = -s.vx * .7 + rnd(-6, 6); s.oy = (s.i % 4 - 1.5) * 16 - s.vy * .5; stuck++; const down = v.an === 'down'; QUIET = 1; hurtAt(a, [15, 900, 0], v.x - 40 * Math.sign(s.vx || 1), down); QUIET = 0; sparks(tx, ty, '#cfeaff', 7); shake = Math.max(shake, 5); } else { s.x += s.vx; s.y += s.vy; } }
       if (!boom && t > 40 && S.every(s => s.st === 2) && t >= 78) { boom = t; flash = 14; shake = 32; punch(.14, 22, v.x, GY - 70); hurt(a, [120, 9999, 16, 'launch', 1], 0, 1); crack(v.x, 1); blast(v.x, GY - 70, 185, PAL.kiem, { up: 1 }); } });
 };
-function hurtAt(a, spec, x, otg) { const kx = a.x, kf = a.face, v = foe(a); a.x = x; a.that = kx; a.face = v.x >= x ? 1 : -1; hurt(a, spec, 0, otg); a.that = undefined; a.x = kx; a.face = kf; }
+function hurtAt(a, spec, x, otg) { const kx = a.x, kf = a.face, v = foe(a); a.x = x; a.face = v.x >= x ? 1 : -1; hurt(a, spec, 0, otg); a.x = kx; a.face = kf; }
 
 /* ---------- đỡ đúng lúc: gạt kiếm rồi chém trả ---------- */
 const PARRY = 10; // số khung đầu của thế thủ tính là đỡ hoàn hảo

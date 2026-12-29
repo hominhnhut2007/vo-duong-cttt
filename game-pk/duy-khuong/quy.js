@@ -63,7 +63,7 @@
     const ve = part => t => { if (e <= .02) return; const cy = GY - 125 * S + (1 - e) * 340; g.save(); g.beginPath(); g.rect(-400, -400, W + 800, GY + 402); g.clip(); const dy = (1 - e) * 340, q = p(); q.t = q.t.map(([m, n, k, z]) => [m, n - dy / S * SP, k, z]); bong(x, cy, f, S, q, .95, part); g.restore(); };
     add(86, t => vung(x, 122 * Math.min(1, t / 10) * Math.min(1, (86 - t) / 12), t), null, 1); add(86, ve(), null, 1); add(86, t => { if (bat && !tan) ve('front')(t); });
     add(86, () => { }, t => {
-      if (!tan && t < 58 && !con(a, 'wu')) { tan = t; } if (t < 10 && v.hp > 0 && Math.abs(v.x - x) < 160) x += clamp(v.x - x, -5, 5);
+      if (!tan && t < 58 && !con(a, 'wu')) { tan = t; } if (t < 10 && v.hp > 0 && Math.abs(v.x - x) < 200) x += clamp(v.x - x, -5, 5);
       if (t === 9) { shake = 7; dust(x, GY, 12, 0, 9); } if (t >= 9 && !tan && t < 66) e = Math.min(1, e + .16); if (tan || t >= 68) { e = Math.max(0, e - .11); ro = Math.max(0, ro - .1); return; }
       if (t >= 16 && t < 20) { hw = lerp(hw, 34, .55); ro = .7; }
       if (t === 19) { bat = gan(x, 92, 170, v) && trung(a, 30, { tu: x }) ? 1 : 0; hw = 34; if (!bat) return; shake = 6; } if (!bat) { if (t > 19) hw = 40; return; }

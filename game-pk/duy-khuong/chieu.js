@@ -43,7 +43,7 @@
   them(2, {
     goi: { n: 'Tay Quỷ', k: [
       [9, P(A2, 'j3', 0, { x: 0 }), { fn(a) {
-        const f = a.face, x = nguc()[0], flip = Math.floor(T / 48) % 2 ? 1 : -1, y0 = GY + (flip > 0 ? -150 : -46), kx = -f * 104, kieu = flip > 0 ? 1 : 0;
+        const f = a.face, x = clamp(nguc()[0], a.x - 340, a.x + 340), flip = Math.floor(T / 48) % 2 ? 1 : -1, y0 = GY + (flip > 0 ? -150 : -46), kx = -f * 104, kieu = flip > 0 ? 1 : 0;
         add(38, t => { const m = Math.min(1, t / 5) * Math.min(1, (38 - t) / 7); if (m <= 0) return; kheBong(x + kx, y0, Math.atan2(GY - 74 - y0, -kx), m * .9, t);
           if (t > 15) { const v = t - 16, u = v < 7 ? ease(clamp((v - 1) / 6, 0, 1)) : 1 - ease(clamp((v - 9) / 11, 0, 1)), s = clamp((v - 3) / 6, 0, 1); tayKhe(x + kx, y0, x + f * 8, GY - 74 + lerp(-flip * 34, flip * 26, s), u, 1.05, .96, kieu); }
         }, t => { if (t === 21 && !over && gan(x, 70)) trung(a, 100, { tu: x + kx }); }, 1);

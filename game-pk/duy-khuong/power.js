@@ -68,7 +68,7 @@ function ghosts(a) {
 /* ---------- dùng chung cho các chiêu ---------- */
 const foe = a => a === me ? dm : me;
 function hitFrom(a, spec, tag, fx0) { // đòn xuất phát từ điểm fx0 (đạn, bản sao), quay mặt về phía địch
-  const v = foe(a), kx = a.x, kf = a.face; a.x = fx0; a.that = kx; a.face = v.x >= fx0 ? 1 : -1; hurt(a, spec, tag); a.that = undefined; a.x = kx; a.face = kf;
+  const v = foe(a), kx = a.x, kf = a.face; a.x = fx0; a.face = v.x >= fx0 ? 1 : -1; hurt(a, spec, tag); a.x = kx; a.face = kf;
 }
 const SYN = { kw: '#ff7ab6', fn: '#a9dc76', str: '#ffd866', num: '#ab9df2', op: '#9fd0ff' };
 function codeTok(x, y, s, col = SYN.op, k = 1) { // một mẩu code bay: nền editor tối, chữ tô màu cú pháp

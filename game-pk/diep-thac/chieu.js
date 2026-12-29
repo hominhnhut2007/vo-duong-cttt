@@ -74,7 +74,7 @@
     goi: { n: 'Cá Con Đớp', k: [
       [8, P(A2, 'j3', 0, { x: 0 })],
       [10, P(A2, 'j3', 1, { x: 0 }), { fn(a) {
-        const x0 = a.x + 20 * a.face, x1 = nguc()[0], f = Math.sign(x1 - x0) || 1; splash(x0, 6, .6);
+        const x0 = a.x + 20 * a.face, x1 = clamp(nguc()[0], a.x - 300, a.x + 300), f = Math.sign(x1 - x0) || 1; splash(x0, 6, .6);
         add(26, t => {
           const u = t / 26, x = lerp(x0, x1 + 50 * f, u), y = GY - Math.sin(u * Math.PI) * 140;
           g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(f, 1); g.rotate((u - .5) * 1.8);

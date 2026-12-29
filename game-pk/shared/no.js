@@ -2,7 +2,7 @@
  *   NO.gan(API) -> { blast(x, y, R, P, o), dat(x, k, c1, c2) }   API: các hàm vẽ và rung của nhân vật
  * Thân vụ nổ là một trường nhiệt thật: vài chục cuộn khí bung ra, nguội dần, bốc lên; mỗi ô 2 px tô theo nhiệt độ (trắng, vàng, cam, khói) có khối sáng tối và tan lỗ chỗ.
  * kieu quyết định chất nổ, xem KIEU: lua (lửa, khói), hu (hút vào rồi bung), set (điện), bang (băng), nuoc, loi (khối lỗi), khoi (khối rubik), hoa, sao, nang (mặt trời), dat (đất cát), muc (mực), kim (kim loại), nam (nấm hạt nhân).
- * Chỉ để nhìn: không đụng sát thương, không gọi Math.random (lệch số ngẫu nhiên là lệch trận online), và chỉ tính khi được vẽ. Cỡ vẽ không vượt vùng trúng 160 px, trừ cảnh ultimate. */
+ * Chỉ để nhìn: không đụng sát thương, không gọi Math.random (lệch số ngẫu nhiên là lệch trận online), và chỉ tính khi được vẽ. */
 window.NO = (() => {
   const W = 800, H = 450, GY = 412, HW = W / 2, HH = H / 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, ease = k => 1 - (1 - k) ** 3;
   const LC = document.createElement('canvas'); LC.width = HW; LC.height = HH; const L = LC.getContext('2d'); // lớp nửa độ phân giải, cùng cỡ điểm ảnh với hiệu ứng cũ
@@ -57,21 +57,21 @@ window.NO = (() => {
     if (!DEN || DEN.length < w * h) { DEN = new Float32Array(w * h); NHI = new Float32Array(w * h); } const n = w * h; DEN.fill(0, 0, n); NHI.fill(0, 0, n);
     const Lf = e.L - e.h0; let co = 0;
     for (const b of e.B) {
-      const q = t - b.w; if (q < 0) continue; const gia = q / ((Lf - b.w + e.h0) * b.song); if (gia >= 1) continue; const u = 1 - Math.exp(-q * .3), ep = !e.bien ? 1 : b.ox + b.dx < 0 ? clamp((x - e.bien[0] - 8) / (R * 1.08), .3, 1) : clamp((e.bien[1] - x - 8) / (R * 1.08), .3, 1), z = b.z * (.5 + .5 * ep) * (.3 + .7 * Math.min(1, u * 1.3) + gia * .3) * (1 - Math.max(0, (gia - .5) / .5) ** 2); if (z < 2) continue;
+      const q = t - b.w; if (q < 0) continue; const gia = q / ((Lf - b.w + e.h0) * b.song); if (gia >= 1) continue; const u = 1 - Math.exp(-q * .3), z = b.z * (.3 + .7 * Math.min(1, u * 1.3) + gia * .3) * (1 - Math.max(0, (gia - .5) / .5) ** 2); if (z < 2) continue;
       const nh = Math.max(0, b.nong - (q * .036 + (K.khoi > .7 ? Math.max(0, q - 9) * .03 : 0))); if (nh < .32 && K.khoi < .5 && gia > .45 + K.khoi) continue;
       const cx = (x + (b.ox + b.dx * u + b.l * q * .4) * ep) / c - x0, cy = (y + b.oy + b.dy * u - K.boc * b.b * Math.max(0, q - 4) * R * .011) / c - y0, rr = z / c, r2 = rr * rr, a0 = Math.max(0, Math.ceil(cx - rr)), a1 = Math.min(w - 1, cx + rr | 0), b0 = Math.max(0, Math.ceil(cy - rr)), b1 = Math.min(h - 1, cy + rr | 0);
       for (let j = b0; j <= b1; j++) { const dy = j - cy, m = j * w; for (let i = a0; i <= a1; i++) { const dx = i - cx, d = 1 - (dx * dx + dy * dy) / r2; if (d > 0) { const v = d * d; DEN[m + i] += v; NHI[m + i] += v * nh; } } } co = 1;
     }
     if (!co) return;
     if (FC.width < w || FC.height < h) { FC.width = Math.max(FC.width, w); FC.height = Math.max(FC.height, h); IM = null; } if (!IM || IM.width !== w || IM.height !== h) IM = F.createImageData(w, h); const D = new Uint32Array(IM.data.buffer); D.fill(0);
-    const xam = K.xam ?? .55, k5 = rgb(P[5]), kh = [tron(k5, [150, 140, 150], .5 * xam + .12), tron(k5, [96, 88, 100], .5 * xam + .05), tron(k5, [44, 38, 50], .4 * xam), k5], M = [...P.slice(0, 5).map(c => u32(rgb(c))), ...kh.map(u32), u32(tron(rgb(P[4]), k5, .48))], gi = t / e.L, o1 = Math.floor(e.sd) % N, len = t * (1.2 + K.boc) | 0, ng = .16 + Math.max(0, gi - .4) * .75, ro = K.ro, bk = K.o ? 5 : 1, MEP = e.bien && Float32Array.from({ length: w }, (_, i) => { const X = (i + x0) * c, d = Math.min(X - e.bien[0], e.bien[1] - X); return d > 46 ? 0 : (1 - Math.max(0, d) / 46) ** 2 * 1.9; }); // sát mép tầm thì khối lửa rách dần, không bị cắt thẳng
+    const xam = K.xam ?? .55, k5 = rgb(P[5]), kh = [tron(k5, [150, 140, 150], .5 * xam + .12), tron(k5, [96, 88, 100], .5 * xam + .05), tron(k5, [44, 38, 50], .4 * xam), k5], M = [...P.slice(0, 5).map(c => u32(rgb(c))), ...kh.map(u32), u32(tron(rgb(P[4]), k5, .48))], gi = t / e.L, o1 = Math.floor(e.sd) % N, len = t * (1.2 + K.boc) | 0, ng = .16 + Math.max(0, gi - .4) * .75, ro = K.ro, bk = K.o ? 5 : 1;
     for (let j = 0; j < h; j++) { const m = j * w; for (let i = 0; i < w; i++) {
-      const d0 = DEN[m + i]; if (d0 <= 0) continue; const I = i / bk | 0, J = j / bk | 0, a = NZ[((J * bk * 2 + len + o1) & 127) * N + ((I * bk * 2 + o1) & 127)] - .5, b = NZ[((j * 4 + len * 2) & 127) * N + ((i * 4 + o1 * 3) & 127)] - .5, d = d0 + (a * 1.5 + b * .5) * ro; const n1 = MEP ? ng + MEP[i] : ng; if (d < n1) continue;
+      const d0 = DEN[m + i]; if (d0 <= 0) continue; const I = i / bk | 0, J = j / bk | 0, a = NZ[((J * bk * 2 + len + o1) & 127) * N + ((I * bk * 2 + o1) & 127)] - .5, b = NZ[((j * 4 + len * 2) & 127) * N + ((i * 4 + o1 * 3) & 127)] - .5, d = d0 + (a * 1.5 + b * .5) * ro; if (d < ng) continue;
       const T0 = NHI[m + i] / d0, day = BAY[(j & 3) * 4 + (i & 3)]; let v = (1.12 - T0) * 5.2 - (Math.min(d, 1.6) - .55) * 1.5 * (1 - Math.min(1, gi * 1.7)) - a * 3.4 * ro + day * .75; // bậc màu: 0 nóng nhất
       if (v > 4.6) { // khói: khối tròn sáng phía trên bên trái
         if (gi > .42 && (gi - .42) * 1.9 + day * .9 > .6 + a) continue; const e2 = d0 - (j > 2 && i > 1 ? DEN[m - 3 * w + i - 2] || 0 : 0); v = 6 - e2 * 3.6 + day * .9 - a * 1.6; v = v < 5 ? 5 : v > 7.4 ? 7 : v;
       } else if (v > 2.7 && d0 > ng + .2) { const e2 = d0 - (j > 3 && i > 2 ? DEN[m - 4 * w + i - 3] || 0 : 0); v += -e2 * 2.6 + .1; v = v < 2.6 ? 2.6 : v > 4.5 ? 9 : v; } else if (v > 4.4) v = 4;
-      if (d < n1 + .1) v = v < 4.4 ? Math.min(4, v + 1.5) : v > 8.5 ? 9 : 8; D[m + i] = M[v < 0 ? 0 : v + .5 | 0];
+      if (d < ng + .1) v = v < 4.4 ? Math.min(4, v + 1.5) : v > 8.5 ? 9 : 8; D[m + i] = M[v < 0 ? 0 : v + .5 | 0];
     } }
     F.putImageData(IM, 0, 0); L.drawImage(FC, 0, 0, w, h, x0 * c / 2, y0 * c / 2, w * c / 2, h * c / 2);
   }
@@ -104,7 +104,7 @@ window.NO = (() => {
       const k = t / h0; for (let i = 0; i < 26; i++) { const a = h1(i + e.sd) * 6.283, d = R * (1.05 - k * .7) * (.5 + h1(i * 3 + e.sd) * .6), l = R * .28 * (1 - k * .5); net(L, [v(d, a), v(d + l, a + .12)], 4 - k * 2, i % 3 ? P[2] : P[0]); }
       for (const [z, c] of [[1.35, P[3]], [1.15, P[0]], [.92, '#07040c']]) { L.fillStyle = c; L.beginPath(); L.arc(x, y, R * (.3 - k * .16) * z, 0, 7); L.fill(); }
     } else {
-      if (e.o.up && !e.nam) { const w = Math.min(R * .4, e.bien ? Math.max(14, Math.min(x - e.bien[0], e.bien[1] - x) / 1.5) : 999) * Math.min(1, (t1 + 2) / 5) * (1 - clamp((t1 - 14) / 24, 0, 1)); if (w > 1) for (const [z, c] of [[1.3, P[4]], [1, P[3]], [.7, P[2]], [.36, P[0]]]) { const p = []; for (const s of [-1, 1]) for (let j = 0; j <= 14; j++) { const i = s < 0 ? j : 14 - j, u = i / 14; p.push([x + s * w * z * (.55 + u * .45) * (.75 + h1(i + (s > 0 ? 40 : 0) + (t >> 1) * 5 + z) * .5), -20 + u * (GY + 20)]); } da(L, p, c); } } // cột sáng
+      if (e.o.up && !e.nam) { const w = R * .4 * Math.min(1, (t1 + 2) / 5) * (1 - clamp((t1 - 14) / 24, 0, 1)); if (w > 1) for (const [z, c] of [[1.3, P[4]], [1, P[3]], [.7, P[2]], [.36, P[0]]]) { const p = []; for (const s of [-1, 1]) for (let j = 0; j <= 14; j++) { const i = s < 0 ? j : 14 - j, u = i / 14; p.push([x + s * w * z * (.55 + u * .45) * (.75 + h1(i + (s > 0 ? 40 : 0) + (t >> 1) * 5 + z) * .5), -20 + u * (GY + 20)]); } da(L, p, c); } } // cột sáng
       if (K.ngon) for (let i = 0; i < 12; i++) { const a = i * .5236 + e.sd, u = ease(Math.min(1, (t1 + 1) / 7)), z = 1 - clamp((t1 - 8) / 14, 0, 1); if (z <= 0) break; const r = R * (.95 + (i % 2) * .22) * u, b = .13 * z; da(L, [v(R * .3, a - b * 2), v(r, a + Math.sin(t1 * .2 + i) * .06), v(R * .3, a + b * 2)], i % 2 ? P[2] : P[3]); }
       for (const [a, len, w] of e.TIA) { if (t1 > 8) break; const k = 1 - t1 / 9, r1 = R * len * (.7 + ease(Math.min(1, (t1 + 1) / 4)) * .55), r0 = R * t1 * .09, b = w * k; if (r1 > r0) { da(L, [v(r0, a - b * 1.7), v(r1, a), v(r0, a + b * 1.7)], P[3]); da(L, [v(r0, a - b * .7), v(r1 * .92, a), v(r0, a + b * .7)], P[0]); } } // tia loé
       if (K.bang) { const u = ease(Math.min(1, (t1 + 1) / 5)), z = 1 - clamp((t1 - 20) / 16, 0, 1); if (z > 0) for (let i = 0; i < 15; i++) { const a = air ? i / 15 * 6.283 : -3.02 + i / 14 * 2.9, r = R * (.62 + h1(i + e.sd) * .5) * u * (.5 + z * .5), b = .085 * z; da(L, [v(4, a - 1), v(r * .8, a - b), v(r, a), v(r * .8, a + b), v(4, a + 1)], i % 2 ? P[3] : P[4]); da(L, [v(R * .1, a), v(r * .8, a - b * .5), v(r * .96, a)], P[1]); } }
@@ -132,12 +132,12 @@ window.NO = (() => {
   function gan(A) { // A: { g(), add, id(), form(), pal, canh(), rung(R, x, y, o) }
     let gan0 = [];
     const no = (x, y, R, P, k, o = {}) => {
-      if (!A.canh()) R = Math.min(R, 160); P = Array.from({ length: 6 }, (_, i) => P[i]); const dy = o.dy || 0, now = A.T(); gan0 = gan0.filter(q => now - q.T < 3 && now >= q.T); // hai lời gọi cho cùng một cú nổ (no rồi blast) thì chỉ giữ cái lớn
+      P = Array.from({ length: 6 }, (_, i) => P[i]); const dy = o.dy || 0, now = A.T(); gan0 = gan0.filter(q => now - q.T < 3 && now >= q.T); // hai lời gọi cho cùng một cú nổ (no rồi blast) thì chỉ giữ cái lớn
       for (const q of gan0) if (Math.abs(q.x - x) < 50 && !q.bo && !q.o.air === !o.air) { if (q.R >= R) return; q.bo = 1; } const G = { x, y, R, o, T: now, bo: 0, e: null }; gan0.push(G);
       const L0 = Math.round((KIEU[k].khoi > .7 ? 46 : 36) + 10 * clamp(R / 110, .55, 1.7)) + (KIEU[k].hut || 0) + 12 + (o.lau || 0), dich = f => { const g = A.g(); if (!dy) return f(g); g.save(); g.translate(0, dy); f(g); g.restore(); };
-      let bien = null; const lay = () => G.e || (G.e = Object.assign(tao(x, y, R, P, k, o), { bien }));
+      const lay = () => G.e || (G.e = tao(x, y, R, P, k, o));
       if (!o.air) A.add(110, t => { if (!G.bo) dich(g => nen(g, lay(), t)); }, null, 1);
-      A.add(L0, t => { if (!G.bo && t < lay().L) dich(g => ve(g, lay(), t)); }); { const q = A.cuoi(), w = q && q.mep && q.mep(); if (w && w[1] - w[0] > 160) { bien = w; const m = Math.min(54, R * .45); if (x > w[0] - 60 && x < w[1] + 60) x = clamp(x, w[0] + m, w[1] - m); } } // nổ sát mép tầm: khối lửa dồn vào trong, không bị cắt ngang
+      A.add(L0, t => { if (!G.bo && t < lay().L) dich(g => ve(g, lay(), t)); });
       if (window.AM && AM.play && !(typeof stats !== 'undefined' && stats)) { AM.play(R < 88 ? 'no' : 'bum', { x, v: clamp(R / 170, .4, 1), p: clamp(1.28 - R / 520, .85, 1.2) }); AM.play('n_' + k, { x, v: clamp(R / 150, .4, 1), p: clamp(1.2 - R / 700, .85, 1.15) }); } // tiếng nổ chung, cộng chất riêng
     };
     return { no, vua: x => gan0.some(q => A.T() - q.T < 3 && A.T() >= q.T && Math.abs(q.x - x) < 80), blast(x, y, R, P, o = {}) { A.rung(R, x, y, o, P); no(x, y, R, P, o.kieu || kieuCua(A.id(), A.form(), P, A.pal), o); }, dat(x, k, c1, c2, o = {}) { no(x, GY - 26 - 12 * k, 62 + 62 * k, bang2(c1, c2), o.kieu || kieuCua(A.id(), A.form()), o); } };
