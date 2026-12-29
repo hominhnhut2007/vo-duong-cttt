@@ -7,7 +7,7 @@ window.TENCHIEU = {
   thac: [
     {"t":["Quát: ra lệnh","","Quét Dép","Quát Từ Trên Trời","Gọi Xe Chữ V","Đỗ Xe Từ Trên Trời","Trạm Sạc","Mô Tô Rơi","Đoàn Xe Chữ V|1","Sập Bãi Xe|3","Chu Đít: Bắn Áp Xê|1","Cưỡi Xe Đáp Đất|1"],"c":["U S+J"]},
     {"t":["Vây Cắt","Cá Con Đớp","Quét Đáy","Lao Đáy","Xe Im Lặng","Vọt Nước","Lặn","Vây Nước","Nhát Cắt Không Tiếng|1","Hố Nước Xoáy|1","Thủy Quái Xuất Bến|3","Thác Đổ|1"],"c":["J J J W+U"]},
-    {"t":["Trường Đao Nemesis","","Khiên Hoàng Đế","Cưa Xích Giáng Thiên","Súng Plasma","Vuốt Sét","Hàm Kẹp Xích","Lôi Đạn Trút","Kim Thuẫn Chiến Kỳ|1","Thánh Ấn Thẩm Tra|1","Vì Bác Vượng|3","Phán Quyết|1"],"c":["J J J U","J J I"]}],
+    {"t":["Trường Đao Nemesis","Khiên Đẩy Lùi","Khiên Hoàng Đế","Cưa Xích Giáng Thiên","Súng Plasma","Vuốt Sét","Hàm Kẹp Xích","Lôi Đạn Trút","Kim Thuẫn Chiến Kỳ|1","Thánh Ấn Thẩm Tra|1","Vì Bác Vượng|3","Phán Quyết|1"],"c":["J J J U","J J I"]}],
   nhut: [
     {"t":["Móc Phải","","Quét Xích","Cước Không","Móc Xích","Lốc Trời","Đu Xích","Phi Xích","Xích Phán Xét|1","Tứ Xích Phong Ấn|3","Loạn Xích|1","Chùy Rơi|1"],"c":["J J W+U U S+U"]},
     {"t":["Phách Chưởng","","Tảo Đường Thoái","Phi Cước","Luân Tiên","Long Luân Pháo","Luân Thuẫn","Song Luân Phi Hạ","Long Khí Đối Chưởng|1","Luân Từ Trường|1","Khai Giới: Thập Luân|3","Thiên Luân Giáng|1"],"c":["J J J W+U S+J","J J J W+U I"]}],
