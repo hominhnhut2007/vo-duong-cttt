@@ -15,7 +15,7 @@ const HUONGDAN = (() => {
     khoa: { manh: 'W+J hất tung để nối combo. Dạng 2 có U và S+U phá thủ.', yeu: 'Từng chiêu nhẹ, phải nối combo mới đau.' },
     khoax: { manh: 'S+J phá được người giữ thủ quá 1 giây. Dạng 2 hồi được máu.', yeu: 'Lên dạng 2 mất nửa số máu đang có, lúc đó dễ bị dứt điểm.', bien: 'Đủ 3 vạch, và trả thêm nửa số máu đang có.' },
     nhiem: { manh: 'Dạng 1 có ba chiêu U phá thủ. Dạng 2 có Bất Khả Xúc (W+I).', yeu: 'W+U, S+U dạng 1 phải áp sát mới tới.', phan: 'Cả hai dạng, bấm S đúng lúc: tự đá trả.' },
-    apollo: { manh: 'Vây địch bằng cầu lửa và giáo.', yeu: 'Ném vũ khí đi rồi thì tay không. Đòn lẻ nhẹ.', len: { thanh: 100, vach: 0 }, bien: 'Thanh Giận đầy. Bị đánh thì thanh đầy lên. Không tốn vạch nào. Lên dạng 2 được chọn một trong hai hình thái: A, D để đổi, J để chọn.', phan: 'Dạng 1: S+U.', hang: ['Dạng 1', 'Dạng 2: Thần Giáo', 'Dạng 2: Hải Thần'] },
+    apollo: { manh: 'Vây địch bằng cầu lửa và giáo.', yeu: 'Ném vũ khí đi rồi thì tay không. Đòn lẻ nhẹ.', len: { thanh: 100, vach: 0 }, bien: 'Thanh Giận đầy. Bị đánh thì thanh đầy lên. Không tốn vạch nào. Lúc bấm mà đang ít máu hơn địch thì ra Hải Thần, còn lại ra Thần Giáo. Thanh Giận màu xanh là sắp ra Hải Thần.', phan: 'Dạng 1: S+U.', hang: ['Dạng 1', 'Dạng 2: Thần Giáo', 'Dạng 2: Hải Thần'] },
     aa: { manh: 'J bắn súng từ xa ở cả hai dạng. Lên dạng 2 dễ nhất.', yeu: 'Chiêu dạng 1 nhẹ, W+I ra rất chậm, bị áp sát là thiệt.', len: { thanh: 50, vach: 0 }, bien: 'Thanh nộ được một nửa. Đánh trúng đòn nào cũng nạp. Không tốn vạch nào.' },
     nguyen: { manh: 'W+U ra nhanh mà đánh xa. S+J và W+I phá được người giữ thủ quá 1 giây.', yeu: 'U nhẹ, sống nhờ đòn trên không (K rồi U, K rồi I).', phan: 'Dạng 1: S+U.' }
   };

@@ -7,18 +7,18 @@ function transform() {
   me.ctx = 0; me.alt = me.vy = 0; me.pose = { ...me.pose, x: 0 }; me.play('idle'); fx = []; buf = null; stop = 0; cam.t = 0; me.away = 0;
   cut = { t: seenCut ? 20 : 0, from: { ...IDLES[1], ...me.pose } }; seenCut = true; $('name').textContent = 'Cơn Giận Mặt Trời';
   if (Math.abs(dm.x - me.x) < 170) { dm.x = clamp(me.x + 190 * me.face, 70, W - 70); if (Math.abs(dm.x - me.x) < 130) me.x = clamp(dm.x - 190 * me.face, 70, W - 70); }
-  moChon(); // chọn hình thái trước (hai-chon.js), rồi mới tới cảnh biến hình
+  dinhHinh(); // ít máu hơn địch thì ra Hải Thần (hai-canh.js)
 }
 const LAUGHP = { torso: -14, head: -12, aF: 40, fF: 126, aB: 30, fB: 116, laugh: 1 }, BOWED = { torso: 12, head: 24, aF: 20, fF: 60, aB: -8, fB: 14, calm: 1 }, KNEEL = { torso: 26, head: -12, ...CROUCH, aB: 32, fB: 44, axA: -2, hai: 22 };
 function cutPose(t) { // dáng thật trên sân, gọi từ Actor.step
-  if (cut.chon) return { ...IDLES[1], ...me.pose, ...cut.from }; if (cut.hai) return haiPose(t);
+  if (cut.hai) return haiPose(t);
   const C = CUT; if (me.form === 1) return t < C.stop ? mix(cut.from, { ...IDLES[1], ...LAUGHP, y: -Math.abs(Math.sin(t / 3)) * 4 }, ease(clamp(t / 8, 0, 1))) : { ...IDLES[1], ...BOWED };
   const I = IDLES[2]; if (t < C.land) return { ...I, torso: 30, aB: 40, fB: 52, axA: -6, hai: 22, tL: -30, kL: -70, tR: 60, kR: -30, air: true, shout: 1 };
   if (t < C.land + 16) return { ...I, ...KNEEL }; return mix({ ...I, ...KNEEL }, I, smooth(kq(t, C.land + 16, C.land + 34)));
 }
 function goForm2() { me.form = 2; me.ctx = 100; me.heat = 0; me.lau = 0; me.laughT = 0; me.hitAt = T; theme(2); me.pose = { ...IDLES[2] }; me.play('idle'); }
 function cutStep() {
-  if (cut.chon) return chonStep(); if (cut.hai) return haiStep();
+  if (cut.hai) return haiStep();
   const t = ++cut.t, C = CUT; dark = t < C.land ? 14 : 5; if (flash) flash--; if (shake) shake--;
   if (t < C.stop && t % 9 === 4) { thud(.14); say('HA' + ' HA'.repeat(Math.min(3, t / 9 | 0)) + '!', 14); }
   if (t === C.stop) { say(''); shake = 4; } if (t === C.night) thud(.8); if (t > C.night && t < C.rise && t % 14 === 0) thud(.3); // nhịp tim
@@ -34,7 +34,7 @@ function cutBack() { }
 const dawnSky = (q, k, hy = 300) => { const A = ['#0a0410', '#1c0818', '#3a1020', '#6a1c28', '#a83a28', '#e06a2c', '#ffb04a']; for (let i = 0; i < 9; i++) { q.fillStyle = A[clamp(Math.round(i * k * .8), 0, 6)]; q.fillRect(-60, -60 + i * 42, W + 120, i > 7 ? 200 : 60); } };
 function bust(form, o, x, y, k, f) { stamp({ ...IDLES[form], ball: 0, sp: 0, ...o }, form, x, y, f, k); }
 function cutDraw() {
-  if (cut.chon) return chonDraw(); if (cut.hai) return haiDraw();
+  if (cut.hai) return haiDraw();
   const t = cut.t, C = CUT, f = me.face; if (t >= C.land) return; if (t < C.stop) { const k = kq(t, 0, 10) * .5; bars(k); return; }
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); if (shake) g.translate(((hash(t) - .5) * shake) | 0, ((hash(t + 5) - .5) * shake * .6) | 0); g.imageSmoothingEnabled = false;
   if (t < C.night) { // cận mặt: nụ cười tắt
