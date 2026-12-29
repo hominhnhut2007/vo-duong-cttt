@@ -21,7 +21,7 @@ Các nút bên dưới màn hình game:
 | 2 người | Hai người chơi chung một bàn phím |
 | Xem máy đấu máy | Cả hai bên do máy điều khiển |
 | P1 / P2 ⟳ | Bấm để đổi nhân vật của mỗi bên |
-| Đấu lại (R) | Đấu máy, xem máy đấu, luyện tập: đánh lại từ đầu. Đấu 2 người (cùng máy hoặc online): giữa hiệp không có tác dụng, hết hiệp thì sang hiệp sau và giữ tỉ số, hết trận thì trận mới. Hiệp nào cũng bắt đầu lại từ dạng 1 |
+| Đấu lại (R) | Đấu máy, xem máy đấu, luyện tập: đánh lại từ đầu. Đấu 2 người (cùng máy hoặc online): giữa hiệp không có tác dụng, hết hiệp thì sang hiệp sau và giữ tỉ số, hết trận thì trận mới. Qua hiệp giữ nguyên dạng và năng lượng |
 | Nạp đầy cả hai (3) | Chỉ ở luyện tập. Đầy năng lượng để thử tuyệt kỹ |
 | Xem chậm (T) | Chỉ ở luyện tập. Chạy chậm để xem chiêu |
 

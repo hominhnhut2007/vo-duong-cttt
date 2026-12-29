@@ -62,7 +62,7 @@ const HUONGDAN = (() => {
   }
   function bien() {
     return `<div class="cot"><section><h3>Năng lượng</h3><ul><li>Đánh trúng là được năng lượng, đòn càng đau được càng nhiều. Mất máu cũng được một ít.</li><li>Đầy là 3 vạch. ${k('I')} và các tuyệt kỹ tốn 1 đến 3 vạch, xem số chấm vàng ở trang <b>Từng tướng</b>.</li></ul></section>
-    <section><h3>Lên dạng 2: ${k('J+K')}</h3><ul><li>Hầu hết tướng cần đủ 3 vạch.</li><li>Dạng 2 đổi cả bộ chiêu và có ulti ${k('S+I')}, tốn 3 vạch.</li><li><b>Qua hiệp mới cả hai về lại dạng 1</b>, mọi thanh làm lại từ đầu.</li></ul></section></div>
+    <section><h3>Lên dạng 2: ${k('J+K')}</h3><ul><li>Hầu hết tướng cần đủ 3 vạch.</li><li>Dạng 2 đổi cả bộ chiêu và có ulti ${k('S+I')}, tốn 3 vạch.</li><li><b>Qua hiệp mới vẫn giữ dạng và năng lượng</b>, chỉ hồi đầy máu và thanh thủ.</li></ul></section></div>
     <section><h3>Ai lên dạng 2 theo cách riêng</h3><table class="p">${Object.keys(TUONG).filter(i => TUONG[i].bien).map(i => `<tr><td><b>${ten(i)}</b></td><td>${chu(TUONG[i].bien)}</td></tr>`).join('')}</table></section>
     <div class="cot"><section><h3>Hồi chiêu</h3><ul><li>Chiêu nào vừa dùng xong thì chờ 2 giây mới dùng lại được chính chiêu đó.</li><li>Trong lúc chờ, cứ dùng chiêu khác để nối.</li></ul></section>
     <section><h3>Hỗ trợ: ${k('O')}</h3><ul><li>Chọn một người hỗ trợ trước trận, bấm ${k('O')} thì người đó nhảy vào đánh một chiêu.</li><li>Gọi xong chờ 12 giây.</li></ul></section></div>`;
@@ -89,7 +89,7 @@ const HUONGDAN = (() => {
     ['HAI NGƯỜI', 'Chọn tướng có chiêu phản đòn, bật chiêu đó khi bị đánh.', 'Mất 0 máu, bên đánh bị đánh trả.'],
     ['HAI NGƯỜI', 'Đánh ngã rồi đánh tiếp khi người kia còn nằm.', 'Người đang nằm không mất máu.'],
     ['ĐẤU VỚI MÁY', 'Đang bị đánh dồn mà có 1 vạch thì bấm O.', 'Thoát ra ngay, mất 1 vạch.'],
-    ['ĐẤU VỚI MÁY', 'Biến hình ở hiệp 1 rồi đánh sang hiệp 2.', 'Cả hai về dạng 1, máu và các thanh làm lại từ đầu.']
+    ['ĐẤU VỚI MÁY', 'Biến hình ở hiệp 1 rồi đánh sang hiệp 2.', 'Cả hai giữ nguyên dạng và năng lượng, máu đầy lại.']
   ];
   function baiThu() {
     const n = BAI.filter((b, i) => ghi[i]).length;

@@ -59,7 +59,7 @@ window.NO = (() => {
     for (const b of e.B) {
       const q = t - b.w; if (q < 0) continue; const gia = q / ((Lf - b.w + e.h0) * b.song); if (gia >= 1) continue; const u = 1 - Math.exp(-q * .3), z = b.z * (.3 + .7 * Math.min(1, u * 1.3) + gia * .3) * (1 - Math.max(0, (gia - .5) / .5) ** 2); if (z < 2) continue;
       const nh = Math.max(0, b.nong - (q * .036 + (K.khoi > .7 ? Math.max(0, q - 9) * .03 : 0))); if (nh < .32 && K.khoi < .5 && gia > .45 + K.khoi) continue;
-      const cx = (x + (b.ox + b.dx * u + b.l * q * .4) * ep) / c - x0, cy = (y + b.oy + b.dy * u - K.boc * b.b * Math.max(0, q - 4) * R * .011) / c - y0, rr = z / c, r2 = rr * rr, a0 = Math.max(0, Math.ceil(cx - rr)), a1 = Math.min(w - 1, cx + rr | 0), b0 = Math.max(0, Math.ceil(cy - rr)), b1 = Math.min(h - 1, cy + rr | 0);
+      const cx = (x + b.ox + b.dx * u + b.l * q * .4) / c - x0, cy = (y + b.oy + b.dy * u - K.boc * b.b * Math.max(0, q - 4) * R * .011) / c - y0, rr = z / c, r2 = rr * rr, a0 = Math.max(0, Math.ceil(cx - rr)), a1 = Math.min(w - 1, cx + rr | 0), b0 = Math.max(0, Math.ceil(cy - rr)), b1 = Math.min(h - 1, cy + rr | 0);
       for (let j = b0; j <= b1; j++) { const dy = j - cy, m = j * w; for (let i = a0; i <= a1; i++) { const dx = i - cx, d = 1 - (dx * dx + dy * dy) / r2; if (d > 0) { const v = d * d; DEN[m + i] += v; NHI[m + i] += v * nh; } } } co = 1;
     }
     if (!co) return;

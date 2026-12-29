@@ -84,8 +84,10 @@ return {
     else if (me.skCd > 0) me.skCd--;
   },
   sets: () => me.set(), setOver: v => { over = v; }, setStop: v => { stop = v; },
-  spawn(x, face, foe) { // hiệp nào cũng làm lại từ đầu: dạng 1, máu, năng lượng, mọi thanh riêng như lúc mới vào trận
-    reset(1); this.unwin(); me.x = x; me.face = face; me.pose = { ...me.pose, x: 0 }; dm = foe; fx = []; },
+  spawn(x, face, foe, keep) { // keep: qua hiệp, chỉ hồi đầy máu và thanh thủ; dạng, năng lượng, thanh riêng của hiệp trước giữ nguyên
+    const old = keep ? me : null; reset(old ? old.form : 1);
+    if (old) for (const k of ['en', 'ctx', 'ap', 'oc', 'codex3', 'holes', 'lost', 'lostSum', 'lau', 'heat', 'enK', 'full', 'trio']) if (old[k] !== undefined) me[k] = old[k]; // holes, lost: các lỗ hư không của Côn
+    this.unwin(); me.x = x; me.face = face; me.pose = { ...me.pose, x: 0 }; dm = foe; fx = []; },
   gain(tag) { if (me.form === 1) GAIN(me, tag); },
   freeze() { if (ult) return (ult.k3 ? ult3Step : ultStep)(); if (cut) { T++; (cut.k3 ? cut3Step : cutStep)(); me.step(); tickFx(); } },
   huyCanh() { // ulti bị parry: tắt cảnh phim, trả sân đấu về như cũ. Dọn đúng những gì ultStep của từng người dọn ở khung cuối
@@ -396,7 +398,7 @@ const NHUT_BAL = [1.6, 4];
 const NHIEM_BAL = [2.25, 1.7]; // Nhiệm: nhân sát thương theo dạng, ngoài cảnh ultimate
 const STUN_MAX = 18; // luật: không ai bị choáng quá 0,3 giây (18 khung ở 60 fps), kể cả nhân vật có dáng choáng riêng. Ngoại lệ: bể thủ và ulti bị parry choáng 0,5 giây (KHIEN.be), đòn dính táo của Gia Tuấn (Adam) choáng 2 giây, xem choangTao trong gia-tuan/luc.js
 const HAO = { giay: 12, day: 100 }; // Nha Trang dạng 2 đốt máu mình: mất bấy nhiêu máu mỗi giây (thanh đầy là 1000), dừng ở mức day, không tự chết. Đổi lại đòn dạng 2 nặng hơn (RAGE_BAL)
-const EN_GAIN = [2.5, .15], EN_TAKE = 1.5, EN_MAT = .12, CTX_GAIN = .11, RAGE_DRAIN = { feint: 12, glint: 10, dust: 4 }, THAC_FULL = 35, THAC_XE = 25, NO3 = { thac: 1.45 }, KHOI_BAL = [2.8, 2.6]; // NO3: người có dạng 3 đánh trúng được nhiều năng lượng hơn người khác bấy nhiêu lần, vì phải nạp thêm mới tới dạng cuối // RAGE_DRAIN: năng lượng Khang hút mỗi đòn chọc tức trúng // năng lượng mỗi đòn trúng: k0 + sát thương × k1. Khương: thanh biến hình += sát thương AI × CTX_GAIN
+const EN_GAIN = [2.5, .15], EN_TAKE = 1.5, EN_MAT = .12, CTX_GAIN = .11, RAGE_EN = { feint: 12, glint: 10, dust: 4 }, THAC_FULL = 35, THAC_XE = 25, NO3 = { thac: 1.45 }, KHOI_BAL = [2.8, 2.6]; // NO3: người có dạng 3 đánh trúng được nhiều năng lượng hơn người khác bấy nhiêu lần, vì phải nạp thêm mới tới dạng cuối // RAGE_EN: năng lượng Khang được thêm mỗi đòn chọc tức trúng // năng lượng mỗi đòn trúng: k0 + sát thương × k1. Khương: thanh biến hình += sát thương AI × CTX_GAIN
 /* Đỡ đòn phải có lời: đỡ được thì không mất máu, người đỡ thêm DO.en năng lượng, người đánh khựng thêm DO.khung khung. Mỗi đòn ra chỉ tính một lần, dù đòn có nhiều nhát.
  * Cảnh ultimate đỡ được vẫn mất KHIEN.canh phần sát thương. */
 const DO_DON = { en: 8, khung: 22 };
@@ -573,8 +575,8 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   // năng lượng tăng khi đánh trúng (đỡ thì được ít), bị đánh được chút ít (EN_TAKE), không tự hồi. Mất máu càng nhiều thì được thêm càng nhiều (EN_MAT), để ai đang thua còn đường lên dạng 2
   if (!block && dmg > 0) { v.en = Math.min(300, v.en + dmg * (window.EN_MAT ?? EN_MAT)); if (D.id === 'khuong' && v.form === 1) v.ctx = Math.min(100, v.ctx + dmg * (window.EN_MAT ?? EN_MAT) / 2); } // DKDZ lên dạng 2 bằng thanh riêng: thanh 100 cho phần 200 năng lượng người khác phải nạp thêm, nên được một nửa
   if (sup) { if (!block) v.en = Math.min(300, v.en + (window.EN_TAKE ?? EN_TAKE)); } else if (!A.ult()) { const [k0, k1] = window.EN_GAIN || EN_GAIN; me.en = Math.min(300, me.en + (k0 + dmg * k1) * (block ? .3 : 1) * Math.max((window.NO3 || NO3)[A.id] || 1, me.enK || 1)); if (!block) v.en = Math.min(300, v.en + (window.EN_TAKE ?? EN_TAKE) * (D.id === 'rage' ? 2 : 1)); } // Khang tỉnh bơ chịu đòn: bị đánh được gấp đôi năng lượng
-  if (sup) { } else if (A.id === 'rage' && !block && RAGE_DRAIN[tag]) { // Khang chọc tức trúng: hút năng lượng của đối thủ sang mình
-    const take = Math.min(v.en, RAGE_DRAIN[tag]); if (take > 0) { v.en -= take; me.en = Math.min(300, me.en + take); const X0 = v.x; A.add(40, t => outlined('-' + Math.round(take) + ' NĂNG LƯỢNG', X0, 412 - 190 - t * .6, 11, t % 6 < 3 ? '#9fe8ff' : '#ffffff', 'center')); } }
+  if (sup) { } else if (A.id === 'rage' && !block && RAGE_EN[tag]) { // Khang chọc tức trúng: mình được thêm năng lượng, đối thủ không mất
+    me.en = Math.min(300, me.en + RAGE_EN[tag]); const X0 = me.x; A.add(40, t => outlined('+' + RAGE_EN[tag] + ' NĂNG LƯỢNG', X0, 412 - 190 - t * .6, 11, t % 6 < 3 ? '#9fe8ff' : '#ffffff', 'center')); }
   // thanh biến hình riêng chỉ còn ở Khương: chỉ ChatGPT, Gemini, Claude đánh trúng mới làm đầy
   if (sup) { } else if (A.id === 'khuong') { if (tag && me.form === 1) me.ctx = Math.min(100, me.ctx + (window.CTX_GAIN || CTX_GAIN) * dmg); } else { const f0 = me.full; A.gain(tag); if (A.id === 'thac' && !f0 && me.full) { me.en = Math.min(300, me.en + THAC_FULL); const X0 = me.x; A.add(50, t => outlined('ĐỦ ĐỘI XE! +' + THAC_FULL + ' NĂNG LƯỢNG', X0, 412 - 200 - t * .5, 12, t % 6 < 3 ? '#ffe04a' : '#ffffff', 'center')); }
     if (A.id === 'thac' && me.form === 1 && me.ap >= 100) { me.ap = 0; me.en = Math.min(300, me.en + THAC_XE); const X0 = me.x; A.add(50, t => outlined('VỠ XÊ! +' + THAC_XE + ' NĂNG LƯỢNG', X0, 412 - 220 - t * .5, 12, t % 6 < 3 ? '#ff8a6a' : '#ffffff', 'center')); } } // Thác: cục áp xê đầy thì vỡ ra năng lượng // Thác: trúng đủ Ô tô, Roi, Sạc trong ~8 giây được thưởng năng lượng
@@ -724,10 +726,10 @@ function winCam(s) {
 }
 let round = 1; const WIN_AT = 2; // thắng bấy nhiêu hiệp là thắng trận
 const matchOver = () => Math.max(...wins) >= WIN_AT;
-/* spawn(): trận mới. spawn(true): hiệp kế trong cùng trận, chỉ giữ tỉ số; hai võ sinh làm lại từ đầu, về dạng 1 */
+/* spawn(): trận mới. spawn(true): hiệp kế trong cùng trận, giữ tỉ số, dạng và năng lượng, hồi đầy máu */
 function spawn(keep) {
   keep = keep === true; if (keep) round++; else { round = 1; wins = [0, 0]; }
-  SIDES[0].spawn(220, 1, proxy(() => SIDES[1])); SIDES[1].spawn(580, -1, proxy(() => SIDES[0])); CANH = null;
+  SIDES[0].spawn(220, 1, proxy(() => SIDES[1]), keep); SIDES[1].spawn(580, -1, proxy(() => SIDES[0]), keep); CANH = null;
   SIDES.forEach(tune);
   for (const s of SIDES) { s.setOver(0); s.ai = { cool: 20 + Math.random() * 30 | 0, guard: 0, dx: 0 }; }
   if (NET.role === 'host') { chotTre(); xoaHang(); }

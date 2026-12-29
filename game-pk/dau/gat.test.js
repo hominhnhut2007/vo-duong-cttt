@@ -1,5 +1,5 @@
 /* Luật qua hiệp, thanh thủ, bể thủ, parry, đỡ ulti và chiêu phản đòn (HUONG-DAN-COLLAB.md, mục "Đỡ, parry, vật, phạt"). Mở sân đấu rồi dán vào console: await import('./gat.test.js')
- * 1 qua hiệp làm lại từ dạng 1 · 2 thanh thủ càng giữ lâu càng tụt nhanh, bể thủ choáng 0,5 giây, còn giữ S thì không hồi, đỡ một chiêu hao theo thời gian đã giữ · 3 parry: bấm S ngay trước hoặc ngay sau lúc trúng thì không mất máu nào của cả đòn, bấm liên tục thì không được
+ * 1 qua hiệp giữ dạng và năng lượng, hồi đầy máu; bị đánh không mất năng lượng · 2 thanh thủ càng giữ lâu càng tụt nhanh, bể thủ choáng 0,5 giây, còn giữ S thì không hồi, đỡ một chiêu hao theo thời gian đã giữ · 3 parry: bấm S ngay trước hoặc ngay sau lúc trúng thì không mất máu nào của cả đòn, bấm liên tục thì không được
  * 4 ulti: giữ S giảm khoảng nửa, bấm đúng lúc thì huỷ, đang dính đòn thì không đỡ được · 5 chiêu phản đòn: bật trúng rồi thì không mất máu tới khi trả xong, đòn trả với tới người đang nhảy. Chạy xong tải lại trang. */
 const veKhung = requestAnimationFrame, nghi = () => new Promise(r => setTimeout(r)), loi = []; let dem = 0;
 const BO = /^(idle|run|guard|jump|dash|hit|launch|down|stun|win|lose|tf|cap|phu|si|qz|vi|vat.*|pc|phan|cs|gq|dodge|sr|boom|j[2-9])$/; // động tác nền, đòn vật, đòn nối của chiêu khác
@@ -15,10 +15,13 @@ const khungTrung = (fa, fv, xa, n) => { const [A, m, , v] = san(fa, fv, xa), h =
 for (const id of window.CHI || Object.keys(CHARS)) {
   const dich = id === 'tuan' ? 'khoi' : 'tuan'; await vao(id, dich);
   /* 1. qua hiệp */
-  { spawn(); const chup = m => Object.fromEntries(Object.entries(m).filter(([k, v]) => ['number', 'string', 'boolean'].includes(typeof v) && !['goId'].includes(k))), moi = SIDES.map(s => chup(s.me()));
-    introT = INTRO_LEN; for (const s of SIDES) Object.assign(s.me(), { form: 2, en: 240, ctx: 60, ap: 50, hp: 400 }); SIDES[1].me().hp = 0; endRound(0, 'K.O.'); let t = 0; while (t++ < 3000 && !(round === 2 && !over)) tick(); introT = INTRO_LEN;
+  for (const dang of dangOf(id)) {
+    spawn(); introT = INTRO_LEN; for (const s of SIDES) Object.assign(s.me(), { form: s.id === id ? dang : 2, en: 240, hp: 400, khien: 20 }); SIDES[1].me().hp = 0; endRound(0, 'K.O.'); let t = 0; while (t++ < 3000 && !(round === 2 && !over)) tick(); introT = INTRO_LEN;
     kt(round === 2 && wins[0] === 1, `${id}: qua hiệp mà tỉ số thành ${wins}, hiệp ${round}`);
-    SIDES.forEach((s, i) => { const c = chup(s.me()), khac = Object.keys(moi[i]).filter(k => !['t', 'i', 'ft', 'an'].includes(k) && c[k] !== moi[i][k]); kt(!khac.length, `${s.id}: hiệp sau không làm lại từ đầu (${khac.slice(0, 6).map(k => k + ' ' + moi[i][k] + ' thành ' + c[k]).join(', ')})`); }); }
+    SIDES.forEach((s, k) => { const m = s.me(), f = k ? 2 : dang; kt(m.form === f && m.en >= 240 && m.hp === 1000 && (m.khien ?? KHIEN.day) === KHIEN.day, `${s.id} dạng ${f}: qua hiệp thành dạng ${m.form}, năng lượng ${m.en}, máu ${m.hp}, thanh thủ ${m.khien}`); });
+    spawn(); kt(SIDES.every(s => s.me().form === 1), `${id}: trận mới mà không về dạng 1`);
+    for (const chieu of Object.keys(san(dang, 1, 80)[1].set()).filter(k => !BO.test(k))) { const [A, m, D, v] = san(dang, 1, 80); v.en = 150; let it = 150; if (dang === 3) m.inq3 = 1e9; A.cast(chieu); for (let q = 0; q < 150 && !over; q++) { tick(); it = Math.min(it, v.en); } kt(it >= 150, `${id} dạng ${dang} ${chieu}: địch bị đánh tụt ${(150 - it).toFixed(1)} năng lượng`); }
+  }
   /* 2. thanh thủ của chính mình (bên 2 là người thủ nên đổi chỗ) */
   await vao(dich, id);
   for (const fv of dangOf(id)) {
