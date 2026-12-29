@@ -1,5 +1,5 @@
 /* TỦ ĐỒ CỦA DEEKAY: tuyệt kỹ S+I dạng 2 của DKDZ.
- * lãnh địa nuốt sân -> DEEKAY mở bụng như mở tủ -> chọn ĐAO, LOA hay NHẪN -> ra đòn -> cảnh hoá xám, địch quỵ rồi gục, lãnh địa vỡ.
+ * lãnh địa nuốt sân -> DEEKAY mở bụng như mở tủ -> chọn ĐAO, LOA hay NHẪN -> ra đòn -> cảnh hoá xám, địch quỵ rồi gục, lãnh địa xám thu nhỏ về người DKDZ, sân thật hiện lại.
  * Mọi trạng thái của cảnh (máy quay, rung, màu xám, chọn vũ khí, chỗ vẽ địch) nằm trong biến `ult`. Cảnh hết, bị huỷ hay đấu lại thì ult = null là sạch, không có timer hay filter nào ở ngoài. */
 
 const [startUlt, ultStep, ultDraw] = (() => {
@@ -11,7 +11,7 @@ const UL = {
   dao: { da: 26, dam: 34, dung: 12, roc: 62, chem: 78, nhip: [10, 9, 8, 7, 7, 6, 6, 5, 5, 4, 4, 4], treo: 166, no: 182, bo: 200, cham: 208, het: 250 }, // dung: khựng lúc đâm; treo: im một nhịp, vết chém còn treo; no: mọi vết cùng nổ; bo: bổ xuống
   loa: { dua: 18, hit: 44, het_: 52, nhanh: 15.5, tan: 40, thu: 34 }, // nhanh: sóng chạy mấy px mỗi khung, tới người địch thì mới trúng; tan: tan hết trong bao lâu; thu: hạ loa
   nhan: { tu: 26, nen: 118, cam: 138, ban: 148, tat: 196, het: 216, nhip: [38, 54, 68, 80, 91, 101, 110] }, // nhip: các nhịp dồn lực; nen: ép lại; cam: im bặt; ban: bắn
-  ket: { im: 14, tu: 44, quy: 66, guc: 84, mau: 128, vo: 134, het: 176 }, // pha 5: tính từ lúc đòn xong. tu: chỉ loa (hạt tụ lại)
+  ket: { im: 14, tu: 44, quy: 66, guc: 84, vo: 126, thu: 42, het: 176 }, // pha 5: tính từ lúc đòn xong. vo: lãnh địa bắt đầu thu lại, thu: thu trong bao nhiêu khung. tu: chỉ loa (hạt tụ lại)
   mau: 396                                                // tổng sát thương gốc, ba món bằng nhau
 };
 const TEN = ['ĐAO', 'LOA', 'NHẪN'];
@@ -439,11 +439,11 @@ function ultStep() {
     const M = MODUN[u.mon]; if (E.an === 'idle') dm.step(); M.buoc(u, k); if (u.k >= M.dai(u)) { sang(u, 'ket'); u.dich.dy = u.dich.lac = u.dich.nen = u.dich.go = u.dich.trang = 0; u.toi = 0; me.alt = 0; me.face = f; u.up = 0; }
   } else if (u.pha === 'ket') {
     const C = UL.ket, loa = u.mon === 1, b0 = loa ? C.tu : 6, X = E.x; dang({ ...(u.mon === 0 ? D_.thuDao : loa ? D_.loaXuong : D_.thuTay), grow: ease(clamp((k - C.vo - 6) / 30, 0, 1)) }, .12);
-    if (k === 0) { u.loe = 4; keu('ko', .8, .9); } u.xam = k < C.mau ? ease(clamp(k / 5, 0, 1)) : u.xam; if (loa && k === C.im) { keu('hut', .6, 1.3); } if (loa) { u.tan = 1 - clamp((k - C.im) / (C.tu - C.im), 0, 1); u.dich.an = k < C.tu ? 1 : 0; }
+    if (k === 0) { u.loe = 4; keu('ko', .8, .9); } u.xam = ease(clamp(k / 5, 0, 1)); if (loa && k === C.im) { keu('hut', .6, 1.3); } if (loa) { u.tan = 1 - clamp((k - C.im) / (C.tu - C.im), 0, 1); u.dich.an = k < C.tu ? 1 : 0; }
     if (k === b0 && !u.daQuy) { u.n = 0; if (E.set().lose) E.play('lose'); u.dich.guc = 0; } if (k > b0 && k <= C.quy && !u.daQuy) { const n = 28 * ease((k - b0) / (C.quy - b0)) | 0; while (u.n < n) { buocDich(u); u.n++; } } // khuỵu gối
     if (k === b0 + 16 && !u.daQuy) keu('buoc_da', .8); if (k === C.quy) { u.n = 0; if (E.set().down) E.play('down'); } if (k > C.quy && k <= C.guc) { const n = E.an === 'down' ? 18 : 20, m = n * ((k - C.quy) / (C.guc - C.quy)) ** 1.5 | 0; while (u.n < m) { buocDich(u); u.n++; } } if (k === C.guc) { while (u.n < 18) { buocDich(u); u.n++; } keu('nga', 1); dust(X, GY, 10, 0, 8); giat(u, 6); } E.alt = E.vy = 0; // gục hẳn
     if (k < C.guc) nhin(u, lerp(me.x, X, .62), 270, 1.26, .05); else nhin(u, 400, 225, 1, .085);
-    if (k === C.mau) keu('vach', .6); if (k > C.mau) u.lanMau = (k - C.mau) / 24; if (k === C.vo) { keu('rac', 1, .8); keu('pha', .9); giat(u, 20); u.loe = 2; } if (k >= C.vo) { u.map = ease(clamp((k - C.vo) / 26, 0, 1)); if (u.cam_ && k === C.vo + 8) { u.cam_ = 0; sparks(...tayCam(), '#b57bff', 14); } }
+if (k === C.vo) { keu('hut', 1, .8); keu('gio', .7, .7); giat(u, 6); } if (k >= C.vo) { const n = k - C.vo; u.map = ease(clamp(n / C.thu, 0, 1)); if (n === C.thu) { if (u.cam_) { u.cam_ = 0; sparks(...tayCam(), '#b57bff', 14); } keu('bum', .5, 1.5); giat(u, 9); } }
     if (k >= C.het) return xongUlti(u);
   }
   stepPower(); for (const x of [...fx]) { x.t++; if (x.tick) x.tick(x.t); } fx = fx.filter(x => x.t < x.life); shake = dark = flash = 0;
@@ -468,10 +468,10 @@ function ultDraw() {
   const u = ult, k = u.k, M = u.pha === 'don' ? MODUN[u.mon] : null, c = u.cam, full = u.pha !== 'mo' || u.lan >= 1, C = UL.ket, vo = u.pha === 'ket' && k > C.vo; g = main; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.imageSmoothingEnabled = false;
   if (u.dich.chup) { u.dich.chup = 0; u.hat = chupDich(u); u.dich.an = 1; } const r = Math.min(26, u.rung), T_ = u.t; u.lac = r ? [(noise(T_ * 1.3) - .5) * r | 0, (noise(T_ * 1.3 + 7) - .5) * r * .7 | 0] : null;
   g.fillStyle = '#07030f'; g.fillRect(0, 0, W, H); const may = () => { g.setTransform(1, 0, 0, 1, 0, 0); if (u.lac) g.translate(u.lac[0], u.lac[1]); g.translate(400, 225); g.scale(c.z, c.z); g.translate(-c.x, -c.y); }; may(); const du = u.pha === 'don' ? clamp(k / 90, .2, 1) : .2;
-  if (!full || vo) nenSan(u);
-  if (!vo) { g.save(); const R0 = 8 + (u.lan || 0) ** 1.8 * 980, vien = d => { for (let i = 0; i <= 72; i++) { const a = i % 72 / 72 * 6.284, z = (R0 + d) * (1 + (noise(i % 72 + (T_ >> 1) * 3) - .5) * .1), x = me.x + Math.cos(a) * z, y = GY - 4 + Math.sin(a) * z * (Math.sin(a) > 0 ? .34 : 1); i ? P2.lineTo(x, y) : P2.moveTo(x, y); } }; let P2 = g; if (!full) { if (u.lan > 0) { g.fillStyle = `rgba(7,3,15,${.45 * Math.min(1, u.lan * 3)})`; g.fillRect(-60, -60, 920, 570); } g.beginPath(); vien(0); g.clip(); } if (full || u.lan > 0) nenVuc(u, du); g.restore(); may();
+  if (!full || vo) nenSan(u); const th = vo ? thuLai(u, k - C.vo) : null;
+  if (th) { if (th.r > 0) { g.save(); g.beginPath(); vongThu(g, th, 0, T_); g.clip(); nenVuc(u, du); g.restore(); may(); vienThu(th, T_, k - C.vo); } }
+  else { g.save(); const R0 = 8 + (u.lan || 0) ** 1.8 * 980, vien = d => { for (let i = 0; i <= 72; i++) { const a = i % 72 / 72 * 6.284, z = (R0 + d) * (1 + (noise(i % 72 + (T_ >> 1) * 3) - .5) * .1), x = me.x + Math.cos(a) * z, y = GY - 4 + Math.sin(a) * z * (Math.sin(a) > 0 ? .34 : 1); i ? P2.lineTo(x, y) : P2.moveTo(x, y); } }; let P2 = g; if (!full) { if (u.lan > 0) { g.fillStyle = `rgba(7,3,15,${.45 * Math.min(1, u.lan * 3)})`; g.fillRect(-60, -60, 920, 570); } g.beginPath(); vien(0); g.clip(); } if (full || u.lan > 0) nenVuc(u, du); g.restore(); may();
     if (!full && u.lan > 0) lr(q => { P2 = q; for (const [col, w, d] of [[LILA[5], 30, 9], [LILA[3], 20, 4], [LILA[1], 9, 0], [LILA[0], 4, 0]]) { q.strokeStyle = col; q.lineWidth = w * (.35 + u.lan * .8); q.beginPath(); vien(d); q.stroke(); } for (let i = 0; i < 10; i++) { const a = -noise(i + (T_ >> 1)) * 3.14; zap(q, me.x + Math.cos(a) * R0, GY - 4 + Math.sin(a) * R0, me.x + Math.cos(a) * (R0 + 70), GY - 4 + Math.sin(a) * (R0 + 70), i + (T_ >> 1), 5, 20); } }); } // mép lãnh địa: vành lửa tím ăn dần ra
-  else manhVo(u, k - C.vo);
   may();
   // DEEKAY chính diện
   if (u.pha === 'tu' || u.pha === 'chon' || u.pha === 'don' && k < 13) { const A = UL.tu, don = u.pha === 'don', ch = u.pha === 'chon', n = ch && u.het ? k - u.het : -1, keo = ch ? 1 : don ? 0 : clamp((k - A.keo) / (A.cach - A.keo), 0, 1), mo = n >= 0 ? 1 - ease(clamp((n - 14) / 14, 0, 1)) : keo < 1 ? keo * keo * (3 - 2 * keo) : ch || don ? keo : 1 + Math.sin(Math.min(1, (k - A.cach) / 8) * 3.14) * .05, gong = !ch && !don ? clamp((k - A.gong) / 10, 0, 1) * (1 - clamp((k - A.keo) / 8, 0, 1)) : 0, bau = don ? 1 - k / 10 : ch ? n > 28 ? 1 - clamp((n - 28) / 10, 0, 1) : 1 : clamp((k - A.troi + 4) / (A.bau - A.troi + 4), 0, 1);
@@ -484,12 +484,13 @@ function ultDraw() {
   if (!E.an) { g.save(); g.translate((E.lac || 0) + (u.day || 0) * u.f, 0); if (E.go) { g.translate(dm.x, GY - 60 + E.dy); g.rotate(-E.go); g.translate(-dm.x, -(GY - 60 + E.dy)); } if (E.nen) { g.translate(dm.x, GY); g.scale(1 + E.nen * .12, 1 - E.nen * .16); g.translate(-dm.x, -GY); } veDich(u, E.trang ? 'rgba(255,240,255,.85)' : undefined); g.restore(); }
   if (u.pha === 'ket' && u.mon === 1 && u.hat && k < C.tu && k >= C.im) veHat(u, u.tan, 1);
   g.save(); g.translate(0, dy); if (u.mon !== 1 && !xuyen) veCam(u); me.draw(); if (u.mon === 1) veCam(u); g.restore(); g.globalAlpha = 1;
-  if (M) M.truoc(u, k); for (const x of fx) x.draw(x.t); g.globalAlpha = 1; if (vo) manhVo(u, k - C.vo, 1);
+  if (M) M.truoc(u, k); for (const x of fx) x.draw(x.t); g.globalAlpha = 1;
   // ---- lớp theo màn hình ----
   if (u.muc) khungMuc(u); g.setTransform(1, 0, 0, 1, 0, 0);
   if (Math.abs(u.nghieng) > .002 || u.dap > .002) { const c2 = u.dem || (u.dem = mkbg()), z = c2.getContext('2d'); z.setTransform(1, 0, 0, 1, 0, 0); z.drawImage(main.canvas, 0, 0); const [a, b] = u.tamDap || [400, 225], x = (a - c.x) * c.z + 400, y = (b - c.y) * c.z + 225, k = 1 + u.dap + Math.abs(u.nghieng) * 1.9; g.save(); g.imageSmoothingEnabled = false; g.translate(x, y); g.rotate(u.nghieng); g.scale(k, k); g.translate(-x, -y); g.drawImage(c2, 0, 0); g.restore(); } // nghiêng và dập cả khung hình theo hướng chém
   if (u.toi > .01) { const z = g.createRadialGradient(400, 225, 120, 400, 225, 480); z.addColorStop(0, 'rgba(4,1,10,0)'); z.addColorStop(1, `rgba(4,1,10,${.9 * u.toi})`); g.fillStyle = z; g.fillRect(0, 0, W, H); }
-  if (u.xam > 0 && u.pha === 'ket') { g.save(); if (u.lanMau > 0) { const [x, y] = [(me.x - c.x) * c.z + 400, (GY - 60 - c.y) * c.z + 225]; g.beginPath(); g.rect(0, 0, W, H); g.arc(x, y, Math.max(1, ease(Math.min(1, u.lanMau)) * 980), 0, 6.284); g.clip('evenodd'); } if (!(u.lanMau >= 1)) { g.globalCompositeOperation = 'saturation'; g.globalAlpha = u.xam; g.fillStyle = '#808080'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; g.globalAlpha = .16 * u.xam; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); } g.restore(); } // xám phủ lúc vẽ, không dùng filter nên không thể sót lại
+  if (u.xam > 0 && u.pha === 'ket' && !(th && th.r <= 0)) { g.save(); if (th) { may(); g.beginPath(); vongThu(g, th, 0, T_); g.setTransform(1, 0, 0, 1, 0, 0); g.clip(); } g.globalCompositeOperation = 'saturation'; g.globalAlpha = u.xam; g.fillStyle = '#808080'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; g.globalAlpha = .16 * u.xam; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.restore(); } // xám phủ lúc vẽ, không dùng filter nên không thể sót lại. Lúc thu: chỉ trong vòng còn xám
+  if (th) chopThu(th, k - C.vo, may);
   if (M && M.chu) M.chu(u, k);
   const vien = (u.pha === 'mo' ? ease(clamp(k / 14, 0, 1)) : u.pha === 'ket' ? 1 - ease(clamp((k - C.vo) / 24, 0, 1)) : 1) * 22; if (vien > .5) { g.fillStyle = '#000'; g.fillRect(0, 0, W, vien); g.fillRect(0, H - vien, W, vien); }
   if (u.pha === 'mo' && k > UL.mo.lan) cineText('Bành trướng lãnh địa.', 400, 444, 15, '#e2c8ff', clamp((k - UL.mo.lan) / 10, 0, 1));
@@ -498,12 +499,17 @@ function ultDraw() {
     cineText(TEN[i], x, 316 - (u.doi || 0) * .6, 30 + (u.doi || 0), u.het ? '#ffe04a' : '#ffffff', al, 'center'); if (!u.het && u.nguoi) { cineText(p2 ? '← →  ĐỔI MÓN      NUM 1  CHỐT' : 'A  D  ĐỔI MÓN      J  CHỐT', 400, 443, 13, '#ffe04a', al); const z = 1 - k / UL.chon.max; g.globalAlpha = al; g.fillStyle = k > UL.chon.max - 40 ? '#ff5a7a' : '#b57bff'; g.fillRect(400 - 200 * z, 427, 400 * z, 3); g.globalAlpha = 1; } }
   if (u.loe) { g.save(); g.globalCompositeOperation = 'lighter'; const v = Math.min(1, u.loe * .17); g.fillStyle = `rgb(${200 * v | 0},${170 * v | 0},${255 * v | 0})`; g.fillRect(0, 0, W, H); g.restore(); } // cộng sáng, không phủ xám
 }
-/* lãnh địa vỡ như kính: hình chụp nền lãnh địa cắt mảnh, rơi và xoay; sau lưng là sân thật. truoc = 1 vẽ vài mảnh gần bay trước mặt */
-function manhVo(u, n, truoc) {
-  if (!u.anh) { const c = u.anh = mkbg(), q = c.getContext('2d'), g0 = g, cu = { ...u.cam }, l = u.lac; u.lac = null; g = q; g.setTransform(1, 0, 0, 1, 0, 0); g.translate(400, 225); g.scale(cu.z, cu.z); g.translate(-cu.x, -cu.y); nenVuc(u, .2); g = g0; u.lac = l; }
-  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); if (u.lac) g.translate(u.lac[0], u.lac[1]); const N = 10, M = 6, P = (i, j) => [i / N * W + (i && i < N ? (noise(i * 7 + j * 3) - .5) * 64 : 0), j / M * H + (j && j < M ? (noise(i * 5 + j * 11) - .5) * 56 : 0)];
-  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const s = noise(i * 13 + j * 17), gan = s > .82; if (!!truoc !== gan) continue; const cx = (i + .5) / N * W, cy = (j + .5) / M * H, w = Math.max(0, n - 5 - Math.hypot(cx - 400, cy - 260) * .012 - s * 6), dx = (cx - 400) * .012 * w, dy = -1.6 * w * s + .5 * w * w; if (cy + dy > H + 90) continue; if (truoc && w <= 0) { continue; } const z = Math.max(.1, 1 - w * .008); g.save(); g.translate(cx + dx, cy + dy); g.rotate((s - .5) * w * .1); g.scale(z * Math.abs(Math.cos(w * .07 * (s + .3))) + .04, z); g.translate(-cx, -cy); g.beginPath(); for (const [a, b] of [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]]) g.lineTo(...P(a, b)); g.closePath(); g.save(); g.clip(); g.drawImage(u.anh, 0, 0); g.restore(); g.strokeStyle = n < 5 ? '#ffffff' : LILA[1 + (s * 3 | 0)]; g.lineWidth = 2; g.stroke(); g.restore(); }
-  g.restore();
+/* ---------- lãnh địa thu lại: vòng xám khẽ phồng ra, rồi co ngày càng nhanh về ngực DKDZ và tắt; ngoài vòng là sân thật đủ màu ---------- */
+function thuLai(u, n) { // r: bán kính; bet: nửa dưới bẹt theo mặt sàn, càng nhỏ càng tròn; (x, y): tâm
+  const z = clamp(n / UL.ket.thu, 0, 1), xa = Math.max(me.x, 800 - me.x) + 60, r = z >= 1 ? 0 : xa * (1 + .05 * Math.sin(Math.min(1, z / .18) * 3.14)) * (1 - clamp((z - .1) / .9, 0, 1) ** 1.55), t = 1 - clamp((r - 60) / 260, 0, 1), m = t * t * (3 - 2 * t), y1 = GY - 58 - (me.alt || 0) + lechDat(me.x) * u.map; return { r, x: me.x, y: lerp(GY - 4, y1, m), bet: lerp(.34, 1, m), z };
+}
+function vongThu(q, th, d, t) { const R0 = Math.max(0, th.r + d), k = .02 * clamp(th.r / 200, .4, 1); for (let i = 0; i <= 90; i++) { const a = i % 90 / 90 * 6.284, z = R0 * (1 + (Math.sin(a * 5 + t * .16) + Math.sin(a * 11 - t * .23) * .6) * k * .55), x = th.x + Math.cos(a) * z, y = th.y + Math.sin(a) * z * (Math.sin(a) > 0 ? th.bet : 1); i ? q.lineTo(x, y) : q.moveTo(x, y); } } // mép gợn chậm, không nhảy ngẫu nhiên từng khung
+function vienThu(th, t, n) { // mép sáng và các vệt bị hút theo vào tâm
+  lr(q => { const w = clamp(th.r / 260, .3, 1); for (const [c, l, d] of [['#1b0b33', 26, 7], [LILA[3], 15, 3], [LILA[1], 7, 0], ['#ffffff', 2.6, 0]]) { q.strokeStyle = c; q.lineWidth = l * w; q.beginPath(); vongThu(q, th, d * w, t); q.stroke(); }
+    for (let i = 0; i < 26; i++) { const v = (n * .05 + noise(i + 11)) % 1, a = noise(i + 40) * 6.284, d = th.r + (1 - v) * 130 + 12, s = Math.sin(a), x = th.x + Math.cos(a) * d, y = th.y + s * d * (s > 0 ? th.bet : 1); if (y > GY + 34) continue; q.globalAlpha = Math.min(1, v * 2.4) * .85; cutLine(q, x, y, 10 + v * 24, 1.2 + v * 1.8, Math.atan2(y - th.y, x - th.x), LILA[i % 3]); } q.globalAlpha = 1; });
+}
+function chopThu(th, n, may) { // vừa tắt: một chớp nhỏ và một vòng lan nhẹ ở ngực
+  const m = n - UL.ket.thu; if (m < 0 || m > 9) return; may(); lr(q => { const e = m / 9, R0 = 14 + 62 * (1 - (1 - e) ** 2); q.globalAlpha = 1 - e; q.strokeStyle = LILA[1]; q.lineWidth = 7 * (1 - e) + 1; q.beginPath(); q.arc(th.x, th.y, R0, 0, 6.284); q.stroke(); if (m < 4) { q.fillStyle = '#ffffff'; q.beginPath(); q.arc(th.x, th.y, 17 - m * 4, 0, 6.284); q.fill(); } q.globalAlpha = 1; }); g.setTransform(1, 0, 0, 1, 0, 0);
 }
 return [startUlt, ultStep, ultDraw];
 })(); // gói kín: tên biến trong file này không đụng các file khác của DKDZ
