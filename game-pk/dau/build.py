@@ -16,6 +16,7 @@ FILES = {'duy-khuong': ['rig', 'moves', 'power', 'kiem', 'linh', 'canmat', 'canh
          'a-a': ['rig', 'moves', 'luc', 'power', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu'],
          'apollo': ['rig', 'hai-rig', 'moves', 'power', 'luc', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu', 'thaiduong', 'choiloa', 'chat-nuoc', 'haithan', 'hai-ult', 'hai-canh'],
          'nguyen-nguyen': ['manh', 'rig', 'nuoc', 'kiem', 'moves', 'power', 'ult', 'thang', 'viewer', '../shared/bo-phim', 'chieu'],
+         'idol': ['rig', 'moves', 'power', 'luc', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu'],
          'gia-tuan': ['rig', 'moves', 'power', 'luc', 'ran', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu']}
 out = {}
 for folder, names in FILES.items():

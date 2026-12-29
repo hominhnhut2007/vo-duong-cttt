@@ -41,5 +41,8 @@ window.TENCHIEU = {
     {"t":["Lôi Quyền","Lôi Cước Thăng Thiên","Lôi Quét","Lôi Đạp","Móc Cáp","Súng Từ Trường","Độn Thổ","Đao Xuyên Màn","Hố Đen Nguyên Tử|1","Pháo Binh|2","Đàn Drone|3",""],"c":["W+U J J W+J"]}],
   nguyen: [
     {"t":["Lưu Thủy Liên Chưởng","Thăng Chưởng","Trầm Lãng","Giáng Thủy","Thủy Ảnh Bộ","Thủy Long Chưởng","Thủy Ảnh Phản Lưu","Thuỷ Tiễn","Lưu Thủy Nham Toái|1","Thiên Bộc Phá Thạch|2","Hải Triều Phá Nham|1","Thác Trời|1"],"c":["J J J W+U W+J","J J J W+J I"]},
-    {"t":["Ravage Wave","Hất Trời","Cắm Đất","Bổ Không","Flash Blitz","Chém Xé Trời","Bạo Phát Hư Ảnh","Huyết Nguyệt","Drag to Hell|1","Fajin|1","ECLIPSE|3","Thiên Đồ Giáng|1"],"c":["J W+J U S+J","J I"]}]
+    {"t":["Ravage Wave","Hất Trời","Cắm Đất","Bổ Không","Flash Blitz","Chém Xé Trời","Bạo Phát Hư Ảnh","Huyết Nguyệt","Drag to Hell|1","Fajin|1","ECLIPSE|3","Thiên Đồ Giáng|1"],"c":["J W+J U S+J","J I"]}],
+  idol: [
+    {"t":["Phóng Bút","Thước Hất","Compa Quét Chân","Từ Điển Nện","Công Thức Bay","Mưa Đề Thi","Vòng Tròn Nội Tiếp","Phi Đội Máy Bay Giấy","Xem Tarot|1","Luân Lưu PES|3","Nhà Vệ Sinh|2","Bách Khoa Toàn Thư|1"],"c":["S+U W+J J J"]},
+    {"t":["Jab","Móc Hàm Bật Nhảy","Móc Gan","Búa Trời","Chưởng Khí","Liên Hoàn Quyền","Lách Phản Đòn","Tam Chưởng Lăng Không","Bàn Tay Khí|1","Ngũ Chỉ Ấn|1","Ngã Ba KTX Khu B|3","Thiên Cân Trụy|1"],"c":["J J J W+U"]}]
 };

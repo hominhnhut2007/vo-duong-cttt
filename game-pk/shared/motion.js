@@ -24,6 +24,7 @@
     rage: { k: .08, d: .25, arm: 1.3, head: 1.3, torso: 1, heavy: .4, two: { k: .17, d: .38, arm: .85, head: .9, torso: .9, heavy: .5 } },    // lờ đờ, tay chân lỏng
     khoi: { turn: 58, k: .09, d: .27, arm: .8, head: .9, torso: 1.2, heavy: .7 },    // rìu nặng kéo người theo
     tuan: { k: .20, d: .42, arm: 1, head: .9, torso: 1, heavy: .4 },       // võ sĩ: gọn, bật nhanh
+    idol: { k: .18, d: .39, arm: 1, head: .95, torso: 1, heavy: .4 },      // võ sĩ quyền anh: nhún gọn
     aa: { k: .17, d: .38, arm: .95, head: .9, torso: .9, heavy: .55 },    // quân nhân: gọn, dứt khoát
     apollo: { k: .16, d: .36, arm: 1, head: 1.1, torso: 1, heavy: .5 },    // dạng 1 nhún nhảy, dạng 2 vững
     khoa: { k: .15, d: .35, arm: .9, head: .9, torso: 1, heavy: .5 },
@@ -45,6 +46,8 @@
       [70, t => ({ head: S(t / 7) * 11 })]], // bẻ cổ
     rage: [[90, t => ({ aF: 128, fF: 218 + S(t / 4) * 7, head: 7, torso: 2 })], // gãi đầu
       [80, t => ({ head: -7 + S(t / 1.6) * 1.6, torso: -4 + S(t / 1.9) * .8, aF: 16, aB: -22 })]], // dạng 2: gồng người gầm, run bần bật
+    idol: [[70, t => ({ aF: 78, fF: 196 + S(t / 5) * 4, head: 5 })], // đẩy lại gọng kính
+      [56, t => { const q = t % 28 < 14; return q ? { aF: 78, fF: 84, torso: 10 } : { aF: 34, fF: 140, torso: 4 }; }]], // đấm gió
     aa: [[80, t => ({ aF: Math.min(112, t * 8), fF: Math.min(226, 60 + t * 12), head: -4, torso: -4 })], // giơ tay chào
       [80, t => ({ head: S(t / 11) * 8 - 3, torso: -3, laugh: t > 24 && t < 64 ? 1 : undefined })]], // ngạo nghễ nhìn quanh, cười
     apollo: [[80, t => ({ aF: 46 + S(t / 6) * 14, fF: 122 + S(t / 6) * 10, head: -6 + S(t / 6) * 3, laugh: t > 14 && t < 66 ? 1 : undefined })], // tâng tâng quả cầu, cười khoái chí
@@ -178,7 +181,7 @@
     const Z = NHIP[id] || {}; GAIT.set(f, G = { P, K: Z.K === 0 ? null : Z.K || CHAY, t0: up[0], D: Z.D || DUTY0, bob: (Z.bob ?? .035) * LL, W: (Z.W || 0) * LL, ph: Z.L || .5, S: LL * (Z.S || .46), lift: LL * (Z.lift || .4), H: LL * (Z.H || .86), LL, toe: (TOE[id] || 12.5) / c.k } /* tỷ lệ bước chạy của Nguyên Nguyễn */); return G;
   }
   /* tay lúc chạy: tay sau đưa ra trước chỉ tới ngang bụng, không vắt qua cổ che cằm; tay trước đánh ra sau thì buông cạnh sườn, không khoanh vào tay kia */
-  const TAY = { thac1: 1, nhut1: 1, nhut2: 1, tuan1: 1, tuan2: 1, rage1: 1, rage2: 1, khoa1: 1, khoax1: 1, apollo1: 1, aa1: 1, aa2: 1, nhiem1: 3 }; // 2: chỉ tay sau (tay kia cầm côn), 3: tay bên trái hình tên là F
+  const TAY = { thac1: 1, nhut1: 1, nhut2: 1, tuan1: 1, tuan2: 1, rage1: 1, rage2: 1, khoa1: 1, khoax1: 1, apollo1: 1, aa1: 1, aa2: 1, idol1: 1, idol2: 1, nhiem1: 3 }; // 2: chỉ tay sau (tay kia cầm côn), 3: tay bên trái hình tên là F
   function tay(w0, c, k) {
     if (!TAY[k] || !num(w0.aB) || !num(w0.aF)) return w0; if (TAY[k] === 3) { const s = tay2({ ...w0, aB: w0.aF, fB: w0.fF, aF: w0.aB, fF: w0.fB }, c, 1); return { ...w0, aF: s.aB, fF: s.fB, aB: s.aF, fB: s.fF }; } return tay2(w0, c, TAY[k]);
   }

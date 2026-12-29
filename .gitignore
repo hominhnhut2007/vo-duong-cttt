@@ -25,6 +25,8 @@
 /game-pk/khoa-x/src/
 !/game-pk/nhiem/
 !/game-pk/nguyen-nguyen/
+!/game-pk/idol/
+/game-pk/idol/src/
 !/game-pk/shared/
 *.py
 *.md

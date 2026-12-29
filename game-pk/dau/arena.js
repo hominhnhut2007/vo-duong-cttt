@@ -14,9 +14,10 @@ const CHARS = {
   nhiem: { name: 'Nhiệm', vao: 'Chớp mắt là trễ.', dir: '../nhiem/', files: ['rig', 'dang2', 'moves', 'power', 'gio', 'lua', 'set', 'hon', 'phut90', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] },
   apollo: { name: 'Apollo', vao: 'Ha ha! Trời sáng rồi!', dir: '../apollo/', files: ['rig', 'hai-rig', 'moves', 'power', 'luc', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu', 'thaiduong', 'choiloa', 'chat-nuoc', 'haithan', 'hai-ult', 'hai-canh'] },
   aa: { name: 'A À', vao: 'Nghiêm!', dir: '../a-a/', files: ['rig', 'moves', 'luc', 'power', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] },
-  nguyen: { name: 'Nguyên Nguyễn', vao: 'Mời.', dir: '../nguyen-nguyen/', files: ['manh', 'rig', 'nuoc', 'kiem', 'moves', 'power', 'ult', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] }
+  nguyen: { name: 'Nguyên Nguyễn', vao: 'Mời.', dir: '../nguyen-nguyen/', files: ['manh', 'rig', 'nuoc', 'kiem', 'moves', 'power', 'ult', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] },
+  idol: { name: 'Idol', vao: 'Học bài chưa mà đòi đánh?', dir: '../idol/', files: ['rig', 'moves', 'power', 'luc', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] }
 };
-const IDS = Object.keys(CHARS), COLORS = { khuong: '#d97757', thac: '#3fbf8c', nhut: '#8f74e8', long: '#c8342b', rage: '#7a8a58', khoi: '#3fb8ff', tuan: '#d8342b', khoa: '#b14cff', khoax: '#39e08a', nhiem: '#ffb52e', apollo: '#ff9a2a', aa: '#e8382a', nguyen: '#9fdcf0' };
+const IDS = Object.keys(CHARS), COLORS = { khuong: '#d97757', thac: '#3fbf8c', nhut: '#8f74e8', long: '#c8342b', rage: '#7a8a58', khoi: '#3fb8ff', tuan: '#d8342b', khoa: '#b14cff', khoax: '#39e08a', nhiem: '#ffb52e', apollo: '#ff9a2a', aa: '#e8382a', nguyen: '#9fdcf0', idol: '#4a9ae8' };
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const SIDES = [];
 /* luật trận: % máu từng bên và thời gian mỗi hiệp, chỉnh trong Cài đặt, nhớ trên máy này.
@@ -314,6 +315,10 @@ TRAITS.nguyen = `const AURA = { get 0() { return wat(me).a; }, get 1() { return 
   const HELPER = () => { if (me.form === 1) gainAp(me); }; // luật bất tử, chém đạn, giáp: HOOKS ở power.js
   const EXTRA = () => { if (!cut) auraFront(me); };`;
 
+TRAITS.idol = `const AURA = ['#3a78d8', '#dcfaff']; const SPEED = [4.1, 4.7], DASH = [23, 28], GAIN = gainAp, CUTBACK = () => { if (!cut) auraBack(me); };
+  const HELPER = () => { if (me.form === 1) gainAp(me); }; // luật lách rồi đấm trả của dạng 2: HOOKS ở idol/chieu.js
+  const EXTRA = () => { if (!cut) handWisps(me); };`;
+
 // lớp chuyển động chung (shared/motion.js): quán tính, nhún gối, cử chỉ; chỉ đổi lúc vẽ
 const MOTION_GLUE = "\n;if (window.MOTION) MOTION.install(Actor, '$ID', { crouch: typeof CROUCH !== 'undefined' ? CROUCH : typeof LOW !== 'undefined' ? LOW : null, busy: () => !!(cut || ult), base: a => a.base ? a.base() : { ...IDLE }, speed: a => SPEED[a.form - 1] });";
 const FROM_FILE = location.protocol === 'file:'; // mở trực tiếp: đọc từ bundle.js (tạo bằng build.py)
@@ -418,7 +423,7 @@ const biDoBoi = (A, D) => { const q = D.me().doBoi; return daGat(A, D) || !!q &&
 const KHIEN = { day: 100, giu: .083, them: .0053, li: 60, bac: [[60, 10], [120, 20], [Infinity, 35]], don: 3, sat: .14, tranUlti: 70, hoi: .25, cho: 60, quen: 30, be: 30, sau: 30, canh: .5 };
 const tocTut = t => KHIEN.giu + Math.max(0, t - 30) * KHIEN.them, thuLi = v => (v.giuT || 0) > KHIEN.li;
 const GAT = { truoc: 10, sau: 8, nghi: 30, khung: 34, en: 15, khien: 20, may: .3, mayCu: .1, mayUlti: .25, thuUlti: .6 }; // may, mayCu: máy cao thủ và máy thường bấm thủ thì có bấy nhiêu phần là đúng nhịp parry
-const DONTRA = { khuong: 'cs', thac: 'pc', nhut: 'phan', long: 'phan', rage: 'pc', nhiem: 'gq', apollo: 'sr', nguyen: 'pc' }; // chiêu phản đòn: tên đòn trả của từng người
+const DONTRA = { khuong: 'cs', thac: 'pc', nhut: 'phan', long: 'phan', rage: 'pc', nhiem: 'gq', apollo: 'sr', nguyen: 'pc', idol: 'pc' }; // chiêu phản đòn: tên đòn trả của từng người
 let nhipS = 0, CANH = null; // nhipS: đồng hồ của phím thủ, chạy cả lúc khựng hình và trong cảnh ultimate. CANH: cảnh ultimate đang chiếu
 const bamS = [0, 0]; // vừa nhấn thủ từ nhịp trước, để nhấn nhả thật nhanh cũng không mất
 const nhanThu = code => { for (const i of [0, 1]) if (isHuman(i) && mapOf(i).D === code) bamS[i] = 1; };
@@ -498,6 +503,7 @@ const CAN = {
   apollo: { J: 0.731, K: 1.679, U: 1.334 }, // Apollo: J giảm, đòn trên không và chiêu tăng
   aa: { J: 1.36, K: 0.964, U: 0.964 }, // A À: J súng rất nhẹ (cả chuỗi 51)
   nguyen: { J: 0.735, K: 1.95, U: 0.99 }, // Nguyên Nguyễn: J giảm, đòn trên không tăng cho người mới dễ dùng
+  idol: { J1: 1.1, J2: 2.5, K1: 1.4, K2: 1.7, U1: 1.3, U2: 2.4, su1: 1.8, wi1: 1.2 }, // Idol: J dạng 1 bắn xa nên nhân ít, dạng 2 phải áp sát nên nhân nhiều; đo 29/12: cao thủ 49%, máy cũ 71% (104 trận mỗi loại)
 };
 const heSo = (id, n, f) => { const q = (window.CAN_THU || CAN)[id]; if (!q) return 1; const k = /^(j\d|jr|sj|dn|wj)$/.test(n) ? 'J' : /^(kj|ku|ki)$/.test(n) ? 'K' : 'U'; return q[n + f] ?? q[n] ?? q[k + f] ?? q[k] ?? 1; };
 function power(A, O, me, dmg, otg, sup, tag) {
@@ -626,7 +632,8 @@ const SUP = {
   aa: { an: 'wi', run: 420, k: 0.8, note: 'Pháo Binh: dàn pháo nã dồn dập khắp sân' },
   khoax: { an: 'wu', run: 420, k: 0.78, note: 'Hố Đen Giáng: báo trước một nhịp rồi nổ dưới chân' },
   nhiem: { an: 'wu', run: 110, k: 0.9, note: 'Gai Thăng Thiên: áp sát, gai mọc hất tung rồi giẫm xuống' },
-  nguyen: { an: 'wu', run: 400, k: 0.9, note: 'Chém Xé Trời: lưỡi kiếm đỏ đen bay ngang sân' }
+  nguyen: { an: 'wu', run: 400, k: 0.9, note: 'Chém Xé Trời: lưỡi kiếm đỏ đen bay ngang sân' },
+  idol: { an: 'u', run: 380, k: 1, note: 'Chưởng Khí: đẩy một bàn tay khí bay ngang sân' }
 };
 const SUP_CAP = 135; // một lần gọi không gây quá chừng này sát thương (trên 1000 máu)
 const SUP_CD = 720, SUP_CD_HIT = 1080, SUP_RUN = 11, HURTING = ['hit', 'launch', 'down', 'stun', 'lose']; // hồi 12 giây; bị đánh bật thì 18 giây
@@ -804,7 +811,7 @@ function think(s) {
   if (m.bkx) { if (m.bkx.n > 4 && s.FREE.includes(m.an)) s.act('j'); return { dx: d > 90 ? dir : 0, guard }; } // Nhiệm đang Bất Khả Xúc: đi thẳng vào cho địch đánh hụt
   if (!(m.alt > 0) && m.an !== "jump") ai.troi = ai.nhay2 = 0;
   const free = s.FREE.includes(m.an), zoner = s.id === 'thac' && m.form === 1;
-  const jr = s.id === 'thac' ? (m.form === 1 ? 420 : m.form === 2 ? 135 : 175) : s.id === 'nhut' ? (m.form === 1 ? 115 : 125) : s.id === 'long' ? 135 : s.id === 'rage' ? 150 : s.id === 'khoi' ? 170 : s.id === 'tuan' ? (m.form === 1 ? 150 : 170) : s.id === 'apollo' ? (m.form === 1 ? 145 : 185) : s.id === 'aa' ? 320 : s.id === 'khoa' ? (m.form === 1 ? 160 : 175) : s.id === 'khoax' ? (m.form === 1 ? 150 : 180) : s.id === 'nhiem' ? 150 : s.id === 'nguyen' ? (m.form === 1 ? 145 : 195) : (m.form === 1 ? 170 : 230);
+  const jr = s.id === 'thac' ? (m.form === 1 ? 420 : m.form === 2 ? 135 : 175) : s.id === 'nhut' ? (m.form === 1 ? 115 : 125) : s.id === 'long' ? 135 : s.id === 'rage' ? 150 : s.id === 'khoi' ? 170 : s.id === 'tuan' ? (m.form === 1 ? 150 : 170) : s.id === 'apollo' ? (m.form === 1 ? 145 : 185) : s.id === 'aa' ? 320 : s.id === 'khoa' ? (m.form === 1 ? 160 : 175) : s.id === 'khoax' ? (m.form === 1 ? 150 : 180) : s.id === 'nhiem' ? 150 : s.id === 'nguyen' ? (m.form === 1 ? 145 : 195) : s.id === 'idol' ? (m.form === 1 ? 330 : 150) : (m.form === 1 ? 170 : 230);
   if (m.an === 'jump' && m.alt > 0) { // đang trên không: bay về phía địch, tới gần thì đá xuống
     const dy = o.alt - m.alt; if (ai.troi) { if (m.alt > 46) { const n = ai.troi; ai.troi = 0; s.act(n); } return { dx: 0, guard: false }; } if (d < 120 && dy < 40 && dy > -120 && Math.random() < .12) s.act('j'); else if (d < 330 && dy < 60 && m.alt > 40 && Math.random() < .035) s.act('ku'); else if (d < 260 && dy < 60 && m.alt > 50 && m.en >= (rush ? 200 : 100) && Math.random() < .03) s.act('ki'); else if (d > 260 && Math.random() < .03) s.act('dash');
     if (ai.nhay2 && m.vy < 1) { ai.nhay2 = 0; if (dy > -30 || d > 200) s.jump(); } // lên tới đỉnh thì nhảy lần hai
@@ -1143,8 +1150,8 @@ function crowdHeat() {
   return heat = over ? Math.max(heat, .9) : heat * .988;
 }
 // tâm đầu (theo trục ngang) trong ảnh assets/vs-*.png (tính trên ảnh gốc, chưa lật) và hướng mặt của ảnh đó; thêm võ sinh mới thì thêm một dòng
-const HEAD = { khuong: 40, thac: 45, thac3: 45, nhut: 42, long: 46, rage: 27, khoi: 44, tuan: 42, khoa: 46, khoax: 47, nhiem: 30, apollo: 37, aa: 33, nguyen: 50, nguyen2: 77 }, HEADY = { nguyen: 2, nguyen2: 12, khuong: 4, nhut: 6, rage: 0, long: 6, khoi: 8 }, FACE = { khuong: 1, thac: 1, thac3: 1, nhut: -1, long: 1, rage: 1, khoi: 1, tuan: 1, khoa: 1, khoax: 1, nhiem: 1, apollo: 1, aa: 1, nguyen: 1, nguyen2: 1 };
-const THUMBY = { aa: 17, apollo: 10, nguyen: 10, nguyen2: 20, khuong: 13, thac: 9, long: 10, rage: 9, nhiem: 14, khoax: 15, tuan: 9, khoa: 9 }; // ô chọn nhỏ: hạ khung xuống cho thấy mặt, không chỉ thấy tóc
+const HEAD = { khuong: 40, thac: 45, thac3: 45, nhut: 42, long: 46, rage: 27, khoi: 44, tuan: 42, khoa: 46, khoax: 47, nhiem: 30, apollo: 37, aa: 33, idol: 29, nguyen: 50, nguyen2: 77 }, HEADY = { nguyen: 2, nguyen2: 12, khuong: 4, nhut: 6, rage: 0, long: 6, khoi: 8 }, FACE = { khuong: 1, thac: 1, thac3: 1, nhut: -1, long: 1, rage: 1, khoi: 1, tuan: 1, khoa: 1, khoax: 1, nhiem: 1, apollo: 1, aa: 1, idol: 1, nguyen: 1, nguyen2: 1 };
+const THUMBY = { idol: 9, aa: 17, apollo: 10, nguyen: 10, nguyen2: 20, khuong: 13, thac: 9, long: 10, rage: 9, nhiem: 14, khoax: 15, tuan: 9, khoa: 9 }; // ô chọn nhỏ: hạ khung xuống cho thấy mặt, không chỉ thấy tóc
 const matCua = s => { if (s.id !== 'nguyen') return s.id; art('vs-nguyen2'); const m = s.me(); return m.form === 2 ? 'nguyen2' : 'nguyen'; }; // ô mặt trên thanh máu đổi theo dạng (Nguyên Nguyễn)
 const VS_ALIAS = { thac3: 'thac' }, vsName = id => 'vs-' + (VS_ALIAS[id] || id); // dạng khác của cùng một người dùng chung ảnh
 HEAD.thac3 = HEAD.thac; FACE.thac3 = FACE.thac;

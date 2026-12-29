@@ -3,7 +3,7 @@
  * 4 ulti: giữ S giảm khoảng nửa, bấm đúng lúc thì huỷ, đang dính đòn thì không đỡ được · 5 chiêu phản đòn: bật trúng rồi thì không mất máu tới khi trả xong, đòn trả với tới người đang nhảy. Chạy xong tải lại trang. */
 const veKhung = requestAnimationFrame, nghi = () => new Promise(r => setTimeout(r)), loi = []; let dem = 0;
 const BO = /^(idle|run|guard|jump|dash|hit|launch|down|stun|win|lose|tf|cap|phu|si|qz|vi|vat.*|pc|phan|cs|gq|dodge|sr|boom|j[2-9])$/; // động tác nền, đòn vật, đòn nối của chiêu khác
-const PHAN = { khuong: [[1, 'S', 'cs']], nhiem: [[1, 'S', 'gq']], thac: [[3, 'sj', 'pc']], long: [[2, 'su', 'phan']], rage: [[2, 'wi', 'pc']], nhut: [[2, 'su', 'phan']], apollo: [[1, 'su', 'sr']], nguyen: [[1, 'su', 'pc']] }; // chiêu phản đòn: [dạng, phím, đòn trả]
+const PHAN = { khuong: [[1, 'S', 'cs']], nhiem: [[1, 'S', 'gq']], thac: [[3, 'sj', 'pc']], long: [[2, 'su', 'phan']], rage: [[2, 'wi', 'pc']], nhut: [[2, 'su', 'phan']], apollo: [[1, 'su', 'sr']], nguyen: [[1, 'su', 'pc']], idol: [[2, 'su', 'pc']] }; // chiêu phản đòn: [dạng, phím, đòn trả]
 window.requestAnimationFrame = () => 1; ready = false; mode = '2p'; sps = [null, null]; const HAO0 = window.HAO; window.HAO = { giay: 0, day: 100 }; // Nha Trang dạng 2 tự đốt máu: tắt để khỏi lẫn với máu mất vì đòn
 const tutMoi = t => typeof tocTut === 'function' ? tocTut(t) : .2; // thanh thủ tự tụt mỗi khung
 const kt = (dung, ten) => { dem++; if (!dung) loi.push(ten); }, S = g => { held.ArrowDown = g ? 1 : 0; }, dangOf = id => id === 'thac' ? [1, 2, 3] : [1, 2], dau = v => HURTING.includes(v.an) || v.stun3 > 0;

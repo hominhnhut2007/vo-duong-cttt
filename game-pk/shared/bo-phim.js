@@ -60,7 +60,7 @@ const BOPHIM = (() => {
       const an = a.an, i0 = a.i, v = o.v || 13, tg = foe(a), n = Math.max(3, a.alt / v), tam = clamp((tg.x - a.x) * a.face - (o.lech ?? 20), o.min || 0, o.max || 250); let het = 0;
       add(60, t => { if (!het && o.ve && a.an === an) o.ve(t, a.x, GY - a.alt); }, t => {
         if (het) return; if (a.an !== an || a.i !== i0 || over) { het = 1; return; }
-        a.ft = 1; if (a.alt > 0) { a.vy = -v; a.x = clamp(a.x + tam / n * a.face, 70, W - 70); } else { het = 1; a.alt = a.vy = 0; a.ft = 999; o.xong(a, a.x); }
+        a.ft = 1; if (a.alt + (a.goc == null ? 0 : a.goc - (a.san || 0)) > 0) { a.vy = -v; /* tính từ mặt bục dưới chân: đáp lên bục cũng là chạm đất */ a.x = clamp(a.x + tam / n * a.face, 70, W - 70); } else { het = 1; a.alt = a.vy = 0; a.ft = 999; o.xong(a, a.x); }
       }, o.under);
     },
     /* đạn bay: {x, y, vx, vy, g, r, life, ve(x, y, t, goc), trung(x, y), dat(x), xuyen, duoi (độ bám địch)} */

@@ -38,7 +38,7 @@
     nhut1: { bien: 1, nang: 1, nam: 1 }, nhut2: { bien: 1.05, nang: 1, nam: 1 }, long1: { bien: 1, nang: 1, nam: 1 }, long2: { bien: .8, nang: 1.1 }, rage1: { bien: 1.1, nang: 1, nam: 3 }, rage2: { bien: .75, nang: 1.1, nam: 1 },
     khoi1: { bien: .95, nang: 1.12, vk: 'F', nam: 2 }, khoi2: { bien: .85, nang: 1.05, vk: 'F', nam: 1 }, tuan1: { bien: 1, nang: 1, vat: 'cube', nam: 1 }, tuan2: { bien: 1.08, nang: 1.05, nam: 1 }, khoa1: { bien: 1, nang: 1.05, nam: 1 }, khoa2: { bien: .95, nang: 1.05, nam: 1 },
     khoax1: { bien: 1.05, nang: 1, nam: 2 }, khoax2: { bien: .9, nang: 1.05, cao: 1.9 }, nhiem1: { bien: 1.1, nang: .95, nam: 3 }, nhiem2: { bien: 1, nang: .95, nam: 3 }, apollo1: { bien: 1, nang: 1, nam: 1 }, apollo2: { bien: .7, nang: 1.2, vk: 'B', cao: 1.5, nam: 1 },
-    aa1: { bien: 1, nang: 1, nam: 1 }, aa2: { bien: .9, nang: 1.05, nam: 1 }, nguyen1: { bien: 1, nang: 1, nam: 1 }, nguyen2: { bien: .55, nang: 1.4, vk: 'F' }
+    aa1: { bien: 1, nang: 1, nam: 1 }, aa2: { bien: .9, nang: 1.05, nam: 1 }, nguyen1: { bien: 1, nang: 1, nam: 1 }, nguyen2: { bien: .55, nang: 1.4, vk: 'F' }, idol1: { bien: 1.05, nang: 1, nam: 1 }, idol2: { bien: .95, nang: 1.05, nam: 1 }
   };
   const EP = { gap: 'Keu', ngua: 'Dau', xoan: 'Dau', bat: 'Soc' };
 
