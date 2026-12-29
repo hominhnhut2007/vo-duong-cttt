@@ -10,7 +10,7 @@ const CUT_DOWN = [[2.4, -10, 3, 128, 166, 206, -44, 78], [5, 9, -3, 82, 90, 106,
 const CUT_UP = h => [[h - 2.8, 20, -4, -6, 10, -30, -40, 70], [h, 3, 0, 66, 78, 72, -52, 34], [h + 3, -9, 4, 112, 128, 140, -64, 4], [h + 6.5, -11, 4, 126, 148, 172, -62, 6], [h + 13, -7, 3, 120, 144, 164, -58, 26]];
 const SWING = {
   1: {
-    j1: { k: CUT_UP(5), tr: [[2.2, 10]], up: [1, 40], dr: [0, 2.6] }, // rút kiếm chém luôn: lưỡi vừa khỏi vỏ là vút lên
+    j1: { da: [10, 8.2], k: CUT_UP(11), tr: [[8.2, 16]], up: [7.4, 40], dr: [4.6, 8.4] }, // rút kiếm chém luôn: lưỡi vừa khỏi vỏ là vút lên
     j2: { k: CUT_DOWN, tr: [[2.4, 11]] },
     j3: { k: [[3, -8, 0, -40, 70, 90, -42, 78], [5, 16, -6, 66, 84, 91, -58, 20], [6.4, 20, -8, 84, 90, 91, -62, 0], [8.8, 4, -2, -14, 72, 88, -46, 60], [11, 18, -6, 64, 82, 85, -58, 20], [12.4, 22, -8, 78, 85, 84, -62, 0], [14.8, 2, -2, -22, 74, 92, -46, 64], [17, 22, -8, 74, 90, 94, -60, 10], [18.6, 27, -10, 94, 97, 97, -68, -14], [22, 24, -9, 90, 94, 95, -66, -8], [29, 18, -6, 78, 90, 96, -60, 14]] },
     j4: { dr: [0, 4], k: [[7, -18, 3, 150, 192, 250, -40, 72], [8, -17, 3, 148, 188, 244, -42, 66], [10, 8, -4, 94, 106, 126, -58, 24], [13, 28, -9, 54, 60, 70, -74, -20], [17, 31, -10, 44, 52, 64, -76, -30], [23, 29, -9, 44, 56, 72, -72, -16], [31, 22, -7, 44, 62, 84, -64, 10]], tr: [[8, 16]] },
@@ -22,7 +22,7 @@ const SWING = {
     cs: { dr: [0, 1.8], k: [[2.4, -11, 2, 116, 156, 214, -44, 74], [5, 11, -4, 88, 98, 114, -58, 26], [8, 28, -9, 54, 60, 66, -72, -16], [12, 30, -10, 44, 52, 62, -74, -24], [23, 22, -7, 44, 60, 78, -64, 8]], tr: [[2.4, 12]] }
   },
   2: {
-    j1: { k: CUT_DOWN, tr: [[2.4, 11]] },
+    j1: { da: [4, 2.4], k: CUT_DOWN, tr: [[2.4, 11]] },
     j2: { k: CUT_UP(4).map((q, i) => i ? q : [1.6, ...q.slice(1)]), tr: [[1.6, 9]], up: [.5, 40] },
     j3: { k: [[2.2, -4, 0, -40, 70, 90, -42, 78], [4, 16, -6, 66, 84, 91, -58, 20], [5.6, 20, -8, 88, 93, 93, -62, 0], [14, 14, -6, 78, 88, 92, -58, 14]] },
     j4: { k: [[2.4, 14, -4, -26, -6, -64, -40, 66], [5, -2, 0, 62, 74, 64, -56, 26], [8, -14, 2, 128, 148, 166, -74, -34], [12, -13, 2, 140, 164, 186, -74, -40], [17, -9, 1, 138, 162, 182, -70, -24]], tr: [[2.4, 12]], up: [1, 40] },
@@ -36,19 +36,21 @@ function track(T, Y, v0) {
   m[0] = v0; return t => { if (t >= T[n - 1]) return Y[n - 1]; let i = 0; while (i < n - 2 && t > T[i + 1]) i++; const u = (t - T[i]) / h[i], u2 = u * u, u3 = u2 * u; return Y[i] * (2 * u3 - 3 * u2 + 1) + h[i] * m[i] * (u3 - 2 * u2 + u) + Y[i + 1] * (3 * u2 - 2 * u3) + h[i] * m[i + 1] * (u3 - u2); };
 }
 const near360 = (a, b) => a + 360 * Math.round((b - a) / 360); // cùng một góc, chọn vòng gần b nhất
+/* da: [số khung lấy đà lúc viết các mốc, mốc bắt đầu vung]. Khung lấy đà trong trận có thể dài hơn (bo-phim.js nới J đầu): giãn phần lấy đà, giữ nguyên tốc độ vung, để lưỡi kiếm luôn tới đúng khung trúng đòn */
+const giuNhip = (a, d) => { const them = d.da ? a.set()[a.an].k[0][0] - d.da[0] : 0, M = d.da && d.da[1]; return them ? t => t <= M ? t * (M + them) / M : t + them : t => t; };
 function swingStart(a) { // gọi lúc bắt đầu đòn: nối từ đúng dáng và đà đang có, nên chém liên hoàn không bị khựng
-  const d = SWING[a.form][a.an]; a.sw = null; if (!d || !d.k) return; const p = a.pose, v = a.vel || {}, f = {}, T = [0, ...d.k.map(q => q[0])];
+  let d = SWING[a.form][a.an]; a.sw = null; if (!d || !d.k) return; const da = giuNhip(a, d); if (d.da) { const z = q => q && q.map(da); d = { ...d, k: d.k.map(q => [da(q[0]), ...q.slice(1)]), tr: d.tr && d.tr.map(z), up: d.up && [da(d.up[0]), d.up[1]], dr: z(d.dr) }; } const p = a.pose, v = a.vel || {}, f = {}, T = [0, ...d.k.map(q => q[0])];
   SWK.forEach((k, i) => { f[k] = track(T, [p[k] || 0, ...d.k.map(q => q[i + 1])], clamp(v[k] || 0, -16, 16)); });
   let dr = null; if (a.form === 1 && a.sh < 1) { // kiếm còn trong vỏ: tay kéo thẳng theo trục vỏ, lưỡi ra hết mới bắt đầu vung
     const [t0, t1] = d.dr || [0, 2.4]; dr = { s0: a.sh, t0, t1: t0 + (t1 - t0) * (1 - a.sh * .6) }; const R = baoArm({ ...IDLE, ...p, ...LOW, torso: f.torso(dr.t1), sh: 1 }), K = d.k.filter(q => q[0] > dr.t1 + .5), N = [dr.t1, ...K.map(q => q[0])], z = K[0][5]; R.sa = z > 100 ? R.sa + 360 : R.sa;
     ['aF', 'fF', 'sa'].forEach((k, i) => { const Y = [R[k], ...K.map(q => q[i + 3])]; f[k] = track(N, Y, clamp((Y[1] - Y[0]) / (N[1] - N[0]) * .8, -34, 34)); });
   }
-  a.sw = { d, f, an: a.an, r0: p.roll ?? 1, dr };
+  a.sw = { d, f, an: a.an, r0: p.roll ?? 1, dr }; toanBat(a, a.sw, da);
 }
 function swingAt(a, t, p) { // chép dáng tay kiếm ở khung t (lẻ cũng được) vào p
   const s = a.sw, r = s.dr; for (const k of SWK) p[k] = s.f[k](r && t < r.t1 && (k === 'aF' || k === 'fF' || k === 'sa') ? r.t1 : t); p.swing = 1; let u = s.d.up; if (u && r) u = [Math.max(u[0], r.t1), u[1]];
   if (a.form === 1) p.sh = r && t < r.t1 ? r.s0 + (1 - r.s0) * clamp((t - r.t0) / (r.t1 - r.t0), 0, 1) ** 1.5 : 1;
-  p.roll = !u ? s.r0 + (1 - s.r0) * clamp(t / 3, 0, 1) : t < u[0] + 3 ? s.r0 + (-1 - s.r0) * clamp((t - u[0]) / 3, 0, 1) : -1 + 2 * clamp((t - u[1]) / 5, 0, 1); return p;
+  p.roll = !u ? s.r0 + (1 - s.r0) * clamp(t / 3, 0, 1) : t < u[0] + 3 ? s.r0 + (-1 - s.r0) * clamp((t - u[0]) / 3, 0, 1) : -1 + 2 * clamp((t - u[1]) / 5, 0, 1); if (s.b) { toanAt(a, s, t, p); } return p;
 }
 
 /* ---------- bao kiếm (dạng 1) ----------
@@ -82,7 +84,7 @@ function bladeStep(a) { // cuối mỗi khung: kiếm đang ở đâu so với v
     const vx = (a.x - (a.px0 ?? a.x)) * a.face, vy = a.alt - (a.py0 ?? a.alt), dx = vx - (a.vx0 || 0), dy = vy - (a.vy0 || 0), tq = Math.abs(dx) > 40 ? 0 : clamp(dx * .7 - dy * .8, -5, 5) + clamp((a.vel?.torso || 0) * .12, -2, 2); a.px0 = a.x; a.py0 = a.alt; a.vx0 = Math.abs(vx) > 40 ? 0 : vx; a.vy0 = vy;
     a.bv = ((a.bv || 0) + tq - (a.bs || 0) * .12) * .86; a.bs = clamp((a.bs || 0) + a.bv, -16, 16) * (1 - a.hb * .5);
   }
-  p.sh = a.sh; p.pl = a.pl; p.hb = a.hb; p.gr = a.gr; p.bs = a.bs;
+  loXo(a); p.sh = a.sh; p.pl = a.pl; p.hb = a.hb; p.gr = a.gr; p.bs = a.bs;
   if (a.sh < 1 && a.gr >= 1) { const R = baoArm({ ...IDLE, ...p }); p.aF = R.aF; p.fF = R.fF; p.sa = R.sa; }
   a.last = p; if (a.clk) { a.clk = 0; clickBao(a); }
 }

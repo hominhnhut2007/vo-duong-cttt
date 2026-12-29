@@ -16,7 +16,7 @@ function cutLine(q, x, y, len, w, ang, c) { const cx = Math.cos(ang), sy = Math.
 
 /* ---------- vệt kiếm: bám đúng đường lưỡi kiếm vừa đi ---------- */
 const TRAILC = { u: GPT, wu: GEM };
-function swingTrail(a, [t0, t1]) { // vệt chém của đòn vung (vung.js): lấy mẫu ngay trên đường cong, chỗ lưỡi đi càng nhanh vệt càng dày, hãm lại thì vệt tắt; chừa phần sát lưỡi để còn thấy thanh kiếm
+function swingTrail(a, [t0, t1]) { if (a.sw.b) return vetLiem(a, [t0, t1], STEEL); // vệt chém của đòn vung (vung.js): lấy mẫu ngay trên đường cong, chỗ lưỡi đi càng nhanh vệt càng dày, hãm lại thì vệt tắt; chừa phần sát lưỡi để còn thấy thanh kiếm
   const S = [], sw = a.sw, col = a.form === 2 ? NGUYEN : TRAILC[a.an] || STEEL, N = 7; let last = t0, px = a.x;
   const put = (t, x) => { const p = swingAt(a, t, { ...a.pose }), s = swordAt(a, p, x), v = Math.abs(sw.f.sa(t) - sw.f.sa(t - .5)) * 2; S.push({ t, h: s.hand, e: s.tip, w: clamp((v - 4) / 20, 0, 1) }); };
   add(t1 - t0 + 11, () => { const now = last; lowres(q => { for (const [c, r0, r1] of [[col[2], .3, 1.05], [col[1], .52, 1.02], [col[0], .8, 1]]) for (let i = 1; i < S.length; i++) { const A = S[i - 1], B = S[i], k = 1 - (now - B.t) / 8; if (k <= 0 || now - B.t < .25 || !B.w) continue; const at = (z, r) => { const m = r1 - (r1 - r) * k * z.w; return [z.h.x + (z.e.x - z.h.x) * m, z.h.y + (z.e.y - z.h.y) * m]; }, e = r1; poly(q, [at(A, r0), at(A, e), at(B, e), at(B, r0)], c); } }, .92); },
