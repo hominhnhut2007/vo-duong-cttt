@@ -27,7 +27,7 @@ function at(x, y, rot, f) { g.save(); g.translate(x, y); g.rotate(rot * R); f();
 
 /* ---------- khung xương: 0 độ = chỉ thẳng xuống, dương = về phía trước mặt ---------- */
 const dir = (a, l) => [Math.sin(a * R) * l, Math.cos(a * R) * l];
-const SPRK = .5, BODY1 = DOLL.make({ img: IMG, forms: { 1: FORM1 }, sprk: SPRK, size: [400, 380, 200, 310] }); // một điểm ảnh mẫu = 2 đơn vị vẽ = 1 điểm ảnh sân
+const SPRK = .5, BODY1 = DOLL.make({ img: IMG, forms: { 1: FORM1 }, sprk: SPRK, mat: { 1: { kinh: 1, gan: [15, 23, 6, 3], xa: [26, 23, 3, 3], mieng: [19, 31], xoa: [17, 29, 8, 5] } }, size: [400, 380, 200, 310] }); // một điểm ảnh mẫu = 2 đơn vị vẽ = 1 điểm ảnh sân
 const IDLE = { x: 0, y: 0, rot: 0, ...BODY1.base(1), fL: 0, fR: 0, flip: 0, al: 1, fist: 1, rock: 1 }; // thế ảnh mẫu: tay trước giơ hòn đá, tay sau nắm đấm thủ thấp
 const GOD = { ...IDLE, torso: 0, head: 0, aB: -41.2, fB: 108.4, aF: 29.4, fF: 126.3, tL: -36.4, kL: -14.6, tR: 40.1, kR: 21.4, fL: 0, fR: 0, rock: 0, y: 0, cl: 1 }; // dạng 2 Chúa Tể Lỗi Game: đúng dáng trong ảnh mẫu (góc theo LREF ở chua-te.js)
 const OUT = '#1c1520';
@@ -61,7 +61,7 @@ function pixelBody(pose, form, tint, full) { // trả về khung pixel của m�
     if (tint) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = tint; c.fillRect(0, 0, 560, 380); c.globalCompositeOperation = 'source-over'; } return cv; }
   const [big, bc, sm1, sc1] = BODY_GPU, c = full ? bc : sc1, cv = full ? big : sm1, k = full ? 2 : 1; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 560, 380); c.imageSmoothingEnabled = false; if (!IMG.naturalWidth) return cv;
   const p = { ...IDLE, ...pose }, bare = (p.rock ?? 1) <= .5; if (p.air || p.rot || p.tL > -26) p.kL = Math.min(p.kL, p.tL + 2); // chân sau rời thế tấn: mũi giày quay ra trước, gối gập đúng chiều
-  const s = BODY1.body(p, 1, { head: p.shout ? 'S' : p.blink ? 'B' : '', hide: bare ? { cube: 1 } : {}, swap: bare ? { hand: 'fistF' } : {}, tint }), K = BODY1.skel(p, 1);
+  const s = BODY1.body(p, 1, { head: p.bieu ? p.bieu : p.shout ? 'S' : p.blink ? 'B' : '', hide: bare ? { cube: 1 } : {}, swap: bare ? { hand: 'fistF' } : {}, tint }), K = BODY1.skel(p, 1);
   c.drawImage(s, 0, 0, BODY1.W, BODY1.H, SX - BODY1.SX * k, SY - BODY1.SY * k, BODY1.W * k, BODY1.H * k); pose.hand = K.hand.map(v => v / SPRK); pose.hand2 = K.hand2.map(v => v / SPRK);
   if (p.glow) { const h = (K.dT * .5 + p.head) * R; c.save(); c.globalAlpha = .6 + .4 * Math.sin(performance.now() / 70); for (const [ex, ey] of [[6, -11], [15, -11]]) { const x = SX + (K.neck[0] + ex * Math.cos(h) - ey * Math.sin(h)) * k, y = SY + (K.neck[1] + ex * Math.sin(h) + ey * Math.cos(h)) * k; for (const [r, col] of [[3.5, '#9ff4ff'], [1.5, '#ffffff']]) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r * k, 0, 6.284); c.fill(); } } c.restore(); } // lúc biến hình: mắt loé xanh
   return cv;

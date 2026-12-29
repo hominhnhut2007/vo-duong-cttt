@@ -27,7 +27,7 @@ function stroke(d, c, w) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'roun
 function at(x, y, rot, f) { g.save(); g.translate(x, y); g.rotate(rot * R); f(); g.restore(); }
 
 /* ---------- khung xương: 0 độ = chỉ thẳng xuống, dương = về phía trước mặt; góc tay tính theo thân (vẽ ra thì cộng thêm torso) ---------- */
-const SPRK = .5, BODY = DOLL.make({ img: IMG, forms: FORMS, sprk: SPRK, size: [480, 440, 240, 360] }); // 1 đơn vị dáng = 0,5 điểm ảnh trong sân
+const SPRK = .5, BODY = DOLL.make({ img: IMG, forms: FORMS, sprk: SPRK, mat: { 1: { kinh: 1, gan: [10, 19, 5, 3], xa: [18, 19, 5, 3], mieng: [15, 27], xoa: [13, 25, 9, 5] }, 2: { kinh: 1, gan: [28, 41, 6, 4], xa: [39, 41, 5, 4], mieng: [35, 50], xoa: [32, 48, 9, 5] } }, size: [480, 440, 240, 360] }); // 1 đơn vị dáng = 0,5 điểm ảnh trong sân
 const IDLES = {}; for (const f of [1, 2]) IDLES[f] = { x: 0, y: 0, rot: 0, fL: 0, fR: 0, al: 1, fist: 1, ...BODY.base(f) };
 IDLES[1].ball = 1; // dạng 1: dáng đứng đúng từng khớp như ảnh mẫu
 Object.assign(IDLES[2], { sp: 1, hao: 1, hep: 1, hai: 38, torso: 3, head: 0, aB: -30, fB: 46, axA: 103, aF: 30, fF: 84, tL: -30, kL: -6, tR: 30, kR: 10 }); // dạng 2: thế thủ giáo, hai tay trên cán, mũi giáo hướng về địch
@@ -92,7 +92,7 @@ function haoAnh(i) { // độ phân giải thật, không khử răng cưa
 const NEN = document.createElement('canvas'); NEN.width = BODY.W; NEN.height = BODY.H; const NENX = NEN.getContext('2d');
 function pixelBody(pose, form, tint, opt = {}) {
   if (form === 2) { const p = vinGiao(pose); joints(p, 2); if (p !== pose) for (const k of ['hand', 'hand2', 'tip', 'co', 'dau', 'goc']) pose[k] = p[k]; pose = p; } else joints(pose, form);
-  const s = BODY.body(pose, form, { ...opt, tint, hide: (pose.sp ?? 1) > .5 ? null : { axe: 1, rune: 1 }, head: pose.laugh && form === 1 ? 'L' : pose.calm && form === 1 ? 'N' : pose.shout || pose.laugh ? 'S' : pose.blink ? 'B' : '' });
+  const s = BODY.body(pose, form, { ...opt, tint, hide: (pose.sp ?? 1) > .5 ? null : { axe: 1, rune: 1 }, head: pose.bieu ? pose.bieu : pose.laugh && form === 1 ? 'L' : pose.calm && form === 1 ? 'N' : pose.shout || pose.laugh ? 'S' : pose.blink ? 'B' : '' });
   if (form === 1 || tint) return s; const q = NENX, X = BODY.SX, Y = BODY.SY, h = pose.hao ?? 1; q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.clearRect(0, 0, BODY.W, BODY.H); q.imageSmoothingEnabled = false;
   const up = xoay(0, -1, pose.dau), cx = X + pose.co[0], cy = Y + pose.co[1];
   if (h > .02) { q.globalAlpha = Math.min(1, h); q.drawImage(haoAnh((T / 5 | 0) % 8), Math.round(cx - 4 + up[0] * 12 - 65), Math.round(cy + up[1] * 12 - 65)); q.globalAlpha = 1; }

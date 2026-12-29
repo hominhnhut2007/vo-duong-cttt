@@ -5,6 +5,7 @@
  *   J: khớp trong ảnh mẫu. FX, FY: điểm chạm đất. torso: độ nghiêng thân ứng với ảnh mẫu. rel: góc tay trong dáng tính theo thân: 1 cộng thêm torso khi vẽ, -1 trừ đi torso, bỏ trống thì góc tuyệt đối.
  *   axeB: vũ khí 'axe' nằm ở tay sau (tay trước vẫn cầm được 'cube', ví dụ cây cung). freeB: khuỷu tay sau được gập ngược (tay giơ ngang người ra sau). wrap: cộng thêm vào góc mẫu cho liền mạch. drape: khăn vắt ở khuỷu tay trước, luôn rủ xuống. train: vạt dài sau lưng, gốc ở hông.
  *   grow: { fB, fF }: cẳng tay trong ảnh mẫu vẽ co ngắn (chĩa về phía người xem) thì ghi chiều dài thật, tay càng rời dáng mẫu càng dài ra. opt.swap: { tên mảnh: tên mảnh khác } đổi nắm đấm thành bàn tay xoè... cubeFree: đồ cầm xoay hẳn theo cẳng tay.
+ *   mat: { dạng: toạ độ mắt, miệng } để vẽ ra các mặt trúng đòn, xem shared/khung-don.js.
  *   out: chân sau xoè ra sau (mũi giày quay về sau), gối được gập ra trước. axA: hướng của vũ khí 'axe' trong ảnh mẫu, dáng xoay nó bằng p.axA. size: [W, H, SX, SY] khung vẽ, vũ khí dài thì cần rộng hơn.
  * Trả về { body(p, form, opt), skel(p, form), base(form), W, H, SX, SY }. Dáng p dùng đơn vị khung cũ: x, y nhân sprk. */
 (() => {
@@ -36,7 +37,7 @@
       f.footB = f.FY - J.ankB[1] + J.hipB[1] - J.pel[1]; f.footF = f.FY - J.ankF[1] + J.hipF[1] - J.pel[1]; f.air = f.FY - J.pel[1]; f.base = { torso: f.torso, head: 0 }; for (const n in S) f.base[n] = Math.round((f.ref[n] - (/^[af]/.test(n) ? (f.rel || 0) * f.torso : 0)) * 10) / 10;
      if (f.axA != null) f.base.axA = Math.round((f.axA - (f.rel || 0) * f.torso) * 10) / 10;
     }
-    img.addEventListener('load', () => { if (cfg.them) cfg.them(F, img); for (const k in F) for (const n in F[k].tab) F[k].big[n] = enlarge(F[k].tab[n][6] || img, F[k].tab[n]); });
+    img.addEventListener('load', () => { if (cfg.them) cfg.them(F, img); if (window.KHUNGDON) for (const k in F) { const t = F[k].tab; if (!t.torsoN5 && t.torso && t.pelvism) for (let i = 1; i <= 5; i++) { t['pelvisN' + i] = KHUNGDON.thanNam(img, t.pelvism, Math.round(t.pelvism[2] * .38), i / 5, 0); t['torsoN' + i] = KHUNGDON.thanNam(img, t.torso, Math.round(t.torso[2] * .45), i / 5, 0); } } /* thân nhìn từ bên, lúc nằm ngửa */ if (cfg.mat && window.KHUNGDON) for (const k in F) if (cfg.mat[k]) Object.assign(F[k].tab, KHUNGDON.matVe(img, F[k].tab.head, cfg.mat[k])); for (const k in F) for (const n in F[k].tab) F[k].big[n] = enlarge(F[k].tab[n][6] || img, F[k].tab[n]); });
     // dán mảnh n sao cho khớp j nằm ở (x, y); da: xoay thêm bao nhiêu độ so với ảnh mẫu (dương: chi đưa ra trước)
     function piece(c, f, n, j, x, y, da = 0) {
       const q = f.tab[n]; if (!q || !img.naturalWidth) return; const [px, py] = f.J[j]; da = Math.abs(da) < 1.2 ? 0 : Math.round(da / 2) * 2;
@@ -90,7 +91,7 @@
       return sc.flush(opt.tint);
     }
     // đang đứng yên, mọi khớp đã sát dáng mẫu: được phép dán đúng ảnh mẫu
-    const near = (p, form) => { const b = F[form].base; if (p.rot || p.air || Math.abs(p.y) > 3) return false; for (const [k, m] of [['torso', 6], ['head', 7], ['aF', 11], ['fF', 14], ['aB', 11], ['fB', 14], ['tL', 9], ['kL', 13], ['tR', 9], ['kR', 9], ['axA', 12]]) if (b[k] != null && Math.abs((p[k] || 0) - b[k]) > m) return false; return true; };
+    const near = (p, form) => { const b = F[form].base; if (p.bieu || p.rot || p.air || Math.abs(p.y) > 3) return false; for (const [k, m] of [['torso', 6], ['head', 7], ['aF', 11], ['fF', 14], ['aB', 11], ['fB', 14], ['tL', 9], ['kL', 13], ['tR', 9], ['kR', 9], ['axA', 12]]) if (b[k] != null && Math.abs((p[k] || 0) - b[k]) > m) return false; return true; };
     // vẽ rời một mảnh (vũ khí ném ra), tâm đặt ở (0, 0) của c, trục cán theo p.axA = 90 độ khi da = 0
     const prop = (c, form, n, j, axA) => { const f = F[form]; c.save(); c.imageSmoothingEnabled = false; c.translate(-.5, -.5); piece(c, f, n, j, 0, 0, axA - f.axA); c.restore(); };
     const manh = (c, form, n, da) => { const f = F[form], q = f.tab[n], b = f.big[n] || (f.big[n] = enlarge(q[6] || img, q)); c.save(); c.rotate(-Math.round(da / 6) * 6 * R); c.imageSmoothingEnabled = false; c.drawImage(b, -(q[2] + 2) / 2, -(q[3] + 2) / 2, q[2] + 2, q[3] + 2); c.restore(); }; // một mảnh rời, tâm ở (0, 0)

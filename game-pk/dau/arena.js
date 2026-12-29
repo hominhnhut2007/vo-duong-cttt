@@ -427,6 +427,8 @@ const EN_GAIN = [2.5, .15], EN_TAKE = 1.5, EN_MAT = .12, CTX_GAIN = .11, RAGE_DR
  * Cảnh ultimate đỡ được vẫn mất KHIEN.canh phần sát thương. */
 const DO_DON = { en: 8, khung: 22 };
 const donCua = A => { const m = A.me(), n = A.chieu(); return n + '.' + (m.goN && m.goN[n] || m.goId); }; // tên và số thứ tự của đòn đang gây sát thương, kể cả đạn bay tới sau khi đã sang đòn khác
+/* dính đòn mà không bị khựng (có giáp, đang ra chiêu, chiêu nhiều nhát): chỉ để vẽ, người vẫn đỏ lên, giật và nhăn mặt (shared/khung-don.js). Không đổi luật */
+const nhoi = (v, h) => { v.hurtT = Math.max(v.hurtT || 0, 7); v.giat = h; };
 const dangHo = D => { const v = D.me(), q = D.sets()[v.an]; return v.khung > 0 || !!q && !!q.k && !v.landed && !D.FREE.includes(v.an) && !HURTING.includes(v.an) && q.k.length > 1 && v.i === q.k.length - 1; }; // đang khựng vì bị đỡ, hoặc đang thu một đòn không trúng ai: giáp dạng 2 không che, bị phạt là khựng thật
 const biDoBoi = (A, D) => { const q = D.me().doBoi; return daGat(A, D) || !!q && !!A && !!A.chieu && q.a === A && beat - q.b < 60 && q.don === donCua(A); }; // D vừa đỡ được chính đòn này của A
 /* ---------- thanh thủ, bể thủ, parry, đỡ ulti ----------
@@ -619,14 +621,15 @@ function referee(slot, a, [dmg, range, kb, kind, all], tag, otg) {
   if (laJ) { const don = donCua(A), da = v.jDa || (v.jDa = []); if (!da.includes(don)) { da.push(don); if (da.length > 8) da.shift(); v.jDon = (v.jDon || 0) + 1; } } // đòn nhiều nhát, và tiếng vọng của Lê Khôi dạng 2 xen giữa hai cú, đều chỉ tính một cú
   const hetJ = !dead && laJ && v.jDon > ['j1', 'j2', 'j3', 'j4', 'j5'].filter(n => me.set()[n]).length;
   const armor = hetJ || v.mienT > 0 && !dead || !stun && !pierce && !dangHo(D) && (v.form >= 2 || D.id === 'long' && ['u', 'wu', 'su', 'i', 'wi'].includes(v.an)) && !kind && v.an !== 'vat'; // đang vật thì không có giáp: vật thua đòn đánh thường; Nhật Minh không bị đòn nhẹ cắt ngang khi đang ra chiêu; // cả ba dạng 2 đều có giáp
-  if (armor) { A.sparks(v.x + 30 * v.face, 326, '#f6dfb0', 9); stopT = 3; return heard(A, D, { armor: 1, x: v.x }); }
+  if (armor) { A.sparks(v.x + 30 * v.face, 326, '#f6dfb0', 9); stopT = 3; nhoi(v, height); return heard(A, D, { armor: 1, x: v.x }); }
   v.face = all ? (v.x > a.x ? -1 : 1) : -a.face;
   v.x = inWall(v.x - kb * 1.6 * v.face - FRAME) + FRAME;
   D.me().hurtBy = { h: height, tag: me.an, heavy: !!kind || dmg > 90 }; // trúng cao, giữa hay thấp: shared/trung-don.js chọn dáng (chỉ để vẽ)
   const name = dead ? kind : (D.id === 'khuong' && v.form === 2 ? 'hit' : kind || 'hit');
   if ((!soft || D.FREE.includes(v.an)) && !(lying && !kind)) v.play(v.set()[name] ? name : 'hit');
+  else nhoi(v, height);
   v.stunMore = me.stunPlus || 0; if (stun) { v.stun3 = STUN_MAX + v.stunMore; v.stunImm = 330; } // stunPlus: Xích Lưu phản đòn choáng thêm 9 khung; táo của Adam thêm 102 (đủ 2 giây)
-  const heavy = A.impact(v, a, dmg, kind, soft); stopT = soft ? 0 : dead ? Math.min(heavy, 10) : kind ? Math.min(heavy, 7) : Math.min(heavy, beat - lastStop < 12 ? 2 : 4); if (stopT) lastStop = beat; O.combo = O.combo + 1; heard(A, D, { dmg, kind, dead: dead && mode !== 'train', x: v.x });
+  const heavy = A.impact(v, a, dmg, kind, soft); if (v.giat) v.hurtT = Math.max(v.hurtT || 0, 7); stopT = soft ? 0 : dead ? Math.min(heavy, 10) : kind ? Math.min(heavy, 7) : Math.min(heavy, beat - lastStop < 12 ? 2 : 4); if (stopT) lastStop = beat; O.combo = O.combo + 1; heard(A, D, { dmg, kind, dead: dead && mode !== 'train', x: v.x });
   if (dead) { const con = !over; endRound(slot, 'K.O.'); if (con && over && v.chop) v.chop.ko = 1; }
 }
 

@@ -34,7 +34,7 @@ class Actor {
   draw(tint, alpha) {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
-    const X = Math.round(this.x + jx), Y = Math.round(GY - this.alt), m = this._mo, still = this.an === 'idle' && alpha === undefined && !(this === me && cut && cut.t < CUT.wear) && !gesturing(m) && !(window.MOTION && MOTION.busy(this)) && (this.form === 1 || (window.MOTION ? MOTION.hold(this, BODY2.near(this.pose, 2)) : BODY2.near(this.pose, 2)));
+    const X = Math.round(this.x + jx), Y = Math.round(GY - this.alt), m = this._mo, still = this.an === 'idle' && !this.pose.bieu && alpha === undefined && !(this === me && cut && cut.t < CUT.wear) && !gesturing(m) && !(window.MOTION && MOTION.busy(this)) && (this.form === 1 || (window.MOTION ? MOTION.hold(this, BODY2.near(this.pose, 2)) : BODY2.near(this.pose, 2)));
     octx.setTransform(1, 0, 0, 1, 0, 0); octx.globalAlpha = 1; octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(X, Y); octx.scale(this.face, 1);
     let hd = null;
     if (still) { // đứng yên: dán nguyên ảnh mẫu, đúng từng pixel; thở và nhún rất nhẹ
@@ -271,7 +271,7 @@ function stage() { STYLE.stage(bgc, 'nhut1'); STYLE.stage(bgc2, { sky: ['#1a0608
 const AUR = { 1: [[214, 255, 176], [98, 222, 92], [30, 138, 58], 4.6, .8], 2: [[255, 232, 140], [255, 128, 40], [206, 40, 22], 5, .85, [255, 196, 140], 11.5] }; // dạng 2 thêm quầng ngoài: màu nhạt, độ rộng
 const AW = 96, AH = 100, VC = document.createElement('canvas'), VQ = (VC.width = AW, VC.height = AH, VC.getContext('2d', { willReadFrequently: true })), VD = new Float32Array(AW * AH), VI = VQ.createImageData(AW, AH);
 function vien(a, X, Y) { // (X, Y): chỗ chân đứng
-  const k = a.xanh || 0; if (a !== me || cut || ult || k <= 0) return; const [c0, c1, c2, day, dam, c3, rong] = AUR[a.form], L = X - AW, U = Y - AH * 2 + 30;
+  const k = a.xanh || 0; X = Math.round(X + a.face * ((a.pose.x || 0) * SPRK + Math.sin((a.pose.rot || 0) * R) * 34)); if (a !== me || cut || ult || k <= 0) return; /* khung hào quang đi theo người, lúc nằm thì dời về giữa thân */ const [c0, c1, c2, day, dam, c3, rong] = AUR[a.form], L = X - AW, U = Y - AH * 2 + 30;
   VQ.clearRect(0, 0, AW, AH); VQ.imageSmoothingEnabled = false; VQ.drawImage(off, L, U, AW * 2, AH * 2, 0, 0, AW, AH); const S = VQ.getImageData(0, 0, AW, AH).data, O = VI.data;
   for (let i = 0; i < AW * AH; i++) VD[i] = S[i * 4 + 3] > 110 ? 0 : 99;
   for (let y = 1; y < AH - 1; y++) for (let x = 1; x < AW - 1; x++) { const p = y * AW + x; VD[p] = Math.min(VD[p], VD[p - 1] + 1, VD[p - AW] + 1, VD[p - AW - 1] + 1.41, VD[p - AW + 1] + 1.41); } // khoảng cách tới viền người

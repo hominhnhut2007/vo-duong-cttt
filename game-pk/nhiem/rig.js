@@ -58,8 +58,9 @@ function buildParts() {
   edit('head', 'head12', hurtFace); PIX.head10 = PIX.head11 = PIX.head; edit('U1head', 'U1hurt', hurtFace);
   // dạng 2: đầu là đầu dạng 1 nhuộm đen, thêm vết thương; các khúc thân dựng sẵn 36 góc, ghép ở dang2.js
   PIX.head20 = PIX.head21 = PIX.Nh; PIX.head22 = PIX.Nu;
+  if (window.KHUNGDON) for (const [n, to, o] of [['head', 'head1', { mieng: [18, 28] }], ['U1head', 'U1', { mieng: [18, 28] }], ['Nh', 'N', { mieng: [18, 27] }]]) { const M = KHUNGDON.matPix(PIX[n], { kinh: 1, gan: [13, 20, 5, 3], xa: [21, 20, 4, 3], ...o }, pix); for (const k in M) PIX[to + k] = M[k]; } // mặt lúc trúng đòn
   for (const k in KHUC) KHUC[k].forEach(([x, y, w, h, px, py], i) => { PIX[k + i] = pix(w, h, px, py, new Uint32Array(q.getImageData(x, y, w, h).data.buffer)); });
-  for (const k of ['Nh', 'Nu']) { const o = PIX[k], d = o.d.slice(); d.fill(0, o.w * 33); PIX[k + 'c'] = pix(o.w, o.h, o.px, o.py, d); } // đầu ghép vào thân: bỏ mẩu cổ, cổ đã có trong khúc thân
+  for (const k of ['Nh', 'Nu', 'NDau', 'NKeu', 'NSoc', 'NNham', 'NHe']) { if (!PIX[k]) continue; const o = PIX[k], d = o.d.slice(); d.fill(0, o.w * 33); PIX[k + 'c'] = pix(o.w, o.h, o.px, o.py, d); } // đầu ghép vào thân: bỏ mẩu cổ, cổ đã có trong khúc thân
   for (const f of [1, 2]) for (const e of [0, 1, 2]) {
     const s = PIX['head' + f + e], t = document.createElement('canvas'); t.width = s.w; t.height = s.h; const im = new ImageData(new Uint8ClampedArray(s.d.slice().buffer), s.w, s.h); t.getContext('2d').putImageData(im, 0, 0);
     const b = HEADS[f][e].getContext('2d'); b.imageSmoothingEnabled = false; b.clearRect(0, 0, 400, 400); b.drawImage(t, 4 * HEADK, 3 * HEADK, s.w * HEADK, s.h * HEADK);
@@ -126,10 +127,10 @@ function pixelBody(p0, form, tint, hot = 0, only = 0) { // hot: chân đang đá
   const turn = (x, y) => p.rot ? [H[0] + (x - H[0]) * c0 - (y - H[1]) * s0, H[1] + (x - H[0]) * s0 + (y - H[1]) * c0] : [x, y]; // xoay cả người quanh hông khi bị hất, ngã
   const put = (n, q, deg, gid, flip) => { const [x, y] = turn(q[0], q[1]); stick(n, x, y, deg + (p.rot || 0), gid, flip); };
   const go2 = (a, deg, l) => { const v = dir(deg, l); return [a[0] + v[0], a[1] + v[1]]; };
-  if (!p.rot && !p.eye && !p.head && !sink && p.torso === BIND.torso && p.aF === BIND.aF && p.fF === BIND.fF && p.aB === BIND.aB && p.fB === BIND.fB && p.tL === BIND.tS && p.kL === BIND.kS && p.tR === BIND.tK && p.kR === BIND.kK) { stick('full', H[0], Math.round(hy), 0, 1); return flush(tint, 1); } // đúng dáng trong ảnh: dán nguyên ảnh
+  if (!p.rot && !p.eye && !p.bieu && !p.head && !sink && p.torso === BIND.torso && p.aF === BIND.aF && p.fF === BIND.fF && p.aB === BIND.aB && p.fB === BIND.fB && p.tL === BIND.tS && p.kL === BIND.kS && p.tR === BIND.tK && p.kR === BIND.kK) { stick('full', H[0], Math.round(hy), 0, 1); return flush(tint, 1); } // đúng dáng trong ảnh: dán nguyên ảnh
   const still = !p.rot && !p.air && lift > -1 && U && ['tL', 'kL', 'tR', 'kR'].every(k => p[k] === STAND[k]) && !(sink > .5); // hai chân đúng ảnh dáng đứng
   if (still) H[1] = gy - 40;
-  if (still && !p.by && !p.hy && !p.hd && !p.eye && !p.head && ['torso', 'aF', 'fF', 'aB', 'fB'].every(k => p[k] === STAND[k])) { stick(u + 'full', cx, H[1], 0, 1); return flush(tint, 1); } // dán nguyên ảnh dáng đứng
+  if (still && !p.by && !p.hy && !p.hd && !p.eye && !p.bieu && !p.head && ['torso', 'aF', 'fF', 'aB', 'fB'].every(k => p[k] === STAND[k])) { stick(u + 'full', cx, H[1], 0, 1); return flush(tint, 1); } // dán nguyên ảnh dáng đứng
   const legs = [['L', [H[0] + (U ? 3.9 : 0) * (p.hn || 0), H[1]], p.tL, p.kL, eL], ['R', [H[0] + (U ? 10 - 3.9 * (p.hn || 0) : 4), H[1] - (U ? 0 : 2)], p.tR, p.kR, eR]].map(([id, h, t, k, e], i) => {
     const h0 = [h[0], hy - (i && !U ? 2 : 0)], foot = go2(go2(h0, t, LEN.t), k, LEN.k), floor = both ? Math.min(eL, eR) : Math.max(eL, eR), onGround = !p.rot && lift > -1 && !p.air && floor - e < 9 && t < 75;
     if (onGround && !still && Math.abs(go2(go2(h, t, LEN.t), k, LEN.k)[1] - gy) > .6) [t, k] = plant(h, [foot[0], gy]);
@@ -166,7 +167,7 @@ function pixelBody(p0, form, tint, hot = 0, only = 0) { // hot: chân đang đá
   const armF = () => { fore(shF, p.aF, p.fF, 6, td || p.rot || p.aF !== BIND.aF ? 'sleeveF' : 'sleeve0'); edge(6); }, hf = go2(go2(shF, p.aF, LEN.aF), p.fF, LEN.fF), under = (p.rot || p.eye === 2 || p.air) && hf[1] < neck[1] + 2 && hf[0] > neck[0] - 14; // bị hất, ngã mà nắm tay trước giơ ngang mặt: tay nằm dưới đầu, không che mặt
   if (under && !pk) armF();
   const ha = clamp(td * .35 + p.head, -34, 40), hd = Math.abs(ha) < 10 ? 0 : ha;
-  put(U ? u + (Math.round(p.eye || 0) === 2 ? 'hurt' : 'head') : 'head1' + clamp(Math.round(p.eye || 0), 0, 2), [neck[0], neck[1] + (p.hd || 0)], hd, 5); edge(5);
+  put(p.bieu && PIX[(U ? u : 'head1') + p.bieu] ? (U ? u : 'head1') + p.bieu : U ? u + (Math.round(p.eye || 0) === 2 ? 'hurt' : 'head') : 'head1' + clamp(Math.round(p.eye || 0), 0, 2), [neck[0], neck[1] + (p.hd || 0)], hd, 5); edge(5);
   if (!under && !pk) armF();
   glowLeg(p, legs, hot, only);
   return flush(tint);

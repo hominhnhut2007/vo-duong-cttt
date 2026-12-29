@@ -73,7 +73,7 @@ const VIO = '#8b4fe0', VIO_H = '#d2adff'; let SPOTS = [];
 /* phóng mảnh lên 8 lần kiểu Scale2x (giữ mép gọn) rồi mới xoay: xoay xong mép vẫn sạch, không răng cưa */
 const BIG = {}, NEAR = 40;
 function big(n) {
-  if (BIG[n]) return BIG[n]; const q = PT[n]; let w = q[2] + 2, h = q[3] + 2, c = document.createElement('canvas'); c.width = w; c.height = h; let x = c.getContext('2d'); x.drawImage(IMG, q[0], q[1], q[2], q[3], 1, 1, q[2], q[3]);
+  if (BIG[n]) return BIG[n]; const q = PT[n]; let w = q[2] + 2, h = q[3] + 2, c = document.createElement('canvas'); c.width = w; c.height = h; let x = c.getContext('2d'); x.drawImage(q[6] || IMG, q[0], q[1], q[2], q[3], 1, 1, q[2], q[3]);
   let s = new Uint32Array(x.getImageData(0, 0, w, h).data.buffer.slice(0));
   const like = (a, b) => a === b || (a >>> 24) === (b >>> 24) && (a >>> 24 === 0 || Math.abs((a & 255) - (b & 255)) + Math.abs((a >> 8 & 255) - (b >> 8 & 255)) + Math.abs((a >> 16 & 255) - (b >> 16 & 255)) < NEAR);
   for (let k = 0; k < 3; k++) {
@@ -88,9 +88,12 @@ function big(n) {
 }
 IMG.addEventListener('load', () => { for (const n in PT) big(n); });
 // dán mảnh n sao cho khớp j của ảnh mẫu nằm ở (x, y); da: xoay thêm bao nhiêu độ so với ảnh mẫu, dương là đưa ra trước (với tay, chân)
+function matDau(n, b) { // mặt lúc trúng đòn: vẽ thêm từ đầu gốc, xem shared/khung-don.js
+  if (!b || !window.KHUNGDON || !IMG.naturalWidth) return n; const k = n + b; if (!PT[n + 'Dau']) { const M = KHUNGDON.matVe(IMG, PT[n], { kinh: 1, gan: [15, 20, 5, 4], xa: [24, 20, 3, 4], mieng: [19, 28] }); for (const m in M) PT[n + m.slice(4)] = M[m]; } return PT[k] ? k : n;
+}
 function piece(c, n, j, x, y, da = 0) {
   const q = PT[n]; if (!q || !IMG.naturalWidth) return; const [px, py] = JT[j]; da = Math.abs(da) < 1.2 ? 0 : Math.round(da / 2) * 2;
-  if (!da) { c.drawImage(IMG, q[0], q[1], q[2], q[3], Math.round(x - px) + q[4], Math.round(y - py) + q[5], q[2], q[3]); return; }
+  if (!da) { c.drawImage(q[6] || IMG, q[0], q[1], q[2], q[3], Math.round(x - px) + q[4], Math.round(y - py) + q[5], q[2], q[3]); return; }
   c.save(); c.translate(x + .5, y + .5); c.rotate(-da * R); c.drawImage(big(n), q[4] - 1 - px - .5, q[5] - 1 - py - .5, q[2] + 2, q[3] + 2); c.restore();
 }
 const rotBy = (dx, dy, a) => { const c = Math.cos(a * R), s = Math.sin(a * R); return [dx * c - dy * s, dx * s + dy * c]; };
@@ -155,7 +158,7 @@ function pixelBody(p, form, tint, holes = {}, t = 0, opt = {}) {
   if (front) arm('B');
   SPOTS = []; const mark = (type, h, side, r) => { const q = up(plus(K.pel, rotBy(side * SPRK, -h * .77, K.dT + 6))); SPOTS.push({ type, x: q[0], y: q[1], r }); }, onArm = (q, r) => { q = up(q); SPOTS.push({ type: 'arm', x: q[0], y: q[1], r }); };
   mark('mid', 36, 7, 4); mark('high', 45, -13, 3.4); mark('low', 15, -4, 3.4); onArm(plus(K.shF, dir(p.aF, 7)), 2.4); mark('mid', 25, -7, 2.8); mark('low', 7, 6, 2.4); mark('high', 46, 14, 2.4); onArm(plus(K.elF, dir(K.fF, 5)), 2);
-  { const q = at(K.neck); layer(c => piece(c, 'head' + (opt.toc ? '' : U2), 'neck', q[0], q[1] + (still ? opt.nod || 0 : 0), -(K.dT * .35 + p.head)), false); }
+  { const q = at(K.neck); layer(c => piece(c, matDau('head' + (opt.toc ? '' : U2), p.bieu), 'neck', q[0], q[1] + (still ? opt.nod || 0 : 0), -(K.dT * .35 + p.head)), false); }
   arm('F', opt.unarmed ? null : (c, h) => nunchaku(c, h, p, form, t, still, opt.sway || 0));
   return sctx.flush(tint);
 }

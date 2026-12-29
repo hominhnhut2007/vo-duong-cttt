@@ -36,10 +36,10 @@ for (const k in FORMS) { const f = FORMS[k], J = f.J; f.ref = {}; f.len = {}; f.
   f.lenB = f.len.fB; f.len.fB = len(J.foB0, J.foB1); f.sole = f.FY - J.ankF[1]; f.hx = { L: J.hipB[0] - J.pel[0], R: J.hipF[0] - J.pel[0] }; f.hy = J.hipF[1] - J.pel[1]; f.pelUp = f.FY - J.pel[1]; f.px = J.pel[0] - f.FX; f.fist = +k === 2 ? 0 : 7; f.fistB = +k === 2 ? 6 : 7;
   f.draw = { upF: ['shF', 'elF'], foF: ['elF', 'wrF'], upB: ['shB', 'elB'], foB: ['foB0', 'foB1'], thB: ['hipB', 'kneeB'], shB_: ['kneeB', 'ankB'], thF: ['hipF', 'kneeF'], shF_: ['kneeF', 'ankF'] }; if (+k === 2) { f.draw.upF = ['uF0', 'uF1']; f.draw.foF = ['fF0', 'fF1']; f.refSa = ang(J.grip, J.tip); } }
 let F = FORMS[1];
-function buildParts() { for (const k in FORMS) for (const n in FORMS[k].tab) FORMS[k].big[n] = DOLL.enlarge(IMG0, FORMS[k].tab[n]); }
+function buildParts() { if (window.KHUNGDON) Object.assign(FORMS[1].tab, KHUNGDON.matVe(IMG0, FORMS[1].tab.head, { kinh: 1, gan: [13, 22, 6, 3], xa: [21, 22, 5, 3], mieng: [19, 32] })); /* mặt lúc trúng đòn */ for (const k in FORMS) for (const n in FORMS[k].tab) FORMS[k].big[n] = DOLL.enlarge(FORMS[k].tab[n][6] || IMG0, FORMS[k].tab[n]); }
 // dán mảnh n sao cho điểm P của ảnh mẫu nằm ở q, xoay da độ (dương: chi đưa ra trước); kx, ky: co theo bề ngang, theo chiều dọc của khúc (trục ax)
 function piece(c, n, P, q, da = 0, kx = 1, ky = 1, ax = 0) {
-  const t = F.tab[n]; if (!t) return; if (Math.abs(da) < .8 && kx === 1 && ky === 1) { c.drawImage(IMG0, t[0], t[1], t[2], t[3], Math.round(q[0] - P[0]) + t[4], Math.round(q[1] - P[1]) + t[5], t[2], t[3]); return; }
+  const t = F.tab[n]; if (!t) return; if (Math.abs(da) < .8 && kx === 1 && ky === 1) { c.drawImage(t[6] || IMG0, t[0], t[1], t[2], t[3], Math.round(q[0] - P[0]) + t[4], Math.round(q[1] - P[1]) + t[5], t[2], t[3]); return; }
   c.save(); c.translate(q[0] + .5, q[1] + .5); c.rotate(-da * R); if (kx !== 1) c.scale(kx, 1); if (ky !== 1) { c.rotate(-ax * R); c.scale(1, ky); c.rotate(ax * R); } c.drawImage(F.big[n], t[4] - 1 - P[0] - .5, t[5] - 1 - P[1] - .5, t[2] + 2, t[3] + 2); c.restore();
 }
 const near = (a, b) => a + ((b - a) % 360 + 540) % 360 - 180; // góc b, viết lại cho sát góc a
@@ -86,7 +86,7 @@ function build(p0, form = 1) {
   const lung = p.mir >= .5 && F.tab.lung; /* quay lưng: thấy lưng áo, không thấy nút đai */ if (F.tab.tail && !lung) piece(c, 'tail', J.tail, add2(pel, turnV([J.tail[0] - J.pel[0], J.tail[1] - J.pel[1]], T)), (p.sash || 0) - T);
   piece(c, swOK ? 'stTorso' : lung ? 'lung' : 'torso', J.pel, [pel[0], pel[1] + bob], -T); if (form === 2 && front && !(p.two > .5)) armB();
   if (form === 2 && !swOK) limb(['upF', shF, p.aF]); if (sword && layer === 1 && !swOK) blade();
-  const ngoai = p.ngoai >= .5, ha = clamp(T * (ngoai ? -.4 : .4) + p.head, -38, 46), hn = p.cuoi >= .5 && F.tab.headC ? 'headC' : p.blink || p.eye === 2 ? 'headB' : p.shout && F.tab.headS ? 'headS' : p.glow && F.tab.headG ? 'headG' : 'head'; 
+  const ngoai = p.ngoai >= .5, ha = clamp(T * (ngoai ? -.4 : .4) + p.head, -38, 46), hn = p.bieu ? (F.tab['head' + p.bieu] ? 'head' + p.bieu : p.bieu === 'Soc' ? 'head' : 'headB') : p.cuoi >= .5 && F.tab.headC ? 'headC' : p.blink || p.eye === 2 ? 'headB' : p.shout && F.tab.headS ? 'headS' : p.glow && F.tab.headG ? 'headG' : 'head'; 
   if (front && form !== 2) armB(); if (ngoai) { c.save(); c.translate(2 * Math.round(neck[0]) + 1, 0); c.scale(-1, 1); } piece(c, hn, J.neck, neck, Math.abs(ha) < 2.5 ? 0 : -ha); if (ngoai) c.restore(); // ngoai: thân quay đi, đầu ngoái nhìn lại
   if (sword && !layer && !swOK) blade(); if (front && sword && p.two > .5) armB();
   if (form === 2) { if (!swOK) { limb(['foF', elF, p.fF]); piece(c, 'fiF', J.wrF, wrF, sword ? near(0, sa - f.refSa) : near(0, p.fF - f.ref.fF)); } } else if (armFOK) piece(c, 'stArmF', J.shF, shF, near(0, (p.aF + p.fF - f.ref.aF - f.ref.fF) / 2)); else { limb(['upF', shF, p.aF], ['foF', elF, p.fF]); hand(wrF, p.fF); }

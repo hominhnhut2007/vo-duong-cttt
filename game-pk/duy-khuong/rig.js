@@ -77,6 +77,7 @@ function buildParts() {
     const X0 = 43 - s.px, Y0 = 46 - s.py, P = (x, y, ...r) => put(x - X0, y - Y0, ...r);
     P(45, 34, '#d2a069', 5, 3); P(45, 35, '#3a2018', 5, 1); P(53, 35, '#d2a069', 4, 2); P(53, 35, '#3a2018', 4, 1); P(50, 40, '#5a2320', 5, 3); P(51, 41, '#e8e2d4', 3, 1); PIX.headH = PIX.headH3 = pix(s.w, s.h, s.px, s.py, d);
   }
+  if (window.KHUNGDON) for (const [n, o] of [['head', { kinh: 1, gan: [14, 24, 6, 3], xa: [24, 24, 4, 3], mieng: [20, 30] }], ['head3', { kinh: 1, gan: [15, 25, 6, 3], xa: [25, 25, 4, 3], mieng: [19, 31] }]]) { const M = KHUNGDON.matPix(PIX[n], o, pix); for (const k in M) PIX[n + k] = M[k]; } // mặt lúc trúng đòn
   buildBao();
 }
 
@@ -219,7 +220,7 @@ function kBody(p0, form) { // ghép cả người vào spr, hông nằm ở (CX,
   const ha = clamp(td * .35 + p.head, -36, 44), zs = ((p.sa % 360) + 360) % 360, sauDau = !tayTruocXa && bao && !inBao && !p.noSword && !p.sb && zs > 222 && zs < 300 && haF[1] < shF[1] + (p.stab ? 16 : 6); // rút kiếm vung qua đầu: lưỡi đi phía sau đầu, không che mặt
   if (taySauXa) armB(); if (tayTruocXa) armF(); if (bao && baoXa) veBao(); than(); if (bao && !baoXa) veBao(); if (!taySauXa) armB(); // tay sau nằm dưới đầu, không che mặt
   if (sauDau) put(swordV(p.curse ? 'sword3' : 'sword', p.len ?? 1, p.roll ?? 1), haF, BIND.sa - p.sa, SW_ID);
-  put(dauGoc(p.mat, (p.eye === 2 ? 'headH' : 'head') + (p.curse ? '3' : S2)), [neck[0], neck[1] + p.hd], Math.abs(ha) < (p.muot ? 1 : 8) ? 0 : ha, 5, p.mat > 2 ? -1 : 1, beoToc(p)); if (form === 2 && Math.cos((p.yaw || 0) * R) > .75) put('collar3', O, td, T_ID); edge(5);
+  put(p.bieu && PIX['head' + (p.curse || S2 ? '3' : '') + p.bieu] ? 'head' + (p.curse || S2 ? '3' : '') + p.bieu : dauGoc(p.mat, (p.eye === 2 ? 'headH' : 'head') + (p.curse ? '3' : S2)), [neck[0], neck[1] + p.hd], Math.abs(ha) < (p.muot ? 1 : 8) ? 0 : ha, 5, p.mat > 2 ? -1 : 1, beoToc(p)); if (form === 2 && Math.cos((p.yaw || 0) * R) > .75) put('collar3', O, td, T_ID); edge(5);
   if (!tayTruocXa) armF(); flush(0, typeof p.glow === 'string' ? p.glow : form === 2 && !p.noSword ? '#7d45d8' : 0);
   return up;
 }

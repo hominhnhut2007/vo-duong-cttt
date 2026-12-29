@@ -104,7 +104,7 @@ class Actor {
     g.globalAlpha = 1;
   }
   still() { // đã về dáng đứng: vẽ đúng ảnh mẫu từng điểm ảnh
-    const p = this.pose, own = (((window.CHINH || {}).long || {})[this.form] || {}).idle; if (own || this.an !== 'idle' || p.rot || p.ua > .5 || Math.abs(p.y) > 2) return false;
+    const p = this.pose, own = (((window.CHINH || {}).long || {})[this.form] || {}).idle; if (own || this.an !== 'idle' || p.bieu || p.rot || p.ua > .5 || Math.abs(p.y) > 2) return false;
     for (const [k, m] of [['torso', 6], ['head', 7], ['aF', 9], ['fF', 11], ['aB', 9], ['fB', 11], ['tL', 9], ['kL', 13], ['tR', 9], ['kR', 9]]) if (Math.abs(p[k] - IDLE[k]) > m) return false;
     return Math.abs(wrap(p.n - IDLE.n)) < 10 && (!p.ch || p.ch.pts.every(([x, y], i) => Math.hypot(x * SPRK - CHAIN[i][0], y * SPRK - CHAIN[i][1]) < (i < 5 ? 3 : 5)));
   }

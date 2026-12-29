@@ -26,10 +26,11 @@ let HDEFER = false, HPOS = null, HLATE = false, HPASTE = null; const hcv = docum
 function lensLight(c, ox, oy, glint, sweep) {
   c.fillStyle = '#ffffff'; for (const [x, w] of [[0, 6], [11, 4]]) for (let j = 0; j < 5; j++) for (let i = 0; i < w; i++) { const d = sweep ? Math.abs(x + i + j * .7 - (sweep * 30 - 7)) : 9, al = Math.max(Math.min(1, glint), d < 1.2 ? 1 : d < 2.4 ? .55 : 0); if (al) { c.globalAlpha = al; c.fillRect(ox + x + i, oy - 14 + j, 1, 1); } } c.globalAlpha = 1;
 }
+let HPM = null; function hpMat(F, b) { if (!b || F !== 1 || !window.KHUNGDON || !HP[1].naturalWidth) return HP[F]; HPM = HPM || KHUNGDON.matVe(HP[1], [0, 0, HP[1].naturalWidth, HP[1].naturalHeight, 0, 0], { kinh: 1, gan: [12, 21, 6, 4], xa: [23, 22, 4, 3], mieng: [17, 30], xoa: [15, 28, 8, 6] }); return HPM['head' + b] ? HPM['head' + b][6] : HP[F]; } // mặt lúc trúng đòn: shared/khung-don.js
 function headPx(p, F) {
-  if (HDEFER) { const m = g.getTransform(); HPOS = { x: m.e, y: m.f, a: Math.atan2(m.b, m.a), glint: p.glint || 0, F }; return; }
+  if (HDEFER) { const m = g.getTransform(); HPOS = { x: m.e, y: m.f, a: Math.atan2(m.b, m.a), glint: p.glint || 0, F, bieu: p.bieu }; return; }
   const k = 1 / SPRK, sm = g.imageSmoothingEnabled; g.save(); g.imageSmoothingEnabled = false; g.scale(k, k);
-  if (HP[F].complete && HP[F].naturalWidth) g.drawImage(HP[F], -HP_AX[F], -HP_AY[F]);
+  if (HP[F].complete && HP[F].naturalWidth) g.drawImage(hpMat(F, p.bieu), -HP_AX[F], -HP_AY[F]);
   if (p.glint || p.sweep) lensLight(g, 0, 0, p.glint || 0, p.sweep || 0);
   g.restore(); g.imageSmoothingEnabled = sm;
 }
@@ -265,7 +266,7 @@ function pixelBody(pose, form, tint, full) { // trả về khung pixel của m�
   sctx2.setTransform(1, 0, 0, 1, 0, 0); sctx2.clearRect(0, 0, 600, 420); sctx2.imageSmoothingEnabled = true; sctx2.imageSmoothingQuality = 'low';
   sctx2.translate(SX, SY); sctx2.scale(SPRK, SPRK); sctx2.drawImage(spr, -SX, -SY); sctx2.setTransform(1, 0, 0, 1, 0, 0);
   if (HPOS && HP[HPOS.F].complete && HP[HPOS.F].naturalWidth) { const F = HPOS.F; // đầu ảnh mẫu dán đúng cỡ sân, không qua thu nhỏ
-    hcx.setTransform(1, 0, 0, 1, 0, 0); hcx.clearRect(0, 0, 64, 64); hcx.imageSmoothingEnabled = false; hcx.drawImage(HP[F], 0, 0);
+    hcx.setTransform(1, 0, 0, 1, 0, 0); hcx.clearRect(0, 0, 64, 64); hcx.imageSmoothingEnabled = false; hcx.drawImage(hpMat(F, HPOS.bieu), 0, 0);
     if (HPOS.glint) { lensLight(hcx, HP_AX[F], HP_AY[F], HPOS.glint, 0); }
     if (tint) { hcx.globalCompositeOperation = 'source-atop'; hcx.fillStyle = tint; hcx.fillRect(0, 0, 64, 64); hcx.globalCompositeOperation = 'source-over'; }
     const x = SX + (HPOS.x - SX) * SPRK, y = SY + (HPOS.y - SY) * SPRK;
@@ -275,7 +276,7 @@ function pixelBody(pose, form, tint, full) { // trả về khung pixel của m�
   return spr2;
 }
 /* ---------- dạng 2: xem shared/doll.js ---------- */
-const BODY2 = DOLL.make({ img: IMG2, forms: { 2: FORM2 }, sprk: SPRK, size: [560, 440, 280, 400] });
+const BODY2 = DOLL.make({ img: IMG2, forms: { 2: FORM2 }, sprk: SPRK, mat: { 2: { gan: [11, 21], xa: [21, 21, 4], mieng: [16, 31] } }, size: [560, 440, 280, 400] });
 const OVER = { ...IDLE, ...BODY2.base(2) }; // dáng đứng dạng 2, đúng ảnh mẫu
 // opt: { still, bob, nod } từ Actor.draw. Ghi chỗ nắm rìu vào pose.hand (đơn vị dáng) cho hiệu ứng
 /* Tóc bện của Lôi Thần: từng lọn mảnh mọc quanh đầu, mỗi lọn là một chuỗi đốt, đốt càng xa gốc càng trễ theo người.
@@ -317,8 +318,8 @@ function body2(pose, tint, opt = {}) {
   if (pose.rot) { const a = pose.rot * R, low = Math.max(...[K.ankB, K.ankF].map(q => K.pel[1] + (q[0] - K.pel[0]) * Math.sin(a) + (q[1] - K.pel[1]) * Math.cos(a))) + 18 * Math.cos(a); if (low > 0) { pose = { ...pose, y: pose.y - low / SPRK }; K = BODY2.skel(pose, 2); } } // lúc lồm cồm bò dậy, bàn chân không lún xuống đất
   own.hand = K.hand.map(v => v / SPRK);
   const m = opt.mane || MANE_NOW || { ...MANE0, t: cut ? cut.t : T, up: pose.hot ? .5 : 0, vy: pose.gio || 0 }; bom(K, pose, m);
-  const s = BODY2.body(pose, 2, { ...opt, hot: pose.hot > .5 || (pose.oc || 0) >= 3, hide: pose.noAxe ? { axe: 1 } : null, head: pose.shout ? 'S' : pose.glint > .5 ? 'G' : pose.grin ? 'W' : pose.blink ? 'B' : '' });
-  o2.globalCompositeOperation = 'copy'; o2.drawImage(MANE, 0, 0); o2.globalCompositeOperation = 'source-over'; o2.drawImage(s, 0, 0); if (!pose.blink && !pose.noEye) matLoe(K, pose, m);
+  const s = BODY2.body(pose, 2, { ...opt, hot: pose.hot > .5 || (pose.oc || 0) >= 3, hide: pose.noAxe ? { axe: 1 } : null, head: pose.bieu ? pose.bieu : pose.shout ? 'S' : pose.glint > .5 ? 'G' : pose.grin ? 'W' : pose.blink ? 'B' : '' });
+  o2.globalCompositeOperation = 'copy'; o2.drawImage(MANE, 0, 0); o2.globalCompositeOperation = 'source-over'; o2.drawImage(s, 0, 0); if (!pose.blink && !pose.noEye && !pose.bieu) matLoe(K, pose, m);
   if (tint) { o2.globalCompositeOperation = 'source-atop'; o2.fillStyle = tint; o2.fillRect(0, 0, 560, 440); o2.globalCompositeOperation = 'source-over'; } return OUT2;
 }
 function stamp(pose, form, x, y, face, k = 1, tint) { // dán khung pixel lên sân

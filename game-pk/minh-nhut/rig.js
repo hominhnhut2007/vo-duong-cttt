@@ -87,8 +87,9 @@ function pix(w, h) {
   return api;
 }
 /* ---------- thân người: ghép mảnh cắt thẳng từ ảnh mẫu bằng shared/doll.js, 1 điểm ảnh mẫu = 1 điểm ảnh trong sân ---------- */
-const BODY1 = DOLL.make({ img: IMG1, forms: { 1: FORM1 }, sprk: .63, size: [400, 400, 200, 330] });
-const BODY2 = DOLL.make({ img: IMG2, forms: { 2: FORM2 }, sprk: .63, size: [400, 400, 200, 330] }), BODY = { 1: BODY1, 2: BODY2 };
+const MATDAU = { gan: [13, 21], xa: [22, 21, 4], mieng: [17, 29] }; // mắt gần, mắt xa, miệng trong ô đầu, cho mặt lúc trúng đòn (shared/khung-don.js)
+const BODY1 = DOLL.make({ img: IMG1, forms: { 1: FORM1 }, sprk: .63, mat: { 1: MATDAU }, size: [400, 400, 200, 330] });
+const BODY2 = DOLL.make({ img: IMG2, forms: { 2: FORM2 }, sprk: .63, mat: { 2: MATDAU }, size: [400, 400, 200, 330] }), BODY = { 1: BODY1, 2: BODY2 };
 const BASE1 = { ...IDLE, ...BODY1.base(1), fL: 0, fR: 0 }; // dáng đứng dạng 1, đúng ảnh mẫu
 const AGILE = { ...IDLE, ...BODY2.base(2), flip: 0, fL: 0, fR: 0 }; // dáng lơ lửng dạng 2, đúng ảnh mẫu
 const BASE = { 1: BASE1, 2: AGILE }, MAT = { 1: [[90 - 80, 50 - 61], [82 - 80, 50 - 61]], 2: [[90 - 80, 50 - 61], [82 - 80, 50 - 61]] }; // mắt trước, mắt sau tính từ cổ
@@ -99,7 +100,7 @@ function than(pose, form, tint, opt = {}) {
   if (p.rot) { const a = p.rot * R, low = Math.max(...[K.ankB, K.ankF].map(q => K.pel[1] + (q[0] - K.pel[0]) * Math.sin(a) + (q[1] - K.pel[1]) * Math.cos(a))) + 14 * Math.cos(a); if (low > 0) { p = { ...p, y: p.y - low / SPRK }; K = B.skel(p, form); } } // lúc lồm cồm bò dậy, bàn chân không lún xuống đất
   pose.tay = K.hand; pose.chan = [K.ankB, K.ankF]; { const c = Math.cos((p.rot || 0) * R), n = Math.sin((p.rot || 0) * R), w = q => [K.pel[0] + (q[0] - K.pel[0]) * c - (q[1] - K.pel[1]) * n, K.pel[1] + (q[0] - K.pel[0]) * n + (q[1] - K.pel[1]) * c]; pose.luan = [[w(K.wrF), w(K.elF)], [w(K.wrB), w(K.elB)]]; } const h = (K.dT * .5 + (p.head || 0)) * R, r = (p.rot || 0) * R;
   EYES = MAT[form].map(([x, y]) => { const dx = K.neck[0] + x * Math.cos(h) - y * Math.sin(h) - K.pel[0], dy = K.neck[1] + x * Math.sin(h) + y * Math.cos(h) - K.pel[1]; return { x: SX + (K.pel[0] + dx * Math.cos(r) - dy * Math.sin(r)) / SPRK, y: SY + (K.pel[1] + dx * Math.sin(r) + dy * Math.cos(r)) / SPRK }; });
-  return B.body(p, form, { ...opt, tint, head: p.shout ? 'S' : p.blink ? 'B' : '' });
+  return B.body(p, form, { ...opt, tint, head: p.bieu || (p.shout ? 'S' : p.blink ? 'B' : '') });
 }
 /* ---------- cỡ người và chỗ đặt mắt ---------- */
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };

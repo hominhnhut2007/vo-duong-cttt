@@ -76,7 +76,7 @@ function epx(s, w, h) { // Scale2x: phóng đôi, bo bậc thang, không sinh m�
 function pix(w, h, px, py, d) { return { w, h, px, py, d, u: epx(epx(d, w, h), w * 2, h * 2) }; }
 const u32 = c => (0xff000000 | parseInt(c.slice(5, 7), 16) << 16 | parseInt(c.slice(3, 5), 16) << 8 | parseInt(c.slice(1, 3), 16)) >>> 0;
 let FORM = 1; const FEET = [[0, 0], [0, 0]], TW = [u32('#f4f8ff'), u32('#a8c8ff'), u32('#ffe2a8')], DIM = [u32('#7f8cb8'), u32('#4d5f94'), u32('#8a7452')];
-function buildParts() { for (const [im, tab, pre] of [[IMG1, SHEET, '']]) { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(im, 0, 0); for (const k in tab) { const [x, y, w, h, px, py] = tab[k]; PIX[pre + k] = pix(w, h, px, py, new Uint32Array(q.getImageData(x, y, w, h).data.buffer)); } } }
+function buildParts() { for (const [im, tab, pre] of [[IMG1, SHEET, '']]) { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(im, 0, 0); for (const k in tab) { const [x, y, w, h, px, py] = tab[k]; PIX[pre + k] = pix(w, h, px, py, new Uint32Array(q.getImageData(x, y, w, h).data.buffer)); } } if (window.KHUNGDON) { const M = KHUNGDON.matPix(PIX.head, { gan: [18, 27], xa: [30, 27], mieng: [24, 36] }, pix); for (const k in M) PIX['head' + k] = M[k]; } }
 const BIND = { torso: 0, aB: -35.5, fB: -16.7, aF: 45, fF: 94.8, tL: -31.8, kL: -10.8, tR: 31.8, kR: 13.4 }; // góc khớp trong ảnh mẫu
 const LEN = { aB: 17.2, fB: 10.44, aF: 18.38, fF: 12.04, tL: 24.7, kL: 21.38, tR: 24.7, kR: 21.59 }, SNAP = 7, SOLE = { L: 11, R: 11 }, STANDH = 54;
 const BW = 300, BH = 300, CX = 150, CY = 150, spr = document.createElement('canvas'); spr.width = BW; spr.height = BH;
@@ -126,7 +126,7 @@ function build(p0, form = 1) {
   if (Math.abs(p.head) < 4 && !two) p.head = 0; for (const k of ['by', 'hy', 'hd']) p[k] = Math.round(p[k] || 0);
   const legs0 = ['tL', 'kL', 'tR', 'kR'].every(k => p[k] === BIND[k]), free = p.air || p.rot || hov, still = legs0 && !free && p.flip && !(p.y > 0);
   let up = hipUp(p); if (still) up = STANDH; if (two && !p.air && !p.rot) up = lerp(Math.max(legDown(p, 'L'), legDown(p, 'R')), 56, clamp(p0.hov ?? 1, 0, 1)); // lơ lửng: hông không phụ thuộc bàn chân nên người không nảy khi đổi thế chân
-  if (!two && still && !p.by && !p.hy && !p.hd && !p.eye && !p.shout && !p.blink && !p.glow && !p.head && Object.keys(BIND).every(k => p[k] === BIND[k])) { stick('full', CX, CY, 0, 1); flush(1); return up; } // đúng dáng trong ảnh: dán nguyên ảnh
+  if (!two && still && !p.by && !p.hy && !p.hd && !p.eye && !p.bieu && !p.shout && !p.blink && !p.glow && !p.head && Object.keys(BIND).every(k => p[k] === BIND[k])) { stick('full', CX, CY, 0, 1); flush(1); return up; } // đúng dáng trong ảnh: dán nguyên ảnh
   const c0 = Math.cos((p.rot || 0) * R), s0 = Math.sin((p.rot || 0) * R), turn = (x, y) => p.rot ? [CX + (x - CX) * c0 - (y - CY) * s0, CY + (x - CX) * s0 + (y - CY) * c0] : [x, y];
   const put = (n, q, deg, gid) => { const [x, y] = turn(q[0], q[1]); stick(n, x, y, deg + (p.rot || 0), gid); };
   const td = p.torso, tc = Math.cos(td * R), ts = Math.sin(td * R), O = [CX, CY + p.by], on = (x, y) => [O[0] + x * tc - y * ts, O[1] + x * ts + y * tc];
@@ -148,7 +148,7 @@ function build(p0, form = 1) {
   leg('R', 4); if (!CHAN.on(p)) toi(4, 1 - .2 * (p.hn || 0)); edge(4); leg('L', 3); edge(3); put(two && p.nova ? 'torsoN' : 'torso', O, td, T_ID); edge(T_ID);
   if (front) arm('B', p.aB, p.fB, shB, elB, 2);
   if (two) { put('upF', shF, BIND.aF - p.aF, 6); edge(6); } // dạng 2: giáp vai nằm dưới đầu, gai không đè lên mặt
-  const ha = clamp(td * .35 + p.head, -36, 44); put(two && p.nova ? 'headN' + ((T / 4 | 0) % 3) : p.blink || p.eye === 2 ? 'headH' : p.shout ? 'headS' : p.glow ? 'headG' : 'head', [neck[0], neck[1] + p.hd], two ? Math.round(ha) : Math.abs(ha) < 6 ? 0 : ha, 5);
+  const ha = clamp(td * .35 + p.head, -36, 44); put(!two && p.bieu ? 'head' + p.bieu : two && p.nova ? 'headN' + ((T / 4 | 0) % 3) : p.blink || p.eye === 2 ? 'headH' : p.shout ? 'headS' : p.glow ? 'headG' : 'head', [neck[0], neck[1] + p.hd], two ? Math.round(ha) : Math.abs(ha) < 6 ? 0 : ha, 5);
   if (two) { put('foreF' + (p.fist < .5 ? 'o' : ''), elF, BIND.fF - p.fF, 6); edge(6); } else arm('F', p.aF, p.fF, shF, elF, 6);
   p0.hand = toHand(turn(...go2(elF, p.fF, LEN.fF + 7)), up, p); p0.hand2 = toHand(turn(...go2(elB, p.fB, LEN.fB + 7)), up, p); if (two) { p0.feet = FEET.map(q => toHand(turn(...q), up, p)); p0.core = toHand(turn(...on(1, -26)), up, p); p0.eyes = [[17, -13], [34, -13]].map(([x, y]) => { const c = Math.cos(ha * R), s = Math.sin(ha * R); x -= 16; return toHand(turn(neck[0] + x * c - y * s, neck[1] + (p.hd || 0) + x * s + y * c), up, p); }); p0.crown = toHand(turn(...on(4, -74)), up, p); }
   flush(0, 0, two && u32(p.nova ? '#58e84a' : p.lit ? '#2f9a4a' : '#23324a')); return up;

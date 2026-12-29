@@ -14,7 +14,7 @@ FORMS2[2].wrap = { fB: 360 }; FORMS2[2].cubeFree = 1;
 const BODY2 = DOLL.make({ img: IMG2, forms: FORMS2, sprk: SPRK, size: [SW, SHH, SX, SY] });
 const IDLE2 = { ...IDLE, ...BODY2.base(2), head: 0 }, DEAD = IDLE2; // tư thế gồng như ảnh mẫu
 const SW2 = { palm: { hand: 'palmF', fistB: 'palmF' }, point: { hand: 'pointF' }, slip: {}, barefoot: { footFm: 'footFbare' } };
-const face2 = p => p.blink || p.shock ? 'B' : p.shut && !p.roar ? 'N' : ''; // '' gầm, N nghiến răng, B nhắm mắt chịu đòn
+const face2 = p => p.bieu ? { Dau: 'N', Keu: '', Soc: '', Nham: 'B', He: 'B' }[p.bieu] : p.blink || p.shock ? 'B' : p.shut && !p.roar ? 'N' : ''; // '' gầm, N nghiến răng, B nhắm mắt chịu đòn
 const FULL2 = (() => { const q = FORMS2[2].tab.full, f = FORMS2[2]; return [q[0], q[1], q[2], q[3], Math.round(f.FX) - q[4], Math.round(f.FY) - q[5]]; })(), NECK2 = [Math.round(FORMS2[2].J.neck[0]) - Math.round(FORMS2[2].FX), Math.round(FORMS2[2].J.neck[1]) - Math.round(FORMS2[2].FY)];
 function head2(c, k) { c.drawImage(HIMG2, HD2.keys.indexOf(k) * HD2.w, 0, HD2.w, HD2.h, HD2.x, HD2.y, HD2.w * HD2.k, HD2.h * HD2.k); } // gốc: khớp cổ, đơn vị pixel sân
 function body2(p, tint, full) {

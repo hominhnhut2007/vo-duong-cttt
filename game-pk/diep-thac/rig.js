@@ -86,7 +86,7 @@ function epx(s, w, h) { // Scale2x: phóng đôi, bo bậc thang, không sinh m�
 }
 function pix(w, h, px, py, d) { return { w, h, px, py, d, u: epx(epx(d, w, h), w * 2, h * 2) }; }
 const u32 = c => (0xff000000 | parseInt(c.slice(5, 7), 16) << 16 | parseInt(c.slice(3, 5), 16) << 8 | parseInt(c.slice(1, 3), 16)) >>> 0;
-function buildParts() { const c = document.createElement('canvas'); c.width = IMG1.naturalWidth; c.height = IMG1.naturalHeight; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(IMG1, 0, 0); for (const k in SHEET) { const [x, y, w, h, px, py] = SHEET[k]; PIX[k] = pix(w, h, px, py, new Uint32Array(q.getImageData(x, y, w, h).data.buffer)); } }
+function buildParts() { const c = document.createElement('canvas'); c.width = IMG1.naturalWidth; c.height = IMG1.naturalHeight; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(IMG1, 0, 0); for (const k in SHEET) { const [x, y, w, h, px, py] = SHEET[k]; PIX[k] = pix(w, h, px, py, new Uint32Array(q.getImageData(x, y, w, h).data.buffer)); } if (window.KHUNGDON) { const M = KHUNGDON.matPix(PIX.head, { gan: [10, 16], xa: [19, 16, 4], mieng: [15, 24] }, pix); for (const k in M) PIX['head' + k] = M[k]; } } // kèm các mặt lúc trúng đòn
 const dir = (a, l) => [Math.sin(a * R) * l, Math.cos(a * R) * l];
 const BIND = { torso: 0, aB: -21, fB: 7.6, aF: 31, fF: 98.7, tL: -50.9, kL: 5, tR: 48.8, kR: 17.7 }; // góc khớp trong ảnh mẫu
 const LEN = { aB: 13.93, fB: 15.13, aF: 17.49, fF: 13.15, tL: 20.62, kL: 23.09, tR: 21.26, kR: 26.25 }, SNAP = 7, SOLE = { L: 13, R: 10 }, STANDH = 50;
@@ -134,7 +134,7 @@ function build(p0) {
   if (Math.abs(p.head) < 4) p.head = 0; for (const k of ['by', 'hy', 'hd']) p[k] = Math.round(p[k] || 0);
   const legs0 = ['tL', 'kL', 'tR', 'kR'].every(k => p[k] === BIND[k]), free = p.air || p.ride || p.rot, still = legs0 && !free && p.flip && !(p.y > 0);
   let up = hipUp(p); if (still) up = STANDH;
-  if (still && !p.by && !p.hy && !p.hd && !p.eye && !p.shout && !p.glow && !p.head && !p.bag && Object.keys(BIND).every(k => p[k] === BIND[k])) { stick('full', CX, CY, 0, 1); flush(1); return up; } // đúng dáng trong ảnh: dán nguyên ảnh
+  if (still && !p.by && !p.hy && !p.hd && !p.eye && !p.bieu && !p.shout && !p.glow && !p.head && !p.bag && Object.keys(BIND).every(k => p[k] === BIND[k])) { stick('full', CX, CY, 0, 1); flush(1); return up; } // đúng dáng trong ảnh: dán nguyên ảnh
   const c0 = Math.cos((p.rot || 0) * R), s0 = Math.sin((p.rot || 0) * R), turn = (x, y) => p.rot ? [CX + (x - CX) * c0 - (y - CY) * s0, CY + (x - CX) * s0 + (y - CY) * c0] : [x, y];
   const put = (n, q, deg, gid) => { const [x, y] = turn(q[0], q[1]); stick(n, x, y, deg + (p.rot || 0), gid); };
   const td = p.torso, tc = Math.cos(td * R), ts = Math.sin(td * R), O = [CX, CY + p.by], on = (x, y) => [O[0] + x * tc - y * ts, O[1] + x * ts + y * tc];
@@ -154,7 +154,7 @@ function build(p0) {
   leg('R', 4); if (!CHAN.on(p)) toi(4, 1 - .2 * (p.hn || 0)); edge(4); leg('L', 3); edge(3);
   put('torso', O, td, T_ID); put('bag', on(-9, -16), clamp(td * .4 + (p.bag || 0), -50, 50), 7);
   put('foreB', elB, BIND.fB - p.fB, 2); put('sleeveB', shB, BIND.aB - p.aB, 2); edge(2);
-  const ha = clamp(td * .35 + p.head, -36, 44); put(p.eye === 2 ? 'headH' : p.shout ? 'headS' : 'head', [neck[0], neck[1] + p.hd], Math.abs(ha) < 6 ? 0 : ha, 5); edge(5); // đầu nằm trên tay sau, không bị che mặt
+  const ha = clamp(td * .35 + p.head, -36, 44); put(p.bieu ? 'head' + p.bieu : p.eye === 2 ? 'headH' : p.shout ? 'headS' : 'head', [neck[0], neck[1] + p.hd], Math.abs(ha) < 6 ? 0 : ha, 5); edge(5); // đầu nằm trên tay sau, không bị che mặt
   put('foreF', elF, BIND.fF - p.fF, 6); put('phone', elF, BIND.fF - p.fF, SW_ID); put('sleeveF', shF, BIND.aF - p.aF, 6); edge(6);
   flush(0, p.glow || 0); return up;
 }

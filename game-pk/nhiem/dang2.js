@@ -84,7 +84,7 @@ function than2(p0, tint, hot = 0, only = 0) { // hip: chống hông, no7: ngực
   if (high(L)) { leg(L); vien2(3, .4); } if (high(Q)) { leg(Q); vien2(4, .4); }
   const hf = go(go(shF, p.aF, LEN.aF), p.fF, 15), under = (rot || p.eye === 2 || p.air) && hf[1] < neck[1] + 2 && hf[0] > neck[0] - 14, front = () => { arm(shF, p.aF, p.fF, 6, 1); vien2(6, .34); }; // bị hất, ngã mà nắm tay giơ ngang mặt: tay nằm dưới đầu
   if (under) front();
-  const ha = clamp(td * .35 + (Math.abs(p.head || 0) < 4 ? 0 : p.head), -34, 40), nq = turn([neck[0], neck[1] + p.hd]); stick(p.hon ? 'hon_' + p.hon : Math.round(p.eye || 0) === 2 ? 'Nuc' : 'Nhc', nq[0], nq[1], (Math.abs(ha) < 10 ? 0 : ha) + rot, 5); vien2(5, .45);
+  const ha = clamp(td * .35 + (Math.abs(p.head || 0) < 4 ? 0 : p.head), -34, 40), nq = turn([neck[0], neck[1] + p.hd]); stick(p.hon ? 'hon_' + p.hon : p.bieu && PIX['N' + p.bieu + 'c'] ? 'N' + p.bieu + 'c' : Math.round(p.eye || 0) === 2 ? 'Nuc' : 'Nhc', nq[0], nq[1], (Math.abs(ha) < 10 ? 0 : ha) + rot, 5); vien2(5, .45);
   if (!under) front();
   J2.seven = turn(on(3, -16.5)); { const a = (ha + rot) * R; J2.head = [nq[0] + 18 * Math.sin(a), nq[1] - 18 * Math.cos(a)]; } J2.c = turn(on(0, -8));
   if (p.hon) honMau(p); glowLeg(p, legs, hot, only, 1);

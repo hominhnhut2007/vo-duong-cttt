@@ -296,8 +296,9 @@
       const real = this.pose, q = window.TRUNGDON ? TRUNGDON.shape(this, shape(this, P(this), opt.crouch, id), id, opt) : shape(this, P(this), opt.crouch, id); legs(this, q, id); floor(this, q, id, opt); q.land = !(this.alt > 0); this._q = q; const cut = q.land && CLIPPED[id + this.form] && typeof ctx !== 'undefined'; if (cut) { ctx.save(); ctx.beginPath(); ctx.rect(-400, -400, 1600, 412 + 400 + CLIPPED[id + this.form]); ctx.clip(); } this.pose = q; const x = this.x; this.x += wall(this, q, id);
       if (this._mo.bay > .02 && typeof ctx !== 'undefined' && BAY[id + this.form] && !(this.alt > 0)) bayFx(ctx, id + this.form, this.x, 412 + Math.min(0, q.y || 0) * (KHUNG.RIG[id](this.form) || { k: .5 }).k, this.face, this._mo.bay, this._mo.bn);
       const Q = typeof ctx !== 'undefined' && !(this.alt > 0) ? hoi(this, id) : null; if (Q) for (const z of ['by', 'hy', 'hd', 'bob', 'nod']) if (num(q[z])) q[z] = 0; // nhịp thở cũ 1 px của từng người: thay bằng nhịp chung
+      const bui = window.KHUNGDON && typeof ctx !== 'undefined' && this._mo.bui && this._mo.bui.length, cx = bui && typeof CAM === 'number' ? CAM : 0; if (bui) KHUNGDON.veBui(ctx, this, 412, cx, 0); // bụi lúc ngã: lớp sau lưng
       try { return Q ? xep(ctx, Q, () => draw.apply(this, arguments)) : draw.apply(this, arguments); }
-      finally { if (cut) ctx.restore(); this.x = x; for (const k of ['hand', 'hand2', 'tip', 'core', 'feet', 'crown']) if (q[k] !== undefined) real[k] = q[k]; this.pose = real; } // khung xương ghi chỗ bàn tay vào dáng, hiệu ứng đọc lại
+      finally { if (cut) ctx.restore(); this.x = x; if (bui) KHUNGDON.veBui(ctx, this, 412, cx, 1); for (const k of ['hand', 'hand2', 'tip', 'core', 'feet', 'crown']) if (q[k] !== undefined) real[k] = q[k]; this.pose = real; } // khung xương ghi chỗ bàn tay vào dáng, hiệu ứng đọc lại
     };
   }
 
@@ -318,7 +319,7 @@
 
   /* đứng yên thì chuyển từ mảnh ráp sang ảnh mẫu đúng một lần: phải sát dáng mẫu liền 6 nhịp mới chuyển, chuyển rồi thì giữ tới khi cử động (nhịp thở không làm hình nháy qua lại) */
   const hold = (a, near) => { const m = a._mo; if (!MOTION.on || !m || window.CHINH_EDIT) return near; const G = GESTURE[a.motId] && GESTURE[a.motId][a.form - 1], gt = m.idle - WAIT;
-    if (a.an !== 'idle' || m.an !== 'idle' || m.out || m.re || a.alt > 0 || a.form !== m.hf || sink(m) > .12 || G && gt >= 0 && gt % REPEAT < G[0]) { m.hd = 0; m.hf = a.form; return false; }
+    if (a.an !== 'idle' || a.pose.bieu || m.an !== 'idle' || m.out || m.re || a.alt > 0 || a.form !== m.hf || sink(m) > .12 || G && gt >= 0 && gt % REPEAT < G[0]) { m.hd = 0; m.hf = a.form; return false; }
     if (m.hd >= 6) return true; if (m.hk !== m.idle) { m.hk = m.idle; m.hd = near ? m.hd + 1 : 0; } return m.hd >= 6; };
 
   const MOTION = window.MOTION = { on: true, hold, install, paste, busy, shape, tick, PROFILE, GESTURE };

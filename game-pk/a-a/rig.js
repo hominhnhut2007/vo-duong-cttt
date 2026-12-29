@@ -26,7 +26,7 @@ function stroke(d, c, w) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'roun
 function at(x, y, rot, f) { g.save(); g.translate(x, y); g.rotate(rot * R); f(); g.restore(); }
 
 /* ---------- khung xương: 0 độ = chỉ thẳng xuống, dương = về phía trước mặt; góc tay tính theo thân ---------- */
-const SPRK = .5, BODY = DOLL.make({ img: IMG, forms: FORMS, sprk: SPRK, size: [420, 400, 210, 330] });
+const SPRK = .5, BODY = DOLL.make({ img: IMG, forms: FORMS, sprk: SPRK, mat: { 1: { kinh: 1, gan: [15, 25, 6, 3], xa: [26, 25, 5, 3], mieng: [20, 34], xoa: [18, 32, 8, 5] }, 2: { kinh: 1, gan: [15, 25, 6, 3], xa: [26, 25, 5, 3], mieng: [20, 34], xoa: [18, 32, 8, 5] } }, size: [420, 400, 210, 330] });
 const IDLES = {}; for (const f of [1, 2]) IDLES[f] = { x: 0, y: 0, rot: 0, fL: 0, fR: 0, al: 1, ...BODY.base(f) };
 const IDLE = IDLES[1], OUT = '#1a1216';
 /* áo choàng dạng 2: buộc ở hai cầu vai, xoè ra sau lưng, vạt rách viền vàng cháy. sw: độ đung đưa (dương: vạt bay ra sau) */
@@ -44,7 +44,7 @@ function aoChoang(q, K, p, sw) {
 const NEN = document.createElement('canvas'); NEN.width = BODY.W; NEN.height = BODY.H; const NENX = NEN.getContext('2d');
 function joints(pose, form) { const K = BODY.skel(pose, form); pose.hand = K.hand.map(v => v / SPRK); pose.hand2 = K.hand2.map(v => v / SPRK); pose.goc = K.fF - (pose.rot || 0); return K; }
 function pixelBody(pose, form, tint, opt = {}) {
-  const K = joints(pose, form), s = BODY.body(pose, form, { ...opt, tint, hide: opt.still ? { hand: 1 } : null, head: pose.laugh ? 'L' : pose.shout ? 'S' : pose.blink ? 'B' : '' });
+  const K = joints(pose, form), s = BODY.body(pose, form, { ...opt, tint, hide: opt.still ? { hand: 1 } : null, head: pose.bieu ? pose.bieu : pose.laugh ? 'L' : pose.shout ? 'S' : pose.blink ? 'B' : '' });
   if (form === 1 || pose.khongAo) return s; const q = NENX; q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, BODY.W, BODY.H); q.imageSmoothingEnabled = false;
   aoChoang(q, K, pose, opt.cape || 0); if (tint) { q.globalCompositeOperation = 'source-atop'; q.fillStyle = tint; q.fillRect(0, 0, BODY.W, BODY.H); q.globalCompositeOperation = 'source-over'; } q.drawImage(s, 0, 0); return NEN;
 }

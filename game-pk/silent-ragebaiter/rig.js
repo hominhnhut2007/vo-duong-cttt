@@ -61,9 +61,10 @@ const GLASSPX = [[-5, -3, 6, 1], [-6, -2, 1, 3], [0, -2, 1, 3], [-5, 1, 5, 1], [
 function glasses(x, y, glint) { g.save(); g.translate(Math.round(x), Math.round(y)); g.fillStyle = OUT; for (const [a, b, w, h] of GLASSPX) g.fillRect(a - .5, b - .5, w + 1, h + 1); g.fillStyle = C.rimL; for (const [a, b, w, h] of GLASSPX) g.fillRect(a, b, w, h); if (glint) { g.globalAlpha = glint; g.fillStyle = '#ffffff'; g.fillRect(-5, -2, 5, 3); g.fillRect(4, -2, 4, 3); } g.restore(); }
 const FACES = { open: 0, lid: 1, blink: 2, shock: 3, noglass: 4 };
 const faceOf = (p, form) => p.noGlasses ? 'noglass' : p.shock ? 'shock' : p.blink ? 'blink' : form === 2 || p.lid ? 'lid' : 'open';
-let HDON = false; // khung cận cảnh: đầu dùng bản nét gấp 4
+let MATDAU = null, HDON = false; // khung cận cảnh: đầu dùng bản nét gấp 4
 function headAt(p, form) { // gốc: khớp cổ
   const k = faceOf(p, form), P = PARTS['h_' + k];
+  if (p.bieu && window.KHUNGDON && IMG.naturalWidth) { const O = PARTS.h_open, M = MATDAU || (MATDAU = KHUNGDON.matVe(IMG, [O[0], O[1], O[2], O[3], 0, 0], { kinh: 1, gan: [13, 19, 5, 3], xa: [21, 19, 4, 3], mieng: [18, 28] })), q = M['head' + p.bieu]; if (q) { g.drawImage(q[6], -O[4], -O[5]); return; } } // mặt lúc trúng đòn
   if (HDON && HIMG.complete && HIMG.naturalWidth) g.drawImage(HIMG, FACES[k] * HDW, 0, HDW, HDH, -P[4], -P[5], HDW / HDK, HDH / HDK);
   else g.drawImage(IMG, P[0], P[1], P[2], P[3], -P[4], -P[5], P[2], P[3]);
   if (p.glint) { g.globalAlpha *= Math.min(1, p.glint); g.fillStyle = '#ffffff'; g.fillRect(-1, -17, 5, 4); g.fillRect(8, -17, 4, 4); }
@@ -114,7 +115,7 @@ function drawBody(p0, form) { // gốc toạ độ: điểm chạm đất, đơn
   arm('B', p.aB, p.fB); // tay gần đè lên thân nhưng nằm dưới đầu, không che mặt
   const n = on(J.neck), hr = Math.abs(p.head + 2 + u) < 4 ? 0 : (p.head + 2 + u) * R;
   g.save(); g.translate(Math.round(n[0]), Math.round(n[1])); if (hr) g.rotate(hr);
-  const M = g.getTransform(); p0.headAt = { m: [M.a, M.b, M.c, M.d, M.e, M.f], k: faceOf(p, form), glint: p.glint || 0, cover: over && (p.aF > 100 || p.fF > 150) };
+  const M = g.getTransform(); p0.headAt = { m: [M.a, M.b, M.c, M.d, M.e, M.f], k: faceOf(p, form), glint: p.glint || 0, cover: !!p.bieu || over && (p.aF > 100 || p.fF > 150) };
   headAt(p, form); g.restore();
   if (over) arm('F', p.aF, p.fF);
   g.restore();
