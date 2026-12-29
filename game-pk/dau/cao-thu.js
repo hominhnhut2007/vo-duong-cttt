@@ -22,7 +22,7 @@ const CT = {
   hut: 9, // đòn thường đánh hụt thì đứng hở thêm mấy khung (BOPHIM.J_HUT)
   nap: { khuong1: [['u', 'wu', 'su'], .5] }, // DKDZ: chỉ ba chiêu AI này nạp thanh biến hình
   giu: { thac1: 175 }, // người đánh xa: giữ khoảng cách này
-  than: { thac3: ['wi'] } // chiêu tự thân (ấn): bật lúc địch nằm hoặc ở xa
+  than: { thac3: ['i'] } // chiêu tự thân (ấn): bật lúc địch nằm hoặc ở xa
 };
 const CT_XA = [40, 70, 100, 130, 160, 190, 220, 250, 300, 420, 540], CT_XAJ = [60, 120, 180, 240], CT_THUONG = /^(j\d|jr|sj|dn|wj|kj|dash|vat)$/, CT_TEN = { yank: 'u', swing: 'wu', shock: 'su', u2: 'u', u3: 'u', khien: 'su' };
 const dungCaoThu = s => typeof caoThu === 'function' && window.BANGCHIEU && !!(window.CAOTHU ? window.CAOTHU[s.slot] : mode === 'cpu');

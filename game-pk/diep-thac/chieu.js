@@ -87,6 +87,11 @@
 
   const VANG = '#ffd76a', MINT = '#7dffbf';
   const chuV = (x, y, s, t, al) => { g.globalAlpha = al; for (const [w, c] of [[16 * s, '#1f6d55'], [9 * s, MINT], [3 * s, '#ffffff']]) { line(x - 46 * s, y - 58 * s, x, y + 40 * s, w, c); line(x, y + 40 * s, x + 46 * s, y - 58 * s, w, c); } g.globalAlpha = 1; };
+  const SHD3P = [ // Khiên Bão Tố: giơ khiên, cúi người lao, đập khiên, thu
+    { gear: 'shd', torso: -8, head: 4, aF: 66, fF: 140, bl: 112, aB: 24, fB: 92, tL: -40, kL: -4, tR: 50, kR: 16, glow3: 1 },
+    { gear: 'shd', torso: 20, head: 8, aF: 60, fF: 130, bl: 104, aB: 40, fB: 96, tL: -54, kL: -14, tR: 64, kR: 30, glow3: 1 },
+    { gear: 'shd', torso: 26, head: 6, ...CROUCH, aF: 60, fF: 120, bl: 100, aB: 70, fB: 60, x: 10, glow3: 1 },
+    { gear: 'shd', torso: 18, head: 2, ...CROUCH, aF: 60, fF: 120, bl: 100, aB: 50, fB: 70, x: 10 }];
   them(3, {
     ku: { n: 'Lôi Đạn Trút', k: [
       [8, P(A3, 'u', 0, { tL: -18, kL: -50, tR: 34, kR: -12 }), { fn: a => treo(a, 30) }],
@@ -102,18 +107,41 @@
         add(26, t => { chuV(x, GY - 90, 1.9, t, Math.min(1, (26 - t) / 14)); if (t < 14) for (const d of [-120, 0, 120]) bolt(x + d, -20, x + d * .5, GY, MINT); });
       } }) }],
       [22, P(A3, 'kj', 2, KHUYU)]] },
-    /* W+J: Khiên Đẩy Lùi. Giơ Khiên Hoàng Đế lấy đà 14 khung (chậm hơn J, thấy kịp là đỡ hay parry được) rồi húc tới; trúng thì hất địch văng xa để quay về đánh xa. Sát thương nhẹ vì miễn phí */
-    goi: { n: 'Khiên Đẩy Lùi', k: [
-      [14, P(A3, 'sj', 0, { x: -6 }), { say: 'Lùi lại!' }],
-      [5, P(A3, 'pc', 1, { x: 16 }), { fn(a) {
-        const f = a.face, x = a.x + 70 * f, y = GY - 92; if (typeof whoosh === 'function') whoosh();
-        add(12, t => { const u = t / 12; g.globalAlpha = 1 - u; for (const [w, c, d] of [[12, '#7a5a12', 0], [7, VANG, 2], [2, '#ffffff', 4]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(x + (14 + 30 * u) * f - d * f, y, 22 + 10 * u, 66 + 8 * u, 0, f > 0 ? -1.2 : 1.94, f > 0 ? 1.2 : 4.34); g.stroke(); } g.globalAlpha = 1; });
-        if (gan(a.x + 45 * f, 80) && trung(a, 90, { kind: 'launch', kb: 14 })) { sparks(x + 20 * f, y, VANG, 10); shake = 8; }
+    /* W+J: Khiên Bão Tố (Nắm Đấm Hoàng Gia). Giơ khiên bão tố 10 khung rồi lao tới 140 px trong 10 khung: địch chạm khiên bị ủi đi theo.
+     * Hết đà thì đập khiên xuống, sóng chấn trúng trong 90 px trước mặt thì quật ngã. Từ lúc giơ khiên tới lúc đập, Thác chịu đòn nhẹ đi 60% và không bị khựng, ngã, choáng (shd3 ở ult.js). Miễn phí, hồi 2 giây */
+    goi: { n: 'Khiên Bão Tố', k: [
+      [10, SHD3P[0], { say: 'Tường thành của Hoàng Đế!', fn: a => { a.shd3 = T + 32; sparks(a.x + 50 * a.face, GY - 110, '#ffd24a', 8); } }],
+      [10, SHD3P[1], { fn(a) {
+        const f = a.face, v = BOPHIM.foe(), x0 = a.x; let da = 0; if (typeof whoosh === 'function') whoosh();
+        add(12, t => { const x = a.x; for (let i = 0; i < 4; i++) line(x - f * (40 + i * 18 + t * 3), GY - 50 - i * 22, x - f * (80 + i * 18 + t * 4), GY - 50 - i * 22, 3, i % 2 ? '#ffd24a' : '#fff6e0'); g.globalAlpha = .5 * (1 - t / 12); g.strokeStyle = '#ffe68a'; g.lineWidth = 3; g.beginPath(); g.ellipse(x + 62 * f, GY - 104, 18, 58, 0, 0, 7); g.stroke(); g.globalAlpha = 1; });
+        add(10, () => { }, t => { if (a.an !== 'goi' || over) return; a.x = clamp(x0 + 140 * f * ease((t + 1) / 10), 70, W - 70); const d = (v.x - a.x) * f; if (d > -20 && d < 78 && (v.alt || 0) < 60) v.x = clamp(a.x + 78 * f, 70, W - 70); if (t % 3 === 0) dust(a.x - 20 * f, GY, 2); }); // ủi địch chạm khiên đi theo
       } }],
-      [18, P(A3, 'pc', 2, { x: 12 })]] }
+      [6, SHD3P[2], { fn(a) {
+        const f = a.face, x = a.x + 66 * f; a.shd3 = T + 6; shake = 12; flash = 3; crack(x, true); dust(x, GY, 12, 0, 8);
+        add(24, t => { for (let i = 0; i < 2; i++) ring(x, GY - 4, 20 + t * (9 - i * 3), Math.max(1, 8 - t / 3), i ? '#fff6e0' : '#ffd24a'); if (t < 8) bolt(x, GY - 150, x + 10 * f, GY - 10, '#8fdcff'); });
+        if (gan(x, 90) && trung(a, 95, { kind: 'down', kb: 10 })) { sparks(x, GY - 100, '#ffd24a', 14); shake = 16; }
+      } }],
+      [16, SHD3P[3]]] },
+    /* W+I: Pháo Quỹ Đạo, tất trung. Gươm chỉ trời 10 khung. Địch đứng trong 240 px lúc bấm thì bị khoá: vòng ngắm đỏ bám theo chân địch, 22 khung sau cột sáng từ hạm đội giáng xuống đúng chỗ địch đang đứng, chạy đi đâu cũng trúng, hất tung.
+     * Địch ngoài 240 px thì không khoá: vòng ngắm nằm yên ở mép tầm như bình thường. */
+    wi: { n: 'Pháo Quỹ Đạo', k: [
+      [10, P(A3, 'i', 0), { say: 'Hạm đội, khai hoả!', fn: a => ten('PHÁO QUỸ ĐẠO', '#ffe68a', '#2f7cf0') }],
+      [30, P(A3, 'i', 0), { fn(a) {
+        const v = BOPHIM.foe(), khoa = Math.abs(v.x - a.x) <= 240, R = 110, D = 22; let tx = clamp(clamp(v.x, a.x - 240, a.x + 240), 60, W - 60);
+        add(D + 30, t => {
+          if (t < D) { const k = 1 - t / D, r = (khoa ? 60 : R) * (.4 + .6 * k); g.globalAlpha = .5 + .5 * (t % 8 < 4); g.strokeStyle = '#ff4a3a'; g.lineWidth = 3; g.beginPath(); g.ellipse(tx, GY + 2, r, r * .18, 0, 0, 7); g.stroke(); line(tx - 14, GY + 2, tx + 14, GY + 2, 2, '#ff4a3a'); line(tx, GY - 12, tx, GY + 14, 2, '#ff4a3a'); g.globalAlpha = .25 + .35 * (t / D); line(tx, 0, tx, GY, 2 + t / 10, '#8fdcff'); g.globalAlpha = 1; return; }
+          const q = t - D, w = 56 * Math.min(1, q / 3) * Math.max(0, 1 - q / 30); if (w <= 0) return;
+          for (const [k, c] of [[1, '#2f7cf0'], [.66, '#8fdcff'], [.3, '#ffffff']]) { g.fillStyle = c; g.globalAlpha = .9; g.fillRect(Math.round(tx - w * k), 0, Math.round(w * k * 2), GY + 4); } g.globalAlpha = 1;
+        }, t => {
+          if (khoa && t < D) tx = clamp(v.x, 60, W - 60); // vòng ngắm bám theo địch
+          if (t !== D || over) return; flash = 8; shake = 22; stop = 4; BOPHIM.bung(tx, GY - 20, 150, ['#e8f8ff', '#2f7cf0'], 'kim', {}); crack(tx, true);
+          if (khoa || gan(tx, R, 230)) trung(a, 180, { kind: 'launch', kb: 7, tu: tx });
+        });
+      } }],
+      [14, P(A3, 'i', 2)]] }
   });
 
   /* S+J đánh thường */
   BOPHIM.thuong(1, { n: 'Quét Dép', k: [[6, { torso: 22, ...CROUCH, aF: 40, fF: 90, aB: -20, fB: 30 }], [5, { torso: 8, tL: -64, kL: -26, tR: 88, kR: 82, fR: 18, aF: -20, fF: 30, aB: -60, fB: -30, x: 24 }, { hit: [58, 175, 4, 'down'], fn: a => BOPHIM.quet(a, '#ffffff', '#c8f0d8') }], [12, { torso: 18, ...CROUCH, x: 22 }]] });
-// Dạng 3: S+J vẫn là Khiên Hoàng Đế (sj trong ult.js), đòn đỡ cận chiến theo ý chủ nhân vật
+// Dạng 3: S+J là Rìu Băng Phản Đòn (sj trong ult.js), đòn đỡ cận chiến theo ý chủ nhân vật
 }

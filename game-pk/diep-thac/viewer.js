@@ -355,7 +355,7 @@ function act(n) {
   if (n === 'j') {
     const m = /^j(\d)$/.exec(me.an);
     if (me.an === 'jump') return go('kj');
-    if (m) { if (+m[1] < 4) buf = 'j' + (+m[1] + 1); return; }
+    if (m) { if (+m[1] < 5 && me.set()['j' + (+m[1] + 1)]) buf = 'j' + (+m[1] + 1); return; } // nối tối đa 5 đòn, chỉ khi dạng đó có đòn kế
     if (free) { me.ult = 1; aim(); go('j1'); } return;
   }
   if (!free && !canCancel(n)) return;
