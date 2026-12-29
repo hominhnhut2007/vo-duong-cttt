@@ -204,9 +204,9 @@ function rubble(x, y, n, side = 0) { // đá vụn rơi, nảy và lăn
 function grab(a, spec, tag) { const tg = foeOf(a), hp = tg.hp; hurt(a, spec, tag); if (tg.hp >= hp) return false; const hard = tg.an !== 'guard'; power(tg.x - 12 * a.face, GY - 104 - (tg.alt || 0), hard ? spec[0] : 10, a.form); return hard; }
 const place = (tg, x, alt) => { tg.x = clamp(x, 70, W - 70); tg.alt = Math.max(0, alt); if (tg.hp > 0 && tg.an !== 'hit' && tg.an !== 'lose') tg.play('hit'); };
 const HAND_ = a => [a.x + (a.pose.x + 42) * SPRK * a.face, GY - a.alt - 112 * SPRK + a.pose.y * SPRK];
-const HUT = .3; // Đoạt Khí: năng lượng hút mỗi khung khi xích còn dính
+const HUT = .3; // Đoạt Khí: năng lượng được thêm mỗi khung khi xích còn dính, địch không mất
 const dinh = a => a.link > 0 && a.form === 1 && !['hit', 'launch', 'down', 'lose'].includes(a.an);
-function doatKhi(a) { if (!dinh(a)) return; const tg = foeOf(a); a.en = Math.min(300, a.en + HUT); tg.en = Math.max(0, tg.en - HUT); }
+function doatKhi(a) { if (!dinh(a)) return; a.en = Math.min(300, a.en + HUT); }
 function linkDraw(a) { // sợi xích đang móc vào địch: võng theo trọng lực, căng khi kéo xa
   if (!dinh(a)) { a.tie = null; return; }
   const tg = foeOf(a), [x, y] = handOf(a), x1 = tg.x, y1 = GY - 96 - tg.alt, d = Math.hypot(x1 - x, y1 - y);

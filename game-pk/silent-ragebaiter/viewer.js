@@ -99,7 +99,7 @@ function route(a = me) { // đường đang mở
   if (a.ap >= 100 && a.en >= 100) return { id: 'ap', cost: 100 };
   return null;
 }
-// dạng 2: bấm W+J (goi trong chieu.js) đúng lúc thì lách khỏi đòn đánh thường và đòn vật, địch đánh hụt và mất năng lượng; Đổi Vai Trò phản 120% trong cửa sổ 0,55s, không phản ultimate
+// dạng 2: bấm W+J (goi trong chieu.js) đúng lúc thì lách khỏi đòn đánh thường và đòn vật, địch đánh hụt; Đổi Vai Trò phản 120% trong cửa sổ 0,55s, không phản ultimate
 function parry2(v, a, spec) {
   if (v.form !== 2 || ['hit', 'launch', 'down', 'lose', 'stun'].includes(v.an) || cut || ult) return false;
   const dmg = spec ? spec[0] : 30;
@@ -109,7 +109,7 @@ function parry2(v, a, spec) {
     return true;
   }
   if (/^(j\d|jr|sj|dn|wj|kj|vat)$/.test(a.an || '') && v.lach > T) {
-    v.lach = 0; v.face = a.x > v.x ? 1 : -1; v.play('dodge'); a.en = Math.max(0, (a.en || 0) - 12);
+    v.lach = 0; v.face = a.x > v.x ? 1 : -1; v.play('dodge');
     whoosh();
     return true;
   }
@@ -196,8 +196,8 @@ function fire(a, e) {
     if (gap > 120 && gap < 400) { streaks(a); a.x = clamp(tg.x - 100 * a.face, 70, W - 70); }
     add(7, t => line(a.x + 40 * a.face, y, a.x + 110 * a.face, y, Math.max(1, 7 - t), 'rgba(232,234,240,.8)'));
     if (strike(a, [dmg, 180, last ? 10 : 0, last ? 'launch' : 0, 1], 'flurry') && !last) tg.x = clamp(a.x + 96 * a.face, 70, W - 70); }
-  // Cười Mỉm: địch đứng gần thì tụt năng lượng, thanh TILT tăng mạnh
-  if (e.smug) { if (Math.abs(tg.x - a.x) < 420) { tg.en = Math.max(0, (tg.en || 0) - 30); a.ap = Math.min(100, (a.ap || 0) + 25); }
+  // Cười Mỉm: địch đứng gần thì thanh TILT tăng mạnh
+  if (e.smug) { if (Math.abs(tg.x - a.x) < 420) { a.ap = Math.min(100, (a.ap || 0) + 25); }
     const x = tg.x; add(50, t => { for (let i = 0; i < 5; i++) { const q = i * 1.256 + t / 14; smirk(x + Math.cos(q) * 56, GY - 120 + Math.sin(q) * 40, 9, pop(t, 50)); } }); bubble(a, 'Hửm?'); }
   // Cầm Dép Vỗ Má
   if (e.whack) { const [dmg, last] = e.whack, [x, y] = chest(tg); slapSfx(); if (a.form === 2) sparks(x, y, '#ff8a2a', last ? 14 : 7); shake = Math.max(shake, last ? 16 : 6);
