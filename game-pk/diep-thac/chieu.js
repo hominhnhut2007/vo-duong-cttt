@@ -101,7 +101,16 @@
         no(x, 1, VANG, MINT); flash = 7; if (gan(x, 165, 220)) trung(a, 270, { kind: 'launch', kb: 7, tu: x });
         add(26, t => { chuV(x, GY - 90, 1.9, t, Math.min(1, (26 - t) / 14)); if (t < 14) for (const d of [-120, 0, 120]) bolt(x + d, -20, x + d * .5, GY, MINT); });
       } }) }],
-      [22, P(A3, 'kj', 2, KHUYU)]] }
+      [22, P(A3, 'kj', 2, KHUYU)]] },
+    /* W+J: Khiên Đẩy Lùi. Giơ Khiên Hoàng Đế lấy đà 14 khung (chậm hơn J, thấy kịp là đỡ hay parry được) rồi húc tới; trúng thì hất địch văng xa để quay về đánh xa. Sát thương nhẹ vì miễn phí */
+    goi: { n: 'Khiên Đẩy Lùi', k: [
+      [14, P(A3, 'sj', 0, { x: -6 }), { say: 'Lùi lại!' }],
+      [5, P(A3, 'pc', 1, { x: 16 }), { fn(a) {
+        const f = a.face, x = a.x + 70 * f, y = GY - 92; if (typeof whoosh === 'function') whoosh();
+        add(12, t => { const u = t / 12; g.globalAlpha = 1 - u; for (const [w, c, d] of [[12, '#7a5a12', 0], [7, VANG, 2], [2, '#ffffff', 4]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(x + (14 + 30 * u) * f - d * f, y, 22 + 10 * u, 66 + 8 * u, 0, f > 0 ? -1.2 : 1.94, f > 0 ? 1.2 : 4.34); g.stroke(); } g.globalAlpha = 1; });
+        if (gan(a.x + 45 * f, 80) && trung(a, 90, { kind: 'launch', kb: 14 })) { sparks(x + 20 * f, y, VANG, 10); shake = 8; }
+      } }],
+      [18, P(A3, 'pc', 2, { x: 12 })]] }
   });
 
   /* S+J đánh thường */
