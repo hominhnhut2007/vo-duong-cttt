@@ -57,21 +57,23 @@ const vaiX = (p, x) => x * Math.cos((p.yaw || 0) * R);
 /* ---------- các góc nhìn mới, dựng từ đúng pixel ảnh mẫu ---------- */
 const rgb = (v, k) => (v & 0xff000000 | (v >>> 16 & 255) * k << 16 | (v >>> 8 & 255) * k << 8 | (v & 255) * k) >>> 0;
 const laDa = v => { const r = v & 255, g_ = v >>> 8 & 255, b = v >>> 16 & 255; return v >>> 24 && r > 95 && r - b > 38 && r > g_; };
-function thanGoc(yaw) { // thân ở góc xoay bất kỳ: vải áo cuộn quanh ống thân hình bầu dục, nửa sau là lưng áo (không có cổ hở)
-  const th = Math.round(gon(yaw) / 6) * 6; if (Math.abs(th) < 7) return 'torso'; const key = 'torso@' + th; if (PIX[key]) return key; const s = PIX.torso, w = 40, d = new Uint32Array(w * s.h), a = th * R, k = Math.hypot(Math.cos(a), .66 * Math.sin(a)), at = (x, y) => s.d[y * s.w + clamp(Math.round(x), 0, s.w - 1)];
+function thanGoc(yaw, ten = 'torso') { // thân ở góc xoay bất kỳ: vải áo cuộn quanh ống thân hình bầu dục, nửa sau là lưng áo (không có cổ hở)
+  const th = Math.round(gon(yaw) / 6) * 6; if (Math.abs(th) < 7) return ten; const trang = ten === 'torso3', VAI = trang ? '#d9d5ea' : '#2b2a2c', key = ten + '@' + th; if (PIX[key]) return key; const s = PIX[ten], w = 40, d = new Uint32Array(w * s.h), a = th * R, k = Math.hypot(Math.cos(a), .66 * Math.sin(a)), at = (x, y) => s.d[y * s.w + clamp(Math.round(x), 0, s.w - 1)];
   for (let y = 0; y < s.h; y++) {
     let l = 99, r = -1; for (let x = 0; x < s.w; x++) if (at(x, y) >>> 24) { l = Math.min(l, x); r = x; } if (r < 0) continue; if (y < 12) { l = Math.max(l, 2); r = Math.min(r, 30); }
     const m = (l + r) / 2, H = (r - l) / 2, W_ = Math.max(5, H * k), c = 20 + (m - s.px) * Math.cos(a) * .6; for (let X = Math.ceil(c - W_); X <= c + W_; X++) {
-      const u = clamp((X - c) / W_, -1, 1), al = Math.asin(u) + a, truoc = Math.cos(al) >= 0, e = Math.sin(al) * (H - 3); let yy = y, v = at(m + (truoc ? e : -e), yy); if (laDa(v) || !(v >>> 24)) v = laDa(v) && truoc && Math.abs(th) < 60 ? v : at(m + 9, Math.min(yy, 4) + 1) >>> 24 ? u32('#2b2a2c') : v; if (!(v >>> 24)) v = u32('#2b2a2c');
+      const u = clamp((X - c) / W_, -1, 1), al = Math.asin(u) + a, truoc = Math.cos(al) >= 0, e = Math.sin(al) * (H - 3); let yy = y, v = at(m + (truoc ? e : -e), yy); if (laDa(v) || !(v >>> 24)) v = laDa(v) && truoc && Math.abs(th) < 26 ? v : at(m + 9, Math.min(yy, 4) + 1) >>> 24 ? u32(VAI) : v; if (!(v >>> 24)) v = u32(VAI);
+      if (trang && !truoc && !light(v)) v = u32(VAI); // lưng áo trắng không có hàng nút
       const bong = u < -.55 ? .8 : u < -.25 ? .92 : 1; d[y * w + X] = Math.abs(X - c) > W_ - 1 || y === s.h - 1 ? INK : rgb(v, bong); } }
   if (Math.abs(th) > 100) for (let y = 10; y < 34; y++) { const X = 20 + Math.round(Math.sin(a) * 8 * (th > 0 ? 1 : 1)), i = y * w + X; if (d[i] >>> 24) d[i] = rgb(d[i], .82); } // sống lưng
   PIX[key] = pix(w, s.h, 20, s.py, d); return key;
 }
-function dauGoc(n, ten) { // 1, 3: nghiêng ra sau, chỉ còn gò má; 2: gáy; 4: quay mặt ra sau (lật ảnh mẫu, xem kBody)
+function dauGoc(n, ten) { n = Math.round(n || 0); // 1, 3: nghiêng ra sau, chỉ còn gò má; 2: gáy; 4: quay mặt ra sau (lật ảnh mẫu, xem kBody)
   if (!n || n === 4) return ten; const key = ten + '@' + (n === 2 ? 2 : 1); if (PIX[key]) return key; const s = PIX[ten], d = s.d.slice(), W_ = s.w, day = x => 29 + ((x * 7) % 5 > 2 ? 1 : 0) - Math.max(0, Math.abs(x - 17) - 6) * .8;
   const c0 = n === 2 ? 11 : 9; // cổ: giữa gáy
   for (let y = 13; y < s.h; y++) for (let x = 0; x < W_; x++) { const i = y * W_ + x, m = day(x); if (n !== 2 && x > 25 && y > 17 && y < 32) continue;
     if (x > 3 && x < 31 && y < m) { const v = d[(5 + (y * 5 + x * 3) % 9) * W_ + clamp(x, 7, 29)]; d[i] = y + 1 >= m || !(v >>> 24) ? INK : rgb(v, .9); } else if (y >= m) d[i] = x >= c0 && x < c0 + 10 && y < 37 ? u32(x < c0 + 2 || x > c0 + 7 ? '#8f5d38' : y < m + 2 ? '#a06f45' : '#c99460') : 0; }
+  if (ten.endsWith('3')) for (let y = 31; y < s.h; y++) for (let x = c0 - 1; x < c0 + 11; x++) d[y * W_ + x] = y === 31 ? u32('#8f8aa8') : u32(x < c0 + 1 || x > c0 + 8 ? '#bdb8d2' : '#eceaf5'); // dạng 2: cổ áo trắng dựng ôm gáy
   PIX[key] = pix(W_, s.h, s.px, s.py, d); return key;
 }
 /* ---------- uốn mảnh: trả về chỗ lấy màu trong mảnh gốc cho điểm (x, y) tính từ điểm xoay ---------- */

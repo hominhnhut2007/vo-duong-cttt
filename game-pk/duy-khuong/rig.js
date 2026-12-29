@@ -86,7 +86,7 @@ function buildParts() {
 const dir = (a, l) => [Math.sin(a * R) * l, Math.cos(a * R) * l];
 const BIND = { torso: 0, aB: -60.3, fB: 63.4, aF: 28.1, fF: 58.4, sa: 147.6, tL: -45, kL: 8.5, tR: 46.7, kR: 33.7 };
 const LEN = { aB: 16.12, fB: 13.42, aF: 17, fF: 15.26, tL: 19.8, kL: 20.22, tR: 23.35, kR: 21.63 }, SNAP = 7, BLADE = 62; // BLADE: từ nắm tay tới mũi kiếm
-const IDLE = { x: 0, lx: 0, yaw: 0, yh: 0, cong: 0, tocX: 0, tocY: 0, vat: 0, y: 0, dip: 0, by: 0, hy: 0, hd: 0, rot: 0, ...BIND, head: 0, fL: 0, fR: 0, flip: 1, al: 1, eye: 0, roll: 1 };
+const IDLE = { x: 0, lx: 0, mat: 0, yaw: 0, yh: 0, cong: 0, tocX: 0, tocY: 0, vat: 0, y: 0, dip: 0, by: 0, hy: 0, hd: 0, rot: 0, ...BIND, head: 0, fL: 0, fR: 0, flip: 1, al: 1, eye: 0, roll: 1 };
 const BW = 300, BH = 300, CX = 150, CY = 150; // khung ghép; (CX, CY) là giữa hông
 const spr = document.createElement('canvas'); spr.width = BW; spr.height = BH;
 const sctx = spr.getContext('2d'), BIM = sctx.createImageData(BW, BH), BUF = new Uint32Array(BIM.data.buffer), GID = new Uint8Array(BW * BH), INK = u32(INKC); let BX = [0, 0, 0, 0];
@@ -202,7 +202,7 @@ function kBody(p0, form) { // ghép cả người vào spr, hông nằm ở (CX,
     put('sh' + s, knee, BIND['k' + s] - k, gid); put('th' + s, h, BIND['t' + s] - t, gid);
   };
   leg('R', 4); if (!CHAN.on(p)) toi(4, 1 - .2 * (p.hn || 0)); edge(4); leg('L', 3); edge(3);
-  const sy = Math.sin((p.yaw || 0) * R), tayTruocXa = sy < -.35, taySauXa = sy > .35, baoXa = Math.sin((p.yh || 0) * R) > .5, than = () => put(p.yaw && form === 1 ? thanGoc(p.yaw) : 'torso' + S2, O, td, T_ID, 1, beoThan(p)); // xa: bên phía trong màn hình, thân che
+  const sy = Math.sin((p.yaw || 0) * R), tayTruocXa = sy < -.35, taySauXa = sy > .35, baoXa = Math.sin((p.yh || 0) * R) > .5, than = () => put(p.yaw ? thanGoc(p.yaw, 'torso' + S2) : 'torso' + S2, O, td, T_ID, 1, beoThan(p)); // xa: bên phía trong màn hình, thân che
   // tay sau
   const joint = (e, a, f, n, gid, ba, bf) => { if (near(f - a, bf - ba, 16)) put('fore' + n + S2, e, bf - f, gid); else { put('up' + n + S2, n === 'B' ? shB : shF, ba - a, gid); put('fore' + n + 'x' + S2, e, bf - f, gid); } };
   const ang = (a, b) => near(a, b, 5) ? 0 : b - a;
@@ -219,7 +219,7 @@ function kBody(p0, form) { // ghép cả người vào spr, hông nằm ở (CX,
   const ha = clamp(td * .35 + p.head, -36, 44), zs = ((p.sa % 360) + 360) % 360, sauDau = !tayTruocXa && bao && !inBao && !p.noSword && !p.sb && zs > 222 && zs < 300 && haF[1] < shF[1] + (p.stab ? 16 : 6); // rút kiếm vung qua đầu: lưỡi đi phía sau đầu, không che mặt
   if (taySauXa) armB(); if (tayTruocXa) armF(); if (bao && baoXa) veBao(); than(); if (bao && !baoXa) veBao(); if (!taySauXa) armB(); // tay sau nằm dưới đầu, không che mặt
   if (sauDau) put(swordV(p.curse ? 'sword3' : 'sword', p.len ?? 1, p.roll ?? 1), haF, BIND.sa - p.sa, SW_ID);
-  put(dauGoc(p.mat, (p.eye === 2 ? 'headH' : 'head') + (p.curse ? '3' : S2)), [neck[0], neck[1] + p.hd], Math.abs(ha) < (p.muot ? 1 : 8) ? 0 : ha, 5, p.mat > 2 ? -1 : 1, beoToc(p)); if (form === 2) put('collar3', O, td, T_ID); edge(5);
+  put(dauGoc(p.mat, (p.eye === 2 ? 'headH' : 'head') + (p.curse ? '3' : S2)), [neck[0], neck[1] + p.hd], Math.abs(ha) < (p.muot ? 1 : 8) ? 0 : ha, 5, p.mat > 2 ? -1 : 1, beoToc(p)); if (form === 2 && Math.cos((p.yaw || 0) * R) > .75) put('collar3', O, td, T_ID); edge(5);
   if (!tayTruocXa) armF(); flush(0, typeof p.glow === 'string' ? p.glow : form === 2 && !p.noSword ? '#7d45d8' : 0);
   return up;
 }

@@ -36,18 +36,19 @@
       f.footB = f.FY - J.ankB[1] + J.hipB[1] - J.pel[1]; f.footF = f.FY - J.ankF[1] + J.hipF[1] - J.pel[1]; f.air = f.FY - J.pel[1]; f.base = { torso: f.torso, head: 0 }; for (const n in S) f.base[n] = Math.round((f.ref[n] - (/^[af]/.test(n) ? (f.rel || 0) * f.torso : 0)) * 10) / 10;
      if (f.axA != null) f.base.axA = Math.round((f.axA - (f.rel || 0) * f.torso) * 10) / 10;
     }
-    img.addEventListener('load', () => { for (const k in F) for (const n in F[k].tab) F[k].big[n] = enlarge(img, F[k].tab[n]); });
+    img.addEventListener('load', () => { if (cfg.them) cfg.them(F, img); for (const k in F) for (const n in F[k].tab) F[k].big[n] = enlarge(F[k].tab[n][6] || img, F[k].tab[n]); });
     // dán mảnh n sao cho khớp j nằm ở (x, y); da: xoay thêm bao nhiêu độ so với ảnh mẫu (dương: chi đưa ra trước)
     function piece(c, f, n, j, x, y, da = 0) {
       const q = f.tab[n]; if (!q || !img.naturalWidth) return; const [px, py] = f.J[j]; da = Math.abs(da) < 1.2 ? 0 : Math.round(da / 2) * 2;
-      if (!da) { c.drawImage(img, q[0], q[1], q[2], q[3], Math.round(x - px) + q[4], Math.round(y - py) + q[5], q[2], q[3]); return; }
-      const b = f.big[n] || (f.big[n] = enlarge(img, q)); c.save(); c.translate(x + .5, y + .5); c.rotate(-da * R); c.drawImage(b, q[4] - 1 - px - .5, q[5] - 1 - py - .5, q[2] + 2, q[3] + 2); c.restore();
+      if (!da) { c.drawImage(q[6] || img, q[0], q[1], q[2], q[3], Math.round(x - px) + q[4], Math.round(y - py) + q[5], q[2], q[3]); return; }
+      const b = f.big[n] || (f.big[n] = enlarge(q[6] || img, q)); c.save(); c.translate(x + .5, y + .5); c.rotate(-da * R); c.drawImage(b, q[4] - 1 - px - .5, q[5] - 1 - py - .5, q[2] + 2, q[3] + 2); c.restore();
     }
     function skel(p, form) { // mọi khớp, gốc ở điểm chạm đất, đơn vị điểm ảnh trong sân
       const f = F[form], J = f.J, n = f.len, t = (f.rel || 0) * p.torso, dT = p.torso - f.torso, turned = !!f.out && p.kL > p.tL + 3, kL = turned ? Math.min(p.tL + 80, p.kL) : Math.min(p.tL + 3, p.kL), kR = Math.min(p.tR + 3, p.kR), aB = p.aB + t, aF = p.aF + t, grow = (k, a) => { if (!f.grow || !f.grow[k]) return n[k]; let d = Math.abs(a - f.ref[k]) % 360; d = Math.min(1, Math.min(d, 360 - d) / 40); return n[k] + (f.grow[k] - n[k]) * d * d * (3 - 2 * d); }, fB = (f.freeB ? p.fB : Math.max(p.aB, p.fB)) + t, fF = Math.max(p.aF, p.fF) + t; // khuỷu chỉ gập ra trước, gối chỉ gập ra sau
       const dB = Math.cos(p.tL * R) * n.tL + Math.cos(kL * R) * n.kL + f.footB, dF = Math.cos(p.tR * R) * n.tR + Math.cos(kR * R) * n.kR + f.footF, drop = p.air ? f.air + 2 : Math.max(dB, dF);
       const pel = [p.x * K0, p.y * K0 - drop], at = (k, a = dT) => plus(pel, rotBy(J[k][0] - J.pel[0], J[k][1] - J.pel[1], a)), o = { pel, turned, kL, kR, aB, aF, fB, fF, dT, dB, dF, drop };
       { const w = 1 - .78 * (p.hn || 0); for (const k of ['hipB', 'hipF']) { const q = at(k, 0); o[k] = [pel[0] + (q[0] - pel[0]) * w, q[1]]; } } /* chạy: hai hông khép lại */ o.shB = at('shB'); o.shF = at('shF'); o.neck = at('neck'); o.kneeB = plus(o.hipB, dir(p.tL, n.tL)); o.ankB = plus(o.kneeB, dir(kL, n.kL)); o.kneeF = plus(o.hipF, dir(p.tR, n.tR)); o.ankF = plus(o.kneeF, dir(kR, n.kR));
+      if (p.nam) { const lui = 5 * p.nam, q = rotBy(-lui, 0, -dT); o.neck = plus(o.neck, q); } if (p.nam) for (const [a, b] of [['shF', 'shB'], ['hipF', 'hipB']]) { const A = o[a], B = o[b], L = (u, v) => [u[0] + (v[0] - u[0]) * p.nam, u[1] + (v[1] - u[1]) * p.nam]; o[a] = L(A, B); o[b] = L(B, [B[0] + (A[0] - B[0]) * (a === 'shF' ? .3 : .45), A[1]]); o.kneeB = plus(o.hipB, dir(p.tL, n.tL)); o.ankB = plus(o.kneeB, dir(kL, n.kL)); o.kneeF = plus(o.hipF, dir(p.tR, n.tR)); o.ankF = plus(o.kneeF, dir(kR, n.kR)); } // nằm ngửa: tay chân phía gần nằm mép dưới
       o.elB = plus(o.shB, dir(aB, n.aB)); o.wrB = plus(o.elB, dir(fB, grow('fB', fB))); o.elF = plus(o.shF, dir(aF, n.aF)); o.wrF = plus(o.elF, dir(fF, grow('fF', fF)));
       const turn = q => plus(pel, rotBy(q[0] - pel[0], q[1] - pel[1], p.rot || 0)); o.hand = turn(plus(o.wrF, dir(fF, 5))); o.hand2 = turn(plus(o.wrB, dir(fB, 5))); return o;
     }
@@ -63,28 +64,28 @@
       const run = CHAN.on(p) && CHAN.ref(img.src.length + '|' + img.src.slice(-60) + form, () => img.naturalWidth && f.tab.thighFm && { leg: ['shinFm', 'thighFm'].map(n => { const q = f.tab[n]; return [img, q[0], q[1], q[2], q[3], q[4], q[5]]; }), foot: [[img, ...(f.tab.footF || f.tab.footFm)]], hip: f.J.hipF, knee: f.J.kneeF, ank: f.J.ankF });
       const leg = s => { if (run) { const b = s === 'B', q = b ? 'L' : 'R', h = at(K['hip' + s]); sc.dan(CHAN.ve(run, h, p['t' + q], p['k' + q], f.len['t' + q], f.len['k' + q], CHAN.rot(p, q), b ? xa : 1)); return; } const B = s === 'B', T = B ? p.tL : p.tR, k_ = B ? K.kL : K.kR, dT = T - ref[B ? 'tL' : 'tR'], dK = k_ - ref[B ? 'kL' : 'kR'], h = at(K['hip' + s]), k = at(K['knee' + s]), a = at(K['ank' + s]), mv = !still, free = p.rot ? 1 : clamp((K.drop - (B ? K.dB : K.dF)) / 7 + air, 0, 1); // chân nhấc khỏi đất thì bàn chân theo ống chân, chân trụ thì bàn chân nằm bằng
         layer(c => {
-          if (mv) { pc(c, 'thigh' + s + 'm', 'hip' + s, h, dT); pc(c, 'shin' + s + 'm', 'knee' + s, k, dK); const fr = f.out && B && !K.turned; pc(c, fr ? 'footBrm' : 'foot' + s + 'm', 'ank' + s, a, fr ? clamp((k_ - ref.kR + 14) * free * .85, -70, 60) : clamp(dK * free * .85, -60, 80)); return; }
+          if (mv) { pc(c, 'thigh' + s + 'm', 'hip' + s, h, dT); pc(c, 'shin' + s + 'm', 'knee' + s, k, dK); const fr = f.out && B && !K.turned; pc(c, fr ? 'footBrm' : 'foot' + s + 'm', 'ank' + s, a, fr ? clamp((k_ - ref.kR + 14) * free * .85, -70, 60) : clamp(dK * free * .85, -60, 80) + (B ? 0 : p.gF || 0)); return; }
           pc(c, 'foot' + s, 'ank' + s, a, 0); for (const e of ['E', '']) { pc(c, 'thigh' + s + e, 'hip' + s, h, dT); pc(c, 'shin' + s + e, 'knee' + s, k, dK); } }, mv, B ? xa : 1); };
-      const arm = s => { const B = s === 'B', dA = K['a' + s] - ref['a' + s], fo = K['f' + s], dF = fo - ref['f' + s], sh = up(K['sh' + s]), el = up(K['el' + s]), wr = up(K['wr' + s]), mv = !still, home = still || Math.abs(dF) < 20 && Math.abs(dA) < 26;
+      const arm = s => { const B = s === 'B', dA = K['a' + s] - ref['a' + s], fo = K['f' + s], dF = fo - ref['f' + s], sh = up(K['sh' + s]), el = up(K['el' + s]), wr = up(K['wr' + s]), mv = !still, gay = !B && p.nam ? 1 - .32 * p.nam : 1, home = still || Math.abs(dF) < 20 && Math.abs(dA) < 26;
         layer(c => {
-          if (mv) { pc(c, 'up' + s + 'm', 'sh' + s, sh, dA); pc(c, 'fore' + s + 'm', 'el' + s, el, dF); }
+          if (mv) { const khuc = (n, j, q, da, huong) => { if (gay < 1) { c.save(); c.translate(q[0], q[1]); c.rotate(-huong * R); c.scale(gay, 1); c.rotate(huong * R); c.translate(-q[0], -q[1]); } pc(c, n, j, q, da); if (gay < 1) c.restore(); }; khuc('up' + s + 'm', 'sh' + s, sh, dA, K['a' + s]); khuc('fore' + s + 'm', 'el' + s, el, dF, fo); } // nằm: tay áo xẹp xuống sàn
           else for (const e of ['E', '']) { pc(c, 'up' + s + e, 'sh' + s, sh, dA); pc(c, 'fore' + s + e, 'el' + s, el, dF); }
           if (B && f.axeB) return;
-          if (B) { if (home) pc(c, 'handB', 'wrB', wr, dF); else pc(c, 'fistB', 'wrF', wr, fo - ref.fF); return; } // tay sau: lúc chống hông thì như ảnh mẫu, vung ra thì nắm đấm
+          if (B) { if (p.xoeB && f.tab.voiB) pc(c, p.xoeB > 1 ? 'thaB' : 'voiB', 'wrF', wr, fo - ref.fF + (p.wB || 0)); else if (home) pc(c, 'handB', 'wrB', wr, dF); else pc(c, 'fistB', 'wrF', wr, fo - ref.fF); return; } // tay sau: lúc chống hông thì như ảnh mẫu, vung ra thì nắm đấm
           if (f.tab.cube) { const pk = f.axeB ? 'palm2' : 'palm', q = plus(wr, rotBy(f.J[pk][0] - f.J.wrF[0], f.J[pk][1] - f.J.wrF[1], -dF)); pc(c, 'cube', pk, [q[0], q[1] + (Math.abs(dF) > 14 ? 2 : 0)], f.cubeFree ? dF : clamp(dF, -75, 0)); } // đồ cầm luôn nằm trên nắm tay, chỉ ngả ra trước khi tay buông xuống
-          if (!f.tab.axe || f.axeB) pc(c, 'hand', 'wrF', wr, dF); if (f.tab.drape) pc(c, 'drape', 'elF', el, clamp(-(p.rot || 0) * .8 + (opt.cape || 0) * .4, -90, 90)); }, mv);
+          if (!f.tab.axe || f.axeB) { if (p.xoe && f.tab.voi) pc(c, p.xoe > 1 ? 'tha' : 'voi', 'wrF', wr, dF + (p.wF || 0)); else pc(c, 'hand', 'wrF', wr, dF); } if (f.tab.drape) pc(c, 'drape', 'elF', el, clamp(-(p.rot || 0) * .8 + (opt.cape || 0) * .4, -90, 90)); }, mv);
         if (f.tab.axe && B === !!f.axeB) { // vũ khí cán dài: xoay quanh chỗ nắm theo p.axA, các ngón tay quay theo cán và đè lên cán
           const g0 = [f.J.palm[0] - f.J['wr' + s][0], f.J.palm[1] - f.J['wr' + s][1]], q = plus(wr, rotBy(...g0, -dF)), bare = hide.axe, da = still ? 0 : bare ? dF : p.axA + (f.rel || 0) * p.torso - f.axA; K.grip = q;
           if (!bare) { sc.save(); if (!p.air && !p.rot) { sc.beginPath(); sc.rect(0, 0, W, SY + 5); sc.clip(); } /* bổ xuống thì lưỡi cắm vào đất */ layer(c => { pc(c, 'axe', 'palm', q, da); if (opt.hot && !still) pc(c, 'rune', 'palm', q, da); }, false); sc.restore(); }
           layer(c => pc(c, B ? 'handB' : 'hand', 'palm', q, B ? clamp(da, dF - 60, dF + 60) : da), false);
         } };
-      const front = p.aB > 0 || p.aB > -20 && p.fB > 60 || f.frontB && p.fB > 60; // frontB: ảnh mẫu vốn thu quyền trước ngực // tay sau gập ra trước ngực thì vẽ đè lên thân để luôn thấy đủ hai tay
+      const front = !(p.nam > .4) && (p.aB > 0 || p.aB > -20 && p.fB > 60 || f.frontB && p.fB > 60); // frontB: ảnh mẫu vốn thu quyền trước ngực // tay sau gập ra trước ngực thì vẽ đè lên thân để luôn thấy đủ hai tay
       if (f.tab.train) layer(c => pc(c, 'train', 'pel', hip, clamp((opt.cape || 0) * .5, -26, 26)), !still);
       { const q = up(K.shB); if (f.tab.cape) layer(c => pc(c, 'cape', 'shB', q, -K.dT + (still ? 0 : opt.cape || 0)), !still); }
-      if (!front) arm('B'); leg('B'); if (!run) layer(c => { if (p.hn) { c.translate(hip[0], 0); c.rotate(0); (c.scale || (() => { }))(1 - .3 * p.hn, 1); c.translate(-hip[0], 0); } pc(c, still ? 'pelvis' : 'pelvism', 'pel', hip, 0); }, false); leg('F');
-      { const q = up(K.pel); layer(c => pc(c, 'torso', 'pel', q, -K.dT), !still); if (f.tab.leaf) layer(c => pc(c, 'leaf', 'pel', hip, -K.dT * .4), !still); }
+      if (!front && !(p.nam > .75 && f.tab.torsoN5)) arm('B'); leg('B'); if (!run) layer(c => { if (p.hn) { c.translate(hip[0], 0); c.rotate(0); (c.scale || (() => { }))(1 - .3 * p.hn, 1); c.translate(-hip[0], 0); } pc(c, still ? 'pelvis' : p.nam > .1 && f.tab.pelvisN5 ? 'pelvisN' + Math.ceil(p.nam * 5 - .01) : 'pelvism', 'pel', hip, 0); }, false); leg('F');
+      { const q = up(K.pel); layer(c => pc(c, p.nam > .1 && f.tab.torsoN5 ? 'torsoN' + Math.ceil(p.nam * 5 - .01) : 'torso', 'pel', q, -K.dT), !still); if (f.tab.leaf) layer(c => pc(c, 'leaf', 'pel', hip, -K.dT * .4), !still); }
       if (front) arm('B'); // tay xa giơ cao thì khuất sau đầu
-      { const q = at(K.neck), n = 'head' + (f.tab['head' + opt.head] ? opt.head : ''); layer(c => pc(c, n, 'neck', [q[0], q[1] + (still ? opt.nod || 0 : 0)], -(K.dT * .5 + p.head)), false); }
+      { const q = at(K.neck), n = p.nam > .6 && f.tab.headNam ? 'headNam' + (opt.head === 'Dau' || opt.head === 'Keu' ? 'Dau' : '') : 'head' + (f.tab['head' + opt.head] ? opt.head : ''); layer(c => pc(c, n, 'neck', [q[0], q[1] + (still ? opt.nod || 0 : 0)], -(K.dT * .5 + p.head)), false); }
       arm('F');
       return sc.flush(opt.tint);
     }
@@ -92,7 +93,8 @@
     const near = (p, form) => { const b = F[form].base; if (p.rot || p.air || Math.abs(p.y) > 3) return false; for (const [k, m] of [['torso', 6], ['head', 7], ['aF', 11], ['fF', 14], ['aB', 11], ['fB', 14], ['tL', 9], ['kL', 13], ['tR', 9], ['kR', 9], ['axA', 12]]) if (b[k] != null && Math.abs((p[k] || 0) - b[k]) > m) return false; return true; };
     // vẽ rời một mảnh (vũ khí ném ra), tâm đặt ở (0, 0) của c, trục cán theo p.axA = 90 độ khi da = 0
     const prop = (c, form, n, j, axA) => { const f = F[form]; c.save(); c.imageSmoothingEnabled = false; c.translate(-.5, -.5); piece(c, f, n, j, 0, 0, axA - f.axA); c.restore(); };
-    return { body, skel, near, prop, base: form => F[form].base, W, H, SX, SY, F };
+    const manh = (c, form, n, da) => { const f = F[form], q = f.tab[n], b = f.big[n] || (f.big[n] = enlarge(q[6] || img, q)); c.save(); c.rotate(-Math.round(da / 6) * 6 * R); c.imageSmoothingEnabled = false; c.drawImage(b, -(q[2] + 2) / 2, -(q[3] + 2) / 2, q[2] + 2, q[3] + 2); c.restore(); }; // một mảnh rời, tâm ở (0, 0)
+    return { body, skel, near, prop, manh, base: form => F[form].base, W, H, SX, SY, F };
   }
   window.DOLL = { make, enlarge };
 })();

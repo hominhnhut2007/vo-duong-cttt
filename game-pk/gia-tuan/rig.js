@@ -26,7 +26,8 @@ function stroke(d, c, w) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'roun
 function at(x, y, rot, f) { g.save(); g.translate(x, y); g.rotate(rot * R); f(); g.restore(); }
 
 /* ---------- khung xương: 0 độ = chỉ thẳng xuống, dương = về phía trước mặt; góc tay tính theo thân (vẽ ra thì cộng thêm torso) ---------- */
-const SPRK = .5, BODY = DOLL.make({ img: IMG, forms: FORMS, sprk: SPRK }); // 1 đơn vị dáng = 0,5 điểm ảnh trong sân
+const SPRK = .5, MATDAU = { 1: { gan: [12, 21], xa: [21, 21], mieng: [15, 29] }, 2: { gan: [13, 21], xa: [22, 21], mieng: [16, 28] }, 3: { gan: [13, 20], xa: [23, 20], mieng: [17, 28] } }, BODY = DOLL.make({ img: IMG, forms: FORMS, sprk: SPRK, them: window.KHUNGDON ? (F, img) => { for (const k in F) { const t = F[k].tab; Object.assign(t, KHUNGDON.matVe(img, t.head, MATDAU[k])); if (k === '1') { t.headNam = KHUNGDON.dauNam({}, [25, 5]); t.headNamDau = KHUNGDON.dauNam({}, [25, 5], 1); for (let i = 1; i <= 5; i++) { t['pelvisN' + i] = KHUNGDON.thanNam(img, t.pelvism, 11, i / 5, 0); t['torsoN' + i] = KHUNGDON.thanNam(img, t.torso, 15, i / 5, 6, 11); } } for (const n of ['voi', 'tha']) { t[n] = KHUNGDON.tay(F[k].J.wrF, 0, n); t[n + 'B'] = KHUNGDON.tay(F[k].J.wrF, 1, n); } } } : null }); // mặt đau, tay xoè: shared/khung-don.js
+//  // 1 đơn vị dáng = 0,5 điểm ảnh trong sân
 const IDLES = {}; for (const f of [1, 2, 3]) IDLES[f] = { x: 0, y: 0, rot: 0, fL: 0, fR: 0, al: 1, fist: 1, ...BODY.base(f) }; // dáng đứng của từng hình, đúng ảnh mẫu
 const IDLE = IDLES[1];
 const OUT = '#1c1520';
@@ -49,7 +50,7 @@ function rubik(x, y, s, o = {}) {
 // form: 1 thường, 2 Anh Hùng Trái Đất, 3 Adam. opt: { still, bob, nod, cape } từ Actor.draw. Ghi chỗ hai nắm tay vào pose.hand, pose.hand2 (đơn vị dáng) cho hiệu ứng.
 function pixelBody(pose, form, tint, opt = {}) {
   const K = BODY.skel(pose, form); pose.hand = K.hand.map(v => v / SPRK); pose.hand2 = K.hand2.map(v => v / SPRK);
-  return BODY.body(pose, form, { ...opt, tint, hide: (pose.cube ?? 1) > .5 ? null : { cube: 1 }, head: pose.shout ? 'S' : pose.blink ? 'B' : '' });
+  return BODY.body(pose, form, { ...opt, tint, hide: (pose.cube ?? 1) > .5 ? null : { cube: 1 }, head: pose.mat ? pose.mat : pose.shout ? 'S' : pose.blink ? 'B' : '' });
 }
 function stamp(pose, form, x, y, face, k = 1, tint) { // dán người lên cảnh; k: tỉ lệ theo đơn vị dáng, gần số nguyên thì làm tròn cho pixel đều
   let q = k / SPRK; if (Math.abs(q - Math.round(q)) < .16 && q > .8) q = Math.round(q); const p = { ...pose }, d = ['torso', 'head', 'aF', 'fF', 'aB', 'fB', 'tL', 'kL', 'tR', 'kR'].every(n => p[n] === IDLES[form][n]);
