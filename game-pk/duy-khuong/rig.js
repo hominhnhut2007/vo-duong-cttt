@@ -175,7 +175,7 @@ function kBody(p0, form) { // ghép cả người vào spr, hông nằm ở (CX,
   const c0 = Math.cos((p.rot || 0) * R), s0 = Math.sin((p.rot || 0) * R), turn = (x, y) => p.rot ? [CX + (x - CX) * c0 - (y - CY) * s0, CY + (x - CX) * s0 + (y - CY) * c0] : [x, y];
   const put = (n, q, deg, gid, flip, uon) => { const [x, y] = turn(q[0], q[1]); stick(n, x, y, deg + (p.rot || 0), gid, flip, uon); };
   const td = p.torso - BIND.torso, tc = Math.cos(td * R), ts = Math.sin(td * R), O = [CX, CY + p.by], on = (x, y) => [O[0] + x * tc - y * ts, O[1] + x * ts + y * tc]; // điểm trên thân, tính từ hông
-  const hand = p.hy, shB = on(vaiX(p, -17), -33), shF = on(vaiX(p, 16), -29), neck = on(0, -34); shB[1] += hand; shF[1] += hand;
+  const hand = p.hy, shB = on(vaiX(p, -17), -33), shF = on(vaiX(p, 16), -29), neck = on(0, -34); shB[1] += hand; shF[1] += hand; if (p.nam && window.KHUNGDON) { const D = KHUNGDON.doi(p.nam, shF, shB); shF.splice(0, 2, ...D[0]); shB.splice(0, 2, ...D[1]); } /* nằm ngửa: khung-don.js */
   const exact = (q, a, x, y) => a ? [q[0] + x, q[1] + y] : null;
   let elF = exact(shF, p.aF === BIND.aF, 8, 15) || go2(shF, p.aF, LEN.aF), haF = exact(elF, p.fF === BIND.fF, 13, 8) || go2(elF, p.fF, LEN.fF);
   const bao = form === 1 && !p.noBao ? baoGeom(p) : null, inBao = bao && (p.sh ?? 1) < 1 && !p.noSword; let elB = exact(shB, p.aB === BIND.aB, -14, 8) || go2(shB, p.aB, LEN.aB);
@@ -203,11 +203,11 @@ function kBody(p0, form) { // ghép cả người vào spr, hông nằm ở (CX,
     put('sh' + s, knee, BIND['k' + s] - k, gid); put('th' + s, h, BIND['t' + s] - t, gid);
   };
   leg('R', 4); if (!CHAN.on(p)) toi(4, 1 - .2 * (p.hn || 0)); edge(4); leg('L', 3); edge(3);
-  const sy = Math.sin((p.yaw || 0) * R), tayTruocXa = sy < -.35, taySauXa = sy > .35, baoXa = Math.sin((p.yh || 0) * R) > .5, than = () => put(p.yaw ? thanGoc(p.yaw, 'torso' + S2) : 'torso' + S2, O, td, T_ID, 1, beoThan(p)); // xa: bên phía trong màn hình, thân che
+  const sy = Math.sin((p.yaw || 0) * R), tayTruocXa = sy < -.35, taySauXa = sy > .35, baoXa = Math.sin((p.yh || 0) * R) > .5, than = () => put(p.yaw ? thanGoc(p.yaw, 'torso' + S2) : p.nam ? KHUNGDON.manhNam(PIX, 'torso' + S2, p.nam, pix) : 'torso' + S2, O, td, T_ID, 1, beoThan(p)); // xa: bên phía trong màn hình, thân che
   // tay sau
   const joint = (e, a, f, n, gid, ba, bf) => { if (near(f - a, bf - ba, 16)) put('fore' + n + S2, e, bf - f, gid); else { put('up' + n + S2, n === 'B' ? shB : shF, ba - a, gid); put('fore' + n + 'x' + S2, e, bf - f, gid); } };
   const ang = (a, b) => near(a, b, 5) ? 0 : b - a;
-  const armB = () => { if (gB) { put('gAB', gB, ang(p.fB, GB.fB), 2); put('gSB', shB, ang(p.aB, GB.aB), 2); edge(2); return; } joint(elB, p.aB, p.fB, 'B', 2, BIND.aB, BIND.fB); put('sleeveB' + S2, shB, BIND.aB - p.aB, 2); edge(2); };
+  const armB = () => { if (p.nam > .75) return; if (gB) { put('gAB', gB, ang(p.fB, GB.fB), 2); put('gSB', shB, ang(p.aB, GB.aB), 2); edge(2); return; } joint(elB, p.aB, p.fB, 'B', 2, BIND.aB, BIND.fB); put('sleeveB' + S2, shB, BIND.aB - p.aB, 2); edge(2); };
   const armF = () => {
     if (!p.noSword && !p.sb && !inBao && !sauDau) { put(swordV('sword' + (p.curse ? '3' : S2), (p.len ?? 1) * (p.dai ?? 1), p.roll ?? 1), haF, BIND.sa - p.sa, SW_ID); edge(SW_ID); }
     if (gF) { if (!p.rot) CLIPY = shF[1] + 11; put('gAF', haF, ang(p.fF, GB.fF), 6); CLIPY = -1; put('gSF', shF, ang(p.aF, GB.aF), 6); edge(6); return; }

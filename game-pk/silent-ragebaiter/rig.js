@@ -111,7 +111,7 @@ function drawBody(p0, form) { // gốc toạ độ: điểm chạm đất, đơn
   leg('R', p.tR, p.kR, dR);
   if (!over) arm('F', p.aF, p.fF);
   leg('L', p.tL, p.kL, dL);
-  part(bare ? 'torso2' : 'torso', 0, 0, -u); // thân ngả tới trước = xoay thuận chiều kim đồng hồ
+  if (p.nam) { g.save(); g.translate(-15, 0); g.scale(1 - .28 * p.nam, 1); g.translate(15, 0); } part(bare ? 'torso2' : 'torso', 0, 0, -u); if (p.nam) g.restore(); // thân ngả tới trước = xoay thuận chiều kim đồng hồ
   arm('B', p.aB, p.fB); // tay gần đè lên thân nhưng nằm dưới đầu, không che mặt
   const n = on(J.neck), hr = Math.abs(p.head + 2 + u) < 4 ? 0 : (p.head + 2 + u) * R;
   g.save(); g.translate(Math.round(n[0]), Math.round(n[1])); if (hr) g.rotate(hr);

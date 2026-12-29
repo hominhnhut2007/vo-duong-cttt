@@ -130,7 +130,7 @@ function build(p0, form = 1) {
   const c0 = Math.cos((p.rot || 0) * R), s0 = Math.sin((p.rot || 0) * R), turn = (x, y) => p.rot ? [CX + (x - CX) * c0 - (y - CY) * s0, CY + (x - CX) * s0 + (y - CY) * c0] : [x, y];
   const put = (n, q, deg, gid) => { const [x, y] = turn(q[0], q[1]); stick(n, x, y, deg + (p.rot || 0), gid); };
   const td = p.torso, tc = Math.cos(td * R), ts = Math.sin(td * R), O = [CX, CY + p.by], on = (x, y) => [O[0] + x * tc - y * ts, O[1] + x * ts + y * tc];
-  const shB = on(-18, -33), shF = on(20, -31), neck = on(3, -41); shB[1] += p.hy; shF[1] += p.hy;
+  const shB = on(-18, -33), shF = on(20, -31), neck = on(3, -41); shB[1] += p.hy; shF[1] += p.hy; if (p.nam && window.KHUNGDON) { const D = KHUNGDON.doi(p.nam, shF, shB); shF.splice(0, 2, ...D[0]); shB.splice(0, 2, ...D[1]); } /* nằm ngửa: khung-don.js */
   const elB = p.aB === BIND.aB ? [shB[0] - 10, shB[1] + 14] : go2(shB, p.aB, LEN.aB), elF = p.aF === BIND.aF ? [shF[0] + 13, shF[1] + 13] : go2(shF, p.aF, LEN.aF);
   const leg = (s, gid) => {
     if (CHAN.on(p) && !two) { const r = CHAN.ref('khoax' + '', () => { const q = (n, x, y, f) => { const s = PIX[n]; return [s, x - (f ? s.w - 1 - s.px : s.px), y - s.py, f]; }; return { leg: [q('shR', 13, 21), q('thR', 0, 0)], foot: [q('ftR', 18, 42)], hip: [0, 0], knee: [13, 21], ank: [18, 42] }; }); if (r) { const z = CHAN.ve(r, [CX + (s === 'L' ? -9 : 9) * (1 - .78 * p.hn), CY + 1], p['t' + s], p['k' + s], LEN['t' + s], LEN['k' + s], CHAN.rot(p, s), gid === 4 ? 1 - .2 * (p.hn || 0) : 1); for (let j = 0; j < z.h; j++) for (let i = 0; i < z.w; i++) { const v = z.d[j * z.w + i], X = z.x + i, Y = z.y + j; if (v && X > 0 && Y > 0 && X < BW - 1 && Y < BH - 1) { BUF[Y * BW + X] = v; GID[Y * BW + X] = gid; } } grow(z.x, z.y, z.x + z.w, z.y + z.h); return; } }
@@ -144,9 +144,9 @@ function build(p0, form = 1) {
     FEET[s === 'L' ? 0 : 1] = ank; put(s === 'L' && p.flip ? 'ftL' : 'ftR', ank, rot, gid); put('sh' + s, knee, BIND['k' + s] - k, gid); put('th' + s, h, BIND['t' + s] - t, gid);
   };
   const arm = (n, a, f, sh, el, gid) => { put('fore' + n + (two && p.fist < .5 ? 'o' : ''), el, BIND['f' + n] - f, gid); put('up' + n, sh, BIND['a' + n] - a, gid); edge(gid); }, front = two || p.aB > 0 || p.fB > 50; // tay sau gập ra trước ngực thì vẽ đè lên thân
-  if (!front) arm('B', p.aB, p.fB, shB, elB, 2);
-  leg('R', 4); if (!CHAN.on(p)) toi(4, 1 - .2 * (p.hn || 0)); edge(4); leg('L', 3); edge(3); put(two && p.nova ? 'torsoN' : 'torso', O, td, T_ID); edge(T_ID);
-  if (front) arm('B', p.aB, p.fB, shB, elB, 2);
+  if (!front && !(p.nam > .75)) arm('B', p.aB, p.fB, shB, elB, 2);
+  leg('R', 4); if (!CHAN.on(p)) toi(4, 1 - .2 * (p.hn || 0)); edge(4); leg('L', 3); edge(3); put(two && p.nova ? 'torsoN' : p.nam ? KHUNGDON.manhNam(PIX, 'torso', p.nam, pix) : 'torso', O, td, T_ID); edge(T_ID);
+  if (front && !(p.nam > .4)) arm('B', p.aB, p.fB, shB, elB, 2);
   if (two) { put('upF', shF, BIND.aF - p.aF, 6); edge(6); } // dạng 2: giáp vai nằm dưới đầu, gai không đè lên mặt
   const ha = clamp(td * .35 + p.head, -36, 44); put(!two && p.bieu ? 'head' + p.bieu : two && p.nova ? 'headN' + ((T / 4 | 0) % 3) : p.blink || p.eye === 2 ? 'headH' : p.shout ? 'headS' : p.glow ? 'headG' : 'head', [neck[0], neck[1] + p.hd], two ? Math.round(ha) : Math.abs(ha) < 6 ? 0 : ha, 5);
   if (two) { put('foreF' + (p.fist < .5 ? 'o' : ''), elF, BIND.fF - p.fF, 6); edge(6); } else arm('F', p.aF, p.fF, shF, elF, 6);

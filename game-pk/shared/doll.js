@@ -83,7 +83,7 @@
       const front = !(p.nam > .4) && (p.aB > 0 || p.aB > -20 && p.fB > 60 || f.frontB && p.fB > 60); // frontB: ảnh mẫu vốn thu quyền trước ngực // tay sau gập ra trước ngực thì vẽ đè lên thân để luôn thấy đủ hai tay
       if (f.tab.train) layer(c => pc(c, 'train', 'pel', hip, clamp((opt.cape || 0) * .5, -26, 26)), !still);
       { const q = up(K.shB); if (f.tab.cape) layer(c => pc(c, 'cape', 'shB', q, -K.dT + (still ? 0 : opt.cape || 0)), !still); }
-      if (!front && !(p.nam > .75 && f.tab.torsoN5)) arm('B'); leg('B'); if (!run) layer(c => { if (p.hn) { c.translate(hip[0], 0); c.rotate(0); (c.scale || (() => { }))(1 - .3 * p.hn, 1); c.translate(-hip[0], 0); } pc(c, still ? 'pelvis' : p.nam > .1 && f.tab.pelvisN5 ? 'pelvisN' + Math.ceil(p.nam * 5 - .01) : 'pelvism', 'pel', hip, 0); }, false); leg('F');
+      if (!front && !(p.nam > .75 && f.tab.torsoN5 && !f.axeB)) arm('B'); leg('B'); if (!run) layer(c => { if (p.hn) { c.translate(hip[0], 0); c.rotate(0); (c.scale || (() => { }))(1 - .3 * p.hn, 1); c.translate(-hip[0], 0); } pc(c, still ? 'pelvis' : p.nam > .1 && f.tab.pelvisN5 ? 'pelvisN' + Math.ceil(p.nam * 5 - .01) : 'pelvism', 'pel', hip, 0); }, false); leg('F');
       { const q = up(K.pel); layer(c => pc(c, p.nam > .1 && f.tab.torsoN5 ? 'torsoN' + Math.ceil(p.nam * 5 - .01) : 'torso', 'pel', q, -K.dT), !still); if (f.tab.leaf) layer(c => pc(c, 'leaf', 'pel', hip, -K.dT * .4), !still); }
       if (front) arm('B'); // tay xa giơ cao thì khuất sau đầu
       { const q = at(K.neck), n = p.nam > .6 && f.tab.headNam ? 'headNam' + (opt.head === 'Dau' || opt.head === 'Keu' ? 'Dau' : '') : 'head' + (f.tab['head' + opt.head] ? opt.head : ''); layer(c => pc(c, n, 'neck', [q[0], q[1] + (still ? opt.nod || 0 : 0)], -(K.dT * .5 + p.head)), false); }

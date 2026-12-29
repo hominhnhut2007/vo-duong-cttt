@@ -40,13 +40,13 @@ function buildParts() { if (window.KHUNGDON) Object.assign(FORMS[1].tab, KHUNGDO
 // dán mảnh n sao cho điểm P của ảnh mẫu nằm ở q, xoay da độ (dương: chi đưa ra trước); kx, ky: co theo bề ngang, theo chiều dọc của khúc (trục ax)
 function piece(c, n, P, q, da = 0, kx = 1, ky = 1, ax = 0) {
   const t = F.tab[n]; if (!t) return; if (Math.abs(da) < .8 && kx === 1 && ky === 1) { c.drawImage(t[6] || IMG0, t[0], t[1], t[2], t[3], Math.round(q[0] - P[0]) + t[4], Math.round(q[1] - P[1]) + t[5], t[2], t[3]); return; }
-  c.save(); c.translate(q[0] + .5, q[1] + .5); c.rotate(-da * R); if (kx !== 1) c.scale(kx, 1); if (ky !== 1) { c.rotate(-ax * R); c.scale(1, ky); c.rotate(ax * R); } c.drawImage(F.big[n], t[4] - 1 - P[0] - .5, t[5] - 1 - P[1] - .5, t[2] + 2, t[3] + 2); c.restore();
+  c.save(); c.translate(q[0] + .5, q[1] + .5); c.rotate(-da * R); if (kx !== 1) c.scale(kx, 1); if (ky !== 1) { c.rotate(-ax * R); c.scale(1, ky); c.rotate(ax * R); } c.drawImage(F.big[n] || (F.big[n] = DOLL.enlarge(t[6] || IMG0, t)), t[4] - 1 - P[0] - .5, t[5] - 1 - P[1] - .5, t[2] + 2, t[3] + 2); c.restore();
 }
 const near = (a, b) => a + ((b - a) % 360 + 540) % 360 - 180; // góc b, viết lại cho sát góc a
 function two(h, foot, l1, l2, s = 1) { // hai đoạn nối tới một điểm, khớp giữa gập về một phía (s 1: gập ra trước)
   const dx = foot[0] - h[0], dy = foot[1] - h[1], d = clamp(Math.hypot(dx, dy), Math.abs(l1 - l2) + .1, l1 + l2 - .02), base = Math.atan2(dx, dy), t = base + s * Math.acos(clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1)), k = add2(h, dir(t / R, l1)); return [t / R, Math.atan2(foot[0] - k[0], foot[1] - k[1]) / R, k];
 }
-const outOf = (t, k) => clamp((k - t + 5) / 7, 0, 1), hipX = (f, s, p) => f.hx[s] * lerp(.34, 1, outOf(p.tL, p.kL)); // hipX: chạy thì xoay người nghiêng, hai hông thu lại gần nhau. outOf: // chân sau: 0 gối hướng trước, 1 xoè ra sau
+const outOf = (t, k) => clamp((k - t + 5) / 7, 0, 1), hipX = (f, s, p) => { const q = lerp(.34, 1, outOf(p.tL, p.kL)), a = f.hx[s] * q; return p.nam ? lerp(a, f.hx[s === 'L' ? 'R' : 'L'] * q, p.nam * (s === 'R' ? 1 : .45)) : a; }; /* nằm ngửa: khung-don.js */ // hipX: chạy thì xoay người nghiêng, hai hông thu lại gần nhau. outOf: // chân sau: 0 gối hướng trước, 1 xoè ra sau
 const reach = (p, f, s) => f.hy + Math.cos(p['t' + s] * R) * f.len['t' + s] + Math.cos(p['k' + s] * R) * f.len['k' + s] + f.sole;
 function hipUp(p, form) { const f = FORMS[form]; if (p.air) return f.pelUp + 2; const l = reach(p, f, 'L'), r = reach(p, f, 'R'); if (p.rot && Math.abs(p.rot) < 45) { const s = Math.sin(p.rot * R), c = Math.cos(p.rot * R); return Math.max(...['L', 'R'].map(k => { const a = dir(p['t' + k], f.len['t' + k]), b = dir(p['k' + k], f.len['k' + k]); return (hipX(f, k, p) + a[0] + b[0]) * s + (f.hy + a[1] + b[1] + f.sole) * c + Math.abs(s) * 9; })); } return Math.max(l, r); }
 // hai bàn chân ở đâu nếu cứ theo góc: [x, cao khỏi đất], gốc là điểm đứng, chưa cộng p.x
@@ -56,7 +56,7 @@ function build(p0, form = 1) {
   p.kR = Math.min(p.kR, p.tR + 2); p.fB = clamp(p.fB, p.aB, p.aB + 182); p.fF = clamp(p.fF, p.aF, p.aF + 165); // gối trước chỉ gập ra sau, khuỷu chỉ gập ra trước
   const ground = SY, sword = form === 2 && p.sv > .5, grounded = !p.air && !p.rot, up = grounded && typeof p.hu === 'number' ? p.hu : hipUp(p, form), pel = [SX + f.px + (p.x || 0) * K, SY + (p.y || 0) * K - up], O = [SX + (p.x || 0) * K, SY + (p.y || 0) * K];
   const bob = p.bob || 0, on = (k, b = bob) => { const v = turnV([J[k][0] - J.pel[0], J[k][1] - J.pel[1]], T); return [pel[0] + v[0], pel[1] + v[1] + b]; }, rel = (x, y) => { const v = turnV([x, y], T); return [pel[0] + v[0], pel[1] + v[1] + bob]; };
-  const shB = on('shB'), shF = on('shF'), neck = on('neck', p.nod ?? bob), elF = add2(shF, dir(p.aF, L.aF)), wrF = add2(elF, dir(p.fF, L.fF)), hF = add2(wrF, dir(p.fF, f.fist));
+  const [shF, shB] = p.nam && window.KHUNGDON ? KHUNGDON.doi(p.nam, on('shF'), on('shB')) : [on('shF'), on('shB')], neck = on('neck', p.nod ?? bob); if (p.nam) neck[0] -= 5 * p.nam; const elF = add2(shF, dir(p.aF, L.aF)), wrF = add2(elF, dir(p.fF, L.fF)), hF = add2(wrF, dir(p.fF, f.fist));
   let sa = p.sa; if (sword) { // đại kiếm: tựa vai, kéo lê, hay theo góc sa
     if (p.rest > .01) { const v = rel(15, -37); sa = lerp(sa, near(sa, ang(hF, v)), clamp(p.rest, 0, 1)); }
     if (p.drag > .01) { const gap = ground - 3 - hF[1]; sa = lerp(sa, near(sa, -Math.acos(clamp(gap / BLADE, -.2, .96)) / R), clamp(p.drag, 0, 1)); }
@@ -81,13 +81,13 @@ function build(p0, form = 1) {
   const blade = () => { c.save(); { const M = c.getTransform(); c.setTransform(1, 0, 0, 1, 0, 0); c.beginPath(); c.rect(0, 0, 640, ground + (p.alt || 0) + 3); c.clip(); c.setTransform(M); } if (swOK) piece(c, 'stSword', J.pel, [pel[0], pel[1] + bob], 0); else piece(c, 'sword', J.grip, hF, near(0, sa - f.refSa)); c.restore(); };
   const q = ((sa % 360) + 360) % 360, back = Math.sin(q * R) < -.15, layer = back ? (Math.cos(q * R) < .05 ? 1 : 2) : 0; // lưỡi hướng ra sau: phía trên thì gác vai (sau đầu), phía dưới thì khuất sau người
   const front = aB > 0 || fB > 50 && aB > -30 || sword && p.two > .5;
-  if (swOK) blade(); if (!front) armB(); if (sword && layer === 2 && !swOK) blade();
+  if (swOK) blade(); if (!front && !(p.nam > .75)) armB(); if (sword && layer === 2 && !swOK) blade();
   if (lowOK) piece(c, 'low', J.pel, pel, 0); else { leg('L'); leg('R'); piece(c, 'pelvis', J.pel, pel, 0); }
   const lung = p.mir >= .5 && F.tab.lung; /* quay lưng: thấy lưng áo, không thấy nút đai */ if (F.tab.tail && !lung) piece(c, 'tail', J.tail, add2(pel, turnV([J.tail[0] - J.pel[0], J.tail[1] - J.pel[1]], T)), (p.sash || 0) - T);
-  piece(c, swOK ? 'stTorso' : lung ? 'lung' : 'torso', J.pel, [pel[0], pel[1] + bob], -T); if (form === 2 && front && !(p.two > .5)) armB();
+  piece(c, swOK ? 'stTorso' : lung ? 'lung' : p.nam ? KHUNGDON.bangNam(IMG0, F.tab, 'torso', p.nam) : 'torso', J.pel, [pel[0], pel[1] + bob], -T); if (form === 2 && front && !(p.two > .5)) armB();
   if (form === 2 && !swOK) limb(['upF', shF, p.aF]); if (sword && layer === 1 && !swOK) blade();
   const ngoai = p.ngoai >= .5, ha = clamp(T * (ngoai ? -.4 : .4) + p.head, -38, 46), hn = p.bieu ? (F.tab['head' + p.bieu] ? 'head' + p.bieu : p.bieu === 'Soc' ? 'head' : 'headB') : p.cuoi >= .5 && F.tab.headC ? 'headC' : p.blink || p.eye === 2 ? 'headB' : p.shout && F.tab.headS ? 'headS' : p.glow && F.tab.headG ? 'headG' : 'head'; 
-  if (front && form !== 2) armB(); if (ngoai) { c.save(); c.translate(2 * Math.round(neck[0]) + 1, 0); c.scale(-1, 1); } piece(c, hn, J.neck, neck, Math.abs(ha) < 2.5 ? 0 : -ha); if (ngoai) c.restore(); // ngoai: thân quay đi, đầu ngoái nhìn lại
+  if (front && form !== 2 && !(p.nam > .4)) armB(); if (ngoai) { c.save(); c.translate(2 * Math.round(neck[0]) + 1, 0); c.scale(-1, 1); } piece(c, hn, J.neck, neck, Math.abs(ha) < 2.5 ? 0 : -ha); if (ngoai) c.restore(); // ngoai: thân quay đi, đầu ngoái nhìn lại
   if (sword && !layer && !swOK) blade(); if (front && sword && p.two > .5) armB();
   if (form === 2) { if (!swOK) { limb(['foF', elF, p.fF]); piece(c, 'fiF', J.wrF, wrF, sword ? near(0, sa - f.refSa) : near(0, p.fF - f.ref.fF)); } } else if (armFOK) piece(c, 'stArmF', J.shF, shF, near(0, (p.aF + p.fF - f.ref.aF - f.ref.fF) / 2)); else { limb(['upF', shF, p.aF], ['foF', elF, p.fF]); hand(wrF, p.fF); }
   sc.restore();

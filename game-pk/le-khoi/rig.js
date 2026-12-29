@@ -231,11 +231,12 @@ function drawBody(p0, form) { // gốc toạ độ: điểm chạm đất
     if (front) { const H2 = dir(f, 23), hx = ex + H2[0], hy = ey + H2[1], pt = g.getTransform().transformPoint(new DOMPoint(hx, hy)); p0.hand = [pt.x - SX, pt.y - SY];
       if (!p.noAxe) { g.save(); g.translate(hx, hy); const [ax_, ay_] = dir(p.axA, 1); g.rotate(Math.atan2(ay_, ax_)); const k = F === 2 ? 1.75 : 1.65; g.scale(k, -k); axeDraw(F, p.oc || 0, p.hot || 0); g.restore(); disc(hx, hy, 6, '#1a1024'); disc(hx, hy, 5, F === 2 ? '#3c3d4c' : skin); } }
   };
-  if (p.aB <= 10) arm(-23, -47, p.aB, p.fB, 'sleeveB', 26, -28, false); // tay sau buông thì nằm sau thân
-  bit('torso' + F); if (F === 1) coAo();
-  if (p.aB > 10) arm(-23, -47, p.aB, p.fB, 'sleeveB', 26, -28, false); // tay sau gập ra trước thì vẽ đè lên thân nhưng nằm dưới đầu, không che mặt
-  at(1, -62, p.head, () => headPx(p, F)); // đầu: đúng từng pixel theo ảnh mẫu
-  arm(23, -47, p.aF, p.fF, 'sleeveF', 28, 27, true);
+  const n_ = p.nam || 0, xF = 23 - 46 * n_, xB = -23 + 14 * n_; // nằm ngửa: tay gần xuống mép dưới, tay xa khuất sau thân (khung-don.js)
+  if (p.aB <= 10 && n_ < .75) arm(xB, -47, p.aB, p.fB, 'sleeveB', 26, -28, false); // tay sau buông thì nằm sau thân
+  g.save(); if (n_) { g.translate(-24, 0); g.scale(1 - .3 * n_, 1); g.translate(24, 0); } bit('torso' + F); if (F === 1) coAo(); g.restore();
+  if (p.aB > 10 && n_ < .4) arm(xB, -47, p.aB, p.fB, 'sleeveB', 26, -28, false); // tay sau gập ra trước thì vẽ đè lên thân nhưng nằm dưới đầu, không che mặt
+  at(1 - 9 * n_, -62, p.head, () => headPx(p, F)); // đầu: đúng từng pixel theo ảnh mẫu
+  arm(xF, -47, p.aF, p.fF, 'sleeveF', 28, 27, true);
   g.restore();
 }
 

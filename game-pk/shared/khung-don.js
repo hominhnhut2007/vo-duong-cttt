@@ -8,6 +8,7 @@
  *   bien   biên độ ngả người (1 là chuẩn, người nặng .7, người nhẹ 1.2)
  *   nang   nặng nhẹ: chia tần số lò xo (1 chuẩn, 1.3 chậm và ì hơn)
  *   dang   (tuỳ chọn) ghi đè dáng: { nguaA: {...} }
+ *   nam    nằm ngửa phẳng lưng: 1 rig vẽ tay và chân F sau cùng (phía gần là F); 2 tay gần là F, chân gần là L; 3 tay gần đã ở mép sau lưng sẵn, chân gần là L; bỏ trống: nằm nghiêng (giáp, quái)
  *   cao    (tuỳ chọn) nhân độ cao lúc bị hất văng, cho người lơ lửng, chân buông dài
  *   vk     (tuỳ chọn) 'F' hoặc 'B': tay trước hay tay sau đang cầm vũ khí dài. Tay đó chỉ xê dịch quanh thế cầm, để vũ khí không quét ngang mặt
  *   vat    (tuỳ chọn) mảnh đồ cầm trên tay, trúng đòn thì văng ra, rơi có trọng lực, hết đòn thì bay về
@@ -33,11 +34,11 @@
   const LUC = { high: { T: -2.2, H: -8, aF: 3.4, fF: 6, aB: 3, fB: 7, dx: -1.6, wF: -6, wB: -5 }, mid: { T: -3.4, H: 4.5, aF: 5, fF: 7.5, aB: 4, fB: 6, dx: -2.4, wF: -7, wB: -6 }, low: { T: 2.4, H: -4, aF: 3, fF: 4, aB: -3, fB: -3, dx: -1, wF: -4, wB: 4 } };
   const GIU = 9; // giữ dáng bao nhiêu khung trước khi thả về thế thủ
   const MAU = {
-    khuong1: { bien: 1, nang: 1 }, khuong2: { bien: .95, nang: 1, vk: 'F' }, thac1: { bien: .9, nang: 1.15 }, thac2: { bien: 1, nang: 1.05 }, thac3: { bien: .6, nang: 1.35 },
-    nhut1: { bien: 1, nang: 1, nam: 1 }, nhut2: { bien: 1.05, nang: 1, nam: 1 }, long1: { bien: 1, nang: 1 }, long2: { bien: .8, nang: 1.1 }, rage1: { bien: 1.1, nang: 1 }, rage2: { bien: .75, nang: 1.1, nam: 1 },
-    khoi1: { bien: .95, nang: 1.12, vk: 'F' }, khoi2: { bien: .85, nang: 1.05, vk: 'F' }, tuan1: { bien: 1, nang: 1, vat: 'cube', nam: 1 }, tuan2: { bien: 1.08, nang: 1.05, nam: 1 }, khoa1: { bien: 1, nang: 1.05, nam: 1 }, khoa2: { bien: .95, nang: 1.05 },
-    khoax1: { bien: 1.05, nang: 1 }, khoax2: { bien: .9, nang: 1.05, cao: 1.9 }, nhiem1: { bien: 1.1, nang: .95 }, nhiem2: { bien: 1, nang: .95 }, apollo1: { bien: 1, nang: 1, nam: 1 }, apollo2: { bien: .7, nang: 1.2, vk: 'B' },
-    aa1: { bien: 1, nang: 1, nam: 1 }, aa2: { bien: .9, nang: 1.05 }, nguyen1: { bien: 1, nang: 1 }, nguyen2: { bien: .55, nang: 1.4, vk: 'F' }
+    khuong1: { bien: 1, nang: 1, nam: 2 }, khuong2: { bien: .95, nang: 1, vk: 'F' }, thac1: { bien: .9, nang: 1.15, nam: 2 }, thac2: { bien: 1, nang: 1.05, nam: 2 }, thac3: { bien: .6, nang: 1.35 },
+    nhut1: { bien: 1, nang: 1, nam: 1 }, nhut2: { bien: 1.05, nang: 1, nam: 1 }, long1: { bien: 1, nang: 1, nam: 1 }, long2: { bien: .8, nang: 1.1 }, rage1: { bien: 1.1, nang: 1, nam: 3 }, rage2: { bien: .75, nang: 1.1, nam: 1 },
+    khoi1: { bien: .95, nang: 1.12, vk: 'F', nam: 2 }, khoi2: { bien: .85, nang: 1.05, vk: 'F', nam: 1 }, tuan1: { bien: 1, nang: 1, vat: 'cube', nam: 1 }, tuan2: { bien: 1.08, nang: 1.05, nam: 1 }, khoa1: { bien: 1, nang: 1.05, nam: 1 }, khoa2: { bien: .95, nang: 1.05, nam: 1 },
+    khoax1: { bien: 1.05, nang: 1, nam: 2 }, khoax2: { bien: .9, nang: 1.05, cao: 1.9 }, nhiem1: { bien: 1.1, nang: .95, nam: 3 }, nhiem2: { bien: 1, nang: .95, nam: 3 }, apollo1: { bien: 1, nang: 1, nam: 1 }, apollo2: { bien: .7, nang: 1.2, vk: 'B', nam: 1 },
+    aa1: { bien: 1, nang: 1, nam: 1 }, aa2: { bien: .9, nang: 1.05, nam: 1 }, nguyen1: { bien: 1, nang: 1, nam: 1 }, nguyen2: { bien: .55, nang: 1.4, vk: 'F' }
   };
   const EP = { gap: 'Keu', ngua: 'Dau', xoan: 'Dau', bat: 'Soc' };
 
@@ -207,5 +208,9 @@ kkKKKggKKKKKggKKKKKKKKKKKKk.
   function thanNam(img, t, z, f, bo, co = 0) { // co: số hàng cổ thừa phía trên, đầu nằm đã che
     const c = document.createElement('canvas'), W = t[2], H = t[3], q = c.getContext('2d'); c.width = W; c.height = H; q.imageSmoothingEnabled = false; const k = 1 - .58 * f, het = Math.round(W - bo * f); for (let x = 0; x < W; x++) { const s = x < z ? x : Math.round(z + (x - z) / k); if (s < het) q.drawImage(img, t[0] + s, t[1], 1, H, x, 0, 1, H); } if (f > .6 && co) { q.clearRect(0, 0, W, co); const d = q.getImageData(0, 0, W, co + 8), v = d.data; for (let i = 0; i < v.length; i += 4) if (v[i + 3] && v[i] > 90 && v[i + 1] > 60 && v[i] - v[i + 2] > 30) { v[i] = 42; v[i + 1] = 32; v[i + 2] = 48; } q.putImageData(d, 0, 0); } /* cổ khuất trong cổ áo */ return [0, 0, W, H, t[4], t[5], c];
   }
-  window.KHUNGDON = { MAU, DANG, THU, LUC, LOXO, co, tick, them, matVe, matPix, dauNam, thanNam, tay, veBui, CH };
+  /* cho rig tự viết: q.nam 0..1 là người đang nằm ngửa tới đâu. doi: tay (chân) phía gần dời xuống mép dưới, phía xa thụt vào sau thân. manhNam: tên mảnh thân đã ép mỏng, tự tạo khi cần (PIX là bảng mảnh dạng mảng điểm ảnh) */
+  const tron = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], doi = (n, gan, xa, k = .3) => [tron(gan, xa, n), tron(xa, gan, n * k)];
+  function manhNam(PIX, ten, n, pix) { const i = Math.ceil((n || 0) * 5 - .01); if (!(n > .1) || !PIX[ten]) return ten; const k = ten + '~' + i; if (!PIX[k]) { const s = PIX[ten], c = document.createElement('canvas'); c.width = s.w; c.height = s.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(s.d.slice().buffer), s.w, s.h), 0, 0); const t = thanNam(c, [0, 0, s.w, s.h, 0, 0], Math.round(s.w * .45), i / 5, 0); PIX[k] = pix(s.w, s.h, s.px, s.py, new Uint32Array(t[6].getContext('2d').getImageData(0, 0, s.w, s.h).data.buffer)); } return k; }
+  function bangNam(img, tab, ten, n) { const i = Math.ceil((n || 0) * 5 - .01); if (!(n > .1) || !tab[ten]) return ten; const k = ten + '~' + i; if (!tab[k]) tab[k] = thanNam(img, tab[ten], Math.round(tab[ten][2] * .45), i / 5, 0); return k; } // như trên, cho bảng [x, y, rộng, cao, ...] của một tờ ảnh
+  window.KHUNGDON = { doi, manhNam, bangNam, MAU, DANG, THU, LUC, LOXO, co, tick, them, matVe, matPix, dauNam, thanNam, tay, veBui, CH };
 })();

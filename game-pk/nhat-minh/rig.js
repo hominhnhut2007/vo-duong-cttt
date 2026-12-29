@@ -103,7 +103,7 @@ function skel(p) {
   const kL = knee(p.tL, p.kL), kR = knee(p.tR, p.kR), fB = elbow(p.aB, p.fB), fF = elbow(p.aF, p.fF), dT = p.torso - REFA.torso;
   const dB = Math.cos(p.tL * R) * LEN.tL + Math.cos(kL * R) * LEN.kL + FOOTB, dF = Math.cos(p.tR * R) * LEN.tR + Math.cos(kR * R) * LEN.kR + FOOTF, drop = p.rot ? 50 : Math.max(dB, dF);
   const pel = [p.x * SPRK, p.y * SPRK - drop], J = (n, a = dT) => plus(pel, rotBy(JT[n][0] - JT.pel[0], JT[n][1] - JT.pel[1], a)), o = { pel, kL, kR, fB, fF, dT, dB, dF, drop };
-  o.hipB = J('hipB', 0); o.hipF = J('hipF', 0); if (p.hn) { const m = (o.hipB[0] + o.hipF[0]) / 2; for (const k of ['hipB', 'hipF']) o[k] = [m + (o[k][0] - m) * (1 - .78 * p.hn), o[k][1]]; } o.shB = J('shB'); o.shF = J('shF'); o.neck = J('neck');
+  o.hipB = J('hipB', 0); o.hipF = J('hipF', 0); if (p.hn) { const m = (o.hipB[0] + o.hipF[0]) / 2; for (const k of ['hipB', 'hipF']) o[k] = [m + (o[k][0] - m) * (1 - .78 * p.hn), o[k][1]]; } o.shB = J('shB'); o.shF = J('shF'); o.neck = J('neck'); if (p.nam && window.KHUNGDON) { [o.shF, o.shB] = KHUNGDON.doi(p.nam, o.shF, o.shB); [o.hipF, o.hipB] = KHUNGDON.doi(p.nam, o.hipF, o.hipB, .45); o.neck = [o.neck[0] - 5 * p.nam, o.neck[1]]; } // nằm ngửa: khung-don.js
   o.kneeB = plus(o.hipB, dir(p.tL, LEN.tL)); o.ankB = plus(o.kneeB, dir(kL, LEN.kL)); o.kneeF = plus(o.hipF, dir(p.tR, LEN.tR)); o.ankF = plus(o.kneeF, dir(kR, LEN.kR));
   o.elB = plus(o.shB, dir(p.aB, LEN.aB)); o.wrB = plus(o.elB, dir(fB, LEN.fB)); o.elF = plus(o.shF, dir(p.aF, LEN.aF)); o.wrF = plus(o.elF, dir(fF, LEN.fF));
   o.grip = plus(o.wrF, [.4, 0]); return o;
@@ -152,9 +152,9 @@ function pixelBody(p, form, tint, holes = {}, t = 0, opt = {}) {
     if (!bare) piece(c, 'sleeve' + s, 'sh' + s, sh[0], sh[1], dA);
   }, !still, gnaw(s));
   const E = opt.eat, J3 = s => ['sh', 'el', 'wr'].map(n => { const q = at(K[n + s]); return p.rot ? plus(hip, rotBy(q[0] - hip[0], q[1] - hip[1], p.rot)) : q; }), gnaw = s => E ? L => corrode(L, ...J3(s), E[s], t, s === 'B' ? 40 : 0) : null; // dạng 2: bóng ăn vào da tay, lan qua vai
-  const front = p.aB > 10; // tay sau gập ra trước ngực thì vẽ đè lên thân để luôn thấy đủ hai tay
-  leg('B'); leg('F'); if (!front) arm('B');
-  { const q = up(K.pel); layer(c => piece(c, bare ? 'torso2' : 'torso', 'pel', q[0], q[1], -K.dT), !still, E ? L => { for (const s of ['B', 'F']) { const q = J3(s), o = J3(s === 'B' ? 'F' : 'B')[0]; rootsOn(L, q[0], E[s], t, Math.sign(o[0] - q[0]) || 1); corrode(L, ...q, E[s], t, s === 'B' ? 40 : 0, true); } } : null); }
+  const front = p.aB > 10 && !(p.nam > .4), khuat = p.nam > .75; // tay sau gập ra trước ngực thì vẽ đè lên thân để luôn thấy đủ hai tay
+  leg('B'); leg('F'); if (!front && !khuat) arm('B');
+  { const q = up(K.pel); layer(c => piece(c, p.nam ? KHUNGDON.bangNam(IMG, PT, bare ? 'torso2' : 'torso', p.nam) : bare ? 'torso2' : 'torso', 'pel', q[0], q[1], -K.dT), !still, E ? L => { for (const s of ['B', 'F']) { const q = J3(s), o = J3(s === 'B' ? 'F' : 'B')[0]; rootsOn(L, q[0], E[s], t, Math.sign(o[0] - q[0]) || 1); corrode(L, ...q, E[s], t, s === 'B' ? 40 : 0, true); } } : null); }
   if (front) arm('B');
   SPOTS = []; const mark = (type, h, side, r) => { const q = up(plus(K.pel, rotBy(side * SPRK, -h * .77, K.dT + 6))); SPOTS.push({ type, x: q[0], y: q[1], r }); }, onArm = (q, r) => { q = up(q); SPOTS.push({ type: 'arm', x: q[0], y: q[1], r }); };
   mark('mid', 36, 7, 4); mark('high', 45, -13, 3.4); mark('low', 15, -4, 3.4); onArm(plus(K.shF, dir(p.aF, 7)), 2.4); mark('mid', 25, -7, 2.8); mark('low', 7, 6, 2.4); mark('high', 46, 14, 2.4); onArm(plus(K.elF, dir(K.fF, 5)), 2);

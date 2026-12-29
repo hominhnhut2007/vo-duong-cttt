@@ -59,8 +59,8 @@ function fig2(p) {
   { const [x, y] = turn(J.tail, t * .5); mp(M, 'tail', x, y, lie(p, 78) - (u * .5 + (p.tail || 0) - 6)); }
   const leg = s => { const q = G[s]; mp(M, s === 'L' && p.flip ? 'ftL' : 'ftR', q.A[0], q.A[1], footRot(2, s, p, G)); mp(M, 'sh' + s, q.K[0], q.K[1], p['k' + s]); mp(M, 'th' + s, q.h[0], q.h[1], p['t' + s]); };
   leg('R'); mp(M, 'pelv', 0, 0, -u * .4); leg('L');
-  mp(M, 'torso', 0, 0, -u);
-  const arm = (s, a, f) => { if (f < a) a = f = (a + f) / 2; const [x, y] = T('s' + s), e = dir(a, LEN(J, 's' + s, 'e' + s)); mp(M, 'fa' + s, x + e[0], y + e[1], f); mp(M, 'ua' + s, x, y, a); }; // khuỷu không gập ngược
+  if (p.nam) { g.save(); g.translate(-15, 0); g.scale(1 - .28 * p.nam, 1); g.translate(15, 0); } mp(M, 'torso', 0, 0, -u); if (p.nam) g.restore();
+  const arm = (s, a, f) => { if (s === 'B' && p.nam > .75) return; if (f < a) a = f = (a + f) / 2; const D = p.nam && window.KHUNGDON ? KHUNGDON.doi(p.nam, T('sF'), T('sB')) : null, [x, y] = D ? D[s === 'F' ? 0 : 1] : T('s' + s), e = dir(a, LEN(J, 's' + s, 'e' + s)); mp(M, 'fa' + s, x + e[0], y + e[1], f); mp(M, 'ua' + s, x, y, a); }; // khuỷu không gập ngược
   arm('B', p.aB - p.torso, p.fB - p.torso);
   { const [x, y] = T('neck'), h = u + p.head + 10; mp(M, 'head', x, y, Math.abs(h) < 3.5 ? 0 : -h); } // đầu nằm trên tay sau, không bị che mặt
   arm('F', p.aF - p.torso, p.fF - p.torso);
