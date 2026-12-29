@@ -91,7 +91,7 @@
         out['_' + A] = x; out[A] = x; out[F] = y;
       }
       if (num(R.o[A]) && num(R.o[F]) && (t > 1 || r.cont)) { // không khớp nào vụt quá nhanh trong một khung
-        const x = R.o[A] + clamp(near(out[A], R.o[A]) - R.o[A], -30, 30), y = R.o[F] + clamp(near(out[F], R.o[F]) - R.o[F], -42, 42);
+        const x = R.o[A] + clamp(near(out[A], R.o[A]) - R.o[A], -30, 30), y = clamp(near(R.o[F] + clamp(near(out[F], R.o[F]) - R.o[F], -42, 42), x + (b0 + b1) / 2), x + b0, x + b1); /* vẫn trong giới hạn khớp: khuỷu không lật ngược một khung */
         if (Math.abs(x - near(out[A], x)) > .01 || Math.abs(y - near(out[F], y)) > .01) { const e = turn(vec(x, l1), o.rot), h = turn(vec(y, l2), o.rot); P.m = [S[0] + e[0], S[1] + e[1]]; P.n = [P.m[0] + h[0], P.m[1] + h[1]]; out[A] = x; out[F] = y; }
       }
       delete out['_' + A]; P.S = S;
