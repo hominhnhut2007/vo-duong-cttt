@@ -180,7 +180,7 @@ window.AM = (() => {
   const CHAT = {
     khuong: [['chem', .75], ['chem', .7, 'chemto']], thac: [['bop', .4], ['h_nuoc', .6], ['chem', .6, 'chemto']], nhut: [['h_xich', .7], ['h_xich', .8, 'keng']], long: [['go', .8], ['chem', .6]], rage: [['h_tat', .75], ['h_lua', .8]],
     khoi: [['chem', .5, 'set'], ['chem', .45, 'set']], tuan: [['h_khoi', .8], ['h_sao', .5], ['phut', .6]], khoa: [['h_loi', .75], ['h_loi', .8]], khoax: [['h_dat', .6], ['h_sao', .7]], nhiem: [['h_lua', .6], ['set', .5]],
-    apollo: [['h_lua', .75], ['h_lua', .75]], aa: [['h_dat', .5], ['set', .5]], nguyen: [['h_nuoc', .75], ['chem', .7, 'chemto']]
+    apollo: [['h_lua', .75], ['h_lua', .75], ['h_nuoc', .85]], aa: [['h_dat', .5], ['set', .5]], nguyen: [['h_nuoc', .75], ['chem', .7, 'chemto']]
   };
   /* tiếng vung tay theo vũ khí của người chưa khai trong VOICE_OF */
   const VUNG = { nguyen: ['gio', 'vungto'], khoi: ['vungto', 'vungto'], thac: ['gio', 'gio', 'vungto'], nhut: ['con', 'con'], rage: ['gio', 'da'], tuan: ['gio', 'da', 'gio'], khoax: ['gio', 'da'], apollo: ['gio', 'da'] };

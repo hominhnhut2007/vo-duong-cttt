@@ -12,7 +12,7 @@ const CHARS = {
   khoa: { name: 'Anh Khoa', vao: 'Bắt đầu được chưa?', dir: '../anh-khoa/', files: ['rig', 'chua-te', 'moves', 'luc', 'loi', 'power', 'ult', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] },
   khoax: { name: 'KhoaX', vao: 'Khởi động chút nào.', dir: '../khoa-x/', files: ['rig', 'vu-tru', 'than-ao.parts', 'than-ao', 'than-the', 'vu-fx', 'vu-phep', 'moves', 'power', 'ult', 'thang', 'viewer', '../shared/bo-phim', 'chieu', 'quy-anh'] },
   nhiem: { name: 'Nhiệm', vao: 'Chớp mắt là trễ.', dir: '../nhiem/', files: ['rig', 'dang2', 'moves', 'power', 'gio', 'lua', 'set', 'hon', 'phut90', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] },
-  apollo: { name: 'Apollo', vao: 'Ha ha! Trời sáng rồi!', dir: '../apollo/', files: ['rig', 'moves', 'power', 'luc', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu', 'thaiduong', 'choiloa'] },
+  apollo: { name: 'Apollo', vao: 'Ha ha! Trời sáng rồi!', dir: '../apollo/', files: ['rig', 'hai-rig', 'moves', 'power', 'luc', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu', 'thaiduong', 'choiloa', 'haithan', 'hai-ult', 'hai-chon'] },
   aa: { name: 'A À', vao: 'Nghiêm!', dir: '../a-a/', files: ['rig', 'moves', 'luc', 'power', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] },
   nguyen: { name: 'Nguyên Nguyễn', vao: 'Mời.', dir: '../nguyen-nguyen/', files: ['manh', 'rig', 'nuoc', 'kiem', 'moves', 'power', 'ult', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] }
 };
@@ -53,7 +53,7 @@ stepPower = () => { if (me.hurtT) me.hurtT--; if (me.slide) { me.x = clamp(me.x 
 const LOADED = IMG.addEventListener ? new Promise(ok => IMG.addEventListener('load', ok)) : 0; // chạy sau trình nghe của rig, nên lúc này các mảnh ảnh đã cắt xong
 return {
   ready: () => Promise.all([IMG.decode(), LOADED]).then(() => stage()),
-  me: () => me, dang: () => me.form === 2 && typeof isAdam === 'function' && isAdam() ? 3 : me.form, cut: () => cut, ult: () => ult, fx: () => fx, clearFx: () => { fx = []; },
+  me: () => me, nuoc: () => me.form === 2 && typeof HINH !== 'undefined' && !!HINH, dang: () => me.form === 2 && (typeof isAdam === 'function' && isAdam() || typeof HINH !== 'undefined' && HINH) ? 3 : me.form, hinh: v => { if (typeof datHinh === 'function') datHinh(v); }, cut: () => cut, ult: () => ult, fx: () => fx, clearFx: () => { fx = []; },
   get dark() { return dark; }, get flash() { return flash; }, get shake() { return shake; }, set shake(v) { shake = v; }, cam: () => cam,
   hooks: typeof HOOKS !== 'undefined' ? HOOKS : null,
   hdHead: typeof hdHead === 'function' ? hdHead : null, // đầu nét cao, xem hdHeads()
@@ -875,7 +875,7 @@ const MAP_NET = { L: 'R:KeyA', R: 'R:KeyD', U: 'R:KeyW', D: 'R:KeyS', J: ['R:Key
 const mapOf = slot => NET.role === 'host' && slot === 1 ? MAP_NET : MAP[slot];
 const isHuman = slot => mode === '2p' || ((mode === 'cpu' || mode === 'train') && slot === 0);
 /* cảnh ultimate có chỗ cho người chơi chọn (tủ đồ của DEEKAY): chỉ người ra ulti bấm được, trái / phải để đổi, J để chốt */
-function phimCanh(slot, code) { const s = SIDES[slot], u = s && s.ult(); if (!u || !u.phim || !isHuman(slot)) return; const M = mapOf(slot); if (M.L === code) u.phim('A'); else if (M.R === code) u.phim('D'); else if (M.J.includes(code)) u.phim('J'); }
+function phimCanh(slot, code) { const s = SIDES[slot], u = s && (s.ult() || s.cut()); if (!u || !u.phim || !isHuman(slot)) return; const M = mapOf(slot); if (M.L === code) u.phim('A'); else if (M.R === code) u.phim('D'); else if (M.J.includes(code)) u.phim('J'); }
 function press(slot, code) {
   const s = SIDES[slot], M = mapOf(slot), up = held[M.U], down = held[M.D];
   s.key.A = held[M.L]; s.key.D = held[M.R]; s.key.W = up; s.key.S = down;
@@ -1043,7 +1043,7 @@ function hud() {
   ctx.save(); ctx.imageSmoothingEnabled = false;
   if (NET.role === 'host') outlined(`Trễ: ${TRE.n} khung`, 400, 444, 9, '#cfd3dc', 'center'); // vẽ vào hình nên khách cũng thấy
   for (const s of SIDES) {
-    const m = s.me(), r = s.slot === 1, col = COLORS[s.id], X = x => r ? 800 - x : x, hp = Math.max(0, Math.min(1, m.hp / 1000));
+    const m = s.me(), r = s.slot === 1, col = s.nuoc() ? '#5fd8f0' : COLORS[s.id], X = x => r ? 800 - x : x, hp = Math.max(0, Math.min(1, m.hp / 1000));
     s.lag = s.lag == null || s.lag < hp ? hp : Math.max(hp, s.lag - .004); // máu vừa mất tụt chậm, hiện đỏ
     // thanh máu
     const bw = 220, bh = 10, bx = r ? 800 - 44 - bw : 44, by = 10;
@@ -1061,7 +1061,7 @@ function hud() {
     const mid = matCua(s), hx = HEAD[mid]; face(mid, cx - 17, cy - 17, hx - 17, (HEADY[mid] || 0) + 2, 34, 34, 34, 34, (FACE[mid] > 0) === r); ctx.restore();
     veKhien(s, r ? 800 - 44 - 130 : 44, 24, 130, 4, r);
     // tên, dạng 2, sẵn sàng biến hình
-    outlined(s.label + (m.form >= 2 ? ' · DẠNG ' + m.form : '') + (RULES.hp[s.slot] !== 100 ? ' · MÁU ' + RULES.hp[s.slot] + '%' : ''), r ? 800 - 46 : 46, 40, 10, col, r ? 'right' : 'left');
+    outlined(s.label + (s.nuoc() ? ' · HẢI THẦN' : m.form >= 2 ? ' · DẠNG ' + m.form : '') + (RULES.hp[s.slot] !== 100 ? ' · MÁU ' + RULES.hp[s.slot] + '%' : ''), r ? 800 - 46 : 46, 40, 10, col, r ? 'right' : 'left');
     if (s.route()) outlined('J+K BIẾN HÌNH', r ? 800 - 46 : 46, 52, 10, Date.now() % 600 < 300 ? '#ffe04a' : '#fff6e0', r ? 'right' : 'left');
     if (m.form === 3) s.codexHud(ctx, 46, 57, r);
     // góc dưới: chân dung nhỏ, cấp năng lượng, thanh năng lượng, thanh riêng dạng 1
@@ -1119,7 +1119,7 @@ function render() {
   SIDES.forEach((q, i) => { const o = SIDES[1 - i].me(); for (const h of [q, SUPS[i]]) if (h && h.me()) h.me().lech = lift(o.x) - lift(h.me().x); }); // địch đứng cao thấp hơn mình bao nhiêu px, để chiêu trồi dưới chân địch vẽ đúng mặt đất
   SAN.wide(ctx, M0.id, CAM, camY + Math.round(CAMH), crowdHeat());
   // có người lên dạng: giữ nguyên cảnh, chỉ tối xuống và loang màu khí của người đó
-  if (twos.length) { ctx.fillStyle = 'rgba(8,6,22,.3)'; ctx.fillRect(0, 0, 800, 450); for (const s of twos) { const x = s.me().x, y = 340 - s.me().alt + camY + chan(s.me()), k = ctx.createRadialGradient(x, y, 20, x, y, 380); k.addColorStop(0, COLORS[s.id] + '70'); k.addColorStop(1, COLORS[s.id] + '00'); ctx.fillStyle = k; ctx.fillRect(0, 0, 800, 450); } }
+  if (twos.length) { ctx.fillStyle = 'rgba(8,6,22,.3)'; ctx.fillRect(0, 0, 800, 450); for (const s of twos) { const x = s.me().x, y = 340 - s.me().alt + camY + chan(s.me()), k = ctx.createRadialGradient(x, y, 20, x, y, 380); const mau = s.nuoc() ? '#2e94d8' : COLORS[s.id]; k.addColorStop(0, mau + '70'); k.addColorStop(1, mau + '00'); ctx.fillStyle = k; ctx.fillRect(0, 0, 800, 450); } }
   const dark = Math.max(SIDES[0].dark, SIDES[1].dark);
   if (dark) { ctx.fillStyle = `rgba(10,8,18,${Math.min(.72, dark / 14)})`; ctx.fillRect(-20, -20, 840, 490); }
   ctx.save(); ctx.translate(0, camY);

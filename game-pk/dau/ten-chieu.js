@@ -34,7 +34,8 @@ window.TENCHIEU = {
     {"t":["Vô Ảnh Cước","","Lằn Chớp","Sao Băng Cước","Trói Điện","Gai Thăng Thiên","Vạn Gai","Cú Đá Đến Muộn","Thất Ảnh|1","Bất Khả Xúc|1","Siêu Phẩm Phút 90|3","Cầu Gai Dây Tơ|1"],"c":["J J J U S+J"]}],
   apollo: [
     {"t":["Dúi Cầu","Tung Cầu","Bounce Ball: Bóng Nảy Đốt Góc","Đập Cầu","Sun Toss: Cầu Dội Vòng Cung","Flash Pop: Bóng Đèn Chớp","Eclipse Parry: Nhật Thực Đảo Chiều","Cầu Lao Dốc","Solar Flare: Cột Sáng Cười Vỡ Trời|1","Mặt Trời Rơi|3","Tam Cầu Luân Chuyển|1","Mặt Trời Lặn|1"],"c":["J J U"]},
-    {"t":["Đâm Giáo","Bình Minh Thăng","Quét Trụ","Bổ Giáo","Solar Dance","Helios Waltz","Piercing Dawn","Nắng Xuyên Mây","Sunspear Throw|1","Nhật Thực|1","Nine Suns – Genesis Blast|3","Solar Breaker – Phá Nhật|1"],"c":["J J J S+U","J J J I"]}],
+    {"t":["Đâm Giáo","Bình Minh Thăng","Quét Trụ","Bổ Giáo","Solar Dance","Helios Waltz","Piercing Dawn","Nắng Xuyên Mây","Sunspear Throw|1","Nhật Thực|1","Nine Suns – Genesis Blast|3","Solar Breaker – Phá Nhật|1"],"c":["J J J S+U","J J J I"]},
+    {"t":["Đâm Tam Xoa","Triều Dâng","Quét Sóng Ngầm","Bổ Sóng","Tidal Dance","Poseidon’s Waltz","Ocean Pierce","Mưa Hải Kích","Phi Kích Xuyên Lãng|1","Vực Xoáy|1","Poseidon’s Wrath – Ocean Genesis|3","Abyssal Breaker – Hải Uy Phá Thiên|1"],"c":["J J J S+U","J J J I"]}],
   aa: [
     {"t":["Đấm Thẳng","Thượng Cước","Quét Trụ","Đạp Xuống","Phân Thân Nổ","Phượng Hoàng Oanh Tạc","Địa Lôi Liên Hoàn","Lựu Đạn","Bom Hạt Nhân|1","Liên Hoàn Cước Đại Pháo|2","Siêu Xe Tăng Nguyên Tử|3",""],"c":["J J J S+U W+J"]},
     {"t":["Lôi Quyền","Lôi Cước Thăng Thiên","Lôi Quét","Lôi Đạp","Móc Cáp","Súng Từ Trường","Độn Thổ","Đao Xuyên Màn","Hố Đen Nguyên Tử|1","Pháo Binh|2","Đàn Drone|3",""],"c":["W+U J J W+J"]}],

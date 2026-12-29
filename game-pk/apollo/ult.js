@@ -5,11 +5,13 @@ const HITS = 9, HIT = 20, FINAL = 360 - HIT * HITS; // mỗi mặt trời một 
 const UQ = { nem: 30, nhay: 46, dinh: 72, moc: 92, tu: 136, cau: 160, bat: 172, dam: 186, giang: 204, no: 226, dap: 266, end: 306 };
 const DANG = { torso: -4, head: -12, aB: -122, fB: -112, aF: 112, fF: 122, sp: 0, hai: 0, tL: -10, kL: -34, tR: 16, kR: -14, air: true }, CHOC = { torso: 26, head: 10, aB: 62, fB: 74, axA: -24, hai: 24, tL: -26, kL: -80, tR: 44, kR: -36, air: true, shout: 1 }, QUY = { torso: 24, head: -4, ...CROUCH, sp: 0, hai: 0, aB: -30, fB: 10, aF: 30, fF: 60 };
 function startUlt(a) {
+  if (HINH) return startHai(a); // Hải Thần: hai-ult.js
   const f = dm.x >= me.x ? 1 : -1; ult = { t: 0, a, f };
   fx = []; dark = flash = shake = stop = 0; cam.t = 0; buf = null; say(''); $('name').textContent = 'Nine Suns – Genesis Blast'; me.away = 0;
   me.alt = me.vy = 0; me.x = 400 - 70 * f; me.face = f; dm.face = -f; dm.x = 400 + 130 * f; dm.alt = 0; if (dm.hp > 0) dm.play('hit');
 }
 function ultStep() {
+  if (ult.hai) return haiUltStep();
   const u = ult, t = ++u.t, f = u.f, Q = UQ, I = IDLES[2], alive = dm.hp > 0 && !over; me.alt = 0; me.face = f;
   if (t === 2 || t === 14) whoosh(); if (t === Q.nem) { whoosh(); thud(.6); shake = 8; } if (t === Q.nhay) { thud(.9); shake = 16; dust(me.x, GY, 16, 0, 9); } if (t === Q.dinh) flash = 7;
   if (t >= Q.moc && t < Q.moc + 36 && (t - Q.moc) % 4 === 0) { thud(.25 + (t - Q.moc) * .01); hum(); } if (t > Q.tu && t < Q.cau && t % 5 === 0) hum(); if (t === Q.cau) { flash = 10; shake = 22; thud(1); } if (t === Q.bat) { zapSfx(); thud(.5); }
@@ -41,6 +43,7 @@ function cauLon(q, x, y, r, t, nut = 0) { // quả cầu năng lượng: lõi tr
 const lonVong = u => u < .2 ? u * u * 3.125 : u > .8 ? 1 - (1 - u) ** 2 * 3.125 : .125 + (u - .2) * 1.25; // co người lấy đà, lộn đều, mở người ra hãm
 const phu = (c, a) => { if (a > 0) { g.globalAlpha = Math.min(1, a); g.fillStyle = c; g.fillRect(-60, -60, W + 120, H + 120); g.globalAlpha = 1; } };
 function ultDraw() {
+  if (ult.hai) return haiUltDraw();
   const u = ult, t = u.t, Q = UQ, f = u.f; g = main; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; const lac = z => { const s = Math.min(z, shake); if (s) { g.translate(400, 225); g.scale(1.035, 1.035); g.translate(-400 + ((hash(t * 1.3) - .5) * s | 0), -225 + ((hash(t * 1.3 + 7) - .5) * s * .6 | 0)); } }; lac(24);
   if (t < Q.dinh) { // giữa sân: xoay giáo, ném lên, bật theo; máy quay đi lên
     const c = 520 * kq(t, Q.nhay, Q.dinh) ** 2; g.save(); g.translate(0, c); if (c) g.drawImage(bgc2, 0, 0, W, 1, -40, -620, W + 80, 622); g.drawImage(bgc2, 0, 0); phu('#120822', .5 * kq(t, 0, 12)); if (c) { g.fillStyle = 'rgba(18,8,34,.5)'; g.fillRect(-60, -620, W + 120, 562); }

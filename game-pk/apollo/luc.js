@@ -13,8 +13,8 @@ const blob = (x, y, r, amp, s, n = 26, sq = 1) => Array.from({ length: n }, (_, 
 function zig(q, x0, y0, x1, y1, s, w, C, amp = 18) { const n = 7, dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, P = [[x0, y0]]; for (let i = 1; i < n; i++) { const u = i / n, k = (hash(s * 7.3 + i) - .5) * 2 * amp; P.push([x0 + dx * u - dy / L * k, y0 + dy * u + dx / L * k]); } P.push([x1, y1]); for (const [c, k] of [[C[3], w + 4], [C[1], w], ['#ffffff', w * .4]]) { q.strokeStyle = c; q.lineWidth = k; q.lineJoin = 'miter'; q.beginPath(); P.forEach(([x, y], i) => i ? q.lineTo(x, y) : q.moveTo(x, y)); q.stroke(); } }
 // bảng màu nổ: từ lõi trắng ra viền tối
 const PAL = { ball: ['#ffffff', '#fff6c0', '#ffd24a', '#ff8a2a', '#c8441a', '#3a1208'], sun: ['#ffffff', '#fffbe0', '#ffe07a', '#ffb52a', '#e8801a', '#5a2408'] };
-PAL.volt = ['#ffffff', '#eef2ff', '#b8c8ff', '#6a6af0', '#3a2aa8', '#100830']; PAL.ice = ['#ffffff', '#eafcff', '#a8ecff', '#48b4e0', '#1f6a9c', '#06233a'];
-const ELP = [PAL.ball, PAL.volt, PAL.ice], PNOW = () => me.form === 1 ? ELP[me.el || 0] : PAL.sun;
+PAL.volt = ['#ffffff', '#eef2ff', '#b8c8ff', '#6a6af0', '#3a2aa8', '#100830']; PAL.bien = ['#ffffff', '#e2fbff', '#8ee6f4', '#34a8dc', '#1b5fb8', '#081a44']; PAL.ice = ['#ffffff', '#eafcff', '#a8ecff', '#48b4e0', '#1f6a9c', '#06233a'];
+const ELP = [PAL.ball, PAL.volt, PAL.ice], PNOW = () => me.form === 1 ? ELP[me.el || 0] : HINH ? PAL.bien : PAL.sun;
 /* khung âm bản lúc va chạm mạnh: đếm theo lần vẽ, cách nhau ít nhất 0,7 giây nên không nhấp nháy */
 function invert() { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'saturation'; g.fillStyle = '#808080'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'difference'; g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H); g.restore(); }
 let invAt = 0; function inv(n = 3) { const now = performance.now(); if (now - invAt < 700) return; invAt = now; let c = 0; add(6, () => { if (c++ < n) invert(); }); }
@@ -65,7 +65,7 @@ function gotHit(a) { // Apollo vừa đánh trúng, đỡ được hoặc phản
   if ((a.lau || 0) >= 3) return; a.lau = (a.lau || 0) + 1;
   if (a.lau === 3) { a.lauAt = T; a.laughT = 54; say('HA HA HA!', 50); laughFx(a); glare(foeOf(a)); burn(a, 5, 6); }
 }
-function songNong(a) { const tg = foeOf(a), x = tg.x, y = GY - 74 - (tg.alt || 0), f = a.face; add(12, t => { const k = t / 12; g.globalAlpha = .7 * (1 - k); for (let i = 0; i < 3; i++) windArc(x + f * (6 + t * 3 + i * 9), y, 26 + t * 2 - i * 3, fwd(f, -.9), fwd(f, .9), 3 - i * .7, i % 2 ? '#fffbe0' : '#ffc83a'); g.globalAlpha = 1; }); } // sóng nhiệt toả ra sau lưng địch
+function songNong(a) { const tg = foeOf(a), x = tg.x, y = GY - 74 - (tg.alt || 0), f = a.face; add(12, t => { const k = t / 12; g.globalAlpha = .7 * (1 - k); for (let i = 0; i < 3; i++) windArc(x + f * (6 + t * 3 + i * 9), y, 26 + t * 2 - i * 3, fwd(f, -.9), fwd(f, .9), 3 - i * .7, i % 2 ? HINH ? '#ffffff' : '#fffbe0' : HINH ? '#4ab8f0' : '#ffc83a'); g.globalAlpha = 1; }); } // sóng nhiệt toả ra sau lưng địch
 function laughFx(a) { const x = a.x, f = a.face; add(46, t => { for (let i = 0; i < 3; i++) { const k = t - i * 7; if (k < 0) continue; const y = GY - a.alt - 128 - i * 20 - k * .7, z = 15 + i * 4; g.globalAlpha = clamp((46 - t) / 12, 0, 1) * clamp(k / 3, 0, 1); g.font = `italic 800 ${z}px "Segoe UI",sans-serif`; g.textAlign = 'center'; const X = x + f * (16 + i * 20) + Math.sin(k / 3) * 2; g.fillStyle = OUT; g.fillText('HA', X + 2, y + 2); g.fillStyle = i % 2 ? '#fff6c0' : '#ffc24a'; g.fillText('HA', X, y); } g.textAlign = 'left'; g.globalAlpha = 1; }); }
 function soak(a, d) { if (a.form === 1) a.ctx = Math.min(100, (a.ctx || 0) + d * .08); else a.ctx = Math.min(100, (a.ctx || 0) + d * .015); } // bị đánh thì thanh Giận đầy lên
 function pulse(a) { // gọi mỗi khung: nấc cũ thì tan, dạng 2 cạn thanh Giận thì về dạng 1
@@ -76,7 +76,7 @@ function pulse(a) { // gọi mỗi khung: nấc cũ thì tan, dạng 2 cạn tha
   if (a.ctx <= 0) { a.ctx = 0; if (FREE.includes(a.an) && !(a.alt > 0)) calm(a); }
 }
 function calm(a) { // hết giận
-  a.form = 1; a.heat = a.lau = 0; a.pose = { ...IDLES[1] }; theme(1, a.el || 0); a.play('idle'); say('Phù… Ha ha!', 60); whoosh(); const x = a.x; add(26, t => { const k = t / 26; g.globalAlpha = 1 - k; ring(x, GY - 70, 90 * (1 - k) + 8, 4, WIND); for (let i = 0; i < 10; i++) disc(x + Math.cos(i * .63 + k) * 80 * (1 - k), GY - 70 + Math.sin(i * .63 + k) * 80 * (1 - k), 3, i % 2 ? GOLD : EMBER); g.globalAlpha = 1; });
+  a.form = 1; a.heat = a.lau = 0; a.pose = { ...IDLES[1] }; if (HINH) datHinh(0); theme(1, a.el || 0); a.play('idle'); say('Phù… Ha ha!', 60); whoosh(); const x = a.x; add(26, t => { const k = t / 26; g.globalAlpha = 1 - k; ring(x, GY - 70, 90 * (1 - k) + 8, 4, WIND); for (let i = 0; i < 10; i++) disc(x + Math.cos(i * .63 + k) * 80 * (1 - k), GY - 70 + Math.sin(i * .63 + k) * 80 * (1 - k), 3, i % 2 ? GOLD : EMBER); g.globalAlpha = 1; });
 }
 const chill = foe => !!foe && me.form === 1 && Math.max(me.iceT || 0, me.chamT || 0) > T && T % 3 === 0; // cầu băng: đối thủ mất một phần ba số nhịp
 function parrySun(a, by, spec, isUlt) { // Eclipse Parry: cầu hút đòn rồi trả một tia nắng
@@ -132,11 +132,11 @@ KIT.slam = a => { const x = a.x + 50 * a.face; thud(.5); dust(x, GY, 8, 0, 8); e
 
 /* ================= dạng 2 ================= */
 KIT.ray = a => { const [x, y] = tipAt(a), f = a.face; whoosh(); add(10, t => { g.globalAlpha = 1 - t / 10; line(x - f * 120, y, x + f * (30 + t * 8), y, Math.max(1, 9 - t), GOLD); line(x - f * 90, y, x + f * (20 + t * 8), y, Math.max(1, 4 - t / 3), WHITE); g.globalAlpha = 1; }); };
-KIT.sweep = a => { const x = a.x + 30 * a.face, f = a.face; add(14, t => { const k = t / 14; g.globalAlpha = 1 - k; for (let i = 0; i < 9; i++) flame(x + f * (i * 18 * (.4 + k)), GY + 2, 34 * (1 - k) + 6, 14, i * 3 + t, 1 - k); g.globalAlpha = 1; }, null, 1); };
-function spearAt(x, y, an, hot) { const sm = g.imageSmoothingEnabled, d = 90 - an / R; g.save(); g.translate(Math.round(x), Math.round(y)); BODY.prop(g, 2, 'axe', 'palm', d); if (hot) BODY.prop(g, 2, 'rune', 'palm', d); g.restore(); g.imageSmoothingEnabled = sm; } // giáo rời tay; an: góc màn hình, 0 = sang phải
+KIT.sweep = a => { if (HINH) return toeNuoc(a.x + 46 * a.face, GY, 9, a.face); const x = a.x + 30 * a.face, f = a.face; add(14, t => { const k = t / 14; g.globalAlpha = 1 - k; for (let i = 0; i < 9; i++) flame(x + f * (i * 18 * (.4 + k)), GY + 2, 34 * (1 - k) + 6, 14, i * 3 + t, 1 - k); g.globalAlpha = 1; }, null, 1); };
+function spearAt(x, y, an, hot) { const sm = g.imageSmoothingEnabled, d = 90 - an / R; g.save(); g.translate(Math.round(x), Math.round(y)); BODY.prop(g, HINH ? 3 : 2, 'axe', 'palm', d); if (hot) BODY.prop(g, HINH ? 3 : 2, 'rune', 'palm', d); g.restore(); g.imageSmoothingEnabled = sm; } // giáo rời tay; an: góc màn hình, 0 = sang phải
 KIT.spear = a => { // Sunspear Throw: bay hết tầm, xuyên thấu, rồi quay về theo tia nắng
   const f = a.face, [x0, y0] = handAt(a), y = GY - 84 - a.alt, tg = foeOf(a), h = (a.heat || 0) >= 5; a.away = 1; whoosh(); zapSfx(); shake = Math.max(shake, 12); let n = 0, m = 0; const S = a.spr = { back: 0, x: x0, y };
-  add(70, t => { if (S.done) return; const an = S.back ? Math.atan2(S.y - handAt(a)[1], S.x - handAt(a)[0]) : f > 0 ? 0 : Math.PI; lowres(q => { if (!S.back) laser(q, S.x - f * 190, y, S.x + f * 40, y, 9, t, PAL.sun); else laser(q, S.x, S.y, ...handAt(a), 5, t, PAL.sun); }); spearAt(S.x, S.y, an, h); },
+  add(70, t => { if (S.done) return; const an = S.back ? Math.atan2(S.y - handAt(a)[1], S.x - handAt(a)[0]) : f > 0 ? 0 : Math.PI; lowres(q => { if (!S.back) laser(q, S.x - f * 190, y, S.x + f * 40, y, 9, t, PNOW()); else laser(q, S.x, S.y, ...handAt(a), 5, t, PNOW()); }); spearAt(S.x, S.y, an, h); },
     t => { if (S.done) return; if (!S.back) { S.x += 27 * f; if (Math.abs(tg.x - S.x) < 60 && n < 1) { n++; strike(ghostAt(a, S.x - 40 * f), [62, 150, 3, 0], 'shot'); } if (n && n < 4 && t % 4 === 0 && Math.abs(tg.x - S.x) < 150) { n++; strike(ghostAt(a, tg.x), [12, 200, 0, 'soft', 1], 'shot'); } if (t > 24) S.x -= 26 * f; }
       else { S.k++; const [hx, hy] = handAt(a), k = clamp(S.k / 10, 0, 1); S.x = lerp(S.x0, hx, k * k); S.y = lerp(y, hy, k * k); if (!m && Math.abs(tg.x - S.x) < 50 && tg.hp > 0) { m = 1; if (strike(ghostAt(a, S.x + 40 * f), [52, 140, -8, 'launch', 1], 'shot')) burn(a, 4, 5); } if (k >= 1) { S.done = 1; a.away = 0; sparks(hx, hy, WHITE, 10); thud(.4); } }
       if (t >= 69 || !['i'].includes(a.an)) { S.done = 1; a.away = 0; } }); };

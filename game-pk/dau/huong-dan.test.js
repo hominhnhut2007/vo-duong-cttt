@@ -14,7 +14,7 @@ const loi = []; let dem = 0; const kt = (dung, ten) => { dem++; if (!dung) loi.p
 /* ---------- tên chiêu, số vạch, combo ---------- */
 window.requestAnimationFrame = () => 1; ready = false; mode = '2p'; sps = [null, null];
 const DAU = ['hit', 'launch', 'down', 'stun'], gon = s => (s || '').replace(/\s*\(.*\)$/, '').replace(/\s+1(?=:|$)/, ''), YEN = ['idle', 'run', 'jump'];
-const san = (f, xa) => { spawn(); introT = INTRO_LEN; for (const k in held) held[k] = 0; const [A, D] = SIDES, m = A.me(), v = D.me(); m.form = f; m.play('idle'); m.en = 300; v.en = 0; if ('ctx' in m) m.ctx = 0; m.face = 1; v.face = -1; m.x = 360 - xa / 2; v.x = 360 + xa / 2; for (let i = 0; i < 6; i++) tick(); return [A, m, D, v]; };
+let id0 = ''; const san = (f, xa) => { spawn(); introT = INTRO_LEN; for (const k in held) held[k] = 0; const [A, D] = SIDES, m = A.me(), v = D.me(); m.form = id0 === 'apollo' ? Math.min(f, 2) : f; A.hinh(id0 === 'apollo' && f === 3 ? 1 : 0); /* Apollo dòng 3: dạng 2 hình thái Hải Thần */ m.play('idle'); m.en = 300; v.en = 0; if ('ctx' in m) m.ctx = 0; m.face = 1; v.face = -1; m.x = 360 - xa / 2; v.x = 360 + xa / 2; for (let i = 0; i < 6; i++) tick(); return [A, m, D, v]; };
 const nut = (A, phim) => { const [, mod, k] = /^(?:([WS])\+)?([JUI])$/.exec(phim), mo = { W: mod === 'W', S: mod === 'S', J: k === 'J', K: false }; A.key.W = mo.W; A.key.S = mo.S; A.nut(k, mo); A.key.W = A.key.S = 0; };
 function bam(f, phim) { // [mã chiêu, tên, số vạch]
   const [A, m] = san(f, 110), kh = /^K (.*)$/.exec(phim); if (kh) { m.alt = 90; m.vy = 4; m.play('jump'); } const g = m.goId, e = m.en; nut(A, kh ? kh[1] : phim); let an = '';
@@ -30,10 +30,10 @@ function combo(f, L, N) { // L phím, N mã chiêu của từng phím: cả chu�
 }
 const moi = {}, PHIM = HUONGDAN.PHIM;
 for (const id of window.CHI || Object.keys(CHARS)) {
-  p1 = id; p2 = id === 'khoi' ? 'tuan' : 'khoi'; await start(); ready = false; mode = '2p'; const R = moi[id] = [];
-  for (const f of id === 'thac' ? [1, 2, 3] : [1, 2]) {
+  id0 = p1 = id; p2 = id === 'khoi' ? 'tuan' : 'khoi'; await start(); ready = false; mode = '2p'; const R = moi[id] = [];
+  for (const f of id === 'thac' || id === 'apollo' ? [1, 2, 3] : [1, 2]) {
     const ra = PHIM.map(p => bam(f, p)), J = ra[0][0], ma = {}; PHIM.forEach((p, i) => { const n = ra[i][0]; if (n && !ma[n] && !p.startsWith('K ')) ma[n] = p; });
-    const C = [], B = (window.BANGCHIEU[id + f] || {}).c1 || []; for (const v of [0, 100]) for (const c of B.filter(q => q[2] === v)) { const N = c[0].split(' '), L = N.map(n => /^j[2-9]$/.test(n) ? 'J' : ma[n]); if (L.length > 5 || L.includes(undefined)) continue; if (combo(f, L, N)) { C.push(L.join(' ')); break; } }
+    const C = [], B = (window.BANGCHIEU[id + (id === 'apollo' ? Math.min(f, 2) : f)] || {}).c1 || []; for (const v of [0, 100]) for (const c of B.filter(q => q[2] === v)) { const N = c[0].split(' '), L = N.map(n => /^j[2-9]$/.test(n) ? 'J' : ma[n]); if (L.length > 5 || L.includes(undefined)) continue; if (combo(f, L, N)) { C.push(L.join(' ')); break; } }
     R.push({ t: ra.map((q, i) => PHIM[i] === 'W+J' && q[0] === J ? '' : q[1] + (q[2] ? '|' + q[2] : '')), c: C });
   }
   const cu = window.TENCHIEU[id] || []; R.forEach((r, i) => { r.t.forEach((s, j) => kt(cu[i] && cu[i].t[j] === s, `${id} dạng ${i + 1}, ${PHIM[j]}: bảng ghi "${cu[i] && cu[i].t[j]}", game ra "${s}"`)); kt(cu[i] && cu[i].c.join() === r.c.join(), `${id} dạng ${i + 1}, combo: bảng ghi "${cu[i] && cu[i].c.join(', ')}", đo được "${r.c.join(', ')}"`); });

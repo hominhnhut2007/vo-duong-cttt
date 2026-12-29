@@ -246,7 +246,7 @@
 
   /* hiệu ứng dưới chân người bay, lướt: vẽ trước người. k: 0..1 hiện dần, tan dần; n: đếm nhịp; f: hướng mặt; đơn vị pixel sân, vẽ bằng ô vuông cho hợp hình pixel */
   const FREE_ = n => n === 'run' || n === 'idle';
-  function bayFx(c, key, x, y, f, k, n) {
+  function bayFx(c, key, x, y, f, k, n, nuoc) {
     const o = (X, Y, w, h, col, al = 1) => { c.globalAlpha = al * k; c.fillStyle = col; c.fillRect(Math.round(X), Math.round(Y), Math.round(w), Math.round(h)); }, h = q => { const z = Math.sin(q * 127.1) * 43758.5; return z - Math.floor(z); }; c.save();
     for (const [w, al] of [[34, .16], [24, .16]]) for (let i = -2; i <= 2; i++) o(x - w * Math.sqrt(1 - i * i / 9), 413 + i, 2 * w * Math.sqrt(1 - i * i / 9), 1, '#0a0a18', al); // bóng trên sàn
     if (key === 'khoi2') { // mây sét: người đứng trên, đuôi mây kéo về sau
@@ -258,9 +258,10 @@
     } else if (key === 'khoa2') { // mảnh pixel vỡ rơi lại phía sau
       for (let i = 0; i < 14; i++) { const q = (n * .03 + i * .29) % 1, s = Math.floor(n * .03 + i * .29) * 11 + i, z = q < .4 ? 5 : q < .7 ? 4 : 2; o(x - f * (4 + q * 62 + h(s) * 14), y - 4 - h(s + 1) * 34 + q * 14, z, z, ['#ff4fd8', '#38e8ff', '#8a3cf0', '#c89aff'][i % 4], (1 - q) * .9); }
       for (let i = 0; i < 4; i++) o(x - 20 + h(i + (n >> 2)) * 30, y + 6 + i * 3, 8 + h(i * 3 + (n >> 2)) * 16, 1, i % 2 ? '#38e8ff' : '#ff4fd8', .7);
-    } else { // Apollo: quầng nắng dưới chân, bụi vàng
-      for (const [w, col, al] of [[30, '#ff9a2a', .35], [22, '#ffd34d', .55], [12, '#fff3c0', .8]]) for (let i = -3; i <= 3; i++) { const r = w * Math.sqrt(1 - i * i / 14) * (1 + Math.sin(n / 9) * .05); o(x - r, y + 7 + i * w / 24, 2 * r, 1.4, col, al); }
-      for (let i = 0; i < 9; i++) { const q = (n * .022 + i * .31) % 1, s = Math.floor(n * .022 + i * .31) * 13 + i; o(x - f * (h(s) * 24 + q * 40), y + 8 - h(s + 1) * 20 - q * 16, q < .5 ? 3 : 2, q < .5 ? 3 : 2, i % 2 ? '#ffd34d' : '#fff3c0', 1 - q); }
+    } else { // Apollo: quầng nắng dưới chân, bụi vàng. Hải Thần: vệt nước, giọt xanh
+      const C = nuoc ? ['#1f7fd0', '#4ab8f0', '#e2fbff'] : ['#ff9a2a', '#ffd34d', '#fff3c0'];
+      for (const [w, col, al] of [[30, C[0], .35], [22, C[1], .55], [12, C[2], .8]]) for (let i = -3; i <= 3; i++) { const r = w * Math.sqrt(1 - i * i / 14) * (1 + Math.sin(n / 9) * .05); o(x - r, y + 7 + i * w / 24, 2 * r, 1.4, col, al); }
+      for (let i = 0; i < 9; i++) { const q = (n * .022 + i * .31) % 1, s = Math.floor(n * .022 + i * .31) * 13 + i; o(x - f * (h(s) * 24 + q * 40), y + 8 - h(s + 1) * 20 - q * 16, q < .5 ? 3 : 2, q < .5 ? 3 : 2, i % 2 ? C[1] : C[2], 1 - q); }
     }
     c.restore();
   }
@@ -294,7 +295,7 @@
     Actor.prototype.draw = function (tint, alpha) {
       if (!MOTION.on || alpha !== undefined || !this._mo || opt.busy()) return draw.apply(this, arguments);
       const real = this.pose, q = window.TRUNGDON ? TRUNGDON.shape(this, shape(this, P(this), opt.crouch, id), id, opt) : shape(this, P(this), opt.crouch, id); legs(this, q, id); floor(this, q, id, opt); q.land = !(this.alt > 0); this._q = q; const cut = q.land && CLIPPED[id + this.form] && typeof ctx !== 'undefined'; if (cut) { ctx.save(); ctx.beginPath(); ctx.rect(-400, -400, 1600, 412 + 400 + CLIPPED[id + this.form]); ctx.clip(); } this.pose = q; const x = this.x; this.x += wall(this, q, id);
-      if (this._mo.bay > .02 && typeof ctx !== 'undefined' && BAY[id + this.form] && !(this.alt > 0)) bayFx(ctx, id + this.form, this.x, 412 + Math.min(0, q.y || 0) * (KHUNG.RIG[id](this.form) || { k: .5 }).k, this.face, this._mo.bay, this._mo.bn);
+      if (this._mo.bay > .02 && typeof ctx !== 'undefined' && BAY[id + this.form] && !(this.alt > 0)) bayFx(ctx, id + this.form, this.x, 412 + Math.min(0, q.y || 0) * (KHUNG.RIG[id](this.form) || { k: .5 }).k, this.face, this._mo.bay, this._mo.bn, this.set().laNuoc);
       const Q = typeof ctx !== 'undefined' && !(this.alt > 0) ? hoi(this, id) : null; if (Q) for (const z of ['by', 'hy', 'hd', 'bob', 'nod']) if (num(q[z])) q[z] = 0; // nhịp thở cũ 1 px của từng người: thay bằng nhịp chung
       const bui = window.KHUNGDON && typeof ctx !== 'undefined' && this._mo.bui && this._mo.bui.length, cx = bui && typeof CAM === 'number' ? CAM : 0; if (bui) KHUNGDON.veBui(ctx, this, 412, cx, 0); // bụi lúc ngã: lớp sau lưng
       try { return Q ? xep(ctx, Q, () => draw.apply(this, arguments)) : draw.apply(this, arguments); }

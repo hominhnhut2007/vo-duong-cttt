@@ -15,7 +15,7 @@ const HUONGDAN = (() => {
     khoa: { manh: 'W+J hất tung để nối combo. Dạng 2 có U và S+U phá thủ.', yeu: 'Từng chiêu nhẹ, phải nối combo mới đau.' },
     khoax: { manh: 'S+J phá được người giữ thủ quá 1 giây. Dạng 2 hồi được máu.', yeu: 'Lên dạng 2 mất nửa số máu đang có, lúc đó dễ bị dứt điểm.', bien: 'Đủ 3 vạch, và trả thêm nửa số máu đang có.' },
     nhiem: { manh: 'Dạng 1 có ba chiêu U phá thủ. Dạng 2 có Bất Khả Xúc (W+I).', yeu: 'W+U, S+U dạng 1 phải áp sát mới tới.', phan: 'Cả hai dạng, bấm S đúng lúc: tự đá trả.' },
-    apollo: { manh: 'Vây địch bằng cầu lửa và giáo.', yeu: 'Ném vũ khí đi rồi thì tay không. Đòn lẻ nhẹ.', len: { thanh: 100, vach: 0 }, bien: 'Thanh Giận đầy. Bị đánh thì thanh đầy lên. Không tốn vạch nào.', phan: 'Dạng 1: S+U.' },
+    apollo: { manh: 'Vây địch bằng cầu lửa và giáo.', yeu: 'Ném vũ khí đi rồi thì tay không. Đòn lẻ nhẹ.', len: { thanh: 100, vach: 0 }, bien: 'Thanh Giận đầy. Bị đánh thì thanh đầy lên. Không tốn vạch nào. Lên dạng 2 được chọn một trong hai hình thái: A, D để đổi, J để chọn.', phan: 'Dạng 1: S+U.', hang: ['Dạng 1', 'Dạng 2: Thần Giáo', 'Dạng 2: Hải Thần'] },
     aa: { manh: 'J bắn súng từ xa ở cả hai dạng. Lên dạng 2 dễ nhất.', yeu: 'Chiêu dạng 1 nhẹ, W+I ra rất chậm, bị áp sát là thiệt.', len: { thanh: 50, vach: 0 }, bien: 'Thanh nộ được một nửa. Đánh trúng đòn nào cũng nạp. Không tốn vạch nào.' },
     nguyen: { manh: 'W+U ra nhanh mà đánh xa. S+J và W+I phá được người giữ thủ quá 1 giây.', yeu: 'U nhẹ, sống nhờ đòn trên không (K rồi U, K rồi I).', phan: 'Dạng 1: S+U.' }
   };
@@ -69,12 +69,12 @@ const HUONGDAN = (() => {
   }
   const ten = id => typeof CHARS === 'undefined' ? id : CHARS[id].name;
   function cacTuong() {
-    const T = TUONG[tuong], R = (window.TENCHIEU || {})[tuong] || [], o = s => { if (!s) return '<td class="mo">như J</td>'; const [n, v] = s.split('|'); return `<td>${n}${vach(+v || 0)}</td>`; };
+    const T = TUONG[tuong], R = (window.TENCHIEU || {})[tuong] || [], hang = i => T.hang ? T.hang[i] : 'Dạng ' + (i + 1), o = s => { if (!s) return '<td class="mo">như J</td>'; const [n, v] = s.split('|'); return `<td>${n}${vach(+v || 0)}</td>`; };
     return `<div class="chon">${Object.keys(TUONG).map(i => `<button data-tuong="${i}" aria-pressed="${i === tuong}"><span style="background-image:url(assets/vs-${i}.png)"></span>${ten(i)}</button>`).join('')}</div>
     <div class="tuong"><h2>${ten(tuong)}</h2><dl><dt>Mạnh</dt><dd>${chu(T.manh)}</dd><dt>Yếu</dt><dd>${chu(T.yeu)}</dd><dt>Lên dạng 2</dt><dd>${chu(T.bien || 'Đủ 3 vạch.')} Bấm ${k('J+K')}.</dd>${T.phan ? `<dt>Phản đòn</dt><dd>${chu(T.phan)}</dd>` : ''}</dl></div>
-    <h3>Combo dễ, đã bấm thử</h3><table class="p cb">${R.map((r, i) => r.c.length ? `<tr><td>Dạng ${i + 1}</td><td>${r.c.map(c => `<span class="c">${c.split(' ').map(k).join('<em></em>')}</span>`).join('')}</td></tr>` : '').join('')}</table>
+    <h3>Combo dễ, đã bấm thử</h3><table class="p cb">${R.map((r, i) => r.c.length ? `<tr><td>${hang(i)}</td><td>${r.c.map(c => `<span class="c">${c.split(' ').map(k).join('<em></em>')}</span>`).join('')}</td></tr>` : '').join('')}</table>
     <h3>Bảng chiêu <small>mỗi chấm vàng là 1 vạch năng lượng</small></h3>
-    <div class="cuon"><table class="ch"><tr><th></th>${R.map((r, i) => `<th>Dạng ${i + 1}</th>`).join('')}</tr>${PHIM.map((p, i) => R.some(r => r.t[i]) ? `<tr${/I$/.test(p) ? ' class="tk"' : ''}><th>${phimK(p)}</th>${R.map((r, j) => r.t[i] || p === 'W+J' ? o(r.t[i]) : '<td class="mo">không có</td>').join('')}</tr>` : '').join('')}</table></div>`;
+    <div class="cuon"><table class="ch"><tr><th></th>${R.map((r, i) => `<th>${hang(i)}</th>`).join('')}</tr>${PHIM.map((p, i) => R.some(r => r.t[i]) ? `<tr${/I$/.test(p) ? ' class="tk"' : ''}><th>${phimK(p)}</th>${R.map((r, j) => r.t[i] || p === 'W+J' ? o(r.t[i]) : '<td class="mo">không có</td>').join('')}</tr>` : '').join('')}</table></div>`;
   }
   const BAI = [
     ['LUYỆN TẬP', 'Bấm J liên tục khi đứng sát mộc nhân.', 'Ra một chuỗi đòn khác nhau, mộc nhân khựng và mất máu.'],

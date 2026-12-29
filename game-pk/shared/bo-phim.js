@@ -198,7 +198,7 @@ const BOPHIM = (() => {
   };
   /* vụ nổ mới (shared/no.js): thay phần vẽ của blast(), no(), dome() cho mọi nhân vật; đòn nhóm J vẫn gọn như cũ vì các lớp thay() bên dưới bọc ngoài */
   if (window.NO) {
-    const dangNo = () => me.form === 2 && typeof isAdam === 'function' && isAdam() ? 3 : me.form; // Gia Tuấn dạng 2 có hai giấc mơ: siêu nhân (2) và Adam (3)
+    const dangNo = () => me.form === 2 && (typeof isAdam === 'function' && isAdam() || typeof HINH !== 'undefined' && HINH) ? 3 : me.form; // Gia Tuấn dạng 2 có hai giấc mơ: siêu nhân (2) và Adam (3)
     const cuNo = B.no, M = B.vuNo = window.NO.gan({ g: () => g, add: (...a) => add(...a), T: () => T, cuoi: () => fx[fx.length - 1], id: () => B.id, form: () => dangNo(), canh: () => !!(ult || cut), pal: typeof PAL !== 'undefined' ? PAL : null,
       rung(R, x, y, o, P) { shake = Math.max(shake, clamp(R / 5, 12, 42) | 0); punch(clamp(R / 1300, .05, .18), 20, x, y); if (R >= 140 && !o.im && typeof inv === 'function') inv(3); if (typeof burstFx === 'function') thud(clamp(R / 140, .5, 1)); if (!o.air && !o.dy) { crack(x, true, typeof burstFx === 'function' ? P[2] : undefined) } } });
     if (typeof debris === 'function') { const cu = debris; debris = (x, ...a) => { if (!M.vua(x)) cu(x, ...a); }; } // vụ nổ đã có mảnh văng riêng

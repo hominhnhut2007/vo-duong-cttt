@@ -22,11 +22,11 @@ window.NO = (() => {
     muc: { khoi: 1, boc: .4, tan: 10, manh: 'giot', ro: .95, xam: .1 }, kim: { khoi: .8, boc: .6, tan: 34, manh: 'kim', ro: .55 }
   };
   /* chất nổ theo nhân vật và dạng; blast() của người có nhiều bảng màu thì chọn theo bảng màu, xem kieuCua */
-  const CUA = { khuong: ['hu', 'hu'], thac: ['nuoc', 'nuoc', 'nang'], nhut: ['kim', 'kim'], long: ['muc', 'hu'], rage: ['dat', 'lua'], khoi: ['set', 'set'], tuan: ['khoi', 'hung', 'hoa'], khoa: ['loi', 'loi'], khoax: ['sao', 'hu'], nhiem: ['lua', 'set'], apollo: ['lua', 'nang'], aa: ['lua', 'set'], nguyen: ['nuoc', 'hu'] };
+  const CUA = { khuong: ['hu', 'hu'], thac: ['nuoc', 'nuoc', 'nang'], nhut: ['kim', 'kim'], long: ['muc', 'hu'], rage: ['dat', 'lua'], khoi: ['set', 'set'], tuan: ['khoi', 'hung', 'hoa'], khoa: ['loi', 'loi'], khoax: ['sao', 'hu'], nhiem: ['lua', 'set'], apollo: ['lua', 'nang', 'nuoc'], aa: ['lua', 'set'], nguyen: ['nuoc', 'hu'] };
   const THUMUC = { 'duy-khuong': 'khuong', 'diep-thac': 'thac', 'minh-nhut': 'nhut', 'nhat-minh': 'long', 'silent-ragebaiter': 'rage', 'le-khoi': 'khoi', 'gia-tuan': 'tuan', 'anh-khoa': 'khoa', 'khoa-x': 'khoax', 'nhiem': 'nhiem', 'apollo': 'apollo', 'a-a': 'aa', 'nguyen-nguyen': 'nguyen' };
   const TRANG = location.pathname.split('/').slice(-2)[0];
   function kieuCua(id, form, P, PAL) {
-    if (PAL && P) { if (id === 'tuan') return P === PAL.rub ? 'khoi' : P === PAL.fire ? 'lua' : P === PAL.hero ? 'hung' : P === PAL.apple ? 'tao' : 'hoa'; if (id === 'apollo') return P === PAL.volt ? 'set' : P === PAL.ice ? 'bang' : P === PAL.sun ? 'nang' : 'lua'; if (id === 'aa') return P === PAL.nguyen ? 'nam' : P === PAL.set ? 'set' : P === PAL.vang ? 'nang' : P === PAL.lua ? 'lua' : 'set'; }
+    if (PAL && P) { if (id === 'tuan') return P === PAL.rub ? 'khoi' : P === PAL.fire ? 'lua' : P === PAL.hero ? 'hung' : P === PAL.apple ? 'tao' : 'hoa'; if (id === 'apollo') return P === PAL.volt ? 'set' : P === PAL.ice ? 'bang' : P === PAL.sun ? 'nang' : P === PAL.bien ? 'nuoc' : 'lua'; if (id === 'aa') return P === PAL.nguyen ? 'nam' : P === PAL.set ? 'set' : P === PAL.vang ? 'nang' : P === PAL.lua ? 'lua' : 'set'; }
     const c = CUA[id || THUMUC[TRANG]] || ['lua']; return c[Math.min(form || 1, c.length) - 1];
   }
   const bang2 = (c1, c2) => { const a = rgb(c1), b = rgb(c2), s = v => v[0] * .3 + v[1] * .59 + v[2] * .11, [l, d] = s(a) >= s(b) ? [a, b] : [b, a], T = [255, 255, 255]; return [hex(tron(l, T, .85)), hex(tron(l, T, .5)), hex(l), hex(tron(l, d, .55)), hex(d), hex(tron(d, [8, 5, 14], .72))]; }; // hai màu của no() thành bảng sáu bậc
