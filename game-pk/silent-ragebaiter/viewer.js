@@ -269,7 +269,7 @@ function stage() { STYLE.stage(bgc, 'nhut1'); STYLE.stage(bgc2, { sky: ['#1a0608
 /* aura ôm sát người: lấy đúng bóng dáng vừa vẽ (off), loang ra ngoài vài hạt pixel theo từng đường cong tay chân, dày mỏng chạy dọc theo viền; bên trong người phủ một lớp màu mỏng.
  * AUR: [viền trong sáng, giữa, ngoài sẫm, độ dày tính bằng hạt 2 px, độ đậm] cho từng dạng */
 const AUR = { 1: [[214, 255, 176], [98, 222, 92], [30, 138, 58], 4.6, .8], 2: [[255, 232, 140], [255, 128, 40], [206, 40, 22], 5, .85, [255, 196, 140], 11.5] }; // dạng 2 thêm quầng ngoài: màu nhạt, độ rộng
-const AW = 96, AH = 100, VC = document.createElement('canvas'), VQ = (VC.width = AW, VC.height = AH, VC.getContext('2d', { willReadFrequently: true })), VD = new Float32Array(AW * AH), VI = VQ.createImageData(AW, AH);
+const AW = 120, AH = 100, VC = document.createElement('canvas'), VQ = (VC.width = AW, VC.height = AH, VC.getContext('2d', { willReadFrequently: true })), VD = new Float32Array(AW * AH), VI = VQ.createImageData(AW, AH);
 function vien(a, X, Y) { // (X, Y): chỗ chân đứng
   const k = a.xanh || 0; X = Math.round(X + a.face * ((a.pose.x || 0) * SPRK + Math.sin((a.pose.rot || 0) * R) * 34)); if (a !== me || cut || ult || k <= 0) return; /* khung hào quang đi theo người, lúc nằm thì dời về giữa thân */ const [c0, c1, c2, day, dam, c3, rong] = AUR[a.form], L = X - AW, U = Y - AH * 2 + 30;
   VQ.clearRect(0, 0, AW, AH); VQ.imageSmoothingEnabled = false; VQ.drawImage(off, L, U, AW * 2, AH * 2, 0, 0, AW, AH); const S = VQ.getImageData(0, 0, AW, AH).data, O = VI.data;
