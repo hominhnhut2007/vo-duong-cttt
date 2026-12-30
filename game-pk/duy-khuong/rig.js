@@ -198,7 +198,7 @@ function kBody(p0, form) { // ghép cả người vào spr, hông nằm ở (CX,
       knee = go2(h, t, l1); ank = go2(knee, k, l2);
       if (!p.rot && !p.air) { const gy = CY + up - sole; if (Math.abs(ank[1] - sink - gy) < 13 || Math.abs(ank[1] - gy) < 13) { const L2 = s === 'L' && p.flip && t < 0; if (Math.abs(ank[1] - gy) > .5) { const x0 = ank[0]; if (L2) { const m = plant([-h[0], h[1]], [-x0, gy], l1, l2); t = -m[0]; k = -m[1]; } else [t, k] = plant(h, [x0, gy], l1, l2); knee = go2(h, t, l1); ank = go2(knee, k, l2); } down = true; } } // chân sau xoay ra ngoài thì gối gập ra ngoài như ảnh mẫu
     }
-    const f = p.rot ? 0 : p['f' + s] || 0, dn = clamp(CY + up - sole - ank[1], 0, 30), rot = down ? 0 : clamp(f, -60, clamp(dn * 6, 0, 70)); // mũi dép không chúc xuyên sàn
+    const f = p.rot && !(p.air && p.muot) ? 0 : p['f' + s] || 0, dn = clamp(CY + up - sole - ank[1], 0, 30), rot = down ? 0 : clamp(f, -60, clamp(dn * 6, 0, 70)); // mũi dép không chúc xuyên sàn
     if (s === 'L' && !p.flip) put('ftR', ank, rot, gid); else put('ft' + s, ank, rot, gid);
     put('sh' + s, knee, BIND['k' + s] - k, gid); put('th' + s, h, BIND['t' + s] - t, gid);
   };
