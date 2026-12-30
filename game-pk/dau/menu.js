@@ -198,7 +198,7 @@
     for (let n = 0, m = 0; n < ink.length; n += step, m = n * 7) {
       const vx = V[m], vy = V[m + 1], vz = V[m + 2], az = vz * cs + vx * sn, z = (vy * sP + az * cP) * r; if (z < -r * .6) continue; const ax = vx * cs - vz * sn, H = vy * cP - az * sP, x = Math.floor(cx + (ax * cR + H * sR) * r), y = Math.floor(cy - (H * cR - ax * sR) * r); if (x <= -w || y <= -w || x >= SW || y >= SH || w === 1 && z <= zb[y * SW + x]) continue;
       const nx = V[m + 3], ny = V[m + 4], nz = V[m + 5], bx = nx * cs - nz * sn, bz = nz * cs + nx * sn, I = ny * cP - bz * sP, l = Math.max(0, LX * (bx * cR + I * sR) + LY * (I * cR - bx * sR) + LZ * (ny * sP + bz * cP)), day = clamp(.75 + (LX * (x - cx) - LY * (y - cy) + LZ * z) / r, .3, 1), ramp = ink[n], hot = ramp === M.sang || ramp === M.dien, c = ramp[Math.min(5, Math.floor((hot ? .5 + .4 * l : (.16 + .84 * l) * V[m + 6] * day) * 5.6 + .3))], sh = dim * (hot ? 1 : .55 + .45 * day);
-      for (let f = Math.max(0, y); f < Math.min(SH, y + w); f++) for (let e = Math.max(0, x); e < Math.min(SW, x + w); e++) { const o = f * SW + e; if (z <= zb[o]) continue; zb[o] = z; o4(o, c, sh); if (w < 3) mark.push(o); } // sát quá thì đang lao tới, khỏi kẻ viền
+      for (let f = Math.max(0, y); f < Math.min(SH, y + w); f++) for (let e = Math.max(0, x); e < Math.min(SW, x + w); e++) { const o = f * SW + e; if (z <= zb[o]) continue; zb[o] = z; o4(o, c, sh); if (w < 3 && r > 14) mark.push(o); } // sát quá thì đang lao tới, nhỏ quá thì rối, khỏi kẻ viền
     }
     for (const o of mark) { const e = zb[o] - r * .12, x = o % SW; if (x && zb[o - 1] < e) o4(o - 1, INK, 1); if (x < SW - 1 && zb[o + 1] < e) o4(o + 1, INK, 1); if (o >= SW && zb[o - SW] < e) o4(o - SW, INK, 1); if (o < SW * (SH - 1) && zb[o + SW] < e) o4(o + SW, INK, 1); } // viền tối quanh công trình cho tách khỏi nền trời
     belt(p, cx, cy, r, now, dim); moons(p, cx, cy, r, now, dim);
@@ -310,11 +310,14 @@
   }
   let mapAt = 0;
   const spin = (ts, sel) => { turn(maps, sel, clamp((ts - mapAt) / 1000, 0, .05)); mapAt = ts; return { ...facing(maps), now: ts / 1000 }; };
-  function space(g, q) { // các hành tinh trên quỹ đạo, quả đang chọn to nhất ở giữa
-    if (Math.abs(q.now - drew) < (maps.rot.v ? .012 : .03)) return show(g, false); drew = q.now; if (!sky) space0(); px.set(sky); const n = maps.ids.length, r = maps.rot.x, at = u => { const p = place(u); return { x: Math.round(200 + (p.x - 400) / 2), y: Math.round(142 - (1 - p.z) * 33), z: p.z, k: .28 + .72 * ((p.z + 1) / 2) ** 6 }; };
-    for (let i = 0; i < 130; i++) { const deep = .3 + hash(i, 5) * .7, x = ((hash(i, 1) * SW - r * 26 * deep) % SW + SW) % SW, a = .35 + .65 * Math.abs(S(q.now * (.6 + hash(i, 3) * 1.6) + i)); dot(x, hash(i, 2) * SH, i % 7 ? [214, 220, 255] : [255, 226, 170], a * deep); if (i % 19 === 0) for (const [a1, b1] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) dot(x + a1, hash(i, 2) * SH + b1, [170, 190, 255], a * .5); }
-    for (let i = 0; i < 160; i++) { const p = at(i * SEEN / 160 - r % 1); if (i % 4 < 2) dot(p.x, p.y, [150, 160, 230], .16 + .3 * p.k); }
-    maps.ids.map((_, i) => ({ i, u: wrap(i - r, n) })).filter(p => Math.abs(p.u) < SEEN / 2).map(p => ({ ...p, ...at(p.u) })).sort((a, b) => a.z - b.z).forEach(p => orb(p.i, p.x, p.y + Math.round(S(q.now * .9 + p.i * 2) * 1.6), 47 * p.k * BALLS[p.i].size, q.now, .5 + .5 * p.k)); show(g);
+  const DAI = 184, CHO = [[0, 192, 29], [59, 205, 16], [97, 205, 13], [127, 204, 10.6], [150, 203, 9], [170, 201, 7.5], [184, 200, 7]]; // dải quỹ đạo bắt đầu từ hàng 184; chỗ đứng thứ 0..6 tính từ giữa ra: lệch ngang, y, bán kính
+  function space(g, q) { // dải quỹ đạo dưới đáy màn, phía trên để trống cho cảnh sàn; hành tinh đang chọn to nhất ở giữa, nhô lên khỏi dải
+    if (Math.abs(q.now - drew) < (maps.rot.v ? .012 : .03)) return show(g, false); drew = q.now; if (!sky) space0(); px.set(sky); const n = maps.ids.length, r = maps.rot.x, at = u => { const a = Math.abs(u), k = Math.min(5, Math.floor(a)), [x, y, c] = CHO[k].map((v, e) => mix(v, CHO[k + 1][e], a - k)); return { x: Math.round(200 + Math.sign(u) * x), y: Math.round(y), r: c }; };
+    for (let i = 0; i < 60; i++) { const deep = .3 + hash(i, 5) * .7, x = ((hash(i, 1) * SW - r * 26 * deep) % SW + SW) % SW; dot(x, DAI + hash(i, 2) * (SH - DAI), i % 7 ? [214, 220, 255] : [255, 226, 170], (.35 + .65 * Math.abs(S(q.now * (.6 + hash(i, 3) * 1.6) + i))) * deep); }
+    for (let x = 0; x < SW; x++) if ((x + Math.round(r * 40) & 7) < 4) dot(x, 201 + Math.abs(x - 200) * -.02 + 4, [150, 160, 230], .4);
+    const ho = DAI * SW * 4; for (let o = 0; o < ho; o += 4) { px[o] = 1; px[o + 1] = 2; px[o + 2] = 3; } // 1, 2, 3: chỗ trống, vẽ xong thì cho trong suốt
+    maps.ids.map((_, i) => ({ i, u: wrap(i - r - .5, n) + .5 })).map(p => ({ ...p, ...at(p.u), to: clamp((n / 2 - Math.abs(p.u - .5)) * 2) })).sort((a, b) => a.r - b.r).forEach(p => { if (p.to > .2) orb(p.i, p.x, p.y + Math.round(S(q.now * .9 + p.i * 2) * 1.2), p.r * p.to * BALLS[p.i].size, q.now, .6 + .4 * Math.min(1, p.r / 20)); }); // quả đi vòng ra sau thì nhỏ dần rồi hiện lại ở đầu kia
+    for (let o = 0; o < ho; o += 4) px[o + 3] = px[o] === 1 && px[o + 1] === 2 && px[o + 2] === 3 ? 0 : 255; show(g);
   }
   function fly(g, i, now, y, r, warp) { // lao tới hành tinh i: tâm (200, y), bán kính r, warp: vệt sao dài cỡ nào
     if (Math.abs(now - drew) < .012) return show(g, false); drew = now; if (!sky) space0(); px.set(sky); if (calm) warp = 0;

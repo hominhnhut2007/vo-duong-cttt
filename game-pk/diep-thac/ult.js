@@ -548,19 +548,14 @@ function aquila3(x, y, s, c, d) {
 }
 function skull3(x, y, c) { g.save(); g.translate(x | 0, y | 0); g.fillStyle = P3.o; g.fillRect(-6, -6, 12, 12); g.fillStyle = c; g.fillRect(-5, -5, 10, 7); g.fillRect(-3, 2, 6, 3); g.fillStyle = P3.o; g.fillRect(-4, -2, 3, 3); g.fillRect(1, -2, 3, 3); g.fillRect(-1, 3, 1, 2); g.fillRect(1, 3, 1, 2); g.restore(); }
 function page3(x, y, rot) { g.save(); g.translate(x | 0, y | 0); g.rotate(rot); box(-7, -9, 14, 18, '#e8dcc0'); g.fillStyle = '#8a7a5a'; for (let j = -5; j < 7; j += 3) g.fillRect(-5, j, 10, 1); g.fillStyle = '#7a1a22'; g.fillRect(-7, -9, 2, 18); g.restore(); }
-// thanh Codex dưới thanh năng lượng; c là canvas để vẽ (trang xem hoặc đấu trường), r = bên phải thì lật
+// thanh Codex dưới tên; c là canvas để vẽ (trang xem hoặc đấu trường), r = bên phải thì lật
 function codexHud3(c, x, y, r, a) {
-  const W0 = 800, at = (o, w) => r ? W0 - x - o - w : x + o, on = a.doc3 > T;
-  const rect = (o, yy, w, h, col) => { c.fillStyle = col; c.fillRect(at(o, w), yy, w, h); };
-  rect(0, y, 198, 14, '#1a1622'); rect(0, y, 198, 1, '#5e3e0e');
-  if (on) { const k = (a.doc3 - T) / DOC3, n = Math.round(194 * k), p = T % 20 < 10; rect(2, y + 2, 194, 10, '#2b2734'); c.fillStyle = p ? '#ffd24a' : '#ffe68a'; c.fillRect(r ? W0 - x - 2 - n : x + 2, y + 2, n, 10); c.fillStyle = '#120c18'; c.font = '800 9px "Segoe UI",sans-serif'; c.textAlign = 'center'; c.fillText('HỌC THUYẾT HOÀN HẢO', at(0, 198) + 99, y + 10); return; }
-  const ic = [['#d6dee8', (X, Y) => { c.fillRect(X + 7, Y + 1, 2, 8); c.fillRect(X + 4, Y + 8, 8, 2); c.fillRect(X + 7, Y + 10, 2, 2); }],
-    ['#7dc4ff', (X, Y) => { c.fillRect(X + 2, Y + 4, 10, 4); c.fillRect(X + 12, Y + 5, 3, 2); c.fillRect(X + 4, Y + 8, 3, 3); }],
-    ['#bfa8ff', (X, Y) => { c.fillRect(X + 8, Y + 1, 3, 4); c.fillRect(X + 5, Y + 5, 6, 2); c.fillRect(X + 5, Y + 7, 3, 4); }],
-    ['#ffd24a', (X, Y) => { c.fillRect(X + 4, Y + 1, 8, 6); c.fillRect(X + 5, Y + 7, 6, 2); c.fillRect(X + 7, Y + 9, 2, 2); }]];
-  const m = a.codex3 || 0;
-  ic.forEach(([col, draw], i) => { const lit = m & (1 << i), X = at(2 + i * 22, 18), Y = y + 1; c.fillStyle = lit ? '#1d4fae' : '#2b2734'; c.fillRect(X, Y, 18, 12); c.fillStyle = lit ? col : '#4a4258'; draw(X + 1, Y); });
-  c.fillStyle = '#d9a636'; c.font = '800 9px "Segoe UI",sans-serif'; c.textAlign = r ? 'right' : 'left'; c.fillText('CODEX ASTARTES', r ? W0 - x - 94 : x + 94, y + 10);
+  const at = (o, w) => r ? 800 - x - o - w : x + o, rect = (o, yy, w, h, col) => { c.fillStyle = col; c.fillRect(at(o, w), yy, w, h); };
+  const chu = (t, o, col, phai) => { c.font = '800 9px "Segoe UI",system-ui,sans-serif'; c.textAlign = !!phai === !r ? 'right' : 'left'; c.fillStyle = col; c.fillText(t, at(o, 0), y + 11); c.textAlign = 'left'; };
+  if (a.doc3 > T) { const con = a.doc3 - T; rect(0, y, 150, 19, '#140a12'); chu('HỌC THUYẾT HOÀN HẢO', 6, '#ffd23a'); chu(String(Math.ceil(con / 60)), 144, '#ffffff', true); rect(0, y + 15, 150, 4, '#5a4312'); rect(0, y + 15, Math.round(150 * con / DOC3), 4, T % 20 < 10 ? '#ffd23a' : '#fff2a0'); return; }
+  const ic = [[[7, 1, 2, 8], [4, 8, 8, 2], [7, 10, 2, 2]], [[2, 4, 10, 4], [12, 5, 3, 2], [4, 8, 3, 3]], [[8, 1, 3, 4], [5, 5, 6, 2], [5, 7, 3, 4]], [[4, 1, 8, 6], [5, 7, 6, 2], [7, 9, 2, 2]]], m = a.codex3 || 0; // cận chiến, đánh xa, áp sát, phòng thủ
+  rect(0, y, 140, 17, '#140a12'); chu('CODEX', 6, '#ffd23a');
+  ic.forEach((hinh, i) => { const lit = m & (1 << i), o = 42 + i * 24, X = at(o, 22); rect(o, y + 2, 22, 13, lit ? '#2f6be0' : '#5a5068'); if (!lit) rect(o + 1, y + 3, 20, 11, '#140a12'); c.fillStyle = lit ? '#ffffff' : '#7a7088'; for (const [u, v, w, h] of hinh) c.fillRect(X + 3 + u, y + 2 + v, w, h); });
 }
 // Ấn Phán Xét (và hồi năng lượng của Cuồng Nộ): gọi mỗi khi đòn thường của Thác dạng 3 trúng, trả về sát thương cộng thêm.
 // Mỗi đòn in một vạch chữ V lên địch; đủ 6 vạch thì nổ chữ V vàng. Vạch tự mất nếu 4 giây không đánh trúng.

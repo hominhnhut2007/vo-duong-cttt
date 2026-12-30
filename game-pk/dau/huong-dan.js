@@ -135,7 +135,7 @@ const HUONGDAN = (() => {
   #hd .cuoi{display:flex;flex-wrap:wrap;align-items:center;gap:10px}#hd textarea{width:100%;height:150px;background:#14090e;color:#fff6e0;border:1px solid #8a6030;font:13px/1.5 Consolas,monospace}
   #hd button:focus-visible,#nutH:focus-visible{outline:2px solid #ffe04a;outline-offset:-2px}
   #nutH{position:absolute;z-index:4;left:50%;bottom:.7%;transform:translateX(-50%);padding:1px 10px;background:rgba(20,9,14,.82);color:#ffe9a0;border:1px solid #c79a3a;border-radius:0;font:600 clamp(10px,1.35vw,14px)/1.5 "Segoe UI",system-ui,sans-serif;opacity:.9}#nutH:hover{opacity:1;color:#ffe04a}
-  #nutH.menu{left:auto;right:1.2%;bottom:auto;top:2%;transform:none;padding:3px 12px}#nutH.select{left:auto;right:1.2%;bottom:.5%;transform:none}
+  #nutH:not(.menu):not(.select){background:#140a12;border-color:#140a12;opacity:1}#nutH.menu{left:auto;right:1.2%;bottom:auto;top:2%;transform:none;padding:3px 12px}#nutH.select{left:auto;right:1.2%;bottom:.5%;transform:none}
   @media (max-width:720px){#hd{padding:0}#hd .khung{height:100%;border-width:0;outline:0}#hd nav button{font-size:15px;padding:8px 10px}#hd .noi{padding:12px 14px 18px}#hd .cot{grid-template-columns:1fr}#hd .ba{flex-direction:column;gap:4px}#hd .ba div{clip-path:none;padding:7px 12px;flex-direction:row;gap:10px;align-items:center}#hd .bai li>div{width:100%}#hd .bai li>span{width:auto;margin-top:6px}#hd .c{white-space:normal}#hd dl{grid-template-columns:1fr;gap:0}#hd dt{margin-top:6px}}`;
   function dung_() {
     const s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); hop = document.createElement('div'); hop.id = 'hd'; hop.setAttribute('role', 'dialog'); hop.setAttribute('aria-label', 'Hướng dẫn');
