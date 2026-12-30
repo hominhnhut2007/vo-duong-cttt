@@ -62,7 +62,7 @@ function stepPower() {
   }
   if (cam.t > 0) cam.t--;
 }
-// dư ảnh khi ra đòn và khi lướt: dạng 1 xanh mực, dạng 2 xanh điện
+// dư ảnh khi ra đòn và khi lướt: dạng 1 xanh điện, dạng 2 vàng
 function ghosts(a) {
   const h = a.trail || (a.trail = []), attacking = !FREE.includes(a.an) && !['hit', 'launch', 'down', 'lose', 'win'].includes(a.an), dash = a.an === 'dash';
   if (attacking && (a.ft < 9 || dash) && !stop) for (const [i, p] of dash ? [[0, h[h.length - 6]], [1, h[h.length - 4]], [2, h[h.length - 2]]] : [[0, h[h.length - 5]], [1, h[h.length - 3]]]) {
@@ -72,10 +72,10 @@ function ghosts(a) {
   h.push({ x: a.x, pose: a.pose, form: a.form }); if (h.length > 7) h.shift();
 }
 const toStage = (a, h) => [a.x + h[0] * SPRK * a.face, GY - a.alt + h[1] * SPRK];
-// dạng 1: chữ số li ti quanh tay lúc ra chiêu; dạng 2: khí xanh bốc trên hai nắm tay
+// dạng 2: bụi vàng quanh tay lúc ra chiêu; dạng 1 đã có cánh tay khí (rig.js)
 function handWisps(a) {
-  if (!a.pose.hand || (a.pose.al ?? 1) < .3 || ['down', 'lose'].includes(a.an)) return; const busy = !FREE.includes(a.an), two = a.form === 2; if (!busy && !two) return;
+  if (!a.pose.hand || (a.pose.al ?? 1) < .3 || a.form === 1 || FREE.includes(a.an) || ['down', 'lose'].includes(a.an)) return;
   for (const [h, s] of [[a.pose.hand, 0], [a.pose.hand2, 9]]) { if (!h) continue; const [x, y] = toStage(a, h);
-    for (let i = 0; i < (two ? 4 : 2); i++) { const q = (T * (two ? 1.4 : 1) + i * 11 + s) % 22, z = two ? Math.max(1, 5 - q * .2) : 2; g.globalAlpha = (1 - q / 22) * (two ? .9 : .7); g.fillStyle = i % 2 ? WIND : i % 4 ? VIOLET : SKY; g.fillRect(Math.round(x + Math.sin(T / 5 + i * 2 + s) * (two ? 6 : 9) - z / 2), Math.round(y - q * (two ? 1.1 : .8)), Math.round(z), Math.round(z * 1.4)); } }
+    for (let i = 0; i < 2; i++) { const q = (T + i * 11 + s) % 22; g.globalAlpha = (1 - q / 22) * .7; g.fillStyle = i ? WIND : SKY; g.fillRect(Math.round(x + Math.sin(T / 5 + i * 2 + s) * 9 - 1), Math.round(y - q * .8), 2, 3); } }
   g.globalAlpha = 1;
 }

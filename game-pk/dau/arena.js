@@ -15,7 +15,7 @@ const CHARS = {
   apollo: { name: 'Apollo', vao: 'Ha ha! Trời sáng rồi!', dir: '../apollo/', files: ['rig', 'hai-rig', 'moves', 'power', 'luc', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu', 'thaiduong', 'choiloa', 'chat-nuoc', 'haithan', 'hai-ult', 'hai-canh'] },
   aa: { name: 'A À', vao: 'Nghiêm!', dir: '../a-a/', files: ['rig', 'moves', 'chat', 'luc', 'power', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] },
   nguyen: { name: 'Nguyên Nguyễn', vao: 'Mời.', dir: '../nguyen-nguyen/', files: ['manh', 'rig', 'nuoc', 'kiem', 'moves', 'power', 'ult', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] },
-  idol: { name: 'Idol', vao: 'Học bài chưa mà đòi đánh?', dir: '../idol/', files: ['rig', 'moves', 'power', 'luc', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] }
+  idol: { name: 'Idol', vao: 'Học xong rồi, giờ tới giờ đấm.', dir: '../idol/', files: ['rig', 'moves', 'power', 'luc', 'ult', 'mo', 'thang', 'viewer', '../shared/bo-phim', 'chieu'] }
 };
 const IDS = Object.keys(CHARS), COLORS = { khuong: '#d97757', thac: '#3fbf8c', nhut: '#8f74e8', long: '#c8342b', rage: '#7a8a58', khoi: '#3fb8ff', tuan: '#d8342b', khoa: '#b14cff', khoax: '#39e08a', nhiem: '#ffb52e', apollo: '#ff9a2a', aa: '#e8382a', nguyen: '#9fdcf0', idol: '#4a9ae8' };
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
@@ -315,8 +315,8 @@ TRAITS.nguyen = `const AURA = { get 0() { return wat(me).a; }, get 1() { return 
   const HELPER = () => { if (me.form === 1) gainAp(me); }; // luật bất tử, chém đạn, giáp: HOOKS ở power.js
   const EXTRA = () => { if (!cut) auraFront(me); };`;
 
-TRAITS.idol = `const AURA = ['#3a78d8', '#dcfaff']; const SPEED = [4.1, 4.7], DASH = [23, 28], GAIN = gainAp, CUTBACK = () => { if (!cut) auraBack(me); };
-  const HELPER = () => { if (me.form === 1) gainAp(me); }; // luật lách rồi đấm trả của dạng 2: HOOKS ở idol/chieu.js
+TRAITS.idol = `const AURA = ['#7fe0ff', '#ffd96a']; const SPEED = [4.6, 4.2], DASH = [27, 24], GAIN = gainAp, CUTBACK = () => { if (!cut) auraBack(me); };
+  const HELPER = () => { if (me.form === 1) gainAp(me); }; // luật lách rồi đấm trả của dạng 1: HOOKS ở idol/chieu.js
   const EXTRA = () => { if (!cut) handWisps(me); };`;
 
 // lớp chuyển động chung (shared/motion.js): quán tính, nhún gối, cử chỉ; chỉ đổi lúc vẽ
@@ -503,7 +503,7 @@ const CAN = {
   apollo: { J: 0.731, K: 1.679, U: 1.334 }, // Apollo: J giảm, đòn trên không và chiêu tăng
   aa: { J: 1.36, K: 0.964, U: 0.964 }, // A À: J súng rất nhẹ (cả chuỗi 51)
   nguyen: { J: 0.735, K: 1.95, U: 0.99 }, // Nguyên Nguyễn: J giảm, đòn trên không tăng cho người mới dễ dùng
-  idol: { J1: 1.1, J2: 2.5, K1: 1.4, K2: 1.7, U1: 1.3, U2: 2.4, su1: 1.8, wi1: 1.2 }, // Idol: J dạng 1 bắn xa nên nhân ít, dạng 2 phải áp sát nên nhân nhiều; đo 29/12: cao thủ 49%, máy cũ 71% (104 trận mỗi loại)
+  idol: { J1: 2.6, J2: 2.1, K1: 1.1, K2: 1.5, U1: 2.4, U2: 2.8, u1: 1.4, u2: 1.7, pc1: 1.5, i1: 1.4, i2: 2.3, wi1: 1.4, wi2: 2.3 }, // Idol: U và đòn trên không để thấp vì máy cũ (gần với người mới) thắng nhờ spam nhóm này, bù vào J, W+J, W+U; đo 30/12: cao thủ 46%, máy cũ 51% (104 trận mỗi loại)
 };
 const heSo = (id, n, f) => { const q = (window.CAN_THU || CAN)[id]; if (!q) return 1; const k = /^(j\d|jr|sj|dn|wj)$/.test(n) ? 'J' : /^(kj|ku|ki)$/.test(n) ? 'K' : 'U'; return q[n + f] ?? q[n] ?? q[k + f] ?? q[k] ?? 1; };
 function power(A, O, me, dmg, otg, sup, tag) {
@@ -811,7 +811,7 @@ function think(s) {
   if (m.bkx) { if (m.bkx.n > 4 && s.FREE.includes(m.an)) s.act('j'); return { dx: d > 90 ? dir : 0, guard }; } // Nhiệm đang Bất Khả Xúc: đi thẳng vào cho địch đánh hụt
   if (!(m.alt > 0) && m.an !== "jump") ai.troi = ai.nhay2 = 0;
   const free = s.FREE.includes(m.an), zoner = s.id === 'thac' && m.form === 1;
-  const jr = s.id === 'thac' ? (m.form === 1 ? 420 : m.form === 2 ? 135 : 175) : s.id === 'nhut' ? (m.form === 1 ? 115 : 125) : s.id === 'long' ? 135 : s.id === 'rage' ? 150 : s.id === 'khoi' ? 170 : s.id === 'tuan' ? (m.form === 1 ? 150 : 170) : s.id === 'apollo' ? (m.form === 1 ? 145 : 185) : s.id === 'aa' ? 320 : s.id === 'khoa' ? (m.form === 1 ? 160 : 175) : s.id === 'khoax' ? (m.form === 1 ? 150 : 180) : s.id === 'nhiem' ? 150 : s.id === 'nguyen' ? (m.form === 1 ? 145 : 195) : s.id === 'idol' ? (m.form === 1 ? 330 : 150) : (m.form === 1 ? 170 : 230);
+  const jr = s.id === 'thac' ? (m.form === 1 ? 420 : m.form === 2 ? 135 : 175) : s.id === 'nhut' ? (m.form === 1 ? 115 : 125) : s.id === 'long' ? 135 : s.id === 'rage' ? 150 : s.id === 'khoi' ? 170 : s.id === 'tuan' ? (m.form === 1 ? 150 : 170) : s.id === 'apollo' ? (m.form === 1 ? 145 : 185) : s.id === 'aa' ? 320 : s.id === 'khoa' ? (m.form === 1 ? 160 : 175) : s.id === 'khoax' ? (m.form === 1 ? 150 : 180) : s.id === 'nhiem' ? 150 : s.id === 'nguyen' ? (m.form === 1 ? 145 : 195) : s.id === 'idol' ? (m.form === 1 ? 150 : 330) : (m.form === 1 ? 170 : 230);
   if (m.an === 'jump' && m.alt > 0) { // đang trên không: bay về phía địch, tới gần thì đá xuống
     const dy = o.alt - m.alt; if (ai.troi) { if (m.alt > 46) { const n = ai.troi; ai.troi = 0; s.act(n); } return { dx: 0, guard: false }; } if (d < 120 && dy < 40 && dy > -120 && Math.random() < .12) s.act('j'); else if (d < 330 && dy < 60 && m.alt > 40 && Math.random() < .035) s.act('ku'); else if (d < 260 && dy < 60 && m.alt > 50 && m.en >= (rush ? 200 : 100) && Math.random() < .03) s.act('ki'); else if (d > 260 && Math.random() < .03) s.act('dash');
     if (ai.nhay2 && m.vy < 1) { ai.nhay2 = 0; if (dy > -30 || d > 200) s.jump(); } // lên tới đỉnh thì nhảy lần hai

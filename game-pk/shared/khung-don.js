@@ -164,7 +164,7 @@
     voi: ['.......ooo...', '..ooooohhlo..', '.ohhhhlllmo..', 'olhhllllddooo', 'lllhlllllllho', 'llllllllmdddo', 'mlllllllllllo', 'mllllllmddoo.', 'ommlllllllo..', '.ommmllmoo...', '..oooooo.....'],
     tha: ['..oooooo.....', '.ohhhhhloo...', 'ohhhhllldlo..', 'llhhllllldlo.', 'lllllllldlldo', 'llllllldlldlo', 'mlllllllldlmo', 'mmllllmdlloo.', 'ommmmddlmo...', '.oooo.ooo....']
   };
-  function tay(wr, toi, kieu = 'voi') { const G = TAY[kieu], c = document.createElement('canvas'), W = 13, H = G.length; c.width = W; c.height = H; const q = c.getContext('2d'), P = toi ? { h: '#d9a878', l: '#cb9668', m: '#a87350', d: '#7c4a36', o: '#24141c' } : { h: '#f3cd96', l: '#e9bd86', m: '#cd9068', d: '#96583e', o: '#24141c' }; G.forEach((s, y) => [...s].forEach((k, x) => { if (P[k]) { q.fillStyle = P[k]; q.fillRect(x, y, 1, 1); } })); return [0, 0, W, H, Math.round(wr[0]) - 1, Math.round(wr[1]) - 5, c]; }
+  function tay(wr, toi, kieu = 'voi', mau) { const G = TAY[kieu], c = document.createElement('canvas'), W = 13, H = G.length; c.width = W; c.height = H; const q = c.getContext('2d'), P = mau ? mau : toi ? { h: '#d9a878', l: '#cb9668', m: '#a87350', d: '#7c4a36', o: '#24141c' } : { h: '#f3cd96', l: '#e9bd86', m: '#cd9068', d: '#96583e', o: '#24141c' }; G.forEach((s, y) => [...s].forEach((k, x) => { if (P[k]) { q.fillStyle = P[k]; q.fillRect(x, y, 1, 1); } })); return [0, 0, W, H, Math.round(wr[0]) - 1, Math.round(wr[1]) - 5, c]; }
   /* ---------- nằm ngửa ----------
    * Người nằm thì nhìn từ bên: mặt ngửa lên trời (chỉ thấy một mắt, tai), thân mỏng, dây kéo sát mép trên. Vẽ ở tư thế đứng, mặt quay sang phải; lúc nằm rig xoay cả mảnh. */
   const DAUNAM = `.......kk.kkkk..kk..........

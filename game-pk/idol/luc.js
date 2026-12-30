@@ -1,4 +1,4 @@
-// Đồ dùng chung cho chiêu của Idol: lớp vẽ pixel to, bảng màu nổ, và các món vẽ bằng code (bút, sách, phấn, thước, compa, đề thi, bảng đen, lá tarot, bàn tay khí).
+// Đồ dùng chung cho chiêu của Idol: lớp vẽ pixel to, bảng màu nổ, lá tarot, bàn tay khí. Đá vàng và vòng hào quang: rig.js.
 const BIG = ['i', 'wi', 'vi', 'ki'];
 const LOC = document.createElement('canvas'); LOC.width = W / 2; LOC.height = H / 2; const LOX = LOC.getContext('2d');
 function lowres(paint, al = 1) { LOX.setTransform(1, 0, 0, 1, 0, 0); LOX.globalAlpha = 1; LOX.clearRect(0, 0, W / 2, H / 2); LOX.setTransform(.5, 0, 0, .5, 0, 0); LOX.save(); paint(LOX); LOX.restore(); const sm = g.imageSmoothingEnabled; g.save(); g.globalAlpha *= al; g.imageSmoothingEnabled = false; g.drawImage(LOC, 0, 0, W / 2, H / 2, 0, 0, W, H); g.restore(); g.imageSmoothingEnabled = sm; }
@@ -8,7 +8,7 @@ const shard = (q, x, y, L, w, a, c) => { const ca = Math.cos(a), sa = Math.sin(a
 const blob = (x, y, r, amp, s, n = 26, sq = 1) => Array.from({ length: n }, (_, i) => { const a = i / n * 6.284, z = r * (1 + (hash(i * 1.7 + s) - .5) * amp * 1.6); return [x + Math.cos(a) * z, y + Math.sin(a) * z * sq]; });
 // từ lõi trắng ra viền tối
 const PAL = { muc: ['#ffffff', '#e2f0ff', '#8fd0ff', '#3a78d8', '#1c3a6a', '#0a1428'], khi: ['#ffffff', '#dcfaff', '#7fe0ff', '#2f9ae8', '#0e3a78', '#061428'], vang: ['#ffffff', '#fff6c0', '#ffd24a', '#f08a2a', '#9a3a12', '#2a0e06'], do: ['#ffffff', '#ffe0d0', '#ff8a6a', '#e8483a', '#8e1a1a', '#2a060a'], tim: ['#ffffff', '#f0e0ff', '#c79aff', '#8f54e8', '#3a1a78', '#120628'] };
-const PNOW = () => me.form === 1 ? PAL.muc : PAL.khi;
+const PNOW = () => me.form === 1 ? PAL.khi : PAL.vang;
 /* khung âm bản lúc va chạm mạnh: đếm theo lần vẽ, cách nhau ít nhất 0,7 giây nên không nhấp nháy */
 function invert() { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'saturation'; g.fillStyle = '#808080'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'difference'; g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H); g.restore(); }
 let invAt = 0; function inv(n = 3) { const now = performance.now(); if (now - invAt < 700) return; invAt = now; let c = 0; add(6, () => { if (c++ < n) invert(); }); }
@@ -16,22 +16,14 @@ let invAt = 0; function inv(n = 3) { const now = performance.now(); if (now - in
 function hitMark(x, y, r, f, P) { const a = -.6 * f + rnd(-.35, .35), D = Array.from({ length: 5 }, () => [rnd(-1, 1), rnd(-1, .5), rnd(3, 6)]); add(10, t => lowres(q => { const v = 1 - t / 10, u = ease(Math.min(1, (t + 1) / 3)); for (const [c, w] of [[P[4], 9], [P[2], 5.5], ['#ffffff', 2.4]]) shard(q, x, y, r * u, w * v, a, c); for (const [dx, dy, z] of D) { q.fillStyle = P[2]; q.fillRect(x + dx * t * 5, y + dy * t * 5 + t * t * .2, z * v + 1, z * v + 1); } })); }
 function blast() { } // shared/no.js thay bằng bộ vụ nổ chung
 
-/* ================= đồ học tập ================= q: ngữ cảnh vẽ, a: góc xoay */
-const V_ = '#12101c', KY = 'Consolas,"Segoe UI",monospace', CT = ['E=mc²', 'a²+b²=c²', '∫f(x)dx', 'S=πr²', 'F=m·a', 'Δ=b²−4ac', 'sin²+cos²=1', 'lim x→0'];
+/* ================= vẽ chung ================= q: ngữ cảnh vẽ, a: góc xoay */
+const V_ = '#12101c', KY = 'Consolas,"Segoe UI",monospace';
 const xoay = (q, x, y, a, s, ve) => { q.save(); q.translate(x, y); q.rotate(a); q.scale(s, s); ve(); q.restore(); };
 const o_ = (q, x, y, w, h, c) => { q.fillStyle = c; q.fillRect(x, y, w, h); };
 const chuQ = (q, s, x, y, px, c = '#ffffff', v = V_, w = 5) => { q.save(); q.font = `900 ${px}px ${KY}`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.lineJoin = 'round'; q.lineWidth = w; q.strokeStyle = v; q.strokeText(s, x, y); q.fillStyle = c; q.fillText(s, x, y); q.restore(); };
-const but = (q, x, y, a, s = 1, c = '#3a78d8') => xoay(q, x, y, a, s, () => { o_(q, -22, -6, 38, 12, V_); poly(q, [[16, -6], [30, 0], [16, 6]], V_); o_(q, -20, -4, 30, 8, c); o_(q, -20, -4, 30, 3, '#bfe0ff'); o_(q, 8, -4, 6, 8, '#f4f4f0'); poly(q, [[14, -4], [24, 0], [14, 4]], '#ffd24a'); o_(q, -16, -8, 14, 3, '#e8e8f0'); });
-const sach = (q, x, y, a, s = 1, c = '#c8342b', ten = '') => xoay(q, x, y, a, s, () => { o_(q, -20, -15, 40, 30, V_); o_(q, -18, -13, 36, 26, c); o_(q, -18, -13, 7, 26, 'rgba(0,0,0,.3)'); o_(q, 13, -11, 5, 22, '#f6eed8'); o_(q, 14, -7, 3, 2, '#b8ac90'); o_(q, 14, 1, 3, 2, '#b8ac90'); o_(q, -8, -8, 17, 5, '#ffd24a'); if (ten) chuQ(q, ten, 0, 5, 11, '#ffffff', V_, 3); });
-const phan = (q, x, y, a, c = '#ffffff') => xoay(q, x, y, a, 1, () => { o_(q, -10, -5, 20, 10, V_); o_(q, -8, -3, 16, 6, c); o_(q, -8, 1, 16, 2, 'rgba(60,70,110,.35)'); });
-const thuoc = (q, x, y, a, L = 92) => xoay(q, x, y, a, 1, () => { o_(q, 0, -9, L, 18, V_); o_(q, 2, -7, L - 4, 14, '#ffd24a'); o_(q, 2, -7, L - 4, 4, '#fff2b0'); for (let i = 1; i < L / 8 - 1; i++) o_(q, i * 8, 1, 2, i % 5 ? 4 : 7, '#7a4a12'); });
-const compa = (q, x, y, s, mo, a = 0) => xoay(q, x, y, a, s, () => { for (const d of [-1, 1]) { const X = Math.sin(mo) * 74 * d, Y = Math.cos(mo) * 74; for (const [w, c] of [[11, V_], [7, d > 0 ? '#c8d0e0' : '#8a94ac'], [2, '#ffffff']]) { q.strokeStyle = c; q.lineWidth = w; q.beginPath(); q.moveTo(0, 0); q.lineTo(X, Y); q.stroke(); } if (d > 0) xoay(q, X, Y - 2, 0, 1, () => { o_(q, -5, -10, 10, 18, V_); o_(q, -3, -8, 6, 12, '#3a78d8'); }); } dot(q, 0, 0, 11, V_); dot(q, 0, 0, 8, '#ffd24a'); dot(q, 0, 0, 3, '#7a4a12'); o_(q, -4, -20, 8, 11, V_); o_(q, -2, -18, 4, 8, '#c8d0e0'); });
-const deThi = (q, x, y, a, s = 1, diem = '') => xoay(q, x, y, a, s, () => { o_(q, -17, -22, 34, 44, V_); o_(q, -15, -20, 30, 40, '#fbf8ee'); for (let i = 0; i < 6; i++) o_(q, -11, -9 + i * 5, i % 3 === 2 ? 13 : 22, 2, '#9aa4bc'); o_(q, -11, -17, 12, 4, '#3a78d8'); if (diem) chuQ(q, diem, 6, -10, 15, '#e8342b', '#fbf8ee', 3); });
-const tuDien = (q, x, y, s = 1, a = 0) => xoay(q, x, y, a, s, () => { o_(q, -36, -24, 72, 48, V_); o_(q, -33, -21, 66, 42, '#7a1f2a'); o_(q, -33, -21, 66, 5, '#b8404a'); o_(q, -33, 11, 66, 7, '#f6eed8'); o_(q, -33, 13, 66, 1, '#b8ac90'); o_(q, -33, 18, 66, 3, '#4a0f18'); o_(q, -26, -12, 52, 18, '#ffd24a'); o_(q, -24, -10, 48, 14, '#7a1f2a'); chuQ(q, 'TỪ ĐIỂN', 0, -3, 11, '#ffd24a', '#4a0f18', 3); });
-const bangDen = (q, x, y, w, h, dong) => { o_(q, x - w / 2 - 5, y - h / 2 - 5, w + 10, h + 10, V_); o_(q, x - w / 2 - 3, y - h / 2 - 3, w + 6, h + 6, '#a8703a'); o_(q, x - w / 2 + 2, y - h / 2 + 2, w - 4, h - 4, '#1f4a38'); o_(q, x - w / 2 + 2, y - h / 2 + 2, w - 4, 5, '#2f6a50'); dong.forEach((d, i) => chuQ(q, d, x, y - h / 2 + (i + 1) * h / (dong.length + 1), Math.min(17, h / (dong.length + .6)), i % 2 ? '#ffe9a0' : '#ffffff', '#1f4a38', 1)); };
-/* mảnh giấy, bụi phấn tung ra; chỉ là hình */
+/* mảnh giấy, mảnh vụn tung ra; chỉ là hình */
 function giay(x, y, n = 8, C = ['#fbf8ee', '#ffffff', '#bfe0ff']) { const p = Array.from({ length: n }, (_, i) => [rnd(-5, 5), rnd(-8, -1), rnd(4, 9), rnd(0, 6), C[i % C.length]]); add(30, t => { for (const [u, v, z, k, c] of p) { const Y = Math.min(GY - 2, y + v * t + .3 * t * t), w = Math.max(2, Math.abs(Math.sin(t / 4 + k)) * z); g.fillStyle = c; g.fillRect(Math.round(x + u * t - w / 2), Math.round(Y - z / 2), Math.round(w), Math.round(Y > GY - 4 ? 2 : z)); } }); }
-/* chữ công thức bật lên ở chỗ trúng */
+/* chữ bật lên ở chỗ trúng */
 const bat = (s, x, y, c = '#ffffff', px = 18) => add(26, t => { g.globalAlpha = 1 - Math.max(0, t - 14) / 12; chuQ(g, s, x, y - ease(t / 26) * 26, px * (t < 5 ? 1.5 - t * .1 : 1), c, V_, 5); g.globalAlpha = 1; });
 
 /* ================= lá tarot ================= mo: 0 úp, 1 ngửa (lật quanh trục dọc) */

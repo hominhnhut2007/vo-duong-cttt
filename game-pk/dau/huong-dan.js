@@ -18,7 +18,7 @@ const HUONGDAN = (() => {
     apollo: { manh: 'Vây địch bằng cầu lửa và giáo.', yeu: 'Ném vũ khí đi rồi thì tay không. Đòn lẻ nhẹ.', len: { thanh: 100, vach: 0 }, bien: 'Thanh Giận đầy. Bị đánh thì thanh đầy lên. Không tốn vạch nào. Lúc bấm mà đang ít máu hơn địch thì ra Hải Thần, còn lại ra Thần Giáo. Thanh Giận màu xanh là sắp ra Hải Thần.', phan: 'Dạng 1: S+U.', hang: ['Dạng 1', 'Dạng 2: Thần Giáo', 'Dạng 2: Hải Thần'] },
     aa: { manh: 'J bắn súng từ xa ở cả hai dạng. Lên dạng 2 dễ nhất.', yeu: 'Chiêu dạng 1 nhẹ, W+I ra rất chậm, bị áp sát là thiệt.', len: { thanh: 50, vach: 0 }, bien: 'Thanh nộ được một nửa. Đánh trúng đòn nào cũng nạp. Không tốn vạch nào.' },
     nguyen: { manh: 'W+U ra nhanh mà đánh xa. S+J và W+I phá được người giữ thủ quá 1 giây.', yeu: 'U nhẹ, sống nhờ đòn trên không (K rồi U, K rồi I).', phan: 'Dạng 1: S+U.' },
-    idol: { manh: 'Dạng 1 đánh xa bằng đồ học tập, J cũng bay tới nửa sân. Dạng 2 đấm rất nhanh khi áp sát.', yeu: 'Dạng 1 bị áp sát thì khó gỡ. Tarot, Ngũ Chỉ Ấn ra chậm, địch lướt né được.', phan: 'Dạng 2: S+U.' }
+    idol: { manh: 'Dạng 1 đấm rất nhanh khi áp sát. Dạng 2 đánh xa bằng đá vàng, vòng hào quang bay ra rồi quay về, địch đứng xa dính cả hai lượt.', yeu: 'Dạng 1 khó với tới địch ở xa. Dạng 2 bị áp sát thì khó gỡ. Tarot, Ngũ Chỉ Ấn ra chậm, địch lướt né được.', phan: 'Dạng 1: S+U.' }
   };
   let hop = null, trang = 0, tuong = 'nhiem', nutMo = null, ghi = {}; try { ghi = JSON.parse(localStorage.getItem('baithu') || '{}') || {}; } catch (e) { }
   const giu = () => { try { localStorage.setItem('baithu', JSON.stringify(ghi)); } catch (e) { } }, giay = f => String(Math.round(f / 6) / 10).replace('.', ',');
