@@ -7,7 +7,7 @@ const HUONGDAN = (() => {
   const TUONG = {
     khuong: { manh: 'Giữ địch ở xa. S+U phá được thế thủ. Dạng 2 đánh thường với rất xa.', yeu: 'Chiêu nào cũng dài, đánh hụt là hở.', len: { thanh: 100, vach: 1 }, bien: 'Thanh riêng đầy cộng 1 vạch. U, W+U, S+U dạng 1 đánh trúng thì nạp thanh riêng, bị mất máu cũng nạp.', phan: 'Dạng 1, bấm S đúng lúc: tự chém trả.' },
     thac: { manh: 'Đánh xa suốt trận. Có tới ba dạng.', yeu: 'Chiêu ra chậm, bị áp sát là khó gỡ.', bien: 'Đủ 3 vạch. Ở dạng 2, gom đủ 3 vạch rồi bấm J+K lần nữa thì lên dạng 3 (tốn 2 vạch).', phan: 'Dạng 3: S+J.' },
-    nhut: { manh: 'U ra rất nhanh, xích kéo địch vào chuỗi đòn.', yeu: 'Đánh thường dạng 1 ngắn, chiêu dạng 1 nhẹ.', phan: 'Dạng 2: S+U.' },
+    nhut: { manh: 'U ra rất nhanh, xích kéo địch vào chuỗi đòn.', yeu: 'Chiêu dạng 1 nhẹ, vung xích trượt thì hở.', phan: 'Dạng 2: S+U.' },
     long: { manh: 'Chiêu nặng, một đòn dạng 2 lấy được hơn một phần tư thanh máu.', yeu: 'Đánh thường ngắn. Ra chiêu hụt là hở rất lâu.', phan: 'Dạng 2: S+U.' },
     rage: { manh: 'Dạng 2 đánh đau nhất game. W+J lách đòn thường, S+U hiện ra sau lưng địch.', yeu: 'Dạng 2 tự mất máu theo thời gian, đánh lâu là thua.', phan: 'Dạng 2: W+I.' },
     khoi: { manh: 'S+U lướt tới rồi chém rất nhanh, phạt được gần như mọi sơ hở.', yeu: 'W+U và I vung chậm, dễ bị thấy trước.' },

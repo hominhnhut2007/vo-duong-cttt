@@ -40,7 +40,7 @@
   const GESTURE = {
     thac: [[70, t => ({ aF: 56, fF: 148 + S(t / 4) * 5, head: 5, glow: t % 18 < 7 && t > 16 && t < 56 ? '#37e39a' : undefined })], // giơ chìa khoá bấm tìm xe
       [80, t => ({ tail: 6 + S(t / 5) * 24, head: -2 + S(t / 9) * 6 })]],
-    nhut: [[70, t => ({ aF: 44 + S(t / 6) * 7, fF: 96 + S(t / 6) * 13, torso: 4 + S(t / 6) * 2 })], // giật thử dây xích
+    nhut: [[80, t => ({ head: S(t / 9) * 9, torso: -2 })], // ngó quanh, tay vẫn đút túi
       [80, t => ({ head: S(t / 9) * 9, torso: 2 })]],
     long: [[60, t => ({ aB: 48, fB: 160 + S(t / 5) * 3, head: 6 })], // đẩy kính
       [70, t => ({ head: S(t / 7) * 11 })]], // bẻ cổ

@@ -49,6 +49,7 @@ def nenc(c):
 def cua(c): r, g, b = c; return nenc(c) or r > 200 and g > 170 and b < 120   # thêm ô cửa sổ vàng (không dùng cho tay: vòng cũng vàng)
 def sang(q):
     r, g, b = C(q)
+    if r > 90 and .52 < g / r < .84 and .42 < b / r < .74: return tuple(min(255, int(v * 1.14)) for v in (r, g, b)) + (255,)  # da tay sáng lên cho hợp mặt mới
     if lum((r, g, b)) > 70: return (r, g, b, 255)
     f = lambda v: min(255, int(255 * (v / 255) ** .8)); return (f(r), f(g), f(b), 255)
 def nen(p, bo=cua): return vung(p, bo)
@@ -125,13 +126,4 @@ if '<parts2>' in s: a = s.index('/* <parts2>'); b = s.index('/* </parts2> */\n')
 else: a = s.index('const $ = id'); s = s[:a] + khoi + s[a:]
 open(P('rig.js'), 'w', encoding='utf8').write(s); print(sh.size, len(buf.getvalue()))
 
-# ---- dạng 1 dùng chung mặt với dạng 2: chép ba đầu sang tờ mảnh dạng 1 (đặt theo cổ), chạy lại nhiều lần vẫn đúng
-s = open(P('rig.js'), encoding='utf8').read()
-m1 = re.search(r'const FORM1 = (\{.*?\});', s); F1 = json.loads(m1.group(1)); i1 = re.search(r"IMG1.src = 'data:image/png;base64,([^']+)'", s)
-s1 = Image.open(io.BytesIO(base64.b64decode(i1.group(1)))).convert('RGBA'); cao = F1.setdefault('H1', s1.height); n1 = F1['J']['neck']
-heads = [OUT[n] for n in ('head', 'headB', 'headS')]; m = Image.new('RGBA', (s1.width, cao + max(i.height for i, _, _ in heads) + 2), (0, 0, 0, 0)); m.paste(s1.crop((0, 0, s1.width, cao)), (0, 0)); X = 1
-for n, (i, x, y) in zip(('head', 'headB', 'headS'), heads):
-    m.paste(i, (X, cao + 1)); F1['tab'][n] = [X, cao + 1, i.width, i.height, round(n1[0] + x - J['neck'][0]), round(n1[1] + y - J['neck'][1])]; X += i.width + 1
-buf = io.BytesIO(); m.save(buf, 'PNG'); s = s[:i1.start(1)] + base64.b64encode(buf.getvalue()).decode() + s[i1.end(1):]
-s = s[:m1.start(1)] + json.dumps(F1, separators=(',', ':')) + s[m1.end(1):]
-open(P('rig.js'), 'w', encoding='utf8').write(s)
+# ---- ba cái đầu lấy từ dạng 1: chạy ve_dang1.py sau tệp này để chép đè lên

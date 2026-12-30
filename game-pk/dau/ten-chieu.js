@@ -9,7 +9,7 @@ window.TENCHIEU = {
     {"t":["Vây Cắt","Cá Con Đớp","Quét Đáy","Lao Đáy","Xe Im Lặng","Vọt Nước","Lặn","Vây Nước","Nhát Cắt Không Tiếng|1","Hố Nước Xoáy|1","Thủy Quái Xuất Bến|3","Thác Đổ|1"],"c":["J J J W+U"]},
     {"t":["Trường Đao Nemesis","Khiên Bão Tố","Rìu Băng Phản Đòn","Cưa Xích Giáng Thiên","Súng Plasma","Vuốt Sét","Hàm Kẹp Xích","Lôi Đạn Trút","Chiến Kỳ Hoàng Đế|1","Pháo Quỹ Đạo|1","Vì Bác Vượng|3","Phán Quyết|1"],"c":["J J J J U"]}],
   nhut: [
-    {"t":["Móc Phải","","Quét Xích","Cước Không","Móc Xích","Lốc Trời","Đu Xích","Phi Xích","Xích Phán Xét|1","Tứ Xích Phong Ấn|3","Loạn Xích|1","Chùy Rơi|1"],"c":["J J W+U U S+U"]},
+    {"t":["Quất Xích","","Quét Xích","Xích Giáng","Móc Xích","Lốc Trời","Đu Xích","Phi Xích","Xích Phán Xét|1","Tứ Xích Phong Ấn|3","Loạn Xích|1","Chùy Rơi|1"],"c":["J J W+U U S+U"]},
     {"t":["Phách Chưởng","","Tảo Đường Thoái","Phi Cước","Luân Tiên","Long Luân Pháo","Luân Thuẫn","Song Luân Phi Hạ","Long Khí Đối Chưởng|1","Luân Từ Trường|1","Khai Giới: Thập Luân|3","Thiên Luân Giáng|1"],"c":["J J J W+U S+J","J J J W+U I"]}],
   long: [
     {"t":["Điểm Côn","","Quét Đất","Không Côn","Phi Côn","Thăng Long","Long Tiên","Mặc Long Phi Hạ","Nhất Thiểm Cửu Long|1","Mặc Long Xuyên Sân|3","Điểm Nhãn|1","Khai Sơn Côn|1"],"c":["J J U","S+I S+J"]},

@@ -80,7 +80,7 @@
           if (!bare) { sc.save(); if (!p.air && !p.rot) { sc.beginPath(); sc.rect(0, 0, W, SY + 5); sc.clip(); } /* bổ xuống thì lưỡi cắm vào đất */ layer(c => { pc(c, 'axe', 'palm', q, da); if (opt.hot && !still) pc(c, 'rune', 'palm', q, da); }, false); sc.restore(); }
           layer(c => pc(c, B ? 'handB' : 'hand', 'palm', q, B ? clamp(da, dF - 60, dF + 60) : da), false);
         } };
-      const front = !(p.nam > .4) && (p.aB > 0 || p.aB > -20 && p.fB > 60 || f.frontB && p.fB > 60); // frontB: ảnh mẫu vốn thu quyền trước ngực // tay sau gập ra trước ngực thì vẽ đè lên thân để luôn thấy đủ hai tay
+      const front = !(p.nam > .4) && (opt.truoc || p.aB > 0 || p.aB > -20 && p.fB > 60 || f.frontB && p.fB > 60); // frontB: ảnh mẫu vốn thu quyền trước ngực // tay sau gập ra trước ngực thì vẽ đè lên thân để luôn thấy đủ hai tay
       if (f.tab.train) layer(c => pc(c, 'train', 'pel', hip, clamp((opt.cape || 0) * .5, -26, 26)), !still);
       { const q = up(K.shB); if (f.tab.cape) layer(c => pc(c, 'cape', 'shB', q, -K.dT + (still ? 0 : opt.cape || 0)), !still); }
       if (!front && !(p.nam > .75 && f.tab.torsoN5 && !f.axeB)) arm('B'); leg('B'); if (!run) layer(c => { if (p.hn) { c.translate(hip[0], 0); c.rotate(0); (c.scale || (() => { }))(1 - .3 * p.hn, 1); c.translate(-hip[0], 0); } pc(c, still ? 'pelvis' : p.nam > .1 && f.tab.pelvisN5 ? 'pelvisN' + Math.ceil(p.nam * 5 - .01) : 'pelvism', 'pel', hip, 0); }, false); leg('F');
