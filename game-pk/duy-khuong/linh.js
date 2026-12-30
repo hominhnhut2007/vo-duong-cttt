@@ -44,12 +44,13 @@ function tamGiac(S, s, ax, ay, bx, by, cx, cy, u0, v0, u1, v1, u2, v2) { // tô 
   const D = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay); if (Math.abs(D) < .02) return; const x0 = Math.max(0, Math.ceil(Math.min(ax, bx, cx) - .02)), x1 = Math.min(S.w - 1, Math.floor(Math.max(ax, bx, cx) + .02)), y0 = Math.max(0, Math.ceil(Math.min(ay, by, cy) - .02)), y1 = Math.min(S.h - 1, Math.floor(Math.max(ay, by, cy) + .02)), W4 = s.w * 4, H4 = s.h * 4, k = 1 / D;
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const p = ((x - ax) * (cy - ay) - (cx - ax) * (y - ay)) * k, q = ((bx - ax) * (y - ay) - (x - ax) * (by - ay)) * k; if (p < -.03 || q < -.03 || p + q > 1.03) continue; const a = (u0 + (u1 - u0) * p + (u2 - u0) * q) * 4 | 0, b = (v0 + (v1 - v0) * p + (v2 - v0) * q) * 4 | 0; if (a < 0 || b < 0 || a >= W4 || b >= H4) continue; const o = s.u[b * W4 + a]; if (o >>> 24) S.u[y * S.w + x] = o; }
 }
+let TAYDAO = 0; // 1: tay trước mọc thành lưỡi đao (ulti2.js), bỏ bàn tay từ cổ tay trở ra
 /* vẽ tay i, vai ở (x, y); th: góc thân; du, df, dh: góc lệch của ba đốt so với ảnh mẫu (rad) */
 function veTay(i, x, y, th, du, df, dh) {
   const L = luoiTay(i), { V, P, O, E, W, N, s } = L, S = BD, g2 = d => { while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; }; df = du + g2(df - du); dh = df + g2(dh - df); th = du + g2(th - du); x += S.ox; y += S.oy;
   const rot = (a, b, t) => [a * Math.cos(t) - b * Math.sin(t), a * Math.sin(t) + b * Math.cos(t)], E1 = rot(E[0], E[1], du), F = rot(W[0] - E[0], W[1] - E[1], df), W1 = [E1[0] + F[0], E1[1] + F[1]]; let X0 = 1e4, Y0 = 1e4, X1 = 0, Y1 = 0;
   for (let k = 0; k < V.length; k++) { const [a, b, ws, we, ww] = V[k]; let p; if (we <= 0) p = rot(a, b, th + (du - th) * ws); else if (we < 1 && ww <= 0) { p = rot(a - E[0], b - E[1], du + (df - du) * we); p[0] += E1[0]; p[1] += E1[1]; } else { p = rot(a - W[0], b - W[1], df + (dh - df) * ww); p[0] += W1[0]; p[1] += W1[1]; } p[0] += x; p[1] += y; P[k * 2] = p[0]; P[k * 2 + 1] = p[1]; if (p[0] < X0) X0 = p[0]; if (p[0] > X1) X1 = p[0]; if (p[1] < Y0) Y0 = p[1]; if (p[1] > Y1) Y1 = p[1]; }
-  bbox(X0 - 1, Y0 - 1, X1 + 2, Y1 + 2); for (const [u, v, a, b, c, d] of O) { const A = a * 2, B = b * 2, C = c * 2, D = d * 2; tamGiac(S, s, P[A], P[A + 1], P[B], P[B + 1], P[C], P[C + 1], u, v, u + N, v, u, v + N); tamGiac(S, s, P[B], P[B + 1], P[D], P[D + 1], P[C], P[C + 1], u + N, v, u + N, v + N, u, v + N); }
+  bbox(X0 - 1, Y0 - 1, X1 + 2, Y1 + 2); for (const [u, v, a, b, c, d] of O) { if (TAYDAO && i && V[a][4] > .55) continue; const A = a * 2, B = b * 2, C = c * 2, D = d * 2; tamGiac(S, s, P[A], P[A + 1], P[B], P[B + 1], P[C], P[C + 1], u, v, u + N, v, u, v + N); tamGiac(S, s, P[B], P[B + 1], P[D], P[D + 1], P[C], P[C + 1], u + N, v, u + N, v + N, u, v + N); }
 }
 /* ---------- đuôi khói: ảnh gốc, uốn từng hàng theo sóng chạy từ eo xuống ngọn, trễ theo người (sw), vân tím chảy ---------- */
 let VAN = null;
