@@ -22,8 +22,8 @@ window.NO = (() => {
     muc: { khoi: 1, boc: .4, tan: 10, manh: 'giot', ro: .95, xam: .1 }, kim: { khoi: .8, boc: .6, tan: 34, manh: 'kim', ro: .55 }
   };
   /* chất nổ theo nhân vật và dạng; blast() của người có nhiều bảng màu thì chọn theo bảng màu, xem kieuCua */
-  const CUA = { khuong: ['hu', 'hu'], thac: ['nuoc', 'nuoc', 'nang'], nhut: ['kim', 'kim'], long: ['muc', 'hu'], rage: ['dat', 'lua'], khoi: ['set', 'set'], tuan: ['khoi', 'hung', 'hoa'], khoa: ['loi', 'loi'], khoax: ['sao', 'hu'], nhiem: ['lua', 'set'], apollo: ['lua', 'nang', 'nuoc'], aa: ['lua', 'set'], nguyen: ['nuoc', 'hu'] };
-  const THUMUC = { 'duy-khuong': 'khuong', 'diep-thac': 'thac', 'minh-nhut': 'nhut', 'nhat-minh': 'long', 'silent-ragebaiter': 'rage', 'le-khoi': 'khoi', 'gia-tuan': 'tuan', 'anh-khoa': 'khoa', 'khoa-x': 'khoax', 'nhiem': 'nhiem', 'apollo': 'apollo', 'a-a': 'aa', 'nguyen-nguyen': 'nguyen' };
+  const CUA = { khuong: ['hu', 'hu'], thac: ['nuoc', 'nuoc', 'nang'], nhut: ['kim', 'kim'], long: ['muc', 'hu'], rage: ['dat', 'lua'], khoi: ['set', 'set'], tuan: ['khoi', 'hung', 'hoa'], khoa: ['loi', 'loi'], khoax: ['sao', 'hu'], nhiem: ['lua', 'set'], apollo: ['lua', 'nang', 'nuoc'], aa: ['lua', 'set'], nguyen: ['nuoc', 'hu'], idol: ['set', 'kim'] };
+  const THUMUC = { 'duy-khuong': 'khuong', 'diep-thac': 'thac', 'minh-nhut': 'nhut', 'nhat-minh': 'long', 'silent-ragebaiter': 'rage', 'le-khoi': 'khoi', 'gia-tuan': 'tuan', 'anh-khoa': 'khoa', 'khoa-x': 'khoax', 'nhiem': 'nhiem', 'apollo': 'apollo', 'a-a': 'aa', 'nguyen-nguyen': 'nguyen', 'idol': 'idol' };
   const TRANG = location.pathname.split('/').slice(-2)[0];
   function kieuCua(id, form, P, PAL) {
     if (PAL && P) { if (id === 'tuan') return P === PAL.rub ? 'khoi' : P === PAL.fire ? 'lua' : P === PAL.hero ? 'hung' : P === PAL.apple ? 'tao' : 'hoa'; if (id === 'apollo') return P === PAL.volt ? 'set' : P === PAL.ice ? 'bang' : P === PAL.sun ? 'nang' : P === PAL.bien ? 'nuoc' : 'lua'; if (id === 'aa') return P === PAL.nguyen ? 'nam' : P === PAL.set ? 'set' : P === PAL.vang ? 'nang' : P === PAL.lua ? 'lua' : 'set'; }

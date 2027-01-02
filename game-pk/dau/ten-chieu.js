@@ -9,7 +9,7 @@ window.TENCHIEU = {
     {"t":["Vây Cắt","Cá Con Đớp","Quét Đáy","Lao Đáy","Xe Im Lặng","Vọt Nước","Lặn","Vây Nước","Nhát Cắt Không Tiếng|1","Hố Nước Xoáy|1","Thủy Quái Xuất Bến|3","Thác Đổ|1"],"c":["J J J W+U"]},
     {"t":["Trường Đao Nemesis","Khiên Bão Tố","Rìu Băng Phản Đòn","Cưa Xích Giáng Thiên","Súng Plasma","Vuốt Sét","Hàm Kẹp Xích","Lôi Đạn Trút","Chiến Kỳ Hoàng Đế|1","Pháo Quỹ Đạo|1","Vì Bác Vượng|3","Phán Quyết|1"],"c":["J J J J U"]}],
   nhut: [
-    {"t":["Móc Phải","","Quét Xích","Cước Không","Móc Xích","Lốc Trời","Đu Xích","Phi Xích","Xích Phán Xét|1","Tứ Xích Phong Ấn|3","Loạn Xích|1","Chùy Rơi|1"],"c":["J J W+U U S+U"]},
+    {"t":["Quất Xích","","Quét Xích","Xích Giáng","Móc Xích","Lốc Trời","Đu Xích","Phi Xích","Xích Phán Xét|1","Tứ Xích Phong Ấn|3","Loạn Xích|1","Chùy Rơi|1"],"c":["J J W+U U S+U"]},
     {"t":["Phách Chưởng","","Tảo Đường Thoái","Phi Cước","Luân Tiên","Long Luân Pháo","Luân Thuẫn","Song Luân Phi Hạ","Long Khí Đối Chưởng|1","Luân Từ Trường|1","Khai Giới: Thập Luân|3","Thiên Luân Giáng|1"],"c":["J J J W+U S+J","J J J W+U I"]}],
   long: [
     {"t":["Điểm Côn","","Quét Đất","Không Côn","Phi Côn","Thăng Long","Long Tiên","Mặc Long Phi Hạ","Nhất Thiểm Cửu Long|1","Mặc Long Xuyên Sân|3","Điểm Nhãn|1","Khai Sơn Côn|1"],"c":["J J U","S+I S+J"]},
@@ -41,5 +41,8 @@ window.TENCHIEU = {
     {"t":["Lôi Quyền","Lôi Cước Thăng Thiên","Lôi Quét","Lôi Đạp","Móc Cáp","Súng Từ Trường","Độn Thổ","Đao Xuyên Màn","Hố Đen Nguyên Tử|1","Pháo Binh|2","Đàn Drone|3",""],"c":["W+U J J W+J"]}],
   nguyen: [
     {"t":["Lưu Thủy Liên Chưởng","Thăng Chưởng","Trầm Lãng","Giáng Thủy","Thủy Ảnh Bộ","Thủy Long Chưởng","Thủy Ảnh Phản Lưu","Thuỷ Tiễn","Lưu Thủy Nham Toái|1","Thiên Bộc Phá Thạch|2","Hải Triều Phá Nham|1","Thác Trời|1"],"c":["J J J W+U W+J","J J J W+J I"]},
-    {"t":["Ravage Wave","Hất Trời","Cắm Đất","Bổ Không","Flash Blitz","Chém Xé Trời","Bạo Phát Hư Ảnh","Huyết Nguyệt","Drag to Hell|1","Fajin|1","ECLIPSE|3","Thiên Đồ Giáng|1"],"c":["J W+J U S+J","J I"]}]
+    {"t":["Ravage Wave","Hất Trời","Cắm Đất","Bổ Không","Flash Blitz","Chém Xé Trời","Bạo Phát Hư Ảnh","Huyết Nguyệt","Drag to Hell|1","Fajin|1","ECLIPSE|3","Thiên Đồ Giáng|1"],"c":["J W+J U S+J","J I"]}],
+  idol: [
+    {"t":["Jab","Móc Hàm Bật Nhảy","Móc Gan","Búa Trời","Chưởng Khí","Liên Hoàn Quyền","Lách Phản Đòn","Tam Chưởng Lăng Không","Xem Tarot|1","Luân Lưu PES|3","Nhà Vệ Sinh|2","Thiên Cân Trụy|1"],"c":["J J J W+U"]},
+    {"t":["Thạch Phi","Trụ Trời Dựng","Luân Lướt Đất","Thạch Giáng","Quang Luân Hồi","Mưa Thạch Kim","Thạch Lao","Tam Thạch Lăng Không","Bàn Tay Khí|1","Ngũ Chỉ Ấn|1","Ngã Ba KTX Khu B|3","Thiên Thạch Ấn|1"],"c":["W+U J J W+J U"]}]
 };

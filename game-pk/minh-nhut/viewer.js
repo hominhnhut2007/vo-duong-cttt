@@ -41,8 +41,8 @@ class Actor {
     const al = clamp(this.pose.al ?? 1, 0, 1); if (al < .02) return;
     let jx = 0; if (this.hurtT && alpha === undefined) { if (this.hurtT > 4 || stop) tint = this.heavy && this.hurtT % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,80,60,.35)'; if (stop) jx = stop % 2 ? 5 : -5; }
     // dán 1:1, từng pixel là pixel của ảnh mẫu. Nhịp thở (đứng yên): thân và đầu nhích 1 điểm ảnh, lệch pha nhau
-    const st = this.still(), ph = st && this._mo ? this._mo.ph : 0, w = v => Math.sin(v) > .25 ? 1 : 0, q = { ...(st ? { ...BASE[this.form], x: this.pose.x, y: this.pose.y, air: this.pose.air } : this.pose), blink: HURT[this.an] || this.an === 'lose' || T % 190 < 6 ? 1 : 0, shout: this.pose.cast && !HURT[this.an] && this.an !== 'lose' ? 1 : 0 };
-    const s = than(q, this.form, tint, { still: st, bob: w(ph), nod: w(ph - .7) }), sm = g.imageSmoothingEnabled, X = Math.round(this.x + jx), Y = Math.round(GY - this.alt); if (alpha === undefined) { this.hand = { dx: X + q.tay[0] * this.face - this.x, y: Y + q.tay[1] + (st ? w(ph) : 0) }; this.chan = q.chan; }
+    const st = this.still(), ph = st && this._mo ? this._mo.ph : 0, w = v => Math.sin(v) > .25 ? 1 : 0, q = { ...(st ? { ...(this.form === 1 ? DUTTUI : AGILE), x: this.pose.x, y: this.pose.y, air: this.pose.air } : this.pose), blink: HURT[this.an] || this.an === 'lose' || T % 190 < 6 ? 1 : 0, shout: this.pose.cast && !HURT[this.an] && this.an !== 'lose' ? 1 : 0 };
+    const s = than(q, this.form, tint, { still: st, bob: w(ph), nod: w(ph - .7) }), sm = g.imageSmoothingEnabled, X = Math.round(this.x + jx), Y = Math.round(GY - this.alt); if (alpha === undefined) { this.hand = { alt: this.alt, dx: X + q.tay[0] * this.face - this.x, y: Y + q.tay[1] + (st ? w(ph) : 0) }; this.chan = q.chan; }
     octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H); octx.imageSmoothingEnabled = false; octx.save(); octx.translate(X, Y); octx.scale(this.face, 1); octx.drawImage(s, -BODY1.SX, -BODY1.SY); octx.restore();
     g.imageSmoothingEnabled = false; g.globalAlpha = al * (alpha ?? 1); g.drawImage(off, 0, 0); g.globalAlpha = 1; g.imageSmoothingEnabled = sm;
     if (this.form === 2 && !tint && q.luan) { g.save(); g.globalCompositeOperation = 'lighter'; for (const [wr, el] of q.luan) { const x = X + (wr[0] + el[0]) / 2 * this.face, y = Y + (wr[1] + el[1]) / 2; disc(x, y, 9 + Math.sin(T / 6) * 2, 'rgba(255,150,20,.16)'); } g.restore(); } // vòng đã nằm trong mảnh cẳng tay, chỉ thêm quầng sáng
@@ -178,11 +178,12 @@ function links(P, size = 1, tip = null, glow = false) { // vẽ mắt xích dọ
 }
 const pts = r => r.p.map(q => [q.x, q.y]);
 // tính theo a.x: hiệu ứng vẽ trong hệ toạ độ riêng khi máy quay sân rộng đã dịch
-const handOf = a => a.hand ? [a.x + a.hand.dx, a.hand.y] : HAND_(a);
-function dangle(a) { // sợi xích gắn phi tiêu buông từ nắm tay, đung đưa theo quán tính
-  if (a.pose.cast || a.pose.rot || ['down', 'launch', 'lose'].includes(a.an)) { a.ropes = null; return; }
+const handOf = a => a.hand ? [a.x + a.hand.dx, a.hand.y + a.hand.alt - a.alt] : HAND_(a); // sân đấu đổi mốc độ cao khi vẽ hiệu ứng trên bục
+const KHONGXICH = /^(idle|run|guard|jump|dash|hit|stun|launch|down|win|lose|j1|j2|kj)$/; // không ra đòn thì không có xích trên tay; j1, j2, kj đã có sợi xích đang vung
+function dangle(a) { // sợi xích gắn phi tiêu tuôn ra từ nắm tay lúc ra đòn, đung đưa theo quán tính
+  if (a.pose.cast || a.pose.rot || KHONGXICH.test(a.an)) { a.ropes = null; return; }
   const [x, y] = handOf(a); if (!a.ropes || Math.hypot(a.ropes[0].p[0].x - x, a.ropes[0].p[0].y - y) > 120) a.ropes = [rope(6, x, y)];
-  a.ropes.forEach(r => { for (const q of r.p) { const vx = clamp(q.x - q.px, -5, 5) * .84, vy = clamp(q.y - q.py, -5, 6) * .84; q.px = q.x - vx; q.py = q.y - vy - .5; } ropeStep(r, x + 2, y + 4, 21); /* phi tiêu nặng: hãm bớt, không lật ngược qua tay */ links(pts(r), .74, 'blade'); });
+  a.ropes.forEach(r => { for (const q of r.p) { const vx = clamp(q.x - q.px, -5, 5) * .84, vy = clamp(q.y - q.py, -5, 6) * .84; q.px = q.x - vx; q.py = q.y - vy - .5; } ropeStep(r, x + 2, y + 4, r.l = Math.min(21, (r.l || 0) + 5)); /* phi tiêu nặng: hãm bớt, không lật ngược qua tay */ links(pts(r), .74, 'blade'); });
 }
 // địch bị quăng: trọng lực, nảy đất, dội tường
 function fling(tg, vx, vy, { bounces = 2, onWall, onGround } = {}) {
@@ -269,6 +270,15 @@ function fire(a, e) {
   if (e.focus) add(11, t => { const x = a.x + 12 * a.face, y = GY - 120; line(x - 26 - t * 3, y, x + 26 + t * 3, y, Math.max(1, 4 - t / 4), '#ffb01f'); disc(x, y, Math.max(1, 6 - t / 3), '#fff1b0'); });
 
   /* ===== dạng 1: xích móc, quăng, tung hứng ===== */
+  if (e.quat) { // vung xích một vòng cung: gốc xích đi trước, đầu xích đuổi theo rồi bật thẳng ra đúng lúc trúng, xong rút về tay
+    const [a0, a1, L, N, tip, giu = 1] = e.quat, an = a.an, T0 = N + giu + 7;
+    add(T0, t => { if (a.an !== an && !/^j\d$/.test(a.an)) return; const [x, y] = handOf(a), f = a.face, u = clamp(t / N, 0, 1), rut = 1 - clamp((t - N - giu) / 7, 0, 1), r = L * (.5 + .5 * u) * rut, P = []; if (r < 8) return;
+      for (let j = 0; j <= 12; j++) { const w = j / 12, k = (a0 + (a1 - a0) * clamp(u * 1.4 - w * .4, 0, 1) + (1 - rut) * w * 40) * R; P.push([x + Math.cos(k) * r * w * f, Math.min(GY - 3, y + Math.sin(k) * r * w)]); }
+      const dau = a0 + (a1 - a0) * clamp(u * 1.4 - .4, 0, 1), dai = clamp(dau - a0, -80, 80); // vệt sáng theo sau đầu xích
+      if (rut > .5 && Math.abs(dai) > 4) { g.save(); g.translate(x, y); g.scale(f, 1); arc(0, 0, r * .74, r * 1.04, dau - dai, dau, `rgba(255,214,120,${.5 * rut})`, 1); arc(0, 0, r * .9, r * 1.02, dau - dai * .7, dau, `rgba(255,255,255,${.75 * rut})`, 1); g.restore(); }
+      links(P, 1.05, tip, rut > .5); });
+    thud(.08);
+  }
   if (e.sweep) { add(14, t => { const u = ease(clamp(t / 6, 0, 1)), [x0, y0] = handOf(a), x1 = a.x + (96 + 190 * u) * a.face; chain(x0, y0, x1, GY - 12, { sag: 36 * (1 - u), size: 1.2, tip: 'blade', glow: true }); }); for (let i = 1; i <= 4; i++) dust(X(40 + i * 50), GY, 4, f, 7); }
   if (e.whirl) { // xích quay: bán kính nở dần, tăng tốc rồi thu lại, dây cong theo quán tính, có vệt mờ phía sau
     const N = e.whirl, spin = (a.face || 1);
@@ -459,7 +469,7 @@ function techBg(t, a = 1) { // nền lưới phối cảnh và dòng mã chạy
 }
 /* ---------- phím bấm ---------- */
 const key = {};
-const M1 = [['J', 'j', 'Liên Hoàn Xích (5 nhịp)'], ['S+J', 'sj', 'Quét Xích'], ['K J', 'kj', 'Cước Không'], ['U', 'u', 'Móc Xích / Giật Lại'], ['W+U', 'wu', 'Lốc Trời / Quăng Vòng'], ['S+U', 'su', 'Đu Xích / Sóng Dây'], ['I', 'i', 'Xích Phán Xét'], ['S+I', 'wi', 'Loạn Xích'], ['J+K', 'tf', 'Khởi Động Hệ Thống'], ['L', 'dash', 'Bộ Pháp'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
+const M1 = [['J', 'j', 'Liên Hoàn Xích (5 nhịp)'], ['S+J', 'sj', 'Quét Xích'], ['K J', 'kj', 'Xích Giáng'], ['U', 'u', 'Móc Xích / Giật Lại'], ['W+U', 'wu', 'Lốc Trời / Quăng Vòng'], ['S+U', 'su', 'Đu Xích / Sóng Dây'], ['I', 'i', 'Xích Phán Xét'], ['S+I', 'wi', 'Loạn Xích'], ['J+K', 'tf', 'Khởi Động Hệ Thống'], ['L', 'dash', 'Bộ Pháp'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
 const M2 = [['J', 'j', 'Liên Hoàn Luân (5 nhịp)'], ['S+J', 'sj', 'Tảo Đường Thoái'], ['K J', 'kj', 'Phi Cước'], ['U', 'u', 'Luân Tiên, bấm tiếp U: Thúc Chỏ, Song Chưởng'], ['W+U', 'wu', 'Long Luân Pháo (bắn xa)'], ['S+U', 'su', 'Luân Thuẫn (đỡ phản; giữa combo thì ném khiên)'], ['I', 'i', 'Long Khí Đối Chưởng'], ['S+I', 'si', 'Khai Giới'], ['L', 'dash', 'Luân Bộ'], ['', 'hit', 'Trúng đòn'], ['', 'down', 'Ngã và dậy'], ['', 'lose', 'Thua'], ['', 'win', 'Thắng']];
 const NHAT = .82; // mỗi lần nối, sát thương còn chừng này
 const LINKED = { u: 'yank', wu: 'swing', su: 'shock' }, SP = ['u', 'wu', 'su', 'yank', 'swing', 'shock', 'u2', 'u3', 'khien', 'phan'], CHO_NOI = { 1: { wu: 2, shock: 2 }, 2: { wu: 4 } } /* chiêu nhiều nhịp: tới khung này mới nối tiếp được, để đánh đủ nhịp */, COST = { 1: { i: 100, wi: 100 }, 2: { i: 100, si: 300 } };
@@ -596,7 +606,7 @@ let last = 0;
 function loop(ts) { if (!window.DBG_HOLD) { acc += Math.min(60, ts - last) * (slow ? .25 : 1); while (acc >= 16.66) { acc -= 16.66; tick(); } render(); } last = ts; requestAnimationFrame(loop); }
 /* ---------- cảnh vào sân: tay không bước ra, rồi cụ thể hoá sợi xích (sân đấu gọi, 150 khung) ---------- */
 const INTRO = (() => {
-  const RELAX = { torso: 0, head: 0, aF: 10, fF: 24, aB: -12, fB: 4, tL: -16, kL: -4, tR: 18, kR: 6 }, CALL = { torso: -3, head: -6, aF: 76, fF: 122, aB: -30, fB: 10 };
+  const RELAX = DUTTUI, CALL = { torso: -3, head: -6, aF: 76, fF: 122, aB: -30, fB: 10 };
   let motes = [];
   return {
     step(t) {
@@ -604,20 +614,20 @@ const INTRO = (() => {
       if (t < 40) me.pose = { ...BASE1, ...RELAX };
       else if (t < 66) me.pose = mix({ ...BASE1, ...RELAX }, { ...BASE1, ...CALL }, ease((t - 40) / 26));
       else if (t < 112) me.pose = { ...BASE1, ...CALL, fF: 122 + Math.sin(t / 3) * 2 };
-      else me.pose = mix({ ...BASE1, ...CALL }, BASE1, ease(clamp((t - 112) / 30, 0, 1)));
+      else me.pose = mix({ ...BASE1, ...CALL }, { ...BASE1, ...RELAX }, ease(clamp((t - 112) / 30, 0, 1)));
       if (t === 44) say('Ra đây.', 50);
       if (t === 68) { const [x, y] = handOf(me); sparks(x, y, '#fff1b0', 14); shake = 8; }
       if (t === 108) { const [x, y] = handOf(me); sparks(x, Math.min(GY - 4, y + 34), '#eef1f7', 9); }
-      if (t === 149) { me.pose = { ...BASE1 }; me.ropes = null; }
+      if (t === 149) { me.pose = { ...BASE1, ...RELAX }; me.ropes = null; }
     },
     draw(t) {
       me.draw(); const [x, y] = handOf(me);
       if (t >= 40 && t < 80) for (const m of motes) { const k = clamp((t - 40 - m.at) / 22, 0, 1); if (k <= 0 || k >= 1) continue; const a = m.a + k * 4, r = m.r * (1 - ease(k)); disc(x + Math.cos(a) * r, y + Math.sin(a) * r * .7, 3 - k * 1.5, k < .5 ? '#8f74e8' : '#fff1b0'); }
       if (t >= 66 && t < 84) { disc(x, y, 4 + Math.sin(t) * 2, 'rgba(255,241,176,.8)'); ring(x, y, (t - 66) * 3, 2, '#fff1b0'); }
-      if (t >= 68 && t < 134) { // sợi xích mọc dần từng mắt từ nắm tay
-        const k = ease(clamp((t - 68) / 40, 0, 1));
+      if (t >= 68 && t < 134) { // sợi xích mọc dần từng mắt từ nắm tay, xong thu lại rồi đút tay vào túi
+        const k = ease(clamp((t - 68) / 40, 0, 1)) * (1 - clamp((t - 112) / 18, 0, 1));
         { const bx = x + 2, len = 21 * k, sway = Math.sin(t / 7 + 2) * 3 * k; if (len > 3) links([[bx, y + 4], [bx + sway, Math.min(GY - 3, y + 4 + len)]], .74, k > .95 ? 'blade' : null, t < 112); }
-      } else if (t >= 134) orbit(me, true);
+      }
     }
   };
 })();

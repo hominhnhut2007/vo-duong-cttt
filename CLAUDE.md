@@ -43,6 +43,7 @@ Lấy dáng chạy hiện tại làm chuẩn (mẫu tham khảo: Run và Sprint 
 - Dùng chung một bộ: `shared/no.js`. `blast()`, `BOPHIM.no()`, `dome()` của từng người đã nối sẵn vào đó; chiêu mới gọi `BOPHIM.bung(x, y, cỡ, màu, chất nổ, { air, up, dy })`, đừng tự vẽ quả cầu lửa riêng.
 - Mỗi người một chất nổ (`CUA`): lửa, điện, nước, băng, khối lỗi, rubik, sao, mặt trời, đất cát, mực, kim loại, hư không. Nhân vật mới thì khai thêm vào `CUA`.
 - `bung()` chỉ có hình và tiếng: rung, sát thương, hất văng chiêu tự lo. Không gọi `Math.random` trong `no.js`.
+- Lửa, khói, tia năng lượng, sét, hố đen, ánh sáng hắt, khối kim loại của A À nằm ở `a-a/chat.js` (`KHI`, `KHITAI`): chỉ là hình, không đụng sát thương. Nhân vật khác muốn dùng thì chép tệp này, đừng đổi tên thành `HINH`: sân đấu dò biến `HINH` để biết Apollo đang ở dạng Hải Thần.
 - Đừng đặt hằng cấp ngoài cùng của nhân vật trùng tên với hằng của sân đấu (`CAM`, `FRAME`, `LAP`, `VIEW`): trùng là vị trí vẽ bị tính sai.
 
 ### Âm thanh (mọi nhân vật)

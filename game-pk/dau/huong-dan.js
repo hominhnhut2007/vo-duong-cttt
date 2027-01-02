@@ -7,7 +7,7 @@ const HUONGDAN = (() => {
   const TUONG = {
     khuong: { manh: 'Giữ địch ở xa. S+U phá được thế thủ. Dạng 2 đánh thường với rất xa.', yeu: 'Chiêu nào cũng dài, đánh hụt là hở.', len: { thanh: 100, vach: 1 }, bien: 'Thanh riêng đầy cộng 1 vạch. U, W+U, S+U dạng 1 đánh trúng thì nạp thanh riêng, bị mất máu cũng nạp.', phan: 'Dạng 1, bấm S đúng lúc: tự chém trả.' },
     thac: { manh: 'Đánh xa suốt trận. Có tới ba dạng.', yeu: 'Chiêu ra chậm, bị áp sát là khó gỡ.', bien: 'Đủ 3 vạch. Ở dạng 2, gom đủ 3 vạch rồi bấm J+K lần nữa thì lên dạng 3 (tốn 2 vạch).', phan: 'Dạng 3: S+J.' },
-    nhut: { manh: 'U ra rất nhanh, xích kéo địch vào chuỗi đòn.', yeu: 'Đánh thường dạng 1 ngắn, chiêu dạng 1 nhẹ.', phan: 'Dạng 2: S+U.' },
+    nhut: { manh: 'U ra rất nhanh, xích kéo địch vào chuỗi đòn.', yeu: 'Chiêu dạng 1 nhẹ, vung xích trượt thì hở.', phan: 'Dạng 2: S+U.' },
     long: { manh: 'Chiêu nặng, một đòn dạng 2 lấy được hơn một phần tư thanh máu.', yeu: 'Đánh thường ngắn. Ra chiêu hụt là hở rất lâu.', phan: 'Dạng 2: S+U.' },
     rage: { manh: 'Dạng 2 đánh đau nhất game. W+J lách đòn thường, S+U hiện ra sau lưng địch.', yeu: 'Dạng 2 tự mất máu theo thời gian, đánh lâu là thua.', phan: 'Dạng 2: W+I.' },
     khoi: { manh: 'S+U lướt tới rồi chém rất nhanh, phạt được gần như mọi sơ hở.', yeu: 'W+U và I vung chậm, dễ bị thấy trước.' },
@@ -17,7 +17,8 @@ const HUONGDAN = (() => {
     nhiem: { manh: 'Dạng 1 có ba chiêu U phá thủ. Dạng 2 có Bất Khả Xúc (W+I).', yeu: 'W+U, S+U dạng 1 phải áp sát mới tới.', phan: 'Cả hai dạng, bấm S đúng lúc: tự đá trả.' },
     apollo: { manh: 'Vây địch bằng cầu lửa và giáo.', yeu: 'Ném vũ khí đi rồi thì tay không. Đòn lẻ nhẹ.', len: { thanh: 100, vach: 0 }, bien: 'Thanh Giận đầy. Bị đánh thì thanh đầy lên. Không tốn vạch nào. Lúc bấm mà đang ít máu hơn địch thì ra Hải Thần, còn lại ra Thần Giáo. Thanh Giận màu xanh là sắp ra Hải Thần.', phan: 'Dạng 1: S+U.', hang: ['Dạng 1', 'Dạng 2: Thần Giáo', 'Dạng 2: Hải Thần'] },
     aa: { manh: 'J bắn súng từ xa ở cả hai dạng. Lên dạng 2 dễ nhất.', yeu: 'Chiêu dạng 1 nhẹ, W+I ra rất chậm, bị áp sát là thiệt.', len: { thanh: 50, vach: 0 }, bien: 'Thanh nộ được một nửa. Đánh trúng đòn nào cũng nạp. Không tốn vạch nào.' },
-    nguyen: { manh: 'W+U ra nhanh mà đánh xa. S+J và W+I phá được người giữ thủ quá 1 giây.', yeu: 'U nhẹ, sống nhờ đòn trên không (K rồi U, K rồi I).', phan: 'Dạng 1: S+U.' }
+    nguyen: { manh: 'W+U ra nhanh mà đánh xa. S+J và W+I phá được người giữ thủ quá 1 giây.', yeu: 'U nhẹ, sống nhờ đòn trên không (K rồi U, K rồi I).', phan: 'Dạng 1: S+U.' },
+    idol: { manh: 'Dạng 1 đấm rất nhanh khi áp sát. Dạng 2 đánh xa bằng đá vàng, vòng hào quang bay ra rồi quay về, địch đứng xa dính cả hai lượt.', yeu: 'Dạng 1 khó với tới địch ở xa. Dạng 2 bị áp sát thì khó gỡ. Tarot, Ngũ Chỉ Ấn ra chậm, địch lướt né được.', phan: 'Dạng 1: S+U.' }
   };
   let hop = null, trang = 0, tuong = 'nhiem', nutMo = null, ghi = {}; try { ghi = JSON.parse(localStorage.getItem('baithu') || '{}') || {}; } catch (e) { }
   const giu = () => { try { localStorage.setItem('baithu', JSON.stringify(ghi)); } catch (e) { } }, giay = f => String(Math.round(f / 6) / 10).replace('.', ',');
@@ -134,7 +135,7 @@ const HUONGDAN = (() => {
   #hd .cuoi{display:flex;flex-wrap:wrap;align-items:center;gap:10px}#hd textarea{width:100%;height:150px;background:#14090e;color:#fff6e0;border:1px solid #8a6030;font:13px/1.5 Consolas,monospace}
   #hd button:focus-visible,#nutH:focus-visible{outline:2px solid #ffe04a;outline-offset:-2px}
   #nutH{position:absolute;z-index:4;left:50%;bottom:.7%;transform:translateX(-50%);padding:1px 10px;background:rgba(20,9,14,.82);color:#ffe9a0;border:1px solid #c79a3a;border-radius:0;font:600 clamp(10px,1.35vw,14px)/1.5 "Segoe UI",system-ui,sans-serif;opacity:.9}#nutH:hover{opacity:1;color:#ffe04a}
-  #nutH.menu{left:auto;right:1.2%;bottom:auto;top:2%;transform:none;padding:3px 12px}#nutH.select{left:auto;right:1.2%;bottom:.5%;transform:none}
+  #nutH:not(.menu):not(.select){background:#140a12;border-color:#140a12;opacity:1}#nutH.menu{left:auto;right:1.2%;bottom:auto;top:2%;transform:none;padding:3px 12px}#nutH.select{left:auto;right:1.2%;bottom:.5%;transform:none}
   @media (max-width:720px){#hd{padding:0}#hd .khung{height:100%;border-width:0;outline:0}#hd nav button{font-size:15px;padding:8px 10px}#hd .noi{padding:12px 14px 18px}#hd .cot{grid-template-columns:1fr}#hd .ba{flex-direction:column;gap:4px}#hd .ba div{clip-path:none;padding:7px 12px;flex-direction:row;gap:10px;align-items:center}#hd .bai li>div{width:100%}#hd .bai li>span{width:auto;margin-top:6px}#hd .c{white-space:normal}#hd dl{grid-template-columns:1fr;gap:0}#hd dt{margin-top:6px}}`;
   function dung_() {
     const s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); hop = document.createElement('div'); hop.id = 'hd'; hop.setAttribute('role', 'dialog'); hop.setAttribute('aria-label', 'Hướng dẫn');

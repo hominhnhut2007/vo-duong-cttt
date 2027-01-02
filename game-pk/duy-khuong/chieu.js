@@ -19,7 +19,7 @@
       [10, P(A1, 'kj', 1), { say: 'Rơi.', fn: a => treo(a, 10, .9) }],
       [60, P(A1, 'kj', 2, { torso: 14, aF: 26, fF: 16, sa: 4, aB: -64, fB: -40, tL: -20, kL: -78, tR: 52, kR: -46, x: 0, glow: '#ffffff' }), { fn: a => lao(a, { v: 17, ve: (t, x, y) => { for (const d of [-26, 0, 26]) line(x + d, y - 150, x + d, y - 260 + Math.abs(d) * 2, 3, d ? '#7fb4ff' : '#ffffff'); }, xong(a, x) {
         no(x, .8, '#cfeaff', '#7fb4ff'); if (gan(x, 105)) trung(a, 120, { kind: 'launch', kb: 3, tu: x }); flash = 4;
-        [-150, -78, 78, 150, 0].forEach((d, i) => { const X = x + d, t0 = 4 + i * 4; let ok = 0; add(58, t => { if (t < t0) return; const u = Math.min(1, (t - t0) / 6), y = lerp(-60, GY - 50, u); g.globalAlpha = Math.min(1, (58 - t) / 12); if (u < 1) line(X, y - 130, X, y, 5, '#7fb4ff'); drawSword(X, y, 0, 'real', 1.05); g.globalAlpha = 1; }, t => { if (t === t0 + 6 && !ok) { ok = 1; dust(X, GY, 5, 0, 6); shake = 7; if (gan(X, 60, 230)) trung(a, 42, { kind: i === 4 ? 'down' : 0, tu: X }); } }); });
+        [-150, -78, 78, 150, 0].forEach((d, i) => { const X = x + d, t0 = 4 + i * 4; let ok = 0; add(58, t => { if (t < t0) return; const u = Math.min(1, (t - t0) / 6), y = lerp(-60, GY - 50, u); g.globalAlpha = Math.min(1, (58 - t) / 12); if (u < 1) line(X, y - 130, X, y, 5, '#7fb4ff'); drawSword(X, y, 0, 'real', 1.05); g.globalAlpha = 1; }, t => { if (t === t0 + 6 && !ok) { ok = 1; dust(X, GY, 5, 0, 6); shake = 7; if (gan(X, 60, 230)) trung(a, 42, { kind: i === 4 ? 'down' : 0, tu: x }); } }); });
       } }) }],
       [26, DAP], [6, P(A1, 'sj', 2, { x: 0 })]] },
     vi: { n: 'Vạn Kiếm Quy Tông', k: [

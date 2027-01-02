@@ -24,6 +24,7 @@
     rage: { k: .08, d: .25, arm: 1.3, head: 1.3, torso: 1, heavy: .4, two: { k: .17, d: .38, arm: .85, head: .9, torso: .9, heavy: .5 } },    // lờ đờ, tay chân lỏng
     khoi: { turn: 58, k: .09, d: .27, arm: .8, head: .9, torso: 1.2, heavy: .7 },    // rìu nặng kéo người theo
     tuan: { k: .20, d: .42, arm: 1, head: .9, torso: 1, heavy: .4 },       // võ sĩ: gọn, bật nhanh
+    idol: { k: .18, d: .39, arm: 1, head: .95, torso: 1, heavy: .4 },      // võ sĩ quyền anh: nhún gọn
     aa: { k: .17, d: .38, arm: .95, head: .9, torso: .9, heavy: .55 },    // quân nhân: gọn, dứt khoát
     apollo: { k: .16, d: .36, arm: 1, head: 1.1, torso: 1, heavy: .5 },    // dạng 1 nhún nhảy, dạng 2 vững
     khoa: { k: .15, d: .35, arm: .9, head: .9, torso: 1, heavy: .5 },
@@ -39,12 +40,14 @@
   const GESTURE = {
     thac: [[70, t => ({ aF: 56, fF: 148 + S(t / 4) * 5, head: 5, glow: t % 18 < 7 && t > 16 && t < 56 ? '#37e39a' : undefined })], // giơ chìa khoá bấm tìm xe
       [80, t => ({ tail: 6 + S(t / 5) * 24, head: -2 + S(t / 9) * 6 })]],
-    nhut: [[70, t => ({ aF: 44 + S(t / 6) * 7, fF: 96 + S(t / 6) * 13, torso: 4 + S(t / 6) * 2 })], // giật thử dây xích
+    nhut: [[80, t => ({ head: S(t / 9) * 9, torso: -2 })], // ngó quanh, tay vẫn đút túi
       [80, t => ({ head: S(t / 9) * 9, torso: 2 })]],
     long: [[60, t => ({ aB: 48, fB: 160 + S(t / 5) * 3, head: 6 })], // đẩy kính
       [70, t => ({ head: S(t / 7) * 11 })]], // bẻ cổ
     rage: [[90, t => ({ aF: 128, fF: 218 + S(t / 4) * 7, head: 7, torso: 2 })], // gãi đầu
       [80, t => ({ head: -7 + S(t / 1.6) * 1.6, torso: -4 + S(t / 1.9) * .8, aF: 16, aB: -22 })]], // dạng 2: gồng người gầm, run bần bật
+    idol: [[56, t => { const q = t % 28 < 14; return q ? { aF: 78, fF: 84, torso: 14 } : { aF: 34, fF: 140, torso: 8 }; }], // đấm gió
+      [90, t => ({ aF: 100 + S(t / 14) * 8, fF: 122 + S(t / 14) * 8, aB: -76, fB: -40 - S(t / 14) * 8, head: 13, torso: -11 })]], // dang tay, nâng khối đá lên cao
     aa: [[80, t => ({ aF: Math.min(112, t * 8), fF: Math.min(226, 60 + t * 12), head: -4, torso: -4 })], // giơ tay chào
       [80, t => ({ head: S(t / 11) * 8 - 3, torso: -3, laugh: t > 24 && t < 64 ? 1 : undefined })]], // ngạo nghễ nhìn quanh, cười
     apollo: [[80, t => ({ aF: 46 + S(t / 6) * 14, fF: 122 + S(t / 6) * 10, head: -6 + S(t / 6) * 3, laugh: t > 14 && t < 66 ? 1 : undefined })], // tâng tâng quả cầu, cười khoái chí
@@ -154,7 +157,7 @@
   /* ---------- chân bám đất ----------
    * m.ft: chỗ hai bàn chân trên sân (pixel, đã cộng camera). Góc đùi, ống chân tính ngược từ đó (hai khúc xương giữ nguyên chiều dài), hông tự hạ theo chân.
    * Người bay, lơ lửng (FLOAT) và Nguyên Nguyễn (tự đặt chân, viewer.js) không dùng. */
-  const RAD = Math.PI / 180, FLOAT = { khoax2: 1, long2: 1 /* cột năng lượng nâng người, không có chân */ }, RUNY = { thac1: -6, thac3: 0, rage2: 3, apollo1: 1.5, aa1: 0, aa2: 0 } /* lúc chạy: bù cho bàn chân vừa chạm vạch đất */, LIFT0 = { khuong2: -26 } /* dáng đứng đã cộng sẵn độ cao này */, y0 = (a, id) => LIFT0[id + a.form] || 0, NOGAIT = { thac2: 1, tuan2: 1, khoi2: 1, khoa2: 1, apollo2: 1 }, BAY = { tuan2: 1, khoi2: 1, khoa2: 1, apollo2: 1 } /* không chạy bộ: bay, lướt trên không (dáng ở moves.js, hiệu ứng ở bayFx) */, FREEFOOT = { khuong1: 1, khuong2: 1, thac1: 1, khoax1: 1, nhiem1: 1, nhiem2: 1 } /* rig tự ép hai chân cùng chạm đất: lúc chạy thì tắt */, sn = a => Math.sin(a * RAD), cs = a => Math.cos(a * RAD), camX = () => typeof CAM === 'number' ? CAM : 0, lerp = (a, b, t) => a + (b - a) * t;
+  const RAD = Math.PI / 180, FLOAT = { khoax2: 1, long2: 1 /* cột năng lượng nâng người, không có chân */, idol2: 1 /* người thần lơ lửng */ }, RUNY = { thac1: -6, thac3: 0, rage2: 3, apollo1: 1.5, aa1: 0, aa2: 0 } /* lúc chạy: bù cho bàn chân vừa chạm vạch đất */, LIFT0 = { khuong2: -26 } /* dáng đứng đã cộng sẵn độ cao này */, y0 = (a, id) => LIFT0[id + a.form] || 0, NOGAIT = { thac2: 1, tuan2: 1, khoi2: 1, khoa2: 1, apollo2: 1, idol2: 1 }, BAY = { tuan2: 1, khoi2: 1, khoa2: 1, apollo2: 1, idol2: 1 } /* không chạy bộ: bay, lướt trên không (dáng ở moves.js, hiệu ứng ở bayFx) */, FREEFOOT = { khuong1: 1, khuong2: 1, thac1: 1, khoax1: 1, nhiem1: 1, nhiem2: 1 } /* rig tự ép hai chân cùng chạm đất: lúc chạy thì tắt */, sn = a => Math.sin(a * RAD), cs = a => Math.cos(a * RAD), camX = () => typeof CAM === 'number' ? CAM : 0, lerp = (a, b, t) => a + (b - a) * t;
   const boneOf = (a, id) => FLOAT[id + a.form] || id === 'nguyen' || !window.KHUNG || !KHUNG.RIG[id] ? null : KHUNG.RIG[id](id === 'khuong' ? 1 : a.form); // DKDZ hai dạng chung một bộ chân
   /* chạy thì người xoay nghiêng: hai hông khép lại gần nhau (hn: 0 đứng như ảnh mẫu, 1 khép hẳn), không thì hai chân mọc từ hai hông xa nhau, bắt chéo thành chữ X. Rig đọc p.hn, cùng hệ số KHEP */
   const KHEP = .78; let HN = 0; const hip0 = (c, s) => s === 'R' ? c.hx : c.hxB ?? -c.hx, hipOf = (c, s) => hip0(c, s) * (1 - KHEP * HN), ext = (c, q, s) => cs(q['t' + s]) * c[s][0] + cs(q['k' + s]) * c[s][1], outX = (c, q, s) => (q.x || 0) + hipOf(c, s) + sn(q['t' + s]) * c[s][0] + sn(q['k' + s]) * c[s][1];
@@ -178,7 +181,7 @@
     const Z = NHIP[id] || {}; GAIT.set(f, G = { P, K: Z.K === 0 ? null : Z.K || CHAY, t0: up[0], D: Z.D || DUTY0, bob: (Z.bob ?? .035) * LL, W: (Z.W || 0) * LL, ph: Z.L || .5, S: LL * (Z.S || .46), lift: LL * (Z.lift || .4), H: LL * (Z.H || .86), LL, toe: (TOE[id] || 12.5) / c.k } /* tỷ lệ bước chạy của Nguyên Nguyễn */); return G;
   }
   /* tay lúc chạy: tay sau đưa ra trước chỉ tới ngang bụng, không vắt qua cổ che cằm; tay trước đánh ra sau thì buông cạnh sườn, không khoanh vào tay kia */
-  const TAY = { thac1: 1, nhut1: 1, nhut2: 1, tuan1: 1, tuan2: 1, rage1: 1, rage2: 1, khoa1: 1, khoax1: 1, apollo1: 1, aa1: 1, aa2: 1, nhiem1: 3 }; // 2: chỉ tay sau (tay kia cầm côn), 3: tay bên trái hình tên là F
+  const TAY = { thac1: 1, nhut1: 1, nhut2: 1, tuan1: 1, tuan2: 1, rage1: 1, rage2: 1, khoa1: 1, khoax1: 1, apollo1: 1, aa1: 1, aa2: 1, idol1: 1, idol2: 1, nhiem1: 3 }; // 2: chỉ tay sau (tay kia cầm côn), 3: tay bên trái hình tên là F
   function tay(w0, c, k) {
     if (!TAY[k] || !num(w0.aB) || !num(w0.aF)) return w0; if (TAY[k] === 3) { const s = tay2({ ...w0, aB: w0.aF, fB: w0.fF, aF: w0.aB, fF: w0.fB }, c, 1); return { ...w0, aF: s.aB, fF: s.fB, aB: s.aF, fB: s.fF }; } return tay2(w0, c, TAY[k]);
   }
@@ -269,7 +272,7 @@
   /* nhịp thở khi đứng yên (mẫu: Idle của Pixel Prototype Player): bàn chân đứng im, gối chùng, thân hạ rồi nâng 3 px, ngực và đầu theo trễ. Hít vào hết là đúng y ảnh mẫu.
    * Không đổi dáng: lúc dán hình người lên sân thì xê từng dải hàng ngang, bớt hoặc lặp đúng một hàng ở chỗ nối, nên nét vẽ giữ nguyên.
    * THO: số px (mặc định 3; ai đã có nhún riêng khi dán ảnh thì 2). Máu dưới 30%: thở gấp và sâu hơn. m.th: 0..1 hiện dần khi đứng yên, tan nhanh khi cử động */
-  const THO = { rage1: 2, rage2: 2, khoa2: 2, khoax2: 0, thac2: 2, thac3: 2 }, met = a => a.hp > 0 && a.hp < 300;
+  const THO = { idol1: 0, idol2: 0 /* nhún, trôi sẵn trong dáng đứng */, rage1: 2, rage2: 2, khoa2: 2, khoax2: 0, thac2: 2, thac3: 2 }, met = a => a.hp > 0 && a.hp < 300;
   function hoi(a, id) { // bảng dải: [từ hàng nào (tọa độ sân), hạ mấy px], xếp từ trên xuống
     const m = a._mo, c = window.KHUNG && KHUNG.RIG[id] && KHUNG.RIG[id](id === 'khuong' ? 1 : a.form), A = THO[id + a.form] ?? 3; if (!c || !A || !(m.th > .02)) return null;
     const p = opt0(a), hip = -c.hip({ ...p, air: 0, rot: 0 }) * c.k, y = 412 + (y0(a, id) || 0) * c.k, sh = hip + -(c.sF || [0, -45])[1] * c.k * .8, neck = hip + (-c.hd[1] + c.hd[2] * .1) * c.k, am = (met(a) ? A + 1 : A) * smooth(m.th), at = lag => Math.round((1 + S(m.ph - lag)) / 2 * am);
